@@ -62,7 +62,14 @@ export async function showSection(page, id) {
       await page.getByTestId(`menu-${place.drawer}`).click();
       await page.getByTestId('drawer').waitFor({ state: 'visible' });
     }
-    await page.getByTestId(`section-${id}`).scrollIntoViewIfNeeded();
+    // No actionability wait (it can take its whole timeout on a section inside a scrolled block).
+    await page.evaluate(
+      (sectionId) =>
+        document
+          .querySelector(`[data-testid="section-${sectionId}"]`)
+          ?.scrollIntoView({ block: 'nearest', behavior: 'instant' }),
+      id,
+    );
     return;
   }
   const section = page.getByTestId(`section-${id}`);
