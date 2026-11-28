@@ -5,6 +5,7 @@ import { auditPage } from './a11y-audit.mjs';
 import {
   closeSettings,
   eachSection,
+  sectionIds,
   openSettings,
   setMode,
   setSheet,
@@ -181,7 +182,16 @@ export async function liveM29Checks({ openPage, viewports, outDir, prefix, probl
     for (const mode of MODES) {
       await setMode(page, mode);
       await audit(page, `wide ${mode}, all folded`);
-      await eachSection(page, (id) => audit(page, `wide ${mode} ${id} open`));
+      // M119: the blocks are on screen in the first audit; only a section in a drawer is a new state.
+      for (const id of await sectionIds(page)) {
+        const inDrawer = await page.evaluate(
+          (sectionId) => 'drawer' in (window.__sailPanel?.placeOf(sectionId) ?? {}),
+          id,
+        );
+        if (!inDrawer) continue;
+        await showSection(page, id);
+        await audit(page, `wide ${mode} ${id} open`);
+      }
     }
     await openSettings(page);
     await audit(page, 'wide settings card');
