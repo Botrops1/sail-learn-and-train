@@ -335,6 +335,7 @@ Not in this milestone: the drawn wheel and engine lever, the sails strip and key
 8. **A drawer's open section head** has no tinted bar (the fold button is hidden there).
 9. **The Helm camera's buttons** (M64) stand left of the menu on the console (their right edge 16 px left of the menu's), so the menu does not cover them.
 10. **The render budget's high triangle limit goes from 250,000 to 260,000.** With the band's inset the camera frames the boat in the area above the band, so the busy marina seen from the side shows more of the quay: 253,722 triangles (246,766 before, measured on `main`; 1,280 × 800). Every other view stays under 238,000. Calls (239 of 300) and the low-detail limits are unchanged. Owner question in the PR.
+11. **The open step card moves the boat down on the console too.** On the wide console the card stands beside the strip in the top row, where `topClearance` used to ignore it; it now counts, as it did when the card wrapped under the strip, so the camera frames the boat below it (M80 rule: the boat clears the top area).
 
 ## 8. M120: Wheel and engine
 

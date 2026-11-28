@@ -2168,7 +2168,8 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 
 .autopilot-turns .segment {
   flex: 1 1 44px;
-  min-width: 44px;
+  /* A long word (the Russian "Фордевинд") makes its button wider, so the row wraps instead of clipping it. */
+  min-width: min-content;
 }
 
 .autopilot-turn-caption {
