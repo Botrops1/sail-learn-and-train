@@ -233,16 +233,21 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await tid(page, 'drawer-close').tap();
     // The steering block scrolls on a tablet: bring the button into view (and let the scroll end), then tap.
     await tid(page, 'autopilot-heading').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
+    await page.realWaitForTimeout(600); // a smooth scroll runs on real time, not on the test clock
     await tid(page, 'autopilot-heading').tap();
+    await page.waitForTimeout(600); // the link is written 300 ms (app time) after the change
+    let tapLink = '';
     const linked = await waitForLink(page, [], ['ap=off']).then(
       () => true,
-      () => false,
+      (error) => {
+        tapLink = String(error.message);
+        return false;
+      },
     );
     check(
       'a tablet tap opens the Learn drawer and turns the autopilot on',
       opened === 'learn' && linked,
-      JSON.stringify({ opened, linked }),
+      JSON.stringify({ opened, linked, tapLink }),
     );
     await context.close();
   }
