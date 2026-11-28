@@ -323,6 +323,17 @@ PR: `Closes #296`. Done when the console layout follows 7.3 at every size, the v
 
 Not in this milestone: the drawn wheel and engine lever, the sails strip and key caps (M120); the line blocks (M121); the harbour block and the conditions widget (M122); exercise outlines (M123); the two choices (M124).
 
+### 7.16 Decided in the M119 PR (recommended; merging accepts it)
+
+1. **Numbers that changed because the accessibility audit (`scripts/a11y-audit.mjs`) fails below them.** Menu items are 44 px (`--touch`; the spec had 36 px, 40 px on a touch screen) and block titles 13 px (spec 12 px). M122 must fit its widget and menu above the band at 560 px tall with 44 px items, or lower the widget (the audit is the rule, not the 36 px).
+2. **Narrow console blocks** are 280 px (wheel) and 230 px (engine) wide (spec 260 and 200) to fit their content.
+3. **The drawer's height** is `calc(100% - var(--console-h) - 68px)` (spec 24 px): the extra 44 px keeps the chip row above the band clear of it.
+4. **The band's inset.** `--console-inset` exists as the spec says, and on the console `--view-bottom-inset` is set to it, so the dozen rules that already stand above the phone's sheet (chip row, mini-map, exercise stack, alerts) stand above the band without a copy each. The 3D view keeps its full height; the map canvas (map view only) ends at the band's top.
+5. **Starting an exercise closes the Exercises drawer** (the step card and the bar stand where it does); "Open in Exercises" brings it back. On the narrow console the exercise bar's "above" place starts right of the mini-map when there is room, so the card and the bar do not overlap.
+6. **`consolePlace(id, ropes)` and `drawerOf` / `drawerSections` in `modes.ts`** stand where 7.1 names a `CONSOLE_PLACE` table: a function and two readers, so the menu builds its drawers' section lists from the one place (no second list in `app.ts`).
+7. **A block's title** is the title of the first section of the block that is shown (the Hanse's engine block says "Engine", the dinghy's says "Balance"); the wheel block follows the ropes mode when an exercise's setup card changes it.
+8. **A drawer's open section head** has no tinted bar (the fold button is hidden there).
+
 ## 8. M120: Wheel and engine
 
 **Independent review: not needed** (new drawings of controls that dispatch the existing actions; no model, store or URL change).
