@@ -9,8 +9,9 @@ const ENTRANCE = '?pl=marina&m=harbour&pe=-230.0&pn=1476.0&hdg=270&ws=0&cam=bow'
 // The start at the fairway's west end has no yacht near (the first berth is 29 m east of her), so the
 // side view starts in the middle of the fairway (decided in the M73 PR).
 // The red light straight ahead, clear of the buttons over the 3D view (from the entrance scene's start the
-// helm view hides the entrance behind the cockpit).
-const LIGHT_AHEAD = '?pl=marina&m=harbour&pe=-147.0&pn=1465.0&hdg=0&ws=0&cam=helm';
+// helm view hides the entrance behind the cockpit, and on the console the helm view frames the boat in the
+// area above the band, so the light near the horizon is above the top: the bow view shows it).
+const LIGHT_AHEAD = '?pl=marina&m=harbour&pe=-147.0&pn=1465.0&hdg=0&ws=0&cam=bow';
 const SIDE =
   '?pl=marina&m=harbour&tr=busy&cam=side-port&ws=0&detail=high&pe=-30.0&pn=1468.0&hdg=90';
 
