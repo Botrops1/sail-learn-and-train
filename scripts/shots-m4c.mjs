@@ -601,6 +601,8 @@ export async function liveM4cChecks({
     );
     await page.waitForTimeout(600);
     const md = drawing('mast');
+    // On the console the ropes section is in a drawer until it is opened (M119).
+    await showSection(page, 'ropes');
     await page.locator(md).scrollIntoViewIfNeeded();
     const where = async (sel) => {
       const box = await page.locator(sel).first().boundingBox();
