@@ -135,7 +135,10 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     {
       const { context, page } = await open('harbour', '?m=harbour&mode=realistic&pl=marina');
       check(`${v} harbour: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
-      check(`${v} harbour: Ropes is not`, !(await isOpen(page, 'ropes')), 'section-ropes');
+      // The console has no open and folded sections (its blocks and drawers are always open).
+      if (!(await isConsole(page))) {
+        check(`${v} harbour: Ropes is not`, !(await isOpen(page, 'ropes')), 'section-ropes');
+      }
       check(`${v} harbour: helm-away shown`, await visible(page, 'helm-away'), 'helm-away');
       await shot(page, `live-${v}-harbour-realistic`);
       await context.close();
@@ -144,7 +147,9 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     // 6. Easy ropes: no Helm section.
     {
       const { context, page } = await open('easy', '?cam=side-port');
-      const hidden = await page.getByTestId('section-helm').evaluate((node) => node.hidden);
+      // On the console the section is not in the document at all (the wheel block replaces it).
+      const helm = page.getByTestId('section-helm');
+      const hidden = (await helm.count()) === 0 || (await helm.evaluate((node) => node.hidden));
       check(`${v} easy: section-helm hidden`, hidden, `hidden ${hidden}`);
       await context.close();
     }
