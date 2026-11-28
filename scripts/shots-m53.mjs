@@ -3,7 +3,7 @@
 // test clock (shots.mjs passes `onTestClock`), on the phone and then on the desktop.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setCamera, showSection, waitForLink, waitForWalk } from './ui.mjs';
+import { isConsole, setCamera, showSection, waitForLink, waitForWalk } from './ui.mjs';
 
 export const M53_SCENES = [
   { name: 'helm-section', query: '?mode=realistic&st=helm&cam=helm' },
@@ -62,12 +62,20 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       check(`${v} stations: real-at-helm hidden`, !(await visible(page, 'real-at-helm')), 'port');
       // The sheet may still be moving (a CSS transition): let it settle before the title tap.
       await page.realWaitForTimeout(500);
-      await showSection(page, 'helm');
-      const link = await waitForLink(page, ['st=helm']);
-      check(`${v} stations: the title tap walks`, link.includes('st=helm'), link);
-      await waitForWalk(page);
-      check(`${v} stations: the controls show`, await visible(page, 'engine-helm'), 'engine-helm');
-      problems.push(...(await auditPage(page, `m53 ${v} helm open`)));
+      // The console has no title tap (its blocks have no toggle): the walk is the away layer's
+      // button (PHASE_CONSOLE_SPEC 7, M120).
+      if (!(await isConsole(page))) {
+        await showSection(page, 'helm');
+        const link = await waitForLink(page, ['st=helm']);
+        check(`${v} stations: the title tap walks`, link.includes('st=helm'), link);
+        await waitForWalk(page);
+        check(
+          `${v} stations: the controls show`,
+          await visible(page, 'engine-helm'),
+          'engine-helm',
+        );
+        problems.push(...(await auditPage(page, `m53 ${v} helm open`)));
+      }
       await context.close();
     }
 

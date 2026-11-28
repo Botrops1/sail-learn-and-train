@@ -205,9 +205,16 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
     const bar = await box(page, 'time-bar');
     const alert = await box(page, 'alert-chip');
     const strip = await box(page, 'instrument-strip');
+    // The console (M119) puts the Attention chip in the same row, left of the widget.
+    const onConsole = await page.evaluate(
+      () => document.documentElement.dataset.layout === 'console',
+    );
+    const chipOk = onConsole
+      ? !!alert && !!bar && alert.r <= bar.x && Math.abs(alert.y - bar.y) < 20
+      : !!alert && !!bar && alert.y >= bar.b;
     check(
-      'desktop: the widget beside the wind box, the Attention chip under it',
-      !!bar && !!alert && !!strip && bar.x >= strip.r && alert.y >= bar.b,
+      'desktop: the widget beside the wind box, the Attention chip under it (console: beside it)',
+      !!bar && !!alert && !!strip && bar.x >= strip.r && chipOk,
       JSON.stringify({ bar, alert, strip }),
     );
     await tid(page, 'time-open').click();
