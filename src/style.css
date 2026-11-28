@@ -1406,8 +1406,11 @@ html[data-layout='stacked'] .view-top {
 html[data-layout='stacked'] .strip-main {
   flex-flow: row wrap;
   align-items: baseline;
+  align-content: center;
   column-gap: 4px;
   row-gap: 2px;
+  /* A phone held sideways is stacked too (M119): its one-row strip is still a full-size touch target. */
+  min-height: var(--touch);
 }
 
 html[data-layout='stacked'] .strip-primary,
