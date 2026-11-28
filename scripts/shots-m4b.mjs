@@ -330,7 +330,8 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     );
     await page.waitForTimeout(600);
     // The drawing's knobs and the winch must both be on screen: a half-height sheet is too short
-    // now that the Ropes section has a header of its own (M27).
+    // now that the Ropes section has a header of its own (M27). The console keeps it in a drawer.
+    await showSection(page, 'ropes');
     await setSheet(page, 'full');
 
     // Three stations; only the chosen one is shown.
