@@ -4,7 +4,7 @@
 // page: the console and its band, the menu and the drawer, the boat's framing above the band, the
 // resize between layouts, a finger on a tablet and the phone as before.
 import { auditPage } from './a11y-audit.mjs';
-import { setMode, showSection, waitForLink } from './ui.mjs';
+import { sectionShown, setMode, showSection, waitForLink } from './ui.mjs';
 
 const E = '?wd=60&ws=12&ms=40&held=1&sea=flat';
 const DESKTOP = 'desktop-1440x900';
@@ -27,7 +27,6 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
   const landscape = { name: 'phone-landscape-844x390', width: 844, height: 390 };
   const tid = (page, id) => page.getByTestId(id);
   const visible = (page, id) => tid(page, id).isVisible();
-  const count = (page, id) => tid(page, id).count();
   const drawerNow = (page) =>
     page.evaluate(
       () => document.querySelector('[data-testid="drawer"]:not([hidden])')?.dataset.drawer ?? null,
@@ -59,15 +58,11 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       };
     });
     const sheetHidden = !(await visible(page, 'sheet').catch(() => false));
-    const gone = [
-      'second-column',
-      'layout-menu',
-      'column-chip-1',
-      'column-grip-1',
-      'section-grip-ropes',
-    ];
-    let leftover = 0;
-    for (const id of gone) leftover += await count(page, id);
+    const leftover = await page
+      .locator(
+        '[data-testid^="column-chip-"], [data-testid^="column-grip-"], [data-testid="second-column"], [data-testid="layout-menu"], [data-testid^="section-grip-"]',
+      )
+      .count();
     check(
       'the console: layout, wide, band 240 px at the bottom, blocks filled, sheet and old controls gone',
       facts.layout === 'console' &&
@@ -132,10 +127,13 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const first = await drawerNow(page);
     await showSection(page, 'engine');
     const second = await drawerNow(page);
+    const engineBox = await tid(page, 'engine-startstop').boundingBox();
+    const engineInView =
+      !!engineBox && engineBox.y >= 0 && engineBox.y + engineBox.height <= desktop.height;
     check(
-      'showSection: ropes opens Lines; engine (a block) leaves the drawer as it was',
-      first === 'lines' && second === 'lines',
-      JSON.stringify({ first, second }),
+      'showSection: ropes opens Lines; engine (a block) leaves the drawer as it was and is in view',
+      first === 'lines' && second === 'lines' && engineInView,
+      JSON.stringify({ first, second, engineBox }),
     );
     await context.close();
   }
@@ -196,21 +194,27 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.setViewportSize({ width: landscape.width, height: landscape.height });
     await page.waitForTimeout(500);
     steps.push(await state());
+    const stackedShown = {
+      sheet: await visible(page, 'sheet'),
+      console: await visible(page, 'console'),
+    };
     await page.setViewportSize({ width: desktop.width, height: desktop.height });
     await page.waitForTimeout(500);
     steps.push(await state());
     const drawerClosed = (await drawerNow(page)) === null;
     check(
-      'resize: console, narrow console, stacked, console again; drawer closed; no errors',
+      'resize: console, narrow console, stacked (sheet, no console), console again; drawer closed; no errors',
       steps[0].layout === 'console' &&
         steps[0].size === 'wide' &&
         steps[1].layout === 'console' &&
         steps[1].size === 'narrow' &&
         steps[2].layout === 'stacked' &&
         steps[3].layout === 'console' &&
+        stackedShown.sheet &&
+        !stackedShown.console &&
         drawerClosed &&
         errors.length === 0,
-      JSON.stringify({ steps, drawerClosed, errors }),
+      JSON.stringify({ steps, stackedShown, drawerClosed, errors }),
     );
     await context.close();
   }
@@ -267,6 +271,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const tab = await page
       .locator('[data-testid="panel-tab-controls"]')
       .getAttribute('aria-selected');
+    const ropes = await sectionShown(page, 'ropes');
     check(
       'the phone keeps the sheet and tabs; no console, no menu',
       facts.layout === 'stacked' &&
@@ -274,8 +279,9 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         !facts.menu &&
         facts.sheet &&
         facts.tabs === 5 &&
-        tab === 'true',
-      JSON.stringify({ ...facts, tab }),
+        tab === 'true' &&
+        ropes,
+      JSON.stringify({ ...facts, tab, ropes }),
     );
     await context.close();
   }
@@ -308,6 +314,35 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       'the dinghy: section-dinghy in the engine block; no harbour or place item',
       inside > 0 && !harbour && !place,
       JSON.stringify({ inside, harbour, place }),
+    );
+    await context.close();
+  }
+
+  // 11. An exercise's setup card changes the ropes mode alone: the wheel block follows.
+  {
+    const { context, page } = await openPage(
+      desktop,
+      'm119 setup ropes',
+      '?m=exercise&ex=set-sails',
+      {
+        testClock: true,
+      },
+    );
+    await page.waitForTimeout(500);
+    await tid(page, 'exercise-ropes-easy').click();
+    await page.waitForTimeout(300);
+    const easy = await page
+      .locator('[data-testid="console-block-wheel"] [data-testid="section-autopilot"]')
+      .count();
+    await tid(page, 'exercise-ropes-realistic').click();
+    await page.waitForTimeout(300);
+    const helm = await page
+      .locator('[data-testid="console-block-wheel"] [data-testid="section-helm"]')
+      .count();
+    check(
+      "an exercise's setup card moves the wheel block between the steering and the Helm station",
+      easy > 0 && helm > 0,
+      JSON.stringify({ easy, helm }),
     );
     await context.close();
   }

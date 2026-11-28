@@ -4,7 +4,15 @@ import { initialState, reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat } from '../src/model/boat';
 import { GROUPS, groupEntries, learnEntry } from '../src/model/glossary';
-import { MODE_LAYOUTS, SECTION_IDS, TAB_OF, consolePlace, sectionAvailable } from '../src/ui/modes';
+import {
+  MODE_LAYOUTS,
+  SECTION_IDS,
+  TAB_OF,
+  consolePlace,
+  drawerOf,
+  drawerSections,
+  sectionAvailable,
+} from '../src/ui/modes';
 
 describe('MODE_LAYOUTS (PHASE5_SPEC 4.4, 8.8 test 1)', () => {
   for (const mode of APP_MODES) {
@@ -256,20 +264,32 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
     expect(consolePlace('helm', 'easy')).toBeNull();
   });
 
-  it('engine and balance share the engine block; sails have their own', () => {
-    expect(consolePlace('engine', 'easy')).toEqual({ block: 'engine' });
-    expect(consolePlace('dinghy', 'easy')).toEqual({ block: 'engine' });
-    expect(consolePlace('sails', 'realistic')).toEqual({ block: 'sails' });
+  it('engine and balance share the engine block; sails have their own (both ropes modes)', () => {
+    for (const ropes of ['easy', 'realistic'] as const) {
+      expect(consolePlace('engine', ropes)).toEqual({ block: 'engine' });
+      expect(consolePlace('dinghy', ropes)).toEqual({ block: 'engine' });
+      expect(consolePlace('sails', ropes)).toEqual({ block: 'sails' });
+    }
   });
 
-  it('the rest are drawers; Mode and Settings have no place', () => {
-    expect(consolePlace('ropes', 'easy')).toEqual({ drawer: 'lines' });
-    expect(consolePlace('harbour', 'easy')).toEqual({ drawer: 'harbour' });
-    expect(consolePlace('anchor', 'easy')).toEqual({ drawer: 'harbour' });
-    for (const id of ['conditions', 'exercises', 'learn', 'place', 'status'] as const) {
-      expect(consolePlace(id, 'easy')).toEqual({ drawer: id });
+  it('the rest are drawers; Mode and Settings have no place (both ropes modes)', () => {
+    for (const ropes of ['easy', 'realistic'] as const) {
+      expect(consolePlace('ropes', ropes)).toEqual({ drawer: 'lines' });
+      expect(consolePlace('harbour', ropes)).toEqual({ drawer: 'harbour' });
+      expect(consolePlace('anchor', ropes)).toEqual({ drawer: 'harbour' });
+      for (const id of ['conditions', 'exercises', 'learn', 'place', 'status'] as const) {
+        expect(consolePlace(id, ropes)).toEqual({ drawer: id });
+      }
+      expect(consolePlace('mode', ropes)).toBeNull();
+      expect(consolePlace('settings', ropes)).toBeNull();
     }
-    expect(consolePlace('mode', 'easy')).toBeNull();
-    expect(consolePlace('settings', 'easy')).toBeNull();
+  });
+
+  it('a drawer holds the sections whose place is that drawer', () => {
+    expect(drawerSections('lines')).toEqual(['ropes']);
+    expect(drawerSections('harbour').sort()).toEqual(['anchor', 'harbour']);
+    expect(drawerSections('status')).toEqual(['status']);
+    expect(drawerOf('ropes', 'easy')).toBe('lines');
+    expect(drawerOf('engine', 'easy')).toBeNull();
   });
 });

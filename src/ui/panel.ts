@@ -224,8 +224,6 @@ export function createPanel(
         const ids = inBlock.get(block) ?? [];
         const slot = consoleView.slot(block);
         slot.append(...ids.map(elementOf));
-        const title = slot.querySelector<HTMLElement>('.console-title');
-        if (title) title.textContent = ids[0] ? t(SECTION_TITLES[ids[0]]) : '';
         placed.set(block, ids);
       }
     } else {
@@ -329,7 +327,12 @@ export function createPanel(
   function syncBlocks(): void {
     for (const block of BLOCK_IDS) {
       const ids = placed.get(block) ?? [];
-      consoleView.slot(block).hidden = !ids.some((id) => !sections.get(id)?.element.hidden);
+      const slot = consoleView.slot(block);
+      // The title is the first section that is shown (the dinghy's comes before the engine's).
+      const first = ids.find((id) => !sections.get(id)?.element.hidden);
+      slot.hidden = first === undefined;
+      const title = slot.querySelector<HTMLElement>('.console-title');
+      if (title) title.textContent = first ? t(SECTION_TITLES[first]) : '';
     }
   }
 
@@ -438,6 +441,8 @@ export function createPanel(
 
   store.subscribe((state, previous) => {
     if (state.settings.ropesMode !== previous.settings.ropesMode) {
+      // The console puts the wheel or the Helm station in its block by the ropes mode.
+      if (layoutKind === 'console') place(state);
       applyAvailable(state);
       changed();
     }

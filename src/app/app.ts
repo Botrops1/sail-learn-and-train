@@ -10,7 +10,7 @@ import {
 } from '../ui/errorBoundary';
 import { el } from '../ui/dom';
 import { currentLanguage, setLanguage, t, type StringKey } from '../ui/i18n';
-import { sectionAvailable, type DrawerId, type SectionId } from '../ui/modes';
+import { drawerSections, sectionAvailable, type DrawerId } from '../ui/modes';
 import { createInfoCard } from '../ui/infoCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
@@ -104,25 +104,28 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The console (a band of blocks along the bottom) and the menu with its one drawer: built once
   // on every layout, shown on the console layout only (`panel.ts` fills them).
   const consoleView = createConsole(layout.view, store, layout);
-  const menuSections: [DrawerId, StringKey, SectionId[]][] = [
-    ['exercises', 'menu.exercises', ['exercises']],
-    ['learn', 'menu.learn', ['learn']],
-    ['lines', 'menu.lines', ['ropes']],
-    ['harbour', 'menu.harbour', ['harbour', 'anchor']],
-    ['conditions', 'menu.conditions', ['conditions']],
-    ['place', 'menu.place', ['place']],
-    ['status', 'menu.status', ['status']],
+  const menuLabels: [DrawerId, StringKey][] = [
+    ['exercises', 'menu.exercises'],
+    ['learn', 'menu.learn'],
+    ['lines', 'menu.lines'],
+    ['harbour', 'menu.harbour'],
+    ['conditions', 'menu.conditions'],
+    ['place', 'menu.place'],
+    ['status', 'menu.status'],
   ];
   const menu = createMenu(
     layout.view,
     store,
-    menuSections.map(([id, label, sections]) => ({
-      id,
-      label: t(label),
-      sections,
-      shown: () =>
-        sections.some((section) => sectionAvailable(section, store.getState(), 'console')),
-    })),
+    menuLabels.map(([id, label]) => {
+      const sections = drawerSections(id);
+      return {
+        id,
+        label: t(label),
+        sections,
+        shown: () =>
+          sections.some((section) => sectionAvailable(section, store.getState(), 'console')),
+      };
+    }),
   );
   const panel: Panel = createPanel(
     layout.panel,

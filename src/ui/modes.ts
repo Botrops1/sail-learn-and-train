@@ -125,6 +125,19 @@ export function consolePlace(id: SectionId, ropes: 'easy' | 'realistic'): Consol
   }
 }
 
+/** The drawer that holds a section on the console, if any. */
+export function drawerOf(id: SectionId, ropes: 'easy' | 'realistic'): DrawerId | null {
+  const spot = consolePlace(id, ropes);
+  return spot && 'drawer' in spot ? spot.drawer : null;
+}
+
+/** The sections a console drawer holds, in the order of `SECTION_IDS`. */
+export function drawerSections(drawer: DrawerId): SectionId[] {
+  return SECTION_IDS.filter(
+    (id) => drawerOf(id, 'easy') === drawer || drawerOf(id, 'realistic') === drawer,
+  );
+}
+
 export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
   easy: {
     order: [

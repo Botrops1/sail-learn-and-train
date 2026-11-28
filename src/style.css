@@ -5959,6 +5959,11 @@ html[data-layout='console'] .view-top {
   padding: 0 16px;
 }
 
+/* The fold button is hidden in a drawer: an open head is not a tinted bar. */
+.drawer-pane .panel-section[data-open='true'] > .section-head {
+  background: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .console-slot * {
     animation: none;

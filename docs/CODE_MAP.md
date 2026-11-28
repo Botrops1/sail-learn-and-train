@@ -153,12 +153,12 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | File | What |
 |---|---|
 | `layout.ts`, `layoutMode.ts`, `dom.ts` | Page layout: `console` (from 800 × 560, not taller than 1.25 × wide; narrow or wide from 1,280 px) or `stacked` (phone), `<html data-layout data-console>`; DOM helpers. |
-| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks (Steering, Balance, Sails, Harbour) that hold the sections; the menu at the top right and its one drawer. |
+| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks (Steering or Helm, Engine, Sails) that hold the sections; the menu at the top right and its one drawer. |
 | `sheet.ts`, `sheetGeometry.ts` | On a phone the panel is a sheet with three heights (peek, half, full), moved by dragging, tapping or keys on its handle or tabs row; tells the 3D view how much of the bottom it covers. `sheetGeometry.ts` is the pure part (heights, snapping). |
 | `i18n.ts` | Strings: `setLanguage`/`currentLanguage`, `t()`, `part()` (name and one-liner), `quoted()`, `formatThousands`. |
 | `panelTabs.ts` | The phone's five tabs (Mode, Controls, Conditions, Learn, Settings) under the sheet's handle; only says which is chosen, `panel.ts` decides what shows. |
 | `panel.ts` | The panel as a list of sections built once and ordered by the mode; places them in the console's blocks and drawers or under the phone's tabs; opens a section for a link, a rope or a Learn entry. |
-| `modes.ts`, `sections.ts` | `modes.ts` (pure) is the table of sections and what each mode does with them (order, phone tab of each, availability with an exercise loaded). `sections.ts` is one section: fold header, optional "?" button for its `.explain` texts. |
+| `modes.ts`, `sections.ts` | `modes.ts` (pure) is the table of sections and what each mode does with them (order, phone tab of each, availability with an exercise loaded, where each section stands on the console). `sections.ts` is one section: fold header, optional "?" button for its `.explain` texts. |
 | `modeChip.ts`, `modePicker.ts`, `quickRow.ts` | The mode chip (opens the mode card), the mode picker (body of the Mode tab and card), and the quick row in the sheet's head (the selected rope's − / +, or in Harbour the engine lever and thruster joysticks). |
 | `files.ts`, `deviceSettings.ts` | `downloadJson`, `pickJsonFile`; reading and writing the device's saved settings (time-bar fold) in their stored format. |
 | `settingsMenu.ts` | The gear's settings card, or on a phone the Settings section: Language (one button that opens a dialog listing the languages), Sound, Labels, Time, Clock, Mini-map, Step size, Detail, Boat (profile download, chooser, import), Your setup, Share, Reset, Debug, About. `createConfirmButton` is the two-tap button. |

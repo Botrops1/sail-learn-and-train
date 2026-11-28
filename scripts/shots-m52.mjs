@@ -230,7 +230,7 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(500);
     await openSettings(page);
     await page.setViewportSize({ width: 820, height: 1000 });
-    await page.waitForFunction(() => document.documentElement.dataset.wide !== 'true');
+    await page.waitForFunction(() => document.documentElement.dataset.console === 'narrow');
     await page.waitForTimeout(300);
     check('turning narrow closes the card', !(await visible(page, 'settings-card')), 'open');
     await context.close();

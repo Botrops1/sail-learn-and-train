@@ -2,6 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { consoleWidthOf, layoutModeFor } from '../src/ui/layoutMode';
 
 describe('layout rule (PHASE_CONSOLE_SPEC 7.3)', () => {
+  it('the sizes of the spec table', () => {
+    const stacked: [number, number][] = [
+      [390, 844],
+      [844, 390],
+      [699, 600],
+      [799, 600],
+      [800, 559],
+      [768, 1024],
+      [Number.NaN, Number.NaN],
+    ];
+    const console_: [number, number][] = [
+      [800, 560],
+      [820, 1000],
+      [904, 840],
+      [904, 968],
+      [1024, 768],
+      [1440, 900],
+      [1920, 1080],
+    ];
+    for (const [w, h] of stacked) expect(layoutModeFor(w, h), `${w}×${h}`).toBe('stacked');
+    for (const [w, h] of console_) expect(layoutModeFor(w, h), `${w}×${h}`).toBe('console');
+  });
+
   it('a portrait phone 390×844 is stacked', () => {
     expect(layoutModeFor(390, 844)).toBe('stacked');
   });
