@@ -231,6 +231,9 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await tid(page, 'drawer').waitFor({ state: 'visible' });
     const opened = await drawerNow(page);
     await tid(page, 'drawer-close').tap();
+    // The steering block scrolls on a tablet: bring the button into view (and let the scroll end), then tap.
+    await tid(page, 'autopilot-heading').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
     await tid(page, 'autopilot-heading').tap();
     const linked = await waitForLink(page, [], ['ap=off']).then(
       () => true,
