@@ -3856,8 +3856,9 @@ html[data-layout='console'] .alert-chip-icon {
 html[data-layout='stacked'] .alert-centre {
   top: auto;
   bottom: calc(var(--view-bottom-inset, 0px) + var(--exercise-stack-h, 0px) + 60px);
+  /* The floor is low so that a phone held sideways (a short view, a full-size strip) keeps the card clear of the strip; the list scrolls. */
   max-height: max(
-    120px,
+    72px,
     calc(
       100% - var(--view-top-h, 64px) - var(--view-bottom-inset, 0px) -
         var(--exercise-stack-h, 0px) - 76px
