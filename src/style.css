@@ -367,7 +367,8 @@ html[data-layout='stacked'] .info-card {
 /* Side by side the alert card starts open at the left, under the strip: the buttons go to the right (decided in the M64 PR). */
 html[data-layout='console'] .helm-views {
   left: auto;
-  right: 8px;
+  /* Clear of the console menu (128 px wide, 8 px from the edge). */
+  right: calc(128px + 16px);
   align-items: flex-end;
 }
 
