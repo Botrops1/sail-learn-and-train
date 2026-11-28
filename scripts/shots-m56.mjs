@@ -60,10 +60,11 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
     for (const part of ['wd=90', 'ws=16', 'lang=ru']) {
       check(`save: the link has ${part}`, String(file.link).includes(part), file.link);
     }
+    // M119: the section layout and the column widths are gone from the file (the console places sections).
     check(
-      'save: conditions is in column 1',
-      Array.isArray(file.device?.layout?.c?.[0]) && file.device.layout.c[0].includes('conditions'),
-      JSON.stringify(file.device?.layout),
+      'save: no section layout in the file',
+      file.device?.layout === undefined && file.device?.widths === undefined,
+      JSON.stringify(file.device),
     );
     // M92: the time widget has no fold any more; the file keeps the field (false).
     check('save: timeBarFolded is false', file.device?.timeBarFolded === false, 'timeBarFolded');
