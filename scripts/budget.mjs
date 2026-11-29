@@ -3,7 +3,7 @@
 // It runs on every PR from M60 on (group `budget` in scripts/shots.mjs).
 
 export const BUDGET = {
-  high: { calls: 300, triangles: 250000 },
+  high: { calls: 300, triangles: 260000 }, // M119: 250000 before the console's framing (PHASE_CONSOLE_SPEC 7.16)
   low: { calls: 150, triangles: 120000 },
 };
 

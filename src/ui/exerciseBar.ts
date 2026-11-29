@@ -1091,7 +1091,15 @@ export function createExerciseBar(
         right = `${Math.round(box.width - to)}px`;
       } else {
         place = 'above';
-        const tops = [mini, ...chips].filter((rect): rect is DOMRect => rect !== null);
+        // The bar starts right of the mini-map, so only the chip row is in its way and the bar does not
+        // climb the mini-map's 160 px into the step card (M119). Without that room it clears both.
+        const roomRight = box.width - from - 8;
+        const clears = roomRight >= ROW_MIN_PX ? chips : [mini, ...chips];
+        if (roomRight >= ROW_MIN_PX) {
+          left = `${Math.round(from)}px`;
+          right = `${Math.round(Math.max(8, box.width - from - Math.min(560, roomRight)))}px`;
+        }
+        const tops = clears.filter((rect): rect is DOMRect => rect !== null);
         if (tops.length > 0)
           bottom = `${Math.round(box.bottom - Math.min(...tops.map((r) => r.top)) + 8)}px`;
       }

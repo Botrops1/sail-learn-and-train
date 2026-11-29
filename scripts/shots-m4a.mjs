@@ -65,6 +65,7 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(600);
     // The list sits in the open Ropes section, which at half height leaves it about 100 px
     // (M35): the panel is used with the sheet at full, as a tapped title does. Desktop: no effect.
+    await showSection(page, 'ropes'); // The console keeps the rope list in the Lines drawer.
     await setSheet(page, 'full');
     const row = (id) => page.locator(`[data-select="${id}"]`);
 

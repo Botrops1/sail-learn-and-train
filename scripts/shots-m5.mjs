@@ -106,6 +106,13 @@ export async function liveM5Checks({
     await setSheet(page, 'peek');
     await page.waitForTimeout(1000);
     const box = await page.locator('canvas.scene-canvas').boundingBox();
+    // On the console the rope list is in the Lines drawer: open it, pick the rope, close it again.
+    const selectFromLines = async (p, id) => {
+      await showSection(p, 'ropes');
+      await p.locator(`[data-select="${id}"]`).click();
+      const close = p.getByTestId('drawer-close');
+      if (await close.isVisible()) await close.click();
+    };
     const tapAt = async (partId, fraction) => {
       const p = await page.evaluate(
         ([id, f]) => window.__sailDebug.partPoint(id, f),
@@ -123,13 +130,13 @@ export async function liveM5Checks({
     await shot(page, 'live-desktop-spi-halyard-tapped');
     await page.keyboard.press('Escape');
     await closeUp(page, CLOSE_UPS.mastFoot);
-    await page.locator('[data-select="rope_main_halyard"]').click();
+    await selectFromLines(page, 'rope_main_halyard');
     await page.waitForTimeout(800);
     await shot(page, 'live-desktop-mast-foot-main-halyard-selected');
     const main = await tapAt('rope_main_halyard', 0.5);
     check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
     await closeUp(page, CLOSE_UPS.masthead);
-    await page.locator('[data-select="rope_spi_halyard"]').click();
+    await selectFromLines(page, 'rope_spi_halyard');
     await page.waitForTimeout(800);
     await shot(page, 'live-desktop-masthead-spi-halyard-selected');
     await context.close();

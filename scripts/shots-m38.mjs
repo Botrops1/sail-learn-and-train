@@ -8,7 +8,7 @@ import { auditPage } from './a11y-audit.mjs';
 import {
   chooseLanguage,
   closeSettings,
-  isWide,
+  isConsole,
   openSettings,
   setMode,
   showSection,
@@ -46,7 +46,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
   const column = (page, selector) =>
     page.evaluate(
       (sel) =>
-        [...document.querySelectorAll(`${sel} > [data-section]`)]
+        [...document.querySelectorAll(`${sel} [data-section]`)]
           .filter((node) => !node.hidden)
           .map((node) => node.getAttribute('data-section')),
       selector,
@@ -62,14 +62,12 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     const name = viewport.name;
     const { context, page } = await openPage(viewport, `m38 wide ${name}`, `${BOAT}&sel=part_hull`);
     await page.waitForTimeout(1500);
-    check(`${name}: wide layout`, await isWide(page), String(await isWide(page)));
-    const first = await column(page, '.panel-body');
-    const second = await column(page, '[data-testid="second-column"]');
+    check(`${name}: console layout`, await isConsole(page), String(await isConsole(page)));
+    const shown = await column(page, 'body');
     check(
-      `${name}: Easy, column 1 has no Mode and no Settings section`,
-      first.join() === 'ropes,sails,autopilot,engine,place,anchor,harbour,status' &&
-        second.join() === 'conditions,learn',
-      JSON.stringify({ first, second }),
+      `${name}: Easy, no Mode and no Settings section`,
+      !shown.includes('mode') && !shown.includes('settings'),
+      JSON.stringify(shown),
     );
     check(
       `${name}: the mode chip and the gear are in the chip row`,
@@ -87,7 +85,11 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
 
     // The corners.
     const view = await box(page, 'view-top'); // only to know the view's left edge
-    const viewBox = await page.locator('.view').first().boundingBox();
+    const fullBox = await page.locator('.view').first().boundingBox();
+    // M119: the corners are those of the view above the console band.
+    const bandLoc = page.locator('.console:visible');
+    const band = (await bandLoc.count()) ? await bandLoc.first().boundingBox() : null;
+    const viewBox = { ...fullBox, height: fullBox.height - (band ? band.height : 0) };
     const mini = await box(page, 'mini-map');
     const camera = await box(page, 'camera-chip');
     const gear = await box(page, 'settings-button');
@@ -192,7 +194,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await setMode(page, 'learn');
     await page.waitForTimeout(300);
     link = await search(page);
-    const learnColumn = await column(page, '.panel-body');
+    const learnColumn = await column(page, 'body');
     check(
       'Learn: the link has m=learn, column 1 has no Mode and no Settings',
       link.includes('m=learn') &&
@@ -275,7 +277,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(300);
     const status = await page.locator('.action-status').first().innerText();
     check('Share gives its message', status.length > 0, status);
-    // Reset asks twice and empties the Attention history.
+    // Reset asks twice and empties the Attention history. (The open card covers the menu: close it first.)
+    await closeSettings(page);
     await showSection(page, 'conditions');
     await page.locator('label:has([data-testid="boat-mode-sailing"])').click();
     await page.waitForTimeout(500);
@@ -370,13 +373,13 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     // Wide: the open card closes.
     await openSettings(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.waitForFunction(() => document.documentElement.dataset.wide === 'true');
+    await page.waitForFunction(() => document.documentElement.dataset.console === 'wide');
     await page.waitForTimeout(300);
     check('turning wide closes the card', !(await visible(page, 'settings-card')), 'wide');
     await openSettings(page);
     check('the gear opens the card there too', await visible(page, 'settings-content'), 'card');
     await page.setViewportSize({ width: 820, height: 1000 });
-    await page.waitForFunction(() => document.documentElement.dataset.wide !== 'true');
+    await page.waitForFunction(() => document.documentElement.dataset.console !== 'wide');
     await page.waitForTimeout(300);
     await openSettings(page);
     check(

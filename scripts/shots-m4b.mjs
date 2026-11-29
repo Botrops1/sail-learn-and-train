@@ -62,10 +62,10 @@ async function handAndClutch(page, where, station = 'port', key = 'b5') {
   await page.locator(`${drawing(station)} .real-drum`).scrollIntoViewIfNeeded();
   const clutchSel = `${drawing(station)} [data-key="${key}"] .clutch-body`;
   const top = await page
-    .locator('[data-open="true"] > .section-body')
+    .locator('#section-body-ropes')
     .evaluate((el) => el.getBoundingClientRect().top);
   const body = await where(clutchSel);
-  await page.locator('[data-open="true"] > .section-body').evaluate(
+  await page.locator('#section-body-ropes').evaluate(
     (el, delta) => {
       el.scrollTop += delta;
     },
@@ -275,7 +275,7 @@ export async function liveM4bTouchChecks({ openPage, viewports, outDir, prefix, 
 
   // The panel still scrolls when the finger starts on the body of a clutch (only its lever is
   // dragged), and that scroll does not select the clutch.
-  const body = page.locator('[data-open="true"] > .section-body');
+  const body = page.locator('#section-body-ropes');
   await body.evaluate((el) => {
     el.scrollTop = 0;
   });
@@ -330,7 +330,8 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     );
     await page.waitForTimeout(600);
     // The drawing's knobs and the winch must both be on screen: a half-height sheet is too short
-    // now that the Ropes section has a header of its own (M27).
+    // now that the Ropes section has a header of its own (M27). The console keeps it in a drawer.
+    await showSection(page, 'ropes');
     await setSheet(page, 'full');
 
     // Three stations; only the chosen one is shown.

@@ -198,8 +198,26 @@ export async function liveM99Checks({ openPage, problems }) {
     const { context, page } = await open(DESKTOP, 'dblclick water');
     const box = await canvasBox(page);
     const area = await freeArea(page);
-    const x = box.x + box.width * 0.5;
-    const y = box.y + area.top + 0.9 * (area.bottom - area.top);
+    // A spot where the canvas itself is on top: on the console a part's name label can sit over
+    // the middle of the water (M119).
+    let x = box.x + box.width * 0.5;
+    let y = box.y + area.top + 0.9 * (area.bottom - area.top);
+    search: for (const fy of [0.9, 0.85, 0.8, 0.95]) {
+      for (const fx of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+        const cx = box.x + box.width * fx;
+        const cy = box.y + area.top + fy * (area.bottom - area.top);
+        if (
+          await page.evaluate(
+            ([px, py]) => document.elementFromPoint(px, py)?.tagName === 'CANVAS',
+            [cx, cy],
+          )
+        ) {
+          x = cx;
+          y = cy;
+          break search;
+        }
+      }
+    }
     await page.mouse.dblclick(x, y);
     await page.waitForTimeout(800);
     const after = await pose(page);
@@ -225,15 +243,20 @@ export async function liveM99Checks({ openPage, problems }) {
     const box = await canvasBox(page);
     const area = await freeArea(page);
     const centres = await page.evaluate(() => window.__sailDebug.hitCentres());
-    const c = centres.find(
-      (h) =>
-        h.partId.startsWith('fit_') &&
-        h.x > 0 &&
-        h.x < box.width &&
-        h.y > area.top &&
-        h.y < area.bottom,
-    );
-    return c ? { x: box.x + c.x, y: box.y + c.y } : null;
+    // Only a fitting with the canvas on top of it: a name label over it takes the click (M119).
+    for (const h of centres) {
+      if (
+        !h.partId.startsWith('fit_') ||
+        !(h.x > 0 && h.x < box.width && h.y > area.top && h.y < area.bottom)
+      )
+        continue;
+      const free = await page.evaluate(
+        ([px, py]) => document.elementFromPoint(px, py)?.tagName === 'CANVAS',
+        [box.x + h.x, box.y + h.y],
+      );
+      if (free) return { x: box.x + h.x, y: box.y + h.y };
+    }
+    return null;
   };
   {
     const { context, page } = await open(DESKTOP, 'dblclick part');

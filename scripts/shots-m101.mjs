@@ -1,6 +1,6 @@
 // M101 (Keyboard, PHASE_FEEDBACK_SPEC 8.7): live checks for scripts/shots.mjs, on the test clock.
 // No scenes. Keys are pressed after one click on the 3D canvas, so the focus is not on a button.
-import { openSettings, waitForLink } from './ui.mjs';
+import { openSettings, showSection, waitForLink } from './ui.mjs';
 
 export const M101_SCENES = [];
 
@@ -109,6 +109,8 @@ export async function liveM101Checks({ openPage, problems }) {
   // 4. Typing does not trigger keys.
   {
     const { context, page } = await open(DESKTOP, 'typing', `${BASE}&m=learn`);
+    // On the console the Learn list is in a drawer (M119).
+    await showSection(page, 'learn');
     await page.getByTestId('learn-search').click();
     await page.keyboard.type('wsrfhp');
     const typed = await page.getByTestId('learn-search').inputValue();

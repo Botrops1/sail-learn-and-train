@@ -166,7 +166,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await waitForLink(page, ['m=exercise'], ['ex=']);
       await page.reload({ waitUntil: 'networkidle' });
       await page.waitForTimeout(800);
-      if (await isStacked(page)) await showSection(page, 'exercises');
+      await showSection(page, 'exercises');
       const tickAfter = await page
         .getByTestId('exercise-tick-points-of-sail')
         .innerText()
@@ -187,7 +187,8 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await showSection(page, 'exercises');
       await page.getByTestId('exercise-start').click();
       await page.waitForTimeout(500);
-      if (await isStacked(page)) await showSection(page, 'exercises');
+      // Starting closes the Exercises drawer on the console: open it again.
+      await showSection(page, 'exercises');
       await page.getByTestId('exercise-how').click();
       const how = await page.getByTestId('exercise-how-text').isVisible();
       await page.getByTestId('exercise-open').click();

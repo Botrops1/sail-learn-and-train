@@ -9,10 +9,14 @@ import {
   webglAvailable,
 } from '../ui/errorBoundary';
 import { el } from '../ui/dom';
-import { currentLanguage, setLanguage, t } from '../ui/i18n';
+import { currentLanguage, setLanguage, t, type StringKey } from '../ui/i18n';
+import { drawerSections, sectionAvailable, type DrawerId } from '../ui/modes';
 import { createInfoCard } from '../ui/infoCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
+import { createConsole } from '../ui/console';
+import { createMenu } from '../ui/consoleMenu';
+import { removeOldDeviceKeys } from '../ui/deviceSettings';
 import { createLayout } from '../ui/layout';
 import { createMapView } from '../ui/mapView';
 import { createMiniMap, type MiniMap } from '../ui/miniMap';
@@ -64,6 +68,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const store = createStore(initial);
   startUrlSync(store);
 
+  removeOldDeviceKeys();
   const layout = createLayout(host);
   const reportError = installErrorBanner(layout.root);
   // The top area (strip, time bar, clock) is built first: the sheet sizes itself below it. It
@@ -96,6 +101,32 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const settingsCard = createSettingsMenu(chipRow, layout, reopen);
   // The sound (M87): off until the learner switches it on; the engine starts inside a tap.
   const sound = createSoundEngine(store);
+  // The console (a band of blocks along the bottom) and the menu with its one drawer: built once
+  // on every layout, shown on the console layout only (`panel.ts` fills them).
+  const consoleView = createConsole(layout.view, store, layout);
+  const menuLabels: [DrawerId, StringKey][] = [
+    ['exercises', 'menu.exercises'],
+    ['learn', 'menu.learn'],
+    ['lines', 'menu.lines'],
+    ['harbour', 'menu.harbour'],
+    ['conditions', 'menu.conditions'],
+    ['place', 'menu.place'],
+    ['status', 'menu.status'],
+  ];
+  const menu = createMenu(
+    layout.view,
+    store,
+    menuLabels.map(([id, label]) => {
+      const sections = drawerSections(id);
+      return {
+        id,
+        label: t(label),
+        sections,
+        shown: () =>
+          sections.some((section) => sectionAvailable(section, store.getState(), 'console')),
+      };
+    }),
+  );
   const panel: Panel = createPanel(
     layout.panel,
     store,
@@ -105,7 +136,17 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     modePicker,
     { mode: modeCard, settings: settingsCard },
     reopen,
+    { console: consoleView, menu },
   );
+  // The step card and the exercise bar stand where the drawer does, so starting an exercise closes
+  // the Exercises drawer ("Open in Exercises" on the step card brings it back).
+  let wasRunning = store.getState().exercise?.status === 'running';
+  store.subscribe(() => {
+    const running = store.getState().exercise?.status === 'running';
+    if (running && !wasRunning && menu.openId() === 'exercises') menu.close();
+    wasRunning = running;
+    menu.update();
+  });
   const debug = createDebugOverlay(layout.view, store);
 
   // Error boundary (M5): without WebGL, or if the 3D view fails, a message takes its place and
@@ -148,7 +189,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const topChips = el('div', { class: 'top-chips' });
   topRight.append(topChips);
   top.append(topRight);
-  createTimeBar(topRight, layout.view, store, layout);
+  const timeBar = createTimeBar(topRight, layout.view, store, layout);
+  // On the console the time widget stands right of the strip in the top row; on a phone it
+  // belongs to the wrapper of the top right.
+  const placeTimeBar = () => {
+    if (layout.viewport().mode === 'console') top.insertBefore(timeBar, topRight);
+    else topRight.append(timeBar);
+  };
+  layout.onChange(placeTimeBar);
+  placeTimeBar();
   // M116: the capsize card sits above the step card.
   createCapsizeCard(top, store);
   createStepCard(top, store, layout, () => panel.showSection('exercises'));
@@ -262,7 +311,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
           : Infinity;
       const inset = stacked
         ? sheet.cameraInset() + stackPx
-        : viewBox.bottom - Math.min(chipRow.getBoundingClientRect().top, barTop);
+        : viewBox.bottom - Math.min(chipRow.getBoundingClientRect().top, barTop, consoleView.top());
       view.resize(
         layout.view.clientWidth,
         layout.view.clientHeight,
@@ -274,7 +323,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       );
     };
     reframe = resize;
-    new ResizeObserver(resize).observe(layout.view);
+    const observer = new ResizeObserver(resize);
+    observer.observe(layout.view);
+    observer.observe(consoleView.root);
     resize();
   }
   // The history of the short alerts (M36, issue #80). After the camera chip, so that its button

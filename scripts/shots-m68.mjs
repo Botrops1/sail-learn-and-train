@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { FAST, run, setSpeed, toStep5, turn, waitForStep } from './exercise-drive.mjs';
-import { isStacked, showSection } from './ui.mjs';
+import { isConsole, isStacked, showSection } from './ui.mjs';
 
 const START = 'm=exercise&ex=points-of-sail&exp=0&debug=1';
 
@@ -28,7 +28,8 @@ export async function liveM68Checks({ openPage, viewports, outDir, prefix, probl
     }
   };
   const showExercises = async (page) => {
-    if (await isStacked(page)) await showSection(page, 'exercises');
+    // A phone's tab and the console's drawer both hide the exercise controls until opened (M119).
+    if ((await isStacked(page)) || (await isConsole(page))) await showSection(page, 'exercises');
   };
   const rows = (page, kind) => page.locator(`[data-testid="debrief-row"][data-kind="${kind}"]`);
 
