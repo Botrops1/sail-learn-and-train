@@ -23,7 +23,7 @@ export const M13_SCENES = [
     name: 'autopilot',
     query: '?wd=60&ws=12&ms=30&js=100&ap=wind&cam=side-port',
     section: 'autopilot',
-    scrollTo: '[data-section="autopilot"] [data-testid="autopilot"]',
+    scrollTo: '[data-testid="autopilot"]',
     waitMs: 1500,
   },
   {

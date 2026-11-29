@@ -20,8 +20,11 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     const node = page.getByTestId(id).first();
     return (await node.count()) > 0 && (await node.isVisible());
   };
-  const isOpen = async (page, id) =>
-    (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
+  const isOpen = async (page, id) => {
+    // On the console the Helm station is the wheel block, always on screen.
+    if (id === 'helm' && (await isConsole(page))) return visible(page, 'helm-station');
+    return (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
+  };
 
   for (const viewport of [viewports[0], viewports[2]]) {
     const v = viewport.name;
