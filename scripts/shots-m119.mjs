@@ -64,7 +64,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       )
       .count();
     check(
-      'the console: layout, wide, band 240 px at the bottom, blocks filled, sheet and old controls gone',
+      'the console: layout, wide, band 240 px at the bottom, blocks filled, trim rows in the Sails drawer, sheet and old controls gone',
       facts.layout === 'console' &&
         facts.size === 'wide' &&
         !facts.wide &&
@@ -74,7 +74,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         facts.viewWidth === 1440 &&
         facts.wheel &&
         facts.engine &&
-        facts.trim &&
+        !facts.trim &&
         leftover === 0,
       JSON.stringify({ ...facts, sheetHidden, leftover }),
     );
