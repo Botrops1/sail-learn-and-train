@@ -3,6 +3,7 @@
 import path from 'node:path';
 import {
   closeSettings,
+  isConsole,
   openSettings,
   sectionShown,
   setCamera,
@@ -150,11 +151,15 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
     await waitUrl(page);
     check(`${v} step 5 %`, (await search(page)).includes('vg=55'), await search(page));
     // Owner, PR 144: the wheel is in the Steering section (the autopilot's), not in the rope list.
-    await showSection(page, 'autopilot');
-    await page.getByRole('button', { name: 'Turn the wheel to starboard' }).click();
-    await page.getByRole('button', { name: 'Turn the wheel to starboard' }).click();
-    await waitUrl(page);
-    check(`${v} wheel +2 steps`, (await search(page)).includes('rd=10'), await search(page));
+    // M120: the console's wheel block has no step buttons (the boat is held here, so its wheel
+    // is locked while the autopilot is on); its drag and keys are checked in the m120 group.
+    if (!(await isConsole(page))) {
+      await showSection(page, 'autopilot');
+      await page.getByRole('button', { name: 'Turn the wheel to starboard' }).click();
+      await page.getByRole('button', { name: 'Turn the wheel to starboard' }).click();
+      await waitUrl(page);
+      check(`${v} wheel +2 steps`, (await search(page)).includes('rd=10'), await search(page));
+    }
     await setCamera(page, 'helm');
     await page.waitForTimeout(1200);
     await shot(page, `live-${v}-wheel-10-stbd-helm`);
