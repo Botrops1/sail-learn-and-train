@@ -189,6 +189,13 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | wheel.autoNote | The autopilot is steering. Press Standby to steer. | Der Autopilot steuert. Drücke Standby, um selbst zu steuern. |
 | wheel.short.port | port | Bb |
 | wheel.short.stbd | stbd | Stb |
+| tiller.bow | Bow | Bug |
+| tiller.handle | Tiller | Pinne |
+| tiller.blade | Rudder | Ruder |
+| tiller.centred | Tiller centred | Pinne mittig |
+| tiller.value | Tiller {deg}° to {side} | Pinne {deg}° nach {side} |
+| tiller.turns | The bow turns to {side} | Der Bug dreht nach {side} |
+| tiller.straight | The boat goes straight | Das Boot fährt geradeaus |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Die Pinne nach Steuerbord legen (der Bug dreht nach Backbord) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Die Pinne nach Backbord legen (der Bug dreht nach Steuerbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Pinne und Ruder (das Blatt unter dem Heck des Bootes) bewegen sich gemeinsam, entgegengesetzt zur Richtung des Bugs: Pinne nach Backbord, das Boot dreht nach Steuerbord. Das Boot dreht nur, solange es fährt. |
@@ -1168,6 +1175,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.main | Mainsheet: trim / ease | Großschot: dichter / fieren |
 | keys.jib | Jib sheet: trim / ease | Fockschot: dichter / fieren |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot ein (hält diesen Kurs) / aus |
+| keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Bugstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Heckstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | In einer Übung: die Zeilen der Schrittleiste, ihre Knöpfe und „Zeig es mir“ |

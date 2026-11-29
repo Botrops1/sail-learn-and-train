@@ -138,6 +138,17 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
       /ahead/i.test(status) && rpm > 800,
       `${status} ${rpm}`,
     );
+    // The arrow keys work on their own too, with nothing focused: ↓ takes the lever back.
+    const before = await tid(page, 'engine-lever').inputValue();
+    await page.evaluate(() => document.activeElement?.blur());
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(300);
+    const after = await tid(page, 'engine-lever').inputValue();
+    check(
+      'the arrow keys move the engine lever (↓ lowers it)',
+      Number(after) < Number(before),
+      `${before} -> ${after}`,
+    );
     await context.close();
   }
 
@@ -168,11 +179,13 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
     const inert = await tid(page, 'helm-controls').evaluate((node) => node.hasAttribute('inert'));
     await tid(page, 'helm-go').click();
     await page.waitForTimeout(6000);
+    // The engine block is covered the same way, and the engine keys do nothing there.
+    const engineAway = await tid(page, 'engine-away').isVisible();
     const done = !(await tid(page, 'helm-away').isVisible());
     check(
       'Realistic away: the layer covers; Go to the helm walks there',
-      away && inert && done,
-      `${away} ${inert} ${done}`,
+      away && inert && engineAway && done,
+      `${away} ${inert} ${engineAway} ${done}`,
     );
     await context.close();
   }

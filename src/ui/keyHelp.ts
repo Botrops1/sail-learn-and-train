@@ -16,6 +16,7 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
   [['W', 'S'], 'keys.main'],
   [['R', 'F'], 'keys.jib'],
   [['P'], 'keys.autopilot'],
+  [['↑', '↓'], 'keys.engine'],
   [['A', 'D'], 'keys.bowThruster'],
   [['J', 'L'], 'keys.sternThruster'],
   [['1–4', 'Space', 'Enter'], 'keys.bar'],
@@ -26,6 +27,7 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
 function keyApplies(text: StringKey): boolean {
   if (text === 'keys.jib') return hasFeature('jib');
   if (text === 'keys.autopilot') return hasFeature('autopilot');
+  if (text === 'keys.engine') return hasFeature('engine');
   if (text === 'keys.bowThruster' || text === 'keys.sternThruster') {
     return boat.hull.thrusters.length > 0;
   }

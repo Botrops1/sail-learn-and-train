@@ -27,7 +27,7 @@ export interface ConsoleView {
   root: HTMLElement;
   /** The block's element: a title row (`.console-title`), then the sections placed in it. */
   slot(id: BlockId): HTMLElement;
-  /** The smallest top of the band and of the sails strip, for the camera (CSS px, window). */
+  /** The top of the band, for the camera (CSS px, window). The sails strip stands in the chip row. */
   top(): number;
 }
 
@@ -60,7 +60,8 @@ export function createConsole(
     if (hiddenAtStart.includes(id)) slot.hidden = true;
     slots.set(id, slot);
   }
-  // M120: the sails slot is a strip over the wheel and engine blocks, not a block of the band.
+  // The sails slot is a strip in the chip row over the band (with the mini-map and the mode,
+  // camera and sound chips), not a block of the band.
   const strip = slots.get('sails') as HTMLElement;
   const band = el(
     'div',
@@ -70,9 +71,13 @@ export function createConsole(
   const root = el(
     'section',
     { class: 'console', 'data-testid': 'console', 'aria-label': t('console.label') },
-    [band, strip],
+    [band],
   );
   view.append(root);
+  // The strip stands first in the chip row: free room between the mini-map and the chips is its.
+  const chipRow = view.querySelector('.view-bottom');
+  if (chipRow) chipRow.prepend(strip);
+  else view.append(strip);
 
   // The strip: one button per sail with its state in words, and More (the Sails drawer).
   const sailButtons = new Map<string, HTMLButtonElement>();
@@ -83,7 +88,15 @@ export function createConsole(
   );
   more.addEventListener('click', () => hooks.openSails?.());
   strip.append(more);
+  /** A strip with no room for the sail names shows the state words only. */
+  const fit = () => {
+    if (strip.hidden) return;
+    delete strip.dataset.compact;
+    if (strip.scrollWidth > strip.clientWidth + 1) strip.dataset.compact = 'true';
+  };
+  let changed = false;
   const refreshStrip = (state: Parameters<typeof sailsStatus>[0]) => {
+    changed = false;
     const list = sailsStatus(state);
     for (const [key, button] of sailButtons) {
       if (!list.some((entry) => entry.sail === key)) {
@@ -111,49 +124,40 @@ export function createConsole(
       }
       button.dataset.tone = entry.tone;
       const [, nameNode, wordNode] = Array.from(button.children);
-      if (nameNode && nameNode.textContent !== entry.name) nameNode.textContent = entry.name;
-      if (wordNode && wordNode.textContent !== entry.word) wordNode.textContent = entry.word;
+      if (nameNode && nameNode.textContent !== entry.name) {
+        nameNode.textContent = entry.name;
+        changed = true;
+      }
+      if (wordNode && wordNode.textContent !== entry.word) {
+        wordNode.textContent = entry.word;
+        changed = true;
+      }
       button.setAttribute('aria-label', `${entry.name}: ${entry.word}`);
     }
     // A button list in order of the sails.
     for (const entry of list) strip.insertBefore(sailButtons.get(entry.sail) as HTMLElement, more);
+    // Only a new word can change the width (the check reads the layout).
+    if (changed) fit();
   };
   store.subscribe(refreshStrip);
   refreshStrip(store.getState());
 
-  /** The strip stands over the wheel and engine blocks: its sides follow theirs. */
-  const placeStrip = () => {
-    const wheel = slots.get('wheel');
-    const engine = slots.get('engine');
-    const rootBox = root.getBoundingClientRect();
-    const boxes = [wheel, engine]
-      .filter((slot): slot is HTMLElement => Boolean(slot) && !slot?.hidden)
-      .map((slot) => slot.getBoundingClientRect())
-      .filter((box) => box.width > 0);
-    if (boxes.length === 0 || rootBox.width === 0) return;
-    const left = Math.min(...boxes.map((box) => box.left));
-    const right = Math.max(...boxes.map((box) => box.right));
-    strip.style.left = `${left - rootBox.left}px`;
-    strip.style.width = `${right - left}px`;
-  };
   const apply = () => {
-    root.hidden = layout.viewport().mode !== 'console';
-    placeStrip();
+    const onConsole = layout.viewport().mode === 'console';
+    root.hidden = !onConsole;
+    strip.hidden = !onConsole;
+    fit();
   };
   layout.onChange(apply);
   apply();
-  window.addEventListener('resize', placeStrip);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(placeStrip).observe(root);
+  window.addEventListener('resize', fit);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fit).observe(view);
+  }
 
   return {
     root,
     slot: (id) => slots.get(id) as HTMLElement,
-    top: () => {
-      let top = band.getBoundingClientRect().top;
-      const sails = slots.get('sails');
-      // From M120 the sails slot may stand outside the band, over it.
-      if (sails && !band.contains(sails)) top = Math.min(top, sails.getBoundingClientRect().top);
-      return top;
-    },
+    top: () => band.getBoundingClientRect().top,
   };
 }

@@ -1,6 +1,7 @@
 import type { AppState, Store } from '../app/store';
 import { thrusterEnds, thrusterSpeedFactor, type ThrustDir } from '../model/thrusters';
 import { el, isTypingTarget } from './dom';
+import { helmCovered } from './helmAway';
 import { t, type StringKey } from './i18n';
 import { setText } from './stepper';
 import { barRowsFor, barShown } from '../app/exerciseBar';
@@ -51,7 +52,7 @@ const KEYS: Record<string, readonly [End, ThrustDir]> = {
  */
 function thrusterKeysOn(state: AppState, onConsole = false): boolean {
   // M120: on the console the joysticks are in the engine block in every mode.
-  if (onConsole) return hasAnyThruster();
+  if (onConsole) return hasAnyThruster() && !helmCovered(state);
   if (state.appMode === 'harbour') return true;
   const run = state.exercise;
   if (run === null || !barShown(state)) return false;

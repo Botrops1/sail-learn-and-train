@@ -2,6 +2,7 @@ import type { AppState, Store } from '../app/store';
 import { boat, hasFeature } from '../model/boat';
 import { createStartStopButton, gearText, leverText, rpmNumber } from './enginePanel';
 import { el } from './dom';
+import { createHelmAway } from './helmAway';
 import { t } from './i18n';
 import { setText } from './stepper';
 import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrusterPanel';
@@ -94,14 +95,18 @@ export function createConsoleEngine(store: Store): HTMLElement {
     ]),
     el('div', { class: 'engine-side' }, [startStop.button, tach, status, startStop.note]),
   ]);
-  root.append(column);
+  // Realistic ropes: until the captain stands at the helm a layer covers the lever, Start / Stop and
+  // the thrusters (`display: contents` keeps the block's own layout).
+  const helmAway = createHelmAway(store, 'engine');
+  const controls = el('div', { class: 'engine-controls' }, [column]);
+  root.append(controls, helmAway.layer);
   const thrusterStatus = el('p', {
     class: 'thrusters-status',
     'data-testid': 'thrusters-status',
     'aria-live': 'polite',
   });
   if (hasAnyThruster()) {
-    root.append(
+    controls.append(
       el('div', { class: 'engine-thrusters', 'data-testid': 'thrusters-block' }, [
         createThrusterPair(store, 'section'),
         thrusterStatus,
@@ -127,6 +132,7 @@ export function createConsoleEngine(store: Store): HTMLElement {
     }
     root.dataset.gear = state.engine.gear;
     lever.setAttribute('aria-valuetext', leverText(state.engine.leverPct));
+    helmAway.sync(state, controls);
   };
   store.subscribe(refresh);
   refresh(store.getState());

@@ -189,6 +189,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | wheel.autoNote | The autopilot is steering. Press Standby to steer. | Autopiloten styrer. Trykk Standby for å styre selv. |
 | wheel.short.port | port | babord |
 | wheel.short.stbd | stbd | styrbord |
+| tiller.bow | Bow | Baug |
+| tiller.handle | Tiller | Rorpinne |
+| tiller.blade | Rudder | Ror |
+| tiller.centred | Tiller centred | Rorpinnen midtstilt |
+| tiller.value | Tiller {deg}° to {side} | Rorpinne {deg}° mot {side} |
+| tiller.turns | The bow turns to {side} | Baugen svinger mot {side} |
+| tiller.straight | The boat goes straight | Båten går rett frem |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Flytt rorpinnen mot styrbord (baugen svinger mot babord) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Flytt rorpinnen mot babord (baugen svinger mot styrbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Rorpinnen og roret (bladet under bakenden av båten) beveger seg sammen, motsatt vei av der baugen skal: rorpinnen mot babord, båten svinger mot styrbord. Båten svinger bare mens den er i fart. |
@@ -1168,6 +1175,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.main | Mainsheet: trim / ease | Storskjøt: stram / gi ut |
 | keys.jib | Jib sheet: trim / ease | Fokkeskjøt: stram / gi ut |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot på (holder denne kursen) / av |
+| keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Baugpropell til babord / styrbord (havnemodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Akterpropell til babord / styrbord (havnemodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | I en øvelse: trinnlinjens rader, knappene deres og Vis meg |

@@ -7,8 +7,8 @@ import { wheelTurnDeg } from '../model/steering';
 import { createAutopilotPanel } from './autopilotPanel';
 import { createCapsizeLockedLine, lockWhileCapsized } from './capsizePanel';
 import { el } from './dom';
-import { t, type StringKey } from './i18n';
-import { walkText } from './realisticPanel';
+import { t } from './i18n';
+import { createHelmAway } from './helmAway';
 import { setText } from './stepper';
 
 /** Wheel degrees for one degree of rudder (12.857 on the Hanse: 2.5 turns for 70 degrees). */
@@ -76,18 +76,46 @@ function wheelDrawing(): { root: SVGSVGElement; rotor: SVGGElement } {
   return { root, rotor };
 }
 
-/** The dinghy's tiller drawing (160 × 120): the stock from the hull to the end, at `angle`. */
+/**
+ * The dinghy's tiller drawing (160 × 120), seen from above with the bow up: the hull, and on the
+ * transom the pivot of the tiller. The handle (forward of the pivot, in the cockpit) and the rudder
+ * blade (aft of it, in the water) are one piece that turns about the pivot: the handle follows the
+ * finger, the blade swings the other way. The words stay still.
+ */
 function tillerDrawing(): { root: SVGSVGElement; stick: SVGGElement } {
+  const label = (
+    x: number,
+    y: number,
+    anchor: string,
+    key: 'tiller.bow' | 'tiller.handle' | 'tiller.blade',
+  ) => {
+    const node = svg('text', {
+      x: String(x),
+      y: String(y),
+      'text-anchor': anchor,
+      class: 'tiller-label',
+    });
+    node.textContent = t(key);
+    return node;
+  };
   const stick = svg('g', { class: 'tiller-stick' }, [
-    svg('line', { x1: '80', y1: '16', x2: '80', y2: '104', class: 'tiller-bar' }),
-    svg('circle', { cx: '80', cy: '104', r: '6', class: 'wheel-mark' }),
+    svg('rect', { x: '77', y: '84', width: '6', height: '24', rx: '2', class: 'tiller-blade' }),
+    svg('line', { x1: '80', y1: '84', x2: '80', y2: '36', class: 'tiller-bar' }),
+    svg('circle', { cx: '80', cy: '36', r: '7', class: 'wheel-mark' }),
   ]);
   const root = svg(
     'svg',
     { viewBox: '0 0 160 120', class: 'tiller-drawing', 'aria-hidden': 'true' },
     [
-      svg('rect', { x: '60', y: '8', width: '40', height: '10', rx: '4', class: 'tiller-hull' }),
+      svg('path', {
+        d: 'M80 18 C102 32 108 54 108 84 L52 84 C52 54 58 32 80 18 Z',
+        class: 'tiller-hull',
+      }),
       stick,
+      svg('circle', { cx: '80', cy: '84', r: '3', class: 'tiller-pivot' }),
+      label(80, 11, 'middle', 'tiller.bow'),
+      label(118, 40, 'start', 'tiller.handle'),
+      label(92, 116, 'start', 'tiller.blade'),
     ],
   );
   return { root, stick };
@@ -131,8 +159,11 @@ export function createConsoleWheel(store: Store): HTMLElement {
   ]);
   const caps = el('span', { class: 'wheel-keys' }, [keyCap('←'), keyCap('→')]);
   const readout = el('div', { class: 'wheel-readout' }, [angle, caps]);
-
+  // The dinghy says which way the bow goes, since the tiller moves the other way.
+  const turns = el('span', { class: 'tiller-turns', 'data-testid': 'tiller-turns' });
   const controls: HTMLElement[] = [grip, readout, note];
+  if (dinghy) controls.splice(2, 0, turns);
+
   if (dinghy) controls.unshift(createCapsizeLockedLine(store));
   const side = el('div', { class: 'wheel-side' });
   if (hasFeature('autopilot')) side.append(autopilotPanelWithKey(store));
@@ -143,17 +174,8 @@ export function createConsoleWheel(store: Store): HTMLElement {
   if (dinghy) lockWhileCapsized(store, row);
 
   // Realistic ropes: until the captain stands at the helm a layer covers the controls.
-  const away = el('p', { class: 'helm-away-text', 'data-testid': 'helm-away' });
-  const go = el('button', { type: 'button', class: 'console-button', 'data-testid': 'helm-go' }, [
-    t('real.helm.go'),
-  ]);
-  go.addEventListener('click', () =>
-    store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } }),
-  );
-  const layer = el('div', { class: 'helm-layer', 'data-testid': 'helm-layer', hidden: '' }, [
-    away,
-    go,
-  ]);
+  const helmAway = createHelmAway(store, 'helm');
+  const layer = helmAway.layer;
   const controlsBox = el('div', { class: 'helm-controls', 'data-testid': 'helm-controls' }, [row]);
   const root = el('div', { class: 'console-wheel' }, [controlsBox, layer]);
 
@@ -238,10 +260,21 @@ export function createConsoleWheel(store: Store): HTMLElement {
     const off = autopilotOn(state);
     const locked = off || capsized(state);
     if (wheel) wheel.rotor.setAttribute('transform', `rotate(${wheelTurnDeg(rudder)} 60 60)`);
-    if (tiller) tiller.stick.setAttribute('transform', `rotate(${tillerAngleDeg(rudder)} 80 16)`);
+    if (tiller) tiller.stick.setAttribute('transform', `rotate(${tillerAngleDeg(rudder)} 80 84)`);
     const deg = Math.abs(rounded);
     const sideWord = t(rounded > 0 ? 'wheel.short.stbd' : 'wheel.short.port');
-    setText(angle, rounded === 0 ? t('wheel.centred') : `${deg}° ${sideWord}`);
+    if (dinghy) {
+      // The handle goes to the side the finger goes; the bow goes the other way (PT-75).
+      const handleSide = t(rounded > 0 ? 'wind.side.port' : 'wind.side.starboard');
+      const bowSide = t(rounded > 0 ? 'wind.side.starboard' : 'wind.side.port');
+      setText(
+        angle,
+        rounded === 0 ? t('tiller.centred') : t('tiller.value', { deg, side: handleSide }),
+      );
+      setText(turns, rounded === 0 ? t('tiller.straight') : t('tiller.turns', { side: bowSide }));
+    } else {
+      setText(angle, rounded === 0 ? t('wheel.centred') : `${deg}° ${sideWord}`);
+    }
     grip.setAttribute('aria-valuenow', String(rounded));
     grip.setAttribute(
       'aria-valuetext',
@@ -258,22 +291,8 @@ export function createConsoleWheel(store: Store): HTMLElement {
 
     // Realistic ropes: the layer, until the captain stands at the helm.
     const real = state.realistic;
-    const realistic = state.settings.ropesMode === 'realistic';
-    root.dataset.station = realistic ? real.station : '';
-    const covered = realistic && (real.station !== 'helm' || real.walk !== null);
-    layer.hidden = !covered;
-    controlsBox.toggleAttribute('inert', covered);
-    go.hidden = real.walk !== null || !covered;
-    if (covered) {
-      setText(
-        away,
-        real.walk
-          ? walkText(real.walk)
-          : t('real.helm.away', {
-              station: t(`real.station.${real.station}` as StringKey),
-            }),
-      );
-    }
+    root.dataset.station = state.settings.ropesMode === 'realistic' ? real.station : '';
+    helmAway.sync(state, controlsBox);
   };
   store.subscribe(refresh);
   refresh(store.getState());

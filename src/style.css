@@ -5715,9 +5715,8 @@ html[data-layout='console'] {
   --console-warn: #f0b429;
   --console-radius: 12px;
   --console-h: 296px;
-  /* The sails strip (40 px) stands over the band: the chips, the cards and the camera clear it. */
-  --console-strip-h: 44px;
-  --console-inset: calc(var(--console-h) + var(--console-strip-h));
+  /* The sails strip stands in the chip row, so the row is the only thing over the band. */
+  --console-inset: var(--console-h);
   --console-wheel-w: 360px;
   --console-engine-w: 380px;
 }
@@ -5730,6 +5729,37 @@ html[data-layout='console'][data-console='narrow'] {
 @media (max-height: 719px) {
   html[data-layout='console'] {
     --console-h: 256px;
+  }
+
+  /* A short band has no room for the explaining lines; the buttons say it themselves. */
+  html[data-layout='console'] .console-wheel .autopilot-status,
+  html[data-layout='console'] .console-engine .thrusters-status {
+    display: none;
+  }
+
+  /* The dinghy's Balance card: the buttons say where you sit, so its label goes, and the cards
+     sit closer. */
+  .console[data-boat='dinghy'] #section-body-dinghy {
+    gap: 4px 8px;
+  }
+
+  /* The wheel is as small as in a narrow block, so the autopilot's note still fits under it. */
+  html[data-layout='console'] .wheel-drawing {
+    width: 96px;
+    height: 96px;
+  }
+
+  html[data-layout='console'] .tiller-drawing {
+    width: 144px;
+    height: 108px;
+  }
+
+  .console[data-boat='dinghy'] #section-body-dinghy .place-label {
+    display: none;
+  }
+
+  .console[data-boat='dinghy'] #section-body-dinghy .control {
+    padding: 4px 8px;
   }
 }
 
@@ -5778,8 +5808,8 @@ html[data-layout='console'] .view-top {
 
 .console[data-boat='dinghy'] .console-band {
   grid-template-columns:
-    [port] minmax(220px, 1fr)
-    [wheel] 300px [engine] 260px [starboard] 0 [harbour] 0;
+    [port] minmax(0, 1fr)
+    [wheel] 300px [engine] 340px [starboard] minmax(0, 1fr) [harbour] 0;
 }
 
 html[data-layout='console'][data-console='narrow'] .console-band {
@@ -5791,7 +5821,7 @@ html[data-layout='console'][data-console='narrow'] .console-band {
 html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] .console-band {
   grid-template-columns:
     [port] minmax(0, 1fr)
-    [wheel] 220px [engine] 220px [starboard] 0 [harbour] 0;
+    [wheel] 240px [engine] 300px [starboard] minmax(0, 1fr) [harbour] 0;
 }
 
 .console-block {
@@ -5828,20 +5858,22 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   grid-column: harbour / span 1;
 }
 
-/* The sails strip: over the wheel and engine blocks, its sides set by console.ts. */
+/* The sails strip: one slot of the chip row (first in it), between the mini-map and the chips; it
+   takes the room it needs and no more, and centres itself in the free space. */
 .console-block.console-sails {
-  position: absolute;
-  bottom: var(--console-h);
-  left: 12px;
-  width: 300px;
-  height: var(--console-strip-h);
+  position: static;
+  flex: 0 1 auto;
   flex-direction: row;
-  gap: 4px;
+  gap: 2px;
   align-items: center;
-  padding: 0 8px;
-  border-bottom: 0;
-  border-radius: var(--console-radius) var(--console-radius) 0 0;
-  pointer-events: auto;
+  min-width: 0;
+  min-height: var(--touch);
+  margin: 0 auto;
+  padding: 0 4px;
+}
+
+.console-block.console-sails[data-compact='true'] .sails-name {
+  display: none;
 }
 
 .sails-item,
@@ -6224,18 +6256,63 @@ html[data-console='narrow'] .wheel-drawing {
 
 .tiller-drawing {
   display: block;
-  width: 160px;
-  height: 120px;
+  width: 192px;
+  height: 144px;
 }
 
 .tiller-hull {
-  fill: #5d7385;
+  fill: #3d566b;
+  stroke: #8fb0c6;
+  stroke-width: 2;
 }
 
 .tiller-bar {
   stroke: #c9a46a;
-  stroke-width: 8;
+  stroke-width: 6;
   stroke-linecap: round;
+}
+
+.tiller-blade {
+  fill: #c9a46a;
+}
+
+.tiller-pivot {
+  fill: #eef4f8;
+}
+
+.tiller-label {
+  fill: var(--console-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tiller-turns {
+  color: var(--console-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The dinghy's Balance card: the seat on top, the board and the outhaul side by side, no hints. */
+.console[data-boat='dinghy'] #section-body-dinghy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px;
+  align-content: start;
+  overflow: hidden;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy > :is(.field, .capsize-locked) {
+  grid-column: 1 / -1;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy .hint.explain {
+  display: none;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy .control-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
 
 .wheel-readout {
@@ -6413,22 +6490,30 @@ html[data-console='narrow'] .console-engine .thrusters-status {
 
 /* The engine block. */
 .console-engine {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .console-engine[hidden] {
   display: none;
 }
 
+.engine-controls {
+  display: contents;
+}
+
 .engine-column {
   display: flex;
+  flex: 1 1 0;
   gap: 10px;
-  align-items: flex-start;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
 }
 
 .engine-lever-box {
@@ -6437,27 +6522,22 @@ html[data-console='narrow'] .console-engine .thrusters-status {
   flex-direction: column;
   gap: 4px;
   align-items: center;
+  min-height: 0;
 }
 
-.console-engine {
-  --engine-lever-h: 140px;
-}
-
-html[data-console='narrow'] .console-engine {
-  --engine-lever-h: 100px;
-}
-
+/* The lever takes the height the block has left (down to a short stick), so the block never scrolls. */
 .engine-lever-row {
   display: flex;
+  flex: 1 1 0;
   gap: 6px;
   align-items: stretch;
+  min-height: 56px;
 }
 
 .engine-lever-track {
   position: relative;
   flex: none;
   width: 44px;
-  height: var(--engine-lever-h);
 }
 
 .engine-neutral-band {
@@ -6562,8 +6642,8 @@ html[data-console='wide'] .console-engine {
 }
 
 html[data-console='wide'] .engine-thrusters {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: none;
+  width: 120px;
 }
 
 /* The engine's block title: a dot and "on" while she runs. */
