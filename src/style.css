@@ -5765,10 +5765,9 @@ html[data-layout='console'] .view-top {
 }
 
 .console[data-boat='dinghy'] .console-band {
-  grid-template-columns: [port] minmax(
-      220px,
-      1fr
-    ) [wheel] 300px [engine] 260px [starboard] 0 [harbour] 0;
+  grid-template-columns:
+    [port] minmax(220px, 1fr)
+    [wheel] 300px [engine] 260px [starboard] 0 [harbour] 0;
 }
 
 html[data-layout='console'][data-console='narrow'] .console-band {
@@ -5778,10 +5777,9 @@ html[data-layout='console'][data-console='narrow'] .console-band {
 }
 
 html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] .console-band {
-  grid-template-columns: [port] minmax(
-      0,
-      1fr
-    ) [wheel] 220px [engine] 220px [starboard] 0 [harbour] 0;
+  grid-template-columns:
+    [port] minmax(0, 1fr)
+    [wheel] 220px [engine] 220px [starboard] 0 [harbour] 0;
 }
 
 .console-block {

@@ -50,7 +50,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         height: consoleBox?.height,
         viewWidth: view?.width,
         windowH: window.innerHeight,
-        wheel: has('wheel', 'autopilot-heading'),
+        wheel: has('wheel', 'wheel-grip'),
         engine: has('engine', 'engine-startstop'),
         trim: [...document.querySelectorAll('[data-testid^="console-block-"]')].some((node) =>
           node.querySelector('[data-testid="trim-row-main"]'),
@@ -236,9 +236,9 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const opened = await drawerNow(page);
     await tid(page, 'drawer-close').tap();
     // The steering block scrolls on a tablet: bring the button into view (and let the scroll end), then tap.
-    await tid(page, 'autopilot-heading').scrollIntoViewIfNeeded();
+    await tid(page, 'wheel-grip').scrollIntoViewIfNeeded();
     await page.realWaitForTimeout(600); // a smooth scroll runs on real time, not on the test clock
-    await tid(page, 'autopilot-heading').tap();
+    await tid(page, 'wheel-grip').tap();
     await page.waitForTimeout(600); // the link is written 300 ms (app time) after the change
     let tapLink = '';
     const linked = await waitForLink(page, [], ['ap=off']).then(
@@ -332,12 +332,12 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await tid(page, 'exercise-ropes-easy').click();
     await page.waitForTimeout(300);
     const easy = await page
-      .locator('[data-testid="console-block-wheel"] [data-testid="section-autopilot"]')
+      .locator('[data-testid="console-block-wheel"] [data-testid="autopilot"]')
       .count();
     await tid(page, 'exercise-ropes-realistic').click();
     await page.waitForTimeout(300);
     const helm = await page
-      .locator('[data-testid="console-block-wheel"] [data-testid="section-helm"]')
+      .locator('[data-testid="console-block-wheel"] [data-testid="helm-station"]')
       .count();
     check(
       "an exercise's setup card moves the wheel block between the steering and the Helm station",

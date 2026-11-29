@@ -62,6 +62,8 @@ export async function showSection(page, id) {
       await page.getByTestId(`menu-${place.drawer}`).click();
       await page.getByTestId('drawer').waitFor({ state: 'visible' });
     }
+    // M120: a section the wheel or engine block replaces has no element of its own: its block is on screen.
+    if ('replacedBy' in place) return;
     // No actionability wait (it can take its whole timeout on a section inside a scrolled block).
     await page.evaluate(
       (sectionId) =>
@@ -94,6 +96,9 @@ export async function sectionShown(page, id) {
     const place = await placeOf(page, id);
     if (!place) return false;
     if ('drawer' in place && (await openDrawer(page)) !== place.drawer) return false;
+    if ('replacedBy' in place) {
+      return page.getByTestId(`console-block-${place.replacedBy}`).isVisible();
+    }
     const node = page.getByTestId(`section-${id}`);
     return (await node.count()) > 0 && (await node.isVisible());
   }
