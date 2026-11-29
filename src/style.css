@@ -5982,6 +5982,12 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   background: var(--console-block);
 }
 
+/* The menu (seven items since M120) is taller than the space under the top bar: on the map the
+   orientation switch moves left of it. */
+html[data-layout='console'] .view[data-map] .map-orient-group {
+  right: calc(128px + 12px + 8px);
+}
+
 .console-menu-item {
   min-height: var(--touch);
   padding: 4px 10px;
