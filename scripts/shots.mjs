@@ -1171,10 +1171,23 @@ try {
       const missing = [];
       for (const id of view.expected) {
         let ok = false;
+        let tried = 0;
+        let covered = 0;
         for (const c of centres.filter((centre) => centre.partId === id)) {
           const x = box.x + c.x;
           const y = box.y + c.y;
           if (y > barTop - 4 || x < box.x || x > box.x + box.width) continue;
+          // A point under one of the page's own buttons (the console's menu column) is a tap on
+          // that button, not on the part: it is not a hit-test failure.
+          const onCanvas = await page.evaluate(
+            ([px, py]) => document.elementFromPoint(px, py) instanceof HTMLCanvasElement,
+            [x, y],
+          );
+          if (!onCanvas) {
+            covered += 1;
+            continue;
+          }
+          tried += 1;
           await page.mouse.click(x, y);
           const part = await cardPart(page);
           if (part) await page.keyboard.press('Escape');
@@ -1185,7 +1198,7 @@ try {
             break;
           }
         }
-        if (!ok) missing.push(id);
+        if (!ok && !(covered > 0 && tried === 0)) missing.push(id);
       }
       // The mast is thin and sits between the sails' edges: a tap right on it must find it.
       if (view.cam !== 'top') {

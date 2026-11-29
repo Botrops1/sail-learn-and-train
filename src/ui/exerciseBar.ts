@@ -1064,6 +1064,7 @@ export function createExerciseBar(
   // between the mini-map and the chips when there is room (`data-place="row"`), else it stands
   // over that row (`data-place="above"`), which stays where it is.
   const ROW_MIN_PX = 400;
+  const BAR_MIN_PX = 160;
   const visibleBox = (node: Element | null): DOMRect | null => {
     if (!(node instanceof HTMLElement) || node.hidden || node.offsetParent === null) return null;
     const rect = node.getBoundingClientRect();
@@ -1108,6 +1109,18 @@ export function createExerciseBar(
     stack.style.left = left;
     stack.style.right = right;
     stack.style.bottom = bottom;
+    // The console's band and sails strip leave less room above them: a tall bar (a list of rows)
+    // must not climb into the step card, so it is capped and scrolls inside (M120).
+    const card = stacked ? null : visibleBox(view.querySelector('[data-testid="step-card"]'));
+    if (card && !bar.hidden) {
+      const others = stack.offsetHeight - bar.offsetHeight;
+      const free = stack.getBoundingClientRect().bottom - (card.bottom + 8) - others;
+      bar.style.maxHeight = `${Math.max(BAR_MIN_PX, Math.floor(free))}px`;
+      bar.dataset.capped = 'true';
+    } else if (bar.dataset.capped) {
+      bar.style.maxHeight = '';
+      delete bar.dataset.capped;
+    }
     const px = stack.offsetHeight > 0 ? stack.offsetHeight + 8 : 0;
     const value = stacked ? `${px}px` : '0px';
     const signature = `${place}|${left}|${right}|${bottom}|${value}|${stack.offsetHeight}`;
@@ -1125,6 +1138,8 @@ export function createExerciseBar(
   if (chipRow) watcher.observe(chipRow);
   const miniMap = view.querySelector('[data-testid="mini-map"]');
   if (miniMap) watcher.observe(miniMap);
+  const stepCardBox = view.querySelector('[data-testid="step-card"]');
+  if (stepCardBox) watcher.observe(stepCardBox);
   layout.onChange(measure);
 
   // ---- keys (side and wide layouts) -----------------------------------------------------------

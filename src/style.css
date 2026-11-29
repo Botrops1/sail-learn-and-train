@@ -515,7 +515,13 @@ html[data-layout='console'] .view[data-mini-map] .view-bottom {
   display: flex;
   flex-direction: column;
   width: min(380px, calc(100% - 16px));
-  max-height: min(640px, calc(100% - var(--view-top-h, 0px) - 76px));
+  max-height: min(
+    640px,
+    calc(
+      100% - var(--view-top-h, 0px) - var(--view-bottom-inset, 0px) - var(--exercise-stack-h, 0px) -
+        76px
+    )
+  );
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -5124,6 +5130,12 @@ html[data-layout='console'] .exercise-stack {
 
 .exercise-bar[hidden] {
   display: none;
+}
+
+/* Capped under the step card by the bar's script: the rows scroll inside. */
+.exercise-bar[data-capped] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .exercise-bar-head {
