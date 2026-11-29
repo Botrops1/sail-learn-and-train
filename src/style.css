@@ -5704,7 +5704,7 @@ html[data-layout='console'] {
   --console-radius: 12px;
   --console-h: 240px;
   /* The sails strip (40 px) stands over the band: the chips, the cards and the camera clear it. */
-  --console-strip-h: 40px;
+  --console-strip-h: 44px;
   --console-inset: calc(var(--console-h) + var(--console-strip-h));
   --console-wheel-w: 320px;
   --console-engine-w: 240px;
@@ -5839,7 +5839,7 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   gap: 6px;
   align-items: center;
   min-width: 0;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 8px;
   overflow: hidden;
   border: 0;
@@ -6102,7 +6102,7 @@ html[data-layout='console'] .key-cap {
   background: rgb(150 190 220 / 0.12);
   color: var(--console-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
   text-align: center;
 }
@@ -6393,7 +6393,7 @@ html[data-console='narrow'] .engine-lever {
 
 .engine-unit {
   color: var(--console-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .console-engine .engine-status {

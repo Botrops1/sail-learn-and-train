@@ -4,7 +4,7 @@ import { createStartStopButton, gearText, leverText, rpmNumber } from './engineP
 import { el } from './dom';
 import { t } from './i18n';
 import { setText } from './stepper';
-import { createThrusterPair, hasAnyThruster } from './thrusterPanel';
+import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrusterPanel';
 
 function keyCap(text: string): HTMLElement {
   return el('kbd', { class: 'key-cap' }, [text]);
@@ -81,10 +81,16 @@ export function createConsoleEngine(store: Store): HTMLElement {
     el('div', { class: 'engine-side' }, [startStop.button, tach, status, startStop.note]),
   ]);
   root.append(column);
+  const thrusterStatus = el('p', {
+    class: 'thrusters-status',
+    'data-testid': 'thrusters-status',
+    'aria-live': 'polite',
+  });
   if (hasAnyThruster()) {
     root.append(
       el('div', { class: 'engine-thrusters', 'data-testid': 'thrusters-block' }, [
         createThrusterPair(store, 'section'),
+        thrusterStatus,
       ]),
     );
   }
@@ -96,6 +102,7 @@ export function createConsoleEngine(store: Store): HTMLElement {
     setText(value, leverText(state.engine.leverPct));
     setText(rpm, rpmNumber(state.engine.rpm));
     setText(status, gearText(state));
+    setText(thrusterStatus, thrusterStatusText(state));
     root.dataset.running = String(state.engine.running);
     // The block's title shows a dot and "on" while she runs (CSS reads these).
     const slot = root.closest<HTMLElement>('.console-slot');
