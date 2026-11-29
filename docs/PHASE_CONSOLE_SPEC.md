@@ -35,7 +35,7 @@ Measured from the window's edges, in CSS px. "Band" = the console's bottom band.
 
 | Area | Where | Size |
 |---|---|---|
-| Band | bottom, full width | height `--console-h`: 240 px when `h ≥ 720`, else 208 px |
+| Band | bottom, full width | height `--console-h`: 296 px when `h ≥ 720`, else 256 px (changed in the M120 PR, 8.12 item 9) |
 | Sails strip | sits on the band's top edge, over the wheel and engine blocks, same left and right edges as those two together | 40 px tall |
 | Instruments | top left, 8 px from both edges | as today's strip |
 | Time widget | top left, right of the instrument strip, 8 px gap (moved there from today's top-right group, 7.6) | as today |
@@ -213,7 +213,7 @@ export function consolePlace(id: SectionId, ropes: RopesMode): ConsolePlace;
 </section>
 ```
 
-- `.console` is `position: absolute; left: 0; right: 0; bottom: 0`, `hidden` on the phone layout. The band is `height: var(--console-h)`, padding 12 px, `display: flex; gap: 8px`, background `--console-band` with `backdrop-filter: blur(8px)` and a 1 px top border `--console-edge`. `--console-h` is 240 px, and 208 px under `@media (max-height: 719px)`.
+- `.console` is `position: absolute; left: 0; right: 0; bottom: 0`, `hidden` on the phone layout. The band is `height: var(--console-h)`, padding 12 px, `display: flex; gap: 8px`, background `--console-band` with `backdrop-filter: blur(8px)` and a 1 px top border `--console-edge`. `--console-h` is 296 px (M120, 8.12 item 9; 240 px in M119), and 256 px under `@media (max-height: 719px)` (208 px in M119).
 - **In M119 the sails slot is a block inside the band**, after the engine block (the HTML above); M120 moves it out of the band to become the strip (8.4). Slots `port`, `starboard` and `harbour` stay `hidden` until M121 and M122.
 - Block widths in M119: `wheel` 320 px, `engine` 240 px, `sails` `flex: 1 1 280px`; on the narrow console `wheel` 260 px, `engine` 200 px. A block's content scrolls vertically inside it (`overflow-y: auto`) if taller.
 - Each block gets a title (2.3) from its section's title (`SECTION_TITLES`), in a `div.console-title`.
@@ -235,7 +235,7 @@ export function createMenu(view: HTMLElement, store: Store, items: MenuItem[]): 
 - When the mode becomes Exercise, the Exercises drawer opens through `panel.showSection('exercises')`, which `panel.ts` already calls there. A drawer whose item becomes hidden closes. Nothing else opens a drawer by itself.
 - **Everything at the top right moves left of the menu**: the alert-centre chips and the alert stack keep their present order and gap, with their right edge at `8 + 128 + 8` px from the window's right. The time widget's element moves (on the console layout, by `app.ts`) from `.top-right` to right after the instrument strip in the top-left group, 8 px gap, and back on the phone layout (2.2).
 - The drawer's height is CSS: `max-height: calc(100% - var(--console-h) - 24px)` in M119; from M120 `calc(100% - var(--console-h) - 40px - 24px)` (the sails strip).
-- Menu items are 36 px tall (40 px under `@media (pointer: coarse)`), gap 4 px, padding 6 px; under `@media (max-height: 719px)` the conditions widget (M122) is 96 × 96 at every width, so menu and widget fit above the 208 px band at 560 px tall.
+- Menu items are 36 px tall (40 px under `@media (pointer: coarse)`), gap 4 px, padding 6 px; under `@media (max-height: 719px)` the conditions widget (M122) is 96 × 96 at every width, so menu and widget fit above the 256 px band at 560 px tall.
 
 ### 7.7 Camera framing (`src/app/app.ts`, `resize`)
 
@@ -286,7 +286,7 @@ New `ui.json` keys (English): `console.label` "Boat controls", `menu.label` "Men
 
 **Live checks** (desktop unless named; `openPage(viewport, label, query, { testClock: true })`):
 
-1. `E`: `data-layout` is `console`, `data-console` is `wide`; `console` is visible, its bottom equals the window's height, `.console-band`'s height is 240; `[data-testid="sheet"]` is hidden; the view is 1,440 px wide; `console-block-wheel` contains `autopilot-heading`, `console-block-engine` contains `engine-startstop`, the sails block contains `trim-row-main`; nothing matches `[data-testid^="column-chip-"]`, `[data-testid^="column-grip-"]`, `[data-testid="second-column"]`, `[data-testid="layout-menu"]` or `[data-testid^="section-grip-"]`.
+1. `E`: `data-layout` is `console`, `data-console` is `wide`; `console` is visible, its bottom equals the window's height, `.console-band`'s height is 296 (240 until M120); `[data-testid="sheet"]` is hidden; the view is 1,440 px wide; `console-block-wheel` contains `autopilot-heading`, `console-block-engine` contains `engine-startstop`, the sails block contains `trim-row-main`; nothing matches `[data-testid^="column-chip-"]`, `[data-testid^="column-grip-"]`, `[data-testid="second-column"]`, `[data-testid="layout-menu"]` or `[data-testid^="section-grip-"]`.
 2. Menu: the visible items are, in order, `menu-learn`, `menu-lines`, `menu-harbour`, `menu-conditions`, `menu-place`, `menu-status` (no `menu-exercises` outside Exercise mode). Click `menu-lines`: `drawer` visible with `data-drawer="lines"` and `ropes-easy` inside `drawer-body`; click `menu-learn`: `data-drawer="learn"`; press Escape: `drawer` hidden; click `menu-status`, then `drawer-close`: hidden.
 3. `showSection(page, 'ropes')` opens the Lines drawer and `sectionShown(page, 'ropes')` is true; `showSection(page, 'engine')` leaves the drawer as it was and the engine block in view.
 4. Framing: with `debug=1`, `__sailDebug.project(0, -2.4, 0)` (the keel) and `project(-7.85, 2.2, 0)` (the transom) are above the top of `console` and of the chip row.
@@ -450,6 +450,19 @@ Queries: `S = '?wd=60&ws=12&ms=40&sea=flat'` (sailing, not held: `held=1` freeze
 PR: `Closes #297`. Done when the wheel, autopilot, engine, thrusters and the sails strip work by mouse, finger and keys as 8.2–8.6 say, on the Hanse in both ropes modes and on the dinghy, every test of 8.8 and check of 8.9 passes, `npm run check` passes and CI is green.
 
 Not in this milestone: the line blocks (M121); the harbour block (M122); exercise outlines (M123).
+
+### 8.12 Decided in the M120 PR (recommended; merging accepts it)
+
+1. **Short words and the rpm unit** are new keys, `wheel.short.port`, `wheel.short.stbd` and `engine.rpmUnit`: the existing `wheel.port` ("{deg}° to port") is a sentence, so the short word of 8.2 could not reuse its name.
+2. **The narrow band's side tracks** are `minmax(0, 1fr)`, not the spec's minimums: with the wheel and engine tokens (280 and 230 px) the minimums add up to 806 px, wider than a 768 px screen. The wide band keeps the spec's minimums.
+3. **`--console-inset` includes the sails strip** (44 px, so its buttons are real touch targets): `calc(var(--console-h) + var(--console-strip-h))`; the drawer's height is the inset plus 68 px.
+4. **Both ropes modes place alike**: the wheel block holds the steering in Easy and the Helm station in Realistic; the old sections are taken out of the page on the console (the new blocks keep their test ids).
+5. **The thruster status line** ("Running: bow to starboard") stays under the joysticks in the engine block (hidden on the narrow console, item 9).
+6. **The Russian note** that the autopilot is steering says «Ожидание» for Standby; it stays `draft` until a sailor reads it.
+7. **A `data-boat` attribute** on the console (`hanse508` or `dinghy`) lets the band's widths differ for the dinghy without a second layout.
+8. **Group time.** The m119 group now holds the M120 pages: 200 s recorded, listed in `.github/ci-budget.json` with the reason.
+9. **The band is taller from M120: 296 px (256 px under 720 px of height), not 240 / 208.** The wheel block (wheel, angle, three modes, four turn buttons, Tack) and the engine block (lever, Start, rpm, two joysticks) did not fit 216 px of block height without hiding Wind or the thrusters. On the wide console the wheel is 120 px and the blocks 360 px wide (the four turn buttons then fit one row); on the narrow console the wheel is 96 px beside its angle and note, the thrusters sit side by side under the lever, and the two explaining lines (the autopilot status and the thrusters status) are hidden. Under 720 px of height a block's content scrolls (8.1).
+10. **Decided after the independent review.** (a) The wheel is inert while the dinghy is capsized, as it is while the autopilot steers (`aria-disabled`, no steering sent), like the old tiller slider ("Right the boat first"). (b) The engine lever shows its neutral band (a lighter strip, `neutralBandPct` from the boat file) and the words Ahead and Astern at its ends, so a beginner sees where Neutral is; the wide engine block is 380 px wide for it. (c) The test id of the draggable wheel and tiller is `wheel-drag`; the id `control-ctl_rudder` stays on it, which now carries the slider role and the aria values. The console no longer has the range input `#control-ctl_rudder`: older checks that set it run on the stacked layout.
 
 ## 9. M121: Port and starboard lines
 
