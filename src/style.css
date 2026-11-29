@@ -5702,12 +5702,12 @@ html[data-layout='console'] {
   --console-ok: #4cc38a;
   --console-warn: #f0b429;
   --console-radius: 12px;
-  --console-h: 240px;
+  --console-h: 296px;
   /* The sails strip (40 px) stands over the band: the chips, the cards and the camera clear it. */
   --console-strip-h: 44px;
   --console-inset: calc(var(--console-h) + var(--console-strip-h));
-  --console-wheel-w: 320px;
-  --console-engine-w: 240px;
+  --console-wheel-w: 360px;
+  --console-engine-w: 360px;
 }
 
 html[data-layout='console'][data-console='narrow'] {
@@ -5717,7 +5717,7 @@ html[data-layout='console'][data-console='narrow'] {
 
 @media (max-height: 719px) {
   html[data-layout='console'] {
-    --console-h: 208px;
+    --console-h: 256px;
   }
 }
 
@@ -6177,8 +6177,8 @@ html[data-layout='console'] .joystick-half .key-cap {
 
 .wheel-drawing {
   display: block;
-  width: 132px;
-  height: 132px;
+  width: 120px;
+  height: 120px;
 }
 
 html[data-console='narrow'] .wheel-drawing {
@@ -6245,19 +6245,92 @@ html[data-console='narrow'] .wheel-drawing {
 }
 
 .wheel-note {
-  max-width: 132px;
+  max-width: 120px;
   margin: 0;
   color: var(--console-need);
   font-size: 13px;
   text-align: center;
 }
 
+/* A narrow block: the wheel on the left, its angle and the note on its right. */
+html[data-console='narrow'] .wheel-main {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  justify-items: start;
+}
+
+html[data-console='narrow'] .wheel-main > .wheel-grip {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+
 html[data-console='narrow'] .wheel-note {
-  max-width: 96px;
+  max-width: none;
+  text-align: left;
+}
+
+/* The dinghy's tiller drawing is wider than the wheel: it keeps the column layout. */
+html[data-console='narrow'] .wheel-main:has(.tiller-grip) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
 }
 
 .console-wheel .autopilot {
   margin: 0;
+}
+
+/* The buttons fit the block's width: the three modes in one row, the four turn buttons (value
+   only; the label is the button's aria-label) in one row, Tack under them. A narrow block puts
+   the wheel and its angle on top and Tack in the turn row. */
+.console-wheel .autopilot .segments {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.console-wheel .autopilot-modes {
+  flex-wrap: nowrap;
+}
+
+.console-wheel .autopilot .segment {
+  min-width: 0;
+  padding: 4px 2px;
+}
+
+.console-wheel .autopilot-turn-caption {
+  display: none;
+}
+
+.console-wheel .autopilot-tack {
+  flex: 1 0 100%;
+}
+
+html[data-console='narrow'] .wheel-row {
+  flex-direction: column;
+  gap: 6px;
+}
+
+html[data-console='narrow'] .wheel-side {
+  flex: none;
+  width: 100%;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-turns {
+  flex-wrap: nowrap;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-tack {
+  flex: 1 1 44px;
+}
+
+/* The narrow blocks have no room for the explaining lines; the buttons say it themselves. */
+html[data-console='narrow'] .console-wheel .autopilot-status,
+html[data-console='narrow'] .console-engine .thrusters-status {
+  display: none;
 }
 
 .console-wheel .autopilot-status {
@@ -6357,7 +6430,7 @@ html[data-console='narrow'] .wheel-note {
 }
 
 html[data-console='narrow'] .engine-lever {
-  height: 116px;
+  height: 100px;
 }
 
 .engine-lever-text {
@@ -6411,6 +6484,32 @@ html[data-console='narrow'] .engine-lever {
 
 .engine-thrusters {
   flex: none;
+}
+
+.console-engine .thruster-pair {
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A narrow block has no room beside the lever: the two joysticks sit side by side under it. */
+html[data-console='narrow'] .console-engine .thruster-pair {
+  flex-direction: row;
+  gap: 8px;
+}
+
+html[data-console='narrow'] .console-engine .joystick-track {
+  width: 100px;
+}
+
+/* A wide block has room for the thrusters beside the lever and the Start button. */
+html[data-console='wide'] .console-engine {
+  flex-direction: row;
+  gap: 12px;
+}
+
+html[data-console='wide'] .engine-thrusters {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* The engine's block title: a dot and "on" while she runs. */
