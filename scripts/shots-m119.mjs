@@ -50,7 +50,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         height: consoleBox?.height,
         viewWidth: view?.width,
         windowH: window.innerHeight,
-        wheel: has('wheel', 'wheel-grip'),
+        wheel: has('wheel', 'wheel-drag'),
         engine: has('engine', 'engine-startstop'),
         trim: [...document.querySelectorAll('[data-testid^="console-block-"]')].some((node) =>
           node.querySelector('[data-testid="trim-row-main"]'),

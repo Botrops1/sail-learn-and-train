@@ -1,4 +1,4 @@
-import type { AppState, Store } from '../app/store';
+import { capsized, type AppState, type Store } from '../app/store';
 import { wrap180 } from '../model/angles';
 import { hasFeature, isDinghy } from '../model/boat';
 import { controlSpec } from '../model/controls';
@@ -121,7 +121,7 @@ export function createConsoleWheel(store: Store): HTMLElement {
     'aria-valuemin': String(spec.min),
     'aria-valuemax': String(spec.max),
     'aria-valuenow': '0',
-    'data-testid': 'wheel-grip',
+    'data-testid': 'wheel-drag',
     'data-part-id': 'part_rudder',
   });
   grip.append(drawing);
@@ -164,14 +164,14 @@ export function createConsoleWheel(store: Store): HTMLElement {
     }
   };
   /** True while nothing may move the wheel: the autopilot steers or the dinghy is over. */
-  const inert = () => autopilotOn(store.getState());
+  const inert = () => autopilotOn(store.getState()) || capsized(store.getState());
 
   // Dragging: the wheel by the angle of the finger round its centre, the tiller sideways.
   let drag: { lastPhi: number; lastX: number; pending: number } | null = null;
   let frame = 0;
   const flush = () => {
     frame = 0;
-    if (drag) send(drag.pending);
+    if (drag && !inert()) send(drag.pending);
   };
   const queue = () => {
     if (!frame) frame = window.requestAnimationFrame(flush);
@@ -209,7 +209,7 @@ export function createConsoleWheel(store: Store): HTMLElement {
   });
   const end = (event: PointerEvent) => {
     if (!drag) return;
-    send(drag.pending);
+    if (!inert()) send(drag.pending);
     drag = null;
     grip.releasePointerCapture?.(event.pointerId);
   };
@@ -236,6 +236,7 @@ export function createConsoleWheel(store: Store): HTMLElement {
     const rudder = rudderOf(state);
     const rounded = Math.round(rudder * 10) / 10;
     const off = autopilotOn(state);
+    const locked = off || capsized(state);
     if (wheel) wheel.rotor.setAttribute('transform', `rotate(${wheelTurnDeg(rudder)} 60 60)`);
     if (tiller) tiller.stick.setAttribute('transform', `rotate(${tillerAngleDeg(rudder)} 80 16)`);
     const deg = Math.abs(rounded);
@@ -251,8 +252,8 @@ export function createConsoleWheel(store: Store): HTMLElement {
             side: t(rounded > 0 ? 'wind.side.starboard' : 'wind.side.port'),
           }),
     );
-    grip.setAttribute('aria-disabled', String(off));
-    grip.dataset.inert = String(off);
+    grip.setAttribute('aria-disabled', String(locked));
+    grip.dataset.inert = String(locked);
     note.hidden = !off;
 
     // Realistic ropes: the layer, until the captain stands at the helm.

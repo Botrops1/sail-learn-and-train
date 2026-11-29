@@ -39,7 +39,7 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(desktop, 'm120 wheel drag', E, { testClock: true });
     await page.waitForTimeout(500);
-    const c = await centre(page, 'wheel-grip');
+    const c = await centre(page, 'wheel-drag');
     const radius = c.r * 0.8;
     await page.mouse.move(c.x, c.y - radius);
     await page.mouse.down();
@@ -57,7 +57,7 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
       `${text} ${url}`,
     );
     // Home centres the rudder.
-    await tid(page, 'wheel-grip').focus();
+    await tid(page, 'wheel-drag').focus();
     await page.keyboard.press('Home');
     await page.waitForTimeout(300);
     check('Home centres the wheel', !/rd=[1-9-]/.test(await link(page)), await link(page));
@@ -68,7 +68,7 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(tablet, 'm120 wheel touch', E, { testClock: true });
     await page.waitForTimeout(500);
-    const c = await centre(page, 'wheel-grip');
+    const c = await centre(page, 'wheel-drag');
     const radius = c.r * 0.8;
     const client = await context.newCDPSession(page);
     const point = (x, y) => [{ x, y, id: 1 }];
@@ -103,8 +103,8 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
       .click()
       .catch(() => undefined);
     await page.waitForTimeout(300);
-    const disabled = (await tid(page, 'wheel-grip').getAttribute('aria-disabled')) === 'true';
-    const c = await centre(page, 'wheel-grip');
+    const disabled = (await tid(page, 'wheel-drag').getAttribute('aria-disabled')) === 'true';
+    const c = await centre(page, 'wheel-drag');
     const before = await link(page);
     await page.mouse.move(c.x, c.y - c.r * 0.8);
     await page.mouse.down();
@@ -206,7 +206,7 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
       { testClock: true },
     );
     await page.waitForTimeout(500);
-    const c = await centre(page, 'wheel-grip');
+    const c = await centre(page, 'wheel-drag');
     await page.mouse.move(c.x, c.y);
     await page.mouse.down();
     await page.mouse.move(c.x - 20, c.y);
@@ -216,6 +216,32 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
     const url = await link(page);
     check('the tiller: a 40 px drag left gives 10 degrees', /rd=-?10(&|$)/.test(url), url);
     await setMode(page, 'easy').catch(() => undefined);
+    await context.close();
+  }
+
+  // 9. The dinghy lying over: the tiller does not move (the boat must be righted first).
+  {
+    const { context, page } = await openPage(
+      desktop,
+      'm120 tiller capsized',
+      '?boat=dinghy&wd=-90&ws=12&cap=s&sea=flat&held=1',
+      { testClock: true },
+    );
+    await page.waitForTimeout(500);
+    const c = await centre(page, 'wheel-drag');
+    await page.mouse.move(c.x, c.y);
+    await page.mouse.down();
+    await page.mouse.move(c.x - 20, c.y);
+    await page.mouse.move(c.x - 40, c.y);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    const url = await link(page);
+    const locked = await tid(page, 'wheel-drag').getAttribute('aria-disabled');
+    check(
+      'the tiller is locked while she is over: no rudder in the link',
+      locked === 'true' && /rd=0(&|$)/.test(url),
+      `${locked} ${url}`,
+    );
     await context.close();
   }
 }

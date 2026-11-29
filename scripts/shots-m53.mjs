@@ -109,7 +109,7 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       await waitForWalk(page);
       check(
         `${v} away: Go to the helm shows the controls`,
-        await visible(page, (await isConsole(page)) ? 'wheel-grip' : 'engine-helm'),
+        await visible(page, (await isConsole(page)) ? 'wheel-drag' : 'engine-helm'),
         '',
       );
       check(`${v} away: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');

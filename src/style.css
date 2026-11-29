@@ -5707,7 +5707,7 @@ html[data-layout='console'] {
   --console-strip-h: 44px;
   --console-inset: calc(var(--console-h) + var(--console-strip-h));
   --console-wheel-w: 360px;
-  --console-engine-w: 360px;
+  --console-engine-w: 380px;
 }
 
 html[data-layout='console'][data-console='narrow'] {
@@ -6311,7 +6311,15 @@ html[data-console='narrow'] .wheel-main:has(.tiller-grip) {
 
 html[data-console='narrow'] .wheel-row {
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot .segments {
+  margin-bottom: 3px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-key {
+  margin-top: 0;
 }
 
 html[data-console='narrow'] .wheel-side {
@@ -6419,18 +6427,52 @@ html[data-console='narrow'] .console-engine .thrusters-status {
   align-items: center;
 }
 
+.console-engine {
+  --engine-lever-h: 140px;
+}
+
+html[data-console='narrow'] .console-engine {
+  --engine-lever-h: 100px;
+}
+
+.engine-lever-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.engine-lever-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: var(--engine-lever-h);
+}
+
+.engine-neutral-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+
+.engine-lever-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
 .engine-lever {
   width: 44px;
-  height: 140px;
+  height: 100%;
   margin: 0;
   writing-mode: vertical-lr;
   direction: rtl;
   accent-color: var(--console-accent);
   cursor: pointer;
-}
-
-html[data-console='narrow'] .engine-lever {
-  height: 100px;
 }
 
 .engine-lever-text {

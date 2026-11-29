@@ -1,5 +1,5 @@
 import type { AppState, Store } from '../app/store';
-import { hasFeature } from '../model/boat';
+import { boat, hasFeature } from '../model/boat';
 import { createStartStopButton, gearText, leverText, rpmNumber } from './enginePanel';
 import { el } from './dom';
 import { t } from './i18n';
@@ -72,7 +72,21 @@ export function createConsoleEngine(store: Store): HTMLElement {
 
   const column = el('div', { class: 'engine-column' }, [
     el('div', { class: 'engine-lever-box' }, [
-      lever,
+      el('div', { class: 'engine-lever-row' }, [
+        // The neutral band is shaded across the middle of the track (`neutralBandPct` each side).
+        el('div', { class: 'engine-lever-track' }, [
+          lever,
+          el('div', {
+            class: 'engine-neutral-band',
+            'aria-hidden': 'true',
+            style: `top: ${50 - boat.physics.engine.neutralBandPct / 2}%; height: ${boat.physics.engine.neutralBandPct}%`,
+          }),
+        ]),
+        el('div', { class: 'engine-lever-words', 'aria-hidden': 'true' }, [
+          el('span', {}, [t('engine.ahead')]),
+          el('span', {}, [t('engine.astern')]),
+        ]),
+      ]),
       el('div', { class: 'engine-lever-text' }, [
         el('span', { class: 'engine-lever-keys' }, [keyCap('↑'), keyCap('↓')]),
         value,
