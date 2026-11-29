@@ -305,11 +305,16 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const listed = await page.locator('[data-select="part_rudder"]').count();
       await showSection(page, 'autopilot');
       const wheel = await page
-        .locator('[data-section="autopilot"] [data-part-id="part_rudder"]')
+        .locator(
+          '[data-section="autopilot"] [data-part-id="part_rudder"], [data-testid="console-block-wheel"] [data-part-id="part_rudder"]',
+        )
+        .first()
         .isVisible();
       const autopilot = await page
-        .locator('[data-section="autopilot"]')
-        .getByTestId('autopilot')
+        .locator(
+          '[data-section="autopilot"] [data-testid="autopilot"], [data-testid="console-block-wheel"] [data-testid="autopilot"]',
+        )
+        .first()
         .isVisible();
       check(
         `the wheel is in the Steering section ${name}`,

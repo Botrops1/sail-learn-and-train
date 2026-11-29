@@ -122,6 +122,7 @@ export function createConsoleWheel(store: Store): HTMLElement {
     'aria-valuemax': String(spec.max),
     'aria-valuenow': '0',
     'data-testid': 'wheel-grip',
+    'data-part-id': 'part_rudder',
   });
   grip.append(drawing);
   const angle = el('span', { class: 'wheel-angle', 'data-testid': 'wheel-angle' });

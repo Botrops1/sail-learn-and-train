@@ -27,7 +27,8 @@ export const M6_SCENES = [
     name: 'autopilot',
     query: '?wd=90&ws=12&ms=40&js=100&cam=side-port',
     section: 'autopilot',
-    scrollTo: '[data-testid="autopilot"]',
+    scrollTo:
+      '[data-section="autopilot"] [data-testid="autopilot"], [data-testid="console-block-wheel"] [data-testid="autopilot"]',
     waitMs: 2000,
   },
   {
@@ -39,7 +40,8 @@ export const M6_SCENES = [
     name: 'autopilot-wind',
     query: '?wd=45&ws=12&ms=12&js=0&ap=wind&cam=top',
     section: 'autopilot',
-    scrollTo: '[data-testid="autopilot"]',
+    scrollTo:
+      '[data-section="autopilot"] [data-testid="autopilot"], [data-testid="console-block-wheel"] [data-testid="autopilot"]',
     waitMs: 2000,
   },
 ];

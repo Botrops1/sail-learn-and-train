@@ -5854,6 +5854,7 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
 
 .sails-more {
   flex: none;
+  min-width: 44px;
   margin-left: auto;
   color: var(--console-accent);
   font-weight: 600;

@@ -35,7 +35,12 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     {
       const { context, page } = await open('at helm', '?mode=realistic&st=helm&cam=helm');
       check(`${v} at helm: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
-      const ids = ['helm-station', 'engine-helm', 'thruster-helm', 'windlass-helm'];
+      // The console's wheel block has the engine block beside it (the lever, the thrusters); the
+      // windlass remote is in the harbour drawer (M122).
+      const onConsole = await isConsole(page);
+      const ids = onConsole
+        ? ['helm-station', 'engine-lever']
+        : ['helm-station', 'engine-helm', 'thruster-helm', 'windlass-helm'];
       for (const id of ids) check(`${v} at helm: ${id} shown`, await visible(page, id), id);
       const wheel = page.locator('[data-testid="helm-controls"] [data-part-id="part_rudder"]');
       check(`${v} at helm: the wheel`, await wheel.isVisible(), 'wheel control');
@@ -88,14 +93,25 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
       const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
       check(`${v} away: the line`, away === 'You are at the Port station.', away);
-      check(`${v} away: no controls`, !(await visible(page, 'engine-helm')), 'engine-helm');
+      const controls = (await isConsole(page)) ? 'helm-go' : 'engine-helm';
+      check(
+        `${v} away: no controls`,
+        (await isConsole(page))
+          ? await page.getByTestId('helm-controls').evaluate((node) => node.hasAttribute('inert'))
+          : !(await visible(page, controls)),
+        controls,
+      );
       const before = await page.evaluate(() => window.location.search);
       check(`${v} away: no walk`, !before.includes('st=helm'), before);
       await shot(page, `live-${v}-helm-away`);
       await page.getByTestId('helm-go').click();
       await waitForLink(page, ['st=helm']);
       await waitForWalk(page);
-      check(`${v} away: Go to the helm shows the controls`, await visible(page, 'engine-helm'), '');
+      check(
+        `${v} away: Go to the helm shows the controls`,
+        await visible(page, (await isConsole(page)) ? 'wheel-grip' : 'engine-helm'),
+        '',
+      );
       check(`${v} away: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');
       await context.close();
     }
