@@ -112,9 +112,22 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     openSails: () => late.menu?.open('sails'),
   });
   consoleView.root.dataset.boat = isDinghy() ? 'dinghy' : 'hanse508';
-  // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode.
-  consoleView.slot('wheel').append(createConsoleWheel(store));
-  consoleView.slot('engine').append(createConsoleEngine(store));
+  // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode. They
+  // are in the page on the console layout only: on the phone the sheet's own sections carry the
+  // same test ids and element ids.
+  const wheelBlock = createConsoleWheel(store);
+  const engineBlock = createConsoleEngine(store);
+  const seatBlocks = () => {
+    if (layout.viewport().mode === 'console') {
+      if (!wheelBlock.isConnected) consoleView.slot('wheel').append(wheelBlock);
+      if (!engineBlock.isConnected) consoleView.slot('engine').append(engineBlock);
+    } else {
+      wheelBlock.remove();
+      engineBlock.remove();
+    }
+  };
+  seatBlocks();
+  layout.onChange(seatBlocks);
   const menuLabels: [DrawerId, StringKey][] = [
     ['exercises', 'menu.exercises'],
     ['learn', 'menu.learn'],

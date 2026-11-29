@@ -14,14 +14,15 @@ export const M12_SCENES = [
     name: 'engine-easy',
     query: '?ws=0&eng=1&lv=65&cam=side-port',
     section: 'engine',
-    scrollTo: '[data-section="engine"] [data-testid="engine-panel"]',
+    scrollTo:
+      '[data-section="engine"] [data-testid="engine-panel"], [data-testid="console-engine"]',
     waitMs: 1500,
   },
   {
     // Realistic mode, Helm station: the lever beside the wheel.
     name: 'engine-helm',
     query: '?mode=realistic&st=helm&ws=0&eng=1&lv=65&cam=side-port',
-    scrollTo: '.engine-helm',
+    scrollTo: '.engine-helm, [data-testid="console-engine"]',
     waitMs: 1500,
   },
   {
