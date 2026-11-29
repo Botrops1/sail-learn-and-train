@@ -1,4 +1,5 @@
 import type { AppState, Store } from '../app/store';
+import { hasFeature, isDinghy } from '../model/boat';
 import { entryFor } from '../model/panelEntries';
 import { createAnchorPanel } from './anchorPanel';
 import { createSteeringPanel } from './autopilotPanel';
@@ -217,6 +218,7 @@ export function createPanel(
         if (spot && 'block' in spot)
           inBlock.set(spot.block, [...(inBlock.get(spot.block) ?? []), id]);
         else if (spot && 'drawer' in spot) menu.pane(spot.drawer).append(elementOf(id));
+        // M120: a block of its own (wheel, engine) shows what the section showed.
         else elementOf(id).remove();
         if (spot) sections.get(id)?.setOpen(true);
       }
@@ -326,12 +328,32 @@ export function createPanel(
   /** A block with no available section is hidden. */
   function syncBlocks(): void {
     for (const block of BLOCK_IDS) {
+      // The sails strip is not a block of the band: console.ts fills it.
+      if (block === 'sails') continue;
       const ids = placed.get(block) ?? [];
       const slot = consoleView.slot(block);
+      const title = slot.querySelector<HTMLElement>('.console-title');
+      // M120: the wheel block always stands (the tiller on the dinghy); the engine block stands
+      // where the boat has an engine, or holds the dinghy's Balance section.
+      if (block === 'wheel') {
+        slot.hidden = false;
+        if (title) title.textContent = t(isDinghy() ? 'control.tiller' : 'wheel.title');
+        continue;
+      }
       // The title is the first section that is shown (the dinghy's comes before the engine's).
       const first = ids.find((id) => !sections.get(id)?.element.hidden);
+      if (block === 'engine') {
+        slot.hidden = !hasFeature('engine') && first === undefined;
+        if (title) {
+          title.textContent = hasFeature('engine')
+            ? t('engine.title')
+            : first
+              ? t(SECTION_TITLES[first])
+              : '';
+        }
+        continue;
+      }
       slot.hidden = first === undefined;
-      const title = slot.querySelector<HTMLElement>('.console-title');
       if (title) title.textContent = first ? t(SECTION_TITLES[first]) : '';
     }
   }
@@ -412,6 +434,8 @@ export function createPanel(
       if (spot && 'drawer' in spot) {
         menu.open(spot.drawer);
         section.element.scrollIntoView?.({ block: 'nearest' });
+      } else if (spot && 'replacedBy' in spot) {
+        consoleView.slot(spot.replacedBy).scrollIntoView?.({ block: 'nearest' });
       }
       changed();
       return;
@@ -547,6 +571,7 @@ export function createPanel(
       if (!section) return false;
       if (layoutKind === 'console') {
         const spot = consolePlace(id, store.getState().settings.ropesMode);
+        if (spot && 'replacedBy' in spot) return !consoleView.slot(spot.replacedBy).hidden;
         if (!spot || !section.element.isConnected || section.element.hidden) return false;
         return 'drawer' in spot ? menu.openId() === spot.drawer : true;
       }

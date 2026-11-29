@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCK_IDS } from '../src/ui/console';
+import { WHEEL_DEG_PER_RUDDER_DEG, rudderAfterDrag } from '../src/ui/consoleWheel';
 import { SECTION_IDS, consolePlace, type DrawerId } from '../src/ui/modes';
 
 const DRAWERS: DrawerId[] = [
   'exercises',
   'learn',
   'lines',
+  'sails',
   'harbour',
   'conditions',
   'place',
@@ -40,5 +42,25 @@ describe('M119: where the sections are on the console (PHASE_CONSOLE_SPEC 7.4)',
         if ('block' in place) expect(BLOCK_IDS).toContain(place.block);
       }
     }
+  });
+});
+
+describe('M120: the wheel drag (PHASE_CONSOLE_SPEC 8.3)', () => {
+  it('turns the wheel 12.857 degrees for one degree of rudder (2.5 turns for 70 degrees)', () => {
+    expect(WHEEL_DEG_PER_RUDDER_DEG()).toBeCloseTo(12.857, 3);
+  });
+
+  it('a quarter turn moves the rudder by 7 degrees', () => {
+    expect(rudderAfterDrag(0, 0, 90)).toBeCloseTo(7.0, 2);
+    expect(rudderAfterDrag(0, 0, -90)).toBeCloseTo(-7.0, 2);
+  });
+
+  it('a drag across the bottom takes the short way round', () => {
+    expect(rudderAfterDrag(0, 170, -170)).toBeCloseTo(1.556, 2);
+  });
+
+  it('stops at the rudder stop', () => {
+    expect(rudderAfterDrag(34, 0, 90)).toBe(35);
+    expect(rudderAfterDrag(-34, 0, -90)).toBe(-35);
   });
 });

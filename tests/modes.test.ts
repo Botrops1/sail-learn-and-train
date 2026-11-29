@@ -258,17 +258,18 @@ describe('an exercise hides the sections it does not use (owner, PR 144)', () =>
 
 describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
   it('the steering and the helm share the wheel block, one per ropes mode', () => {
-    expect(consolePlace('autopilot', 'easy')).toEqual({ block: 'wheel' });
-    expect(consolePlace('autopilot', 'realistic')).toBeNull();
-    expect(consolePlace('helm', 'realistic')).toEqual({ block: 'wheel' });
-    expect(consolePlace('helm', 'easy')).toBeNull();
+    // M120: the wheel block is drawn by consoleWheel.ts; the sections it replaces leave the page.
+    for (const ropes of ['easy', 'realistic'] as const) {
+      expect(consolePlace('autopilot', ropes)).toEqual({ replacedBy: 'wheel' });
+      expect(consolePlace('helm', ropes)).toEqual({ replacedBy: 'wheel' });
+    }
   });
 
-  it('engine and balance share the engine block; sails have their own (both ropes modes)', () => {
+  it('the engine block replaces the Engine section, Balance stays in it, Sails is a drawer (both ropes modes)', () => {
     for (const ropes of ['easy', 'realistic'] as const) {
-      expect(consolePlace('engine', ropes)).toEqual({ block: 'engine' });
+      expect(consolePlace('engine', ropes)).toEqual({ replacedBy: 'engine' });
       expect(consolePlace('dinghy', ropes)).toEqual({ block: 'engine' });
-      expect(consolePlace('sails', ropes)).toEqual({ block: 'sails' });
+      expect(consolePlace('sails', ropes)).toEqual({ drawer: 'sails' });
     }
   });
 

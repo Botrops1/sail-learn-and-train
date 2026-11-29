@@ -241,3 +241,47 @@ export function createSailWear(store: Store): HTMLElement {
   refresh(store.getState());
   return root;
 }
+
+/** One sail of the console's sails strip (M120): its name, the word its trim row shows and a colour. */
+export interface SailStatus {
+  sail: 'main' | 'jib' | 'gennaker';
+  /** The registry id of the sail (the Learn entry the strip opens). */
+  partId: string;
+  name: string;
+  word: string;
+  tone: 'ok' | 'warn' | 'muted';
+}
+
+/** The sails the strip lists now: the boat's trim rows, and the gennaker while it flies. */
+export function sailsStatus(state: AppState): SailStatus[] {
+  const { awaDeg } = state.rig.wind;
+  const out: SailStatus[] = sailsOfBoat().map(({ sail, partId }) => {
+    const trim = sailTrim(sail, state.rig, awaDeg);
+    const torn = isTorn(state.sailDamage, sail);
+    const label: TrimState | 'torn' = torn && trim.state !== 'furled' ? 'torn' : trim.state;
+    const family = tone(label);
+    return {
+      sail,
+      partId,
+      name: t(`trim.${sail}`),
+      word: t(`trim.state.${label}`),
+      tone: family === 'good' ? 'ok' : family === 'idle' ? 'muted' : 'warn',
+    };
+  });
+  if (state.gennaker.stage >= 4) {
+    const trimState = gennakerTrimState(state.gennaker, state.rig.gennaker);
+    out.push({
+      sail: 'gennaker',
+      partId: 'sail_gennaker',
+      name: t('gennaker.title'),
+      word: t(`gennaker.trim.${trimState}` as StringKey),
+      tone:
+        trimState === 'good'
+          ? 'ok'
+          : trimState === 'snuffed' || trimState === 'crossing'
+            ? 'muted'
+            : 'warn',
+    });
+  }
+  return out;
+}

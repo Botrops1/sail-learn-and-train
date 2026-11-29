@@ -1,0 +1,113 @@
+import type { AppState, Store } from '../app/store';
+import { hasFeature } from '../model/boat';
+import { createStartStopButton, gearText, leverText, rpmNumber } from './enginePanel';
+import { el } from './dom';
+import { t } from './i18n';
+import { setText } from './stepper';
+import { createThrusterPair, hasAnyThruster } from './thrusterPanel';
+
+function keyCap(text: string): HTMLElement {
+  return el('kbd', { class: 'key-cap' }, [text]);
+}
+
+/**
+ * The engine block of the console (PHASE_CONSOLE_SPEC 8): a vertical lever, Start / Stop, the rpm
+ * and, on a boat that has them, the thruster joysticks, which work whatever the mode. Built only
+ * for a boat with an engine; the dinghy's Balance section is placed in the same block by
+ * `panel.ts`. It reads the state and dispatches `engine` commands.
+ */
+export function createConsoleEngine(store: Store): HTMLElement {
+  const root = el('div', { class: 'console-engine', 'data-testid': 'console-engine' });
+  if (!hasFeature('engine')) {
+    root.hidden = true;
+    return root;
+  }
+  const startStop = createStartStopButton(store);
+  const rpm = el('span', { class: 'engine-rpm', 'data-testid': 'engine-rpm' });
+  const tach = el('span', { class: 'engine-tach', 'data-testid': 'engine-tach' }, [
+    rpm,
+    el('span', { class: 'engine-unit' }, [t('engine.rpmUnit')]),
+  ]);
+  const status = el('p', { class: 'engine-status', 'data-testid': 'engine-status' });
+  status.id = 'engine-status';
+  const value = el('span', { class: 'engine-lever-value', 'data-testid': 'engine-lever-value' });
+
+  const set = (leverPct: number) => {
+    const clamped = Math.max(-100, Math.min(100, leverPct));
+    if (clamped !== store.getState().engine.leverPct) {
+      store.dispatch({ type: 'engine', command: { leverPct: clamped } });
+    }
+  };
+  const nudge = (direction: 1 | -1) => {
+    const state = store.getState();
+    set(state.engine.leverPct + direction * state.settings.step);
+  };
+  // A vertical range input: ahead at the top (`vertical-lr` with `rtl` in the CSS).
+  const lever = el('input', {
+    type: 'range',
+    id: 'engine-lever',
+    class: 'engine-lever',
+    min: '-100',
+    max: '100',
+    step: '1',
+    'data-testid': 'engine-lever',
+    'aria-label': t('engine.lever'),
+    'aria-orientation': 'vertical',
+    'aria-describedby': 'engine-status',
+  });
+  lever.addEventListener('input', () => set(Number(lever.value)));
+  lever.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    nudge(event.key === 'ArrowUp' ? 1 : -1);
+  });
+  lever.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      if (event.deltaY !== 0) nudge(event.deltaY < 0 ? 1 : -1);
+    },
+    { passive: false },
+  );
+
+  const column = el('div', { class: 'engine-column' }, [
+    el('div', { class: 'engine-lever-box' }, [
+      lever,
+      el('div', { class: 'engine-lever-text' }, [
+        el('span', { class: 'engine-lever-keys' }, [keyCap('↑'), keyCap('↓')]),
+        value,
+      ]),
+    ]),
+    el('div', { class: 'engine-side' }, [startStop.button, tach, status, startStop.note]),
+  ]);
+  root.append(column);
+  if (hasAnyThruster()) {
+    root.append(
+      el('div', { class: 'engine-thrusters', 'data-testid': 'thrusters-block' }, [
+        createThrusterPair(store, 'section'),
+      ]),
+    );
+  }
+
+  const refresh = (state: AppState) => {
+    startStop.update(state);
+    const level = String(state.engine.leverPct);
+    if (lever.value !== level) lever.value = level;
+    setText(value, leverText(state.engine.leverPct));
+    setText(rpm, rpmNumber(state.engine.rpm));
+    setText(status, gearText(state));
+    root.dataset.running = String(state.engine.running);
+    // The block's title shows a dot and "on" while she runs (CSS reads these).
+    const slot = root.closest<HTMLElement>('.console-slot');
+    if (slot) {
+      slot.dataset.running = String(state.engine.running);
+      const title = slot.querySelector<HTMLElement>('.console-title');
+      if (title) title.dataset.onLabel = t('engine.on');
+    }
+    root.dataset.gear = state.engine.gear;
+    lever.setAttribute('aria-valuetext', leverText(state.engine.leverPct));
+  };
+  store.subscribe(refresh);
+  refresh(store.getState());
+  return root;
+}

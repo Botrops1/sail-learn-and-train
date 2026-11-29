@@ -65,6 +65,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | menu.exercises | Exercises | Øvelser |
 | menu.learn | Learn | Lær |
 | menu.lines | Lines | Liner |
+| menu.sails | Sails | Seil |
+| sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |
 | menu.conditions | Conditions | Forhold |
 | menu.place | Place | Sted |
@@ -180,6 +182,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | wheel.turnsClockwise | Wheels turned {turns} turns clockwise: the rudder's back edge goes to starboard, so the boat would turn to starboard (right). | Rattene ble vridd {turns} omdreininger med klokken: rorets bakkant går mot styrbord, så båten ville svingt til styrbord (høyre). |
 | wheel.turnsAnticlockwise | Wheels turned {turns} turns anticlockwise: the rudder's back edge goes to port, so the boat would turn to port (left). | Rattene ble vridd {turns} omdreininger mot klokken: rorets bakkant går mot babord, så båten ville svingt til babord (venstre). |
 | wheel.visualOnly | The wheels and the rudder (the blade under the back of the boat) turn together. The boat turns only while she is moving: held still, or stopped, she does not answer the wheel. | Rattene og roret (bladet under bakre del av båten) dreier sammen. Båten svinger bare mens den beveger seg: står den stille eller er stoppet, svarer den ikke på rattet. |
+| wheel.label | Wheel | Ratt |
+| wheel.title | Wheel | Ratt |
+| wheel.valueText | Rudder {deg}° to {side} | Ror {deg}° til {side} |
+| wheel.amidships | Rudder amidships | Roret midtskips |
+| wheel.autoNote | The autopilot is steering. Press Standby to steer. | Autopiloten styrer. Trykk Standby for å styre selv. |
+| wheel.short.port | port | babord |
+| wheel.short.stbd | stbd | styrbord |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Flytt rorpinnen mot styrbord (baugen svinger mot babord) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Flytt rorpinnen mot babord (baugen svinger mot styrbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Rorpinnen og roret (bladet under bakenden av båten) beveger seg sammen, motsatt vei av der baugen skal: rorpinnen mot babord, båten svinger mot styrbord. Båten svinger bare mens den er i fart. |
@@ -604,6 +613,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | engine.neutral | Neutral | Fri |
 | engine.ahead | Ahead | Forover |
 | engine.rpm | {rpm} rpm | {rpm} o/min |
+| engine.rpmUnit | rpm | o/min |
+| engine.title | Engine | Motor |
+| engine.on | on | på |
 | engine.stopped | Engine stopped | Motoren er stoppet |
 | engine.lever | Engine lever | Motorspak |
 | engine.lever.less | Engine lever towards astern | Motorspaken mot akterover |

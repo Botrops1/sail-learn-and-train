@@ -65,6 +65,8 @@
 | menu.exercises | Exercises | Упражнения |
 | menu.learn | Learn | Учёба |
 | menu.lines | Lines | Снасти |
+| menu.sails | Sails | Паруса |
+| sails.more | More | Ещё |
 | menu.harbour | Harbour gear | Швартовное снаряжение |
 | menu.conditions | Conditions | Условия |
 | menu.place | Place | Место |
@@ -180,6 +182,13 @@
 | wheel.turnsClockwise | Wheels turned {turns} turns clockwise: the rudder's back edge goes to starboard, so the boat would turn to starboard (right). | Штурвалы повёрнуты по часовой стрелке, оборотов: {turns}. Задняя кромка пера руля уходит к правому борту, поэтому яхта повернула бы к правому борту (вправо). |
 | wheel.turnsAnticlockwise | Wheels turned {turns} turns anticlockwise: the rudder's back edge goes to port, so the boat would turn to port (left). | Штурвалы повёрнуты против часовой стрелки, оборотов: {turns}. Задняя кромка пера руля уходит к левому борту, поэтому яхта повернула бы к левому борту (влево). |
 | wheel.visualOnly | The wheels and the rudder (the blade under the back of the boat) turn together. The boat turns only while she is moving: held still, or stopped, she does not answer the wheel. | Штурвалы и перо руля (лопасть под кормой яхты) поворачиваются вместе. Яхта поворачивает, только пока движется: если её держат на месте или она остановилась, она не слушается штурвала. |
+| wheel.label | Wheel | Штурвал |
+| wheel.title | Wheel | Штурвал |
+| wheel.valueText | Rudder {deg}° to {side} | Руль {deg}° на {side} |
+| wheel.amidships | Rudder amidships | Руль прямо |
+| wheel.autoNote | The autopilot is steering. Press Standby to steer. | Яхту ведёт автопилот. Нажмите «Ожидание», чтобы рулить самому. |
+| wheel.short.port | port | л/б |
+| wheel.short.stbd | stbd | пр/б |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Переложить румпель к правому борту (нос уйдёт влево) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Переложить румпель к левому борту (нос уйдёт вправо) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Румпель и руль (перо под кормой лодки) двигаются вместе, в сторону, противоположную той, куда идёт нос: румпель влево — лодка поворачивает вправо. Лодка поворачивает только на ходу. |
@@ -604,6 +613,9 @@
 | engine.neutral | Neutral | Нейтраль |
 | engine.ahead | Ahead | Вперёд |
 | engine.rpm | {rpm} rpm | {rpm} об/мин |
+| engine.rpmUnit | rpm | об/мин |
+| engine.title | Engine | Двигатель |
+| engine.on | on | вкл |
 | engine.stopped | Engine stopped | Двигатель остановлен |
 | engine.lever | Engine lever | Рукоятка газ-реверс |
 | engine.lever.less | Engine lever towards astern | Рукоятка газ-реверс к заднему ходу |

@@ -92,22 +92,25 @@ export function layoutKindOf(viewport: Viewport): LayoutKind {
 export type BlockId = 'port' | 'wheel' | 'engine' | 'starboard' | 'harbour' | 'sails';
 /** A drawer of the console menu. */
 export type DrawerId =
-  'exercises' | 'learn' | 'lines' | 'harbour' | 'conditions' | 'place' | 'status';
+  'exercises' | 'learn' | 'lines' | 'sails' | 'harbour' | 'conditions' | 'place' | 'status';
 export type ConsolePlace =
   { block: BlockId } | { drawer: DrawerId } | { replacedBy: BlockId } | null;
 
 /** Where a section is on the console layout (PHASE_CONSOLE_SPEC 7.4). */
-export function consolePlace(id: SectionId, ropes: 'easy' | 'realistic'): ConsolePlace {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- both ropes modes place alike since M120
+export function consolePlace(id: SectionId, _ropes: 'easy' | 'realistic'): ConsolePlace {
   switch (id) {
+    // M120: the wheel block and the engine block are drawn by `consoleWheel.ts` and
+    // `consoleEngine.ts`; the sections they replace are taken out of the page on the console.
     case 'autopilot':
-      return ropes === 'easy' ? { block: 'wheel' } : null;
     case 'helm':
-      return ropes === 'realistic' ? { block: 'wheel' } : null;
+      return { replacedBy: 'wheel' };
     case 'engine':
+      return { replacedBy: 'engine' };
     case 'dinghy':
       return { block: 'engine' };
     case 'sails':
-      return { block: 'sails' };
+      return { drawer: 'sails' };
     case 'ropes':
       return { drawer: 'lines' };
     case 'harbour':

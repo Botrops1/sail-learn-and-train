@@ -153,7 +153,9 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | File | What |
 |---|---|
 | `layout.ts`, `layoutMode.ts`, `dom.ts` | Page layout: `console` (from 800 × 560, not taller than 1.25 × wide; narrow or wide from 1,280 px) or `stacked` (phone), `<html data-layout data-console>`; DOM helpers. |
-| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks (Steering or Helm, Engine, Sails) that hold the sections; the menu at the top right and its one drawer. |
+| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks and the sails strip over it (a button per sail with its trim word, and More); the menu at the top right and its one drawer. |
+| `consoleWheel.ts` | The wheel block: a draggable wheel (the dinghy's tiller), the autopilot buttons, key caps, and the Realistic "away from the helm" layer; `rudderAfterDrag` is the drag's formula. |
+| `consoleEngine.ts` | The engine block: a vertical lever, Start / Stop, rpm, the thruster joysticks (every mode). |
 | `sheet.ts`, `sheetGeometry.ts` | On a phone the panel is a sheet with three heights (peek, half, full), moved by dragging, tapping or keys on its handle or tabs row; tells the 3D view how much of the bottom it covers. `sheetGeometry.ts` is the pure part (heights, snapping). |
 | `i18n.ts` | Strings: `setLanguage`/`currentLanguage`, `t()`, `part()` (name and one-liner), `quoted()`, `formatThousands`. |
 | `panelTabs.ts` | The phone's five tabs (Mode, Controls, Conditions, Learn, Settings) under the sheet's handle; only says which is chosen, `panel.ts` decides what shows. |

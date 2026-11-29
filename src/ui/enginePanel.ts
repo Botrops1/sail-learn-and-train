@@ -38,7 +38,7 @@ export function rpmText(rpm: number): string {
 }
 
 /** The engine's state in words: stopped, or which gear it is in. */
-function gearText(state: AppState): string {
+export function gearText(state: AppState): string {
   const { engine } = state;
   if (!engine.running) return t('engine.stopped');
   if (engine.gear === 'neutral') {

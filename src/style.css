@@ -5703,7 +5703,9 @@ html[data-layout='console'] {
   --console-warn: #f0b429;
   --console-radius: 12px;
   --console-h: 240px;
-  --console-inset: var(--console-h);
+  /* The sails strip (40 px) stands over the band: the chips, the cards and the camera clear it. */
+  --console-strip-h: 40px;
+  --console-inset: calc(var(--console-h) + var(--console-strip-h));
   --console-wheel-w: 320px;
   --console-engine-w: 240px;
 }
@@ -5747,7 +5749,12 @@ html[data-layout='console'] .view-top {
 }
 
 .console-band {
-  display: flex;
+  display: grid;
+  /* The wheel and the engine stand in the middle; the side blocks (M121) share what is left. */
+  grid-template-columns:
+    [port] minmax(200px, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] minmax(200px, 1fr) [harbour] 0;
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   height: 100%;
   padding: 12px;
@@ -5757,10 +5764,29 @@ html[data-layout='console'] .view-top {
   pointer-events: auto;
 }
 
+.console[data-boat='dinghy'] .console-band {
+  grid-template-columns: [port] minmax(
+      220px,
+      1fr
+    ) [wheel] 300px [engine] 260px [starboard] 0 [harbour] 0;
+}
+
+html[data-layout='console'][data-console='narrow'] .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] minmax(0, 1fr) [harbour] 0;
+}
+
+html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] .console-band {
+  grid-template-columns: [port] minmax(
+      0,
+      1fr
+    ) [wheel] 220px [engine] 220px [starboard] 0 [harbour] 0;
+}
+
 .console-block {
   position: relative;
   display: flex;
-  flex: 1 1 200px;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -5772,20 +5798,114 @@ html[data-layout='console'] .view-top {
   color: var(--console-text);
 }
 
+.console-block[data-block='port'] {
+  grid-column: port / wheel;
+}
+
 .console-block[data-block='wheel'] {
-  flex: 0 0 var(--console-wheel-w);
+  grid-column: wheel / engine;
 }
 
 .console-block[data-block='engine'] {
-  flex: 0 0 var(--console-engine-w);
+  grid-column: engine / starboard;
 }
 
-.console-block.console-sails {
-  flex: 1 1 280px;
+.console-block[data-block='starboard'] {
+  grid-column: starboard / harbour;
 }
 
 .console-block[data-block='harbour'] {
-  flex: 0 0 40px;
+  grid-column: harbour / span 1;
+}
+
+/* The sails strip: over the wheel and engine blocks, its sides set by console.ts. */
+.console-block.console-sails {
+  position: absolute;
+  bottom: var(--console-h);
+  left: 12px;
+  width: 300px;
+  height: var(--console-strip-h);
+  flex-direction: row;
+  gap: 4px;
+  align-items: center;
+  padding: 0 8px;
+  border-bottom: 0;
+  border-radius: var(--console-radius) var(--console-radius) 0 0;
+  pointer-events: auto;
+}
+
+.sails-item,
+.sails-more {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--console-text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sails-more {
+  flex: none;
+  margin-left: auto;
+  color: var(--console-accent);
+  font-weight: 600;
+}
+
+.sails-item:hover,
+.sails-more:hover {
+  background: rgb(150 190 220 / 0.14);
+}
+
+.sails-item:focus-visible,
+.sails-more:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.sails-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--console-muted);
+}
+
+.sails-item[data-tone='ok'] .sails-dot {
+  background: var(--console-ok);
+}
+
+.sails-item[data-tone='warn'] .sails-dot {
+  background: var(--console-warn);
+}
+
+.sails-name {
+  color: var(--console-muted);
+}
+
+.sails-name::after {
+  content: ':';
+}
+
+.sails-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+@media (max-width: 479px) {
+  .sails-name {
+    display: none;
+  }
 }
 
 .console-title {
@@ -5902,7 +6022,7 @@ html[data-layout='console'] .view-top {
   width: 380px;
   max-width: calc(100% - 16px - 128px - 8px);
   /* Above the chip row (44 px high, 8 px above the band), which stays tappable. */
-  max-height: calc(100% - var(--console-h) - 68px);
+  max-height: calc(100% - var(--console-inset) - 68px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--console-radius);
@@ -5968,6 +6088,330 @@ html[data-layout='console'] .view-top {
 /* The fold button is hidden in a drawer: an open head is not a tinted bar. */
 .drawer-pane .panel-section[data-open='true'] > .section-head {
   background: none;
+}
+
+/* Key caps: the key that does the same as a control (shown on the console only). */
+.key-cap {
+  display: none;
+}
+
+html[data-layout='console'] .key-cap {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--console-edge);
+  border-radius: 4px;
+  background: rgb(150 190 220 / 0.12);
+  color: var(--console-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+html[data-layout='console'] .joystick-half .key-cap {
+  margin-left: 6px;
+}
+
+/* The wheel block. */
+.console-wheel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.console-wheel .helm-controls {
+  height: 100%;
+}
+
+.wheel-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.wheel-main {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.wheel-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wheel-grip {
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.wheel-grip:active {
+  cursor: grabbing;
+}
+
+.wheel-grip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wheel-grip[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.wheel-drawing {
+  display: block;
+  width: 132px;
+  height: 132px;
+}
+
+html[data-console='narrow'] .wheel-drawing {
+  width: 96px;
+  height: 96px;
+}
+
+.wheel-rim {
+  fill: none;
+  stroke: #c9a46a;
+  stroke-width: 7;
+}
+
+.wheel-spoke {
+  stroke: #c9a46a;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.wheel-hub {
+  fill: #8c6a37;
+}
+
+.wheel-mark {
+  fill: var(--console-accent);
+}
+
+.tiller-grip {
+  border-radius: var(--console-radius);
+}
+
+.tiller-drawing {
+  display: block;
+  width: 160px;
+  height: 120px;
+}
+
+.tiller-hull {
+  fill: #5d7385;
+}
+
+.tiller-bar {
+  stroke: #c9a46a;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.wheel-readout {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-angle {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-keys {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.wheel-note {
+  max-width: 132px;
+  margin: 0;
+  color: var(--console-need);
+  font-size: 13px;
+  text-align: center;
+}
+
+html[data-console='narrow'] .wheel-note {
+  max-width: 96px;
+}
+
+.console-wheel .autopilot {
+  margin: 0;
+}
+
+.console-wheel .autopilot-status {
+  margin: 2px 0 0;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.autopilot-key {
+  display: inline-flex;
+  margin-top: 2px;
+}
+
+/* The Realistic "away from the helm" layer over the block. */
+.helm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgb(10 24 38 / 0.6);
+  text-align: center;
+}
+
+.helm-layer[hidden] {
+  display: none;
+}
+
+.helm-away-text {
+  margin: 0;
+  font-size: 14px;
+}
+
+.console-button {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--console-accent);
+  border-radius: 10px;
+  background: rgb(79 179 232 / 0.18);
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.console-button[hidden] {
+  display: none;
+}
+
+.console-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The engine block. */
+.console-engine {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.console-engine[hidden] {
+  display: none;
+}
+
+.engine-column {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.engine-lever-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.engine-lever {
+  width: 44px;
+  height: 140px;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--console-accent);
+  cursor: pointer;
+}
+
+html[data-console='narrow'] .engine-lever {
+  height: 116px;
+}
+
+.engine-lever-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.engine-lever-keys {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.engine-lever-value {
+  font-weight: 600;
+  text-align: center;
+}
+
+.engine-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.engine-tach {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.engine-tach .engine-rpm {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-unit {
+  color: var(--console-muted);
+  font-size: 12px;
+}
+
+.console-engine .engine-status {
+  margin: 0;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.engine-thrusters {
+  flex: none;
+}
+
+/* The engine's block title: a dot and "on" while she runs. */
+.console-block[data-running='true'] .console-title::after {
+  content: ' ● ' attr(data-on-label);
+  color: var(--console-ok);
 }
 
 @media (prefers-reduced-motion: reduce) {

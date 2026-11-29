@@ -49,7 +49,9 @@ const KEYS: Record<string, readonly [End, ThrustDir]> = {
  * The thruster keys work in Harbour mode, and (M79) while an exercise runs whose current step
  * shows the thrusters row, whether or not the bar is on screen.
  */
-function thrusterKeysOn(state: AppState): boolean {
+function thrusterKeysOn(state: AppState, onConsole = false): boolean {
+  // M120: on the console the joysticks are in the engine block in every mode.
+  if (onConsole) return hasAnyThruster();
   if (state.appMode === 'harbour') return true;
   const run = state.exercise;
   if (run === null || !barShown(state)) return false;
@@ -91,7 +93,8 @@ function guardPage(store: Store): void {
   document.addEventListener('keydown', (event) => {
     if (!(event.code in KEYS) || event.repeat) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
-    if (!thrusterKeysOn(store.getState())) return;
+    if (!thrusterKeysOn(store.getState(), document.documentElement.dataset.layout === 'console'))
+      return;
     if (isTypingTarget(event.target)) return;
     event.preventDefault();
     held.add(event.code);
@@ -127,7 +130,11 @@ export function createThrusterJoystick(
         'aria-keyshortcuts': KEY_NAMES[which][side],
         'aria-pressed': 'false',
       },
-      [side === 'port' ? '◀' : '▶'],
+      [
+        side === 'port' ? '◀' : '▶',
+        // The key that does the same (shown on the console only, M120).
+        el('kbd', { class: 'key-cap', 'aria-hidden': 'true' }, [KEY_NAMES[which][side]]),
+      ],
     );
     // Only a button that started a hold ends it (see holdButton in anchorPanel.ts).
     let holding = false;
