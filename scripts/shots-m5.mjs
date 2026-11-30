@@ -110,7 +110,11 @@ export async function liveM5Checks({
     const selectFromLines = async (p, id) => {
       await showSection(p, 'ropes');
       const item = p.locator(`[data-select="${id}"]`);
-      if ((await item.count()) === 0) return;
+      if ((await item.count()) === 0) {
+        // The camera is still settling after the close-up: let it, as the drawer's opening did.
+        await p.waitForTimeout(800);
+        return;
+      }
       await item.click();
       const close = p.getByTestId('drawer-close');
       if (await close.isVisible()) await close.click();
