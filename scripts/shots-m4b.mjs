@@ -321,7 +321,9 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     page.locator(`[data-station="${station}"] .station-notice`).innerText();
   const settleUrl = (page) => page.waitForTimeout(700);
 
-  for (const viewport of [viewports[0], viewports[2]]) {
+  // The phone only: the console has no Ropes section or station bar (its lines are on the port
+  // and starboard blocks, M121).
+  for (const viewport of [viewports[0]]) {
     const v = viewport.name;
     const { context, page } = await openPage(
       viewport,

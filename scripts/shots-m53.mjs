@@ -46,28 +46,33 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       check(`${v} at helm: the wheel`, await wheel.isVisible(), 'wheel control');
       check(`${v} at helm: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');
       await shot(page, `live-${v}-helm-section`);
-      // Ropes: four stations, none pressed, and the line that says where you are.
-      await showSection(page, 'ropes');
-      const stations = (await page.locator('.station-button').allInnerTexts())
-        .map((text) => text.replace(/\s*!$/, ''))
-        .join('|');
-      check(`${v} at helm: the station bar`, stations === 'Port|Starboard|Mast|Bow', stations);
-      const pressed = await page.locator('.station-button[aria-pressed="true"]').count();
-      check(`${v} at helm: no station pressed`, pressed === 0, `${pressed}`);
-      check(`${v} at helm: real-at-helm shown`, await visible(page, 'real-at-helm'), 'text');
-      problems.push(...(await auditPage(page, `m53 ${v} ropes at helm`)));
+      // Ropes: four stations, none pressed, and the line that says where you are. The console has
+      // no station bar: its lines stand on the port and starboard blocks (M121).
+      if (!onConsole) {
+        await showSection(page, 'ropes');
+        const stations = (await page.locator('.station-button').allInnerTexts())
+          .map((text) => text.replace(/\s*!$/, ''))
+          .join('|');
+        check(`${v} at helm: the station bar`, stations === 'Port|Starboard|Mast|Bow', stations);
+        const pressed = await page.locator('.station-button[aria-pressed="true"]').count();
+        check(`${v} at helm: no station pressed`, pressed === 0, `${pressed}`);
+        check(`${v} at helm: real-at-helm shown`, await visible(page, 'real-at-helm'), 'text');
+        problems.push(...(await auditPage(page, `m53 ${v} ropes at helm`)));
+      }
       await context.close();
     }
 
     // 2. A title tap walks to the helm.
     {
       const { context, page } = await open('stations', '?mode=realistic&st=port');
-      await showSection(page, 'ropes');
-      const stations = (await page.locator('.station-button').allInnerTexts())
-        .map((text) => text.replace(/\s*!$/, ''))
-        .join('|');
-      check(`${v} stations: the bar`, stations === 'Port|Starboard|Mast|Bow', stations);
-      check(`${v} stations: real-at-helm hidden`, !(await visible(page, 'real-at-helm')), 'port');
+      if (!(await isConsole(page))) {
+        await showSection(page, 'ropes');
+        const stations = (await page.locator('.station-button').allInnerTexts())
+          .map((text) => text.replace(/\s*!$/, ''))
+          .join('|');
+        check(`${v} stations: the bar`, stations === 'Port|Starboard|Mast|Bow', stations);
+        check(`${v} stations: real-at-helm hidden`, !(await visible(page, 'real-at-helm')), 'port');
+      }
       // The sheet may still be moving (a CSS transition): let it settle before the title tap.
       await page.realWaitForTimeout(500);
       // The console has no title tap (its blocks have no toggle): the walk is the away layer's
