@@ -206,8 +206,19 @@ interface Row {
   refresh(state: AppState): void;
 }
 
+/** The rope an entry's row names and selects on a side: the gennaker sheet led to that side's winch. */
+export function ropeOnSide(entry: PanelEntry, side: Side, data: BoatData = boat): string {
+  const leads = data.cockpitHardware.winchLeads?.leads ?? [];
+  const own = ownRopes(entry, data);
+  return (
+    leads.find((lead) => lead.station === side && own.includes(lead.ropeId))?.ropeId ??
+    entry.selectId
+  );
+}
+
 function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolean): Row {
   const id = entry.controlId as ControlId;
+  const rope = ropeOnSide(entry, side);
   const view = controlView(id);
   const spec = controlSpec(id);
   const label = t(view.name);
@@ -229,9 +240,9 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   };
   const caps = KEY_CAPS[id];
   const name = el('button', { type: 'button', class: 'console-line-name' }, [
-    part(entry.selectId)?.name ?? label,
+    part(rope)?.name ?? label,
   ]);
-  name.addEventListener('click', () => store.dispatch({ type: 'select', partId: entry.selectId }));
+  name.addEventListener('click', () => store.dispatch({ type: 'select', partId: rope }));
   const value = el('span', { class: 'console-line-value' });
   const less = rowButton(
     '−',
@@ -280,10 +291,10 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
 }
 
 /** One read-only row of the list a side shows while the captain is away (name and value). */
-function createAwayRow(entry: PanelEntry) {
+function createAwayRow(entry: PanelEntry, side: Side) {
   const id = entry.controlId as ControlId;
   const name = el('span', { class: 'console-away-name' }, [
-    part(entry.selectId)?.name ?? t(controlView(id).name),
+    part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name),
   ]);
   const value = el('span', { class: 'console-away-value' });
   const element = el('div', { class: 'console-away-row', 'data-control': id }, [name, value]);
@@ -355,7 +366,7 @@ export function createConsoleLines(
     const keys = entries.map((entry) => entry.key).join(',');
     if (keys === awayKeys) return;
     awayKeys = keys;
-    awayRows = entries.map((entry) => createAwayRow(entry));
+    awayRows = entries.map((entry) => createAwayRow(entry, side));
     awayList.replaceChildren(...awayRows.map((row) => row.element));
   };
 
@@ -432,11 +443,27 @@ export function createConsoleLines(
     setText(walk, text);
     walk.setAttribute('aria-label', text);
   };
+  const showTab = (key: Side) => {
+    if (!tools) return;
+    tools.tab = key;
+    for (const listener of tools.listeners) listener();
+  };
   for (const key of ['port', 'starboard'] as const) {
-    tabButtons[key].addEventListener('click', () => {
-      if (!tools) return;
-      tools.tab = key;
-      for (const listener of tools.listeners) listener();
+    tabButtons[key].addEventListener('click', () => showTab(key));
+    // The tabs pattern: arrows (and Home, End) move to the other tab and focus it.
+    tabButtons[key].addEventListener('keydown', (event) => {
+      const target =
+        event.key === 'ArrowLeft' || event.key === 'Home'
+          ? 'port'
+          : event.key === 'ArrowRight' || event.key === 'End'
+            ? 'starboard'
+            : null;
+      if (!target) return;
+      event.preventDefault();
+      showTab(target);
+      root.ownerDocument
+        .querySelector<HTMLElement>(`[data-tab-off="false"] [data-testid="lines-tab-${target}"]`)
+        ?.focus();
     });
   }
   const again = () => refresh(store.getState());

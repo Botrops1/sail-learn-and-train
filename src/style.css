@@ -6740,13 +6740,16 @@ html[data-console='wide'] .engine-thrusters {
 
 .console-line-step {
   position: relative;
+  display: grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
+  line-height: 1;
 }
 
 /* The key sits in the button's corner, so the line's name keeps its room. */
-.console-line-step .key-cap {
+html[data-layout='console'] .console-line-step .key-cap {
   position: absolute;
   top: 1px;
   right: 2px;

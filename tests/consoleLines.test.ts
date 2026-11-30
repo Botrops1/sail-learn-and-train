@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DINGHY, HANSE_508, boat, useBoat } from '../src/model/boat';
 import { panelEntries } from '../src/model/panelEntries';
-import { linesOfSide, sidesOfEntry } from '../src/ui/consoleLines';
+import { linesOfSide, ropeOnSide, sidesOfEntry } from '../src/ui/consoleLines';
 
 const controlIds = (list: { controlId: string | null }[]) => list.map((entry) => entry.controlId);
 const entryOf = (id: string, data = HANSE_508) => {
@@ -61,5 +61,13 @@ describe('console line blocks (M121, 9.6)', () => {
       expect(controlIds(linesOfSide(side, HANSE_508, 4))).not.toContain('ctl_rudder');
       expect(controlIds(linesOfSide(side, DINGHY.data))).not.toContain('ctl_rudder');
     }
+  });
+
+  it('5: a two-sided gennaker sheet row names and selects the rope led to its own side', () => {
+    const sheet = entryOf('ctl_gennaker_sheet');
+    expect(ropeOnSide(sheet, 'port', HANSE_508)).toBe('rope_gennaker_sheet_port');
+    expect(ropeOnSide(sheet, 'starboard', HANSE_508)).toBe('rope_gennaker_sheet_starboard');
+    const jib = entryOf('ctl_jib_sheet');
+    expect(ropeOnSide(jib, 'starboard', HANSE_508)).toBe(jib.selectId);
   });
 });

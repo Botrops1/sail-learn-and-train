@@ -64,7 +64,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     const d = await number(page, 'line-row-ctl_mainsheet-port');
     check(
       'W moves the main sheet one step in both rows',
-      c === d && c !== a,
+      c === d && c === a - 5,
       `${a} -> ${c} / ${d}`,
     );
     const wheelBefore = await number(page, 'line-row-ctl_jib_sheet');
@@ -76,7 +76,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     const wheelAfter = await number(page, 'line-row-ctl_jib_sheet');
     check(
       'the wheel moves the jib sheet one step',
-      Math.abs(wheelAfter - wheelBefore) === 5,
+      wheelAfter === wheelBefore + 5,
       `${wheelBefore} -> ${wheelAfter}`,
     );
     await context.close();
@@ -155,7 +155,26 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
       outside.length === 0,
       outside.join(', ') || 'yes',
     );
-    // 4. The clutch gesture on the compact drawing.
+    // 4. The clutch gesture on the compact drawing: a first tap selects, a second one works it.
+    const other = page.locator('[data-testid="station-drawing-starboard"] [data-key="a1"]');
+    const otherBefore = await other.getAttribute('aria-label');
+    await other.click();
+    await page.waitForTimeout(500);
+    check(
+      'a first tap selects the clutch and does not open it',
+      (await other.getAttribute('aria-pressed')) === 'true' &&
+        (await other.getAttribute('aria-label')) === otherBefore,
+      `${await other.getAttribute('aria-pressed')} ${await other.getAttribute('aria-label')}`,
+    );
+    await other.click();
+    await page.waitForTimeout(800);
+    check(
+      'a second tap opens it',
+      (await other.getAttribute('aria-label')) !== otherBefore,
+      `${otherBefore}`,
+    );
+    await other.click();
+    await page.waitForTimeout(800);
     const clutch = page.locator('[data-testid="station-drawing-starboard"] [data-key="a5"]');
     const before = await clutch.getAttribute('aria-label');
     await clutch.click();
