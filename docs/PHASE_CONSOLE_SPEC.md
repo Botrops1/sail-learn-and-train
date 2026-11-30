@@ -544,7 +544,7 @@ At a station on the narrow console the block holds the drawing (about 216 px tal
 
 ### 9.7 Browser checks (`scripts/shots-m121.mjs`, new group `m121`, test clock)
 
-**Budget**: new group `m121` (77 groups, the cap). Recorded in `.github/ci-times.json` as 108 s (121 s on the cloud session; the group is at most 120 s). `scripts/ui.mjs` `goToStation(page, station)` on the console layout clicks `station-walk-<station>` for `port` / `starboard` and `helm-go` for `helm`, then `waitForWalk`; for `mast` / `bow` it throws `'no mast or bow station on the console layout'` (the checks that use them run at the phone size, 9.8).
+**Budget**: new group `m121` (77 groups, the cap). Six pages on the test clock, each loading the 3D view: 143 s measured in the cloud session (recorded in `.github/ci-times.json`, reason in `.github/ci-budget.json`; CI measures it again). `scripts/ui.mjs` `goToStation(page, station)` on the console layout clicks `station-walk-<station>` for `port` / `starboard` and `helm-go` for `helm`, then `waitForWalk`; for `mast` / `bow` it throws `'no mast or bow station on the console layout'` (the checks that use them run at the phone size, 9.8).
 
 **Scenes** (desktop and foldable): `lines-easy` (`E`), `lines-realistic` (`E&mode=realistic&st=starboard`), `lines-gennaker` (the M105 group's rigged-gennaker query with `&mode=easy`).
 
