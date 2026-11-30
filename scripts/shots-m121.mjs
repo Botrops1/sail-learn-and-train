@@ -133,7 +133,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
 
   // 3. Realistic at Starboard on the wide console: the card, the band, the clutch, the walk.
   {
-    const query = `${E}&mode=realistic&st=starboard&sel=rope_jib_sheet`;
+    const query = `${E}&mode=realistic&st=starboard&sel=rope_mainsheet`;
     const { context, page } = await openPage(desktop, 'm121 walk', query, { testClock: true });
     await page.waitForTimeout(800);
     check(
@@ -156,31 +156,25 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
       outside.join(', ') || 'yes',
     );
     // 4. The clutch gesture on the compact drawing: a first tap selects, a second one works it.
-    const other = page.locator('[data-testid="station-drawing-starboard"] [data-key="a1"]');
-    const otherBefore = await other.getAttribute('aria-label');
-    await other.click();
+    const clutch = page.locator('[data-testid="station-drawing-starboard"] [data-key="a5"]');
+    const before = await clutch.getAttribute('aria-label');
+    check(
+      'the Genoa sheet clutch is not selected yet',
+      (await clutch.getAttribute('aria-pressed')) === 'false',
+      `${before}`,
+    );
+    await clutch.click();
     await page.waitForTimeout(500);
     check(
       'a first tap selects the clutch and does not open it',
-      (await other.getAttribute('aria-pressed')) === 'true' &&
-        (await other.getAttribute('aria-label')) === otherBefore,
-      `${await other.getAttribute('aria-pressed')} ${await other.getAttribute('aria-label')}`,
+      (await clutch.getAttribute('aria-pressed')) === 'true' &&
+        (await clutch.getAttribute('aria-label')) === before,
+      `${await clutch.getAttribute('aria-pressed')} ${await clutch.getAttribute('aria-label')}`,
     );
-    await other.click();
-    await page.waitForTimeout(800);
-    check(
-      'a second tap opens it',
-      (await other.getAttribute('aria-label')) !== otherBefore,
-      `${otherBefore}`,
-    );
-    await other.click();
-    await page.waitForTimeout(800);
-    const clutch = page.locator('[data-testid="station-drawing-starboard"] [data-key="a5"]');
-    const before = await clutch.getAttribute('aria-label');
     await clutch.click();
     await page.waitForTimeout(800);
     const after = await clutch.getAttribute('aria-label');
-    check('a tap on the clutch opens it', before !== after, `${before} -> ${after}`);
+    check('a second tap opens it', before !== after, `${before} -> ${after}`);
     const box = await clutch.boundingBox();
     if (!box) throw new Error('clutch has no box');
     const x = box.x + box.width / 2;
