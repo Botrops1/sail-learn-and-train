@@ -153,10 +153,11 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | File | What |
 |---|---|
 | `layout.ts`, `layoutMode.ts`, `dom.ts` | Page layout: `console` (from 800 × 560, not taller than 1.25 × wide; narrow or wide from 1,280 px) or `stacked` (phone), `<html data-layout data-console>`; DOM helpers. |
-| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks and the sails strip in the chip row beside the mini-map (a button per sail with its trim word, and More; the words drop out when it does not fit); the menu at the top right and its one drawer. |
+| `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks and the sails strip in the chip row beside the mini-map (a button per sail with its trim word, and More; the words drop out when it does not fit); the menu at the top right and its one drawer; the fold strips of Wheel and Engine at a side station. |
 | `consoleWheel.ts` | The wheel block: a draggable wheel (the dinghy's tiller, drawn from above with the bow up), the autopilot buttons and key caps; `rudderAfterDrag` is the drag's formula. |
 | `consoleEngine.ts` | The engine block: a vertical lever, Start / Stop, rpm, the thruster joysticks (every mode); covered by the helm layer like the wheel. |
-| `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, the Realistic station drawing under a walk layer, and the raised tools. |
+| `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, tabs on a narrow console, and in Realistic the station card (compact drawing with the tools beside it) or the read-only list with a walk button. |
+| `stationCompact.ts` | The compact station drawing of the console's station card: clutches, winch and rope tails in a small SVG, same interface as `stationDrawing.ts`, no drag gestures (the tools carry them). |
 | `helmAway.ts` | The Realistic "away from the helm" layer over the wheel and engine blocks, and `helmCovered` (the keys use it too). |
 | `sheet.ts`, `sheetGeometry.ts` | On a phone the panel is a sheet with three heights (peek, half, full), moved by dragging, tapping or keys on its handle or tabs row; tells the 3D view how much of the bottom it covers. `sheetGeometry.ts` is the pure part (heights, snapping). |
 | `i18n.ts` | Strings: `setLanguage`/`currentLanguage`, `t()`, `part()` (name and one-liner), `quoted()`, `formatThousands`. |
