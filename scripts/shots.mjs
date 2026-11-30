@@ -96,6 +96,7 @@ import { liveM116Checks, M116_SCENES } from './shots-m116.mjs';
 import { liveM117Checks, M117_SCENES } from './shots-m117.mjs';
 import { liveM118Checks, M118_SCENES } from './shots-m118.mjs';
 import { liveM119Checks, M119_SCENES } from './shots-m119.mjs';
+import { liveM120Checks, M120_SCENES } from './shots-m120.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -331,6 +332,7 @@ const SCENES = [
   ...M117_SCENES.map((scene) => ({ ...scene, name: `m117-${scene.name}` })),
   ...M118_SCENES.map((scene) => ({ ...scene, name: `m118-${scene.name}` })),
   ...M119_SCENES.map((scene) => ({ ...scene, name: `m119-${scene.name}` })),
+  ...M120_SCENES.map((scene) => ({ ...scene, name: `m120-${scene.name}` })),
   ...M59_SCENES.map((scene) => ({ ...scene, name: `m59-${scene.name}` })),
   ...M60_SCENES.map((scene) => ({ ...scene, name: `m60-${scene.name}` })),
   ...M60B_SCENES.map((scene) => ({ ...scene, name: `m60b-${scene.name}` })),
@@ -1169,10 +1171,23 @@ try {
       const missing = [];
       for (const id of view.expected) {
         let ok = false;
+        let tried = 0;
+        let covered = 0;
         for (const c of centres.filter((centre) => centre.partId === id)) {
           const x = box.x + c.x;
           const y = box.y + c.y;
           if (y > barTop - 4 || x < box.x || x > box.x + box.width) continue;
+          // A point under one of the page's own buttons (the console's menu column) is a tap on
+          // that button, not on the part: it is not a hit-test failure.
+          const onCanvas = await page.evaluate(
+            ([px, py]) => document.elementFromPoint(px, py) instanceof HTMLCanvasElement,
+            [x, y],
+          );
+          if (!onCanvas) {
+            covered += 1;
+            continue;
+          }
+          tried += 1;
           await page.mouse.click(x, y);
           const part = await cardPart(page);
           if (part) await page.keyboard.press('Escape');
@@ -1183,7 +1198,7 @@ try {
             break;
           }
         }
-        if (!ok) missing.push(id);
+        if (!ok && !(covered > 0 && tried === 0)) missing.push(id);
       }
       // The mast is thin and sits between the sails' edges: a tap right on it must find it.
       if (view.cam !== 'top') {
@@ -1371,7 +1386,10 @@ try {
       ['m108', () => liveM108Checks(onTestClock)],
       ['m118', () => liveM118Checks(onTestClock)],
     ),
-    m119: () => liveM119Checks(onTestClock),
+    m119: members(
+      ['m119', () => liveM119Checks(onTestClock)],
+      ['m120', () => liveM120Checks(onTestClock)],
+    ),
     budget: () => checkBudget(live),
   };
   // Test-only (not in CI's group list): a group that fails on its first run only, or always, so the

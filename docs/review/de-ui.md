@@ -65,6 +65,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | menu.exercises | Exercises | Übungen |
 | menu.learn | Learn | Lernen |
 | menu.lines | Lines | Leinen |
+| menu.sails | Sails | Segel |
+| sails.more | More | Mehr |
 | menu.harbour | Harbour gear | Hafenausrüstung |
 | menu.conditions | Conditions | Bedingungen |
 | menu.place | Place | Ort |
@@ -180,6 +182,20 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | wheel.turnsClockwise | Wheels turned {turns} turns clockwise: the rudder's back edge goes to starboard, so the boat would turn to starboard (right). | Steuerrad {turns} Umdrehungen im Uhrzeigersinn gedreht: Die Hinterkante des Ruderblatts geht nach Steuerbord, das Boot würde also nach Steuerbord (rechts) drehen. |
 | wheel.turnsAnticlockwise | Wheels turned {turns} turns anticlockwise: the rudder's back edge goes to port, so the boat would turn to port (left). | Steuerrad {turns} Umdrehungen gegen den Uhrzeigersinn gedreht: Die Hinterkante des Ruderblatts geht nach Backbord, das Boot würde also nach Backbord (links) drehen. |
 | wheel.visualOnly | The wheels and the rudder (the blade under the back of the boat) turn together. The boat turns only while she is moving: held still, or stopped, she does not answer the wheel. | Die Steuerräder und das Ruder (das Blatt unter dem Heck des Bootes) drehen zusammen. Das Boot dreht nur, solange es Fahrt macht: festgehalten oder gestoppt folgt es dem Steuerrad nicht. |
+| wheel.label | Wheel | Steuerrad |
+| wheel.title | Wheel | Steuerrad |
+| wheel.valueText | Rudder {deg}° to {side} | Ruder {deg}° nach {side} |
+| wheel.amidships | Rudder amidships | Ruder mittschiffs |
+| wheel.autoNote | The autopilot is steering. Press Standby to steer. | Der Autopilot steuert. Drücke Standby, um selbst zu steuern. |
+| wheel.short.port | port | Bb |
+| wheel.short.stbd | stbd | Stb |
+| tiller.bow | Bow | Bug |
+| tiller.handle | Tiller | Pinne |
+| tiller.blade | Rudder | Ruder |
+| tiller.centred | Tiller centred | Pinne mittig |
+| tiller.value | Tiller {deg}° to {side} | Pinne {deg}° nach {side} |
+| tiller.turns | The bow turns to {side} | Der Bug dreht nach {side} |
+| tiller.straight | The boat goes straight | Das Boot fährt geradeaus |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Die Pinne nach Steuerbord legen (der Bug dreht nach Backbord) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Die Pinne nach Backbord legen (der Bug dreht nach Steuerbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Pinne und Ruder (das Blatt unter dem Heck des Bootes) bewegen sich gemeinsam, entgegengesetzt zur Richtung des Bugs: Pinne nach Backbord, das Boot dreht nach Steuerbord. Das Boot dreht nur, solange es fährt. |
@@ -604,6 +620,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | engine.neutral | Neutral | Neutral |
 | engine.ahead | Ahead | Voraus |
 | engine.rpm | {rpm} rpm | {rpm} rpm |
+| engine.rpmUnit | rpm | rpm |
+| engine.title | Engine | Motor |
+| engine.on | on | an |
 | engine.stopped | Engine stopped | Motor aus |
 | engine.lever | Engine lever | Motorhebel |
 | engine.lever.less | Engine lever towards astern | Motorhebel Richtung achtern |
@@ -1156,6 +1175,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.main | Mainsheet: trim / ease | Großschot: dichter / fieren |
 | keys.jib | Jib sheet: trim / ease | Fockschot: dichter / fieren |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot ein (hält diesen Kurs) / aus |
+| keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Bugstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Heckstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | In einer Übung: die Zeilen der Schrittleiste, ihre Knöpfe und „Zeig es mir“ |

@@ -515,7 +515,13 @@ html[data-layout='console'] .view[data-mini-map] .view-bottom {
   display: flex;
   flex-direction: column;
   width: min(380px, calc(100% - 16px));
-  max-height: min(640px, calc(100% - var(--view-top-h, 0px) - 76px));
+  max-height: min(
+    640px,
+    calc(
+      100% - var(--view-top-h, 0px) - var(--view-bottom-inset, 0px) - var(--exercise-stack-h, 0px) -
+        76px
+    )
+  );
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -5126,6 +5132,12 @@ html[data-layout='console'] .exercise-stack {
   display: none;
 }
 
+/* Capped under the step card by the bar's script: the rows scroll inside. */
+.exercise-bar[data-capped] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .exercise-bar-head {
   display: flex;
   align-items: center;
@@ -5702,10 +5714,11 @@ html[data-layout='console'] {
   --console-ok: #4cc38a;
   --console-warn: #f0b429;
   --console-radius: 12px;
-  --console-h: 240px;
+  --console-h: 296px;
+  /* The sails strip stands in the chip row, so the row is the only thing over the band. */
   --console-inset: var(--console-h);
-  --console-wheel-w: 320px;
-  --console-engine-w: 240px;
+  --console-wheel-w: 360px;
+  --console-engine-w: 380px;
 }
 
 html[data-layout='console'][data-console='narrow'] {
@@ -5715,7 +5728,38 @@ html[data-layout='console'][data-console='narrow'] {
 
 @media (max-height: 719px) {
   html[data-layout='console'] {
-    --console-h: 208px;
+    --console-h: 256px;
+  }
+
+  /* A short band has no room for the explaining lines; the buttons say it themselves. */
+  html[data-layout='console'] .console-wheel .autopilot-status,
+  html[data-layout='console'] .console-engine .thrusters-status {
+    display: none;
+  }
+
+  /* The dinghy's Balance card: the buttons say where you sit, so its label goes, and the cards
+     sit closer. */
+  .console[data-boat='dinghy'] #section-body-dinghy {
+    gap: 4px 8px;
+  }
+
+  /* The wheel is as small as in a narrow block, so the autopilot's note still fits under it. */
+  html[data-layout='console'] .wheel-drawing {
+    width: 96px;
+    height: 96px;
+  }
+
+  html[data-layout='console'] .tiller-drawing {
+    width: 144px;
+    height: 108px;
+  }
+
+  .console[data-boat='dinghy'] #section-body-dinghy .place-label {
+    display: none;
+  }
+
+  .console[data-boat='dinghy'] #section-body-dinghy .control {
+    padding: 4px 8px;
   }
 }
 
@@ -5747,7 +5791,12 @@ html[data-layout='console'] .view-top {
 }
 
 .console-band {
-  display: flex;
+  display: grid;
+  /* The wheel and the engine stand in the middle; the side blocks (M121) share what is left. */
+  grid-template-columns:
+    [port] minmax(200px, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] minmax(200px, 1fr) [harbour] 0;
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   height: 100%;
   padding: 12px;
@@ -5757,10 +5806,27 @@ html[data-layout='console'] .view-top {
   pointer-events: auto;
 }
 
+.console[data-boat='dinghy'] .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr)
+    [wheel] 300px [engine] 340px [starboard] minmax(0, 1fr) [harbour] 0;
+}
+
+html[data-layout='console'][data-console='narrow'] .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] minmax(0, 1fr) [harbour] 0;
+}
+
+html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr)
+    [wheel] 240px [engine] 300px [starboard] minmax(0, 1fr) [harbour] 0;
+}
+
 .console-block {
   position: relative;
   display: flex;
-  flex: 1 1 200px;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -5772,20 +5838,117 @@ html[data-layout='console'] .view-top {
   color: var(--console-text);
 }
 
+.console-block[data-block='port'] {
+  grid-column: port / wheel;
+}
+
 .console-block[data-block='wheel'] {
-  flex: 0 0 var(--console-wheel-w);
+  grid-column: wheel / engine;
 }
 
 .console-block[data-block='engine'] {
-  flex: 0 0 var(--console-engine-w);
+  grid-column: engine / starboard;
 }
 
-.console-block.console-sails {
-  flex: 1 1 280px;
+.console-block[data-block='starboard'] {
+  grid-column: starboard / harbour;
 }
 
 .console-block[data-block='harbour'] {
-  flex: 0 0 40px;
+  grid-column: harbour / span 1;
+}
+
+/* The sails strip: one slot of the chip row (first in it), between the mini-map and the chips; it
+   takes the room it needs and no more, and centres itself in the free space. */
+.console-block.console-sails {
+  position: static;
+  flex: 0 1 auto;
+  flex-direction: row;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--touch);
+  margin: 0 auto;
+  padding: 0 4px;
+}
+
+.console-block.console-sails[data-compact='true'] .sails-name {
+  display: none;
+}
+
+.sails-item,
+.sails-more {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--console-text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sails-more {
+  flex: none;
+  min-width: 44px;
+  margin-left: auto;
+  color: var(--console-accent);
+  font-weight: 600;
+}
+
+.sails-item:hover,
+.sails-more:hover {
+  background: rgb(150 190 220 / 0.14);
+}
+
+.sails-item:focus-visible,
+.sails-more:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.sails-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--console-muted);
+}
+
+.sails-item[data-tone='ok'] .sails-dot {
+  background: var(--console-ok);
+}
+
+.sails-item[data-tone='warn'] .sails-dot {
+  background: var(--console-warn);
+}
+
+.sails-name {
+  color: var(--console-muted);
+}
+
+.sails-name::after {
+  content: ':';
+}
+
+.sails-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+@media (max-width: 479px) {
+  .sails-name {
+    display: none;
+  }
 }
 
 .console-title {
@@ -5863,6 +6026,12 @@ html[data-layout='console'] .view-top {
   background: var(--console-block);
 }
 
+/* The menu (seven items since M120) is taller than the space under the top bar: on the map the
+   orientation switch moves left of it. */
+html[data-layout='console'] .view[data-map] .map-orient-group {
+  right: calc(128px + 12px + 8px);
+}
+
 .console-menu-item {
   min-height: var(--touch);
   padding: 4px 10px;
@@ -5902,7 +6071,7 @@ html[data-layout='console'] .view-top {
   width: 380px;
   max-width: calc(100% - 16px - 128px - 8px);
   /* Above the chip row (44 px high, 8 px above the band), which stays tappable. */
-  max-height: calc(100% - var(--console-h) - 68px);
+  max-height: calc(100% - var(--console-inset) - 68px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--console-radius);
@@ -5968,6 +6137,519 @@ html[data-layout='console'] .view-top {
 /* The fold button is hidden in a drawer: an open head is not a tinted bar. */
 .drawer-pane .panel-section[data-open='true'] > .section-head {
   background: none;
+}
+
+/* Key caps: the key that does the same as a control (shown on the console only). */
+.key-cap {
+  display: none;
+}
+
+html[data-layout='console'] .key-cap {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--console-edge);
+  border-radius: 4px;
+  background: rgb(150 190 220 / 0.12);
+  color: var(--console-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+html[data-layout='console'] .joystick-half .key-cap {
+  margin-left: 6px;
+}
+
+/* The wheel block. */
+.console-wheel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.console-wheel .helm-controls {
+  height: 100%;
+}
+
+.wheel-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.wheel-main {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.wheel-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wheel-grip {
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.wheel-grip:active {
+  cursor: grabbing;
+}
+
+.wheel-grip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wheel-grip[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.wheel-drawing {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+
+html[data-console='narrow'] .wheel-drawing {
+  width: 96px;
+  height: 96px;
+}
+
+.wheel-rim {
+  fill: none;
+  stroke: #c9a46a;
+  stroke-width: 7;
+}
+
+.wheel-spoke {
+  stroke: #c9a46a;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.wheel-hub {
+  fill: #8c6a37;
+}
+
+.wheel-mark {
+  fill: var(--console-accent);
+}
+
+.tiller-grip {
+  border-radius: var(--console-radius);
+}
+
+.tiller-drawing {
+  display: block;
+  width: 192px;
+  height: 144px;
+}
+
+.tiller-hull {
+  fill: #3d566b;
+  stroke: #8fb0c6;
+  stroke-width: 2;
+}
+
+.tiller-bar {
+  stroke: #c9a46a;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.tiller-blade {
+  fill: #c9a46a;
+}
+
+.tiller-pivot {
+  fill: #eef4f8;
+}
+
+.tiller-label {
+  fill: var(--console-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tiller-turns {
+  color: var(--console-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The dinghy's Balance card: the seat on top, the board and the outhaul side by side, no hints. */
+.console[data-boat='dinghy'] #section-body-dinghy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px;
+  align-content: start;
+  overflow: hidden;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy > :is(.field, .capsize-locked) {
+  grid-column: 1 / -1;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy .hint.explain {
+  display: none;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy .control-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.wheel-readout {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-angle {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-keys {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.wheel-note {
+  max-width: 120px;
+  margin: 0;
+  color: var(--console-need);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* A narrow block: the wheel on the left, its angle and the note on its right. */
+html[data-console='narrow'] .wheel-main {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  justify-items: start;
+}
+
+html[data-console='narrow'] .wheel-main > .wheel-grip {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+
+html[data-console='narrow'] .wheel-note {
+  max-width: none;
+  text-align: left;
+}
+
+/* The dinghy's tiller drawing is wider than the wheel: it keeps the column layout. */
+html[data-console='narrow'] .wheel-main:has(.tiller-grip) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.console-wheel .autopilot {
+  margin: 0;
+}
+
+/* The buttons fit the block's width: the three modes in one row, the four turn buttons (value
+   only; the label is the button's aria-label) in one row, Tack under them. A narrow block puts
+   the wheel and its angle on top and Tack in the turn row. */
+.console-wheel .autopilot .segments {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.console-wheel .autopilot-modes {
+  flex-wrap: nowrap;
+}
+
+.console-wheel .autopilot .segment {
+  min-width: 0;
+  padding: 4px 2px;
+}
+
+.console-wheel .autopilot-turn-caption {
+  display: none;
+}
+
+.console-wheel .autopilot-tack {
+  flex: 1 0 100%;
+}
+
+html[data-console='narrow'] .wheel-row {
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot .segments {
+  margin-bottom: 3px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-key {
+  margin-top: 0;
+}
+
+html[data-console='narrow'] .wheel-side {
+  flex: none;
+  width: 100%;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-turns {
+  flex-wrap: nowrap;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-tack {
+  flex: 1 1 44px;
+}
+
+/* The narrow blocks have no room for the explaining lines; the buttons say it themselves. */
+html[data-console='narrow'] .console-wheel .autopilot-status,
+html[data-console='narrow'] .console-engine .thrusters-status {
+  display: none;
+}
+
+.console-wheel .autopilot-status {
+  margin: 2px 0 0;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.autopilot-key {
+  display: inline-flex;
+  margin-top: 2px;
+}
+
+/* The Realistic "away from the helm" layer over the block. */
+.helm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgb(10 24 38 / 0.6);
+  text-align: center;
+}
+
+.helm-layer[hidden] {
+  display: none;
+}
+
+.helm-away-text {
+  margin: 0;
+  font-size: 14px;
+}
+
+.console-button {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--console-accent);
+  border-radius: 10px;
+  background: rgb(79 179 232 / 0.18);
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.console-button[hidden] {
+  display: none;
+}
+
+.console-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The engine block. */
+.console-engine {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.console-engine[hidden] {
+  display: none;
+}
+
+.engine-controls {
+  display: contents;
+}
+
+.engine-column {
+  display: flex;
+  flex: 1 1 0;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.engine-lever-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-height: 0;
+}
+
+/* The lever takes the height the block has left (down to a short stick), so the block never scrolls. */
+.engine-lever-row {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  align-items: stretch;
+  min-height: 56px;
+}
+
+.engine-lever-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+}
+
+.engine-neutral-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+
+.engine-lever-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.engine-lever {
+  width: 44px;
+  height: 100%;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--console-accent);
+  cursor: pointer;
+}
+
+.engine-lever-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.engine-lever-keys {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.engine-lever-value {
+  font-weight: 600;
+  text-align: center;
+}
+
+.engine-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.engine-tach {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.engine-tach .engine-rpm {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-unit {
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.console-engine .engine-status {
+  margin: 0;
+  color: var(--console-muted);
+  font-size: 13px;
+}
+
+.engine-thrusters {
+  flex: none;
+}
+
+.console-engine .thruster-pair {
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A narrow block has no room beside the lever: the two joysticks sit side by side under it. */
+html[data-console='narrow'] .console-engine .thruster-pair {
+  flex-direction: row;
+  gap: 8px;
+}
+
+html[data-console='narrow'] .console-engine .joystick-track {
+  width: 100px;
+}
+
+/* A wide block has room for the thrusters beside the lever and the Start button. */
+html[data-console='wide'] .console-engine {
+  flex-direction: row;
+  gap: 12px;
+}
+
+html[data-console='wide'] .engine-thrusters {
+  flex: none;
+  width: 120px;
+}
+
+/* The engine's block title: a dot and "on" while she runs. */
+.console-block[data-running='true'] .console-title::after {
+  content: ' ● ' attr(data-on-label);
+  color: var(--console-ok);
 }
 
 @media (prefers-reduced-motion: reduce) {

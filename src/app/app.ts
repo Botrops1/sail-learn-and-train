@@ -15,7 +15,9 @@ import { createInfoCard } from '../ui/infoCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
-import { createMenu } from '../ui/consoleMenu';
+import { createMenu, type ConsoleMenu } from '../ui/consoleMenu';
+import { createConsoleEngine } from '../ui/consoleEngine';
+import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
 import { createLayout } from '../ui/layout';
 import { createMapView } from '../ui/mapView';
@@ -36,7 +38,7 @@ import { createStepCard } from '../ui/stepCard';
 import { createExerciseBar } from '../ui/exerciseBar';
 import { twaSignedDeg } from '../model/exercises';
 import { mpsToKn } from '../model/angles';
-import { boat, boatId } from '../model/boat';
+import { boat, boatId, isDinghy } from '../model/boat';
 import { isTimeLapseScale } from '../model/timeScale';
 import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
@@ -103,11 +105,34 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const sound = createSoundEngine(store);
   // The console (a band of blocks along the bottom) and the menu with its one drawer: built once
   // on every layout, shown on the console layout only (`panel.ts` fills them).
-  const consoleView = createConsole(layout.view, store, layout);
+  // The sails strip opens a Learn entry or the Sails drawer; `panel` exists a little later.
+  const late: { panel?: Panel; menu?: ConsoleMenu } = {};
+  const consoleView = createConsole(layout.view, store, layout, {
+    openLearn: (id) => late.panel?.openLearnEntry(id),
+    openSails: () => late.menu?.open('sails'),
+  });
+  consoleView.root.dataset.boat = isDinghy() ? 'dinghy' : 'hanse508';
+  // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode. They
+  // are in the page on the console layout only: on the phone the sheet's own sections carry the
+  // same test ids and element ids.
+  const wheelBlock = createConsoleWheel(store);
+  const engineBlock = createConsoleEngine(store);
+  const seatBlocks = () => {
+    if (layout.viewport().mode === 'console') {
+      if (!wheelBlock.isConnected) consoleView.slot('wheel').append(wheelBlock);
+      if (!engineBlock.isConnected) consoleView.slot('engine').append(engineBlock);
+    } else {
+      wheelBlock.remove();
+      engineBlock.remove();
+    }
+  };
+  seatBlocks();
+  layout.onChange(seatBlocks);
   const menuLabels: [DrawerId, StringKey][] = [
     ['exercises', 'menu.exercises'],
     ['learn', 'menu.learn'],
     ['lines', 'menu.lines'],
+    ['sails', 'menu.sails'],
     ['harbour', 'menu.harbour'],
     ['conditions', 'menu.conditions'],
     ['place', 'menu.place'],
@@ -127,6 +152,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       };
     }),
   );
+  late.menu = menu;
   const panel: Panel = createPanel(
     layout.panel,
     store,
@@ -138,6 +164,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     reopen,
     { console: consoleView, menu },
   );
+  late.panel = panel;
   // The step card and the exercise bar stand where the drawer does, so starting an exercise closes
   // the Exercises drawer ("Open in Exercises" on the step card brings it back).
   let wasRunning = store.getState().exercise?.status === 'running';

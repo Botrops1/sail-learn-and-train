@@ -65,6 +65,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | menu.exercises | Exercises | Øvelser |
 | menu.learn | Learn | Lær |
 | menu.lines | Lines | Liner |
+| menu.sails | Sails | Seil |
+| sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |
 | menu.conditions | Conditions | Forhold |
 | menu.place | Place | Sted |
@@ -180,6 +182,20 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | wheel.turnsClockwise | Wheels turned {turns} turns clockwise: the rudder's back edge goes to starboard, so the boat would turn to starboard (right). | Rattene ble vridd {turns} omdreininger med klokken: rorets bakkant går mot styrbord, så båten ville svingt til styrbord (høyre). |
 | wheel.turnsAnticlockwise | Wheels turned {turns} turns anticlockwise: the rudder's back edge goes to port, so the boat would turn to port (left). | Rattene ble vridd {turns} omdreininger mot klokken: rorets bakkant går mot babord, så båten ville svingt til babord (venstre). |
 | wheel.visualOnly | The wheels and the rudder (the blade under the back of the boat) turn together. The boat turns only while she is moving: held still, or stopped, she does not answer the wheel. | Rattene og roret (bladet under bakre del av båten) dreier sammen. Båten svinger bare mens den beveger seg: står den stille eller er stoppet, svarer den ikke på rattet. |
+| wheel.label | Wheel | Ratt |
+| wheel.title | Wheel | Ratt |
+| wheel.valueText | Rudder {deg}° to {side} | Ror {deg}° til {side} |
+| wheel.amidships | Rudder amidships | Roret midtskips |
+| wheel.autoNote | The autopilot is steering. Press Standby to steer. | Autopiloten styrer. Trykk Standby for å styre selv. |
+| wheel.short.port | port | babord |
+| wheel.short.stbd | stbd | styrbord |
+| tiller.bow | Bow | Baug |
+| tiller.handle | Tiller | Rorpinne |
+| tiller.blade | Rudder | Ror |
+| tiller.centred | Tiller centred | Rorpinnen midtstilt |
+| tiller.value | Tiller {deg}° to {side} | Rorpinne {deg}° mot {side} |
+| tiller.turns | The bow turns to {side} | Baugen svinger mot {side} |
+| tiller.straight | The boat goes straight | Båten går rett frem |
 | tiller.less | Move the tiller to starboard (the bow turns to port) | Flytt rorpinnen mot styrbord (baugen svinger mot babord) |
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Flytt rorpinnen mot babord (baugen svinger mot styrbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Rorpinnen og roret (bladet under bakenden av båten) beveger seg sammen, motsatt vei av der baugen skal: rorpinnen mot babord, båten svinger mot styrbord. Båten svinger bare mens den er i fart. |
@@ -604,6 +620,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | engine.neutral | Neutral | Fri |
 | engine.ahead | Ahead | Forover |
 | engine.rpm | {rpm} rpm | {rpm} o/min |
+| engine.rpmUnit | rpm | o/min |
+| engine.title | Engine | Motor |
+| engine.on | on | på |
 | engine.stopped | Engine stopped | Motoren er stoppet |
 | engine.lever | Engine lever | Motorspak |
 | engine.lever.less | Engine lever towards astern | Motorspaken mot akterover |
@@ -1156,6 +1175,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.main | Mainsheet: trim / ease | Storskjøt: stram / gi ut |
 | keys.jib | Jib sheet: trim / ease | Fokkeskjøt: stram / gi ut |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot på (holder denne kursen) / av |
+| keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Baugpropell til babord / styrbord (havnemodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Akterpropell til babord / styrbord (havnemodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | I en øvelse: trinnlinjens rader, knappene deres og Vis meg |

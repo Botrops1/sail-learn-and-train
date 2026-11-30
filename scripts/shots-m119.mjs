@@ -50,7 +50,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         height: consoleBox?.height,
         viewWidth: view?.width,
         windowH: window.innerHeight,
-        wheel: has('wheel', 'autopilot-heading'),
+        wheel: has('wheel', 'wheel-drag'),
         engine: has('engine', 'engine-startstop'),
         trim: [...document.querySelectorAll('[data-testid^="console-block-"]')].some((node) =>
           node.querySelector('[data-testid="trim-row-main"]'),
@@ -64,17 +64,17 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       )
       .count();
     check(
-      'the console: layout, wide, band 240 px at the bottom, blocks filled, sheet and old controls gone',
+      'the console: layout, wide, band 296 px at the bottom, blocks filled, trim rows in the Sails drawer, sheet and old controls gone',
       facts.layout === 'console' &&
         facts.size === 'wide' &&
         !facts.wide &&
         Math.abs(facts.bottom - facts.windowH) <= 1 &&
-        Math.round(facts.height) === 240 &&
+        Math.round(facts.height) === 296 &&
         sheetHidden &&
         facts.viewWidth === 1440 &&
         facts.wheel &&
         facts.engine &&
-        facts.trim &&
+        !facts.trim &&
         leftover === 0,
       JSON.stringify({ ...facts, sheetHidden, leftover }),
     );
@@ -105,9 +105,9 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(300);
     const afterClose = await drawerNow(page);
     check(
-      'the menu: six items in order; Lines, Learn, Escape, Status, close',
+      'the menu: seven items in order; Lines, Learn, Escape, Status, close',
       items.join() ===
-        'menu-learn,menu-lines,menu-harbour,menu-conditions,menu-place,menu-status' &&
+        'menu-learn,menu-lines,menu-sails,menu-harbour,menu-conditions,menu-place,menu-status' &&
         lines === 'lines' &&
         ropesInside > 0 &&
         learn === 'learn' &&
@@ -332,12 +332,12 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await tid(page, 'exercise-ropes-easy').click();
     await page.waitForTimeout(300);
     const easy = await page
-      .locator('[data-testid="console-block-wheel"] [data-testid="section-autopilot"]')
+      .locator('[data-testid="console-block-wheel"] [data-testid="autopilot"]')
       .count();
     await tid(page, 'exercise-ropes-realistic').click();
     await page.waitForTimeout(300);
     const helm = await page
-      .locator('[data-testid="console-block-wheel"] [data-testid="section-helm"]')
+      .locator('[data-testid="console-block-wheel"] [data-testid="helm-station"]')
       .count();
     check(
       "an exercise's setup card moves the wheel block between the steering and the Helm station",

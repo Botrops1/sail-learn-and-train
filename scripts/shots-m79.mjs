@@ -350,7 +350,7 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
   // 5c. A computer (owner, PR 168): the bar does not push the chip row and the mini-map up. They
   //     stay where they were before Start; on a big screen the bar stands in the same bottom row.
   for (const size of [
-    { name: 'wide-1440x900', width: 1440, height: 900, row: true }, // M119: the row has room here too
+    { name: 'wide-1440x900', width: 1440, height: 900, row: false }, // the sails pill shares the row (M120): the bar stands just above it
     { name: 'big-2200x1000', width: 2200, height: 1000, row: true },
   ]) {
     const { context, page } = await openPage(

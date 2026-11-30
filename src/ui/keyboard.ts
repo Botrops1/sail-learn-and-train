@@ -3,11 +3,12 @@ import { boat, boatHasControl, hasFeature } from '../model/boat';
 import { snapControl, type ControlId } from '../model/controls';
 import { overlayOpen } from './chipMenu';
 import { isTypingTarget } from './dom';
+import { helmCovered } from './helmAway';
 import type { KeyHelp } from './keyHelp';
 
 /**
  * Keys on a computer (M101, PHASE_FEEDBACK_SPEC 8): ← → steer, W / S the mainsheet, R / F the
- * jib sheet, P the autopilot, H or ? the key list. Every key sends an action a button already
+ * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), H or ? the key list. Every key sends an action a button already
  * sends; A, D, J and L stay the thruster keys (`thrusterPanel.ts`).
  */
 export type KeyResult = Action | 'help' | null;
@@ -52,8 +53,22 @@ export function keyAction(code: string, key: string, shift: boolean, state: AppS
     return setControl(sheet[0], sheet[1]);
   }
 
+  if (code === 'ArrowUp' || code === 'ArrowDown') {
+    // The engine lever, one step a press: ahead up, astern down. Only while she runs and, in
+    // Realistic ropes, while the captain stands at the helm.
+    if (!hasFeature('engine') || !state.engine.running || helmCovered(state)) return null;
+    const lever = Math.max(
+      -100,
+      Math.min(100, state.engine.leverPct + (code === 'ArrowUp' ? step : -step)),
+    );
+    return lever === state.engine.leverPct
+      ? null
+      : { type: 'engine', command: { leverPct: lever } };
+  }
+
   if (code === 'KeyP') {
     if (!hasFeature('autopilot')) return null;
+    if (helmCovered(state)) return null;
     return { type: 'autopilot', command: state.autopilot.mode === 'off' ? 'heading' : 'off' };
   }
   return null;
@@ -85,7 +100,10 @@ export function createKeyboard(store: Store, help: KeyHelp): void {
     if (document.querySelector('.welcome-backdrop') !== null || overlayOpen()) return;
     // A focused tab row, slider, menu or drawing keeps its own arrows.
     if (
-      (event.code === 'ArrowLeft' || event.code === 'ArrowRight') &&
+      (event.code === 'ArrowLeft' ||
+        event.code === 'ArrowRight' ||
+        event.code === 'ArrowUp' ||
+        event.code === 'ArrowDown') &&
       !(event.target === document.body || event.target instanceof HTMLCanvasElement)
     ) {
       return;

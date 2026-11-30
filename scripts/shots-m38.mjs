@@ -86,10 +86,21 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     // The corners.
     const view = await box(page, 'view-top'); // only to know the view's left edge
     const fullBox = await page.locator('.view').first().boundingBox();
-    // M119: the corners are those of the view above the console band.
-    const bandLoc = page.locator('.console:visible');
-    const band = (await bandLoc.count()) ? await bandLoc.first().boundingBox() : null;
-    const viewBox = { ...fullBox, height: fullBox.height - (band ? band.height : 0) };
+    // M119: the corners are those of the view above the console band (M120: and its sails strip,
+    // so the inset the layout reserves at the bottom).
+    const inset = await page.evaluate(() => {
+      // The custom property holds a calc(): measure it with a probe element.
+      const shell = document.querySelector('.shell');
+      if (!shell) return 0;
+      const probe = document.createElement('div');
+      probe.style.cssText =
+        'position:absolute;visibility:hidden;height:var(--view-bottom-inset,0px)';
+      shell.appendChild(probe);
+      const h = probe.getBoundingClientRect().height;
+      probe.remove();
+      return h;
+    });
+    const viewBox = { ...fullBox, height: fullBox.height - inset };
     const mini = await box(page, 'mini-map');
     const camera = await box(page, 'camera-chip');
     const gear = await box(page, 'settings-button');

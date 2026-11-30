@@ -110,10 +110,10 @@ Console, part A ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md)). Check on a comput
 #### M120: Wheel and engine
 
 - [ ] Wheel: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — drag the wheel round with the mouse (on the Fold, with a finger): the angle under it changes and the boat turns.
-- [ ] Autopilot: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — press Auto: the wheel stops taking a drag and a line says the autopilot is steering; press Standby: you steer again.
+- [ ] Autopilot: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — press Heading (the autopilot): the wheel stops taking a drag and a line says the autopilot is steering; press Standby: you steer again.
 - [ ] Engine: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — press Start, then drag the lever up: it says Ahead and the rpm rises.
 - [ ] Thrusters at sea: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — hold the right half of the bow thruster (or the D key): the bow swings, in open water.
-- [ ] Sails strip: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=95 — the strip above the wheel says "Main: Luffing"; More opens the Sails drawer.
+- [ ] Sails strip: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=95 — the strip above the wheel says "Mainsail: Luffing"; More opens the Sails drawer.
 - [ ] Walk to the helm: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40&mode=realistic&st=starboard — the wheel is covered by a "walk to the helm" button; press it: the captain walks, then the wheel works.
 - [ ] Tiller: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=dinghy&wd=60&ws=8&ms=40 — drag the tiller to the left: the dinghy turns to the right.
 
