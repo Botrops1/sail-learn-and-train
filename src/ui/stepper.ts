@@ -20,6 +20,8 @@ export function stepButton(
   ]);
   let timer: number | undefined;
   let delay = HOLD_REPEAT_MS;
+  // A press already acted on pointerdown: the click that follows it must not act again.
+  let pressed = false;
   const stop = () => {
     window.clearTimeout(timer);
     timer = undefined;
@@ -33,6 +35,7 @@ export function stepButton(
     if (event.button > 0) return;
     event.preventDefault();
     stop();
+    pressed = true;
     action();
     delay = HOLD_REPEAT_MS;
     timer = window.setTimeout(tick, HOLD_FIRST_DELAY_MS);
@@ -41,8 +44,13 @@ export function stepButton(
     button.addEventListener(type, stop);
   }
   // Keyboard (Enter / Space) gives a click without a pointer press.
+  button.addEventListener('keydown', () => {
+    pressed = false;
+  });
   button.addEventListener('click', (event) => {
-    if (event.detail === 0) action();
+    const afterPress = pressed;
+    pressed = false;
+    if (event.detail === 0 && !afterPress) action();
   });
   button.addEventListener('contextmenu', (event) => event.preventDefault());
   return button;
