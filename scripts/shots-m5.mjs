@@ -141,9 +141,9 @@ export async function liveM5Checks({
     await shot(page, 'live-desktop-mast-foot-main-halyard-selected');
     // Unselected (the console has no list to select it from): try a few points along the rope.
     let main = null;
-    for (const at of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+    for (let at = 0.05; at < 1 && main !== 'rope_main_halyard'; at += 0.05) {
       main = await tapAt('rope_main_halyard', at);
-      if (main) break;
+      if (main !== 'rope_main_halyard') await page.keyboard.press('Escape');
     }
     check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
     await closeUp(page, CLOSE_UPS.masthead);
