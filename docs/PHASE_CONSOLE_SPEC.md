@@ -567,7 +567,7 @@ Not in this milestone: the bow line and windlass (M122, the harbour block); exer
 3. **Older checks.** The M119 drawer checks now open the Learn drawer; `showSection(page, 'ropes')` on the console leaves the drawer as it was.
 4. **Rows use the 44 px touch minimum at every size**, not 40 px with smaller buttons (9.8a.5): the browser accessibility audit (`scripts/a11y-audit.mjs`) fails any control under 43.5 px, so a row is 48 px high with 44 × 44 px name and − + buttons, and a clutch's tap area on the drawing is a little wider than the clutch.
 5. **The raised tools stand 72 px above the block**, clear of the row of view buttons (Mode, station, sound, settings) that sits just above the band; the first build covered the Mode button (9.8a.2).
-6. **Mast and Bow checks run on the phone only.** The console has no Mast or Bow drawing, so the older checks that drive them (stations bar, mast crank, bow) were restricted to the phone page: `shots-m4b` (stations and the drawings), `shots-m4c` (the mouse crank at the mast) and `shots-m53` (the station bar). The checks of m27, m46 and m111 were already phone-only.
+6. **Mast and Bow checks run on the phone only.** The console has no Mast or Bow drawing, so the older checks that drive them (stations bar, mast crank, bow) were restricted to the phone page: `shots-m4b` (stations and the drawings), `shots-m4c` (the mouse crank at the mast) and `shots-m53` (the station bar). The checks of m27, m46 and m111 were already phone-only. The checks that read the Ropes list (m4a, m38, m48, m50, m5, m66) run on the phone only or use the line rows; m5 opens the console's main-halyard tap check with the rope selected through the link, because a halyard has no row.
 
 ## 10. M122: Harbour gear and conditions
 
