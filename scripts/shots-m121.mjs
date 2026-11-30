@@ -41,7 +41,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
   // 1. Easy: the rows of each side, the steppers, the key.
   {
     const { context, page } = await openPage(desktop, 'm121 easy rows', E, { testClock: true });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const rowsOk =
       (await inside(page, 'console-block-port', 'line-row-ctl_vang')) &&
       (await inside(page, 'console-block-port', 'line-row-ctl_mainsheet-port')) &&
@@ -73,7 +73,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
   // 2. The mouse wheel over a row.
   {
     const { context, page } = await openPage(desktop, 'm121 wheel', E, { testClock: true });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const before = await number(page, 'line-row-ctl_jib_sheet');
     const box = await tid(page, 'line-row-ctl_jib_sheet').boundingBox();
     if (!box) throw new Error('jib sheet row has no box');
@@ -93,7 +93,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
   {
     const query = `${E}&mode=realistic&st=starboard`;
     const { context, page } = await openPage(desktop, 'm121 walk', query, { testClock: true });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const drawings =
       (await shown(page, 'station-drawing-port')) &&
       (await shown(page, 'station-drawing-starboard'));
@@ -122,11 +122,11 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
   {
     const query = `${E}&mode=realistic&st=starboard&sel=rope_jib_sheet`;
     const { context, page } = await openPage(desktop, 'm121 clutch', query, { testClock: true });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const clutch = page.locator('[data-testid="station-drawing-starboard"] [data-key="a5"]');
     const before = await clutch.getAttribute('aria-label');
     await clutch.locator('.clutch-body').click();
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const after = await clutch.getAttribute('aria-label');
     check('a tap on the clutch opens it', before !== after, `${before} -> ${after}`);
     await context.close();
@@ -136,7 +136,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
   {
     const query = `${E}&mode=realistic&st=starboard`;
     const { context, page } = await openPage(foldable, 'm121 narrow', query, { testClock: true });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const geometry = await page.evaluate(() => {
       const tools = document
         .querySelector('[data-testid="console-tools"]')
@@ -161,8 +161,11 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
 
   // 6. A finger on a tablet.
   {
-    const { context, page } = await openPage(tablet, 'm121 tablet', E, { testClock: true });
-    await page.waitForTimeout(1500);
+    const { context, page } = await openPage(tablet, 'm121 tablet', E, {
+      testClock: true,
+      touch: true,
+    });
+    await page.waitForTimeout(800);
     const before = await number(page, 'line-row-ctl_jib_sheet');
     await tid(page, 'line-row-ctl_jib_sheet').getByRole('button').nth(2).tap();
     await page.waitForTimeout(300);
@@ -180,7 +183,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     const { context, page } = await openPage(desktop, 'm121 mast', `${E}&mode=realistic&st=mast`, {
       testClock: true,
     });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
     const both =
       (await shown(page, 'station-walk-port')) && (await shown(page, 'station-walk-starboard'));
     check('both walk layers show', both, 'no');
