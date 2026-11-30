@@ -565,6 +565,9 @@ Not in this milestone: the bow line and windlass (M122, the harbour block); exer
 1. **The dinghy rule uses the `winches` feature, not a missing `clutchBanks`.** The dinghy's merged boat data keeps the Hanse's `clutchBanks`, so 9.3's "no clutchBanks" does not hold. A boat without the `winches` feature has no sides: its lines (mainsheet, vang) are on the port block and the starboard block is hidden.
 2. **One set of tools for both blocks.** `createRealisticTools` is built once per store and moves into the block of the side the captain last stood at (9.8a.1). The Easy rows or the Realistic drawing are chosen by `realisticLines(state)`; in Learn mode with Realistic ropes the Easy rows show, read-only.
 3. **Older checks.** The M119 drawer checks now open the Learn drawer; `showSection(page, 'ropes')` on the console leaves the drawer as it was.
+4. **Rows use the 44 px touch minimum at every size**, not 40 px with smaller buttons (9.8a.5): the browser accessibility audit (`scripts/a11y-audit.mjs`) fails any control under 43.5 px, so a row is 48 px high with 44 × 44 px name and − + buttons, and a clutch's tap area on the drawing is a little wider than the clutch.
+5. **The raised tools stand 72 px above the block**, clear of the row of view buttons (Mode, station, sound, settings) that sits just above the band; the first build covered the Mode button (9.8a.2).
+6. **Mast and Bow checks run on the phone only.** The console has no Mast or Bow drawing, so the older checks that drive them (stations bar, mast crank, bow) were restricted to the phone page: `shots-m4b` (stations and the drawings), `shots-m4c` (the mouse crank at the mast) and `shots-m53` (the station bar). The checks of m27, m46 and m111 were already phone-only.
 
 ## 10. M122: Harbour gear and conditions
 
