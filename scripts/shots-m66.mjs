@@ -243,8 +243,9 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const lockedNote = await page.getByTestId('exercise-sections-locked').innerText();
       const ids = await sectionIds(page);
       // On the console the steering lives in the wheel block, not in a section (M120).
-      const needed = ['ropes', 'sails', 'conditions', 'learn', 'exercises'];
-      if (await isStacked(page)) needed.push('autopilot');
+      // The Ropes section is the phone's: the console has the line blocks (M121).
+      const needed = ['sails', 'conditions', 'learn', 'exercises'];
+      if (await isStacked(page)) needed.push('ropes', 'autopilot');
       check(
         `unused sections are hidden ${name}`,
         ['engine', 'anchor', 'harbour', 'place', 'status'].every((id) => !ids.includes(id)) &&

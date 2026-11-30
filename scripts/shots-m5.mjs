@@ -106,15 +106,11 @@ export async function liveM5Checks({
     await setSheet(page, 'peek');
     await page.waitForTimeout(1000);
     const box = await page.locator('canvas.scene-canvas').boundingBox();
-    // On the console the rope list is in the Lines drawer: open it, pick the rope, close it again.
-    // The console has no rope list since M121 (a halyard has no row): a tap in the 3D view selects it.
+    // The console has no rope list since M121 (a halyard has no row): the tap checks select it.
     const selectFromLines = async (p, id) => {
       await showSection(p, 'ropes');
       const item = p.locator(`[data-select="${id}"]`);
-      if ((await item.count()) === 0) {
-        await tapAt(id, 0.5);
-        return;
-      }
+      if ((await item.count()) === 0) return;
       await item.click();
       const close = p.getByTestId('drawer-close');
       if (await close.isVisible()) await close.click();
