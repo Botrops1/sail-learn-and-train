@@ -143,7 +143,13 @@ export async function liveM5Checks({
     if (listed) {
       const main = await tapAt('rope_main_halyard', 0.5);
       check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
-    } else {
+    }
+    await closeUp(page, CLOSE_UPS.masthead);
+    await selectFromLines(page, 'rope_spi_halyard');
+    await page.waitForTimeout(800);
+    await shot(page, 'live-desktop-masthead-spi-halyard-selected');
+    await context.close();
+    if (!listed) {
       // The console has no rope list (a halyard has no row): open the link with it selected.
       const second = await openPage(
         desktop,
@@ -170,11 +176,6 @@ export async function liveM5Checks({
       );
       await second.context.close();
     }
-    await closeUp(page, CLOSE_UPS.masthead);
-    await selectFromLines(page, 'rope_spi_halyard');
-    await page.waitForTimeout(800);
-    await shot(page, 'live-desktop-masthead-spi-halyard-selected');
-    await context.close();
   }
 
   // Realistic mode in 3D: the rope put on a winch is drawn wrapped with its turns. Put the vang
