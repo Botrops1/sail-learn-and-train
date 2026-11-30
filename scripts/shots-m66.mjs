@@ -6,6 +6,7 @@ import { auditPage } from './a11y-audit.mjs';
 import { act, controls, FAST, run, setSpeed, turn, waitForStep } from './exercise-drive.mjs';
 import {
   exerciseLine,
+  isConsole,
   isStacked,
   sectionIds,
   setMode,
@@ -193,7 +194,10 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const how = await page.getByTestId('exercise-how-text').isVisible();
       await page.getByTestId('exercise-open').click();
       await page.waitForTimeout(500);
-      const ropesOpen = await page.getByTestId('section-ropes').getAttribute('data-open');
+      // The console has line blocks in place of the Ropes section (M121).
+      const ropesOpen = (await isConsole(page))
+        ? String(await page.getByTestId('console-block-port').isVisible())
+        : await page.getByTestId('section-ropes').getAttribute('data-open');
       check(
         `How? and Show the controls ${name}`,
         how && ropesOpen === 'true',
