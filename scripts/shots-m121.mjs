@@ -132,7 +132,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 5. The narrow console: the tools rise above the starboard block.
+  // 5. The narrow console: the tools rise above the starboard block and the view buttons.
   {
     const query = `${E}&mode=realistic&st=starboard`;
     const { context, page } = await openPage(foldable, 'm121 narrow', query, { testClock: true });
@@ -150,11 +150,18 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
       return { tools, block, wheel };
     });
     const { tools, block, wheel } = geometry;
-    const raised = Boolean(tools && block && Math.abs(tools.bottom - block.top) <= 1);
+    const chip = await tid(page, 'mode-chip').boundingBox();
+    const raised = Boolean(
+      tools && block && chip && tools.bottom <= chip.y + 1 && tools.bottom <= block.top - 40,
+    );
     const clear = Boolean(
       tools && wheel && (tools.left >= wheel.right - 1 || tools.bottom <= wheel.top + 1),
     );
-    check('the tools rise above the block', raised, JSON.stringify({ tools, block }));
+    check(
+      'the tools rise above the block and the Mode button',
+      raised,
+      JSON.stringify({ tools, block, chip }),
+    );
     check('and do not cover the wheel block', clear, JSON.stringify({ tools, wheel }));
     await context.close();
   }
