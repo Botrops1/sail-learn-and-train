@@ -288,9 +288,10 @@ export function createStationDrawing(
     );
     group.append(
       svg('rect', {
-        x: x - D.gap / 2,
+        // Wide enough for a 44 px target when the drawing is scaled down to a console block.
+        x: x - D.gap,
         y: clutchTop - D.ropeIn,
-        width: unit + D.gap,
+        width: unit + 2 * D.gap,
         height: D.clutchHeight + D.ropeIn + 4,
         class: 'clutch-hit',
       }),

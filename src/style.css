@@ -6700,7 +6700,7 @@ html[data-console='wide'] .engine-thrusters {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 6px;
   align-items: center;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 6px;
   overflow: hidden;
   border: 1px solid var(--console-edge);
@@ -6712,7 +6712,8 @@ html[data-console='wide'] .engine-thrusters {
 }
 
 .console-line-name {
-  min-width: 0;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -6737,7 +6738,7 @@ html[data-console='wide'] .engine-thrusters {
 
 .console-line-step {
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .console-line-bar {
@@ -6753,12 +6754,6 @@ html[data-console='wide'] .engine-thrusters {
   display: block;
   height: 100%;
   background: var(--console-text);
-}
-
-@media (pointer: coarse) {
-  .console-line {
-    min-height: 48px;
-  }
 }
 
 @container (max-width: 200px) {
