@@ -68,6 +68,8 @@
 | lines.starboard | Starboard lines | Снасти правого борта |
 | lines.bank | clutch bank | ряд стопоров |
 | lines.walkTo | Walk to {side} | Идти на {side} |
+| lines.here | {side} · here | {side} · здесь |
+| console.fold | {name} (folded). Walk back to the wheel | {name} (свёрнуто). Вернуться к штурвалу |
 | menu.sails | Sails | Паруса |
 | sails.more | More | Ещё |
 | menu.harbour | Harbour gear | Швартовное снаряжение |

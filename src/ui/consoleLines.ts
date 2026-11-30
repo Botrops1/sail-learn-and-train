@@ -7,7 +7,8 @@ import { el } from './dom';
 import { part, t, type StringKey } from './i18n';
 import { controlView } from './ropeControls';
 import { createRealisticTools, walkText } from './realisticPanel';
-import { createStationDrawing, type StationDrawing } from './stationDrawing';
+import { createCompactStation } from './stationCompact';
+import type { StationDrawing } from './stationDrawing';
 import { setText, stepButton } from './stepper';
 
 /** The two line blocks of the console (PHASE_CONSOLE_SPEC 9.3): left of the helm and right of it. */
@@ -130,16 +131,27 @@ export function sideHasLines(side: Side): boolean {
   return linesOfSide(side, boat, 4).length > 0;
 }
 
+/** True while the captain works at Port or Starboard (not walking) with Realistic ropes on the console. */
+export function atLineStation(state: AppState): Side | null {
+  const real = state.realistic;
+  if (!realisticLines(state) || real.walk !== null) return null;
+  return real.station === 'port' || real.station === 'starboard' ? real.station : null;
+}
+
 /**
- * What the two blocks share in Realistic ropes: one set of tools (the selected line's strip, the
- * handle, the alerts), which stands in the block of the side the captain works at (9.8a.1), and the
- * one clutch selection the drawings and the tools agree on.
+ * What the two blocks share: in Realistic ropes one set of tools (the selected line's strip, the
+ * handle, the alerts), which stands beside the drawing of the side the captain works at (9.4a), and
+ * the one clutch selection the drawings and the tools agree on; on a narrow console the tab that
+ * shows (the side the captain is at, otherwise the owner's last choice).
  */
 interface Shared {
   tools: ReturnType<typeof createRealisticTools>;
   hosts: Partial<Record<Side, HTMLElement>>;
   /** The side the captain last stood at (port at load). */
   lastSide: Side;
+  /** The tab that shows on a narrow console. */
+  tab: Side;
+  listeners: Set<() => void>;
 }
 
 const shared = new WeakMap<Store, Shared>();
@@ -151,17 +163,25 @@ function sharedFor(store: Store, openEntry: (id: string) => void): Shared {
     tools: createRealisticTools(store, openEntry),
     hosts: {},
     lastSide: 'port',
+    tab: 'port',
+    listeners: new Set(),
   };
+  let station: Side | null = null;
   const seat = (state: AppState) => {
     const real = state.realistic;
     if ((real.station === 'port' || real.station === 'starboard') && real.walk === null) {
       next.lastSide = real.station;
     }
+    // A new station brings its tab to the front.
+    const here = atLineStation(state);
+    if (here && here !== station) next.tab = here;
+    station = here;
     const host = next.hosts[next.lastSide];
     if (host && next.tools.element.parentElement !== host) host.append(next.tools.element);
-    next.tools.element.hidden = !realisticLines(state);
+    next.tools.element.hidden = here === null;
   };
   store.subscribe(seat);
+  seat(store.getState());
   found = next;
   shared.set(store, found);
   return found;
@@ -259,19 +279,51 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   return { entry, element, name, value, fill, buttons: [less, more], refresh };
 }
 
+/** One read-only row of the list a side shows while the captain is away (name and value). */
+function createAwayRow(entry: PanelEntry) {
+  const id = entry.controlId as ControlId;
+  const name = el('span', { class: 'console-away-name' }, [
+    part(entry.selectId)?.name ?? t(controlView(id).name),
+  ]);
+  const value = el('span', { class: 'console-away-value' });
+  const element = el('div', { class: 'console-away-row', 'data-control': id }, [name, value]);
+  return {
+    element,
+    refresh: (state: AppState) => setText(value, `${Math.round(state.controls[id])} %`),
+  };
+}
+
 /**
- * The content of the port or starboard block (9.4): in Easy ropes a row for each line on this
- * side; in Realistic ropes the station's drawing, covered by a "walk here" button while the
- * captain is elsewhere, and (in the block he works at) the tools.
+ * The content of the port or starboard block (9.4, 9.4a). Easy ropes: a row for each line on this
+ * side. Realistic ropes: where the captain is, the station card (the compact drawing and, beside
+ * it, the tools); anywhere else a read-only list and a "Walk to {side}" button. On a narrow
+ * console the two sides share the block through tabs (9.4a).
  */
 export function createConsoleLines(
   store: Store,
   side: Side,
   openEntry: (id: string) => void = () => undefined,
 ): HTMLElement {
+  const tabs = el('div', { class: 'console-tabs', role: 'tablist' });
+  const tabButtons = {
+    port: el('button', {
+      type: 'button',
+      role: 'tab',
+      class: 'console-tab',
+      'data-testid': 'lines-tab-port',
+    }),
+    starboard: el('button', {
+      type: 'button',
+      role: 'tab',
+      class: 'console-tab',
+      'data-testid': 'lines-tab-starboard',
+    }),
+  } as const;
+  tabs.append(tabButtons.port, tabButtons.starboard);
+
   const list = el('div', { class: 'console-lines-list', 'data-testid': `lines-list-${side}` });
   const easy = el('div', { class: 'console-lines-easy' }, [list]);
-  const root = el('div', { class: 'console-lines', 'data-side': side }, [easy]);
+  const root = el('div', { class: 'console-lines', 'data-side': side }, [tabs, easy]);
 
   // Easy ropes: the rows follow the gennaker's rigging stage.
   let rows: Row[] = [];
@@ -285,51 +337,79 @@ export function createConsoleLines(
     list.replaceChildren(...rows.map((row) => row.element));
   };
 
-  // Realistic ropes: the station's drawing, the walk layer and the tools' place.
-  let drawing: StationDrawing | null = null;
-  let leadsDrawn = leadsShown(store.getState().gennaker.stage);
-  const real = el('div', { class: 'console-lines-real' });
-  const stage = el('div', { class: 'console-lines-stage' });
-  const walkLayer = el(
-    'button',
-    {
-      type: 'button',
-      class: 'station-walk',
-      'data-testid': `station-walk-${side}`,
-      hidden: '',
-    },
-    [],
-  );
-  walkLayer.addEventListener('click', () =>
+  // Realistic ropes, away: the read-only list and the walk button.
+  const awayList = el('div', { class: 'console-away-list', 'data-testid': `away-list-${side}` });
+  const walk = el('button', {
+    type: 'button',
+    class: 'station-walk',
+    'data-testid': `station-walk-${side}`,
+  });
+  walk.addEventListener('click', () =>
     store.dispatch({ type: 'realistic', action: { type: 'station', station: side } }),
   );
-  real.append(stage);
+  const away = el('div', { class: 'console-lines-away' }, [awayList, walk]);
+  let awayRows: ReturnType<typeof createAwayRow>[] = [];
+  let awayKeys = '';
+  const buildAway = (state: AppState) => {
+    const entries = linesOfSide(side, boat, state.gennaker.stage);
+    const keys = entries.map((entry) => entry.key).join(',');
+    if (keys === awayKeys) return;
+    awayKeys = keys;
+    awayRows = entries.map((entry) => createAwayRow(entry));
+    awayList.replaceChildren(...awayRows.map((row) => row.element));
+  };
+
+  // Realistic ropes, here: the compact drawing and the tools beside it.
+  const stage = el('div', { class: 'console-station-stage' });
+  const toolsHost = el('div', { class: 'console-station-tools' });
+  const station = el('div', { class: 'console-station', 'data-testid': `station-card-${side}` }, [
+    stage,
+    toolsHost,
+  ]);
+  root.append(away, station);
   const wanted = hasFeature('winches');
   let tools: Shared | null = null;
   if (wanted) {
-    root.append(real);
     tools = sharedFor(store, openEntry);
-    tools.hosts[side] = root;
+    tools.hosts[side] = toolsHost;
+    if (tools.lastSide === side) toolsHost.append(tools.tools.element);
   }
+  let drawing: StationDrawing | null = null;
+  let leadsDrawn = leadsShown(store.getState().gennaker.stage);
   const drawIn = () => {
     if (!tools) return;
-    const next = createStationDrawing(store, side as 'port' | 'starboard', {
+    const next = createCompactStation(store, side, {
       onSelect: (key) => tools?.tools.select(key),
     });
     if (drawing) drawing.element.replaceWith(next.element);
-    else stage.prepend(next.element);
+    else stage.append(next.element);
     drawing = next;
   };
-  if (wanted) {
-    drawIn();
-    stage.append(walkLayer);
-  }
+  if (wanted) drawIn();
 
+  const sides = (state: AppState) => ({
+    here: atLineStation(state) === side,
+    real: wanted && realisticLines(state),
+  });
   const refresh = (state: AppState) => {
-    const onReal = wanted && realisticLines(state);
-    easy.hidden = onReal;
-    real.hidden = !onReal;
-    if (!onReal) {
+    const { here, real } = sides(state);
+    easy.hidden = real;
+    away.hidden = !real || here;
+    station.hidden = !real || !here;
+    root.dataset.mode = !real ? 'easy' : here ? 'station' : 'away';
+
+    // The tabs of a narrow console: the one that shows is the side the captain is at (9.4a).
+    const shown = tools ? tools.tab : 'port';
+    root.dataset.tabOff = String(shown !== side);
+    const stationNow = atLineStation(state);
+    for (const key of ['port', 'starboard'] as const) {
+      const text = t(`real.station.${key}` as StringKey);
+      const label = real && stationNow === key ? t('lines.here', { side: text }) : text;
+      setText(tabButtons[key], label);
+      tabButtons[key].setAttribute('aria-selected', String(shown === key));
+      tabButtons[key].tabIndex = shown === key ? 0 : -1;
+    }
+    if (!real) {
       buildRows(state);
       for (const row of rows) row.refresh(state);
       return;
@@ -339,28 +419,30 @@ export function createConsoleLines(
       leadsDrawn = !leadsDrawn;
       drawIn();
     }
-    const walk = state.realistic.walk;
-    const away = state.realistic.station !== side || walk !== null;
-    walkLayer.hidden = !away;
-    if (away) {
-      const text = walk
-        ? walkText(walk)
-        : t('lines.walkTo', { side: t(`real.station.${side}` as StringKey) });
-      setText(walkLayer, text);
-      walkLayer.setAttribute('aria-label', text);
+    if (here) {
+      drawing?.refresh(state, tools ? tools.tools.selected() : null);
+      return;
     }
-    const here = state.realistic.station === side;
-    drawing?.refresh(state, here && tools ? tools.tools.selected() : null);
+    buildAway(state);
+    for (const row of awayRows) row.refresh(state);
+    const moving = state.realistic.walk;
+    const text = moving
+      ? walkText(moving)
+      : t('lines.walkTo', { side: t(`real.station.${side}` as StringKey) });
+    setText(walk, text);
+    walk.setAttribute('aria-label', text);
   };
+  for (const key of ['port', 'starboard'] as const) {
+    tabButtons[key].addEventListener('click', () => {
+      if (!tools) return;
+      tools.tab = key;
+      for (const listener of tools.listeners) listener();
+    });
+  }
+  const again = () => refresh(store.getState());
+  tools?.listeners.add(again);
   store.subscribe(refresh);
   refresh(store.getState());
-
-  // The raised tools sit beside the drawing in a wide block, otherwise above the block.
-  if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => {
-      root.dataset.beside = String(root.clientWidth >= BESIDE_MIN_PX);
-    }).observe(root);
-  }
 
   // Keep the selected row in view in a block that scrolls.
   let lastSelection = store.getState().selection;
@@ -375,6 +457,3 @@ export function createConsoleLines(
   });
   return root;
 }
-
-/** A block at least this wide holds the tools beside the drawing (CSS px). */
-const BESIDE_MIN_PX = 420;

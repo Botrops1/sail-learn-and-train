@@ -61,6 +61,8 @@
   "lines.starboard": "Снасти правого борта",
   "lines.bank": "ряд стопоров",
   "lines.walkTo": "Идти на {side}",
+  "lines.here": "{side} · здесь",
+  "console.fold": "{name} (свёрнуто). Вернуться к штурвалу",
   "menu.sails": "Паруса",
   "sails.more": "Ещё",
   "menu.harbour": "Швартовное снаряжение",

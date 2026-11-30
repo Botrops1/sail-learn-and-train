@@ -61,6 +61,8 @@
   "lines.starboard": "Styrbord-liner",
   "lines.bank": "klemmerekke",
   "lines.walkTo": "Gå til {side}",
+  "lines.here": "{side} · her",
+  "console.fold": "{name} (foldet inn). Gå tilbake til rattet",
   "menu.sails": "Seil",
   "sails.more": "Mer",
   "menu.harbour": "Havneutstyr",

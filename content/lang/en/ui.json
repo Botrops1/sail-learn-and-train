@@ -61,6 +61,8 @@
   "lines.starboard": "Starboard lines",
   "lines.bank": "clutch bank",
   "lines.walkTo": "Walk to {side}",
+  "lines.here": "{side} · here",
+  "console.fold": "{name} (folded). Walk back to the wheel",
   "menu.sails": "Sails",
   "sails.more": "More",
   "menu.harbour": "Harbour gear",
