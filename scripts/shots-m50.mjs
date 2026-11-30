@@ -104,7 +104,8 @@ export async function liveM50Checks({ openPage, viewports, outDir, prefix, probl
     }
   }
 
-  for (const viewport of [phone, desktop]) {
+  // The phone only: the console has no station bar or Ropes section (M121).
+  for (const viewport of [phone]) {
     const v = viewport.name;
 
     // 1-3. The handle lies at port; a first tap selects it, a second takes it.

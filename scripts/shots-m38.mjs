@@ -468,7 +468,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
   // The Ropes section shows every rope's colour (issue #90): each row has a swatch with a stroke,
   // and the red "fighting" colour is explained.
   {
-    const { context, page } = await openPage(desktop, 'm38 rope colours', BOAT);
+    // The phone: the console has no Ropes list (its lines are rows, M121).
+    const { context, page } = await openPage(phone, 'm38 rope colours', BOAT);
     await showSection(page, 'ropes');
     const rows = await page.locator('.rope-list .rope-item').count();
     const strokes = await page.evaluate(() =>

@@ -298,7 +298,8 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       check(`hint window folds ${name}`, folded && opened, JSON.stringify({ folded, opened }));
       // No part card over the view in Exercises mode.
       await showSection(page, 'ropes');
-      await page.locator('.rope-item').first().click();
+      // The console has line rows in place of the Ropes list (M121).
+      await page.locator('.rope-item, .console-line-name').first().click();
       await page.waitForTimeout(300);
       const card = await page.getByTestId('info-card').isVisible();
       check(`no part card in Exercises mode ${name}`, !card, String(card));

@@ -230,7 +230,10 @@ export async function liveM5Checks({
       message.split('\n')[0],
     );
     await showSection(page, 'ropes');
-    await page.locator('[data-select="rope_vang"]').click();
+    // The console has the vang as a row, not in the Ropes list (M121).
+    if ((await page.locator('[data-select="rope_vang"]').count()) > 0) {
+      await page.locator('[data-select="rope_vang"]').click();
+    }
     await page.getByRole('button', { name: 'More: Vang' }).click();
     await waitUrl(page, () => window.location.search.includes('vg=55'));
     check(
