@@ -13,11 +13,13 @@ export const M4C_SCENES = [
     name: 'mast-station-handle-in',
     query: '?mode=realistic&st=mast&hd=mast.w&gb=in&co=a3,b3&wd=60&ws=20&cam=side-port',
     scrollTo: '[data-testid="station-drawing-mast"]',
+    viewports: ['phone-390x844'], // the console has no Mast station (M121)
   },
   {
     name: 'mast-station-blocked-list',
     query: '?mode=realistic&st=mast&hd=c&gb=in&wd=60&ws=20&cam=side-port',
     scrollTo: '[data-testid="mast-status"]',
+    viewports: ['phone-390x844'],
   },
   {
     name: 'starboard-handle-in-winch',

@@ -388,8 +388,11 @@ export async function waitForWalk(page) {
 /** M53: opens the Helm section (Realistic ropes) and, if "Go to the helm" shows, walks there (M112: and waits for the walk). */
 export async function goToHelm(page) {
   await showSection(page, 'helm');
+  // M121: at a side station the Wheel block is folded to a strip; a tap on it walks back.
+  const fold = page.getByTestId('wheel-fold');
   const go = page.getByTestId('helm-go');
-  if (await go.isVisible()) await go.click();
+  if (await fold.isVisible()) await fold.click();
+  else if (await go.isVisible()) await go.click();
   await waitForWalk(page);
 }
 
@@ -401,9 +404,14 @@ export async function goToHelm(page) {
 export async function goToStation(page, station) {
   if (station === 'helm') return goToHelm(page);
   if (await isConsole(page)) {
-    // M121: the station is one of the line blocks; its walk layer starts the walk (no layer: he is there).
+    // M121: the station is one of the line blocks; its walk button starts the walk (none: he is there).
+    // On a narrow console the two blocks share one: the station's tab comes first.
     if (station !== 'port' && station !== 'starboard') {
       throw new Error('no mast or bow station on the console layout');
+    }
+    const tab = page.locator(`[data-testid="lines-tab-${station}"]:visible`);
+    if ((await tab.isVisible()) && (await tab.getAttribute('aria-selected')) !== 'true') {
+      await tab.click();
     }
     const walk = page.getByTestId(`station-walk-${station}`);
     if (await walk.isVisible()) await walk.click();

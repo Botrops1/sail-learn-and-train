@@ -95,28 +95,37 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     // 3. Away from the helm: the wheel selected opens Helm without walking.
     {
       const { context, page } = await open('away', '?mode=realistic&st=port&sel=part_rudder');
-      check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
-      const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
-      check(`${v} away: the line`, away === 'You are at the Port station.', away);
-      const controls = (await isConsole(page)) ? 'helm-go' : 'engine-helm';
-      check(
-        `${v} away: no controls`,
-        (await isConsole(page))
-          ? await page.getByTestId('helm-controls').evaluate((node) => node.hasAttribute('inert'))
-          : !(await visible(page, controls)),
-        controls,
-      );
-      const before = await page.evaluate(() => window.location.search);
-      check(`${v} away: no walk`, !before.includes('st=helm'), before);
-      await shot(page, `live-${v}-helm-away`);
-      await page.getByTestId('helm-go').click();
-      await waitForLink(page, ['st=helm']);
-      await waitForWalk(page);
-      check(
-        `${v} away: Go to the helm shows the controls`,
-        await visible(page, (await isConsole(page)) ? 'wheel-drag' : 'engine-helm'),
-        '',
-      );
+      if (await isConsole(page)) {
+        // M121: at Port the Wheel block is a fold strip; a tap on it walks to the helm.
+        check(
+          `${v} away: the Wheel block is a strip`,
+          await visible(page, 'wheel-fold'),
+          'wheel-fold',
+        );
+        const before = await page.evaluate(() => window.location.search);
+        check(`${v} away: no walk`, !before.includes('st=helm'), before);
+        await shot(page, `live-${v}-helm-away`);
+        await page.getByTestId('wheel-fold').click();
+        await waitForLink(page, ['st=helm']);
+        await waitForWalk(page);
+        check(`${v} away: the strip walks to the helm`, await visible(page, 'wheel-drag'), '');
+      } else {
+        check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
+        const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
+        check(`${v} away: the line`, away === 'You are at the Port station.', away);
+        check(`${v} away: no controls`, !(await visible(page, 'engine-helm')), 'engine-helm');
+        const before = await page.evaluate(() => window.location.search);
+        check(`${v} away: no walk`, !before.includes('st=helm'), before);
+        await shot(page, `live-${v}-helm-away`);
+        await page.getByTestId('helm-go').click();
+        await waitForLink(page, ['st=helm']);
+        await waitForWalk(page);
+        check(
+          `${v} away: Go to the helm shows the controls`,
+          await visible(page, 'engine-helm'),
+          '',
+        );
+      }
       check(`${v} away: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');
       await context.close();
     }
