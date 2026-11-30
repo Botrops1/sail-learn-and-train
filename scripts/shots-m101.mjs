@@ -66,7 +66,7 @@ export async function liveM101Checks({ openPage, problems }) {
     const help = page.getByTestId('key-help');
     await help.waitFor({ state: 'visible' });
     const rows = await page.locator('[data-testid="key-help"] dt').count();
-    check('H opens the key list with 8 rows', rows === 8, `${rows} rows`);
+    check('H opens the key list with 9 rows', rows === 9, `${rows} rows`);
     await press(page, 'Escape');
     await help.waitFor({ state: 'hidden' });
     check('Escape closes it', !(await help.isVisible()), 'hidden');
