@@ -394,6 +394,16 @@ export async function goToHelm(page) {
  */
 export async function goToStation(page, station) {
   if (station === 'helm') return goToHelm(page);
+  if (await isConsole(page)) {
+    // M121: the station is one of the line blocks; its walk layer starts the walk (no layer: he is there).
+    if (station !== 'port' && station !== 'starboard') {
+      throw new Error('no mast or bow station on the console layout');
+    }
+    const walk = page.getByTestId(`station-walk-${station}`);
+    if (await walk.isVisible()) await walk.click();
+    await waitForWalk(page);
+    return;
+  }
   await showSection(page, 'ropes');
   await page.locator(`.station-button[data-station="${station}"]`).tap();
   await waitForWalk(page);

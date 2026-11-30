@@ -43,7 +43,7 @@ export function createConsole(
   hooks: ConsoleHooks = {},
 ): ConsoleView {
   const slots = new Map<BlockId, HTMLElement>();
-  const hiddenAtStart: readonly BlockId[] = ['port', 'starboard', 'harbour'];
+  const hiddenAtStart: readonly BlockId[] = ['harbour'];
   for (const id of BLOCK_IDS) {
     const slot = el(
       'div',

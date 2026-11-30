@@ -156,6 +156,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks and the sails strip in the chip row beside the mini-map (a button per sail with its trim word, and More; the words drop out when it does not fit); the menu at the top right and its one drawer. |
 | `consoleWheel.ts` | The wheel block: a draggable wheel (the dinghy's tiller, drawn from above with the bow up), the autopilot buttons and key caps; `rudderAfterDrag` is the drag's formula. |
 | `consoleEngine.ts` | The engine block: a vertical lever, Start / Stop, rpm, the thruster joysticks (every mode); covered by the helm layer like the wheel. |
+| `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, the Realistic station drawing under a walk layer, and the raised tools. |
 | `helmAway.ts` | The Realistic "away from the helm" layer over the wheel and engine blocks, and `helmCovered` (the keys use it too). |
 | `sheet.ts`, `sheetGeometry.ts` | On a phone the panel is a sheet with three heights (peek, half, full), moved by dragging, tapping or keys on its handle or tabs row; tells the 3D view how much of the bottom it covers. `sheetGeometry.ts` is the pure part (heights, snapping). |
 | `i18n.ts` | Strings: `setLanguage`/`currentLanguage`, `t()`, `part()` (name and one-liner), `quoted()`, `formatThousands`. |

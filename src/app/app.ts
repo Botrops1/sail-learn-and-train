@@ -17,6 +17,7 @@ import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
 import { createMenu, type ConsoleMenu } from '../ui/consoleMenu';
 import { createConsoleEngine } from '../ui/consoleEngine';
+import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
 import { createLayout } from '../ui/layout';
@@ -117,13 +118,23 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // same test ids and element ids.
   const wheelBlock = createConsoleWheel(store);
   const engineBlock = createConsoleEngine(store);
+  // M121: the port and starboard line blocks (the Ropes section is not in the page on the console).
+  const openLearnFor = (id: string) => late.panel?.openLearnEntry(id);
+  const lineBlocks = [
+    ['port', createConsoleLines(store, 'port', openLearnFor)],
+    ['starboard', createConsoleLines(store, 'starboard', openLearnFor)],
+  ] as const;
   const seatBlocks = () => {
     if (layout.viewport().mode === 'console') {
       if (!wheelBlock.isConnected) consoleView.slot('wheel').append(wheelBlock);
       if (!engineBlock.isConnected) consoleView.slot('engine').append(engineBlock);
+      for (const [side, block] of lineBlocks) {
+        if (!block.isConnected) consoleView.slot(side).append(block);
+      }
     } else {
       wheelBlock.remove();
       engineBlock.remove();
+      for (const [, block] of lineBlocks) block.remove();
     }
   };
   seatBlocks();
@@ -131,7 +142,6 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const menuLabels: [DrawerId, StringKey][] = [
     ['exercises', 'menu.exercises'],
     ['learn', 'menu.learn'],
-    ['lines', 'menu.lines'],
     ['sails', 'menu.sails'],
     ['harbour', 'menu.harbour'],
     ['conditions', 'menu.conditions'],

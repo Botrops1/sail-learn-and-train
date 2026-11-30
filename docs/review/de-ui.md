@@ -64,7 +64,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | menu.label | Menu | Menü |
 | menu.exercises | Exercises | Übungen |
 | menu.learn | Learn | Lernen |
-| menu.lines | Lines | Leinen |
+| lines.port | Port lines | Backbord-Leinen |
+| lines.starboard | Starboard lines | Steuerbord-Leinen |
+| lines.bank | clutch bank | Klemmenreihe |
+| lines.walkTo | Walk to {side} | Gehe nach {side} |
 | menu.sails | Sails | Segel |
 | sails.more | More | Mehr |
 | menu.harbour | Harbour gear | Hafenausrüstung |

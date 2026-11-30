@@ -12,6 +12,7 @@ import {
   valueText,
   type ControlView,
 } from './ropeControls';
+import { GENNAKER_ROPE_STAGE } from './consoleLines';
 import { createRealisticPanel } from './realisticPanel';
 import { ropeColorKey, ROPE_DASH } from './ropeColours';
 import { setText } from './stepper';
@@ -118,13 +119,6 @@ export function revealRopeStrip(): void {
     if (strip.offsetParent !== null) revealStrip(strip);
   }
 }
-
-/** The rigging step (M105) from which each gennaker line is on the boat and so in the list. */
-const GENNAKER_ROPE_STAGE: Readonly<Record<string, number>> = {
-  rope_gennaker_tack_line: 1,
-  ctl_gennaker_sheet: 4,
-  ctl_gennaker_sock: 4,
-};
 
 /** `openEntry` opens an entry in the Learn section (the "Read more in Learn" buttons). */
 export function createRopesTab(

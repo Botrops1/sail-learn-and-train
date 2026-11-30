@@ -6,7 +6,6 @@ import { SECTION_IDS, consolePlace, type DrawerId } from '../src/ui/modes';
 const DRAWERS: DrawerId[] = [
   'exercises',
   'learn',
-  'lines',
   'sails',
   'harbour',
   'conditions',

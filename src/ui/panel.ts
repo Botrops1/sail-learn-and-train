@@ -4,6 +4,7 @@ import { entryFor } from '../model/panelEntries';
 import { createAnchorPanel } from './anchorPanel';
 import { createSteeringPanel } from './autopilotPanel';
 import { BLOCK_IDS, type ConsoleView } from './console';
+import { linesTitle, sideHasLines } from './consoleLines';
 import type { ConsoleMenu } from './consoleMenu';
 import { el } from './dom';
 import { t } from './i18n';
@@ -338,6 +339,14 @@ export function createPanel(
       if (block === 'wheel') {
         slot.hidden = false;
         if (title) title.textContent = t(isDinghy() ? 'control.tiller' : 'wheel.title');
+        continue;
+      }
+      // M121: the line blocks (`consoleLines.ts`) stand where the boat has lines for the side; the
+      // Ropes section they replace is not shown while an exercise leaves it out.
+      if (block === 'port' || block === 'starboard') {
+        const state = store.getState();
+        slot.hidden = !sectionAvailable('ropes', state, 'console') || !sideHasLines(block);
+        if (title) title.textContent = linesTitle(block, state);
         continue;
       }
       // The title is the first section that is shown (the dinghy's comes before the engine's).

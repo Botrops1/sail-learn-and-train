@@ -92,7 +92,7 @@ export function layoutKindOf(viewport: Viewport): LayoutKind {
 export type BlockId = 'port' | 'wheel' | 'engine' | 'starboard' | 'harbour' | 'sails';
 /** A drawer of the console menu. */
 export type DrawerId =
-  'exercises' | 'learn' | 'lines' | 'sails' | 'harbour' | 'conditions' | 'place' | 'status';
+  'exercises' | 'learn' | 'sails' | 'harbour' | 'conditions' | 'place' | 'status';
 export type ConsolePlace =
   { block: BlockId } | { drawer: DrawerId } | { replacedBy: BlockId } | null;
 
@@ -111,8 +111,9 @@ export function consolePlace(id: SectionId, _ropes: 'easy' | 'realistic'): Conso
       return { block: 'engine' };
     case 'sails':
       return { drawer: 'sails' };
+    // M121: the line blocks (`consoleLines.ts`) replace the Ropes section on the console.
     case 'ropes':
-      return { drawer: 'lines' };
+      return { replacedBy: 'port' };
     case 'harbour':
     case 'anchor':
       return { drawer: 'harbour' };

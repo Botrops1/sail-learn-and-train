@@ -64,7 +64,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | menu.label | Menu | Meny |
 | menu.exercises | Exercises | Øvelser |
 | menu.learn | Learn | Lær |
-| menu.lines | Lines | Liner |
+| lines.port | Port lines | Babord-liner |
+| lines.starboard | Starboard lines | Styrbord-liner |
+| lines.bank | clutch bank | klemmerekke |
+| lines.walkTo | Walk to {side} | Gå til {side} |
 | menu.sails | Sails | Seil |
 | sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |
