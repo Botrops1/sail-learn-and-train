@@ -544,7 +544,7 @@ At a station on the narrow console the block holds the drawing (about 216 px tal
 
 ### 9.7 Browser checks (`scripts/shots-m121.mjs`, new group `m121`, test clock)
 
-**Budget**: new group `m121` (77 groups, the cap). Expected 110 s (the group is at most 120 s). `scripts/ui.mjs` `goToStation(page, station)` on the console layout clicks `station-walk-<station>` for `port` / `starboard` and `helm-go` for `helm`, then `waitForWalk`; for `mast` / `bow` it throws `'no mast or bow station on the console layout'` (the checks that use them run at the phone size, 9.8).
+**Budget**: new group `m121` (77 groups, the cap). Recorded in `.github/ci-times.json` as 108 s (121 s on the cloud session; the group is at most 120 s). `scripts/ui.mjs` `goToStation(page, station)` on the console layout clicks `station-walk-<station>` for `port` / `starboard` and `helm-go` for `helm`, then `waitForWalk`; for `mast` / `bow` it throws `'no mast or bow station on the console layout'` (the checks that use them run at the phone size, 9.8).
 
 **Scenes** (desktop and foldable): `lines-easy` (`E`), `lines-realistic` (`E&mode=realistic&st=starboard`), `lines-gennaker` (the M105 group's rigged-gennaker query with `&mode=easy`).
 
@@ -552,14 +552,12 @@ At a station on the narrow console the block holds the drawing (about 216 px tal
 
 1. Easy `E`: `console-block-port` holds `line-row-ctl_vang` and `line-row-ctl_mainsheet-port`; `console-block-starboard` holds `line-row-ctl_jib_sheet` and `line-row-ctl_mainsheet`; there is no `menu-lines`. Click + on `line-row-ctl_mainsheet` 3 times: `waitForLink` shows `ms=` up by 3 × step, and `line-row-ctl_mainsheet-port` shows the same value. Press W: the value goes down one step in both rows.
 2. Mouse wheel: `page.mouse.wheel(0, 100)` over `line-row-ctl_jib_sheet`: the jib sheet eases one step.
-3. Realistic `E&mode=realistic&st=starboard`: both `station-drawing-port` and `station-drawing-starboard` are visible; `station-walk-port` is visible, `station-walk-starboard` is not; `real-strip` is inside `console-block-starboard`. Click `station-walk-port`: `waitForWalk`, then `station-walk-starboard` is visible and `station-walk-port` is not, and `real-strip` is in the port block.
-4. Realistic gesture: `E&mode=realistic&st=starboard&sel=rope_jib_sheet`: the strip in the starboard block reads the jib sheet; click the drawing's clutch `[data-key="a5"] .clutch-body` (the selector of the m4b helpers): it opens (its `aria-label` changes from closed to open, `clutchAriaLabel`).
-5. Nothing rises above the band (9.4a): at 1440×900 and at 820×1000, Realistic with `st=port` and again with `st=starboard`, the bounding boxes of the drawing, every tool button, `real-strip`, `handle-bar` and `station-alerts` lie inside `console-band`'s box (no top edge above it).
-5a. Narrow console 820×1000 Easy: the band is 320 px tall; one lines block with `lines-tab-port` selected shows `line-row-ctl_vang` and the other port rows without a scrollbar; `lines-tab-starboard` shows `line-row-ctl_jib_sheet`; `console-block-starboard` is not visible; Wheel and Engine are open (260 and 200 px wide).
-5b. Narrow console 820×1000 Realistic at the helm (`E&mode=realistic&st=helm`): the tabs show read-only values and a "Walk to Port" button; no drawing; Wheel and Engine open. Click it: `waitForWalk`; then `station-drawing-port` is visible, the tab reads "Port · here", `wheel-fold` and `engine-fold` are 44 px wide and the real wheel is not visible. Click `wheel-fold`: `waitForWalk`, the wheel is 260 px wide again.
-5c. Wide console 1440×900 Realistic at Port: the drawing and `real-strip` are in the port block, side by side (the strip's left edge is right of the drawing's right edge), and the Starboard block shows `station-walk-starboard`.
-6. Tablet `hasTouch` 1024×768 Easy: `locator.tap()` on + of `line-row-ctl_jib_sheet` moves it one step.
-7. `E&mode=realistic&st=mast`: both walk layers show; no `station-drawing-mast` in the document.
+3. Realistic at Starboard on the wide console: the card (compact drawing and tools column) is in the starboard block and the port block shows the read-only list with `station-walk-port`; `real-strip` is in the starboard block. Click `station-walk-port`: `waitForWalk`, then the card is in the port block.
+4. Realistic gesture on the compact drawing: a tap on a clutch selects it, a second tap opens it (its `aria-label` changes), a drag down closes it again.
+5. Nothing rises above the band (9.4a): at 1440×900 and 820×1000, Realistic at Port and at Starboard, the drawing, every tool button, `real-strip`, `handle-bar` and `station-alerts` lie inside `console-band`'s box (on the narrow console the tools column scrolls inside the card, so only its box is checked). On the wide console the strip stands beside the drawing (the strip's left edge is right of the drawing's right edge) and the other side shows its walk button.
+5b. Narrow console 820×1000 Realistic at the helm: the tabs show read-only values and a "Walk to Port" button, no drawing. Click it: `waitForWalk`; the card is in the Port block, `wheel-fold` and `engine-fold` are 44 px wide. Click `wheel-fold`: `waitForWalk`, the wheel is open again.
+6. Tablet `hasTouch` 1024×768 (the narrow console) Easy: the band is 320 px tall; one tabbed block shows the Port rows without a scrollbar; Wheel and Engine are open; after a tap on `lines-tab-starboard`, `locator.tap()` on + of `line-row-ctl_jib_sheet` moves it one step.
+7. `E&mode=realistic&st=mast`: both walk buttons show; no `station-drawing-mast` in the document.
 
 ### 9.8 Older checks and tests this milestone changes
 
