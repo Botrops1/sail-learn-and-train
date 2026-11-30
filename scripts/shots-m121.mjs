@@ -53,6 +53,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     await row.getByRole('button').nth(2).click();
     await row.getByRole('button').nth(2).click();
     await row.getByRole('button').nth(2).click();
+    await page.waitForTimeout(600);
     await waitForLink(page, ['ms=55']);
     const a = await number(page, 'line-row-ctl_mainsheet');
     const b = await number(page, 'line-row-ctl_mainsheet-port');
