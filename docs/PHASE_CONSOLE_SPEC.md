@@ -560,6 +560,12 @@ PR: `Closes #298`. Done when the port and starboard blocks show the lines of 9.3
 
 Not in this milestone: the bow line and windlass (M122, the harbour block); exercise outlines (M123).
 
+### 9.10 Decided in the M121 PR (recommended; merging accepts it)
+
+1. **The dinghy rule uses the `winches` feature, not a missing `clutchBanks`.** The dinghy's merged boat data keeps the Hanse's `clutchBanks`, so 9.3's "no clutchBanks" does not hold. A boat without the `winches` feature has no sides: its lines (mainsheet, vang) are on the port block and the starboard block is hidden.
+2. **One set of tools for both blocks.** `createRealisticTools` is built once per store and moves into the block of the side the captain last stood at (9.8a.1). The Easy rows or the Realistic drawing are chosen by `realisticLines(state)`; in Learn mode with Realistic ropes the Easy rows show, read-only.
+3. **Older checks.** The M119 drawer checks now open the Learn drawer; `showSection(page, 'ropes')` on the console leaves the drawer as it was.
+
 ## 10. M122: Harbour gear and conditions
 
 **Independent review: not needed** (moves the existing harbour, anchor and conditions sections into a folding block and a widget; no model, store or URL change).
