@@ -175,15 +175,15 @@ export async function liveM120Checks({ openPage, viewports, problems }) {
       testClock: true,
     });
     await page.waitForTimeout(500);
-    const away = await tid(page, 'helm-away').isVisible();
-    const inert = await tid(page, 'helm-controls').evaluate((node) => node.hasAttribute('inert'));
-    // The engine block is covered the same way.
-    const engineAway = await tid(page, 'engine-away').isVisible();
-    await tid(page, 'helm-go').click();
+    // M121: at a side station the Wheel and Engine blocks are fold strips; a tap walks to the helm.
+    const away = await tid(page, 'wheel-fold').isVisible();
+    const inert = !(await tid(page, 'helm-station').isVisible());
+    const engineAway = await tid(page, 'engine-fold').isVisible();
+    await tid(page, 'wheel-fold').click();
     await page.waitForTimeout(6000);
-    const done = !(await tid(page, 'helm-away').isVisible());
+    const done = await tid(page, 'helm-station').isVisible();
     check(
-      'Realistic away: the layer covers; Go to the helm walks there',
+      'Realistic away: the blocks fold to strips; the Wheel strip walks to the helm',
       away && inert && engineAway && done,
       `${away} ${inert} ${engineAway} ${done}`,
     );

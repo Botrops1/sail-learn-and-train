@@ -22,7 +22,9 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
   };
   const isOpen = async (page, id) => {
     // On the console the Helm station is the wheel block, always on screen.
-    if (id === 'helm' && (await isConsole(page))) return visible(page, 'helm-station');
+    // At a side station the block is a fold strip (M121): still on screen, and a tap walks back.
+    if (id === 'helm' && (await isConsole(page)))
+      return (await visible(page, 'helm-station')) || (await visible(page, 'wheel-fold'));
     return (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
   };
 
@@ -172,7 +174,10 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       if (!(await isConsole(page))) {
         check(`${v} harbour: Ropes is not`, !(await isOpen(page, 'ropes')), 'section-ropes');
       }
-      check(`${v} harbour: helm-away shown`, await visible(page, 'helm-away'), 'helm-away');
+      const awayShown =
+        (await visible(page, 'helm-away')) ||
+        ((await isConsole(page)) && (await visible(page, 'wheel-fold')));
+      check(`${v} harbour: helm-away shown`, awayShown, 'helm-away');
       await shot(page, `live-${v}-harbour-realistic`);
       await context.close();
     }
