@@ -152,7 +152,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     const { tools, block, wheel } = geometry;
     const chip = await tid(page, 'mode-chip').boundingBox();
     const raised = Boolean(
-      tools && block && chip && tools.bottom <= chip.y + 1 && tools.bottom <= block.top - 40,
+      tools && block && chip && tools.bottom <= chip.y + 1 && tools.bottom <= block.top - 50,
     );
     const clear = Boolean(
       tools && wheel && (tools.left >= wheel.right - 1 || tools.bottom <= wheel.top + 1),

@@ -6794,7 +6794,7 @@ html[data-console='wide'] .engine-thrusters {
   position: absolute;
   /* Above the row of view buttons (Mode, station, sound, settings) that stands on the band, so it
      never covers them. */
-  bottom: calc(100% + 60px);
+  bottom: calc(100% + 72px);
   z-index: 30;
   min-width: 280px;
   padding: 8px;
