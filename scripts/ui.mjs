@@ -298,23 +298,29 @@ export async function viewBottom(page) {
 }
 
 /**
- * Polls the address bar (up to 3 s; the link is written 300 ms after a change) until it contains
+ * Polls the address bar (up to 3 s of app time; the link is written 300 ms after a change) until it contains
  * every string of `has` and none of `hasNot`; returns the link, throws with the link if it never does.
  */
 export async function waitForLink(page, has, hasNot = []) {
-  const deadline = Date.now() + 3000;
+  // The wait is bounded by app time (the steps below), so a slow machine gets as many frames as a
+  // fast one; the real-time cap only stops a page that has hung.
+  const STEP_MS = 50;
+  const APP_BUDGET_MS = 3000;
+  const hangCap = Date.now() + 20000;
+  let waited = 0;
   let link = '';
   for (;;) {
     link = await page.evaluate(() => window.location.search + window.location.hash);
     if (has.every((part) => link.includes(part)) && !hasNot.some((part) => link.includes(part))) {
       return link;
     }
-    if (Date.now() > deadline) {
+    if (waited >= APP_BUDGET_MS || Date.now() > hangCap) {
       throw new Error(
         `waitForLink: wanted [${has.join(', ')}] and none of [${hasNot.join(', ')}], got ${link}`,
       );
     }
-    await page.waitForTimeout(50);
+    await page.waitForTimeout(STEP_MS);
+    waited += STEP_MS;
   }
 }
 
