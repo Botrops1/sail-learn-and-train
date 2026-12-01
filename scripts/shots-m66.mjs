@@ -6,6 +6,7 @@ import { auditPage } from './a11y-audit.mjs';
 import { act, controls, FAST, run, setSpeed, turn, waitForStep } from './exercise-drive.mjs';
 import {
   exerciseLine,
+  isConsole,
   isStacked,
   sectionIds,
   setMode,
@@ -193,7 +194,10 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const how = await page.getByTestId('exercise-how-text').isVisible();
       await page.getByTestId('exercise-open').click();
       await page.waitForTimeout(500);
-      const ropesOpen = await page.getByTestId('section-ropes').getAttribute('data-open');
+      // The console has line blocks in place of the Ropes section (M121).
+      const ropesOpen = (await isConsole(page))
+        ? String(await page.getByTestId('console-block-port').isVisible())
+        : await page.getByTestId('section-ropes').getAttribute('data-open');
       check(
         `How? and Show the controls ${name}`,
         how && ropesOpen === 'true',
@@ -239,8 +243,9 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const lockedNote = await page.getByTestId('exercise-sections-locked').innerText();
       const ids = await sectionIds(page);
       // On the console the steering lives in the wheel block, not in a section (M120).
-      const needed = ['ropes', 'sails', 'conditions', 'learn', 'exercises'];
-      if (await isStacked(page)) needed.push('autopilot');
+      // The Ropes section is the phone's: the console has the line blocks (M121).
+      const needed = ['sails', 'conditions', 'learn', 'exercises'];
+      if (await isStacked(page)) needed.push('ropes', 'autopilot');
       check(
         `unused sections are hidden ${name}`,
         ['engine', 'anchor', 'harbour', 'place', 'status'].every((id) => !ids.includes(id)) &&
@@ -298,7 +303,8 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       check(`hint window folds ${name}`, folded && opened, JSON.stringify({ folded, opened }));
       // No part card over the view in Exercises mode.
       await showSection(page, 'ropes');
-      await page.locator('.rope-item').first().click();
+      // The console has line rows in place of the Ropes list (M121).
+      await page.locator('.rope-item, .console-line-name').first().click();
       await page.waitForTimeout(300);
       const card = await page.getByTestId('info-card').isVisible();
       check(`no part card in Exercises mode ${name}`, !card, String(card));

@@ -13,11 +13,13 @@ export const M4C_SCENES = [
     name: 'mast-station-handle-in',
     query: '?mode=realistic&st=mast&hd=mast.w&gb=in&co=a3,b3&wd=60&ws=20&cam=side-port',
     scrollTo: '[data-testid="station-drawing-mast"]',
+    viewports: ['phone-390x844'], // the console has no Mast station (M121)
   },
   {
     name: 'mast-station-blocked-list',
     query: '?mode=realistic&st=mast&hd=c&gb=in&wd=60&ws=20&cam=side-port',
     scrollTo: '[data-testid="mast-status"]',
+    viewports: ['phone-390x844'],
   },
   {
     name: 'starboard-handle-in-winch',
@@ -593,7 +595,8 @@ export async function liveM4cChecks({
   // mouse step waits for a 3D frame of 400-700 ms on the runners (software WebGL), longer than
   // the 200 ms after which the app takes a still handle as stopped, so the crank was on for only
   // a few percent of the drag and the main moved 0-1 %. At Low a step takes about 100-150 ms.
-  for (const viewport of viewports.slice(1, 3)) {
+  // The phone page with a mouse: the console has no Mast drawing (M121).
+  for (const viewport of viewports.slice(0, 1)) {
     const { context, page } = await openPage(
       viewport,
       `m4c mast ${viewport.name}`,

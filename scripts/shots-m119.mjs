@@ -14,7 +14,7 @@ const FOLDABLE = 'foldable-820x1000';
 export const M119_SCENES = [
   { name: 'console-easy', query: E },
   { name: 'console-realistic', query: `${E}&mode=realistic` },
-  { name: 'console-drawer', query: E, click: ['menu-lines'] },
+  { name: 'console-drawer', query: E, click: ['menu-learn'] },
 ].map((scene) => ({ ...scene, waitMs: 2500, viewports: [DESKTOP, FOLDABLE] }));
 
 export async function liveM119Checks({ openPage, viewports, problems }) {
@@ -88,12 +88,9 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const items = await page
       .locator('[data-testid^="menu-"]:visible')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
-    await tid(page, 'menu-lines').click();
+    await tid(page, 'menu-sails').click();
     await tid(page, 'drawer').waitFor({ state: 'visible' });
-    const lines = await drawerNow(page);
-    const ropesInside = await page
-      .locator('[data-testid="drawer-body"] [data-testid="ropes-easy"]')
-      .count();
+    const sails = await drawerNow(page);
     await tid(page, 'menu-learn').click();
     const learn = await drawerNow(page);
     await page.keyboard.press('Escape');
@@ -105,16 +102,15 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(300);
     const afterClose = await drawerNow(page);
     check(
-      'the menu: seven items in order; Lines, Learn, Escape, Status, close',
+      'the menu: six items in order; Sails, Learn, Escape, Status, close',
       items.join() ===
-        'menu-learn,menu-lines,menu-sails,menu-harbour,menu-conditions,menu-place,menu-status' &&
-        lines === 'lines' &&
-        ropesInside > 0 &&
+        'menu-learn,menu-sails,menu-harbour,menu-conditions,menu-place,menu-status' &&
+        sails === 'sails' &&
         learn === 'learn' &&
         afterEscape === null &&
         status === 'status' &&
         afterClose === null,
-      JSON.stringify({ items, lines, ropesInside, learn, afterEscape, status, afterClose }),
+      JSON.stringify({ items, sails, learn, afterEscape, status, afterClose }),
     );
     await context.close();
   }
@@ -125,15 +121,17 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(500);
     await showSection(page, 'ropes');
     const first = await drawerNow(page);
+    const portBox = await tid(page, 'console-block-port').boundingBox();
+    const portInView = !!portBox && portBox.y >= 0 && portBox.y + portBox.height <= desktop.height;
     await showSection(page, 'engine');
     const second = await drawerNow(page);
     const engineBox = await tid(page, 'engine-startstop').boundingBox();
     const engineInView =
       !!engineBox && engineBox.y >= 0 && engineBox.y + engineBox.height <= desktop.height;
     check(
-      'showSection: ropes opens Lines; engine (a block) leaves the drawer as it was and is in view',
-      first === 'lines' && second === 'lines' && engineInView,
-      JSON.stringify({ first, second, engineBox }),
+      'showSection: ropes (the line blocks) and engine leave the drawer as it was; both blocks are in view',
+      first === null && second === null && engineInView && portInView,
+      JSON.stringify({ first, second, engineBox, portBox }),
     );
     await context.close();
   }
@@ -286,11 +284,11 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 9. Accessibility of the console with the Lines drawer open.
+  // 9. Accessibility of the console with the Learn drawer open.
   {
     const { context, page } = await openPage(desktop, 'm119 a11y', E, { testClock: true });
     await page.waitForTimeout(500);
-    await tid(page, 'menu-lines').click();
+    await tid(page, 'menu-learn').click();
     await tid(page, 'drawer').waitFor({ state: 'visible' });
     problems.push(...(await auditPage(page, 'm119 a11y console')));
     await context.close();

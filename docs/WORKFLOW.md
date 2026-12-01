@@ -121,8 +121,8 @@ Console, part A ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md)). Check on a comput
 
 - [ ] Easy lines: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — the left block has topping lift, main sheet, vang and jib furling; the right block has main sheet, main furling and jib sheet; + on one main sheet moves both.
 - [ ] Keys: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — W and S move the main sheet, R and F the jib sheet.
-- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40&mode=realistic&st=starboard — both clutch banks with their winches show; the left one says "Walk to port"; press it: the captain walks across and the winch tools move to the left.
-- [ ] Fold: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40&mode=realistic&st=starboard — on the Fold unfolded: the winch tools rise above the right block without covering the wheel.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40&mode=realistic&st=starboard — the right block shows the clutch bank drawing with its tool buttons beside it, all inside the bottom bar; the left block says "Walk to port"; press it: the captain walks across and the drawing and tools move to the left.
+- [ ] Fold: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40&mode=realistic&st=starboard — on the Fold unfolded (or a window about 820 wide and tall): one block with Port and Starboard tabs; at the station the Wheel and Engine shrink to thin strips and nothing rises above the bar; tap the Wheel strip: the captain walks back to the wheel and the strips open.
 - [ ] Dinghy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=dinghy&wd=60&ws=8&ms=40 — its two lines (main sheet, kicker) on the left.
 
 #### M122: Harbour gear and conditions

@@ -64,7 +64,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | menu.label | Menu | Meny |
 | menu.exercises | Exercises | Øvelser |
 | menu.learn | Learn | Lær |
-| menu.lines | Lines | Liner |
+| lines.port | Port lines | Babord-liner |
+| lines.starboard | Starboard lines | Styrbord-liner |
+| lines.bank | clutch bank | klemmerekke |
+| lines.walkTo | Walk to {side} | Gå til {side} |
+| lines.here | {side} · here | {side} · her |
+| console.fold | {name} (folded). Walk back to the wheel | {name} (foldet inn). Gå tilbake til rattet |
 | menu.sails | Sails | Seil |
 | sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |

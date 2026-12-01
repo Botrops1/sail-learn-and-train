@@ -60,7 +60,8 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
   const waitUrl = (page) => page.waitForTimeout(500);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
-  for (const viewport of [viewports[0], viewports[2]]) {
+  // The phone only: the console has no Ropes list (its lines are rows, M121).
+  for (const viewport of [viewports[0]]) {
     const v = viewport.name;
     const { context, page } = await openPage(viewport, `m4a ${v}`, '?cam=side-port&debug=1&lb=0');
     await page.waitForTimeout(600);

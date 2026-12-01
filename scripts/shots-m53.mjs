@@ -22,7 +22,9 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
   };
   const isOpen = async (page, id) => {
     // On the console the Helm station is the wheel block, always on screen.
-    if (id === 'helm' && (await isConsole(page))) return visible(page, 'helm-station');
+    // At a side station the block is a fold strip (M121): still on screen, and a tap walks back.
+    if (id === 'helm' && (await isConsole(page)))
+      return (await visible(page, 'helm-station')) || (await visible(page, 'wheel-fold'));
     return (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
   };
 
@@ -46,28 +48,33 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       check(`${v} at helm: the wheel`, await wheel.isVisible(), 'wheel control');
       check(`${v} at helm: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');
       await shot(page, `live-${v}-helm-section`);
-      // Ropes: four stations, none pressed, and the line that says where you are.
-      await showSection(page, 'ropes');
-      const stations = (await page.locator('.station-button').allInnerTexts())
-        .map((text) => text.replace(/\s*!$/, ''))
-        .join('|');
-      check(`${v} at helm: the station bar`, stations === 'Port|Starboard|Mast|Bow', stations);
-      const pressed = await page.locator('.station-button[aria-pressed="true"]').count();
-      check(`${v} at helm: no station pressed`, pressed === 0, `${pressed}`);
-      check(`${v} at helm: real-at-helm shown`, await visible(page, 'real-at-helm'), 'text');
-      problems.push(...(await auditPage(page, `m53 ${v} ropes at helm`)));
+      // Ropes: four stations, none pressed, and the line that says where you are. The console has
+      // no station bar: its lines stand on the port and starboard blocks (M121).
+      if (!onConsole) {
+        await showSection(page, 'ropes');
+        const stations = (await page.locator('.station-button').allInnerTexts())
+          .map((text) => text.replace(/\s*!$/, ''))
+          .join('|');
+        check(`${v} at helm: the station bar`, stations === 'Port|Starboard|Mast|Bow', stations);
+        const pressed = await page.locator('.station-button[aria-pressed="true"]').count();
+        check(`${v} at helm: no station pressed`, pressed === 0, `${pressed}`);
+        check(`${v} at helm: real-at-helm shown`, await visible(page, 'real-at-helm'), 'text');
+        problems.push(...(await auditPage(page, `m53 ${v} ropes at helm`)));
+      }
       await context.close();
     }
 
     // 2. A title tap walks to the helm.
     {
       const { context, page } = await open('stations', '?mode=realistic&st=port');
-      await showSection(page, 'ropes');
-      const stations = (await page.locator('.station-button').allInnerTexts())
-        .map((text) => text.replace(/\s*!$/, ''))
-        .join('|');
-      check(`${v} stations: the bar`, stations === 'Port|Starboard|Mast|Bow', stations);
-      check(`${v} stations: real-at-helm hidden`, !(await visible(page, 'real-at-helm')), 'port');
+      if (!(await isConsole(page))) {
+        await showSection(page, 'ropes');
+        const stations = (await page.locator('.station-button').allInnerTexts())
+          .map((text) => text.replace(/\s*!$/, ''))
+          .join('|');
+        check(`${v} stations: the bar`, stations === 'Port|Starboard|Mast|Bow', stations);
+        check(`${v} stations: real-at-helm hidden`, !(await visible(page, 'real-at-helm')), 'port');
+      }
       // The sheet may still be moving (a CSS transition): let it settle before the title tap.
       await page.realWaitForTimeout(500);
       // The console has no title tap (its blocks have no toggle): the walk is the away layer's
@@ -90,28 +97,37 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     // 3. Away from the helm: the wheel selected opens Helm without walking.
     {
       const { context, page } = await open('away', '?mode=realistic&st=port&sel=part_rudder');
-      check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
-      const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
-      check(`${v} away: the line`, away === 'You are at the Port station.', away);
-      const controls = (await isConsole(page)) ? 'helm-go' : 'engine-helm';
-      check(
-        `${v} away: no controls`,
-        (await isConsole(page))
-          ? await page.getByTestId('helm-controls').evaluate((node) => node.hasAttribute('inert'))
-          : !(await visible(page, controls)),
-        controls,
-      );
-      const before = await page.evaluate(() => window.location.search);
-      check(`${v} away: no walk`, !before.includes('st=helm'), before);
-      await shot(page, `live-${v}-helm-away`);
-      await page.getByTestId('helm-go').click();
-      await waitForLink(page, ['st=helm']);
-      await waitForWalk(page);
-      check(
-        `${v} away: Go to the helm shows the controls`,
-        await visible(page, (await isConsole(page)) ? 'wheel-drag' : 'engine-helm'),
-        '',
-      );
+      if (await isConsole(page)) {
+        // M121: at Port the Wheel block is a fold strip; a tap on it walks to the helm.
+        check(
+          `${v} away: the Wheel block is a strip`,
+          await visible(page, 'wheel-fold'),
+          'wheel-fold',
+        );
+        const before = await page.evaluate(() => window.location.search);
+        check(`${v} away: no walk`, !before.includes('st=helm'), before);
+        await shot(page, `live-${v}-helm-away`);
+        await page.getByTestId('wheel-fold').click();
+        await waitForLink(page, ['st=helm']);
+        await waitForWalk(page);
+        check(`${v} away: the strip walks to the helm`, await visible(page, 'wheel-drag'), '');
+      } else {
+        check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
+        const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
+        check(`${v} away: the line`, away === 'You are at the Port station.', away);
+        check(`${v} away: no controls`, !(await visible(page, 'engine-helm')), 'engine-helm');
+        const before = await page.evaluate(() => window.location.search);
+        check(`${v} away: no walk`, !before.includes('st=helm'), before);
+        await shot(page, `live-${v}-helm-away`);
+        await page.getByTestId('helm-go').click();
+        await waitForLink(page, ['st=helm']);
+        await waitForWalk(page);
+        check(
+          `${v} away: Go to the helm shows the controls`,
+          await visible(page, 'engine-helm'),
+          '',
+        );
+      }
       check(`${v} away: helm-away hidden`, !(await visible(page, 'helm-away')), 'helm-away');
       await context.close();
     }
@@ -158,7 +174,10 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       if (!(await isConsole(page))) {
         check(`${v} harbour: Ropes is not`, !(await isOpen(page, 'ropes')), 'section-ropes');
       }
-      check(`${v} harbour: helm-away shown`, await visible(page, 'helm-away'), 'helm-away');
+      const awayShown =
+        (await visible(page, 'helm-away')) ||
+        ((await isConsole(page)) && (await visible(page, 'wheel-fold')));
+      check(`${v} harbour: helm-away shown`, awayShown, 'helm-away');
       await shot(page, `live-${v}-harbour-realistic`);
       await context.close();
     }

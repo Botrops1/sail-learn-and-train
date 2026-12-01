@@ -24,9 +24,9 @@ export async function liveM48Checks({ openPage, viewports, problems }) {
     console.log(`live M48 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const phone = viewports[0];
-  const desktop = viewports[2];
 
-  for (const viewport of [phone, desktop]) {
+  // The phone only: the console has no Ropes section or drawing (M121).
+  for (const viewport of [phone]) {
     const v = viewport.name;
     const open = async (what, query) => {
       const { context, page } = await openPage(viewport, `m48 ${what}`, query);

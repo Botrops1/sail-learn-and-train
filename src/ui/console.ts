@@ -1,4 +1,5 @@
-import type { Store } from '../app/store';
+import type { AppState, Store } from '../app/store';
+import { atLineStation } from './consoleLines';
 import { el } from './dom';
 import { t } from './i18n';
 import { sailsStatus } from './sailsPanel';
@@ -16,6 +17,12 @@ export const BLOCK_IDS: readonly BlockId[] = [
   'starboard',
   'harbour',
 ];
+
+/**
+ * Under this window width Wheel and Engine fold at a side station even on a wide console (9.4a):
+ * the station card needs about 620 px, and the two side blocks of a wider window than this have it.
+ */
+export const FOLD_BELOW_PX = 2040;
 
 /** What the sails strip opens: a Learn entry by id, and the Sails drawer. */
 export interface ConsoleHooks {
@@ -43,7 +50,7 @@ export function createConsole(
   hooks: ConsoleHooks = {},
 ): ConsoleView {
   const slots = new Map<BlockId, HTMLElement>();
-  const hiddenAtStart: readonly BlockId[] = ['port', 'starboard', 'harbour'];
+  const hiddenAtStart: readonly BlockId[] = ['harbour'];
   for (const id of BLOCK_IDS) {
     const slot = el(
       'div',
@@ -142,7 +149,48 @@ export function createConsole(
   store.subscribe(refreshStrip);
   refreshStrip(store.getState());
 
+  // Wheel and Engine fold to two strips while the captain is at Port or Starboard in Realistic
+  // (9.4a): the room goes to the station card; a tap on a strip walks back to the helm.
+  const folds: { id: BlockId; slot: HTMLElement; button: HTMLButtonElement }[] = [];
+  for (const id of ['wheel', 'engine'] as const) {
+    const slot = slots.get(id) as HTMLElement;
+    const name = t(id === 'wheel' ? 'wheel.title' : 'engine.title');
+    const button = el(
+      'button',
+      {
+        type: 'button',
+        class: 'console-fold',
+        'data-testid': `${id}-fold`,
+        'aria-label': t('console.fold', { name }),
+        hidden: '',
+      },
+      [name],
+    );
+    button.addEventListener('click', () =>
+      store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } }),
+    );
+    slot.append(button);
+    folds.push({ id, slot, button });
+  }
+  const syncFold = (state: AppState) => {
+    const here = atLineStation(state);
+    const viewport = layout.viewport();
+    const folded =
+      viewport.mode === 'console' &&
+      here !== null &&
+      (viewport.console === 'narrow' || viewport.width < FOLD_BELOW_PX);
+    root.dataset.folded = String(folded);
+    if (here) root.dataset.station = here;
+    else delete root.dataset.station;
+    for (const { slot, button } of folds) {
+      slot.dataset.folded = String(folded);
+      button.hidden = !folded;
+    }
+  };
+  store.subscribe(syncFold);
+
   const apply = () => {
+    syncFold(store.getState());
     const onConsole = layout.viewport().mode === 'console';
     root.hidden = !onConsole;
     strip.hidden = !onConsole;

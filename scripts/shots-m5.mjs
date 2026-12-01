@@ -106,12 +106,19 @@ export async function liveM5Checks({
     await setSheet(page, 'peek');
     await page.waitForTimeout(1000);
     const box = await page.locator('canvas.scene-canvas').boundingBox();
-    // On the console the rope list is in the Lines drawer: open it, pick the rope, close it again.
+    // The console has no rope list since M121 (a halyard has no row): the tap checks select it.
     const selectFromLines = async (p, id) => {
       await showSection(p, 'ropes');
-      await p.locator(`[data-select="${id}"]`).click();
+      const item = p.locator(`[data-select="${id}"]`);
+      if ((await item.count()) === 0) {
+        // The camera is still settling after the close-up: let it, as the drawer's opening did.
+        await p.waitForTimeout(800);
+        return false;
+      }
+      await item.click();
       const close = p.getByTestId('drawer-close');
       if (await close.isVisible()) await close.click();
+      return true;
     };
     const tapAt = async (partId, fraction) => {
       const p = await page.evaluate(
@@ -130,16 +137,45 @@ export async function liveM5Checks({
     await shot(page, 'live-desktop-spi-halyard-tapped');
     await page.keyboard.press('Escape');
     await closeUp(page, CLOSE_UPS.mastFoot);
-    await selectFromLines(page, 'rope_main_halyard');
+    const listed = await selectFromLines(page, 'rope_main_halyard');
     await page.waitForTimeout(800);
     await shot(page, 'live-desktop-mast-foot-main-halyard-selected');
-    const main = await tapAt('rope_main_halyard', 0.5);
-    check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
+    if (listed) {
+      const main = await tapAt('rope_main_halyard', 0.5);
+      check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
+    }
     await closeUp(page, CLOSE_UPS.masthead);
     await selectFromLines(page, 'rope_spi_halyard');
     await page.waitForTimeout(800);
     await shot(page, 'live-desktop-masthead-spi-halyard-selected');
     await context.close();
+    if (!listed) {
+      // The console has no rope list (a halyard has no row): open the link with it selected.
+      const second = await openPage(
+        desktop,
+        'halyards console',
+        '?wd=60&ws=12&cam=side-port&debug=1&detail=high&lb=0&sel=rope_main_halyard',
+      );
+      await closeUp(second.page, CLOSE_UPS.mastFoot);
+      const at = await second.page.evaluate(() =>
+        window.__sailDebug.partPoint('rope_main_halyard', 0.5),
+      );
+      let main = null;
+      if (at) {
+        const b2 = await second.page.locator('canvas.scene-canvas').boundingBox();
+        await second.page.mouse.click(b2.x + at.x, b2.y + at.y);
+        await second.page.waitForTimeout(300);
+        main = await second.page.evaluate(() =>
+          document.querySelector('[data-testid="info-card"]')?.getAttribute('data-part-id'),
+        );
+      }
+      check(
+        'tap the main halyard at the mast foot',
+        main === 'rope_main_halyard',
+        `${at ? 'point' : 'no point'} ${main}`,
+      );
+      await second.context.close();
+    }
   }
 
   // Realistic mode in 3D: the rope put on a winch is drawn wrapped with its turns. Put the vang
@@ -230,7 +266,10 @@ export async function liveM5Checks({
       message.split('\n')[0],
     );
     await showSection(page, 'ropes');
-    await page.locator('[data-select="rope_vang"]').click();
+    // The console has the vang as a row, not in the Ropes list (M121).
+    if ((await page.locator('[data-select="rope_vang"]').count()) > 0) {
+      await page.locator('[data-select="rope_vang"]').click();
+    }
     await page.getByRole('button', { name: 'More: Vang' }).click();
     await waitUrl(page, () => window.location.search.includes('vg=55'));
     check(

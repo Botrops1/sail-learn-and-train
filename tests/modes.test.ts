@@ -273,9 +273,9 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
     }
   });
 
-  it('the rest are drawers; Mode and Settings have no place (both ropes modes)', () => {
+  it('the rest are drawers (Ropes is the line blocks, M121); Mode and Settings have no place (both ropes modes)', () => {
     for (const ropes of ['easy', 'realistic'] as const) {
-      expect(consolePlace('ropes', ropes)).toEqual({ drawer: 'lines' });
+      expect(consolePlace('ropes', ropes)).toEqual({ replacedBy: 'port' });
       expect(consolePlace('harbour', ropes)).toEqual({ drawer: 'harbour' });
       expect(consolePlace('anchor', ropes)).toEqual({ drawer: 'harbour' });
       for (const id of ['conditions', 'exercises', 'learn', 'place', 'status'] as const) {
@@ -287,10 +287,9 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
   });
 
   it('a drawer holds the sections whose place is that drawer', () => {
-    expect(drawerSections('lines')).toEqual(['ropes']);
     expect(drawerSections('harbour').sort()).toEqual(['anchor', 'harbour']);
     expect(drawerSections('status')).toEqual(['status']);
-    expect(drawerOf('ropes', 'easy')).toBe('lines');
+    expect(drawerOf('ropes', 'easy')).toBeNull();
     expect(drawerOf('engine', 'easy')).toBeNull();
   });
 });

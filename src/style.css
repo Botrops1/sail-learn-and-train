@@ -6657,3 +6657,550 @@ html[data-console='wide'] .engine-thrusters {
     animation: none;
   }
 }
+
+/* M121 (PHASE_CONSOLE_SPEC 9.4a): the port and starboard line blocks (src/ui/consoleLines.ts). Everything
+   stays inside the band: nothing rises above it. */
+.console-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.console-lines-easy,
+.console-lines-away,
+.console-station {
+  flex: 1;
+  min-height: 0;
+}
+
+.console-lines-easy[hidden],
+.console-lines-away[hidden],
+.console-station[hidden],
+.console-tabs[hidden] {
+  display: none;
+}
+
+.console-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 100%;
+  padding-top: 4px;
+  overflow-y: auto;
+}
+
+.console-line {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--console-edge);
+  border-radius: 8px;
+}
+
+.console-line.is-selected {
+  border-color: var(--console-accent);
+}
+
+.console-line-name {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--console-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.console-line-value {
+  min-width: 44px;
+  color: var(--console-text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.console-line-steps {
+  display: flex;
+  gap: 4px;
+}
+
+.console-line-step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  line-height: 1;
+}
+
+/* The key sits in the button's corner, so the line's name keeps its room. */
+html[data-layout='console'] .console-line-step .key-cap {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  min-width: 0;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.console-line-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--console-edge);
+}
+
+.console-line-fill {
+  display: block;
+  height: 100%;
+  background: var(--console-accent);
+}
+
+/* A narrow block: the value stands under the name, so the name keeps its room. */
+@container (max-width: 330px) {
+  .console-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .console-line-name {
+    padding-bottom: 18px;
+  }
+
+  .console-line-value {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    min-width: 0;
+    color: var(--console-muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+}
+
+.console-block[data-block='port'],
+.console-block[data-block='starboard'] {
+  container-type: inline-size;
+}
+
+/* Away from a side (or at the wheel): a read-only list and the walk button. */
+.console-lines-away {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.console-away-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.console-away-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  border-top: 1px solid var(--console-edge);
+  font-size: 14px;
+}
+
+.console-away-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-away-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.station-walk {
+  flex: none;
+  min-height: 48px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--console-need);
+  color: #10263a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The tabs of a narrow console: Port and Starboard share one block. */
+.console-tabs {
+  display: none;
+}
+
+html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-tabs {
+  display: flex;
+  flex: none;
+}
+
+.console-tab {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--console-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.console-tab[aria-selected='true'] {
+  border-bottom-color: var(--console-need);
+  color: var(--console-need);
+}
+
+html[data-console='narrow']
+  .console:not([data-boat='dinghy'])
+  .console-block[data-block='starboard'] {
+  grid-column: port / wheel;
+  grid-row: 1;
+}
+
+html[data-console='narrow']
+  .console:not([data-boat='dinghy'])
+  .console-block:has(> .console-lines[data-tab-off='true']) {
+  display: none;
+}
+
+html[data-console='narrow']
+  .console:not([data-boat='dinghy'])
+  .console-block:has(> .console-lines)
+  > .console-title {
+  display: none;
+}
+
+/* The station card: the compact drawing and the tools beside it. */
+.console-station {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.console-station-stage {
+  flex: none;
+  align-self: flex-start;
+  height: 100%;
+  max-height: 232px;
+  aspect-ratio: 360 / 244;
+}
+
+.console-station-stage .station-wrap {
+  height: 100%;
+  margin: 0;
+}
+
+.station-compact-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: rgb(10 24 38 / 0.7);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.console-station-tools {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+
+/* Room beside the drawing (a wide console): the line's strip and the winch handle stand side by side,
+   so everything fits the band; a narrow console scrolls the column inside the card. */
+@container (min-width: 520px) {
+  .console-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: start;
+  }
+
+  .console-tools > * {
+    grid-column: 1 / -1;
+  }
+
+  .console-tools > .real-strip:not(.handle-bar) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .console-tools > .handle-bar,
+  .console-tools > .real-how {
+    grid-column: 2;
+  }
+
+  .console-tools .real-strip:not(.handle-bar) .real-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 2px 0 0;
+  }
+
+  .console-tools .real-strip:not(.handle-bar) {
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+
+  .console-tools .real-strip:not(.handle-bar) :is(p, .control-head, .control-meta) {
+    margin-block: 0 2px;
+  }
+
+  .console-tools .real-strip:not(.handle-bar) .strip-more {
+    margin-top: 2px;
+  }
+
+  .console-tools .real-action {
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+}
+
+.console-tools {
+  min-width: 0;
+  color: var(--console-text);
+}
+
+.console-tools[hidden] {
+  display: none;
+}
+
+.console-tools .real-strip {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.console-tools .real-actions {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  margin: 6px 0 4px;
+}
+
+.console-tools .real-action {
+  min-height: 46px;
+  border: 0;
+  background: #27506f;
+  color: var(--console-text);
+  font-size: 14px;
+}
+
+.console-tools .real-action:disabled {
+  background: rgb(39 80 111 / 0.45);
+  color: var(--console-muted);
+}
+
+.console-tools .real-action.is-pressed,
+.console-tools .real-action[aria-pressed='true'] {
+  background: var(--console-need);
+  color: #10263a;
+}
+
+.console-tools .strip-more,
+.console-tools .real-how {
+  margin-top: 6px;
+}
+
+/* The compact drawing on a dark block. */
+.station-compact .clutch-body {
+  fill: #27506f;
+  stroke: #5f87a6;
+  stroke-width: 2;
+}
+
+.station-compact .cc-lead-body {
+  fill: #1d3a52;
+}
+
+.station-compact .real-clutch.is-selected .clutch-body,
+.station-compact .real-lead.is-selected .clutch-body {
+  fill: #345f80;
+  stroke: #ffb15c;
+  stroke-width: 4;
+}
+
+.station-compact .real-clutch.is-selected .clutch-hit,
+.station-compact .real-lead.is-selected .clutch-hit {
+  fill: transparent;
+}
+
+.station-compact .cc-pos {
+  cursor: pointer;
+  outline: none;
+}
+
+.station-compact .cc-pos:focus-visible .clutch-hit {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.station-compact .cc-label,
+.station-compact .cc-caption,
+.station-compact .cc-turns {
+  fill: var(--console-text);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Drawn at 16 units so it reaches 13 px or more on screen (the a11y audit). */
+.station-compact .cc-turns {
+  font-size: 16px;
+}
+
+.station-compact .cc-slot {
+  fill: #0b1f31;
+}
+
+.station-compact .cc-knob {
+  fill: var(--console-muted);
+  stroke: #eef4f8;
+  stroke-width: 1.5;
+}
+
+.station-compact .real-clutch.is-open .cc-knob {
+  fill: #ffb15c;
+  stroke: #ffffff;
+}
+
+.station-compact .cc-state {
+  fill: var(--console-muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.station-compact .real-clutch.is-open .cc-state {
+  fill: #ffb15c;
+  font-weight: 800;
+}
+
+.station-compact .real-drum {
+  fill: #27506f;
+  stroke: #5f87a6;
+}
+
+.station-compact .real-jaw {
+  fill: #0b1f31;
+  stroke: #a9bfd0;
+  stroke-width: 2;
+}
+
+.station-compact .real-jaw.is-full {
+  fill: #ffb15c;
+}
+
+.station-compact .real-turns.is-wrong {
+  fill: #ff7a8a;
+}
+
+.station-compact .real-tail,
+.station-compact .real-knob {
+  pointer-events: none;
+}
+
+.station-compact .station-notice {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  left: 4px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* Wheel and Engine fold to strips while the captain is at a side station. */
+.console-fold {
+  display: none;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--console-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+}
+
+.console-block[data-folded='true'] {
+  padding: 0;
+}
+
+.console-block[data-folded='true'] > :not(.console-fold) {
+  display: none;
+}
+
+.console-block[data-folded='true'] > .console-fold {
+  display: block;
+}
+
+/* The band's columns: the station's side gets the room (9.4a). */
+.console[data-folded='true']:not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(120px, 280px)
+    [harbour] 0;
+}
+
+.console[data-folded='true'][data-station='starboard']:not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(120px, 280px) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
+    [harbour] 0;
+}
+
+html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] 0 [harbour] 0;
+}
+
+html[data-console='narrow'] .console[data-folded='true']:not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px
+    [starboard] 0 [harbour] 0;
+}
+
+/* The tabs need the taller band (9.4a). */
+@media (min-height: 720px) {
+  html[data-layout='console'][data-console='narrow'] {
+    --console-h: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .console-band {
+    transition: grid-template-columns 200ms ease;
+  }
+}

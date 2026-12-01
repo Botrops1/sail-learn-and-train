@@ -266,12 +266,59 @@ export function createHelmStation(store: Store): HTMLElement {
   return helm;
 }
 
+/** What `buildRealistic` hands back: the phone's section parts, or the console's tools. */
+interface RealisticParts {
+  /** The stations section of the phone (the drawings, the strip, the handle bar, the how-to). */
+  panel: HTMLElement[];
+  /** The tools of the console blocks (M121): what is worked at the station the captain is at. */
+  tools: HTMLElement[];
+  /** A clutch was chosen on a drawing (the key of its tail). */
+  select(key: string): void;
+  /** The key of the selected clutch at the captain's station. */
+  selected(): string | null;
+  update(): void;
+}
+
 /** `showSection` shows another section of the panel (M53: the Helm section for the wheel). */
 export function createRealisticPanel(
   store: Store,
   openEntry: (id: string) => void = () => undefined,
   showSection: (id: 'helm') => void = () => undefined,
 ): HTMLElement[] {
+  return buildRealistic(store, openEntry, showSection, false).panel;
+}
+
+/**
+ * M121 (PHASE_CONSOLE_SPEC 9.4): the parts of the stations section that are not a drawing, for the
+ * console's line blocks: the selected line's strip, the handle bar, the station's alerts, the walk
+ * status, the paused line and the practice. The blocks draw the stations themselves
+ * (`createStationDrawing`) and tell the tools which clutch was chosen.
+ */
+export function createRealisticTools(
+  store: Store,
+  openEntry: (id: string) => void = () => undefined,
+  showSection: (id: 'helm') => void = () => undefined,
+): {
+  element: HTMLElement;
+  update(): void;
+  select(key: string): void;
+  selected(): string | null;
+} {
+  const parts = buildRealistic(store, openEntry, showSection, true);
+  const element = el(
+    'div',
+    { class: 'console-tools', 'data-testid': 'console-tools' },
+    parts.tools,
+  );
+  return { element, update: parts.update, select: parts.select, selected: parts.selected };
+}
+
+function buildRealistic(
+  store: Store,
+  openEntry: (id: string) => void,
+  showSection: (id: 'helm') => void,
+  forConsole: boolean,
+): RealisticParts {
   const dispatch = (action: RealisticAction) => store.dispatch({ type: 'realistic', action });
   let selected: string | null = null;
 
@@ -317,16 +364,21 @@ export function createRealisticPanel(
   const drawings = new Map<StationId, StationDrawing>();
   /** Were the gennaker's sheets led to the winches when the drawings were built (M107)? */
   let leadsDrawn = leadsShown(store.getState().gennaker.stage);
-  for (const station of ['port', 'starboard'] as const) {
-    drawings.set(station, createStationDrawing(store, station, { onSelect: select }));
+  // The console draws the stations in its own blocks and has no Mast or Bow station (M121).
+  if (!forConsole) {
+    for (const station of ['port', 'starboard'] as const) {
+      drawings.set(station, createStationDrawing(store, station, { onSelect: select }));
+    }
   }
-  const mast = createMastDrawing(store);
+  const mast = forConsole ? null : createMastDrawing(store);
   // The Bow station (M46): the windlass and, in the bay, the bow line to a buoy. It has no slot for the winch handle.
-  const bow = el('div', { class: 'bow-station', 'data-testid': 'bow-station' }, [
-    el('p', { class: 'hint explain' }, [t('real.bow.hint')]),
-    ...createAnchorPanel(store, '-bow', false),
-    createLineRow(store, 'bl', '-bow'),
-  ]);
+  const bow = forConsole
+    ? null
+    : el('div', { class: 'bow-station', 'data-testid': 'bow-station' }, [
+        el('p', { class: 'hint explain' }, [t('real.bow.hint')]),
+        ...createAnchorPanel(store, '-bow', false),
+        createLineRow(store, 'bl', '-bow'),
+      ]);
 
   // The strip for the selected clutch.
   const stripTitle = el('div', { class: 'control-head' }, [el('span', { class: 'control-name' })]);
@@ -650,14 +702,25 @@ export function createRealisticPanel(
     atHelm.hidden = station !== 'helm' || real.walk !== null;
     walkStatus.hidden = real.walk === null;
     if (real.walk) setText(walkStatus, walkText(real.walk));
-    bow.hidden = station !== 'bow';
-    mast.element.hidden = station !== 'mast';
-    if (station === 'mast') mast.refresh(state);
+    if (bow) bow.hidden = station !== 'bow';
+    if (mast) {
+      mast.element.hidden = station !== 'mast';
+      if (station === 'mast') mast.refresh(state);
+    }
     refreshHandle(state);
+    // The console's tools show the handle only where a winch is (port and starboard).
+    if (forConsole && (real.walk !== null || (station !== 'port' && station !== 'starboard'))) {
+      handleBar.hidden = true;
+    }
 
     // The strip (the clutches' stations only).
     const spec = selected ? tailSpecs().find((s) => s.key === selected) : undefined;
-    const noClutches = station === 'helm' || station === 'mast' || station === 'bow';
+    // The console's tools also leave the strip out while the captain walks (M121 9.8a.1).
+    const noClutches =
+      station === 'helm' ||
+      station === 'mast' ||
+      station === 'bow' ||
+      (forConsole && real.walk !== null);
     strip.hidden = noClutches;
     empty.hidden = noClutches || Boolean(spec) || Boolean(state.selection && !spec);
     const otherStation =
@@ -800,21 +863,37 @@ export function createRealisticPanel(
   store.subscribe(refresh);
   refresh(store.getState());
 
-  return [
-    stationBar,
-    walkStatus,
-    atHelm,
-    alerts,
-    pausedLine,
-    ...[...drawings.values()].map((drawing) => drawing.element),
-    mast.element,
-    bow,
-    empty,
-    strip,
-    handleBar,
-    practice,
-    howTo,
-  ];
+  const api = {
+    select,
+    selected: () => selected,
+    update: () => refresh(store.getState()),
+  };
+  if (forConsole) {
+    return {
+      ...api,
+      panel: [],
+      tools: [walkStatus, alerts, pausedLine, empty, strip, handleBar, practice],
+    };
+  }
+  return {
+    ...api,
+    tools: [],
+    panel: [
+      stationBar,
+      walkStatus,
+      atHelm,
+      alerts,
+      pausedLine,
+      ...[...drawings.values()].map((drawing) => drawing.element),
+      (mast as NonNullable<typeof mast>).element,
+      bow as HTMLElement,
+      empty,
+      strip,
+      handleBar,
+      practice,
+      howTo,
+    ],
+  };
 }
 
 function staticNote(ropeId: string): string {

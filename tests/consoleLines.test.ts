@@ -1,0 +1,73 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { DINGHY, HANSE_508, boat, useBoat } from '../src/model/boat';
+import { panelEntries } from '../src/model/panelEntries';
+import { linesOfSide, ropeOnSide, sidesOfEntry } from '../src/ui/consoleLines';
+
+const controlIds = (list: { controlId: string | null }[]) => list.map((entry) => entry.controlId);
+const entryOf = (id: string, data = HANSE_508) => {
+  const found = panelEntries(data).find((entry) => entry.controlId === id);
+  if (!found) throw new Error(`no entry ${id}`);
+  return found;
+};
+
+describe('console line blocks (M121, 9.6)', () => {
+  const home = boat;
+  afterEach(() => useBoat(home.meta.id, home.meta.name, home));
+
+  it('1: the Hanse 508 lines on each side, in clutch-slot order', () => {
+    expect(controlIds(linesOfSide('port', HANSE_508, 4))).toEqual([
+      'ctl_topping_lift',
+      'ctl_mainsheet',
+      'ctl_vang',
+      'ctl_jib_furl',
+      'ctl_gennaker_sheet',
+      'ctl_gennaker_sock',
+    ]);
+    expect(controlIds(linesOfSide('starboard', HANSE_508, 4))).toEqual([
+      'ctl_mainsheet',
+      'ctl_main_furl',
+      'ctl_jib_sheet',
+      'ctl_gennaker_sheet',
+    ]);
+    const early = [
+      ...controlIds(linesOfSide('port', HANSE_508, 0)),
+      ...controlIds(linesOfSide('starboard', HANSE_508, 0)),
+    ];
+    expect(early).not.toContain('ctl_gennaker_sheet');
+    expect(early).not.toContain('ctl_gennaker_sock');
+  });
+
+  it('2: the sides of an entry come from its own ropes', () => {
+    expect(new Set(sidesOfEntry(entryOf('ctl_mainsheet'), HANSE_508))).toEqual(
+      new Set(['starboard', 'port']),
+    );
+    expect(sidesOfEntry(entryOf('ctl_vang'), HANSE_508)).toEqual(['port']);
+    expect(sidesOfEntry(entryOf('ctl_jib_sheet'), HANSE_508)).toEqual(['starboard']);
+    // The outhaul inside the furling is not worked at bank B.
+    expect(sidesOfEntry(entryOf('ctl_main_furl'), HANSE_508)).toEqual(['starboard']);
+    expect(new Set(sidesOfEntry(entryOf('ctl_gennaker_sheet'), HANSE_508))).toEqual(
+      new Set(['port', 'starboard']),
+    );
+    expect(sidesOfEntry(entryOf('ctl_gennaker_sock'), HANSE_508)).toEqual([]);
+  });
+
+  it('3: the dinghy has every line on the port side', () => {
+    expect(controlIds(linesOfSide('port', DINGHY.data))).toEqual(['ctl_mainsheet', 'ctl_vang']);
+    expect(linesOfSide('starboard', DINGHY.data)).toEqual([]);
+  });
+
+  it('4: the wheel is on neither side', () => {
+    for (const side of ['port', 'starboard'] as const) {
+      expect(controlIds(linesOfSide(side, HANSE_508, 4))).not.toContain('ctl_rudder');
+      expect(controlIds(linesOfSide(side, DINGHY.data))).not.toContain('ctl_rudder');
+    }
+  });
+
+  it('5: a two-sided gennaker sheet row names and selects the rope led to its own side', () => {
+    const sheet = entryOf('ctl_gennaker_sheet');
+    expect(ropeOnSide(sheet, 'port', HANSE_508)).toBe('rope_gennaker_sheet_port');
+    expect(ropeOnSide(sheet, 'starboard', HANSE_508)).toBe('rope_gennaker_sheet_starboard');
+    const jib = entryOf('ctl_jib_sheet');
+    expect(ropeOnSide(jib, 'starboard', HANSE_508)).toBe(jib.selectId);
+  });
+});
