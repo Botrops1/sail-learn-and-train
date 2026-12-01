@@ -7524,7 +7524,7 @@ html[data-console='narrow'] .conditions-widget {
 
 .conditions-setup {
   min-width: var(--touch);
-  min-height: 36px;
+  min-height: var(--touch);
   margin-left: auto;
   padding: 0 12px;
   border: 1px solid var(--line);
