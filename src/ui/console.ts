@@ -36,6 +36,11 @@ export interface ConsoleView {
   slot(id: BlockId): HTMLElement;
   /** The top of the band, for the camera (CSS px, window). The sails strip stands in the chip row. */
   top(): number;
+  /** The harbour block (M122): unfolded or folded; not stored, folded at every page load. */
+  setHarbourOpen(open: boolean): void;
+  harbourOpen(): boolean;
+  /** Called after every fold or unfold. */
+  onHarbourChange(fn: () => void): void;
 }
 
 /**
@@ -189,6 +194,24 @@ export function createConsole(
   };
   store.subscribe(syncFold);
 
+  // The harbour block: folded at every load. The band's `data-harbour` (none, folded, open) is what
+  // the CSS reads for the column's width; a hidden slot (no harbour on the boat) is `none`.
+  const harbourSlot = slots.get('harbour') as HTMLElement;
+  let harbourIsOpen = false;
+  const harbourListeners: (() => void)[] = [];
+  const syncHarbour = () => {
+    const state = harbourSlot.hidden ? 'none' : harbourIsOpen ? 'open' : 'folded';
+    if (band.dataset.harbour !== state) band.dataset.harbour = state;
+    harbourSlot.dataset.open = String(harbourIsOpen && !harbourSlot.hidden);
+  };
+  syncHarbour();
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncHarbour).observe(harbourSlot, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+  }
+
   const apply = () => {
     syncFold(store.getState());
     const onConsole = layout.viewport().mode === 'console';
@@ -207,5 +230,13 @@ export function createConsole(
     root,
     slot: (id) => slots.get(id) as HTMLElement,
     top: () => band.getBoundingClientRect().top,
+    setHarbourOpen: (open) => {
+      if (harbourIsOpen === open) return;
+      harbourIsOpen = open;
+      syncHarbour();
+      for (const fn of harbourListeners) fn();
+    },
+    harbourOpen: () => harbourIsOpen,
+    onHarbourChange: (fn) => harbourListeners.push(fn),
   };
 }

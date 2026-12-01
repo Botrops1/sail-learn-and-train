@@ -102,9 +102,8 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(300);
     const afterClose = await drawerNow(page);
     check(
-      'the menu: six items in order; Sails, Learn, Escape, Status, close',
-      items.join() ===
-        'menu-learn,menu-sails,menu-harbour,menu-conditions,menu-place,menu-status' &&
+      'the menu: four items in order (M122: Harbour and Conditions left it); Sails, Learn, Escape, Status, close',
+      items.join() === 'menu-learn,menu-sails,menu-place,menu-status' &&
         sails === 'sails' &&
         learn === 'learn' &&
         afterEscape === null &&
@@ -306,7 +305,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const inside = await page
       .locator('[data-testid="console-block-engine"] [data-testid="section-dinghy"]')
       .count();
-    const harbour = await visible(page, 'menu-harbour');
+    const harbour = await visible(page, 'harbour-toggle');
     const place = await visible(page, 'menu-place');
     check(
       'the dinghy: section-dinghy in the engine block; no harbour or place item',

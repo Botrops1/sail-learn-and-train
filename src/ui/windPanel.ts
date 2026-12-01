@@ -30,6 +30,74 @@ function onDial(angleDeg: number, radius: number): [number, number] {
   return [radius * Math.sin(a), -radius * Math.cos(a)];
 }
 
+/** The colours a drawn dial uses (CSS colours); the console widget passes its own. */
+export interface DialColours {
+  ring: string;
+  north: string;
+  arrow: string;
+  boat: string;
+}
+
+/**
+ * Draws the compass of the wind dial into `target` (north at the top, the boat turned to her
+ * heading, an arrow where the true wind comes from now) and, on a later call with the same
+ * element, only turns the boat and the arrow (PHASE_CONSOLE_SPEC 10.8a, item 6). The Conditions
+ * widget of the console uses it; the dial keeps its own drag and mean arrow on top.
+ */
+export function drawWindDial(target: SVGSVGElement, state: AppState, colours: DialColours): void {
+  let boat = target.querySelector<SVGGElement>('.widget-boat');
+  let arrow = target.querySelector<SVGGElement>('.widget-arrow');
+  if (!boat || !arrow) {
+    const half = DIAL.size / 2;
+    target.setAttribute('viewBox', `${-half} ${-half} ${DIAL.size} ${DIAL.size}`);
+    target.append(
+      svg('circle', { r: DIAL.ring, fill: 'none', stroke: colours.ring, 'stroke-width': 3 }),
+    );
+    for (let angle = 0; angle < 360; angle += 30) {
+      const [x1, y1] = onDial(angle, DIAL.ring - 4);
+      const [x2, y2] = onDial(angle, DIAL.tickOuter);
+      target.append(svg('line', { x1, y1, x2, y2, stroke: colours.ring, 'stroke-width': 3 }));
+    }
+    const north = svg('text', {
+      x: 0,
+      y: -DIAL.labelRadius,
+      fill: colours.north,
+      'text-anchor': 'middle',
+      'dominant-baseline': 'middle',
+      'font-size': 22,
+      'font-weight': 700,
+    });
+    north.textContent = t('wind.dial.north');
+    boat = svg('g', { class: 'widget-boat' });
+    boat.append(
+      svg('path', {
+        d: 'M0,-52 C14,-34 18,-8 17,20 C16,36 14,46 12,50 L-12,50 C-14,46 -16,36 -17,20 C-18,-8 -14,-34 0,-52 Z',
+        fill: 'none',
+        stroke: colours.boat,
+        'stroke-width': 4,
+      }),
+    );
+    arrow = svg('g', { class: 'widget-arrow' });
+    arrow.append(
+      svg('line', {
+        x1: 0,
+        y1: -DIAL.arrowFrom,
+        x2: 0,
+        y2: -DIAL.arrowTo - 10,
+        stroke: colours.arrow,
+        'stroke-width': 6,
+      }),
+      svg('path', {
+        d: `M0,${-DIAL.arrowTo} L-11,${-DIAL.arrowTo - 18} L11,${-DIAL.arrowTo - 18} Z`,
+        fill: colours.arrow,
+      }),
+    );
+    target.append(north, boat, arrow);
+  }
+  boat.setAttribute('transform', `rotate(${Math.round(state.boat.headingDeg * 2) / 2})`);
+  arrow.setAttribute('transform', `rotate(${Math.round(compassDeg(state.wind.dirDeg) * 4) / 4})`);
+}
+
 /** "060": a compass bearing with three digits. */
 function bearing(deg: number): string {
   return String(Math.round(compassDeg(deg)) % 360).padStart(3, '0');

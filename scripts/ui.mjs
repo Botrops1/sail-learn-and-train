@@ -59,8 +59,21 @@ export async function showSection(page, id) {
       return;
     }
     if ('drawer' in place && (await openDrawer(page)) !== place.drawer) {
-      await page.getByTestId(`menu-${place.drawer}`).click();
+      // M122: the Conditions drawer is opened by the widget, and the helper turns Set up on.
+      const opener = place.drawer === 'conditions' ? 'conditions-widget' : `menu-${place.drawer}`;
+      await page.getByTestId(opener).click();
       await page.getByTestId('drawer').waitFor({ state: 'visible' });
+    }
+    if ('drawer' in place && place.drawer === 'conditions') {
+      const setup = page.getByTestId('conditions-setup');
+      if ((await setup.isEnabled()) && (await setup.getAttribute('aria-pressed')) !== 'true') {
+        await setup.click();
+      }
+    }
+    // M122: the harbour block unfolds.
+    if ('block' in place && place.block === 'harbour') {
+      const toggle = page.getByTestId('harbour-toggle');
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     }
     // M120: a section the wheel or engine block replaces has no element of its own: its block is on screen.
     if ('replacedBy' in place) return;
@@ -98,6 +111,12 @@ export async function sectionShown(page, id) {
     if ('drawer' in place && (await openDrawer(page)) !== place.drawer) return false;
     if ('replacedBy' in place) {
       return page.getByTestId(`console-block-${place.replacedBy}`).isVisible();
+    }
+    if ('block' in place && place.block === 'harbour') {
+      const toggle = page.getByTestId('harbour-toggle');
+      if ((await toggle.count()) === 0 || (await toggle.getAttribute('aria-expanded')) !== 'true') {
+        return false;
+      }
     }
     const node = page.getByTestId(`section-${id}`);
     return (await node.count()) > 0 && (await node.isVisible());

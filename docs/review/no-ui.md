@@ -73,6 +73,11 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | menu.sails | Sails | Seil |
 | sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |
+| harbour.fold | Harbour gear | Havneutstyr |
+| conditions.widget | Conditions: wind {kn} kn from {deg}° | Forhold: vind {kn} kn fra {deg}° |
+| conditions.setup | Set up | Juster |
+| conditions.setupNote | Turn on Set up to change the wind and waves. | Slå på «Juster» for å endre vind og bølger. |
+| conditions.speed | {kn} kn | {kn} kn |
 | menu.conditions | Conditions | Forhold |
 | menu.place | Place | Sted |
 | menu.status | Status | Status |

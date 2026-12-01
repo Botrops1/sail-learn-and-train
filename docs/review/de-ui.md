@@ -73,6 +73,11 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | menu.sails | Sails | Segel |
 | sails.more | More | Mehr |
 | menu.harbour | Harbour gear | Hafenausrüstung |
+| harbour.fold | Harbour gear | Hafenausrüstung |
+| conditions.widget | Conditions: wind {kn} kn from {deg}° | Bedingungen: Wind {kn} kn aus {deg}° |
+| conditions.setup | Set up | Einstellen |
+| conditions.setupNote | Turn on Set up to change the wind and waves. | Schalte „Einstellen“ ein, um Wind und Wellen zu ändern. |
+| conditions.speed | {kn} kn | {kn} kn |
 | menu.conditions | Conditions | Bedingungen |
 | menu.place | Place | Ort |
 | menu.status | Status | Status |

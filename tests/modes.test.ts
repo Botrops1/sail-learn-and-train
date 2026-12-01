@@ -276,8 +276,8 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
   it('the rest are drawers (Ropes is the line blocks, M121); Mode and Settings have no place (both ropes modes)', () => {
     for (const ropes of ['easy', 'realistic'] as const) {
       expect(consolePlace('ropes', ropes)).toEqual({ replacedBy: 'port' });
-      expect(consolePlace('harbour', ropes)).toEqual({ drawer: 'harbour' });
-      expect(consolePlace('anchor', ropes)).toEqual({ drawer: 'harbour' });
+      expect(consolePlace('harbour', ropes)).toEqual({ block: 'harbour' });
+      expect(consolePlace('anchor', ropes)).toEqual({ block: 'harbour' });
       for (const id of ['conditions', 'exercises', 'learn', 'place', 'status'] as const) {
         expect(consolePlace(id, ropes)).toEqual({ drawer: id });
       }
@@ -286,8 +286,16 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
     }
   });
 
+  it('M122: the anchor is available on the console in both ropes modes; the phone keeps its rule', () => {
+    const base = initialState();
+    const realistic = reduce(base, { type: 'setRopesMode', mode: 'realistic' });
+    expect(sectionAvailable('anchor', realistic, 'console')).toBe(true);
+    expect(sectionAvailable('anchor', realistic, 'stacked')).toBe(false);
+    expect(sectionAvailable('anchor', base, 'stacked')).toBe(true);
+  });
+
   it('a drawer holds the sections whose place is that drawer', () => {
-    expect(drawerSections('harbour').sort()).toEqual(['anchor', 'harbour']);
+    expect(drawerSections('conditions')).toEqual(['conditions']);
     expect(drawerSections('status')).toEqual(['status']);
     expect(drawerOf('ropes', 'easy')).toBeNull();
     expect(drawerOf('engine', 'easy')).toBeNull();
