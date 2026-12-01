@@ -171,6 +171,8 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
       ((await speed.textContent()) ?? '').trim() === '20 kn',
       ((await speed.textContent()) ?? '').trim(),
     );
+    // A focused slider keeps Escape for itself (isTypingTarget): let go of it first.
+    await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     await tid(page, 'conditions-widget').click();
