@@ -7337,7 +7337,7 @@ html[data-console='narrow']
 
 .console-band[data-harbour='folded'],
 .console-band[data-harbour='open'] {
-  --console-harbour-w: 40px;
+  --console-harbour-w: 46px; /* a 44 px tap target inside the block's 1 px edges */
 }
 
 html[data-console='wide'] .console-band[data-harbour='open'] {
@@ -7363,13 +7363,13 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   justify-content: center;
   gap: 6px;
   min-width: 0;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--console-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -7386,10 +7386,10 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   outline-offset: -3px;
 }
 
-/* Unfolded in the band: the button is a 32 px title bar along the top. */
+/* Unfolded in the band: the button is a 44 px title bar along the top. */
 .console-block[data-block='harbour'][data-open='true'] > .harbour-toggle {
   flex: none;
-  height: 32px;
+  height: 44px;
   border-bottom: 1px solid var(--console-edge);
   writing-mode: horizontal-tb;
 }

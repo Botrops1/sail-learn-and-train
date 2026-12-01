@@ -30,7 +30,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
   const block = (page, id) => box(page, `[data-testid="console-block-${id}"]`);
   const settle = (page) => page.realWaitForTimeout(300);
 
-  // 1. Wide console: folded 40 px, unfolded 420 px, the other blocks give way, folded again.
+  // 1. Wide console: folded 46 px, unfolded 420 px, the other blocks give way, folded again.
   {
     const { context, page } = await openPage(desktop, 'm122 wide', MARINA, { testClock: true });
     await page.waitForTimeout(800);
@@ -42,7 +42,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     );
     const folded = await block(page, 'harbour');
     const portBefore = await block(page, 'port');
-    check('folded block is 40 px', Math.abs(folded.width - 40) < 1.5, `${folded.width}`);
+    check('folded block is 46 px', Math.abs(folded.width - 46) < 1.5, `${folded.width}`);
     await toggle.click();
     await settle(page);
     const open = await block(page, 'harbour');
@@ -71,7 +71,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     await toggle.click();
     await settle(page);
     const again = await block(page, 'harbour');
-    check('folds again to 40 px', Math.abs(again.width - 40) < 1.5, `${again.width}`);
+    check('folds again to 46 px', Math.abs(again.width - 46) < 1.5, `${again.width}`);
     await context.close();
   }
 
