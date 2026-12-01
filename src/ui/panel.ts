@@ -467,12 +467,15 @@ export function createPanel(
       if (spot && 'drawer' in spot) {
         menu.open(spot.drawer);
         section.element.scrollIntoView?.({ block: 'nearest' });
-      } else if (spot && 'replacedBy' in spot) {
-        consoleView.slot(spot.replacedBy).scrollIntoView?.({ block: 'nearest' });
       } else if (spot && 'block' in spot && spot.block === 'harbour') {
         // M122: a link to the harbour gear or the anchor unfolds the block.
         consoleView.setHarbourOpen(true);
         section.element.scrollIntoView?.({ block: 'nearest' });
+      } else if (spot) {
+        // Another block of the band: the harbour gear folds, so the block is not a strip.
+        consoleView.setHarbourOpen(false);
+        const block = 'replacedBy' in spot ? spot.replacedBy : spot.block;
+        consoleView.slot(block).scrollIntoView?.({ block: 'nearest' });
       }
       changed();
       return;
@@ -609,7 +612,13 @@ export function createPanel(
       if (!section) return false;
       if (layoutKind === 'console') {
         const spot = consolePlace(id, store.getState().settings.ropesMode);
-        if (spot && 'replacedBy' in spot) return !consoleView.slot(spot.replacedBy).hidden;
+        // A block the unfolded harbour gear folded to a strip is not shown.
+        const strip = (block: BlockId) =>
+          consoleView.harbourOpen() && consoleView.slot(block).dataset.folded === 'true';
+        if (spot && 'replacedBy' in spot) {
+          return !consoleView.slot(spot.replacedBy).hidden && !strip(spot.replacedBy);
+        }
+        if (spot && 'block' in spot && spot.block !== 'harbour' && strip(spot.block)) return false;
         if (!spot || !section.element.isConnected || section.element.hidden) return false;
         if ('block' in spot && spot.block === 'harbour') return consoleView.harbourOpen();
         return 'drawer' in spot ? menu.openId() === spot.drawer : true;

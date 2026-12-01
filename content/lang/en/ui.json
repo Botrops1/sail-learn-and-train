@@ -63,6 +63,8 @@
   "lines.walkTo": "Walk to {side}",
   "lines.here": "{side} · here",
   "console.fold": "{name} (folded). Walk back to the wheel",
+  "console.lines": "Lines",
+  "console.foldHarbour": "{name} (folded). Fold the harbour gear",
   "menu.sails": "Sails",
   "sails.more": "More",
   "menu.harbour": "Harbour gear",

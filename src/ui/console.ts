@@ -154,55 +154,72 @@ export function createConsole(
   store.subscribe(refreshStrip);
   refreshStrip(store.getState());
 
-  // Wheel and Engine fold to two strips while the captain is at Port or Starboard in Realistic
-  // (9.4a): the room goes to the station card; a tap on a strip walks back to the helm.
+  // The harbour block: folded at every load. The band's `data-harbour` (none, folded, open) is what
+  // the CSS reads for the column's width; a hidden slot (no harbour on the boat) is `none`.
+  const harbourSlot = slots.get('harbour') as HTMLElement;
+  let harbourIsOpen = false;
+  const harbourListeners: (() => void)[] = [];
+  const setHarbourOpen = (open: boolean) => {
+    if (harbourIsOpen === open) return;
+    harbourIsOpen = open;
+    syncHarbour();
+    for (const fn of harbourListeners) fn();
+  };
+
+  // Strips. Wheel and Engine fold while the captain is at Port or Starboard in Realistic (9.4a):
+  // the room goes to the station card; a tap walks back to the helm. The unfolded harbour gear
+  // also folds the other blocks where they do not fit beside it (owner, after M122): Wheel and
+  // Engine under FOLD_BELOW_PX, and on a narrow console the line card too, so the harbour gear
+  // takes the band. A tap on any strip then folds the harbour gear again.
   const folds: { id: BlockId; slot: HTMLElement; button: HTMLButtonElement }[] = [];
-  for (const id of ['wheel', 'engine'] as const) {
+  for (const id of ['port', 'wheel', 'engine'] as const) {
     const slot = slots.get(id) as HTMLElement;
-    const name = t(id === 'wheel' ? 'wheel.title' : 'engine.title');
+    const name =
+      id === 'port' ? t('console.lines') : t(id === 'wheel' ? 'wheel.title' : 'engine.title');
     const button = el(
       'button',
-      {
-        type: 'button',
-        class: 'console-fold',
-        'data-testid': `${id}-fold`,
-        'aria-label': t('console.fold', { name }),
-        hidden: '',
-      },
+      { type: 'button', class: 'console-fold', 'data-testid': `${id}-fold`, hidden: '' },
       [name],
     );
-    button.addEventListener('click', () =>
-      store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } }),
-    );
+    button.addEventListener('click', () => {
+      if (harbourIsOpen) setHarbourOpen(false);
+      if (id !== 'port' && atLineStation(store.getState())) {
+        store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } });
+      }
+    });
     slot.append(button);
     folds.push({ id, slot, button });
   }
   const syncFold = (state: AppState) => {
     const here = atLineStation(state);
     const viewport = layout.viewport();
-    const folded =
-      viewport.mode === 'console' &&
-      here !== null &&
-      (viewport.console === 'narrow' || viewport.width < FOLD_BELOW_PX);
+    const onConsole = viewport.mode === 'console';
+    const short = viewport.console === 'narrow' || viewport.width < FOLD_BELOW_PX;
+    const atStation = onConsole && here !== null && short;
+    const squeezed = onConsole && harbourIsOpen && !harbourSlot.hidden && short;
+    const folded = atStation || squeezed;
     root.dataset.folded = String(folded);
+    root.dataset.squeezed = String(squeezed);
     if (here) root.dataset.station = here;
     else delete root.dataset.station;
-    for (const { slot, button } of folds) {
-      slot.dataset.folded = String(folded);
-      button.hidden = !folded;
+    for (const { id, slot, button } of folds) {
+      const on = id === 'port' ? squeezed && viewport.console === 'narrow' : folded;
+      slot.dataset.folded = String(on);
+      button.hidden = !on;
+      const name = button.textContent ?? '';
+      button.setAttribute(
+        'aria-label',
+        squeezed ? t('console.foldHarbour', { name }) : t('console.fold', { name }),
+      );
     }
   };
   store.subscribe(syncFold);
 
-  // The harbour block: folded at every load. The band's `data-harbour` (none, folded, open) is what
-  // the CSS reads for the column's width; a hidden slot (no harbour on the boat) is `none`.
-  const harbourSlot = slots.get('harbour') as HTMLElement;
-  let harbourIsOpen = false;
-  const harbourListeners: (() => void)[] = [];
   const syncHarbour = () => {
     const state = harbourSlot.hidden ? 'none' : harbourIsOpen ? 'open' : 'folded';
     if (band.dataset.harbour !== state) band.dataset.harbour = state;
     harbourSlot.dataset.open = String(harbourIsOpen && !harbourSlot.hidden);
+    syncFold(store.getState());
   };
   syncHarbour();
   if (typeof MutationObserver !== 'undefined') {
@@ -230,12 +247,7 @@ export function createConsole(
     root,
     slot: (id) => slots.get(id) as HTMLElement,
     top: () => band.getBoundingClientRect().top,
-    setHarbourOpen: (open) => {
-      if (harbourIsOpen === open) return;
-      harbourIsOpen = open;
-      syncHarbour();
-      for (const fn of harbourListeners) fn();
-    },
+    setHarbourOpen,
     harbourOpen: () => harbourIsOpen,
     onHarbourChange: (fn) => harbourListeners.push(fn),
   };

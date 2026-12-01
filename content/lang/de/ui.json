@@ -63,6 +63,8 @@
   "lines.walkTo": "Gehe nach {side}",
   "lines.here": "{side} · hier",
   "console.fold": "{name} (eingeklappt). Zurück zum Steuerrad gehen",
+  "console.lines": "Leinen",
+  "console.foldHarbour": "{name} (eingeklappt). Hafenausrüstung einklappen",
   "menu.sails": "Segel",
   "sails.more": "Mehr",
   "menu.harbour": "Hafenausrüstung",

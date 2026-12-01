@@ -63,6 +63,8 @@
   "lines.walkTo": "Gå til {side}",
   "lines.here": "{side} · her",
   "console.fold": "{name} (foldet inn). Gå tilbake til rattet",
+  "console.lines": "Liner",
+  "console.foldHarbour": "{name} (foldet inn). Fold inn havneutstyret",
   "menu.sails": "Seil",
   "sails.more": "Mer",
   "menu.harbour": "Havneutstyr",

@@ -70,6 +70,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | lines.walkTo | Walk to {side} | Gå til {side} |
 | lines.here | {side} · here | {side} · her |
 | console.fold | {name} (folded). Walk back to the wheel | {name} (foldet inn). Gå tilbake til rattet |
+| console.lines | Lines | Liner |
+| console.foldHarbour | {name} (folded). Fold the harbour gear | {name} (foldet inn). Fold inn havneutstyret |
 | menu.sails | Sails | Seil |
 | sails.more | More | Mer |
 | menu.harbour | Harbour gear | Havneutstyr |

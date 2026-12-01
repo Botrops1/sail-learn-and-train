@@ -70,6 +70,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | lines.walkTo | Walk to {side} | Gehe nach {side} |
 | lines.here | {side} · here | {side} · hier |
 | console.fold | {name} (folded). Walk back to the wheel | {name} (eingeklappt). Zurück zum Steuerrad gehen |
+| console.lines | Lines | Leinen |
+| console.foldHarbour | {name} (folded). Fold the harbour gear | {name} (eingeklappt). Hafenausrüstung einklappen |
 | menu.sails | Sails | Segel |
 | sails.more | More | Mehr |
 | menu.harbour | Harbour gear | Hafenausrüstung |

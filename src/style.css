@@ -7346,12 +7346,6 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   --console-engine-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
 }
 
-@media (min-width: 1000px) {
-  html[data-console='narrow'] .console-band[data-harbour='open'] {
-    --console-harbour-w: 240px;
-  }
-}
-
 .console-block[data-block='harbour'] {
   padding: 0;
 }
@@ -7410,7 +7404,8 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   flex: none;
 }
 
-html[data-console='wide'] .console-band[data-harbour='open'] .harbour-content {
+/* Two columns: harbour gear left, the anchor right, both visible without scrolling. */
+.console-band[data-harbour='open'] .harbour-content {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
@@ -7423,35 +7418,20 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
     [starboard] minmax(120px, 1fr) [harbour] var(--console-harbour-w);
 }
 
-/* Under 1,000 px the unfolded content rises above the band at the right (the mockup's frame 3);
-   the 40 px column stays as the fold button. */
-@media (max-width: 999px) {
-  html[data-console='narrow'] .console-block[data-block='harbour'][data-open='true'] {
-    position: static;
-  }
+/* Narrow console (owner, after M122): the unfolded harbour gear takes the band; the line card,
+   Wheel and Engine become strips (a tap on one folds the harbour gear again). */
+html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band[data-harbour='open'] {
+  grid-template-columns: [port] 46px [wheel] 46px [engine] 46px [starboard] 0 [harbour] minmax(
+      0,
+      1fr
+    );
+}
 
-  html[data-console='narrow']
-    .console-block[data-block='harbour'][data-open='true']
-    > .harbour-toggle {
-    height: auto;
-    border-bottom: 0;
-    writing-mode: vertical-rl;
-  }
-
-  html[data-console='narrow'] .console-block[data-block='harbour'] > .harbour-content {
-    position: absolute;
-    z-index: 12;
-    right: 12px;
-    /* Above the chip row (44 px high, 8 px above the band), which stays tappable. */
-    bottom: calc(var(--console-h) + 60px);
-    width: 300px;
-    height: min(240px, calc(100vh - var(--console-h) - 140px));
-    max-width: calc(100% - 24px);
-    border: 1px solid var(--console-edge);
-    border-radius: var(--console-radius);
-    background: var(--console-block);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-  }
+/* Wide console under 2,040 px at the helm: Wheel and Engine fold, the two sides share the rest. */
+.console[data-squeezed='true']:not([data-station]):not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
+    [harbour] var(--console-harbour-w);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -7460,19 +7440,36 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   }
 }
 
+/* The wind compass at the right end of the instrument card (owner, after M122): the card becomes
+   two columns, the numbers left and the compass right, as tall as the card. */
+html[data-layout='console'] .instrument-strip:has(> .conditions-widget:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: start;
+}
+
+.instrument-strip > .strip-main {
+  grid-area: 1 / 1;
+}
+
+.instrument-strip > .strip-flags {
+  grid-area: 2 / 1;
+}
+
 .conditions-widget {
-  position: absolute;
-  z-index: 10;
-  top: 160px;
-  right: 8px;
+  position: relative;
   display: block;
-  width: 128px;
-  height: 128px;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  width: 96px;
+  height: 96px;
   padding: 0;
-  border: 1px solid var(--console-edge);
-  border-radius: var(--console-radius);
-  background: var(--console-block);
-  color: var(--console-text);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -7481,7 +7478,7 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
 }
 
 .conditions-widget[aria-expanded='true'] {
-  border-color: var(--console-accent);
+  border-color: var(--accent);
 }
 
 .conditions-widget:focus-visible {
@@ -7491,9 +7488,9 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
 
 .conditions-picture {
   position: absolute;
-  inset: 6px;
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
 }
 
 .conditions-speed {
@@ -7502,23 +7499,18 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   left: 50%;
   padding: 1px 4px;
   border-radius: 6px;
-  background: rgb(22 42 62 / 0.8);
+  background: rgb(255 255 255 / 0.85);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
 
-html[data-console='narrow'] .conditions-widget {
-  width: 96px;
-  height: 96px;
-}
-
 @media (max-height: 719px) {
   .conditions-widget {
-    width: 96px;
-    height: 96px;
+    width: 80px;
+    height: 80px;
   }
 }
 
