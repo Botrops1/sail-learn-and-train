@@ -7074,6 +7074,11 @@ html[data-console='narrow']
   pointer-events: none;
 }
 
+/* Drawn at 16 units so it reaches 13 px or more on screen (the a11y audit). */
+.station-compact .cc-turns {
+  font-size: 16px;
+}
+
 .station-compact .cc-slot {
   fill: #0b1f31;
 }
