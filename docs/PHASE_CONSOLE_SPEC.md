@@ -531,6 +531,8 @@ At a station on the narrow console the block holds the drawing (about 216 px tal
 
 **Not changed**: the harbour block's raised panel under 1,000 px (10.3) is M122's; it is not changed here (see the question in the PR).
 
+**Decided after the M121 PR (owner, 2026-12-01; recommended; merging accepts it):** the card header is one short line (side name and bank). The explaining texts ("what is it", "how it works") sit behind a small "?" button in a popup that closes with X, Escape or a tap outside (`helpPopup.ts`). In Realistic the selected line's state is part of its name ("Vang – 50 %, eased, line spare"); the long status lines, the details hints and the Practice button are gone from the console card. The hand crank (winch handle) is hidden on the console while `realisticMode.electricWinch.fitted` is true (the Hanse), and shows on a boat without electric winches. On the dinghy the Port, Wheel and Engine blocks share the whole band width.
+
 ### 9.5 Strings
 
 `lines.port` "Port lines", `lines.starboard` "Starboard lines", `lines.bank` "clutch bank", `lines.walkTo` "Walk to {side}" with `{side}` from `real.station.port` / `real.station.starboard` (today's names).
