@@ -276,6 +276,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.tag.unfurl | rolls out | rollt aus |
 | real.tailShort.unfurl | rolls main out | rollt Groß aus |
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Tippen Sie eine Klemme an (eine Sicherung, die eine Leine hält), um an ihrer Leine zu arbeiten. Ziehen Sie ihren Hebel nach oben, um sie zu öffnen, nach unten, um sie zu schließen. |
+| help.close | Close | Schließen |
+| real.help.label | Help: what this line does and how to work it | Hilfe: was die Leine macht und wie man sie bedient |
+| real.strip.emptyShort | Tap a clutch to work its line. | Tippen Sie eine Klemme an, um an ihrer Leine zu arbeiten. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Die Klemme dieser Leine ist nicht hier: Sie ist an der Station {station}. |
 | real.strip.go | Go to {station} | Zu {station} gehen |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Klemme offen: Nur was den Tampen hält, hält die Leine. |

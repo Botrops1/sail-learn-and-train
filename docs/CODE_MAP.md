@@ -157,6 +157,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `consoleWheel.ts` | The wheel block: a draggable wheel (the dinghy's tiller, drawn from above with the bow up), the autopilot buttons and key caps; `rudderAfterDrag` is the drag's formula. |
 | `consoleEngine.ts` | The engine block: a vertical lever, Start / Stop, rpm, the thruster joysticks (every mode); covered by the helm layer like the wheel. |
 | `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, tabs on a narrow console, and in Realistic the station card (compact drawing with the tools beside it) or the read-only list with a walk button. |
+| `helpPopup.ts` | A small "?" button that opens a closable popup (X, Escape or a tap outside) with explaining text, so the text takes no room until asked for. |
 | `stationCompact.ts` | The compact station drawing of the console's station card: clutches, winch and rope tails in a small SVG, same interface as `stationDrawing.ts`: a tap selects or works a clutch, a drag on it opens or closes it (the winch gestures are the tools' buttons). |
 | `helmAway.ts` | The Realistic "away from the helm" layer over the wheel and engine blocks, and `helmCovered` (the keys use it too). |
 | `sheet.ts`, `sheetGeometry.ts` | On a phone the panel is a sheet with three heights (peek, half, full), moved by dragging, tapping or keys on its handle or tabs row; tells the 3D view how much of the bottom it covers. `sheetGeometry.ts` is the pure part (heights, snapping). |

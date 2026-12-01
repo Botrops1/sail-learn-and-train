@@ -123,7 +123,10 @@ export function linesTitle(side: Side, state: AppState): string {
   const name = t(side === 'port' ? 'lines.port' : 'lines.starboard');
   if (!realisticLines(state)) return name;
   const bank = boat.cockpitHardware.clutchBanks?.find((candidate) => candidate.side === side);
-  return bank ? `${name} · ${t('lines.bank')} ${bank.key.toUpperCase()}` : name;
+  // One line: the side's own name and the bank ("Port · clutch bank B").
+  return bank
+    ? `${t(`real.station.${side}` as StringKey)} · ${t('lines.bank')} ${bank.key.toUpperCase()}`
+    : name;
 }
 
 /** True if the block of this side has anything to show on this boat. */

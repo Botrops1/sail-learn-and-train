@@ -276,6 +276,9 @@
 | real.tag.unfurl | rolls out | раскручивает |
 | real.tailShort.unfurl | rolls main out | раскручивает грот |
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Нажмите на стопор (замок, который держит конец), чтобы работать с его концом. Потяните его рычаг вверх, чтобы открыть, и вниз, чтобы закрыть. |
+| help.close | Close | Закрыть |
+| real.help.label | Help: what this line does and how to work it | Справка: что делает снасть и как с ней работать |
+| real.strip.emptyShort | Tap a clutch to work its line. | Нажмите на стопор, чтобы работать с его концом. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Стопор этого конца не здесь, он на месте: {station}. |
 | real.strip.go | Go to {station} | Перейти: {station} |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Стопор открыт: конец останавливает только то, что держит хвост. |

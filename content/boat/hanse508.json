@@ -1526,6 +1526,7 @@
       "note": "assumption: a rope runs out at maxSpeed x min(1, (excess / reference)^2), where excess = load - holding force - friction. A high load runs out in about a second, a light one slowly or not at all (PT-18)"
     },
     "electricWinch": {
+      "fitted": true,
       "noLoadSpeedMps": 0.4,
       "slowestFraction": 0.3,
       "cutOutLoadN": 7000,

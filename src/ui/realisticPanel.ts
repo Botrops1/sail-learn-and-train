@@ -22,6 +22,7 @@ import {
 import { createAnchorPanel } from './anchorPanel';
 import { createAutopilotPanel } from './autopilotPanel';
 import { createEngineLever } from './enginePanel';
+import { createHelpPopup } from './helpPopup';
 import { createLineRow } from './harbourPanel';
 import { createThrusterPair, hasAnyThruster } from './thrusterPanel';
 import { el } from './dom';
@@ -63,8 +64,33 @@ export function tailName(spec: TailSpec): string {
   return extra ? `${quoted(spec.label)} (${extra})` : quoted(spec.label);
 }
 
+/** The motor's load against its cut-out (the strain bar, M4c). */
+function strainText(strain: number): string {
+  const cutOut = boat.realisticMode.electricWinch.cutOutLoadN;
+  return t('real.strain.motor', { kn: kn(strain * cutOut), max: kn(cutOut) });
+}
+
+/**
+ * The console's one-line status of a line (owner, after M121): its name, how far it is moved and
+ * what the rope is doing, e.g. "Vang – 50 % eased, slack, 0.3 m spare".
+ */
+function lineSummary(state: AppState, spec: TailSpec): string {
+  const name = tailName(spec);
+  const view = spec.controlId
+    ? CONTROL_VIEWS.find((candidate) => candidate.id === spec.controlId)
+    : undefined;
+  if (!view) return name;
+  const status = view.status?.(state);
+  const value = valueText(view, state.controls[view.id]);
+  return `${name} – ${status ? `${value}, ${stateText(status)}` : value}`;
+}
+
 /** Lines describing a rope end now: clutch, winch, load and what it is doing. */
-function statusLines(state: AppState, spec: TailSpec): { lines: string[]; alert: string | null } {
+function statusLines(
+  state: AppState,
+  spec: TailSpec,
+  forConsole = false,
+): { lines: string[]; alert: string | null } {
   const real = state.realistic;
   const open = isOpen(real, spec);
   const winchId = winchOf(real, spec.key);
@@ -107,10 +133,8 @@ function statusLines(state: AppState, spec: TailSpec): { lines: string[]; alert:
       lines.push(t('real.status.haulLoad', { kn: kn(haul) }));
     }
     // While the motor works: its load against the cut-out (the strain bar, M4c).
-    if (winch?.button && winch.strain !== null) {
-      const cutOut = boat.realisticMode.electricWinch.cutOutLoadN;
-      lines.push(t('real.strain.motor', { kn: kn(winch.strain * cutOut), max: kn(cutOut) }));
-    }
+    // (The console's strip shows it on a line of its own while the motor works.)
+    if (!forConsole && winch?.button && winch.strain !== null) lines.push(strainText(winch.strain));
     if (open && Number.isFinite(report.holdN) && report.holdN > 0) {
       lines.push(t('real.status.hold', { kn: kn(report.holdN) }));
     }
@@ -382,7 +406,11 @@ function buildRealistic(
 
   // The strip for the selected clutch.
   const stripTitle = el('div', { class: 'control-head' }, [el('span', { class: 'control-name' })]);
-  const stripStatus = el('div', { class: 'control-meta real-status' });
+  // The console reads the line's state in its title; the lines stay for a screen reader only.
+  const stripStatus = el('div', {
+    class: forConsole ? 'control-meta real-status visually-hidden' : 'control-meta real-status',
+  });
+  const stripStrain = el('p', { class: 'real-strain', hidden: '' });
   const stripAlert = el('p', { class: 'real-alert', 'aria-live': 'polite', hidden: '' });
   const stripOther = el('p', { class: 'hint', hidden: '' });
   const goThere = el('button', { type: 'button', class: 'action-button', hidden: '' });
@@ -617,6 +645,52 @@ function buildRealistic(
     el('p', { class: 'real-more-text' }),
     learnMore,
   ]);
+  // The console keeps the explanations out of the block: a "?" opens them in a small popup, and
+  // the title line carries the line's state (owner, after M121).
+  const electric = boat.realisticMode.electricWinch.fitted;
+  const help = forConsole
+    ? createHelpPopup(
+        t('real.help.label'),
+        (close) => {
+          const spec = selected
+            ? tailSpecs().find((candidate) => candidate.key === selected)
+            : undefined;
+          const nodes: HTMLElement[] = [];
+          if (spec) {
+            const learn = el(
+              'button',
+              { type: 'button', class: 'action-button learn-more', 'data-testid': 'real-learn' },
+              [t('ropes.strip.learn')],
+            );
+            learn.addEventListener('click', () => {
+              close();
+              openEntry(spec.ropeId);
+            });
+            nodes.push(
+              el('h3', {}, [tailName(spec)]),
+              el('p', {}, [part(spec.ropeId)?.short ?? '']),
+              learn,
+            );
+          }
+          const steps = [
+            'real.how.1',
+            'real.how.2',
+            'real.how.3',
+            'real.how.4',
+            'real.how.5',
+          ] as const;
+          nodes.push(
+            el('h3', {}, [t('real.how.title')]),
+            ...steps.map((key) => el('p', {}, [t(key)])),
+            // The winch handle is a backup on a boat with electric winches, and not on the console.
+            ...(electric ? [] : [el('p', {}, [t('real.how.6')])]),
+          );
+          return nodes;
+        },
+        'console-help',
+      )
+    : null;
+  const head = help ? el('div', { class: 'console-tools-head' }, [stripTitle, help.button]) : null;
   const strip = el(
     'section',
     {
@@ -624,7 +698,9 @@ function buildRealistic(
       'data-testid': 'real-strip',
       'aria-label': t('ropes.strip.label'),
     },
-    [stripTitle, stripAlert, stripStatus, stripOther, goThere, actions, more],
+    forConsole
+      ? [stripAlert, stripStrain, stripStatus, stripOther, goThere, actions]
+      : [stripTitle, stripAlert, stripStatus, stripOther, goThere, actions, more],
   );
   const empty = el('p', { class: 'strip-empty' }, [t('real.strip.empty')]);
   goThere.addEventListener('click', () => {
@@ -712,6 +788,9 @@ function buildRealistic(
     if (forConsole && (real.walk !== null || (station !== 'port' && station !== 'starboard'))) {
       handleBar.hidden = true;
     }
+    // A boat with electric winches has no use for the hand crank on the console (owner, after
+    // M121): the bar only shows while the handle is in the hand, so it can be laid down.
+    if (forConsole && electric && real.handle.place !== 'carried') handleBar.hidden = true;
 
     // The strip (the clutches' stations only).
     const spec = selected ? tailSpecs().find((s) => s.key === selected) : undefined;
@@ -734,17 +813,23 @@ function buildRealistic(
       goThere.dataset.station = otherStation;
     }
     strip.classList.toggle('is-empty', !spec);
-    for (const node of [stripTitle, stripStatus, actions, more]) node.hidden = !spec;
+    for (const node of [stripStatus, actions, more]) node.hidden = !spec;
+    const name = stripTitle.firstElementChild as HTMLElement;
+    if (head) {
+      head.hidden = noClutches;
+      stripTitle.hidden = false;
+      if (!spec) setText(name, otherStation || state.selection ? '' : t('real.strip.emptyShort'));
+    } else stripTitle.hidden = !spec;
     if (!spec) {
       stripAlert.hidden = true;
+      stripStrain.hidden = true;
       return;
     }
-    const name = stripTitle.firstElementChild as HTMLElement;
-    setText(name, tailName(spec));
+    setText(name, forConsole ? lineSummary(state, spec) : tailName(spec));
     const isStatic = !spec.controlId;
     const { lines, alert } = isStatic
       ? { lines: [t(`ropes.static.${staticNote(spec.ropeId)}` as StringKey)], alert: null }
-      : statusLines(state, spec);
+      : statusLines(state, spec, forConsole);
     lines.forEach((text, index) => {
       let node = statusNodes[index];
       if (!node) {
@@ -763,6 +848,11 @@ function buildRealistic(
     stripAlert.hidden = !alertLine;
     setText(stripAlert, alertLine ?? '');
     stripAlert.classList.toggle('is-running', real.reports[spec.key]?.motion === 'running');
+    // The console shows the motor's load only while the winch button works.
+    const working = real.winches[stationWinch(station) ?? ''];
+    const strain = working?.tail === spec.key && working.button ? working.strain : null;
+    stripStrain.hidden = !forConsole || strain === null;
+    setText(stripStrain, strain === null ? '' : strainText(strain));
 
     const open = isOpen(real, spec);
     const winchId = stationWinch(station) ?? '';
@@ -872,7 +962,7 @@ function buildRealistic(
     return {
       ...api,
       panel: [],
-      tools: [walkStatus, alerts, pausedLine, empty, strip, handleBar, practice],
+      tools: [head as HTMLElement, walkStatus, alerts, pausedLine, strip, handleBar],
     };
   }
   return {

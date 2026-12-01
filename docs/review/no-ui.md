@@ -276,6 +276,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.tag.unfurl | rolls out | ruller ut |
 | real.tailShort.unfurl | rolls main out | ruller storseilet ut |
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Trykk på en stopper (en lås som holder et tau) for å bruke tauet. Dra spaken opp for å åpne den, ned for å lukke den. |
+| help.close | Close | Lukk |
+| real.help.label | Help: what this line does and how to work it | Hjelp: hva tauet gjør og hvordan du bruker det |
+| real.strip.emptyShort | Tap a clutch to work its line. | Trykk på en stopper for å bruke tauet. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Stopperen til dette tauet er ikke her: den er på plassen {station}. |
 | real.strip.go | Go to {station} | Gå til {station} |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Stopperen er åpen: bare det som holder tauenden, stopper tauet. |
