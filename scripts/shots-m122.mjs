@@ -175,6 +175,8 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
+    const focused = await page.evaluate(() => document.activeElement?.dataset.testid ?? null);
+    check('Escape returns the focus to the widget', focused === 'conditions-widget', `${focused}`);
     await tid(page, 'conditions-widget').click();
     await page.getByTestId('drawer').waitFor({ state: 'visible' });
     check(

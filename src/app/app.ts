@@ -164,7 +164,11 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         shown: () =>
           sections.some((section) => sectionAvailable(section, store.getState(), 'console')),
         ...(id === 'conditions'
-          ? { button: false, header: () => createConditionsSetup(store, () => late.menu) }
+          ? {
+              button: false,
+              header: () => createConditionsSetup(store, () => late.menu),
+              returnTo: () => conditionsWidget,
+            }
           : {}),
       };
     }),

@@ -11,6 +11,8 @@ export interface MenuItem {
   shown: () => boolean;
   /** Extra controls in the drawer's header (the Conditions drawer's Set up toggle). */
   header?: () => HTMLElement;
+  /** Where the focus goes after a keyboard close when the item has no menu button (the widget). */
+  returnTo?: () => HTMLElement | null;
   /** False: the drawer has no menu button; another control opens it (the conditions widget). */
   button?: boolean;
 }
@@ -147,7 +149,9 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     drawer.hidden = true;
     for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
     document.removeEventListener('keydown', onKey);
-    if (returnFocus) buttons.get(was)?.focus();
+    if (returnFocus) {
+      (buttons.get(was) ?? items.find((item) => item.id === was)?.returnTo?.())?.focus();
+    }
     told();
   }
 
