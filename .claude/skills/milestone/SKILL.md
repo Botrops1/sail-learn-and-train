@@ -3,8 +3,8 @@ name: milestone
 description: Build one milestone of sail-learn-and-train from its phase spec (e.g. "/milestone 11"), have it reviewed by an independent subagent, fix what the review says should be fixed, open its PR with full preview test links, record the recommended answers, then watch the PR for a short while. "/milestone resume <PR number>" continues an open milestone or fix PR in a fresh session.
 argument-hint: <milestone number, e.g. 11> | resume <PR number>
 disable-model-invocation: true
-model: sonnet
-effort: medium
+model: opus
+effort: low
 ---
 
 # Build milestone M$ARGUMENTS

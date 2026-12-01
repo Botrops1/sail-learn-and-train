@@ -74,7 +74,7 @@ In a session you can type `/model opus` or `/model sonnet`, and `/effort high` o
 
 | Work | Model | Effort |
 |---|---|---|
-| `/milestone`, `/milestone resume` | Sonnet | medium |
+| `/milestone`, `/milestone resume` | Opus | low (trial, 2026-12: compared with Sonnet, medium) |
 | `/plan` | Opus | high |
 | `/review` (second opinion) | Opus | medium |
 | `/bug`, `/plan answers`, small doc changes | Sonnet | medium |
@@ -86,7 +86,7 @@ Opus 5.5 at medium does as well as earlier Opus models at high on coding and cod
 
 The commands set their own model and effort (the table above), so a wrong setting is corrected while the command runs. Still pick the model when you start the session: the later rounds (your PR comments) run on the session's own model and effort. Sonnet 5.5 was retuned so that medium is the starting level for building code; its high level costs more for little gain here (Anthropic's model guide, 2026-11). The milestone sessions of 2026-11-24 cost about two thirds of their tokens in re-reading the conversation, not in thinking, which is why effort is not the main lever and the next paragraph is.
 
-Usage: cloud sessions share your plan's limits with normal chat (and with your other projects). What costs the most is a long session: every step re-reads everything said so far. With the 1M-token models a session would not summarise its history until about 967k tokens, so milestone sessions grew to 300k–540k; `.claude/settings.json` sets `autoCompactWindow` to 250000, so a session summarises its older history (compacts) at 250k instead. So one session per milestone, and start a new one for unrelated work instead of continuing an old one. If you have corrected a session twice on the same problem and it still gets it wrong, stop: start a new session and describe the problem once, completely (what you did, what you saw, what you expected, the Share link). A fresh session with a better message almost always does better than a long one full of corrections.
+Usage: cloud sessions share your plan's limits with normal chat (and with your other projects). What costs the most is a long session: every step re-reads everything said so far. With the 1M-token models a session would not summarise its history until about 967k tokens, so milestone sessions grew to 300k–540k; `.claude/settings.json` sets `autoCompactWindow` to 400000, so a session summarises its older history (compacts) at 400k instead (250k until 2026-12, raised because summarising that early seemed to lose detail the milestone needed). So one session per milestone, and start a new one for unrelated work instead of continuing an old one. If you have corrected a session twice on the same problem and it still gets it wrong, stop: start a new session and describe the problem once, completely (what you did, what you saw, what you expected, the Share link). A fresh session with a better message almost always does better than a long one full of corrections.
 
 ## 5. Checklists (what to look for on the phone)
 
