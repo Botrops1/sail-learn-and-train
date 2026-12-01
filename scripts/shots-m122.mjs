@@ -158,9 +158,9 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     );
     await tid(page, 'conditions-setup').click();
     check('Set up frees the body', (await inert()) === false, 'inert');
-    await tid(page, 'sea-coastal').locator('xpath=..').click();
-    await waitForLink(page, ['sea=coastal']);
-    check('a wave size works after Set up', true, 'sea=coastal');
+    await tid(page, 'sea-open').locator('xpath=..').click();
+    await waitForLink(page, ['sea=open']);
+    check('a wave size works after Set up', true, 'sea=open');
     await tid(page, 'wind-speed').evaluate((node) => {
       node.value = '20';
       node.dispatchEvent(new Event('input', { bubbles: true }));
