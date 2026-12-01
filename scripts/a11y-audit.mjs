@@ -27,6 +27,15 @@ const SMALL_OK = [
 const SMALL_TEXT_OK = [];
 
 export async function auditPage(page, label) {
+  // Sizes are read at rest: the console band's columns ease over 200 ms when a block appears.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
   const found = await page.evaluate(
     ([smallOk, smallTextOk]) => {
       const problems = [];

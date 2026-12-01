@@ -689,6 +689,16 @@ PR: `Closes #299`. Done when the harbour block folds and unfolds as 10.2–10.3 
 
 Not in this milestone: the navigation chart; exercise outlines (M123).
 
+### 10.10 Decided in the M122 PR (recommended; merging accepts it)
+
+1. **The wide-open band gives the room by shrinking Wheel and Engine**: with the harbour block at 420 px the two middle blocks take `clamp(250px, (100vw - 730px) / 2, 340px)` each, so the band never overflows from 1280 px up.
+2. **The raised panel (under 1,000 px) stands above the chip row**, 60 px over the band, at most 240 px high and shorter on a low window, so the sails strip, the mini-map and the chips stay tappable.
+3. **`MenuItem.button === false`** gives the Conditions drawer no menu button: the widget is its opener, and its header (Set up) shows only while its drawer is open.
+4. **The anchor section is available in both ropes modes on the console** (`sectionAvailable('anchor', …, 'console')`); on the stacked layout it keeps today's answer.
+5. **The folded strip is 46 px and the unfolded title bar 44 px high, the text 13 px**, not 40 px, 32 px and 12 px: the accessibility audit (`scripts/a11y-audit.mjs`) fails a control under 43.5 px or a text under 13 px (46 px is a 44 px button inside the block's 1 px edges).
+6. **Focus after a keyboard close**: an item without a menu button (`MenuItem.returnTo`) gives the focus back to its opener, the conditions widget.
+7. **Older checks**: the M119 menu check lists four items (Harbour and Conditions left the menu) and the dinghy check reads `harbour-toggle`; `showSection` unfolds the harbour block and opens the Conditions drawer through the widget, then turns Set up on.
+
 ## 11. M123: Exercises on the console
 
 **Independent review: required** (what an exercise marks teaches the handling; the step bar's keys and older exercise checks change on the computer).

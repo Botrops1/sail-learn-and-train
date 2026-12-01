@@ -15,7 +15,9 @@ import { createInfoCard } from '../ui/infoCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
-import { createMenu, type ConsoleMenu } from '../ui/consoleMenu';
+import { MENU_ORDER, createMenu, type ConsoleMenu } from '../ui/consoleMenu';
+import { createConsoleHarbour } from '../ui/consoleHarbour';
+import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
 import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
@@ -139,30 +141,45 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   };
   seatBlocks();
   layout.onChange(seatBlocks);
-  const menuLabels: [DrawerId, StringKey][] = [
-    ['exercises', 'menu.exercises'],
-    ['learn', 'menu.learn'],
-    ['sails', 'menu.sails'],
-    ['harbour', 'menu.harbour'],
-    ['conditions', 'menu.conditions'],
-    ['place', 'menu.place'],
-    ['status', 'menu.status'],
-  ];
+  // M122: the harbour gear is a block of the band, folded at every load.
+  createConsoleHarbour(store, consoleView);
+  const menuLabels: Record<DrawerId, StringKey> = {
+    exercises: 'menu.exercises',
+    learn: 'menu.learn',
+    sails: 'menu.sails',
+    conditions: 'menu.conditions',
+    place: 'menu.place',
+    status: 'menu.status',
+  };
+  // The Conditions drawer has no menu button: the widget opens it, and its header has Set up.
   const menu = createMenu(
     layout.view,
     store,
-    menuLabels.map(([id, label]) => {
+    [...MENU_ORDER, 'conditions' as const].map((id) => {
       const sections = drawerSections(id);
       return {
         id,
-        label: t(label),
+        label: t(menuLabels[id]),
         sections,
         shown: () =>
           sections.some((section) => sectionAvailable(section, store.getState(), 'console')),
+        ...(id === 'conditions'
+          ? {
+              button: false,
+              header: () => createConditionsSetup(store, () => late.menu),
+              returnTo: () => conditionsWidget,
+            }
+          : {}),
       };
     }),
   );
   late.menu = menu;
+  const conditionsWidget = createConditionsWidget(layout.view, store, menu);
+  const showWidget = () => {
+    conditionsWidget.hidden = layout.viewport().mode !== 'console';
+  };
+  showWidget();
+  layout.onChange(showWidget);
   const panel: Panel = createPanel(
     layout.panel,
     store,

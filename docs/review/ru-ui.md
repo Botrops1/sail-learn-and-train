@@ -73,6 +73,11 @@
 | menu.sails | Sails | Паруса |
 | sails.more | More | Ещё |
 | menu.harbour | Harbour gear | Швартовное снаряжение |
+| harbour.fold | Harbour gear | Швартовное снаряжение |
+| conditions.widget | Conditions: wind {kn} kn from {deg}° | Условия: ветер {kn} уз, направление {deg}° |
+| conditions.setup | Set up | Настроить |
+| conditions.setupNote | Turn on Set up to change the wind and waves. | Включите «Настроить», чтобы менять ветер и волны. |
+| conditions.speed | {kn} kn | {kn} уз |
 | menu.conditions | Conditions | Условия |
 | menu.place | Place | Место |
 | menu.status | Status | Состояние |

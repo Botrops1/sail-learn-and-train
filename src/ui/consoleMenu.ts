@@ -9,7 +9,16 @@ export interface MenuItem {
   label: string;
   sections: SectionId[];
   shown: () => boolean;
+  /** Extra controls in the drawer's header (the Conditions drawer's Set up toggle). */
+  header?: () => HTMLElement;
+  /** Where the focus goes after a keyboard close when the item has no menu button (the widget). */
+  returnTo?: () => HTMLElement | null;
+  /** False: the drawer has no menu button; another control opens it (the conditions widget). */
+  button?: boolean;
 }
+
+/** The drawers that have a menu item, in the menu's order (PHASE_CONSOLE_SPEC 10.8a, item 7). */
+export const MENU_ORDER: readonly DrawerId[] = ['exercises', 'learn', 'sails', 'place', 'status'];
 
 export interface ConsoleMenu {
   open(id: DrawerId): void;
@@ -46,10 +55,11 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     button.addEventListener('click', () => (current === item.id ? close(true) : open(item.id)));
     buttons.set(item.id, button);
   }
+  const menuItems = items.filter((item) => item.button !== false);
   const nav = el(
     'nav',
     { class: 'console-menu', 'data-testid': 'console-menu', 'aria-label': t('menu.label') },
-    items.map((item) => buttons.get(item.id) as HTMLButtonElement),
+    menuItems.map((item) => buttons.get(item.id) as HTMLButtonElement),
   );
   nav.hidden = true;
 
@@ -75,6 +85,16 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     { class: 'drawer-body', 'data-testid': 'drawer-body' },
     items.map((item) => panes.get(item.id) as HTMLElement),
   );
+  // Header extras, one per drawer that has them, shown while that drawer is open.
+  const headers: HTMLElement[] = [];
+  const headerOf = new Map<DrawerId, HTMLElement>();
+  for (const item of items) {
+    if (!item.header) continue;
+    const extra = item.header();
+    extra.hidden = true;
+    headers.push(extra);
+    headerOf.set(item.id, extra);
+  }
   const drawer = el(
     'aside',
     {
@@ -85,7 +105,7 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
       'aria-modal': 'false',
       'aria-labelledby': 'drawer-title',
     },
-    [el('div', { class: 'drawer-head' }, [title, closeButton]), body],
+    [el('div', { class: 'drawer-head' }, [title, ...headers, closeButton]), body],
   );
   drawer.hidden = true;
   view.append(nav, drawer);
@@ -112,6 +132,7 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     drawer.hidden = false;
     title.textContent = item.label;
     for (const [paneId, pane] of panes) pane.hidden = paneId !== id;
+    for (const [headerId, extra] of headerOf) extra.hidden = headerId !== id;
     for (const [buttonId, button] of buttons) {
       button.setAttribute('aria-pressed', String(buttonId === id));
     }
@@ -128,7 +149,10 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     drawer.hidden = true;
     for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
     document.removeEventListener('keydown', onKey);
-    if (returnFocus) buttons.get(was)?.focus();
+    if (returnFocus) {
+      const item = items.find((candidate) => candidate.id === was);
+      (item?.button === false ? item.returnTo?.() : buttons.get(was))?.focus();
+    }
     told();
   }
 
@@ -141,7 +165,7 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
       const button = buttons.get(item.id) as HTMLButtonElement;
       const shown = item.shown();
       button.hidden = !shown;
-      any = any || shown;
+      if (item.button !== false) any = any || shown;
       if (!shown && current === item.id) close(false);
     }
     nav.hidden = !active || !any;

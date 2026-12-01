@@ -273,7 +273,13 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     check(
       'no Settings section, nothing inert',
       (await page.getByTestId('section-settings').isHidden()) &&
-        (await page.evaluate(() => document.querySelectorAll('[inert]').length)) === 0,
+        // M122: the Conditions controls are inert until Set up is on, so that body is left out.
+        (await page.evaluate(
+          () =>
+            [...document.querySelectorAll('[inert]')].filter(
+              (node) => !node.closest('[data-testid="section-conditions"]'),
+            ).length,
+        )) === 0,
       'section',
     );
     await shot(page, 'live-wide-settings-open');

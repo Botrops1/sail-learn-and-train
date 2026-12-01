@@ -91,8 +91,7 @@ export function layoutKindOf(viewport: Viewport): LayoutKind {
 /** A block of the console's band (PHASE_CONSOLE_SPEC 7.4). */
 export type BlockId = 'port' | 'wheel' | 'engine' | 'starboard' | 'harbour' | 'sails';
 /** A drawer of the console menu. */
-export type DrawerId =
-  'exercises' | 'learn' | 'sails' | 'harbour' | 'conditions' | 'place' | 'status';
+export type DrawerId = 'exercises' | 'learn' | 'sails' | 'conditions' | 'place' | 'status';
 export type ConsolePlace =
   { block: BlockId } | { drawer: DrawerId } | { replacedBy: BlockId } | null;
 
@@ -114,9 +113,10 @@ export function consolePlace(id: SectionId, _ropes: 'easy' | 'realistic'): Conso
     // M121: the line blocks (`consoleLines.ts`) replace the Ropes section on the console.
     case 'ropes':
       return { replacedBy: 'port' };
+    // M122: the harbour block (`consoleHarbour.ts`) holds the harbour and anchor sections.
     case 'harbour':
     case 'anchor':
-      return { drawer: 'harbour' };
+      return { block: 'harbour' };
     case 'conditions':
     case 'exercises':
     case 'learn':
@@ -265,7 +265,8 @@ export function sectionAvailable(
     case 'engine':
       return state.settings.ropesMode === 'easy' && hasFeature('engine');
     case 'anchor':
-      return state.settings.ropesMode === 'easy' && hasFeature('anchor');
+      // M122: on the console the harbour block holds the windlass in both ropes modes.
+      return (layout === 'console' || state.settings.ropesMode === 'easy') && hasFeature('anchor');
     case 'place':
     case 'harbour':
       return hasFeature('harbour');

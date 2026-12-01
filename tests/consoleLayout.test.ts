@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCK_IDS } from '../src/ui/console';
+import { MENU_ORDER } from '../src/ui/consoleMenu';
 import { WHEEL_DEG_PER_RUDDER_DEG, rudderAfterDrag } from '../src/ui/consoleWheel';
 import { SECTION_IDS, consolePlace, type DrawerId } from '../src/ui/modes';
 
-const DRAWERS: DrawerId[] = [
-  'exercises',
-  'learn',
-  'sails',
-  'harbour',
-  'conditions',
-  'place',
-  'status',
-];
+const DRAWERS: DrawerId[] = ['exercises', 'learn', 'sails', 'conditions', 'place', 'status'];
 
 describe('M119: where the sections are on the console (PHASE_CONSOLE_SPEC 7.4)', () => {
   it('every section has a place defined for both ropes modes', () => {
@@ -41,6 +34,13 @@ describe('M119: where the sections are on the console (PHASE_CONSOLE_SPEC 7.4)',
         if ('block' in place) expect(BLOCK_IDS).toContain(place.block);
       }
     }
+  });
+});
+
+describe('M122: the menu (PHASE_CONSOLE_SPEC 10.6)', () => {
+  it('every drawer except Conditions has a menu item, in the menu order', () => {
+    expect([...MENU_ORDER].sort()).toEqual(DRAWERS.filter((id) => id !== 'conditions').sort());
+    expect(MENU_ORDER).toEqual(['exercises', 'learn', 'sails', 'place', 'status']);
   });
 });
 

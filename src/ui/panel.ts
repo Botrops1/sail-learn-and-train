@@ -4,6 +4,7 @@ import { entryFor } from '../model/panelEntries';
 import { createAnchorPanel } from './anchorPanel';
 import { createSteeringPanel } from './autopilotPanel';
 import { BLOCK_IDS, type ConsoleView } from './console';
+import { conditionsSetupOn, onConditionsSetupChange } from './conditionsWidget';
 import { linesTitle, sideHasLines } from './consoleLines';
 import type { ConsoleMenu } from './consoleMenu';
 import { el } from './dom';
@@ -226,7 +227,13 @@ export function createPanel(
       for (const block of BLOCK_IDS) {
         const ids = inBlock.get(block) ?? [];
         const slot = consoleView.slot(block);
-        slot.append(...ids.map(elementOf));
+        // M122: the harbour block holds the harbour section, then the anchor (10.8a, item 3).
+        const ordered =
+          block === 'harbour'
+            ? [...ids].sort((a, b) => Number(a === 'anchor') - Number(b === 'anchor'))
+            : ids;
+        const host = slot.querySelector<HTMLElement>('.harbour-content') ?? slot;
+        host.append(...ordered.map(elementOf));
         placed.set(block, ids);
       }
     } else {
@@ -378,6 +385,7 @@ export function createPanel(
 
   /** A run locks the wind and the place: their bodies are inert under a note (PHASE10_SPEC 6.5). */
   const lockNotes = new Map<SectionId, HTMLElement>();
+  let setupNote: HTMLElement | undefined;
   function applyLocked(state: AppState): void {
     const locked = state.exercise !== null;
     for (const id of ['conditions', 'place'] as const) {
@@ -392,9 +400,25 @@ export function createPanel(
         body.prepend(note);
       }
       note.hidden = !locked;
-      body.toggleAttribute('inert', locked);
+      // M122: on the console the Conditions controls work only while Set up is on (10.4); an
+      // exercise's lock wins over it.
+      const off = id === 'conditions' && layoutKind === 'console' && !conditionsSetupOn();
+      if (id === 'conditions') {
+        if (!setupNote) {
+          setupNote = el(
+            'p',
+            { class: 'hint', 'data-testid': 'conditions-setup-note', hidden: '' },
+            [t('conditions.setupNote')],
+          );
+          body.prepend(setupNote);
+        }
+        setupNote.hidden = !off || locked;
+        body.style.opacity = off && !locked ? '0.85' : '';
+      }
+      body.toggleAttribute('inert', locked || off);
     }
   }
+  onConditionsSetupChange(() => applyLocked(store.getState()));
 
   /** The Mode section's title names the mode in force ("Mode: Easy"), so it shows folded too. */
   function applyModeTitle(state: AppState): void {
@@ -445,6 +469,10 @@ export function createPanel(
         section.element.scrollIntoView?.({ block: 'nearest' });
       } else if (spot && 'replacedBy' in spot) {
         consoleView.slot(spot.replacedBy).scrollIntoView?.({ block: 'nearest' });
+      } else if (spot && 'block' in spot && spot.block === 'harbour') {
+        // M122: a link to the harbour gear or the anchor unfolds the block.
+        consoleView.setHarbourOpen(true);
+        section.element.scrollIntoView?.({ block: 'nearest' });
       }
       changed();
       return;
@@ -556,6 +584,7 @@ export function createPanel(
     menu.setActive(now === 'console');
     place(store.getState());
     applyAvailable(store.getState());
+    applyLocked(store.getState());
     if (now === 'stacked') {
       // Leaving the console: every section folds, the Controls section open last opens again.
       for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
@@ -582,6 +611,7 @@ export function createPanel(
         const spot = consolePlace(id, store.getState().settings.ropesMode);
         if (spot && 'replacedBy' in spot) return !consoleView.slot(spot.replacedBy).hidden;
         if (!spot || !section.element.isConnected || section.element.hidden) return false;
+        if ('block' in spot && spot.block === 'harbour') return consoleView.harbourOpen();
         return 'drawer' in spot ? menu.openId() === spot.drawer : true;
       }
       return Boolean(
