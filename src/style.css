@@ -7165,13 +7165,13 @@ html[data-console='narrow']
 /* The band's columns: the station's side gets the room (9.4a). */
 .console[data-folded='true']:not([data-boat='dinghy']) .console-band {
   grid-template-columns:
-    [port] minmax(0, 1fr) [wheel] 44px [engine] 44px [starboard] minmax(120px, 280px)
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(120px, 280px)
     [harbour] 0;
 }
 
 .console[data-folded='true'][data-station='starboard']:not([data-boat='dinghy']) .console-band {
   grid-template-columns:
-    [port] minmax(120px, 280px) [wheel] 44px [engine] 44px [starboard] minmax(0, 1fr)
+    [port] minmax(120px, 280px) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
     [harbour] 0;
 }
 
@@ -7183,7 +7183,7 @@ html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band {
 
 html[data-console='narrow'] .console[data-folded='true']:not([data-boat='dinghy']) .console-band {
   grid-template-columns:
-    [port] minmax(0, 1fr) [wheel] 44px [engine] 44px
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px
     [starboard] 0 [harbour] 0;
 }
 

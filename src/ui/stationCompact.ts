@@ -285,7 +285,7 @@ export function createCompactStation(
     y: D.height - 4,
     class: 'real-turns cc-turns',
     'text-anchor': 'middle',
-    'font-size': D.font,
+    'font-size': D.font + 2,
   });
   winchGroup.append(ringLayer, drum, jaw, toHand, handKnob, caption, turnsText);
   root.append(winchGroup);
