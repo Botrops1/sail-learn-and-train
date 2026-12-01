@@ -149,7 +149,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     const drawer = await tid(page, 'drawer').getAttribute('data-drawer');
     const inert = () =>
       page.evaluate(() =>
-        document.querySelector('[data-testid="section-conditions"]')?.hasAttribute('inert'),
+        Boolean(document.querySelector('[data-testid="section-conditions"] [inert]')),
       );
     check(
       'the drawer is Conditions and its body is inert',
@@ -158,7 +158,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     );
     await tid(page, 'conditions-setup').click();
     check('Set up frees the body', (await inert()) === false, 'inert');
-    await tid(page, 'sea-coastal').click();
+    await tid(page, 'sea-coastal').locator('xpath=..').click();
     await waitForLink(page, ['sea=coastal']);
     check('a wave size works after Set up', true, 'sea=coastal');
     await tid(page, 'wind-speed').evaluate((node) => {
