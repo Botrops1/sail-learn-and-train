@@ -150,7 +150,8 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
     document.removeEventListener('keydown', onKey);
     if (returnFocus) {
-      (buttons.get(was) ?? items.find((item) => item.id === was)?.returnTo?.())?.focus();
+      const item = items.find((candidate) => candidate.id === was);
+      (item?.button === false ? item.returnTo?.() : buttons.get(was))?.focus();
     }
     told();
   }
