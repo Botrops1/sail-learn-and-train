@@ -319,5 +319,61 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     check('no mast drawing', (await tid(page, 'station-drawing-mast').count()) === 0, 'present');
     await context.close();
   }
+
+  // 8. After M121 (owner): the card header is one short line, the line's state is in its name,
+  // a "?" opens the explaining text in a popup, no hand crank with the electric winches, and the
+  // dinghy's blocks use the whole width.
+  {
+    const query = `${E}&mode=realistic&st=port&sel=rope_vang`;
+    const { context, page } = await openPage(desktop, 'm121 card', query, { testClock: true });
+    await page.waitForTimeout(800);
+    const title = await page.evaluate(() => {
+      const node = document.querySelector('[data-testid="console-block-port"] .console-title');
+      return node ? node.getBoundingClientRect().height : -1;
+    });
+    check('the Port header is one line', title > 0 && title <= 24, `${title} px`);
+    const name =
+      (await page.locator('.console-tools-head .control-name').first().textContent()) ?? '';
+    check('the line state is in the name', /Vang.+–.+,/.test(name), name);
+    check('no hand crank on the console', !(await shown(page, 'handle-bar')), 'shown');
+    check('no practice or hint lines', (await tid(page, 'real-practice').count()) === 0, 'present');
+    check(
+      'the popup is closed at first',
+      (await tid(page, 'console-help-pop').count()) === 0,
+      'open',
+    );
+    await tid(page, 'console-help').click();
+    check('? opens the popup', await shown(page, 'console-help-pop'), 'no');
+    await tid(page, 'console-help-close').click();
+    check('X closes it', (await tid(page, 'console-help-pop').count()) === 0, 'still open');
+    await tid(page, 'console-help').click();
+    await page.mouse.click(5, 5);
+    check('a click outside closes it', (await tid(page, 'console-help-pop').count()) === 0, 'open');
+    await tid(page, 'console-help').click();
+    await page.keyboard.press('Escape');
+    check('Escape closes it', (await tid(page, 'console-help-pop').count()) === 0, 'open');
+    await context.close();
+  }
+  {
+    const { context, page } = await openPage(
+      desktop,
+      'm121 dinghy',
+      '?boat=dinghy&wd=60&ws=8&held=1&sea=flat',
+      {
+        testClock: true,
+      },
+    );
+    await page.waitForTimeout(800);
+    const gap = await page.evaluate(() => {
+      const band = document.querySelector('.console-band')?.getBoundingClientRect();
+      const blocks = Array.from(document.querySelectorAll('.console-band > .console-block'))
+        .filter((node) => !node.hidden)
+        .map((node) => node.getBoundingClientRect());
+      if (!band || blocks.length === 0) return -1;
+      return band.right - Math.max(...blocks.map((box) => box.right));
+    });
+    check('the dinghy fills the band to its right edge', gap >= 0 && gap < 24, `${gap} px left`);
+    await context.close();
+  }
   void waitForWalk;
 }

@@ -5807,9 +5807,10 @@ html[data-layout='console'] .view-top {
 }
 
 .console[data-boat='dinghy'] .console-band {
+  /* No starboard block on the dinghy: the three blocks share the whole width (owner, after M121). */
   grid-template-columns:
     [port] minmax(0, 1fr)
-    [wheel] 300px [engine] 340px [starboard] minmax(0, 1fr) [harbour] 0;
+    [wheel] minmax(300px, 1fr) [engine] minmax(340px, 1.2fr) [starboard harbour];
 }
 
 html[data-layout='console'][data-console='narrow'] .console-band {
@@ -5821,7 +5822,7 @@ html[data-layout='console'][data-console='narrow'] .console-band {
 html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] .console-band {
   grid-template-columns:
     [port] minmax(0, 1fr)
-    [wheel] 240px [engine] 300px [starboard] minmax(0, 1fr) [harbour] 0;
+    [wheel] minmax(240px, 1fr) [engine] minmax(300px, 1.2fr) [starboard harbour];
 }
 
 .console-block {
@@ -6953,12 +6954,13 @@ html[data-console='narrow']
 
   .console-tools > .real-strip:not(.handle-bar) {
     grid-column: 1;
-    grid-row: 1 / span 3;
+    grid-row: 2 / span 3;
   }
 
   .console-tools > .handle-bar,
   .console-tools > .real-how {
     grid-column: 2;
+    grid-row: 2;
   }
 
   .console-tools .real-strip:not(.handle-bar) .real-actions {
@@ -7203,4 +7205,126 @@ html[data-console='narrow'] .console[data-folded='true']:not([data-boat='dinghy'
   .console-band {
     transition: grid-template-columns 200ms ease;
   }
+}
+
+/* M121 follow-up (owner, after M121): the cards of the two line blocks.
+   A one-line title, so the header takes no more room than the Wheel's and the Engine's. */
+.console-block[data-block='port'] > .console-title,
+.console-block[data-block='starboard'] > .console-title {
+  min-height: 0;
+  padding-right: 0;
+  margin-bottom: 4px;
+  overflow: hidden;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The tabs of a narrow console are the card's header: a 44 px row from the block's top edge. */
+html[data-console='narrow']
+  .console:not([data-boat='dinghy'])
+  .console-block:has(> .console-lines) {
+  padding-top: 0;
+}
+
+/* The "?" button and its popup (the explaining texts of the line card). */
+.console-tools-head {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  min-height: 44px;
+}
+
+.console-tools-head .control-head {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  align-self: center;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.console-tools-head .control-head[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.help-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(79 179 232 / 0.22) 0 14px, transparent 15px);
+  color: var(--console-accent, #4fb3e8);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.help-button:focus-visible,
+.help-pop-close:focus-visible {
+  outline: 3px solid var(--focus, #ffb15c);
+  outline-offset: -3px;
+}
+
+.help-pop {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 16px));
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+  border: 1px solid rgb(150 190 220 / 0.35);
+  border-radius: 12px;
+  background: #10263a;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.5);
+  color: #eef4f8;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.help-pop-body {
+  padding-right: 40px;
+}
+
+.help-pop-body h3 {
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+.help-pop-body h3:first-child {
+  margin-top: 0;
+}
+
+.help-pop-body p {
+  margin: 0 0 6px;
+}
+
+.help-pop-body .action-button {
+  margin: 2px 0 6px;
+}
+
+.help-pop-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #eef4f8;
+  font: inherit;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.real-strain {
+  margin: 0 0 2px;
+  color: var(--console-need);
+  font-size: 12.5px;
 }

@@ -70,4 +70,8 @@ describe('console line blocks (M121, 9.6)', () => {
     const jib = entryOf('ctl_jib_sheet');
     expect(ropeOnSide(jib, 'starboard', HANSE_508)).toBe(jib.selectId);
   });
+
+  it('owner, after M121: the Hanse winches are electric, so the console hides the hand crank', () => {
+    expect(HANSE_508.realisticMode.electricWinch.fitted).toBe(true);
+  });
 });
