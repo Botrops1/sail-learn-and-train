@@ -99,6 +99,7 @@ import { liveM119Checks, M119_SCENES } from './shots-m119.mjs';
 import { liveM120Checks, M120_SCENES } from './shots-m120.mjs';
 import { liveM121Checks, M121_SCENES } from './shots-m121.mjs';
 import { liveM122Checks, M122_SCENES } from './shots-m122.mjs';
+import { liveM123Checks, M123_SCENES } from './shots-m123.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -337,6 +338,7 @@ const SCENES = [
   ...M120_SCENES.map((scene) => ({ ...scene, name: `m120-${scene.name}` })),
   ...M121_SCENES.map((scene) => ({ ...scene, name: `m121-${scene.name}` })),
   ...M122_SCENES.map((scene) => ({ ...scene, name: `m122-${scene.name}` })),
+  ...M123_SCENES.map((scene) => ({ ...scene, name: `m123-${scene.name}` })),
   ...M59_SCENES.map((scene) => ({ ...scene, name: `m59-${scene.name}` })),
   ...M60_SCENES.map((scene) => ({ ...scene, name: `m60-${scene.name}` })),
   ...M60B_SCENES.map((scene) => ({ ...scene, name: `m60b-${scene.name}` })),
@@ -1374,7 +1376,10 @@ try {
       ['m89', () => liveM89Checks(onTestClock)],
       ['m90', () => liveM90Checks(onTestClock)],
     ),
-    m93: () => liveM93Checks(onTestClock),
+    m93: members(
+      ['m93', () => liveM93Checks(onTestClock)],
+      ['m123', () => liveM123Checks(onTestClock)],
+    ),
     m94: () => liveM94Checks(onTestClock),
     m96: () => liveM96Checks(onTestClock),
     m97: () => liveM97Checks(onTestClock),

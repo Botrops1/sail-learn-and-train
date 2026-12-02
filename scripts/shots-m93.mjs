@@ -295,7 +295,7 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 5. Foldable (side layout): at most 640 px wide, two boxes, no overlap with the bar.
+  // 5. Foldable (narrow console): at most 640 px wide, one box: no step bar there (M123).
   {
     const { context, page } = await openPage(foldable, 'm93 foldable watch', LEAVE, {
       testClock: true,
@@ -306,8 +306,8 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     const bar = await box(page, 'exercise-bar');
     const boxes = await boxCount(page);
     check(
-      'foldable: the card is at most 640 px wide, two boxes, no overlap',
-      shown && !!card && !!bar && card.w <= 640.5 && boxes === 2 && card.b <= bar.y,
+      'foldable: the card is at most 640 px wide, one box, no step bar',
+      shown && !!card && bar === null && card.w <= 640.5 && boxes === 1,
       JSON.stringify({ shown, card, bar, boxes }),
     );
     await shot(page, 'm93-foldable-watch-done');
