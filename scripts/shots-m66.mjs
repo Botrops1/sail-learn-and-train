@@ -245,10 +245,16 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       // On the console the steering lives in the wheel block, not in a section (M120).
       // The Ropes section is the phone's: the console has the line blocks (M121).
       const needed = ['sails', 'conditions', 'learn', 'exercises'];
-      if (await isStacked(page)) needed.push('ropes', 'autopilot');
+      const stacked = await isStacked(page);
+      if (stacked) needed.push('ropes', 'autopilot');
+      // M123 (PHASE_CONSOLE_SPEC 11.5): on the console an exercise hides drawers only; the harbour
+      // gear and anchor are a block of the band and stay.
+      const hidden = stacked
+        ? ['engine', 'anchor', 'harbour', 'place', 'status']
+        : ['place', 'status'];
       check(
         `unused sections are hidden ${name}`,
-        ['engine', 'anchor', 'harbour', 'place', 'status'].every((id) => !ids.includes(id)) &&
+        hidden.every((id) => !ids.includes(id)) &&
           needed.every((id) => ids.includes(id)) &&
           /Engine/.test(hiddenNote) &&
           /Anchor/.test(hiddenNote) &&
