@@ -30,18 +30,40 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
   const block = (page, id) => box(page, `[data-testid="console-block-${id}"]`);
   const settle = (page) => page.realWaitForTimeout(300);
 
-  /** True when a control is shown whole inside the harbour content, with no scrolling. */
-  const shownWhole = (page, id) =>
-    page.evaluate((x) => {
+  /**
+   * Every control of the harbour gear (the "?" buttons of the title bar aside) shown whole inside
+   * its content with no scrolling, each at least 44 px tall (owner, after M122). Returns the
+   * controls that are not, or the scroll, as a list for the report; empty when all is well.
+   */
+  const hidden = (page) =>
+    page.evaluate(() => {
       const content = document.getElementById('console-harbour-content');
-      const node = content?.querySelector(`[data-testid="${x}"]`);
-      if (!content || !node || !node.getClientRects().length) return false;
+      if (!content || !content.getClientRects().length) return ['no content'];
       const c = content.getBoundingClientRect();
-      const n = node.getBoundingClientRect();
-      return n.top >= c.top - 1 && n.bottom <= c.bottom + 1 && n.left >= c.left - 1;
-    }, id);
+      const out = [];
+      if (content.scrollHeight > content.clientHeight + 1)
+        out.push(`scrolls ${content.scrollHeight}`);
+      for (const node of content.querySelectorAll('button, label.segment')) {
+        if (!node.getClientRects().length || node.classList.contains('section-explain')) continue;
+        const n = node.getBoundingClientRect();
+        const name = node.dataset.testid ?? node.textContent.trim();
+        if (
+          n.top < c.top - 1 ||
+          n.bottom > c.bottom + 1 ||
+          n.left < c.left - 1 ||
+          n.right > c.right + 1
+        )
+          out.push(`${name} outside`);
+        if (n.height < 43.5) out.push(`${name} ${n.height} px`);
+      }
+      return out;
+    });
+  const allShown = async (page, what) => {
+    const out = await hidden(page);
+    check(what, out.length === 0, out.join(', ') || 'all shown');
+  };
 
-  // 1. Wide console: folded 46 px, unfolded 420 px; under 2,040 px Wheel and Engine fold to strips
+  // 1. Wide console: folded 46 px, unfolded 640 px; under 2,040 px Wheel and Engine fold to strips
   //    (owner, after M122); folded again.
   {
     const { context, page } = await openPage(desktop, 'm122 wide', MARINA, { testClock: true });
@@ -58,12 +80,8 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     await settle(page);
     const open = await block(page, 'harbour');
     const wheel = await block(page, 'wheel');
-    check('unfolded block is 420 px', Math.abs(open.width - 420) < 1.5, `${open.width}`);
-    check(
-      'fenders and the windlass show without scrolling',
-      (await shownWhole(page, 'fenders')) && (await shownWhole(page, 'windlass-down')),
-      'visible',
-    );
+    check('unfolded block is 640 px', Math.abs(open.width - 640) < 1.5, `${open.width}`);
+    await allShown(page, 'marina: every harbour control shows without scrolling');
     check(
       'Wheel and Engine fold to strips',
       Math.abs(wheel.width - 46) < 1.5 && (await tid(page, 'engine-fold').isVisible()),
@@ -107,11 +125,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
       Math.abs(port.width - 46) < 1.5 && (await tid(page, 'port-fold').isVisible()),
       `${port.width}`,
     );
-    check(
-      `${label}: the windlass shows without scrolling`,
-      await shownWhole(page, 'windlass-down'),
-      'visible',
-    );
+    await allShown(page, `${label}: every harbour control shows without scrolling`);
     await tid(page, 'port-fold').click();
     await settle(page);
     const after = await block(page, 'port');
@@ -136,16 +150,13 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(800);
     await tid(page, 'harbour-toggle').click();
     await settle(page);
-    check(
-      'Realistic: the windlass shows without scrolling',
-      await shownWhole(page, 'windlass-down'),
-      'visible',
-    );
+    await allShown(page, 'Realistic bay: every harbour control shows without scrolling');
     await holdWindlass(page, 'down', 2000, '');
     await page.waitForTimeout(300);
     const text = (await tid(page, 'chain-counter').textContent()) ?? '';
     const metres = Number.parseFloat(text.replace(',', '.'));
     check('chain goes out in Realistic', metres > 0, text.trim());
+    await allShown(page, 'Realistic bay, chain out: every harbour control still shows');
     await context.close();
   }
 

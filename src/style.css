@@ -7341,7 +7341,7 @@ html[data-console='narrow']
 }
 
 html[data-console='wide'] .console-band[data-harbour='open'] {
-  --console-harbour-w: 420px;
+  --console-harbour-w: 640px;
   --console-wheel-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
   --console-engine-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
 }
@@ -7404,12 +7404,189 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   flex: none;
 }
 
-/* Two columns: harbour gear left, the anchor right, both visible without scrolling. */
+/* Owner, after M122: every control visible without scrolling. Fenders and the anchor share the
+   left column, the mooring lines take the rest as tiles two across; the sections' own boxes step
+   aside (`display: contents`) so their parts sit in this grid. Buttons keep the 44 px minimum. */
+.anchor-label {
+  display: none;
+}
+
 .console-band[data-harbour='open'] .harbour-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(168px, 0.36fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 6px 12px;
   align-content: start;
+  padding: 4px 10px 6px;
+}
+
+.console-band[data-harbour='open']
+  :is([data-section='harbour'], [data-section='harbour'] > .section-body) {
+  display: contents;
+}
+
+.console-band[data-harbour='open'] .harbour-content .fenders-block {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] {
+  grid-area: 2 / 1;
+  min-width: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .mooring-lines {
+  display: flex;
+  grid-area: 1 / 2 / 3 / 3;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The small captions of the groups: Fenders, Anchor, Mooring lines. */
+.console-band[data-harbour='open']
+  .harbour-content
+  :is([data-testid='fenders'] > legend, .lines-title, .anchor-label) {
+  margin: 0 0 4px;
+  padding: 0;
+  color: var(--console-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] {
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] .segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.console-band[data-harbour='open'] .harbour-content .hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  [data-testid='fenders-status'][data-lost='false'] {
+  display: none;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] > .section-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: baseline;
+  padding: 0;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  [data-section='anchor']
+  > .section-body
+  > :not(.anchor-label, .chain-counter) {
+  grid-column: 1 / -1;
+}
+
+.console-band[data-harbour='open'] .harbour-content .anchor-label {
+  display: block;
+  grid-area: 1 / 1;
+}
+
+.console-band[data-harbour='open'] .harbour-content .chain-counter {
+  grid-area: 1 / 2;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .windlass-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content :is(.windlass-button, .line-row .segment) {
+  min-height: var(--touch);
+  padding: 2px 6px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.console-band[data-harbour='open'] .harbour-content .anchor-check {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .lines-title {
+  order: -2;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  :is([data-testid='prop-fouled'], [data-testid='prop-clear']) {
+  order: -1;
+  margin: 0 0 6px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .mooring-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 6px 10px;
+  align-items: start;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row {
+  min-width: 0;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-name {
+  margin: 0;
+  font-size: 13px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-head .hint {
+  flex: none;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row .segments {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row .segment {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The reason a line cannot be taken yet: two lines at most. */
+.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'][hidden] {
+  display: none;
 }
 
 html[data-console='wide'] .console-band[data-harbour='open'] {

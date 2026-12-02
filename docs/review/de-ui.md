@@ -978,7 +978,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | harbour.title | Harbour gear | Hafenausrüstung |
 | harbour.fenders | Fenders | Fender |
 | harbour.fenders.explain | Rubber buffers hung over the side to protect the hull in a marina. They stay in a locker while sailing. | Gummipuffer, die über die Seite gehängt werden, um den Rumpf im Hafen zu schützen. Beim Segeln liegen sie in einem Schapp. |
-| harbour.fenders.stowed | In the locker | Im Schapp |
+| harbour.fenders.stowed | Stowed | Verstaut |
 | harbour.fenders.out | Out | Außenbords |
 | harbour.fenders.hint | Bring the fenders in before you sail. | Holen Sie die Fender ein, bevor Sie segeln. |
 | harbour.fenders.inHint | Put the fenders out before you back into the berth. | Hängen Sie die Fender aus, bevor Sie rückwärts in den Liegeplatz gehen. |

@@ -128,7 +128,7 @@ Console, part A ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md)). Check on a comput
 #### M122: Harbour gear and conditions
 
 - [ ] Folded: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&wd=60&ws=8 — a narrow "Harbour gear" strip at the right end of the band; click it: fenders, mooring lines and the anchor unfold and the other blocks get narrower; click again: it folds.
-- [ ] Fold: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&wd=60&ws=8 — on the Fold unfolded: tap "Harbour gear": it opens inside the bottom panel with fenders and mooring lines on the left and the anchor on the right; the lines card, Wheel and Engine become thin strips; tap a strip: the harbour gear folds and they come back.
+- [ ] Fold: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&wd=60&ws=8 — on the Fold unfolded: tap "Harbour gear": it opens inside the bottom panel with fenders and the anchor on the left and the three mooring lines on the right, every button visible without scrolling; the lines card, Wheel and Engine become thin strips; tap a strip: the harbour gear folds and they come back.
 - [ ] Anchor in Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&mode=realistic&wd=60&ws=8 — unfold the harbour gear: the anchor's Down and Up show without scrolling; hold Down: chain goes out.
 - [ ] Compass: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — the compass inside the instruments card at the top left shows 12 kn; click it: Conditions open; choosing a wave size does nothing until you turn Set up on, then it works.
 

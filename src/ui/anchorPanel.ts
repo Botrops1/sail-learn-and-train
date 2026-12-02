@@ -203,5 +203,9 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
   };
   store.subscribe(sync);
   sync(store.getState());
-  return compact ? [buttons, counter] : [buttons, counter, status, scope, check, alarmRow, hint];
+  // The word "Anchor" beside the counter, shown only in the console's harbour gear (owner, after M122).
+  const label = el('span', { class: 'anchor-label' }, [t('anchor.label')]);
+  return compact
+    ? [buttons, counter]
+    : [label, buttons, counter, status, scope, check, alarmRow, hint];
 }

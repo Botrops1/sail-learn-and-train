@@ -978,7 +978,7 @@
 | harbour.title | Harbour gear | Для стоянки |
 | harbour.fenders | Fenders | Кранцы |
 | harbour.fenders.explain | Rubber buffers hung over the side to protect the hull in a marina. They stay in a locker while sailing. | Резиновые подушки, которые вывешивают за борт, чтобы защитить корпус у причала. На ходу они лежат в рундуке. |
-| harbour.fenders.stowed | In the locker | В рундуке |
+| harbour.fenders.stowed | Stowed | Убраны |
 | harbour.fenders.out | Out | За бортом |
 | harbour.fenders.hint | Bring the fenders in before you sail. | Уберите кранцы, прежде чем идти под парусами. |
 | harbour.fenders.inHint | Put the fenders out before you back into the berth. | Вывесите кранцы, прежде чем входить в место кормой. |

@@ -86,10 +86,13 @@ export function createHarbourPanel(store: Store): HTMLElement[] {
     for (const { out, input } of inputs) input.checked = out === state.harbour.fendersOut;
     hint.hidden = !fenderHintShown(state.harbour, state.boat.mode);
     status.textContent = fenderStatusText(state.harbour);
+    // The harbour gear on the console shows the status only when fenders were lost (owner, after M122).
+    status.dataset.lost = String(state.harbour.fendersLost.length > 0);
   };
   store.subscribe(sync);
   sync(store.getState());
-  return [group, hint, inHint, status, ...createLinesBlock(store)];
+  const fenders = el('div', { class: 'fenders-block' }, [group, hint, inHint, status]);
+  return [fenders, createLinesBlock(store)];
 }
 
 /** The rope id (registry) of each line code: a row names it so a tap on the row can explain it. */
@@ -145,8 +148,10 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
       'data-part-id': LINE_ROPE_IDS[code],
     },
     [
-      el('h4', { class: 'line-name' }, [t(`lines.name.${code}` as StringKey)]),
-      status,
+      el('div', { class: 'line-head' }, [
+        el('h4', { class: 'line-name' }, [t(`lines.name.${code}` as StringKey)]),
+        status,
+      ]),
       actions,
       reason,
     ],
@@ -199,7 +204,7 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
 }
 
 /** The Lines block of the Harbour gear section: a row per line of the place (the marina's three, the bay's two), the fouled propeller (M44, M45). */
-function createLinesBlock(store: Store): HTMLElement[] {
+function createLinesBlock(store: Store): HTMLElement {
   const title = el('h3', { class: 'lines-title' }, [t('lines.title')]);
   const marinaRows = MARINA_LINE_CODES.map((code) => createLineRow(store, code));
   const bayRows = BAY_LINE_CODES.map((code) => createLineRow(store, code));
@@ -248,5 +253,15 @@ function createLinesBlock(store: Store): HTMLElement[] {
   };
   store.subscribe(sync);
   sync(store.getState());
-  return [title, notHere, ...marinaRows, ...bayRows, hint, bayHint, anchorHint, fouled, clear];
+  const rows = el('div', { class: 'mooring-rows' }, [...marinaRows, ...bayRows]);
+  return el('div', { class: 'mooring-lines' }, [
+    title,
+    fouled,
+    clear,
+    notHere,
+    rows,
+    hint,
+    bayHint,
+    anchorHint,
+  ]);
 }

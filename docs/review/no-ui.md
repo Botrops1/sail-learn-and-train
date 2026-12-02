@@ -978,7 +978,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | harbour.title | Harbour gear | Havneutstyr |
 | harbour.fenders | Fenders | Fendere |
 | harbour.fenders.explain | Rubber buffers hung over the side to protect the hull in a marina. They stay in a locker while sailing. | Gummibuffere som henges over siden for å beskytte skroget i en marina. De ligger i et skap mens du seiler. |
-| harbour.fenders.stowed | In the locker | I skapet |
+| harbour.fenders.stowed | Stowed | Stuet |
 | harbour.fenders.out | Out | Ute |
 | harbour.fenders.hint | Bring the fenders in before you sail. | Ta fenderne inn før du seiler. |
 | harbour.fenders.inHint | Put the fenders out before you back into the berth. | Legg fenderne ut før du rygger inn på plassen. |
