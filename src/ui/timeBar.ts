@@ -355,6 +355,8 @@ export function topClearance(top: HTMLElement): number {
   let bottom = 0;
   for (const child of Array.from(top.children) as HTMLElement[]) {
     if (child.offsetHeight === 0) continue;
+    // The console's step card stands apart in the right third (PR #311), clear of the boat.
+    if (getComputedStyle(child).position === 'absolute') continue;
     // A card standing beside the strip (the console is wide enough) still covers the boat.
     if (child.offsetTop < 4 && !child.classList.contains('step-card')) continue;
     bottom = Math.max(bottom, top.offsetTop + child.offsetTop + child.offsetHeight + 4);

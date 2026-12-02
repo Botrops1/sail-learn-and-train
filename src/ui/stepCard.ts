@@ -212,7 +212,9 @@ export function createStepCard(
       'aria-label': t('exercise.card.label'),
       hidden: '',
     },
-    [headButton, body, demoButtons],
+    // The title row: on the console Show me stands beside the step's text (`display: contents`
+    // elsewhere), so only the hint scrolls when the card is short.
+    [el('div', { class: 'step-card-top' }, [headButton, demoButtons]), body],
   );
   top.append(root);
 
@@ -274,6 +276,7 @@ export function createStepCard(
    */
   const fit = () => {
     const view = root.closest('.view');
+    if (!stacked() && view instanceof HTMLElement) fitConsole(view);
     if (!stacked() || body.hidden || root.hidden || !view) {
       if (body.style.maxHeight !== '') body.style.maxHeight = '';
       if (body.style.overflowY !== '') body.style.overflowY = '';
@@ -285,6 +288,34 @@ export function createStepCard(
     const height = `${Math.max(48, Math.floor(limit - used - 4))}px`;
     if (body.style.maxHeight !== height) body.style.maxHeight = height;
     body.style.overflowY = 'auto';
+  };
+  /**
+   * On the console the card stands in the right third of the 3D view (owner, PR #311): under the
+   * top row and the console menu, over the chip row, so the boat, the mini-map and the widgets stay
+   * clear. Its text scrolls inside; Show me stays at its foot. CSS places it from these two values.
+   */
+  const fitConsole = (view: HTMLElement) => {
+    if (root.hidden) return;
+    const area = top.getBoundingClientRect();
+    let upper = area.top;
+    for (const child of Array.from(top.children)) {
+      if (child === root || !(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
+      upper = Math.max(upper, child.getBoundingClientRect().bottom);
+    }
+    const menu = view.querySelector('.console-menu');
+    if (menu instanceof HTMLElement && menu.offsetHeight > 0)
+      upper = Math.max(upper, menu.getBoundingClientRect().bottom);
+    const chips = view.querySelector('.view-bottom');
+    const lower =
+      chips instanceof HTMLElement && chips.offsetHeight > 0
+        ? chips.getBoundingClientRect().top
+        : view.getBoundingClientRect().bottom;
+    const topPx = `${Math.round(upper + 8 - area.top)}px`;
+    const maxPx = `${Math.max(96, Math.floor(lower - 8 - (upper + 8)))}px`;
+    if (root.style.getPropertyValue('--step-card-top') !== topPx)
+      root.style.setProperty('--step-card-top', topPx);
+    if (root.style.getPropertyValue('--step-card-max-h') !== maxPx)
+      root.style.setProperty('--step-card-max-h', maxPx);
   };
   headButton.addEventListener('click', () => {
     if (row === 5 || row === 6) {
@@ -535,7 +566,18 @@ export function createStepCard(
     }
   };
   // The strip and the time widget change height (a wrapped badge): the card moves, so it fits again.
-  new ResizeObserver(() => requestAnimationFrame(fit)).observe(top);
+  const refit = new ResizeObserver(() => requestAnimationFrame(fit));
+  refit.observe(top);
+  // On the console the card also keeps clear of the menu and the chip row (built after the card).
+  requestAnimationFrame(() => {
+    const view = root.closest('.view');
+    for (const node of [
+      view,
+      view?.querySelector('.console-menu'),
+      view?.querySelector('.view-bottom'),
+    ])
+      if (node) refit.observe(node);
+  });
   sync(store.getState());
   store.subscribe(sync);
   layout.onChange(() => sync(store.getState()));

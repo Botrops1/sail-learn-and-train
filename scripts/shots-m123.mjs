@@ -229,4 +229,80 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     check('6: reduced motion: the outline does not pulse', name === 'none', name);
     await context.close();
   }
+
+  // 8 (owner, PR #311). The unfolded Fold in landscape: the step card stands in the right third,
+  // under the menu and over the chip row, clear of the mini-map, with Show me in view.
+  {
+    const { context, page } = await openPage(
+      { name: 'fold-landscape-823x600', width: 823, height: 600, layout: 'console' },
+      'm123 fold card',
+      POS,
+      { testClock: true },
+    );
+    await start(page);
+    const boxes = await page.evaluate(() => {
+      const box = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+      return {
+        card: box('[data-testid="step-card"]'),
+        map: box('[data-testid="mini-map"]'),
+        menu: box('.console-menu'),
+        chips: box('.view-bottom'),
+        showMe: box('[data-testid="step-card-showme"]'),
+        width: innerWidth,
+      };
+    });
+    const { card, map, menu, chips, showMe, width } = boxes;
+    const apart = (a, b) =>
+      !a || !b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+    const ok =
+      card !== null &&
+      card.left >= width * 0.6 &&
+      card.top >= menu.bottom &&
+      card.bottom <= chips.top &&
+      apart(card, map) &&
+      showMe !== null &&
+      showMe.width > 0 &&
+      showMe.bottom <= card.bottom;
+    const r = (b) => (b ? [b.left, b.top, b.right, b.bottom].map(Math.round).join(',') : null);
+    check(
+      '8: on the Fold the step card is in the right third, under the menu, over the chips',
+      ok,
+      JSON.stringify({ card: r(card), menu: r(menu), chips: r(chips), showMe: r(showMe) }),
+    );
+    await context.close();
+  }
+
+  // 9 (owner, PR #311). Realistic on the console: holding Winch in brings a message, which comes
+  // under the buttons (the button does not move under the finger) and is light text on a dark tint.
+  {
+    const { context, page } = await openPage(
+      desktop,
+      'm123 winch hold',
+      '?mode=realistic&ws=0&tl=0&vg=0&wp=b5.4.t&sel=rope_vang',
+      { testClock: true },
+    );
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const button = page.locator('.console-tools [data-testid="act-button"]');
+    const before = await button.boundingBox();
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(800);
+    const during = await button.boundingBox();
+    const alert = await page.evaluate(() => {
+      const node = document.querySelector('.console-tools [data-testid="real-strip"] .real-alert');
+      return node && !node.hidden
+        ? { color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor }
+        : null;
+    });
+    await page.mouse.up();
+    check(
+      '9: Winch in (hold) stays put while its message appears; the message is light on dark',
+      alert !== null &&
+        Math.abs(during.y - before.y) < 1 &&
+        alert.color === 'rgb(238, 244, 248)' &&
+        alert.bg.startsWith('rgba(255, 159, 28, 0.'),
+      JSON.stringify({ before: before.y, during: during.y, alert }),
+    );
+    await context.close();
+  }
 }

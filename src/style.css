@@ -7722,12 +7722,13 @@ html[data-layout='console'] .instrument-strip:has(> .conditions-widget:not([hidd
 
 /* ---- M123: exercises on the console (PHASE_CONSOLE_SPEC 11.4, 11.5) ---------------------------- */
 
-/* The step card carries Show me and Stop watching at its bottom right. */
+/* The step card carries Show me and Stop watching beside the step's text. */
 html[data-layout='console'] .step-card-demo-buttons {
   display: flex;
+  flex: none;
   justify-content: flex-end;
   gap: 8px;
-  padding: 0 12px 10px;
+  padding: 4px 8px 4px 0;
 }
 .step-card-demo-buttons[hidden] {
   display: none;
@@ -7780,4 +7781,70 @@ html[data-layout='console'] [data-dim='true'] {
    the step card and its Show me, beside it instead of over it. */
 html[data-layout='console'] .view:has(.console-drawer:not([hidden])) .view-top {
   right: calc(8px + 128px + 8px + 380px + 8px);
+}
+
+/* PR #311 (owner): on the console the step card stands in the right third of the 3D view, under the
+   top row and the menu, over the chip row (`stepCard.ts` measures both), so the boat, the mini-map
+   and the widgets stay clear. Show me stands beside the step's text; the hint scrolls inside. */
+.step-card-top {
+  display: contents;
+}
+
+html[data-layout='console'] .step-card {
+  position: absolute;
+  top: var(--step-card-top, 120px);
+  right: calc(-128px - 8px); /* the top row ends left of the menu; the card reaches under it */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: clamp(300px, 34vw, 480px);
+  max-width: none;
+  max-height: var(--step-card-max-h, 40vh);
+  overflow: hidden;
+  font-size: 14px;
+}
+
+html[data-layout='console'] .step-card[hidden] {
+  display: none;
+}
+
+/* An open drawer stands left of the menu: the card stays beside the drawer. */
+html[data-layout='console'] .view:has(.console-drawer:not([hidden])) .step-card {
+  right: 0;
+}
+
+html[data-layout='console'] .step-card-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+html[data-layout='console'] .step-card-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+}
+
+html[data-layout='console'] .step-card-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* In a short card a button bar stuck to the foot would cover the hint: it scrolls with the text. */
+html[data-layout='console'] .step-card-body .exercise-buttons {
+  position: static;
+  background: none;
+}
+
+/* The console is dark in both themes: its messages keep light text on a dark tint (owner, PR #311). */
+.console-tools :is(.real-alert, .paused-line) {
+  background: rgb(255 159 28 / 0.16);
+  color: var(--console-text);
+}
+
+.console-tools .real-alert.is-running {
+  background: rgb(232 17 45 / 0.22);
+  color: #ffd6dc;
 }
