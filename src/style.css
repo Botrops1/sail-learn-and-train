@@ -7341,15 +7341,9 @@ html[data-console='narrow']
 }
 
 html[data-console='wide'] .console-band[data-harbour='open'] {
-  --console-harbour-w: 420px;
+  --console-harbour-w: 640px;
   --console-wheel-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
   --console-engine-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
-}
-
-@media (min-width: 1000px) {
-  html[data-console='narrow'] .console-band[data-harbour='open'] {
-    --console-harbour-w: 240px;
-  }
 }
 
 .console-block[data-block='harbour'] {
@@ -7410,11 +7404,189 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   flex: none;
 }
 
-html[data-console='wide'] .console-band[data-harbour='open'] .harbour-content {
+/* Owner, after M122: every control visible without scrolling. Fenders and the anchor share the
+   left column, the mooring lines take the rest as tiles two across; the sections' own boxes step
+   aside (`display: contents`) so their parts sit in this grid. Buttons keep the 44 px minimum. */
+.anchor-label {
+  display: none;
+}
+
+.console-band[data-harbour='open'] .harbour-content {
+  display: grid;
+  grid-template-columns: minmax(168px, 0.36fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 6px 12px;
+  align-content: start;
+  padding: 4px 10px 6px;
+}
+
+.console-band[data-harbour='open']
+  :is([data-section='harbour'], [data-section='harbour'] > .section-body) {
+  display: contents;
+}
+
+.console-band[data-harbour='open'] .harbour-content .fenders-block {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] {
+  grid-area: 2 / 1;
+  min-width: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .mooring-lines {
+  display: flex;
+  grid-area: 1 / 2 / 3 / 3;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The small captions of the groups: Fenders, Anchor, Mooring lines. */
+.console-band[data-harbour='open']
+  .harbour-content
+  :is([data-testid='fenders'] > legend, .lines-title, .anchor-label) {
+  margin: 0 0 4px;
+  padding: 0;
+  color: var(--console-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] {
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] .segments {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 6px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.console-band[data-harbour='open'] .harbour-content .hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  [data-testid='fenders-status'][data-lost='false'] {
+  display: none;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] > .section-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
+  align-items: baseline;
+  padding: 0;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  [data-section='anchor']
+  > .section-body
+  > :not(.anchor-label, .chain-counter) {
+  grid-column: 1 / -1;
+}
+
+.console-band[data-harbour='open'] .harbour-content .anchor-label {
+  display: block;
+  grid-area: 1 / 1;
+}
+
+.console-band[data-harbour='open'] .harbour-content .chain-counter {
+  grid-area: 1 / 2;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .windlass-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content :is(.windlass-button, .line-row .segment) {
+  min-height: var(--touch);
+  padding: 2px 6px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.console-band[data-harbour='open'] .harbour-content .anchor-check {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .lines-title {
+  order: -2;
+}
+
+.console-band[data-harbour='open']
+  .harbour-content
+  :is([data-testid='prop-fouled'], [data-testid='prop-clear']) {
+  order: -1;
+  margin: 0 0 6px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .mooring-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 6px 10px;
+  align-items: start;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row {
+  min-width: 0;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-name {
+  margin: 0;
+  font-size: 13px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-head .hint {
+  flex: none;
+  margin: 0;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row .segments {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.console-band[data-harbour='open'] .harbour-content .line-row .segment {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The reason a line cannot be taken yet: two lines at most. */
+.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'][hidden] {
+  display: none;
 }
 
 html[data-console='wide'] .console-band[data-harbour='open'] {
@@ -7423,35 +7595,20 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
     [starboard] minmax(120px, 1fr) [harbour] var(--console-harbour-w);
 }
 
-/* Under 1,000 px the unfolded content rises above the band at the right (the mockup's frame 3);
-   the 40 px column stays as the fold button. */
-@media (max-width: 999px) {
-  html[data-console='narrow'] .console-block[data-block='harbour'][data-open='true'] {
-    position: static;
-  }
+/* Narrow console (owner, after M122): the unfolded harbour gear takes the band; the line card,
+   Wheel and Engine become strips (a tap on one folds the harbour gear again). */
+html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band[data-harbour='open'] {
+  grid-template-columns: [port] 46px [wheel] 46px [engine] 46px [starboard] 0 [harbour] minmax(
+      0,
+      1fr
+    );
+}
 
-  html[data-console='narrow']
-    .console-block[data-block='harbour'][data-open='true']
-    > .harbour-toggle {
-    height: auto;
-    border-bottom: 0;
-    writing-mode: vertical-rl;
-  }
-
-  html[data-console='narrow'] .console-block[data-block='harbour'] > .harbour-content {
-    position: absolute;
-    z-index: 12;
-    right: 12px;
-    /* Above the chip row (44 px high, 8 px above the band), which stays tappable. */
-    bottom: calc(var(--console-h) + 60px);
-    width: 300px;
-    height: min(240px, calc(100vh - var(--console-h) - 140px));
-    max-width: calc(100% - 24px);
-    border: 1px solid var(--console-edge);
-    border-radius: var(--console-radius);
-    background: var(--console-block);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-  }
+/* Wide console under 2,040 px at the helm: Wheel and Engine fold, the two sides share the rest. */
+.console[data-squeezed='true']:not([data-station]):not([data-boat='dinghy']) .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
+    [harbour] var(--console-harbour-w);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -7460,19 +7617,36 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   }
 }
 
+/* The wind compass at the right end of the instrument card (owner, after M122): the card becomes
+   two columns, the numbers left and the compass right, as tall as the card. */
+html[data-layout='console'] .instrument-strip:has(> .conditions-widget:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: start;
+}
+
+.instrument-strip > .strip-main {
+  grid-area: 1 / 1;
+}
+
+.instrument-strip > .strip-flags {
+  grid-area: 2 / 1;
+}
+
 .conditions-widget {
-  position: absolute;
-  z-index: 10;
-  top: 160px;
-  right: 8px;
+  position: relative;
   display: block;
-  width: 128px;
-  height: 128px;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  width: 96px;
+  height: 96px;
   padding: 0;
-  border: 1px solid var(--console-edge);
-  border-radius: var(--console-radius);
-  background: var(--console-block);
-  color: var(--console-text);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -7481,7 +7655,7 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
 }
 
 .conditions-widget[aria-expanded='true'] {
-  border-color: var(--console-accent);
+  border-color: var(--accent);
 }
 
 .conditions-widget:focus-visible {
@@ -7491,9 +7665,9 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
 
 .conditions-picture {
   position: absolute;
-  inset: 6px;
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
 }
 
 .conditions-speed {
@@ -7502,23 +7676,18 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   left: 50%;
   padding: 1px 4px;
   border-radius: 6px;
-  background: rgb(22 42 62 / 0.8);
+  background: rgb(255 255 255 / 0.85);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
 
-html[data-console='narrow'] .conditions-widget {
-  width: 96px;
-  height: 96px;
-}
-
 @media (max-height: 719px) {
   .conditions-widget {
-    width: 96px;
-    height: 96px;
+    width: 80px;
+    height: 80px;
   }
 }
 

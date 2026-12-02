@@ -75,6 +75,13 @@ export async function showSection(page, id) {
       const toggle = page.getByTestId('harbour-toggle');
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     }
+    // Another block of the band: the harbour gear folds (unfolded, it folds the other blocks to strips).
+    if (!('drawer' in place) && !('block' in place && place.block === 'harbour')) {
+      const toggle = page.getByTestId('harbour-toggle');
+      if ((await toggle.count()) > 0 && (await toggle.getAttribute('aria-expanded')) === 'true') {
+        await toggle.click();
+      }
+    }
     // M120: a section the wheel or engine block replaces has no element of its own: its block is on screen.
     if ('replacedBy' in place) return;
     // No actionability wait (it can take its whole timeout on a section inside a scrolled block).

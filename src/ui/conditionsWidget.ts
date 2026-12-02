@@ -7,12 +7,12 @@ import { drawWindDial } from './windPanel';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** The widget's picture colours (PHASE_CONSOLE_SPEC 10.4). */
+/** The widget's picture colours: the instrument card's own (light) look (owner, after M122). */
 const COLOURS = {
-  ring: 'rgb(150 190 220 / 0.35)',
-  north: 'var(--console-muted)',
-  arrow: 'var(--console-accent)',
-  boat: 'var(--console-text)',
+  ring: 'rgb(23 34 43 / 0.3)',
+  north: 'var(--muted)',
+  arrow: 'var(--accent)',
+  boat: 'var(--text)',
 };
 
 let setupOn = false;
@@ -69,14 +69,11 @@ export function createConditionsSetup(
 }
 
 /**
- * The compass at the top right under the menu (PHASE_CONSOLE_SPEC 10.4): the wind dial's picture
- * with the true wind in the middle. A click opens the Conditions drawer, a second one closes it.
+ * The wind compass (PHASE_CONSOLE_SPEC 10.4): the wind dial's picture with the true wind in the
+ * middle. It stands inside the instrument card at the top left, at its right end (owner, after
+ * M122; app.ts puts it there). A click opens the Conditions drawer, a second one closes it.
  */
-export function createConditionsWidget(
-  view: HTMLElement,
-  store: Store,
-  menu: ConsoleMenu,
-): HTMLElement {
+export function createConditionsWidget(store: Store, menu: ConsoleMenu): HTMLElement {
   const picture = document.createElementNS(SVG_NS, 'svg');
   picture.setAttribute('class', 'conditions-picture');
   picture.setAttribute('aria-hidden', 'true');
@@ -93,7 +90,6 @@ export function createConditionsWidget(
     [picture, speed],
   );
   button.hidden = true;
-  view.append(button);
 
   let shown = '';
   const refresh = () => {
@@ -117,19 +113,5 @@ export function createConditionsWidget(
     else menu.open('conditions');
   });
   menu.onChange((id) => button.setAttribute('aria-expanded', String(id === 'conditions')));
-
-  /** The widget's top is 8 px under the menu's bottom, its right edge 8 px from the window's. */
-  const place = () => {
-    const nav = view.querySelector<HTMLElement>('[data-testid="console-menu"]');
-    if (!nav || nav.hidden) return;
-    const bottom = nav.getBoundingClientRect().bottom - view.getBoundingClientRect().top;
-    const top = `${Math.round(bottom + 8)}px`;
-    if (button.style.top !== top) button.style.top = top;
-  };
-  const nav = view.querySelector('[data-testid="console-menu"]');
-  if (nav && typeof ResizeObserver !== 'undefined') new ResizeObserver(place).observe(nav);
-  window.addEventListener('resize', place);
-  store.subscribe(place);
-  place();
   return button;
 }

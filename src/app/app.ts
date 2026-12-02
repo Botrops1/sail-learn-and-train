@@ -174,7 +174,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     }),
   );
   late.menu = menu;
-  const conditionsWidget = createConditionsWidget(layout.view, store, menu);
+  const conditionsWidget = createConditionsWidget(store, menu);
   const showWidget = () => {
     conditionsWidget.hidden = layout.viewport().mode !== 'console';
   };
@@ -236,6 +236,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     panel.showLearnEntry,
     layout,
   );
+  // The wind compass stands inside the instrument card, at its right end (owner, after M122).
+  top.querySelector('[data-testid="instrument-strip"]')?.append(conditionsWidget);
   // Right of the strip (M37): the time widget (M92: the speed, the clock and Pause in one), with
   // the Attention chip under it. On a phone both wrappers vanish (`display: contents`) and their
   // children join the top row.

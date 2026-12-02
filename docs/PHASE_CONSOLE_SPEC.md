@@ -42,7 +42,7 @@ Measured from the window's edges, in CSS px. "Band" = the console's bottom band.
 | Step card | wide console: top centre, width `min(560px, 100% − 880px)`; narrow console: under the instrument row, 8 px from the left, width `min(560px, 100% − 160px)` | as today's card inside |
 | Menu | top right, 8 px from both edges | 128 px wide, one button per drawer (labels, no icons) |
 | Drawer | top right, 8 px left of the menu, 8 px from the top | 380 px wide, height as 7.6 says |
-| Conditions widget (M122) | top right, under the menu | 128 × 128 (narrow: 96 × 96) |
+| Conditions widget (M122) | inside the instrument card, at its right end (owner, after M122: 10.11) | 96 × 96 (80 × 80 under 720 px high) |
 | Mini-map | bottom left, 8 px above the band | as today |
 | Chip row | bottom right, 8 px above the band | as today (camera, sound, mode, settings) |
 
@@ -698,6 +698,17 @@ Not in this milestone: the navigation chart; exercise outlines (M123).
 5. **The folded strip is 46 px and the unfolded title bar 44 px high, the text 13 px**, not 40 px, 32 px and 12 px: the accessibility audit (`scripts/a11y-audit.mjs`) fails a control under 43.5 px or a text under 13 px (46 px is a 44 px button inside the block's 1 px edges).
 6. **Focus after a keyboard close**: an item without a menu button (`MenuItem.returnTo`) gives the focus back to its opener, the conditions widget.
 7. **Older checks**: the M119 menu check lists four items (Harbour and Conditions left the menu) and the dinghy check reads `harbour-toggle`; `showSection` unfolds the harbour block and opens the Conditions drawer through the widget, then turns Set up on.
+
+### 10.11 Owner's fixes after M122 (owner, PR #306, 2026-12-01)
+
+The owner tested the PR on the Fold: the raised panel covered the view, its anchor controls were below its scroll (so "the anchor does not work in Realistic"), and the compass stood apart from the instruments. These replace the parts of 10.3, 10.4, 10.7 and 10.10 they contradict.
+
+1. **The harbour gear always unfolds inside the band**; there is no raised panel. Every control shows without scrolling (item 6).
+2. **Blocks that do not fit beside it fold to strips** (46 px, the strips of 9.4a): on a narrow console (under 1,280 px) the line card, Wheel and Engine all fold and the harbour gear takes the rest of the band; on a wide console under 2,040 px Wheel and Engine fold and the harbour gear is 640 px (item 6). A tap on any strip folds the harbour gear again (and the Wheel or Engine strip at a side station also walks back to the helm, as before). The line card's strip is `port-fold`, named `{console.lines}` "Lines".
+3. **A link to another block of the band folds the harbour gear** (`showSection`, in the app and in `scripts/ui.mjs`), and a block that the harbour gear folded to a strip does not count as shown.
+4. **The wind compass stands inside the instrument card** at the top left, at its right end, in the card's light colours; its look and behaviour are otherwise those of 10.4.
+5. **Checks** (`scripts/shots-m122.mjs`): every button of the harbour gear shows whole inside the content, at least 44 px tall and without scrolling, at 1,440, 1,100 and 820 px in the marina and on the foldable in the bay (also with chain out), the line card and Wheel and Engine fold as item 2 says, a tap on a strip folds the harbour gear, the anchor check runs on the foldable, and the compass is inside the instrument card.
+6. **Compact grouping** (owner, PR #309, after testing on the Fold: the third mooring line needed scrolling). Three columns: **fenders and the anchor** share the left column (the fenders' two buttons, "Stowed" and "Out", with no status line unless fenders were lost; the word "Anchor" with the chain length beside it, Chain out and Chain in side by side, then the anchor's status lines), and the **mooring lines** take the rest as tiles two across (name and status on one row, the button row, the reason in at most two lines). Group names are small captions; the fouled propeller and its button stand at the top of the mooring lines. Buttons keep the 44 px touch minimum. The fenders' first button reads "Stowed" (was "In the locker").
 
 ## 11. M123: Exercises on the console
 
