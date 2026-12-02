@@ -320,6 +320,19 @@ export function createConsole(
       if (targets.some((target) => target.startsWith('gennaker:'))) hooks.openDrawer?.('sails');
       markTargets(view, all);
       marked = true;
+      // A narrow console shows Port or Starboard in one tabbed block: a needed line (or walk
+      // button) only on the hidden tab brings that tab forward (review of M123).
+      const lineNeeds = [
+        ...root.querySelectorAll<HTMLElement>('.console-lines [data-need="true"]'),
+      ];
+      if (lineNeeds.length > 0 && !lineNeeds.some((node) => node.offsetParent !== null)) {
+        const side = lineNeeds[0]?.closest<HTMLElement>('.console-lines')?.dataset.side;
+        root
+          .querySelector<HTMLElement>(
+            `.console-lines[data-tab-off="false"] [data-testid="lines-tab-${side}"]`,
+          )
+          ?.click();
+      }
       // A row in a block that scrolls: the first needed one comes into view.
       for (const node of root.querySelectorAll<HTMLElement>('[data-need="true"]')) {
         if (node.offsetParent !== null) {

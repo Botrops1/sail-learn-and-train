@@ -7775,3 +7775,9 @@ html[data-layout='console'] [data-dim='true'] {
     animation: none;
   }
 }
+
+/* M123 (review): an open drawer (the Sails drawer a gennaker step opens) leaves the top row, and so
+   the step card and its Show me, beside it instead of over it. */
+html[data-layout='console'] .view:has(.console-drawer:not([hidden])) .view-top {
+  right: calc(8px + 128px + 8px + 380px + 8px);
+}

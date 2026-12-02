@@ -129,24 +129,7 @@ export async function liveM101Checks({ openPage, problems }) {
     await context.close();
   }
 
-  // 7. No steering in an exercise.
-  {
-    const { context, page } = await open(DESKTOP, 'exercise', 'm=exercise&ex=points-of-sail');
-    await page.getByTestId('exercise-start').click();
-    await page.waitForTimeout(500);
-    await clickCanvas(page);
-    const before = await page.evaluate(() => window.location.search);
-    await press(page, 'ArrowRight');
-    await page.waitForTimeout(600);
-    const after = await page.evaluate(() => window.location.search);
-    const pick = (q, key) => new URLSearchParams(q).get(key);
-    check(
-      'in an exercise → does not steer',
-      pick(before, 'rd') === pick(after, 'rd') && pick(before, 'apt') === pick(after, 'apt'),
-      `${before} → ${after}`,
-    );
-    await context.close();
-  }
+  // 7. (Removed in M123: on the console → steers during a run; scripts/shots-m123.mjs check 2.)
 
   // ---- Phone ----
   {

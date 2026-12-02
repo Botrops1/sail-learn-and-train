@@ -20,7 +20,6 @@ import type { LineCode } from '../model/mooringLines';
 import { isKeyOpen, tailSpec, type RealisticAction, type StationId } from '../model/realistic';
 import { anchorStatusText, holdButton } from './anchorPanel';
 import { sideLetter } from './autopilotPanel';
-import { overlayOpen } from './chipMenu';
 import { el } from './dom';
 import { controlsSectionFor } from './exercisePanel';
 import { currentLanguage, t, type StringKey } from './i18n';
@@ -925,8 +924,6 @@ export function createExerciseBar(
 
   // ---- Watch and Show me (M81) ------------------------------------------------------------
 
-  const demoOn = () => store.getState().exercise?.demo != null;
-
   /** The row the app just worked lights up for 600 ms; a rebuild drops it. */
   const FLASH_MS = 600;
   const flashes = new Map<string, { timer: number; element: HTMLElement }>();
@@ -1146,69 +1143,11 @@ export function createExerciseBar(
   if (stepCardBox) watcher.observe(stepCardBox);
   layout.onChange(measure);
 
-  // ---- keys (side and wide layouts) -----------------------------------------------------------
+  // ---- keys -------------------------------------------------------------------------------------
 
-  // A mouse click leaves the focus on the button, and a focused button handles its own keys, so the
-  // bar's keys (1–4, ← →, Space) would do nothing after the first click (owner, PR 174). A click
-  // with a mouse or finger (`detail` > 0) lets go of the focus; a key press (`detail` 0) keeps it.
-  bar.addEventListener('click', (event) => {
-    if (event.detail > 0 && event.target instanceof Element) {
-      event.target.closest('button')?.blur();
-    }
-  });
-
-  const typing = (target: EventTarget | null) =>
-    target instanceof HTMLElement &&
-    (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(target.tagName));
-  const KEY_SLOT: Record<string, 'left' | 'right' | 'space'> = {
-    ArrowLeft: 'left',
-    '-': 'left',
-    ArrowRight: 'right',
-    '+': 'right',
-    '=': 'right',
-    ' ': 'space',
-  };
-  /** Keys that started something, so their key-up ends it (the holds). */
-  const down = new Map<string, () => void>();
-  const keysOn = () => !bar.hidden && kind() !== 'stacked' && !overlayOpen();
-  document.addEventListener('keydown', (event) => {
-    if (event.ctrlKey || event.altKey || event.metaKey || typing(event.target)) return;
-    if (!keysOn()) return;
-    // Enter presses Show me (M81); while the app plays, the bar's keys do nothing.
-    if (demoOn()) return;
-    if (event.key === 'Enter' && !showMe.hidden) {
-      event.preventDefault();
-      showMe.click();
-      return;
-    }
-    if (/^[1-4]$/.test(event.key)) {
-      if (Number(event.key) <= shown.length) {
-        event.preventDefault();
-        select(Number(event.key) - 1);
-      }
-      return;
-    }
-    const slot = KEY_SLOT[event.key];
-    const row = shown[selected];
-    const action = slot && row ? row.keys[slot] : undefined;
-    if (!slot || !row || !action) return;
-    event.preventDefault();
-    // A hold starts once; a tap row repeats with the key.
-    if (event.repeat && row.id === 'windlass') return;
-    action.call(row.keys, true);
-    down.set(event.key, () => action.call(row.keys, false));
-  });
-  document.addEventListener('keyup', (event) => {
-    const end = down.get(event.key);
-    if (!end) return;
-    down.delete(event.key);
-    end();
-  });
-  const releaseAll = () => {
-    for (const end of down.values()) end();
-    down.clear();
-    releaseHolds();
-  };
+  // The bar is the phone's only since M123 (PHASE_CONSOLE_SPEC 11.5), so it has no keys: on the
+  // console the step card's Enter presses Show me (`stepCard.ts`) and the arrows steer (`keyboard.ts`).
+  const releaseAll = () => releaseHolds();
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') releaseAll();

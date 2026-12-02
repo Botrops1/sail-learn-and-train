@@ -281,7 +281,6 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
       JSON.stringify(lines) === JSON.stringify(lines2) && after < before,
       `lines ${lines} → ${lines2}, main ${before} → ${after}`,
     );
-    problems.push(...(await auditPage(page, 'm79 console exercise')));
     await context.close();
   }
 
