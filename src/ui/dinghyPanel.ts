@@ -35,7 +35,12 @@ export function createDinghyPanel(store: Store): HTMLElement[] {
     el('div', { class: 'segmented' }, [
       el(
         'div',
-        { class: 'segments', role: 'group', 'aria-label': t('dinghy.sit.label') },
+        {
+          class: 'segments',
+          role: 'group',
+          'aria-label': t('dinghy.sit.label'),
+          'data-target': 'dinghy:sit',
+        },
         seatButtons.map((entry) => entry.button),
       ),
     ]),
@@ -105,5 +110,7 @@ export function createDinghyPanel(store: Store): HTMLElement[] {
   // M116: while she is over the seat and the outhaul are locked; the board stepper is not.
   lockWhileCapsized(store, seats);
   lockWhileCapsized(store, outhaul.block);
+  // What an exercise step outlines (PHASE_CONSOLE_SPEC 11.3): the centreboard stepper.
+  board.block.dataset.target = 'dinghy:board';
   return [createCapsizeLockedLine(store), seats, seatHint, board.block, outhaul.block];
 }

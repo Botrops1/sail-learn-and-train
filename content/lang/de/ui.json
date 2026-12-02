@@ -1187,6 +1187,7 @@
   "keys.bowThruster": "Bugstrahlruder nach Backbord / Steuerbord (Hafenmodus)",
   "keys.sternThruster": "Heckstrahlruder nach Backbord / Steuerbord (Hafenmodus)",
   "keys.bar": "In einer Übung: die Zeilen der Schrittleiste, ihre Knöpfe und „Zeig es mir“",
+  "keys.showMe": "Enter: Zeig es mir (in einer Übung)",
   "keys.help": "Diese Liste ein- oder ausblenden",
   "keys.noteRopes": "W, S, R und F bedienen die Schoten im einfachen Modus. Im realistischen Modus bedienen Sie sie an den Winschen.",
   "keys.noteOff": "Die Tasten tun nichts, solange Sie in ein Feld tippen oder die App eine Übung für Sie segelt.",

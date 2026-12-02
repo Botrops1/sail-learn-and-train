@@ -1194,6 +1194,7 @@
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Носовое подруливающее влево / вправо (режим порта) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Кормовое подруливающее влево / вправо (режим порта) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | В упражнении: строки панели шага, её кнопки и «Покажи» |
+| keys.showMe | Enter: Show me (in an exercise) | Ввод: «Покажи» (в упражнении) |
 | keys.help | Show or hide this list | Показать или скрыть этот список |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R и F работают со шкотами в простом режиме. В реалистичном режиме шкоты берут на лебёдках. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Клавиши ничего не делают, пока вы печатаете в поле или пока приложение само проводит упражнение. |

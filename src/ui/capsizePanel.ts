@@ -22,6 +22,7 @@ export function createCapsizeCard(top: HTMLElement, store: Store): void {
         type: 'button',
         class: primary ? 'exercise-start' : 'exercise-button',
         'data-testid': testid,
+        'data-target': 'capsize:steps',
       },
       [text],
     );

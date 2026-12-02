@@ -918,7 +918,9 @@ export function createExerciseBar(
     for (const row of cache.values()) row.release?.();
   };
 
-  const atPeek = () => kind() !== 'stacked' || sheet.height() === 'peek';
+  // The step bar is the phone's: the console shows the step's controls in its blocks and outlines
+  // them (PHASE_CONSOLE_SPEC 11.5), so there the stack stays hidden.
+  const atPeek = () => kind() === 'stacked' && sheet.height() === 'peek';
   const visible = (state: AppState) => barShown(state) && atPeek();
 
   // ---- Watch and Show me (M81) ------------------------------------------------------------
@@ -1030,6 +1032,8 @@ export function createExerciseBar(
       clearFlashes();
       rebuild(state);
     }
+    const onPhone = kind() === 'stacked';
+    if (stack.hidden === onPhone) stack.hidden = !onPhone;
     const show = visible(state);
     if (bar.hidden === show) bar.hidden = !show;
     if (!show) return;

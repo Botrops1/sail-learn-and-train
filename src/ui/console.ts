@@ -1,4 +1,7 @@
+import { barShown } from '../app/exerciseBar';
+import { consoleTargets, type ConsoleTarget } from '../app/consoleTargets';
 import type { AppState, Store } from '../app/store';
+import { exerciseDef } from '../model/exercises';
 import { atLineStation } from './consoleLines';
 import { el } from './dom';
 import { t } from './i18n';
@@ -28,6 +31,48 @@ export const FOLD_BELOW_PX = 2040;
 export interface ConsoleHooks {
   openLearn?: (id: string) => void;
   openSails?: () => void;
+  /** Opens a drawer for an exercise target inside it (M123: the gennaker's steps in Sails). */
+  openDrawer?: (id: 'sails') => void;
+}
+
+/** The ids a part answers (`data-target`, space-separated); read with getAttribute for SVG too. */
+function targetsOf(node: Element): string[] {
+  return (node.getAttribute('data-target') ?? '').split(' ').filter((id) => id !== '');
+}
+
+/** The parts that are dimmed when nothing inside them is needed (PHASE_CONSOLE_SPEC 11.4). */
+const DIM_SELECTOR = '.console-block, [data-testid="conditions-widget"]';
+
+/**
+ * Outlines the parts of an exercise step (PHASE_CONSOLE_SPEC 11.4): every element whose
+ * `data-target` names one of `targets` gets `data-need`, every block with none inside `data-dim`.
+ * An empty list clears both.
+ */
+export function markTargets(root: ParentNode, targets: readonly ConsoleTarget[]): void {
+  const wanted = new Set(targets);
+  for (const node of root.querySelectorAll('[data-target]')) {
+    const need = wanted.size > 0 && targetsOf(node).some((id) => wanted.has(id));
+    if (need) {
+      if (node.getAttribute('data-need') !== 'true') node.setAttribute('data-need', 'true');
+    } else if (node.hasAttribute('data-need')) node.removeAttribute('data-need');
+  }
+  for (const node of root.querySelectorAll(DIM_SELECTOR)) {
+    const dim =
+      wanted.size > 0 &&
+      node.getAttribute('data-need') !== 'true' &&
+      node.querySelector('[data-need="true"]') === null;
+    if (dim) {
+      if (node.getAttribute('data-dim') !== 'true') node.setAttribute('data-dim', 'true');
+    } else if (node.hasAttribute('data-dim')) node.removeAttribute('data-dim');
+  }
+}
+
+/** The harbour block's targets (11.4: a folded block unfolds for them). */
+const HARBOUR_TARGET = /^(fenders|windlass|line:.+)$/;
+/** The station a clutch or winch target is at, or null. */
+function stationOfTarget(target: ConsoleTarget): 'port' | 'starboard' | null {
+  const match = /^(?:clutch|winch):(port|starboard):/.exec(target);
+  return match ? (match[1] as 'port' | 'starboard') : null;
 }
 
 export interface ConsoleView {
@@ -123,6 +168,7 @@ export function createConsole(
           type: 'button',
           class: 'sails-item',
           'data-testid': `sails-strip-${entry.sail}`,
+          'data-target': `sail:${entry.sail}`,
         });
         const partId = entry.partId;
         button.addEventListener('click', () => hooks.openLearn?.(partId));
@@ -238,6 +284,58 @@ export function createConsole(
   };
   layout.onChange(apply);
   apply();
+
+  // ---- exercise outlines (M123, PHASE_CONSOLE_SPEC 11.4) ----------------------------------------
+  // While a run is running or waiting on a mistake, the step's parts are outlined and the other
+  // blocks dimmed. A target the learner cannot see yet is brought into view once per step.
+  let revealed = '';
+  let marked = false;
+  const syncMarks = (state: AppState) => {
+    const run = state.exercise;
+    const def = run ? exerciseDef(run.id) : undefined;
+    if (layout.viewport().mode !== 'console' || !run || !def || !barShown(state)) {
+      if (marked) markTargets(view, []);
+      marked = false;
+      // Leaving `mistake` for `running` (or a new step) brings the targets into view again.
+      if (run?.status !== 'mistake') revealed = '';
+      return;
+    }
+    const targets = consoleTargets(def, run.step, state.settings.ropesMode);
+    // A clutch or winch at a station the captain is not at: walking there is the first move.
+    const here = atLineStation(state);
+    const extra: ConsoleTarget[] = [];
+    for (const target of targets) {
+      const station = stationOfTarget(target);
+      if (station && station !== here && !extra.includes(`walk:${station}`)) {
+        extra.push(`walk:${station}`);
+      }
+    }
+    const all = [...targets, ...extra];
+    const key = `${run.id}|${run.step}|${state.settings.ropesMode}`;
+    if (run.status === 'running' && key !== revealed) {
+      revealed = key;
+      if (!harbourSlot.hidden && targets.some((target) => HARBOUR_TARGET.test(target))) {
+        setHarbourOpen(true);
+      }
+      if (targets.some((target) => target.startsWith('gennaker:'))) hooks.openDrawer?.('sails');
+      markTargets(view, all);
+      marked = true;
+      // A row in a block that scrolls: the first needed one comes into view.
+      for (const node of root.querySelectorAll<HTMLElement>('[data-need="true"]')) {
+        if (node.offsetParent !== null) {
+          node.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+          break;
+        }
+      }
+      return;
+    }
+    if (run.status === 'mistake') revealed = '';
+    markTargets(view, all);
+    marked = true;
+  };
+  store.subscribe(syncMarks);
+  layout.onChange(() => syncMarks(store.getState()));
+  syncMarks(store.getState());
   window.addEventListener('resize', fit);
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(fit).observe(view);

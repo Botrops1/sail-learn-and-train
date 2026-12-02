@@ -56,9 +56,11 @@ function buildGennakerBlock(store: Store): HTMLElement {
     ]);
     return { item, tick };
   });
-  const list = el('ol', { class: 'gennaker-steps', 'data-testid': 'gennaker-steps' }, [
-    ...items.map(({ item }) => item),
-  ]);
+  const list = el(
+    'ol',
+    { class: 'gennaker-steps', 'data-testid': 'gennaker-steps', 'data-target': 'gennaker:steps' },
+    [...items.map(({ item }) => item)],
+  );
   const back = el('button', { type: 'button', class: 'segment', 'data-testid': 'gennaker-back' }, [
     t('gennaker.back'),
   ]);
@@ -70,9 +72,16 @@ function buildGennakerBlock(store: Store): HTMLElement {
   const trim = el('p', { class: 'gennaker-trim', 'data-testid': 'gennaker-trim' });
   const sock = createControl(store, controlView('ctl_gennaker_sock'), [], '-sails');
   const sheet = createControl(store, controlView('ctl_gennaker_sheet'), [], '-sails');
-  const gybe = el('button', { type: 'button', class: 'segment', 'data-testid': 'gennaker-gybe' }, [
-    t('gennaker.gybe'),
-  ]);
+  const gybe = el(
+    'button',
+    {
+      type: 'button',
+      class: 'segment',
+      'data-testid': 'gennaker-gybe',
+      'data-target': 'gennaker:gybe',
+    },
+    [t('gennaker.gybe')],
+  );
   gybe.addEventListener('click', () => store.dispatch({ type: 'gennaker', command: 'gybe' }));
   const sheetRow = el('div', { 'data-testid': 'gennaker-sheet-row' }, [sheet.element]);
   // In Realistic ropes the sheet is worked at its winch, not with the stepper (M107).

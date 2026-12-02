@@ -1194,6 +1194,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Bugstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Heckstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | In einer Übung: die Zeilen der Schrittleiste, ihre Knöpfe und „Zeig es mir“ |
+| keys.showMe | Enter: Show me (in an exercise) | Enter: Zeig es mir (in einer Übung) |
 | keys.help | Show or hide this list | Diese Liste ein- oder ausblenden |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R und F bedienen die Schoten im einfachen Modus. Im realistischen Modus bedienen Sie sie an den Winschen. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Die Tasten tun nichts, solange Sie in ein Feld tippen oder die App eine Übung für Sie segelt. |

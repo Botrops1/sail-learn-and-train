@@ -113,6 +113,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const consoleView = createConsole(layout.view, store, layout, {
     openLearn: (id) => late.panel?.openLearnEntry(id),
     openSails: () => late.menu?.open('sails'),
+    openDrawer: (id) => late.menu?.open(id),
   });
   consoleView.root.dataset.boat = isDinghy() ? 'dinghy' : 'hanse508';
   // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode. They
@@ -194,12 +195,20 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   late.panel = panel;
   // The step card and the exercise bar stand where the drawer does, so starting an exercise closes
   // the Exercises drawer ("Open in Exercises" on the step card brings it back).
+  // M123 (PHASE_CONSOLE_SPEC 11.5): the drawer opens again for the debrief (done or failed), also
+  // in place of the Sails drawer a gennaker step opened.
   let wasRunning = store.getState().exercise?.status === 'running';
+  let lastStatus = store.getState().exercise?.status ?? '';
   store.subscribe(() => {
-    const running = store.getState().exercise?.status === 'running';
+    const status = store.getState().exercise?.status ?? '';
+    const running = status === 'running';
     if (running && !wasRunning && menu.openId() === 'exercises') menu.close();
     wasRunning = running;
+    const ended = (status === 'done' || status === 'failed') && status !== lastStatus;
+    const wasActive = lastStatus === 'running' || lastStatus === 'mistake';
+    lastStatus = status;
     menu.update();
+    if (ended && wasActive && layout.viewport().mode === 'console') menu.open('exercises');
   });
   const debug = createDebugOverlay(layout.view, store);
 

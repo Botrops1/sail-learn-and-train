@@ -1,5 +1,6 @@
 import type { AppState, Store } from '../app/store';
 import { demoCardKind } from '../app/exerciseBar';
+import { pilotFor } from '../app/exercisePilots';
 import type { ExerciseRun } from '../app/exerciseRun';
 import { alertTimeText } from '../model/alerts';
 import { controlView } from './ropeControls';
@@ -14,7 +15,8 @@ import {
   type TargetRow,
 } from '../model/exercises';
 import type { GennakerTrimState } from '../model/gennaker';
-import { el } from './dom';
+import { overlayOpen } from './chipMenu';
+import { el, isTypingTarget } from './dom';
 import { SCENE } from '../render3d/sceneConfig';
 import { currentLanguage, t } from './i18n';
 import type { LayoutShell } from './layout';
@@ -179,6 +181,29 @@ export function createStepCard(
     id: 'step-card-body',
     'data-testid': 'step-card-body',
   });
+  // M123 (PHASE_CONSOLE_SPEC 11.5): on the console, with no step bar, the card carries the bar's
+  // ▶ Show me and Stop watching at its bottom right.
+  const showMe = el(
+    'button',
+    { type: 'button', class: 'exercise-button', 'data-testid': 'step-card-showme', hidden: '' },
+    [t('exercise.bar.showMe')],
+  );
+  const stopDemo = el(
+    'button',
+    { type: 'button', class: 'exercise-button', 'data-testid': 'step-card-stopdemo', hidden: '' },
+    [t('exercise.bar.stopDemo')],
+  );
+  showMe.addEventListener('click', () =>
+    store.dispatch({ type: 'exercise', command: { demo: 'showMe' } }),
+  );
+  stopDemo.addEventListener('click', () =>
+    store.dispatch({ type: 'exercise', command: { demo: null } }),
+  );
+  const demoButtons = el(
+    'div',
+    { class: 'step-card-demo-buttons', 'data-testid': 'step-card-demo-buttons', hidden: '' },
+    [showMe, stopDemo],
+  );
   const root = el(
     'section',
     {
@@ -187,9 +212,39 @@ export function createStepCard(
       'aria-label': t('exercise.card.label'),
       hidden: '',
     },
-    [headButton, body],
+    [headButton, body, demoButtons],
   );
   top.append(root);
+
+  /** Shows Show me and Stop watching on the console as the bar's head did (`exercise-bar-showme`). */
+  const syncDemoButtons = (state: AppState) => {
+    const run = state.exercise;
+    const playing = run?.demo != null;
+    const onConsole = !stacked() && !root.hidden;
+    const showMeOn =
+      onConsole &&
+      !playing &&
+      run?.status === 'running' &&
+      pilotFor(run.id, run.options.level, state.settings.ropesMode) !== null;
+    const stopOn = onConsole && playing;
+    if (showMe.hidden === showMeOn) showMe.hidden = !showMeOn;
+    if (stopDemo.hidden === stopOn) stopDemo.hidden = !stopOn;
+    const any = showMeOn || stopOn;
+    if (demoButtons.hidden === any) demoButtons.hidden = !any;
+  };
+
+  // Enter presses Show me on the console (11.10a item 6), as the bar's Enter does on a phone.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.defaultPrevented || event.repeat) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (isTypingTarget(event.target) || overlayOpen()) return;
+    if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)
+      return;
+    if (document.querySelector('.welcome-backdrop') !== null) return;
+    if (stacked() || showMe.hidden || store.getState().exercise?.demo != null) return;
+    event.preventDefault();
+    showMe.click();
+  });
 
   let row: Row = 7;
   let built = '';
@@ -377,6 +432,7 @@ export function createStepCard(
       if (!root.hidden) root.hidden = true;
       built = '';
       lastStep = -1;
+      syncDemoButtons(state);
       return;
     }
     const doneNow = run.id === lastId && lastStep >= 0 && run.step > lastStep;
@@ -466,6 +522,7 @@ export function createStepCard(
       built = key;
       body.replaceChildren(...buildBody(def, run));
     }
+    syncDemoButtons(state);
     showFold();
     if (row === 7 && bodyOpen()) {
       for (const { row: target, item } of rows) {

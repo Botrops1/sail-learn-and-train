@@ -7719,3 +7719,59 @@ html[data-layout='console'] .instrument-strip:has(> .conditions-widget:not([hidd
 .conditions-setup[hidden] {
   display: none;
 }
+
+/* ---- M123: exercises on the console (PHASE_CONSOLE_SPEC 11.4, 11.5) ---------------------------- */
+
+/* The step card carries Show me and Stop watching at its bottom right. */
+html[data-layout='console'] .step-card-demo-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+.step-card-demo-buttons[hidden] {
+  display: none;
+}
+
+/* The part a step needs: a slow orange pulsing outline. */
+@keyframes console-need {
+  0%,
+  100% {
+    outline-color: rgb(255 159 28 / 1);
+  }
+  50% {
+    outline-color: rgb(255 159 28 / 0.35);
+  }
+}
+@keyframes console-need-stroke {
+  0%,
+  100% {
+    stroke-opacity: 1;
+  }
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+html[data-layout='console'] [data-need='true']:not(g) {
+  outline: 2px solid var(--console-need);
+  outline-offset: 2px;
+  border-radius: 10px;
+  animation: console-need 2s ease-in-out infinite;
+}
+/* SVG groups have no outline: their outline shape is stroked instead. */
+html[data-layout='console'] g[data-need='true'] .need-shape {
+  stroke: var(--console-need);
+  stroke-width: 3;
+  animation: console-need-stroke 2s ease-in-out infinite;
+}
+/* The rest of the console is dimmed; it still works. */
+html[data-layout='console'] [data-dim='true'] {
+  opacity: 0.5;
+  transition: opacity 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout='console'] [data-need='true']:not(g),
+  html[data-layout='console'] g[data-need='true'] .need-shape {
+    animation: none;
+  }
+}

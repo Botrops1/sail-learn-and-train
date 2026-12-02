@@ -1,6 +1,7 @@
 import { boat, hasFeature } from '../model/boat';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
+import { layoutModeFor } from './layoutMode';
 
 /** The key list dialog (M101, PHASE_FEEDBACK_SPEC 8.4): opened by H, ? or the Settings row. */
 export interface KeyHelp {
@@ -20,11 +21,15 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
   [['A', 'D'], 'keys.bowThruster'],
   [['J', 'L'], 'keys.sternThruster'],
   [['1–4', 'Space', 'Enter'], 'keys.bar'],
+  [['Enter'], 'keys.showMe'],
   [['H', '?'], 'keys.help'],
 ];
 
 /** Whether the boat in use has what a key works (M113: the dinghy has no jib, autopilot or thrusters). */
-function keyApplies(text: StringKey): boolean {
+function keyApplies(text: StringKey, onConsole: boolean): boolean {
+  // M123: the step bar is the phone's; on the console Enter presses the step card's Show me.
+  if (text === 'keys.bar') return !onConsole;
+  if (text === 'keys.showMe') return onConsole;
   if (text === 'keys.jib') return hasFeature('jib');
   if (text === 'keys.autopilot') return hasFeature('autopilot');
   if (text === 'keys.engine') return hasFeature('engine');
@@ -61,7 +66,8 @@ export function createKeyHelp(): KeyHelp {
     if (backdrop) return;
     returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const list = el('dl', { class: 'key-list' });
-    for (const [caps, text] of ROWS.filter(([, key]) => keyApplies(key))) {
+    const onConsole = layoutModeFor(innerWidth, innerHeight) === 'console';
+    for (const [caps, text] of ROWS.filter(([, key]) => keyApplies(key, onConsole))) {
       list.append(
         el(
           'dt',

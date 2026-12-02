@@ -71,7 +71,8 @@ export function createConsoleEngine(store: Store): HTMLElement {
     { passive: false },
   );
 
-  const column = el('div', { class: 'engine-column' }, [
+  // What an exercise step outlines (PHASE_CONSOLE_SPEC 11.3): the lever and Start / Stop.
+  const column = el('div', { class: 'engine-column', 'data-target': 'engine' }, [
     el('div', { class: 'engine-lever-box' }, [
       el('div', { class: 'engine-lever-row' }, [
         // The neutral band is shaded across the middle of the track (`neutralBandPct` each side).
@@ -107,10 +108,11 @@ export function createConsoleEngine(store: Store): HTMLElement {
   });
   if (hasAnyThruster()) {
     controls.append(
-      el('div', { class: 'engine-thrusters', 'data-testid': 'thrusters-block' }, [
-        createThrusterPair(store, 'section'),
-        thrusterStatus,
-      ]),
+      el(
+        'div',
+        { class: 'engine-thrusters', 'data-testid': 'thrusters-block', 'data-target': 'thrusters' },
+        [createThrusterPair(store, 'section'), thrusterStatus],
+      ),
     );
   }
 
