@@ -86,7 +86,12 @@ export function installErrorBanner(host: HTMLElement): (error: unknown) => void 
     close.addEventListener('click', () => banner.remove());
     host.prepend(banner);
   };
-  window.addEventListener('error', (event) => report(event.error ?? event.message));
+  window.addEventListener('error', (event) => {
+    // Not a bug: the browser says a size change waits for the next frame (owner's PR #311 preview:
+    // switching to Sailing on a computer showed the banner for it).
+    if (event.error == null && /^ResizeObserver loop/.test(String(event.message))) return;
+    report(event.error ?? event.message);
+  });
   window.addEventListener('unhandledrejection', (event) => report(event.reason));
   return report;
 }
