@@ -151,6 +151,10 @@ export function createCompactStation(
       tabindex: '0',
       'data-key': spec.key,
       'data-rope-id': spec.ropeId,
+      // What an exercise step outlines (PHASE_CONSOLE_SPEC 11.3): the clutch, or a lead's winch row.
+      'data-target': isLead
+        ? `winch:${station}:${winchId}:${spec.key}`
+        : `clutch:${station}:${spec.key}`,
     });
     const lines = labelLines(spec.label);
     const texts = lines.map((line, i) =>
@@ -172,7 +176,7 @@ export function createCompactStation(
       width: unit,
       height: D.clutchHeight,
       rx: 8,
-      class: isLead ? 'clutch-body cc-lead-body' : 'clutch-body',
+      class: isLead ? 'clutch-body cc-lead-body need-shape' : 'clutch-body need-shape',
     });
     const stripe = svg('rect', {
       x: x + 4,
@@ -263,9 +267,14 @@ export function createCompactStation(
   });
 
   // The winch: the drum with the turns as rings, the self-tailer's jaw on top.
-  const winchGroup = svg('g', { class: 'real-winch', 'data-part-id': winchId });
+  // The winch answers every rope of its station (`winch:<station>:<winch>:<key>`, 11.3).
+  const winchGroup = svg('g', {
+    class: 'real-winch',
+    'data-part-id': winchId,
+    'data-target': specs.map((spec) => `winch:${station}:${winchId}:${spec.key}`).join(' '),
+  });
   const ringLayer = svg('g', { class: 'real-rings' });
-  const drum = svg('circle', { cx, cy, r, class: 'real-drum' });
+  const drum = svg('circle', { cx, cy, r, class: 'real-drum need-shape' });
   const jaw = svg('circle', { cx, cy, r: D.winch.jaw, class: 'real-jaw' });
   const toHand = svg('line', { class: 'real-tail', 'stroke-width': 5, 'stroke-linecap': 'round' });
   const handKnob = svg('circle', { r: 7, class: 'real-knob' });

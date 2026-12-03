@@ -1194,6 +1194,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Baugpropell til babord / styrbord (havnemodus) |
 | keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Akterpropell til babord / styrbord (havnemodus) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | I en øvelse: trinnlinjens rader, knappene deres og Vis meg |
+| keys.showMe | Enter: Show me (in an exercise) | Enter: Vis meg (i en øvelse) |
 | keys.help | Show or hide this list | Vis eller skjul denne listen |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R og F styrer skjøtene i enkel modus. I realistisk modus styrer du dem ved vinsjene. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Tastene gjør ingenting mens du skriver i et felt eller mens appen seiler en øvelse for deg. |

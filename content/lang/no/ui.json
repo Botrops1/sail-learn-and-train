@@ -1187,6 +1187,7 @@
   "keys.bowThruster": "Baugpropell til babord / styrbord (havnemodus)",
   "keys.sternThruster": "Akterpropell til babord / styrbord (havnemodus)",
   "keys.bar": "I en øvelse: trinnlinjens rader, knappene deres og Vis meg",
+  "keys.showMe": "Enter: Vis meg (i en øvelse)",
   "keys.help": "Vis eller skjul denne listen",
   "keys.noteRopes": "W, S, R og F styrer skjøtene i enkel modus. I realistisk modus styrer du dem ved vinsjene.",
   "keys.noteOff": "Tastene gjør ingenting mens du skriver i et felt eller mens appen seiler en øvelse for deg.",

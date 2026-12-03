@@ -5,6 +5,7 @@ import { overlayOpen } from './chipMenu';
 import { isTypingTarget } from './dom';
 import { helmCovered } from './helmAway';
 import type { KeyHelp } from './keyHelp';
+import { layoutModeFor } from './layoutMode';
 
 /**
  * Keys on a computer (M101, PHASE_FEEDBACK_SPEC 8): ← → steer, W / S the mainsheet, R / F the
@@ -21,7 +22,13 @@ const SHEET_KEYS: Record<string, readonly [ControlId, 1 | -1]> = {
 };
 
 /** What a key press does, or null. Pure: reads the state, dispatches nothing. */
-export function keyAction(code: string, key: string, shift: boolean, state: AppState): KeyResult {
+export function keyAction(
+  code: string,
+  key: string,
+  shift: boolean,
+  state: AppState,
+  onConsole = false,
+): KeyResult {
   const helpKey = code === 'KeyH' || key === '?';
   if (helpKey) return 'help';
   const run = state.exercise;
@@ -35,8 +42,8 @@ export function keyAction(code: string, key: string, shift: boolean, state: AppS
   };
 
   if (code === 'ArrowLeft' || code === 'ArrowRight') {
-    // In an exercise the step bar owns ← and →.
-    if (run !== null) return null;
+    // In an exercise the phone's step bar owns ← and →; the console has no bar (PHASE_CONSOLE_SPEC 11.6).
+    if (run !== null && !onConsole) return null;
     const direction = code === 'ArrowLeft' ? -1 : 1;
     if (state.autopilot.mode !== 'off') {
       const { smallStepDeg, largeStepDeg } = boat.physics.autopilot;
@@ -86,7 +93,8 @@ export function createKeyboard(store: Store, help: KeyHelp): void {
     // Another handler (the exercise bar's) used the key.
     if (event.defaultPrevented) return;
 
-    const result = keyAction(event.code, event.key, event.shiftKey, store.getState());
+    const onConsole = layoutModeFor(innerWidth, innerHeight) === 'console';
+    const result = keyAction(event.code, event.key, event.shiftKey, store.getState(), onConsole);
     if (result === null) return;
     if (result === 'help') {
       // Another dialog (the welcome card, the language dialog) keeps the key list shut.

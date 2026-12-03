@@ -256,106 +256,40 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 5. Keys on a computer.
+  // 5. Keys on a computer (M123, PHASE_CONSOLE_SPEC 11.6): the step bar's 1–4 and Space do
+  //    nothing on the console; W / S work the main sheet as always.
   {
     const { context, page } = await openPage(
       wide,
       'm79 keys',
-      '?m=exercise&ex=points-of-sail&step=1&debug=1',
+      '?m=exercise&ex=leave-berth&step=1&debug=1',
       { testClock: true },
     );
     await start(page);
     await page.evaluate(() => document.activeElement?.blur());
-    await shot(page, 'm79-wide-pos-step1');
-    const before = (await read(page)).controls.ctl_mainsheet;
+    await shot(page, 'm79-wide-leave-step1');
+    const lines = (await read(page)).lines;
     await page.keyboard.press('1');
-    for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    const lines2 = (await read(page)).lines;
+    const before = (await read(page)).controls.ctl_mainsheet;
+    await page.keyboard.press('KeyW');
     const after = (await read(page)).controls.ctl_mainsheet;
-    const hasKeys = await tid(page, 'bar-keys').isVisible();
     check(
-      'keys: 1 then ← × 4 haul the main sheet in 4 steps',
-      Math.round(before - after) === 4 && hasKeys,
-      `${before} → ${after}, keys hint ${hasKeys}`,
-    );
-    await context.close();
-
-    const leave = await openPage(
-      wide,
-      'm79 keys leave berth',
-      '?m=exercise&ex=leave-berth&step=1&debug=1',
-      { testClock: true },
-    );
-    await start(leave.page);
-    await leave.page.evaluate(() => document.activeElement?.blur());
-    await shot(leave.page, 'm79-wide-leave-step1');
-    const lines = (await read(leave.page)).lines;
-    await leave.page.keyboard.press('Space');
-    await leave.page.waitForTimeout(300);
-    const lines2 = (await read(leave.page)).lines;
-    check(
-      'keys: Space lets go the lazy line',
-      lines.includes('ll') && !lines2.includes('ll'),
-      `${lines} → ${lines2}`,
-    );
-    problems.push(...(await auditPage(leave.page, 'm79 wide bar')));
-    await leave.context.close();
-  }
-
-  // 5b. The side-by-side layout (a tablet, a small laptop): the bar fits and clears the chip row
-  //     and the mini-map.
-  {
-    const side = viewports[1];
-    const { context, page } = await openPage(
-      side,
-      'm79 side layout',
-      '?m=exercise&ex=leave-berth&step=1&debug=1',
-      { testClock: true },
-    );
-    await start(page);
-    await shot(page, 'm79-side-leave-step1');
-    const fit = await page.evaluate(() => {
-      const box = (selector) => {
-        const node = document.querySelector(selector);
-        if (!node || node.hidden || node.offsetParent === null) return null;
-        const r = node.getBoundingClientRect();
-        return { l: r.left, t: r.top, r: r.right, b: r.bottom };
-      };
-      const bar = box('[data-testid="exercise-bar"]');
-      const others = ['[data-testid="view-bottom"]', '[data-testid="mini-map"]'].map(box);
-      const hits = (a, b) => a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-      const view = box('[data-testid="exercise-bar"]') && box('.view');
-      const node = document.querySelector('[data-testid="exercise-bar"]');
-      return {
-        bar,
-        view,
-        overlaps: others.some((o) => hits(bar, o)),
-        overflow: [...node.querySelectorAll('*')].some((n) => n.scrollWidth > n.clientWidth + 1),
-        scroll: document.documentElement.scrollWidth > window.innerWidth + 1,
-      };
-    });
-    const inside =
-      fit.bar &&
-      fit.view &&
-      fit.bar.l >= fit.view.l &&
-      fit.bar.r <= fit.view.r &&
-      fit.bar.b <= fit.view.b;
-    check(
-      'side layout: the bar fits the view and clears the chip row and the mini-map',
-      Boolean(inside && !fit.overlaps && !fit.overflow && !fit.scroll),
-      JSON.stringify(fit),
+      'keys on the console: 1 and Space do nothing, W hauls the main sheet',
+      JSON.stringify(lines) === JSON.stringify(lines2) && after < before,
+      `lines ${lines} → ${lines2}, main ${before} → ${after}`,
     );
     await context.close();
   }
 
-  // 5c. A computer (owner, PR 168): the bar does not push the chip row and the mini-map up. They
-  //     stay where they were before Start; on a big screen the bar stands in the same bottom row.
-  for (const size of [
-    { name: 'wide-1440x900', width: 1440, height: 900, row: false }, // the sails pill shares the row (M120): the bar stands just above it
-    { name: 'big-2200x1000', width: 2200, height: 1000, row: true },
-  ]) {
+  // 5b/5c. The console (M123, PHASE_CONSOLE_SPEC 11.5): there is no step bar on a computer or
+  //     tablet; the chip row and the mini-map stay where they were before Start.
+  for (const size of [viewports[1], { name: 'big-2200x1000', width: 2200, height: 1000 }]) {
     const { context, page } = await openPage(
       size,
-      `m79 bottom row ${size.name}`,
+      `m79 console ${size.name}`,
       '?m=exercise&ex=points-of-sail&step=1&debug=1',
       { testClock: true },
     );
@@ -364,43 +298,27 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
         const rect = (node) => {
           if (!node || node.hidden || node.offsetParent === null) return null;
           const r = node.getBoundingClientRect();
-          return {
-            l: Math.round(r.left),
-            t: Math.round(r.top),
-            r: Math.round(r.right),
-            b: Math.round(r.bottom),
-          };
+          return { l: Math.round(r.left), t: Math.round(r.top) };
         };
         const chips = [...document.querySelectorAll('.view-bottom > *')].map(rect).filter(Boolean);
         return {
           mini: rect(document.querySelector('[data-testid="mini-map"]')),
           chipTop: chips.length ? Math.min(...chips.map((c) => c.t)) : null,
-          chipLeft: chips.length ? Math.min(...chips.map((c) => c.l)) : null,
           bar: rect(document.querySelector('[data-testid="exercise-bar"]')),
-          place: document.querySelector('[data-testid="exercise-stack"]')?.dataset.place,
         };
       });
     const before = await bottoms();
     await start(page);
     await page.waitForTimeout(500);
     const after = await bottoms();
-    const sameRow =
-      JSON.stringify(before.mini) === JSON.stringify(after.mini) &&
-      before.chipTop === after.chipTop;
-    const hits = (a, b) => a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-    const clear =
-      after.bar &&
-      !hits(after.bar, after.mini) &&
-      !(after.chipLeft !== null && after.bar.r > after.chipLeft && after.bar.b > after.chipTop);
-    const placed = size.row
-      ? after.place === 'row' && after.bar && after.bar.b > after.chipTop
-      : after.place === 'above';
     check(
-      `computer ${size.name}: the chip row and the mini-map stay at the bottom`,
-      Boolean(sameRow && clear && placed),
+      `console ${size.name}: no step bar, the chip row and the mini-map stay at the bottom`,
+      after.bar === null &&
+        JSON.stringify(before.mini) === JSON.stringify(after.mini) &&
+        before.chipTop === after.chipTop,
       `before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`,
     );
-    await shot(page, `m79-${size.name}-bottom-row`);
+    await shot(page, `m79-${size.name}-console`);
     await context.close();
   }
 

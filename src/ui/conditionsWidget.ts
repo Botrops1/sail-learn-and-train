@@ -84,6 +84,7 @@ export function createConditionsWidget(store: Store, menu: ConsoleMenu): HTMLEle
       type: 'button',
       class: 'conditions-widget',
       'data-testid': 'conditions-widget',
+      'data-target': 'wind',
       'aria-expanded': 'false',
       'aria-controls': 'console-drawer',
     },

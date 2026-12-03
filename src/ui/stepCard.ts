@@ -1,5 +1,6 @@
 import type { AppState, Store } from '../app/store';
 import { demoCardKind } from '../app/exerciseBar';
+import { pilotFor } from '../app/exercisePilots';
 import type { ExerciseRun } from '../app/exerciseRun';
 import { alertTimeText } from '../model/alerts';
 import { controlView } from './ropeControls';
@@ -14,7 +15,8 @@ import {
   type TargetRow,
 } from '../model/exercises';
 import type { GennakerTrimState } from '../model/gennaker';
-import { el } from './dom';
+import { overlayOpen } from './chipMenu';
+import { el, isTypingTarget } from './dom';
 import { SCENE } from '../render3d/sceneConfig';
 import { currentLanguage, t } from './i18n';
 import type { LayoutShell } from './layout';
@@ -179,6 +181,29 @@ export function createStepCard(
     id: 'step-card-body',
     'data-testid': 'step-card-body',
   });
+  // M123 (PHASE_CONSOLE_SPEC 11.5): on the console, with no step bar, the card carries the bar's
+  // ▶ Show me and Stop watching at its bottom right.
+  const showMe = el(
+    'button',
+    { type: 'button', class: 'exercise-button', 'data-testid': 'step-card-showme', hidden: '' },
+    [t('exercise.bar.showMe')],
+  );
+  const stopDemo = el(
+    'button',
+    { type: 'button', class: 'exercise-button', 'data-testid': 'step-card-stopdemo', hidden: '' },
+    [t('exercise.bar.stopDemo')],
+  );
+  showMe.addEventListener('click', () =>
+    store.dispatch({ type: 'exercise', command: { demo: 'showMe' } }),
+  );
+  stopDemo.addEventListener('click', () =>
+    store.dispatch({ type: 'exercise', command: { demo: null } }),
+  );
+  const demoButtons = el(
+    'div',
+    { class: 'step-card-demo-buttons', 'data-testid': 'step-card-demo-buttons', hidden: '' },
+    [showMe, stopDemo],
+  );
   const root = el(
     'section',
     {
@@ -187,9 +212,41 @@ export function createStepCard(
       'aria-label': t('exercise.card.label'),
       hidden: '',
     },
-    [headButton, body],
+    // The title row: on the console Show me stands beside the step's text (`display: contents`
+    // elsewhere), so only the hint scrolls when the card is short.
+    [el('div', { class: 'step-card-top' }, [headButton, demoButtons]), body],
   );
   top.append(root);
+
+  /** Shows Show me and Stop watching on the console as the bar's head did (`exercise-bar-showme`). */
+  const syncDemoButtons = (state: AppState) => {
+    const run = state.exercise;
+    const playing = run?.demo != null;
+    const onConsole = !stacked() && !root.hidden;
+    const showMeOn =
+      onConsole &&
+      !playing &&
+      run?.status === 'running' &&
+      pilotFor(run.id, run.options.level, state.settings.ropesMode) !== null;
+    const stopOn = onConsole && playing;
+    if (showMe.hidden === showMeOn) showMe.hidden = !showMeOn;
+    if (stopDemo.hidden === stopOn) stopDemo.hidden = !stopOn;
+    const any = showMeOn || stopOn;
+    if (demoButtons.hidden === any) demoButtons.hidden = !any;
+  };
+
+  // Enter presses Show me on the console (11.10a item 6), as the bar's Enter does on a phone.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.defaultPrevented || event.repeat) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (isTypingTarget(event.target) || overlayOpen()) return;
+    if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)
+      return;
+    if (document.querySelector('.welcome-backdrop') !== null) return;
+    if (stacked() || showMe.hidden || store.getState().exercise?.demo != null) return;
+    event.preventDefault();
+    showMe.click();
+  });
 
   let row: Row = 7;
   let built = '';
@@ -219,6 +276,7 @@ export function createStepCard(
    */
   const fit = () => {
     const view = root.closest('.view');
+    if (!stacked() && view instanceof HTMLElement) fitConsole(view);
     if (!stacked() || body.hidden || root.hidden || !view) {
       if (body.style.maxHeight !== '') body.style.maxHeight = '';
       if (body.style.overflowY !== '') body.style.overflowY = '';
@@ -230,6 +288,34 @@ export function createStepCard(
     const height = `${Math.max(48, Math.floor(limit - used - 4))}px`;
     if (body.style.maxHeight !== height) body.style.maxHeight = height;
     body.style.overflowY = 'auto';
+  };
+  /**
+   * On the console the card stands in the right third of the 3D view (owner, PR #311): under the
+   * top row and the console menu, over the chip row, so the boat, the mini-map and the widgets stay
+   * clear. Its text scrolls inside; Show me stays at its foot. CSS places it from these two values.
+   */
+  const fitConsole = (view: HTMLElement) => {
+    if (root.hidden) return;
+    const area = top.getBoundingClientRect();
+    let upper = area.top;
+    for (const child of Array.from(top.children)) {
+      if (child === root || !(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
+      upper = Math.max(upper, child.getBoundingClientRect().bottom);
+    }
+    const menu = view.querySelector('.console-menu');
+    if (menu instanceof HTMLElement && menu.offsetHeight > 0)
+      upper = Math.max(upper, menu.getBoundingClientRect().bottom);
+    const chips = view.querySelector('.view-bottom');
+    const lower =
+      chips instanceof HTMLElement && chips.offsetHeight > 0
+        ? chips.getBoundingClientRect().top
+        : view.getBoundingClientRect().bottom;
+    const topPx = `${Math.round(upper + 8 - area.top)}px`;
+    const maxPx = `${Math.max(96, Math.floor(lower - 8 - (upper + 8)))}px`;
+    if (root.style.getPropertyValue('--step-card-top') !== topPx)
+      root.style.setProperty('--step-card-top', topPx);
+    if (root.style.getPropertyValue('--step-card-max-h') !== maxPx)
+      root.style.setProperty('--step-card-max-h', maxPx);
   };
   headButton.addEventListener('click', () => {
     if (row === 5 || row === 6) {
@@ -377,6 +463,7 @@ export function createStepCard(
       if (!root.hidden) root.hidden = true;
       built = '';
       lastStep = -1;
+      syncDemoButtons(state);
       return;
     }
     const doneNow = run.id === lastId && lastStep >= 0 && run.step > lastStep;
@@ -466,6 +553,7 @@ export function createStepCard(
       built = key;
       body.replaceChildren(...buildBody(def, run));
     }
+    syncDemoButtons(state);
     showFold();
     if (row === 7 && bodyOpen()) {
       for (const { row: target, item } of rows) {
@@ -478,7 +566,18 @@ export function createStepCard(
     }
   };
   // The strip and the time widget change height (a wrapped badge): the card moves, so it fits again.
-  new ResizeObserver(() => requestAnimationFrame(fit)).observe(top);
+  const refit = new ResizeObserver(() => requestAnimationFrame(fit));
+  refit.observe(top);
+  // On the console the card also keeps clear of the menu and the chip row (built after the card).
+  requestAnimationFrame(() => {
+    const view = root.closest('.view');
+    for (const node of [
+      view,
+      view?.querySelector('.console-menu'),
+      view?.querySelector('.view-bottom'),
+    ])
+      if (node) refit.observe(node);
+  });
   sync(store.getState());
   store.subscribe(sync);
   layout.onChange(() => sync(store.getState()));

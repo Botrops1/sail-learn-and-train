@@ -1187,6 +1187,7 @@
   "keys.bowThruster": "Bow thruster to port / starboard (Harbour mode)",
   "keys.sternThruster": "Stern thruster to port / starboard (Harbour mode)",
   "keys.bar": "In an exercise: the step bar's rows, its buttons and Show me",
+  "keys.showMe": "Enter: Show me (in an exercise)",
   "keys.help": "Show or hide this list",
   "keys.noteRopes": "W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches.",
   "keys.noteOff": "Keys do nothing while you type in a field or while the app sails an exercise for you.",

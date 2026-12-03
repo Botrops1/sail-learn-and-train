@@ -87,6 +87,7 @@ export function createAutopilotPanel(store: Store, { heading = true } = {}): HTM
     type: 'button',
     class: 'segment autopilot-tack',
     'data-testid': 'autopilot-tack',
+    'data-target': 'autopilot:tack',
   });
   tack.addEventListener('click', () => store.dispatch({ type: 'autopilot', command: 'tack' }));
 
@@ -106,10 +107,13 @@ export function createAutopilotPanel(store: Store, { heading = true } = {}): HTM
       ...(heading ? [el('h3', { class: 'section-title' }, [t('autopilot.label')])] : []),
       el(
         'div',
-        { class: 'segments autopilot-modes' },
+        { class: 'segments autopilot-modes', 'data-target': 'autopilot:mode' },
         modeButtons.map((m) => m.button),
       ),
-      el('div', { class: 'segments autopilot-turns' }, [...turnButtons, tack]),
+      el('div', { class: 'segments autopilot-turns', 'data-target': 'autopilot:turn' }, [
+        ...turnButtons,
+        tack,
+      ]),
       status,
       notice,
     ],

@@ -151,6 +151,8 @@ export function createConsoleWheel(store: Store): HTMLElement {
     'aria-valuenow': '0',
     'data-testid': 'wheel-drag',
     'data-part-id': 'part_rudder',
+    // What an exercise step outlines here (PHASE_CONSOLE_SPEC 11.3).
+    'data-target': 'control:ctl_rudder',
   });
   grip.append(drawing);
   const angle = el('span', { class: 'wheel-angle', 'data-testid': 'wheel-angle' });

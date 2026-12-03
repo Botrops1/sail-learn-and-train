@@ -588,10 +588,10 @@ function buildRealistic(
       el('div', { class: 'control-head' }, [
         el('span', { class: 'control-name' }, [t('real.handle.title')]),
       ]),
-      handleWhere,
-      handleAlert,
-      handleMeta,
-      handleActions,
+      // On the console the crank buttons come first, as the line's (a note must not move them).
+      ...(forConsole
+        ? [handleActions, handleWhere, handleAlert, handleMeta]
+        : [handleWhere, handleAlert, handleMeta, handleActions]),
     ],
   );
 
@@ -699,7 +699,9 @@ function buildRealistic(
       'aria-label': t('ropes.strip.label'),
     },
     forConsole
-      ? [stripAlert, stripStrain, stripStatus, stripOther, goThere, actions]
+      ? // The buttons come first: a message that appears while Winch in is held (Coming in., the
+        // winch load) must not push them down under the finger (owner, PR #311).
+        [goThere, actions, stripAlert, stripStrain, stripStatus, stripOther]
       : [stripTitle, stripAlert, stripStatus, stripOther, goThere, actions, more],
   );
   const empty = el('p', { class: 'strip-empty' }, [t('real.strip.empty')]);

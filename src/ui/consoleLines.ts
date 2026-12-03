@@ -260,12 +260,21 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
     () => step(1),
   );
   const fill = el('span', { class: 'console-line-fill' });
-  const element = el('div', { class: 'console-line', 'data-testid': testid, 'data-control': id }, [
-    name,
-    value,
-    el('span', { class: 'console-line-steps' }, [less, more]),
-    el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [fill]),
-  ]);
+  const element = el(
+    'div',
+    {
+      class: 'console-line',
+      'data-testid': testid,
+      'data-control': id,
+      'data-target': `control:${id}`,
+    },
+    [
+      name,
+      value,
+      el('span', { class: 'console-line-steps' }, [less, more]),
+      el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [fill]),
+    ],
+  );
   // The mouse wheel: down is the + direction, one step per wheel event.
   element.addEventListener(
     'wheel',
@@ -357,6 +366,8 @@ export function createConsoleLines(
     type: 'button',
     class: 'station-walk',
     'data-testid': `station-walk-${side}`,
+    // Outlined when a clutch or winch of this side is needed and the captain is elsewhere (11.4).
+    'data-target': `walk:${side}`,
   });
   walk.addEventListener('click', () =>
     store.dispatch({ type: 'realistic', action: { type: 'station', station: side } }),

@@ -57,11 +57,15 @@ export function createHarbourPanel(store: Store): HTMLElement[] {
     );
     return { out, input };
   });
-  const group = el('fieldset', { class: 'field segmented', 'data-testid': 'fenders' }, [
-    el('legend', {}, [t('harbour.fenders')]),
-    el('p', { class: 'hint explain' }, [t('harbour.fenders.explain')]),
-    options,
-  ]);
+  const group = el(
+    'fieldset',
+    { class: 'field segmented', 'data-testid': 'fenders', 'data-target': 'fenders' },
+    [
+      el('legend', {}, [t('harbour.fenders')]),
+      el('p', { class: 'hint explain' }, [t('harbour.fenders.explain')]),
+      options,
+    ],
+  );
   const hint = el('p', { class: 'hint', 'data-testid': 'fenders-hint' }, [
     t('harbour.fenders.hint'),
   ]);
@@ -145,6 +149,7 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
     {
       class: 'line-row field',
       'data-testid': `line-${code}${suffix}`,
+      'data-target': `line:${code}`,
       'data-part-id': LINE_ROPE_IDS[code],
     },
     [

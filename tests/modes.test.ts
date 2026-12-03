@@ -241,7 +241,14 @@ describe('an exercise hides the sections it does not use (owner, PR 144)', () =>
       expect(sectionAvailable(id, setup), id).toBe(true);
     }
     for (const id of ['engine', 'place', 'anchor', 'harbour', 'status'] as const) {
-      expect(sectionAvailable(id, setup), id).toBe(false);
+      expect(sectionAvailable(id, setup, 'stacked'), id).toBe(false);
+    }
+    // M123 (PHASE_CONSOLE_SPEC 11.5): on the console only drawers follow the list; blocks stay.
+    for (const id of ['place', 'status'] as const) {
+      expect(sectionAvailable(id, setup, 'console'), id).toBe(false);
+    }
+    for (const id of ['engine', 'anchor', 'harbour', 'ropes'] as const) {
+      expect(sectionAvailable(id, setup, 'console'), id).toBe(true);
     }
     expect(sectionAvailable('mode', setup, 'stacked')).toBe(true);
     expect(sectionAvailable('settings', setup, 'stacked')).toBe(true);

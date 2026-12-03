@@ -252,8 +252,11 @@ export function sectionAvailable(
   state: AppState,
   layout: LayoutKind = 'console',
 ): boolean {
-  // Owner, PR 144: while an exercise is loaded the sections it does not use are hidden.
-  if (state.exercise && id !== 'mode' && id !== 'exercises' && id !== 'settings') {
+  // Owner, PR 144: while an exercise is loaded the sections it does not use are hidden. On the
+  // console (M123, PHASE_CONSOLE_SPEC 11.5) only drawers follow it: every block stays shown.
+  const spot = layout === 'console' ? consolePlace(id, state.settings.ropesMode) : null;
+  const inBlock = spot !== null && !('drawer' in spot);
+  if (state.exercise && !inBlock && id !== 'mode' && id !== 'exercises' && id !== 'settings') {
     const kept = exerciseDef(state.exercise.id)?.sections;
     if (kept && !kept.includes(id)) return false;
   }

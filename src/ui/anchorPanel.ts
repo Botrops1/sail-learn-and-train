@@ -126,7 +126,10 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
   const partId = suffix === '-helm' ? 'fit_windlass_remote' : 'fit_anchor_windlass';
   const down = holdButton(store, 'down', id('windlass-down'), partId);
   const up = holdButton(store, 'up', id('windlass-up'), partId);
-  const buttons = el('div', { class: 'windlass-buttons real-actions' }, [down, up]);
+  const buttons = el('div', { class: 'windlass-buttons real-actions', 'data-target': 'windlass' }, [
+    down,
+    up,
+  ]);
   const counter = el('p', {
     class: 'chain-counter',
     'data-testid': id('chain-counter'),

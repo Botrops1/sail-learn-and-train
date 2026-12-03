@@ -766,6 +766,7 @@ export function markTargets(root: ParentNode, targets: readonly ConsoleTarget[])
 
 - **No step bar.** `createExerciseBar` shows nothing on the console layout (`barShown(state) && layoutKindOf(viewport) === 'stacked'` …): its stack is `hidden` and `--exercise-stack-h` is 0; the phone is unchanged.
 - **The step card** (`stepCard.ts`) on the console gets, at its bottom right, the buttons the bar's head had: ▶ Show me (`data-testid="step-card-showme"`, same action and rules as `exercise-bar-showme`) and, while the app plays, Stop (`step-card-stopdemo`, as `exercise-bar-stopdemo`). "All controls" (`exercise-bar-all`) has no place on the console (every control is visible).
+- **Where the step card stands on the console** (owner, after testing the PR on the unfolded Fold; decided in the M123 PR): in the right third of the 3D view, under the top row and the console menu and over the chip row, so the boat, the mini-map and the widgets stay clear. Show me and Stop watching stand beside the step's text (not at the card's foot); the hint scrolls inside the card. In Realistic, the console's line and handle buttons come before their messages, so a message that appears while Winch in is held does not move the button under the finger; those messages are light text on a dark tint (the console is dark in both themes).
 - **Every block stays shown** during a run on the console: the rule "a loaded exercise hides every section not in `def.sections`" applies on the console only to drawers (their menu items hide); sections in blocks or `replacedBy` are never hidden by it (`sectionAvailable(id, state, 'console')` skips the `def.sections` test for them).
 - **The Exercises drawer** opens when the mode becomes Exercise (M119), stays open through the setup card, **closes when the run starts** (status becomes `running`; the step card carries the step), and opens again on `done` or `failed` (the debrief).
 
@@ -828,6 +829,17 @@ The step card's buttons use the bar's strings `exercise.bar.showMe` "▶ Show me
 PR: `Closes #300`. Done when an exercise on the console shows no step bar, outlines exactly the targets of 11.2 with the pulse of 11.4, dims the other blocks, brings a hidden target into view, the step card carries Show me, the keys of 11.6 work, every test of 11.8 and check of 11.9 passes, `npm run check` passes and CI is green.
 
 Not in this milestone: lighting the part on the 3D boat (part B); new exercise data fields.
+
+### 11.12 Decided in the M123 PR (recommended; merging accepts it)
+
+1. **The clutch and winch targets are on the compact drawing.** The console draws its stations with `src/ui/stationCompact.ts` (9.10 item 8), not `stationDrawing.ts`, so the `data-target`s and the `need-shape` class of 11.3 and 11.10a item 7 are set there: each clutch group answers `clutch:<station>:<key>`, a gennaker lead `winch:<station>:<winch>:<key>`, and the winch group every `winch:` id of its station. The phone's big drawing is not outlined (the phone has the step bar).
+2. **The walk button is a target of its own.** The Realistic away list's `station-walk-<side>` carries `data-target="walk:<side>"`; while a clutch or winch target is at a side the captain is not standing at (or still walking to), `walk:<side>` is added to the step's targets, so the button is outlined and its block is not dimmed. The helm's away layer (`helm-layer`) is not outlined: the wheel and engine blocks holding the target stay undimmed and their "Go to the helm" button is inside them.
+3. **The autopilot's −10…+10 group holds the Tack button**, so `autopilot:turn` outlines Tack with it (one group of buttons on the block, as drawn since M120); `autopilot:tack` alone outlines only Tack.
+4. **Marking runs on every store change** (as 11.4 says), but writes an attribute only when it changes, so a frame with nothing new touches no element.
+5. **The Exercises drawer opens again on done or failed only on the console**, and only after a run (a link that opens a finished run does not open it).
+6. **The sections an exercise leaves out** are still hidden on the phone; on the console `sectionAvailable(id, state, 'console')` skips the test for the sections in a block or replaced by one (wheel, engine, lines, harbour gear and anchor), so a run never hides a block.
+7. **Older checks.** The step bar's checks on a computer are gone or moved to the console: `shots-m79` checks 5, 5b and 5c now check that the console has no bar, that 1 and Space do nothing there and W still works, and that the chip row and mini-map keep their place; `shots-m82` check 4 (the bar's keys after a click on a computer) is deleted; `shots-m93` check 5 (foldable) expects one box and no bar. `shots-m37` lines 267–291 check the time bar and stay. The other exercise checks that start runs with Do it myself (m81, m108, m118) run on the phone and are unchanged.
+8. **Russian key text.** `keys.showMe` in Russian says «Ввод» for Enter (the Latin word is not allowed in a Russian screen text).
 
 ## 12. M124: What you are doing, and controls
 
