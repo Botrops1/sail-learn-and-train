@@ -226,6 +226,8 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     await showSection(page, 'conditions');
     await page.locator('label:has([data-testid="boat-mode-sailing"])').click();
     await page.waitForTimeout(500);
+    // The history opens only on a tap (owner, PR #311).
+    await page.getByTestId('alert-chip').click();
     await items(page).first().getByTestId('alert-learn').click();
     await page.waitForTimeout(500);
     const drawer = await page.evaluate(
