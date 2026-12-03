@@ -174,33 +174,35 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // A wide window (computer): open at the start as a small overlay under the top row, at the
-  // left; the × button closes it to the Attention button. Narrower side-by-side windows (the
-  // foldable, the phone held sideways) start folded.
-  for (const [viewport, name, wide] of [
-    [desktop, 'desktop', true],
-    [foldable, 'foldable', false],
-    [landscape, 'landscape', false],
+  // Every window starts folded; the card opens only when the Attention button is tapped (owner,
+  // PR #311), under that button; the × button closes it to the Attention button.
+  for (const [viewport, name] of [
+    [desktop, 'desktop'],
+    [foldable, 'foldable'],
+    [landscape, 'landscape'],
   ]) {
     const { context, page } = await openPage(viewport, `m36 ${name}`, BOAT);
-    check(
-      `${name}: the history starts ${wide ? 'open' : 'folded'}`,
-      (await cardOpen(page)) === wide,
-      'alert-centre',
-    );
-    if (!wide) await page.getByTestId('alert-chip').click();
+    // The console places its frame on the next animation frame after the page is built.
+    await page.waitForTimeout(500);
+    check(`${name}: the history starts folded`, !(await cardOpen(page)), 'alert-centre');
+    await page.getByTestId('alert-chip').click();
     check(`${name}: the history is open now`, await cardOpen(page), 'alert-centre');
     const card = await box(page, 'alert-centre');
-    const strip = await box(page, 'view-top');
+    // The console: under the Attention button; a phone (its button is in the bottom row): under
+    // the top row.
+    const onConsole = await page.evaluate(
+      () => document.documentElement.dataset.layout === 'console',
+    );
+    const chip = await box(page, onConsole ? 'alert-chip' : 'view-top');
     check(
-      `${name}: the card is inside the view, under the top row`,
+      `${name}: the card is inside the view, under the Attention button (phone: the top row)`,
       !!card &&
-        !!strip &&
-        card.y >= strip.y + strip.height &&
+        !!chip &&
+        card.y >= chip.y + chip.height &&
         card.x >= 0 &&
         card.x + card.width <= viewport.width &&
         card.y + card.height <= viewport.height,
-      JSON.stringify({ card, strip }),
+      JSON.stringify({ card, chip }),
     );
     await shot(page, `live-${name}-open`);
     await page.getByTestId('alert-close').click();
@@ -224,6 +226,8 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     await showSection(page, 'conditions');
     await page.locator('label:has([data-testid="boat-mode-sailing"])').click();
     await page.waitForTimeout(500);
+    // The history opens only on a tap (owner, PR #311).
+    await page.getByTestId('alert-chip').click();
     await items(page).first().getByTestId('alert-learn').click();
     await page.waitForTimeout(500);
     const drawer = await page.evaluate(

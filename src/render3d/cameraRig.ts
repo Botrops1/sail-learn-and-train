@@ -27,7 +27,8 @@ export interface CameraRig {
    */
   /**
    * `bottomInset` CSS px at the bottom are covered by buttons; `topInset` at the top by the time
-   * bar (M10): the camera aims at the middle of the free area between them.
+   * bar (M10); `rightInset` at the right by the console's step card or drawer: the camera aims at
+   * the middle of the free area between them.
    */
   setViewport(
     width: number,
@@ -35,6 +36,7 @@ export interface CameraRig {
     bottomInset: number,
     options: PresetOptions,
     topInset?: number,
+    rightInset?: number,
   ): void;
   /** M80: the eased free area now shown, as y in CSS px from the view's top. */
   freeArea(): { top: number; bottom: number };
@@ -171,11 +173,10 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
     }
   });
 
-  let viewport = { width: 1, height: 1, inset: 0, top: 0 };
+  let viewport = { width: 1, height: 1, inset: 0, top: 0, right: 0 };
   let applied = false;
-  let ease:
-    | { from: { inset: number; top: number }; to: { inset: number; top: number }; start: number }
-    | undefined;
+  type Insets = { inset: number; top: number; right: number };
+  let ease: { from: Insets; to: Insets; start: number } | undefined;
   let options: PresetOptions = {};
   /** The lens the whole-boat presets are fitted with: the area above the buttons. */
   let lens: Lens = { verticalFovDeg: cam.verticalFovDeg, aspect: 1 };
@@ -186,14 +187,17 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
    * aims at the middle of the free area.
    */
   function updateProjection(): void {
-    const { width, height, inset, top } = viewport;
+    const { width, height, inset, top, right } = viewport;
     // Window coordinates: the free area is [top, height − inset], its centre `c`. The virtual
     // image is as tall as needed to put that centre in its middle.
     const centre = (top + height - inset) / 2;
     const offset = Math.max(0, height - 2 * centre);
     const virtualHeight = 2 * (offset + centre);
-    camera.aspect = width / virtualHeight;
-    camera.setViewOffset(width, virtualHeight, 0, offset, width, height);
+    // Across: the free area is [0, width − right]; a virtual image `right` wider, the window at its
+    // right end, puts that area's centre in the image's middle.
+    const virtualWidth = width + right;
+    camera.aspect = virtualWidth / virtualHeight;
+    camera.setViewOffset(virtualWidth, virtualHeight, right, offset, width, height);
     camera.updateProjectionMatrix();
   }
 
@@ -251,9 +255,15 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
     pendingMinDistance = true;
   }
 
-  function applyViewport(width: number, height: number, inset: number, top: number): void {
+  function applyViewport(
+    width: number,
+    height: number,
+    inset: number,
+    top: number,
+    right = 0,
+  ): void {
     applied = true;
-    viewport = { width, height, inset, top };
+    viewport = { width, height, inset, top, right };
     updateProjection();
     const tanHalf = Math.tan((cam.verticalFovDeg * Math.PI) / 360);
     const free = height - inset - top;
@@ -261,7 +271,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
       2 * (Math.max(0, height - (top + height - inset)) + (top + height - inset) / 2);
     lens = {
       verticalFovDeg: (Math.atan((tanHalf * free) / virtualHeight) * 360) / Math.PI,
-      aspect: width / free,
+      aspect: (width - right) / free,
     };
     // A preset keeps the whole boat in view when the screen rotates or folds; so does the
     // default view opened by a `cam=free` link until the user moves the camera.
@@ -303,9 +313,10 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
         controls.update();
       }
     },
-    setViewport(width, height, bottomInset, presetOptions, topInset = 0) {
+    setViewport(width, height, bottomInset, presetOptions, topInset = 0, rightInset = 0) {
       let inset = Math.min(Math.max(0, bottomInset), height * cam.maxBottomInsetShare);
       let top = Math.min(Math.max(0, topInset), height * cam.maxTopInsetShare);
+      const right = Math.round(Math.min(Math.max(0, rightInset), width * cam.maxRightInsetShare));
       // A small phone at half height: the boat still gets `minFreePx`; the top gives way first.
       const shortBy = cam.minFreePx - (height - inset - top);
       if (shortBy > 0) {
@@ -316,18 +327,18 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
       options = { ...presetOptions, helm: options.helm, sailor: options.sailor };
       if (!applied || width !== viewport.width || height !== viewport.height) {
         ease = undefined;
-        applyViewport(width, height, inset, top);
+        applyViewport(width, height, inset, top, right);
       } else if (
         ease
-          ? ease.to.inset === inset && ease.to.top === top
-          : viewport.inset === inset && viewport.top === top
+          ? ease.to.inset === inset && ease.to.top === top && ease.to.right === right
+          : viewport.inset === inset && viewport.top === top && viewport.right === right
       ) {
         // Nothing new: a glide under way keeps its course, an empty one is not started.
       } else {
         // M80: the framing follows a change of the free area softly (SCENE.camera.viewportEaseS).
         ease = {
-          from: { inset: viewport.inset, top: viewport.top },
-          to: { inset, top },
+          from: { inset: viewport.inset, top: viewport.top, right: viewport.right },
+          to: { inset, top, right },
           start: performance.now(),
         };
       }
@@ -343,6 +354,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
           viewport.height,
           ease.from.inset + (ease.to.inset - ease.from.inset) * k,
           ease.from.top + (ease.to.top - ease.from.top) * k,
+          ease.from.right + (ease.to.right - ease.from.right) * k,
         );
         if (k >= 1) ease = undefined;
       }

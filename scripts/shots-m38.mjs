@@ -299,7 +299,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await showSection(page, 'conditions');
     await page.locator('label:has([data-testid="boat-mode-sailing"])').click();
     await page.waitForTimeout(500);
-    // The Attention card is open on a computer, so the list shows the entry (no badge).
+    // The Attention card opens on a tap (owner, PR #311); open, it lists the entry.
+    await page.getByTestId('alert-chip').click();
     const itemsBefore = await page.getByTestId('alert-item').count();
     check(
       'a message is in the Attention history before Reset',

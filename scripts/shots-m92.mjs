@@ -197,15 +197,15 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 4. A computer: the widget at the top right, the Attention chip under it; the card over the
-  // Attention card that starts open, 420 px at most.
+  // 4. A computer: the widget right of the wind box with the Attention chip (console: centred at
+  // the top, the chip beside it); the card 420 px at most and on top.
   {
     const { context, page } = await openPage(desktop, 'm92 desktop', BOAT);
     await page.waitForTimeout(800);
     const bar = await box(page, 'time-bar');
     const alert = await box(page, 'alert-chip');
     const strip = await box(page, 'instrument-strip');
-    // The console (M119) puts the Attention chip in the same row, left of the widget.
+    // The console (M119; centred since PR #311) puts the Attention chip in the same row, left of the widget.
     const onConsole = await page.evaluate(
       () => document.documentElement.dataset.layout === 'console',
     );

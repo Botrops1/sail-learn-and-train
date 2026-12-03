@@ -16,6 +16,7 @@ import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
 import { MENU_ORDER, createMenu, type ConsoleMenu } from '../ui/consoleMenu';
+import { createConsoleFrame } from '../ui/consoleFrame';
 import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
@@ -110,8 +111,19 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // on every layout, shown on the console layout only (`panel.ts` fills them).
   // The sails strip opens a Learn entry or the Sails drawer; `panel` exists a little later.
   const late: { panel?: Panel; menu?: ConsoleMenu } = {};
+  /**
+   * A sail or line name tapped on the console (owner, PR #311): during an exercise run it opens
+   * nothing (the step card keeps the right column and the run goes on); in Exercise mode between
+   * runs the entry opens without leaving the mode; otherwise the app switches to Learn as before.
+   */
+  const openLearnFor = (id: string) => {
+    const { appMode, exercise } = store.getState();
+    if (appMode !== 'exercise') late.panel?.openLearnEntry(id);
+    else if (exercise?.status !== 'running' && exercise?.status !== 'mistake')
+      late.panel?.showLearnEntry(id);
+  };
   const consoleView = createConsole(layout.view, store, layout, {
-    openLearn: (id) => late.panel?.openLearnEntry(id),
+    openLearn: openLearnFor,
     openSails: () => late.menu?.open('sails'),
     openDrawer: (id) => late.menu?.open(id),
   });
@@ -122,7 +134,6 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const wheelBlock = createConsoleWheel(store);
   const engineBlock = createConsoleEngine(store);
   // M121: the port and starboard line blocks (the Ropes section is not in the page on the console).
-  const openLearnFor = (id: string) => late.panel?.openLearnEntry(id);
   const lineBlocks = [
     ['port', createConsoleLines(store, 'port', openLearnFor)],
     ['starboard', createConsoleLines(store, 'starboard', openLearnFor)],
@@ -175,6 +186,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     }),
   );
   late.menu = menu;
+  createConsoleFrame(layout.view, layout);
   const conditionsWidget = createConditionsWidget(store, menu);
   const showWidget = () => {
     conditionsWidget.hidden = layout.viewport().mode !== 'console';
@@ -247,22 +259,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   );
   // The wind compass stands inside the instrument card, at its right end (owner, after M122).
   top.querySelector('[data-testid="instrument-strip"]')?.append(conditionsWidget);
-  // Right of the strip (M37): the time widget (M92: the speed, the clock and Pause in one), with
-  // the Attention chip under it. On a phone both wrappers vanish (`display: contents`) and their
+  // The time widget (M92: the speed, the clock and Pause in one) and the Attention chip. On a phone both wrappers vanish (`display: contents`) and their
   // children join the top row.
   const topRight = el('div', { class: 'top-right', 'data-testid': 'top-right' });
   const topChips = el('div', { class: 'top-chips' });
   topRight.append(topChips);
   top.append(topRight);
-  const timeBar = createTimeBar(topRight, layout.view, store, layout);
-  // On the console the time widget stands right of the strip in the top row; on a phone it
-  // belongs to the wrapper of the top right.
-  const placeTimeBar = () => {
-    if (layout.viewport().mode === 'console') top.insertBefore(timeBar, topRight);
-    else topRight.append(timeBar);
-  };
-  layout.onChange(placeTimeBar);
-  placeTimeBar();
+  // The time widget joins the wrapper: on the console the wrapper stands centred at the top with
+  // Attention beside or under it (owner, PR #311).
+  createTimeBar(topRight, layout.view, store, layout);
   // M116: the capsize card sits above the step card.
   createCapsizeCard(top, store);
   createStepCard(top, store, layout, () => panel.showSection('exercises'));
@@ -332,12 +337,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       (panel.shows('learn') && store.getState().learn === partId),
     atPeek: sheet.atPeek,
     atFull: sheet.atFull,
+    // Owner, PR #311: on the console the Learn drawer is the one card; the part card waits.
+    besideDrawer: () => layout.viewport().mode !== 'stacked' && menu.openId() === 'learn',
     // Harbour mode stays (issue #102); the other modes still switch to Learn mode.
     showLearn: (id) =>
       store.getState().appMode === 'harbour' || store.getState().appMode === 'exercise'
         ? panel.showLearnEntry(id)
         : panel.openLearnEntry(id),
   });
+  menu.onChange(() => card.refresh());
   // M109: the card that says a picture of a sail not on this boat is showing.
   layout.view.append(createPictureBanner(store));
   panel.onChange(() => card.refresh());
@@ -385,12 +393,30 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         // Stacked (phones): the strip spans the view's width, so the boat is framed below the
         // whole top area, also in Held still where the time bar sits beside the strip.
         stacked ? Math.ceil(top.offsetTop + top.offsetHeight + 4) : topClearance(top),
+        stacked ? 0 : rightColumn(viewBox),
       );
+    };
+    /**
+     * The console's right column (owner, PR #311): the step card and an open drawer cover the
+     * right of the view, so the boat is framed in the part left of them (about a third in).
+     */
+    const rightColumn = (viewBox: DOMRect) => {
+      let left = viewBox.right;
+      for (const node of layout.view.querySelectorAll<HTMLElement>(
+        '.view-top > .step-card, .console-drawer',
+      )) {
+        if (node.hidden || node.offsetHeight === 0) continue;
+        left = Math.min(left, node.getBoundingClientRect().left);
+      }
+      return Math.max(0, viewBox.right - left);
     };
     reframe = resize;
     const observer = new ResizeObserver(resize);
     observer.observe(layout.view);
     observer.observe(consoleView.root);
+    // Built before this point: the step card and the drawer change the framing when they show.
+    for (const node of layout.view.querySelectorAll('.view-top > .step-card, .console-drawer'))
+      observer.observe(node);
     resize();
   }
   // The history of the short alerts (M36, issue #80). After the camera chip, so that its button

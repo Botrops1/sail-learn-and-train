@@ -1355,27 +1355,12 @@ button.segment {
   font-weight: 600;
 }
 
-/* Beside the panel there is less room across: four short lines instead of two long ones. */
+/* The console: one short line each, the numbers in a column beside the compass, so the card is
+   nearly square and the menu under it gets its width (owner, PR #311). */
 html[data-layout='console'] .strip-primary {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto;
   justify-content: start;
-}
-
-html[data-layout='console'] .strip-primary > :nth-child(1) {
-  grid-area: 1 / 1;
-}
-
-html[data-layout='console'] .strip-primary > :nth-child(2) {
-  grid-area: 2 / 1;
-}
-
-html[data-layout='console'] .strip-primary > :nth-child(3) {
-  grid-area: 1 / 2;
-}
-
-html[data-layout='console'] .strip-primary > :nth-child(4) {
-  grid-area: 2 / 2;
 }
 
 html[data-layout='console'] .strip-winds {
@@ -3568,8 +3553,11 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 html[data-layout='console'] .time-card {
-  left: auto;
+  top: calc(var(--top-chips-bottom, 56px) + 8px);
+  right: auto;
+  left: 50%;
   width: min(420px, calc(100% - 16px));
+  transform: translateX(-50%);
 }
 
 .time-card[hidden],
@@ -3711,24 +3699,34 @@ html[data-layout='console'] .time-card {
   display: contents;
 }
 
+/* The console (owner, PR #311): Attention and the time widget centred between the left column and
+   the right one, side by side, or one under the other where the middle is narrow. */
 html[data-layout='console'] .top-right {
+  position: absolute;
+  top: 0;
+  right: calc(var(--console-right-w) + 8px);
+  left: calc(var(--top-chips-left, 260px) + 8px);
   display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap-reverse;
+  align-items: flex-start;
+  justify-content: center;
   gap: 6px;
-  margin-left: auto;
+  pointer-events: none;
+}
+
+html[data-layout='console'] .top-right > * {
+  pointer-events: auto;
 }
 
 html[data-layout='console'] .top-chips {
   display: flex;
-  order: 2;
+  order: 1;
   gap: 6px;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 html[data-layout='console'] .time-bar {
-  order: 1;
+  order: 2;
   margin-left: 0;
 }
 
@@ -3874,9 +3872,11 @@ html[data-layout='stacked'] .alert-centre {
 }
 
 html[data-layout='console'] .alert-centre {
+  top: calc(var(--top-chips-bottom, 56px) + 8px);
   right: auto;
-  left: 8px;
-  max-height: min(40%, calc(100% - var(--view-top-h, 64px) - 12px));
+  left: 50%;
+  max-height: min(40%, calc(100% - var(--top-chips-bottom, 56px) - 16px));
+  transform: translateX(-50%);
 }
 
 .alert-head {
@@ -5719,6 +5719,8 @@ html[data-layout='console'] {
   --console-inset: var(--console-h);
   --console-wheel-w: 360px;
   --console-engine-w: 380px;
+  /* The right column over the 3D view: the step card and the drawer (owner, PR #311). */
+  --console-right-w: clamp(320px, 34vw, 480px);
 }
 
 html[data-layout='console'][data-console='narrow'] {
@@ -5769,7 +5771,7 @@ html[data-layout='console'] .shell {
 }
 
 html[data-layout='console'] .view-top {
-  right: calc(8px + 128px + 8px);
+  right: 8px;
 }
 
 .console[hidden],
@@ -6011,26 +6013,23 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   overflow-x: hidden;
 }
 
-/* The menu and its drawer. */
+/* The menu and its drawer. The menu stands in the left column, under the instrument card and as
+   wide, its items two to a row; where the room down to the mini-map is too short, beside the card
+   (owner, PR #311; `consoleFrame.ts` sets the place). */
 .console-menu {
   position: absolute;
   z-index: 11;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  flex-direction: column;
+  top: var(--menu-top, 8px);
+  left: var(--menu-left, 8px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 4px;
-  width: 128px;
+  width: max(128px, var(--console-left-w, 128px));
   padding: 6px;
   border: 1px solid var(--console-edge);
   border-radius: var(--console-radius);
   background: var(--console-block);
-}
-
-/* The menu (seven items since M120) is taller than the space under the top bar: on the map the
-   orientation switch moves left of it. */
-html[data-layout='console'] .view[data-map] .map-orient-group {
-  right: calc(128px + 12px + 8px);
 }
 
 .console-menu-item {
@@ -6065,14 +6064,15 @@ html[data-layout='console'] .view[data-map] .map-orient-group {
 .console-drawer {
   position: absolute;
   z-index: 11;
-  top: 8px;
-  right: calc(8px + 128px + 8px);
+  /* The right column (owner, PR #311): under the step card while a run shows one. */
+  top: var(--drawer-top, 8px);
+  right: 8px;
   display: flex;
   flex-direction: column;
-  width: 380px;
-  max-width: calc(100% - 16px - 128px - 8px);
+  width: var(--console-right-w);
+  max-width: calc(100% - 16px);
   /* Above the chip row (44 px high, 8 px above the band), which stays tappable. */
-  max-height: calc(100% - var(--console-inset) - 68px);
+  max-height: calc(100% - var(--console-inset) - 60px - var(--drawer-top, 8px));
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--console-radius);
@@ -7777,27 +7777,22 @@ html[data-layout='console'] [data-dim='true'] {
   }
 }
 
-/* M123 (review): an open drawer (the Sails drawer a gennaker step opens) leaves the top row, and so
-   the step card and its Show me, beside it instead of over it. */
-html[data-layout='console'] .view:has(.console-drawer:not([hidden])) .view-top {
-  right: calc(8px + 128px + 8px + 380px + 8px);
-}
-
-/* PR #311 (owner): on the console the step card stands in the right third of the 3D view, under the
-   top row and the menu, over the chip row (`stepCard.ts` measures both), so the boat, the mini-map
-   and the widgets stay clear. Show me stands beside the step's text; the hint scrolls inside. */
+/* PR #311 (owner): on the console the step card is the right column of the 3D view, from the top
+   down to the chip row (`stepCard.ts` measures it; an open drawer stands under it), so the boat,
+   the mini-map and the widgets stay clear. Show me stands beside the step's text; the hint scrolls
+   inside. */
 .step-card-top {
   display: contents;
 }
 
 html[data-layout='console'] .step-card {
   position: absolute;
-  top: var(--step-card-top, 120px);
-  right: calc(-128px - 8px); /* the top row ends left of the menu; the card reaches under it */
+  top: 0;
+  right: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: clamp(300px, 34vw, 480px);
+  width: var(--console-right-w);
   max-width: none;
   max-height: var(--step-card-max-h, 40vh);
   overflow: hidden;
@@ -7806,11 +7801,6 @@ html[data-layout='console'] .step-card {
 
 html[data-layout='console'] .step-card[hidden] {
   display: none;
-}
-
-/* An open drawer stands left of the menu: the card stays beside the drawer. */
-html[data-layout='console'] .view:has(.console-drawer:not([hidden])) .step-card {
-  right: 0;
 }
 
 html[data-layout='console'] .step-card-top {

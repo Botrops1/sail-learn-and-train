@@ -17,6 +17,8 @@ export interface InfoCardOptions {
    * comes down.
    */
   atFull?: () => boolean;
+  /** True while a drawer with the same kind of text (the console's Learn drawer) is open: the card waits. */
+  besideDrawer?: () => boolean;
   /** Opens the entry in the Learn section ("More"; the app keeps Harbour mode), also when it is already open there. */
   showLearn?: (id: string) => void;
 }
@@ -81,7 +83,12 @@ export function createInfoCard(
     );
     // Owner, PR 144: in Exercises mode the card covers the step line and the wind, so it stays away.
     const inExercise = store.getState().appMode === 'exercise';
-    card.hidden = !info || inPanel || inExercise || Boolean(options.atFull?.());
+    card.hidden =
+      !info ||
+      inPanel ||
+      inExercise ||
+      Boolean(options.atFull?.()) ||
+      Boolean(options.besideDrawer?.());
     // The selection is still the card's (a tap found it); the panel shows it instead.
     card.toggleAttribute('data-in-panel', inPanel);
     if (!info) {

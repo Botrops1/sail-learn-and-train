@@ -1,0 +1,82 @@
+import type { LayoutShell } from './layout';
+
+/**
+ * The console's columns over the 3D view (owner, PR #311): at the left the instrument card, the
+ * menu under it and the mini-map at the bottom; the time widget and Attention centred at the top;
+ * the step card and the drawer in the right column. CSS places them from the values set here:
+ *
+ * - `--console-left-w`: the instrument card's width (the menu takes the same width);
+ * - `--menu-top`, `--menu-left`: under the card, or beside it where the room down to the
+ *   mini-map is too short (`data-menu-place` = `under` or `beside`);
+ * - `--top-chips-left`: where the room of the centred time widget and Attention starts (after the
+ *   card, or after the menu beside it);
+ * - `--top-chips-bottom`: the bottom of the centred time widget and Attention, for their cards.
+ */
+export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void {
+  const gap = 8;
+  let queued = false;
+  const place = () => {
+    queued = false;
+    if (layout.viewport().mode === 'stacked') {
+      for (const name of [
+        '--console-left-w',
+        '--menu-top',
+        '--menu-left',
+        '--top-chips-left',
+        '--top-chips-bottom',
+      ])
+        view.style.removeProperty(name);
+      delete view.dataset.menuPlace;
+      return;
+    }
+    const box = view.getBoundingClientRect();
+    const strip = view.querySelector<HTMLElement>('.instrument-strip');
+    const menu = view.querySelector<HTMLElement>('.console-menu');
+    const map = view.querySelector<HTMLElement>('.mini-map');
+    const chips = view.querySelector<HTMLElement>('.top-right');
+    const card = strip && strip.offsetHeight > 0 ? strip.getBoundingClientRect() : null;
+    const width = card ? Math.ceil(card.width) : 128;
+    view.style.setProperty('--console-left-w', `${width}px`);
+    if (chips && chips.offsetHeight > 0)
+      view.style.setProperty(
+        '--top-chips-bottom',
+        `${Math.ceil(chips.getBoundingClientRect().bottom - box.top)}px`,
+      );
+    if (!menu) {
+      view.style.setProperty('--top-chips-left', `${width}px`);
+      return;
+    }
+    const under = card ? card.bottom - box.top + gap : gap;
+    const floor =
+      map && map.offsetHeight > 0
+        ? map.getBoundingClientRect().top - box.top - gap
+        : box.height - gap;
+    // The menu's height as it would stand under the card (same width either way).
+    const fits = menu.hidden || under + menu.offsetHeight <= floor;
+    const menuLeft = fits || !card ? gap : Math.ceil(card.right - box.left + gap);
+    view.dataset.menuPlace = fits ? 'under' : 'beside';
+    view.style.setProperty('--menu-top', `${fits ? under : gap}px`);
+    view.style.setProperty('--menu-left', `${menuLeft}px`);
+    // Beside the card the menu takes the start of the top row: the chips start after it.
+    view.style.setProperty(
+      '--top-chips-left',
+      `${fits || menu.hidden ? width : menuLeft + menu.offsetWidth - gap}px`,
+    );
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(place);
+  };
+  const observer = new ResizeObserver(queue);
+  observer.observe(view);
+  // The parts are built after the frame: observed once they are in the page.
+  requestAnimationFrame(() => {
+    for (const selector of ['.instrument-strip', '.console-menu', '.mini-map', '.top-right']) {
+      const node = view.querySelector(selector);
+      if (node) observer.observe(node);
+    }
+    place();
+  });
+  layout.onChange(queue);
+}
