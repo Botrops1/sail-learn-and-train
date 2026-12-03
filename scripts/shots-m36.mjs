@@ -182,13 +182,20 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     [landscape, 'landscape'],
   ]) {
     const { context, page } = await openPage(viewport, `m36 ${name}`, BOAT);
+    // The console places its frame on the next animation frame after the page is built.
+    await page.waitForTimeout(500);
     check(`${name}: the history starts folded`, !(await cardOpen(page)), 'alert-centre');
     await page.getByTestId('alert-chip').click();
     check(`${name}: the history is open now`, await cardOpen(page), 'alert-centre');
     const card = await box(page, 'alert-centre');
-    const chip = await box(page, 'alert-chip');
+    // The console: under the Attention button; a phone (its button is in the bottom row): under
+    // the top row.
+    const onConsole = await page.evaluate(
+      () => document.documentElement.dataset.layout === 'console',
+    );
+    const chip = await box(page, onConsole ? 'alert-chip' : 'view-top');
     check(
-      `${name}: the card is inside the view, under the Attention button`,
+      `${name}: the card is inside the view, under the Attention button (phone: the top row)`,
       !!card &&
         !!chip &&
         card.y >= chip.y + chip.height &&
