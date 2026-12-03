@@ -32,12 +32,21 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
     const b = await box(page);
     const height = a.bottom - a.top;
     const centreOff = Math.abs((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2);
-    // The boat must also clear the real lower edge of the top area (strip, bar, step line, hint).
-    const edge = await page.evaluate(() => {
-      const top = document.querySelector('[data-testid="view-top"]').getBoundingClientRect();
+    // The boat must also clear the lower edge of whatever in the top area stands over it.
+    const edge = await page.evaluate((boat) => {
+      const topBox = document.querySelector('[data-testid="view-top"]');
       const view = document.querySelector('.view').getBoundingClientRect();
-      return top.bottom - view.top;
-    });
+      // Only what stands over the boat sideways can cover it: on the console the strip stands at
+      // the left and the step card apart in the right third (PR #311), clear of the boat.
+      const over = Array.from(topBox.children).filter((child) => {
+        if (child.offsetHeight === 0 || getComputedStyle(child).position === 'absolute')
+          return false;
+        const r = child.getBoundingClientRect();
+        return r.right > boat.left && r.left < boat.right;
+      });
+      const bottom = Math.max(0, ...over.map((child) => child.getBoundingClientRect().bottom));
+      return bottom ? bottom - view.top : 0;
+    }, b);
     const ok =
       centreOff <= 0.15 * height &&
       b.top >= a.top - 8 &&
