@@ -553,6 +553,8 @@ export const SCENE = {
     maxBottomInsetShare: 0.62,
     /** The same at the top (the instrument strip and the time bar), as before. */
     maxTopInsetShare: 0.4,
+    /** The same at the right (the console's step card and drawer, owner PR #311): the boat is framed left of it. */
+    maxRightInsetShare: 0.45,
     /** The boat is always framed in at least this much height (small phones at half height). */
     minFreePx: 120,
     /** M80 (tunable, 0.25–0.5): seconds the framing takes to follow a change of the free area. */

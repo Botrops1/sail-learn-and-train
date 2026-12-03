@@ -290,32 +290,36 @@ export function createStepCard(
     body.style.overflowY = 'auto';
   };
   /**
-   * On the console the card stands in the right third of the 3D view (owner, PR #311): under the
-   * top row and the console menu, over the chip row, so the boat, the mini-map and the widgets stay
-   * clear. Its text scrolls inside; Show me stays at its foot. CSS places it from these two values.
+   * On the console the card is the right column of the 3D view (owner, PR #311): from the top down
+   * to the chip row. An open drawer (the Sails drawer a gennaker step opens, Learn) stands under it:
+   * the card then keeps at most 40 % of the column and tells the drawer where it ends
+   * (`--drawer-top` on the view). Its text scrolls inside; Show me stays at its top.
    */
   const fitConsole = (view: HTMLElement) => {
-    if (root.hidden) return;
-    const area = top.getBoundingClientRect();
-    let upper = area.top;
-    for (const child of Array.from(top.children)) {
-      if (child === root || !(child instanceof HTMLElement) || child.offsetHeight === 0) continue;
-      upper = Math.max(upper, child.getBoundingClientRect().bottom);
+    const drawer = view.querySelector<HTMLElement>('.console-drawer');
+    if (root.hidden) {
+      view.style.removeProperty('--drawer-top');
+      return;
     }
-    const menu = view.querySelector('.console-menu');
-    if (menu instanceof HTMLElement && menu.offsetHeight > 0)
-      upper = Math.max(upper, menu.getBoundingClientRect().bottom);
+    const area = top.getBoundingClientRect();
     const chips = view.querySelector('.view-bottom');
     const lower =
       chips instanceof HTMLElement && chips.offsetHeight > 0
         ? chips.getBoundingClientRect().top
         : view.getBoundingClientRect().bottom;
-    const topPx = `${Math.round(upper + 8 - area.top)}px`;
-    const maxPx = `${Math.max(96, Math.floor(lower - 8 - (upper + 8)))}px`;
-    if (root.style.getPropertyValue('--step-card-top') !== topPx)
-      root.style.setProperty('--step-card-top', topPx);
+    const room = Math.max(96, Math.floor(lower - 8 - area.top));
+    const drawerOpen = drawer !== null && !drawer.hidden;
+    const maxPx = `${drawerOpen ? Math.max(96, Math.floor(room * 0.4)) : room}px`;
     if (root.style.getPropertyValue('--step-card-max-h') !== maxPx)
       root.style.setProperty('--step-card-max-h', maxPx);
+    if (!drawerOpen) {
+      view.style.removeProperty('--drawer-top');
+      return;
+    }
+    const viewTop = view.getBoundingClientRect().top;
+    const drawerTop = `${Math.ceil(root.getBoundingClientRect().bottom - viewTop + 8)}px`;
+    if (view.style.getPropertyValue('--drawer-top') !== drawerTop)
+      view.style.setProperty('--drawer-top', drawerTop);
   };
   headButton.addEventListener('click', () => {
     if (row === 5 || row === 6) {
@@ -568,12 +572,13 @@ export function createStepCard(
   // The strip and the time widget change height (a wrapped badge): the card moves, so it fits again.
   const refit = new ResizeObserver(() => requestAnimationFrame(fit));
   refit.observe(top);
-  // On the console the card also keeps clear of the menu and the chip row (built after the card).
+  // On the console the card also keeps clear of the chip row and makes room for an open drawer
+  // (both built after the card).
   requestAnimationFrame(() => {
     const view = root.closest('.view');
     for (const node of [
       view,
-      view?.querySelector('.console-menu'),
+      view?.querySelector('.console-drawer'),
       view?.querySelector('.view-bottom'),
     ])
       if (node) refit.observe(node);

@@ -230,8 +230,11 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 8 (owner, PR #311). The unfolded Fold in landscape: the step card stands in the right third,
-  // under the menu and over the chip row, clear of the mini-map, with Show me in view.
+  // 8 (owner, PR #311). The unfolded Fold in landscape: the step card is the right column, from the
+  // top down to the chip row, with Show me in view; the menu stands at the left, under the
+  // instrument card and above the mini-map; Attention and the time widget are centred between the
+  // columns; the boat is framed left of the card (its middle about a third in). Opening Learn puts
+  // the drawer under the card in the same column.
   {
     const { context, page } = await openPage(
       { name: 'fold-landscape-823x600', width: 823, height: 600, layout: 'console' },
@@ -240,34 +243,87 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       { testClock: true },
     );
     await start(page);
-    const boxes = await page.evaluate(() => {
-      const box = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
-      return {
-        card: box('[data-testid="step-card"]'),
-        map: box('[data-testid="mini-map"]'),
-        menu: box('.console-menu'),
-        chips: box('.view-bottom'),
-        showMe: box('[data-testid="step-card-showme"]'),
-        width: innerWidth,
-      };
-    });
-    const { card, map, menu, chips, showMe, width } = boxes;
-    const apart = (a, b) =>
-      !a || !b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+    await page.waitForTimeout(1500);
+    const read = () =>
+      page.evaluate(() => {
+        const box = (s) => {
+          const node = document.querySelector(s);
+          if (!node || node.hidden || node.offsetHeight === 0) return null;
+          const r = node.getBoundingClientRect();
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width };
+        };
+        return {
+          card: box('[data-testid="step-card"]'),
+          map: box('[data-testid="mini-map"]'),
+          menu: box('.console-menu'),
+          strip: box('[data-testid="instrument-strip"]'),
+          chips: box('.view-bottom'),
+          time: box('[data-testid="time-bar"]'),
+          alert: box('[data-testid="alert-chip"]'),
+          drawer: box('[data-testid="drawer"]'),
+          showMe: box('[data-testid="step-card-showme"]'),
+          boat: window.__sailCamera.boatBox(),
+          width: innerWidth,
+        };
+      });
+    const b = await read();
+    const { card, map, menu, strip, chips, time, alert, showMe, boat, width } = b;
+    const apart = (x, y) =>
+      !x || !y || x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top;
+    const boatMid = (boat.left + boat.right) / 2 / width;
     const ok =
       card !== null &&
-      card.left >= width * 0.6 &&
-      card.top >= menu.bottom &&
+      card.left >= width * 0.55 &&
+      card.top <= 16 &&
       card.bottom <= chips.top &&
       apart(card, map) &&
       showMe !== null &&
       showMe.width > 0 &&
-      showMe.bottom <= card.bottom;
-    const r = (b) => (b ? [b.left, b.top, b.right, b.bottom].map(Math.round).join(',') : null);
+      showMe.bottom <= card.bottom &&
+      menu !== null &&
+      menu.left <= 16 &&
+      menu.top >= strip.bottom &&
+      menu.bottom <= map.top &&
+      [time, alert].every((x) => x && x.left >= strip.right && x.right <= card.left) &&
+      boatMid > 0.2 &&
+      boatMid < 0.45;
+    const r = (x) => (x ? [x.left, x.top, x.right, x.bottom].map(Math.round).join(',') : null);
     check(
-      '8: on the Fold the step card is in the right third, under the menu, over the chips',
+      '8: on the Fold the card is the right column, the menu at the left, the chips between, the boat a third in',
       ok,
-      JSON.stringify({ card: r(card), menu: r(menu), chips: r(chips), showMe: r(showMe) }),
+      JSON.stringify({ card: r(card), menu: r(menu), time: r(time), boatMid: boatMid.toFixed(2) }),
+    );
+    await page.getByTestId('menu-learn').click();
+    await page.waitForTimeout(500);
+    const c = await read();
+    check(
+      '8: Learn opens in the right column under the step card',
+      c.drawer !== null &&
+        c.card !== null &&
+        c.drawer.top >= c.card.bottom &&
+        Math.abs(c.drawer.right - c.card.right) < 2 &&
+        c.drawer.bottom <= c.chips.top,
+      JSON.stringify({ card: r(c.card), drawer: r(c.drawer) }),
+    );
+    await context.close();
+  }
+
+  // 10 (owner, PR #311). Tapping a sail in the sails strip during a run neither leaves Exercise
+  // mode nor opens Learn: the run goes on.
+  {
+    const { context, page } = await openPage(desktop, 'm123 sail tap', POS, { testClock: true });
+    await start(page);
+    await tid(page, 'sails-strip-main').click();
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => ({
+      mode: new URLSearchParams(location.search).get('m'),
+      drawer: document.querySelector('[data-testid="drawer"]')?.hidden === false,
+      card: document.querySelector('[data-testid="step-card"]')?.hidden === false,
+    }));
+    check(
+      '10: a sail tapped during a run keeps the run (no Learn, mode stays)',
+      after.mode !== 'learn' && !after.drawer && after.card,
+      JSON.stringify(after),
     );
     await context.close();
   }

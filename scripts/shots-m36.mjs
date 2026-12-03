@@ -174,33 +174,28 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // A wide window (computer): open at the start as a small overlay under the top row, at the
-  // left; the × button closes it to the Attention button. Narrower side-by-side windows (the
-  // foldable, the phone held sideways) start folded.
-  for (const [viewport, name, wide] of [
-    [desktop, 'desktop', true],
-    [foldable, 'foldable', false],
-    [landscape, 'landscape', false],
+  // Every window starts folded; the card opens only when the Attention button is tapped (owner,
+  // PR #311), under that button; the × button closes it to the Attention button.
+  for (const [viewport, name] of [
+    [desktop, 'desktop'],
+    [foldable, 'foldable'],
+    [landscape, 'landscape'],
   ]) {
     const { context, page } = await openPage(viewport, `m36 ${name}`, BOAT);
-    check(
-      `${name}: the history starts ${wide ? 'open' : 'folded'}`,
-      (await cardOpen(page)) === wide,
-      'alert-centre',
-    );
-    if (!wide) await page.getByTestId('alert-chip').click();
+    check(`${name}: the history starts folded`, !(await cardOpen(page)), 'alert-centre');
+    await page.getByTestId('alert-chip').click();
     check(`${name}: the history is open now`, await cardOpen(page), 'alert-centre');
     const card = await box(page, 'alert-centre');
-    const strip = await box(page, 'view-top');
+    const chip = await box(page, 'alert-chip');
     check(
-      `${name}: the card is inside the view, under the top row`,
+      `${name}: the card is inside the view, under the Attention button`,
       !!card &&
-        !!strip &&
-        card.y >= strip.y + strip.height &&
+        !!chip &&
+        card.y >= chip.y + chip.height &&
         card.x >= 0 &&
         card.x + card.width <= viewport.width &&
         card.y + card.height <= viewport.height,
-      JSON.stringify({ card, strip }),
+      JSON.stringify({ card, chip }),
     );
     await shot(page, `live-${name}-open`);
     await page.getByTestId('alert-close').click();

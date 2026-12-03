@@ -61,8 +61,8 @@ export interface SceneView {
   readonly pixelRatio: number;
   /**
    * Resizes the drawing buffer; `bottomInset` CSS px at the bottom are covered by buttons and
-   * `topInset` at the top by the time bar (M10). In the stacked (portrait) layout the Top view
-   * shows the bow pointing up.
+   * `topInset` at the top by the time bar (M10), `rightInset` at the right by the console's step
+   * card or drawer. In the stacked (portrait) layout the Top view shows the bow pointing up.
    */
   resize(
     width: number,
@@ -70,6 +70,7 @@ export interface SceneView {
     bottomInset: number,
     stacked: boolean,
     topInset?: number,
+    rightInset?: number,
   ): void;
   render(now: number): void;
   /** Draw calls and triangles of the last frame (debug overlay). */
@@ -825,12 +826,12 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     get pixelRatio() {
       return pixelRatio;
     },
-    resize(width, height, bottomInset, stacked, topInset = 0) {
+    resize(width, height, bottomInset, stacked, topInset = 0, rightInset = 0) {
       if (width <= 0 || height <= 0) return;
       size = { width, height };
       renderer.setSize(width, height, false);
       canvasHeight = height;
-      rig.setViewport(width, height, bottomInset, { topBowUp: stacked }, topInset);
+      rig.setViewport(width, height, bottomInset, { topBowUp: stacked }, topInset, rightInset);
     },
     render(now) {
       const state = store.getState();
