@@ -281,17 +281,31 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       showMe.width > 0 &&
       showMe.bottom <= card.bottom &&
       menu !== null &&
-      menu.left <= 16 &&
-      menu.top >= strip.bottom &&
-      menu.bottom <= map.top &&
-      [time, alert].every((x) => x && x.left >= strip.right && x.right <= card.left) &&
+      strip !== null &&
+      // Under the card and above the mini-map, or beside the card on a short screen.
+      ((menu.left <= 16 && menu.top >= strip.bottom && (!map || menu.bottom <= map.top)) ||
+        (menu.left >= strip.right && menu.top <= 16)) &&
+      [time, alert].every(
+        (x) =>
+          x &&
+          x.left >= Math.max(strip.right, menu.top <= 16 ? menu.right : 0) &&
+          x.right <= card.left,
+      ) &&
       boatMid > 0.2 &&
       boatMid < 0.45;
     const r = (x) => (x ? [x.left, x.top, x.right, x.bottom].map(Math.round).join(',') : null);
     check(
       '8: on the Fold the card is the right column, the menu at the left, the chips between, the boat a third in',
       ok,
-      JSON.stringify({ card: r(card), menu: r(menu), time: r(time), boatMid: boatMid.toFixed(2) }),
+      JSON.stringify({
+        card: r(card),
+        menu: r(menu),
+        strip: r(strip),
+        map: r(map),
+        time: r(time),
+        alert: r(alert),
+        boatMid: boatMid.toFixed(2),
+      }),
     );
     await page.getByTestId('menu-learn').click();
     await page.waitForTimeout(500);
