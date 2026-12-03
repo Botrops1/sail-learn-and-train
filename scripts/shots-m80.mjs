@@ -32,7 +32,7 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
     const b = await box(page);
     const height = a.bottom - a.top;
     const centreOff = Math.abs((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2);
-    // The boat must also clear the real lower edge of the top area (strip, bar, step line, hint).
+    // The boat must also clear the lower edge of whatever in the top area stands over it.
     const edge = await page.evaluate((boat) => {
       const topBox = document.querySelector('[data-testid="view-top"]');
       const view = document.querySelector('.view').getBoundingClientRect();
