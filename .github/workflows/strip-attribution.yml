@@ -36,6 +36,15 @@ jobs:
       && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
+      - name: debug (temporary)
+        env:
+          PICK: ${{ github.event.comment.body || github.event.review.body || github.event.pull_request.body || github.event.issue.body }}
+          HAS: ${{ contains(github.event.comment.body || github.event.review.body || github.event.pull_request.body || github.event.issue.body, 'claude') }}
+          HAS_PR: ${{ contains(github.event.pull_request.body, 'claude') }}
+          SAME: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          echo "HAS=$HAS HAS_PR=$HAS_PR SAME=$SAME"
+          printf '%s' "$PICK" | head -c 300
       - uses: actions/github-script@v7
         with:
           script: |
