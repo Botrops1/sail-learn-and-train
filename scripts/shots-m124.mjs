@@ -46,10 +46,10 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     check(
-      '1: Realistic: the chip, the link and both station drawings',
+      '1: Realistic: the chip, the link, the port drawing and the walk to starboard',
       (await chip(page)) === 'Sail freely · Realistic' &&
-        (await page.getByTestId('station-drawing-port').isVisible()) &&
-        (await page.getByTestId('station-drawing-starboard').isVisible()),
+        (await page.getByTestId('station-walk-starboard').isVisible()) &&
+        (await page.getByTestId('station-drawing-port').isVisible()),
       `${await chip(page)} ${link}`,
     );
     await openCard(page);
