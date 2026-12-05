@@ -107,8 +107,12 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     await canvasReady(page);
     await showTab(page, 'mode');
     const modes = await page
-      .locator('[data-testid^="mode-choice-"]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-mode')));
+      .locator('.mode-picker .mode-choice')
+      .evaluateAll((nodes) =>
+        nodes.map(
+          (node) => node.getAttribute('data-activity') ?? node.getAttribute('data-controls'),
+        ),
+      );
     await showSection(page, 'ropes');
     const rows = await page
       .locator('.rope-item')
@@ -125,7 +129,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     const bad = ['engine', 'anchor', 'place', 'harbour', 'helm'].filter((id) => ids.includes(id));
     check(
       'sections: Learn, Easy and Exercise, two lines, the steering without autopilot buttons',
-      modes.join() === 'learn,easy,exercise' &&
+      modes.join() === 'learn,sail,exercise,easy' &&
         rows.join() === 'rope_mainsheet,rope_vang' &&
         names[1] === 'Kicker' &&
         steering === 1 &&

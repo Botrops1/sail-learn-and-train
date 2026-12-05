@@ -1,3 +1,4 @@
+import { sailingInPlace } from '../src/app/activity';
 import { describe, expect, it } from 'vitest';
 import { APP_MODES } from '../src/app/appMode';
 import { initialState, reduce, type AppState } from '../src/app/store';
@@ -5,6 +6,7 @@ import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat } from '../src/model/boat';
 import { GROUPS, groupEntries, learnEntry } from '../src/model/glossary';
 import {
+  layoutOrder,
   MODE_LAYOUTS,
   SECTION_IDS,
   TAB_OF,
@@ -152,17 +154,49 @@ describe('Show me links (8.8 test 5)', () => {
   });
 });
 
-describe('Harbour mode (M41, PHASE7_SPEC 7.5)', () => {
-  it('keeps the ropes mode: choosing Harbour from Realistic leaves Realistic ropes', () => {
-    const real = reduce(initialState(), { type: 'setAppMode', mode: 'realistic' });
-    const harbour = reduce(real, { type: 'setAppMode', mode: 'harbour' });
-    expect(harbour.appMode).toBe('harbour');
-    expect(harbour.settings.ropesMode).toBe('realistic');
+/** M124 (PHASE_CONSOLE_SPEC 12.5): the order Harbour mode had, now Sail freely in a place. */
+const AT_MARINA = layoutOrder({
+  appMode: 'easy',
+  harbour: { ...initialState().harbour, place: 'marina' },
+});
+
+describe('Sail freely in a place (M41 Harbour mode, M124, PHASE7_SPEC 7.5)', () => {
+  it('12.8 test 4: layoutOrder by the mode and the place', () => {
+    const easy = initialState();
+    const marina = { ...easy.harbour, place: 'marina' as const };
+    expect(layoutOrder(easy)).toEqual(MODE_LAYOUTS.easy.order);
+    expect(layoutOrder({ appMode: 'easy', harbour: marina })).toEqual([
+      'mode',
+      'engine',
+      'helm',
+      'harbour',
+      'status',
+      'anchor',
+      'place',
+      'conditions',
+      'sails',
+      'ropes',
+      'dinghy',
+      'autopilot',
+      'learn',
+      'exercises',
+      'settings',
+    ]);
+    expect(layoutOrder({ appMode: 'learn', harbour: marina })).toEqual(MODE_LAYOUTS.learn.order);
+  });
+
+  it('12.8 test 5: sailingInPlace is false for Learn and Exercise in any place', () => {
+    for (const place of ['open', 'marina', 'bay'] as const) {
+      const harbour = { ...initialState().harbour, place };
+      expect(sailingInPlace({ appMode: 'learn', harbour })).toBe(false);
+      expect(sailingInPlace({ appMode: 'exercise', harbour })).toBe(false);
+      expect(sailingInPlace({ appMode: 'realistic', harbour })).toBe(place !== 'open');
+    }
   });
 
   it('puts the engine (which holds the thrusters) first, then the harbour gear', () => {
     // M53: the Helm section (Realistic ropes only) follows the engine; it is left out here.
-    const order = MODE_LAYOUTS.harbour.order.filter((id) => id !== 'mode' && id !== 'helm');
+    const order = AT_MARINA.filter((id) => id !== 'mode' && id !== 'helm');
     expect(order[0]).toBe('engine');
     expect(order[1]).toBe('harbour');
   });
@@ -173,9 +207,8 @@ describe('Harbour mode (M41, PHASE7_SPEC 7.5)', () => {
       expect(order.indexOf('place'), mode).toBe(order.indexOf('harbour') - 2);
       expect(order.indexOf('anchor'), mode).toBe(order.indexOf('harbour') - 1);
     }
-    const harbour = MODE_LAYOUTS.harbour;
     // M55: the Status section follows the Harbour gear in every mode; it is left out here.
-    const rest = harbour.order.filter((id) => id !== 'mode' && id !== 'helm' && id !== 'status');
+    const rest = AT_MARINA.filter((id) => id !== 'mode' && id !== 'helm' && id !== 'status');
     expect(rest.slice(0, 4)).toEqual(['engine', 'harbour', 'anchor', 'place']);
   });
 });
@@ -197,8 +230,7 @@ describe('M53: the Helm section (11.5)', () => {
       expect(order.indexOf('dinghy'), mode).toBe(order.indexOf('ropes') + 1);
       expect(order.indexOf('helm'), mode).toBe(order.indexOf('dinghy') + 1);
     }
-    const harbour = MODE_LAYOUTS.harbour.order;
-    expect(harbour.indexOf('helm')).toBe(harbour.indexOf('engine') + 1);
+    expect(AT_MARINA.indexOf('helm')).toBe(AT_MARINA.indexOf('engine') + 1);
   });
 
   it('is under the Controls tab', () => {
@@ -215,9 +247,11 @@ describe('M55: the Status section (13.4)', () => {
       expect(sectionAvailable('status', real, layout)).toBe(true);
     }
     expect(TAB_OF.status).toBe('controls');
-    for (const mode of ['easy', 'realistic', 'learn', 'harbour'] as const) {
-      const order = MODE_LAYOUTS[mode].order;
-      expect(order.indexOf('status'), mode).toBe(order.indexOf('harbour') + 1);
+    for (const order of [
+      ...(['easy', 'realistic', 'learn'] as const).map((mode) => MODE_LAYOUTS[mode].order),
+      AT_MARINA,
+    ]) {
+      expect(order.indexOf('status')).toBe(order.indexOf('harbour') + 1);
     }
   });
 });

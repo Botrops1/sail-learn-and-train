@@ -13,7 +13,7 @@ const MARINA_ANCHOR =
 const BAY_ANCHOR_SHORE =
   '?pl=bay&m=harbour&pe=-1665.0&pn=0.0&hdg=90&wd=0&ws=15&an=60.0&ax=-1605.0,0.0&as=1&ln=sl1:28.08&cam=top';
 /** The M41 Harbour mode link: sails away, standing still, engine running in neutral. */
-const HARBOUR_MODE = '?m=harbour&wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
+const HARBOUR_MODE = '?m=harbour&pl=bay&wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
 
 export const M47_SCENES = [
   {

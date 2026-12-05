@@ -172,7 +172,7 @@ describe('Phase 7, M42: the marina (geometry)', () => {
 
 describe('Phase 7, M42: choosing a place (store)', () => {
   it('8. goToPlace marina: the start, at rest, engine in neutral, sails away, flat water', () => {
-    const before = initialState({ appMode: 'harbour', sea: 'coastal' });
+    const before = initialState({ sea: 'coastal' });
     const state = reduce(before, { type: 'goToPlace', place: 'marina' });
     expect(state.harbour.place).toBe('marina');
     expect(state.boat.mode).toBe('sailing');
@@ -190,7 +190,7 @@ describe('Phase 7, M42: choosing a place (store)', () => {
     expect(state.autopilot.mode).toBe('off');
     expect(state.track).toEqual([]);
     expect(state.selection).toBeNull();
-    expect(state.appMode).toBe('harbour');
+    expect(state.appMode).toBe('easy');
     // The wind the learner set stays.
     expect(state.controls.ctl_wind_dir).toBe(before.controls.ctl_wind_dir);
     expect(state.controls.ctl_wind_speed).toBe(before.controls.ctl_wind_speed);
@@ -239,7 +239,7 @@ describe('Phase 7, M42: choosing a place (store)', () => {
 
 describe('Phase 7, M42: the place keys in the link', () => {
   it('13. a marina state round-trips: place, layout, traffic, position, heading, speed', () => {
-    let state = reduce(initialState({ appMode: 'harbour' }), {
+    let state = reduce(initialState(), {
       type: 'goToPlace',
       place: 'marina',
     });

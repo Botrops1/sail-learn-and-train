@@ -271,7 +271,7 @@ export function createExercisePanel(
           'aria-pressed': String(state.settings.ropesMode === mode),
           'data-testid': `exercise-ropes-${mode}`,
         },
-        [t(`mode.${mode}`)],
+        [t(`controls.${mode}`)],
       );
       button.addEventListener('click', () =>
         store.dispatch({ type: 'exercise', command: { ropes: mode } }),

@@ -1,3 +1,5 @@
+import { sailingInPlace } from '../app/activity';
+import { modeName } from './modeChip';
 import type { AppState, Store } from '../app/store';
 import { hasFeature, isDinghy } from '../model/boat';
 import { entryFor } from '../model/panelEntries';
@@ -12,7 +14,7 @@ import { t } from './i18n';
 import type { LayoutShell } from './layout';
 import { createLearnTab } from './learnTab';
 import {
-  MODE_LAYOUTS,
+  layoutOrder,
   SECTION_IDS,
   SECTION_TITLES,
   TAB_OF,
@@ -192,7 +194,7 @@ export function createPanel(
    * keeps the focus where it was.
    */
   function place(state: AppState): void {
-    const mode = MODE_LAYOUTS[state.appMode];
+    const order = layoutOrder(state);
     const onConsole = layoutKind === 'console';
     const elementOf = (id: SectionId) => sections.get(id)?.element as HTMLElement;
     const focused = document.activeElement;
@@ -215,7 +217,7 @@ export function createPanel(
     if (onConsole) {
       const ropes = state.settings.ropesMode;
       const inBlock = new Map<BlockId, SectionId[]>();
-      for (const id of mode.order) {
+      for (const id of order) {
         const spot = consolePlace(id, ropes);
         if (spot && 'block' in spot)
           inBlock.set(spot.block, [...(inBlock.get(spot.block) ?? []), id]);
@@ -237,7 +239,7 @@ export function createPanel(
         placed.set(block, ids);
       }
     } else {
-      body.append(...mode.order.map(elementOf));
+      body.append(...order.map(elementOf));
     }
     syncBlocks();
     if (focusedInside && document.activeElement !== focused) {
@@ -286,7 +288,7 @@ export function createPanel(
   function linkTarget(state: AppState): SectionId | null {
     if (state.appMode === 'exercise') return 'exercises';
     if (state.appMode === 'learn') return state.learn !== null ? 'learn' : null;
-    if (state.appMode === 'harbour') return sectionAvailable('engine', state) ? 'engine' : 'helm';
+    if (sailingInPlace(state)) return sectionAvailable('engine', state) ? 'engine' : 'helm';
     const wheel = wheelSection(state);
     if (wheel) return wheel;
     if (entryFor(state.selection)) return 'ropes';
@@ -311,7 +313,7 @@ export function createPanel(
   }
 
   /**
-   * Harbour mode puts the engine and thrusters first (PHASE7_SPEC 7.5): the Engine section, which
+   * Sail freely in a place (Harbour mode until M124) puts the engine and thrusters first (PHASE7_SPEC 7.5): the Engine section, which
    * holds the thrusters under the lever (owner, PR #99), opens; with Realistic ropes, where the
    * engine and thrusters are in the Helm section (M53), that opens in its place.
    */
@@ -328,7 +330,7 @@ export function createPanel(
     place(state);
     for (const id of SECTION_IDS) sections.get(id)?.resetExplain();
     if (atStart) applyOpen(state, true);
-    else if (state.appMode === 'harbour') openHarbourFirst(state);
+    else if (sailingInPlace(state)) openHarbourFirst(state);
     else keepOneOpenPerColumn();
     body.scrollTop = 0;
   }
@@ -422,7 +424,7 @@ export function createPanel(
 
   /** The Mode section's title names the mode in force ("Mode: Easy"), so it shows folded too. */
   function applyModeTitle(state: AppState): void {
-    const name = t(`mode.${state.appMode}` as const);
+    const name = modeName(state);
     sections.get('mode')?.setTitle(t('mode.section', { name }));
   }
 
@@ -508,6 +510,7 @@ export function createPanel(
       // The console puts the wheel or the Helm station in its block by the ropes mode.
       if (layoutKind === 'console') place(state);
       applyAvailable(state);
+      applyModeTitle(state);
       changed();
     }
     // An exercise loaded or ended hides or brings back the sections it does not use.
@@ -515,7 +518,8 @@ export function createPanel(
       applyAvailable(state);
       changed();
     }
-    if (state.appMode !== previous.appMode) {
+    // M124 (12.10a item 4): entering or leaving a place re-orders, as a mode change does.
+    if (state.appMode !== previous.appMode || sailingInPlace(state) !== sailingInPlace(previous)) {
       applyAvailable(state);
       applyModeTitle(state);
       applyMode(state);
@@ -554,7 +558,7 @@ export function createPanel(
       state.selection !== previous.selection &&
       entryFor(state.selection) &&
       state.appMode !== 'learn' &&
-      state.appMode !== 'harbour'
+      !sailingInPlace(state)
     ) {
       const wheel = wheelSection(state);
       if (layoutKind === 'console') {

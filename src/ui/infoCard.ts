@@ -19,7 +19,7 @@ export interface InfoCardOptions {
   atFull?: () => boolean;
   /** True while a drawer with the same kind of text (the console's Learn drawer) is open: the card waits. */
   besideDrawer?: () => boolean;
-  /** Opens the entry in the Learn section ("More"; the app keeps Harbour mode), also when it is already open there. */
+  /** Opens the entry in the Learn section ("More"; sailing in a place stays as it is), also when it is already open there. */
   showLearn?: (id: string) => void;
 }
 

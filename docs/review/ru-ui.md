@@ -757,17 +757,20 @@
 | sheet.height.full | full height | во весь экран |
 | mode.label | Mode | Режим |
 | mode.chip | Mode: {name}. Tap to change it. | Режим: {name}. Нажмите, чтобы сменить. |
-| mode.learn | Learn | Обучение |
-| mode.easy | Easy | Простой |
-| mode.realistic | Realistic | Реалистичный |
-| mode.harbour | Harbour | Гавань |
 | mode.section | Mode: {name} | Режим: {name} |
-| mode.learn.desc | For looking things up. The Learn list comes first; tap any part of the boat to read about it. | Для справки. Сначала список «Обучение»; нажмите на любую часть яхты, чтобы прочитать о ней. |
-| mode.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | Чтобы понять, что делает каждый конец. Каждый конец — ползунок, яхта отвечает сразу. |
-| mode.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | Для тренировки, как на палубе. Концами работают стопоры, лебёдки и ваша рука, как на яхте. |
-| mode.harbour.desc | For bringing her in and out of a harbour. The engine and the thrusters come first. | Чтобы заходить в гавань и выходить из неё. Сначала двигатель и подруливающие. |
-| mode.exercise | Exercises | Упражнения |
-| mode.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Для тренировки по шагам. Выберите упражнение: оно подготовит яхту и ветер, покажет каждый шаг и отметит его, когда у вас получится. |
+| mode.activity | What you are doing | Что вы делаете |
+| mode.controls | Controls | Управление |
+| mode.sailWith | {activity} · {controls} | {activity} · {controls} |
+| activity.learn | Learn | Обучение |
+| activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Осмотрите яхту и прочитайте, что делает каждая часть. Нажмите на любую часть, чтобы прочитать о ней. |
+| activity.sail | Sail freely | Свободное плавание |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Плывите куда хотите: в открытой воде, в марине или в бухте (выберите это в разделе «Место»). |
+| activity.exercise | Exercise | Упражнение |
+| activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Для тренировки по шагам. Выберите упражнение: оно подготовит яхту и ветер, покажет каждый шаг и отметит его, когда у вас получится. |
+| controls.easy | Easy | Простой |
+| controls.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | Чтобы понять, что делает каждый конец. Каждый конец — ползунок, яхта отвечает сразу. |
+| controls.realistic | Realistic | Реалистичный |
+| controls.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | Для тренировки, как на палубе. Концами работают стопоры, лебёдки и ваша рука, как на яхте. |
 | exercise.label | Exercises | Упражнения |
 | exercise.hint | Each exercise sets up the boat, the wind and the place, then shows one step at a time. A step ticks itself off when the boat shows you did it. | Каждое упражнение готовит яхту, ветер и место, потом показывает по одному шагу. Шаг отмечается сам, когда яхта показывает, что вы всё сделали. |
 | exercise.group.sailing | Sailing skills | Навыки хождения под парусом |
@@ -1079,7 +1082,7 @@
 | thrusters.sternPort | stern to port | корма влево |
 | thrusters.sternStarboard | stern to starboard | корма вправо |
 | thrusters.weak | (little effect at this speed) | (на такой скорости почти не действуют) |
-| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer in Harbour mode hold A / D for the bow and J / L for the stern: both can work at once. | Подруливающее устройство: винт в туннеле поперёк корпуса. Пока вы держите джойстик, оно толкает нос или корму вбок. Нос и корма в одну сторону: лодка идёт лагом; в разные стороны: разворачивается на месте. Хорошо работают только медленнее 2 узлов. На компьютере в режиме «Гавань» держите A / D для носа и J / L для кормы: можно управлять обоими сразу. |
+| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer at the marina or in the bay hold A / D for the bow and J / L for the stern: both can work at once. | Подруливающее устройство: винт в туннеле поперёк корпуса. Пока вы держите джойстик, оно толкает нос или корму вбок. Нос и корма в одну сторону: лодка идёт лагом; в разные стороны: разворачивается на месте. Хорошо работают только медленнее 2 узлов. На компьютере в марине или в бухте держите A / D для носа и J / L для кормы: можно управлять обоими сразу. |
 | alerts.title | Attention | Внимание |
 | alerts.label | Alert history | История предупреждений |
 | alerts.chipAria | Attention: open the alert history | Внимание: открыть историю предупреждений |
@@ -1191,8 +1194,8 @@
 | keys.jib | Jib sheet: trim / ease | Стаксель-шкот: выбрать / потравить |
 | keys.autopilot | Autopilot on (holds this course) / off | Автопилот включить (держит этот курс) / выключить |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Рычаг двигателя: вперёд / назад, один шаг за нажатие (пока двигатель работает) |
-| keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Носовое подруливающее влево / вправо (режим порта) |
-| keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Кормовое подруливающее влево / вправо (режим порта) |
+| keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Носовое подруливающее влево / вправо (в марине или в бухте) |
+| keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Кормовое подруливающее влево / вправо (в марине или в бухте) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | В упражнении: строки панели шага, её кнопки и «Покажи» |
 | keys.showMe | Enter: Show me (in an exercise) | Ввод: «Покажи» (в упражнении) |
 | keys.help | Show or hide this list | Показать или скрыть этот список |

@@ -58,7 +58,7 @@ describe('M80 labels default in Exercises', () => {
     // Between other modes nothing is touched.
     const learn = reduce(easy, { type: 'setAppMode', mode: 'learn' });
     const off = reduce(learn, { type: 'setLabels', labels: false });
-    expect(reduce(off, { type: 'setAppMode', mode: 'harbour' }).settings.labels).toBe(false);
+    expect(reduce(off, { type: 'setAppMode', mode: 'realistic' }).settings.labels).toBe(false);
   });
 
   it('the ropes choice inside an exercise keeps the labels off', () => {
