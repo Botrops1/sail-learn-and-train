@@ -712,6 +712,15 @@ html[data-layout='stacked'] .sheet-handle {
   color: var(--accent);
 }
 
+/* M124: the Mode tab reads "Sail freely · Realistic": it may wrap to two lines instead of widening. */
+.panel-tab[data-testid='panel-tab-mode'] {
+  max-width: 44vw;
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+
 .panel-tab[aria-selected='true']::after {
   position: absolute;
   right: 10px;

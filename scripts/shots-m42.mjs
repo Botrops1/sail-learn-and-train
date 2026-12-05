@@ -165,6 +165,8 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
     check('old link: the layout row is hidden in open water', hidden, String(hidden));
     await page.getByTestId('place-marina').click();
     await page.waitForTimeout(300);
+    // M124: on the phone, entering a place opens the Engine first (12.10a item 4): back to Place.
+    await showSection(page, 'place');
     const shown = await page.getByTestId('marina-layout').isVisible();
     check('old link: Marina shows the layout row', shown, String(shown));
     await page.getByTestId('place-open').click();
