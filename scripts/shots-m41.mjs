@@ -79,9 +79,14 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Blur lets go of the joystick.
   {
-    const { context, page } = await openPage(phone, 'm41 release', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      phone,
+      'm41 release',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     let held = '';
     let released = '';
     await holdThruster(page, 'bow', 1, 1000, 'section', async () => {
@@ -97,9 +102,14 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. The strip at the bottom: the lever's − / + and two small joysticks fit and work.
   {
-    const { context, page } = await openPage(phone, 'm41 quick row', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      phone,
+      'm41 quick row',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     await setSheet(page, 'peek');
     const row = page.getByTestId('quick-harbour');
     const box = await row.boundingBox();
