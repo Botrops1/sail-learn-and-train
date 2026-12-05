@@ -4363,6 +4363,36 @@ html[data-layout='stacked'] .picture-area[data-picture='traveller'] {
   text-transform: uppercase;
 }
 
+/* On the console the card is wide and holds the two groups side by side, so both show without scrolling. */
+html[data-layout='console'] .chip-card[data-testid='mode-card'] {
+  width: min(760px, calc(100% - 16px));
+}
+
+html[data-layout='console'] .mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+html[data-layout='console'] #mode-activity-title,
+html[data-layout='console'] #mode-controls-title {
+  grid-row: 1;
+}
+
+html[data-layout='console'] #mode-activity-title,
+html[data-layout='console'] .mode-picker > [data-testid='activity-choices'] {
+  grid-column: 1;
+}
+
+html[data-layout='console'] #mode-controls-title,
+html[data-layout='console'] .mode-picker > [data-testid='controls-choices'] {
+  grid-column: 2;
+}
+
+html[data-layout='console'] .mode-picker > .mode-choices {
+  grid-row: 2;
+}
+
 .mode-choices[aria-disabled='true'] .mode-choice {
   opacity: 0.55;
   cursor: not-allowed;
