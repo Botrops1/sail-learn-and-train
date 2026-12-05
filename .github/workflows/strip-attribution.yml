@@ -5,6 +5,12 @@ name: Strip AI attribution
 # instruction in a prompt cannot stop a tool that adds them itself. So this removes them from PR
 # and issue descriptions, comments, reviews and review comments right after they are posted.
 # Only those lines are removed; everything else in the text is kept as it was.
+#
+# PR descriptions use the `pull_request` event, not `pull_request_target`: GitHub blocks
+# `pull_request_target` by default in public repositories since 2026-12-02 (every run ended in
+# "startup failure"). A PR from this repository's own branches still gets a token that can edit
+# its description; a fork's PR is skipped. A run whose text never mentions "claude" (every
+# pattern below does) is skipped too, so ticking a checkbox in a PR description runs nothing.
 
 on:
   issue_comment:
@@ -13,7 +19,7 @@ on:
     types: [submitted, edited]
   pull_request_review_comment:
     types: [created, edited]
-  pull_request_target:
+  pull_request:
     types: [opened, edited]
   issues:
     types: [opened, edited]
@@ -24,6 +30,10 @@ permissions:
 
 jobs:
   strip:
+    # contains() ignores case. The first non-empty text is the one the script cleans.
+    if: >-
+      contains(github.event.comment.body || github.event.review.body || github.event.pull_request.body || github.event.issue.body, 'claude')
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
@@ -73,7 +83,7 @@ jobs:
                 github.rest.pulls.updateReview({
                   owner, repo, pull_number: payload.pull_request.number, review_id: payload.review.id, body,
                 }));
-            } else if (context.eventName === 'pull_request_target') {
+            } else if (context.eventName === 'pull_request') {
               await fix(`PR #${payload.pull_request.number}`, payload.pull_request.body, (body) =>
                 github.rest.pulls.update({ owner, repo, pull_number: payload.pull_request.number, body }));
             } else if (context.eventName === 'issues') {
