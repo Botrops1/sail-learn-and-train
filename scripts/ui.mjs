@@ -185,7 +185,10 @@ export async function setMode(page, mode) {
   if ((await choice.getAttribute('aria-checked')) === 'true') return;
   await openModePicker(page);
   await choice.click();
-  if (!(await isStacked(page))) await page.getByTestId('mode-chip').click();
+  // A Controls choice leaves the phone's Mode tab and the console's card open (12.10a item 9):
+  // go back to Controls, as choosing a mode always did, or close the card.
+  if (await isStacked(page)) await showTab(page, 'controls');
+  else await page.getByTestId('mode-chip').click();
 }
 
 /** M35: the ids of the sections that are available now (open or folded), in page order; on the console those with a place in a block or a drawer. */
