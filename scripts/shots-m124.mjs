@@ -64,6 +64,23 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
+  // 1b. A 1,366 x 768 laptop: all three activities lie inside the card without scrolling.
+  {
+    const laptop = { ...desktop, name: 'laptop-1366x768', width: 1366, height: 768 };
+    const { context, page } = await openPage(laptop, 'm124 laptop', E, { testClock: true });
+    await page.waitForTimeout(500);
+    await openCard(page);
+    const inside = await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="mode-card"]').getBoundingClientRect();
+      const choice = document
+        .querySelector('[data-testid="activity-choice-exercise"]')
+        .getBoundingClientRect();
+      return choice.top >= card.top && choice.bottom <= card.bottom + 1;
+    });
+    check('1b: laptop 1366x768: Exercise lies inside the mode card', inside, String(inside));
+    await context.close();
+  }
+
   // 3. An old Harbour-mode link: Sail freely, Easy, at the marina; the phone puts the engine first.
   {
     const old = '?m=harbour&pl=marina&wd=60&ws=8';
