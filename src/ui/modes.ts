@@ -1,3 +1,4 @@
+import { sailingInPlace } from '../app/activity';
 import type { AppMode } from '../app/appMode';
 import type { AppState } from '../app/store';
 import { hasFeature, isDinghy } from '../model/boat';
@@ -200,25 +201,6 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
       'settings',
     ],
   },
-  harbour: {
-    order: [
-      'mode',
-      'engine',
-      'helm',
-      'harbour',
-      'status',
-      'anchor',
-      'place',
-      'conditions',
-      'sails',
-      'ropes',
-      'dinghy',
-      'autopilot',
-      'learn',
-      'exercises',
-      'settings',
-    ],
-  },
   exercise: {
     order: [
       'mode',
@@ -239,6 +221,33 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
     ],
   },
 };
+
+/**
+ * Sail freely at the marina or in the bay puts the engine and the harbour gear first (Harbour
+ * mode's order until M124, PHASE7_SPEC 7.5; PHASE_CONSOLE_SPEC 12.5).
+ */
+const IN_PLACE_ORDER: readonly SectionId[] = [
+  'mode',
+  'engine',
+  'helm',
+  'harbour',
+  'status',
+  'anchor',
+  'place',
+  'conditions',
+  'sails',
+  'ropes',
+  'dinghy',
+  'autopilot',
+  'learn',
+  'exercises',
+  'settings',
+];
+
+/** The sections' order in this state: the mode's, or the place's while sailing in one (12.5). */
+export function layoutOrder(state: Pick<AppState, 'appMode' | 'harbour'>): readonly SectionId[] {
+  return sailingInPlace(state) ? IN_PLACE_ORDER : MODE_LAYOUTS[state.appMode].order;
+}
 
 /**
  * True if the section is shown at all in this state. The autopilot and the engine have their own

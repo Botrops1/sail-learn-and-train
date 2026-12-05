@@ -1,3 +1,4 @@
+import { sailingInPlace } from '../app/activity';
 import type { AppState, Store } from '../app/store';
 import { SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { gearOf } from '../model/engine';
@@ -98,25 +99,9 @@ export function createQuickRow(head: HTMLElement, store: Store, sheet: Sheet): v
     let showControl = false;
     let showRead = false;
     let showHarbour = false;
-    if (state.appMode === 'easy') {
-      const id = entryFor(state.selection)?.controlId ?? null;
-      if (id) {
-        controlId = id;
-        showControl = true;
-        const view = controlView(id);
-        const label = t(view.name);
-        setText(name, label);
-        setText(value, valueText(view, state.controls[id]));
-        const wheel = view.unit === 'rudder';
-        const sheet = SHEET_CONTROL_IDS.has(id);
-        const lessKey = wheel ? 'wheel.less' : sheet ? 'control.trim' : 'control.less';
-        const moreKey = wheel ? 'wheel.more' : sheet ? 'control.ease' : 'control.more';
-        less.setAttribute('aria-label', t(lessKey, { name: label }));
-        more.setAttribute('aria-label', t(moreKey, { name: label }));
-      } else {
-        text = t('quick.easy');
-      }
-    } else if (state.appMode === 'harbour' && state.settings.ropesMode === 'easy') {
+    // M124: Sail freely in a place (was Harbour mode) is tested first, so Easy at the marina shows
+    // the lever and joysticks (PHASE_CONSOLE_SPEC 12.10a item 2).
+    if (sailingInPlace(state) && state.settings.ropesMode === 'easy') {
       showHarbour = true;
       const { engine } = state;
       leverLess.disabled = leverMore.disabled = !engine.running;
@@ -134,7 +119,25 @@ export function createQuickRow(head: HTMLElement, store: Store, sheet: Sheet): v
         setText(leverValue, '–');
         leverValue.setAttribute('aria-label', t('quick.harbour.engineOff'));
       }
-    } else if (state.appMode === 'realistic' || state.appMode === 'harbour') {
+    } else if (state.appMode === 'easy') {
+      const id = entryFor(state.selection)?.controlId ?? null;
+      if (id) {
+        controlId = id;
+        showControl = true;
+        const view = controlView(id);
+        const label = t(view.name);
+        setText(name, label);
+        setText(value, valueText(view, state.controls[id]));
+        const wheel = view.unit === 'rudder';
+        const sheet = SHEET_CONTROL_IDS.has(id);
+        const lessKey = wheel ? 'wheel.less' : sheet ? 'control.trim' : 'control.less';
+        const moreKey = wheel ? 'wheel.more' : sheet ? 'control.ease' : 'control.more';
+        less.setAttribute('aria-label', t(lessKey, { name: label }));
+        more.setAttribute('aria-label', t(moreKey, { name: label }));
+      } else {
+        text = t('quick.easy');
+      }
+    } else if (state.appMode === 'realistic') {
       text = t('quick.realistic');
     } else if (state.learn) {
       showRead = true;

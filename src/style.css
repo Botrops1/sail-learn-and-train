@@ -4343,6 +4343,22 @@ html[data-layout='stacked'] .picture-area[data-picture='traveller'] {
   padding: 8px 12px 12px;
 }
 
+/* M124: the picker's two groups, What you are doing and Controls, each under a small title. */
+.mode-group-title {
+  margin: 0;
+  padding: 10px 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mode-choices[aria-disabled='true'] .mode-choice {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .mode-choice {
   display: block;
   min-height: var(--touch);
