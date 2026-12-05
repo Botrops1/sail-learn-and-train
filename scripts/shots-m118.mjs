@@ -30,8 +30,12 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
     await showSection(page, 'exercises');
     await page.waitForTimeout(300);
     const modes = await page
-      .locator('[data-testid^="mode-choice-"]')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-mode')));
+      .locator('.mode-picker .mode-choice')
+      .evaluateAll((nodes) =>
+        nodes.map(
+          (node) => node.getAttribute('data-activity') ?? node.getAttribute('data-controls'),
+        ),
+      );
     const items = await page
       .locator('[data-testid^="exercise-item-"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
@@ -40,7 +44,7 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
       .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim()));
     check(
       'the dinghy offers Exercise; the list is one group, Dinghy, with its four exercises',
-      modes.join() === 'learn,easy,exercise' &&
+      modes.join() === 'learn,sail,exercise,easy' &&
         titles.join() === 'Dinghy' &&
         JSON.stringify(items) === JSON.stringify(exerciseItemTestIds('dinghy')) &&
         items.length === 4,

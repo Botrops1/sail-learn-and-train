@@ -136,7 +136,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
     const { context, page } = await openPage(
       phone,
       'm89-thruster',
-      '?v=1&m=harbour&wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top&tx=4',
+      '?v=1&m=harbour&pl=bay&wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top&tx=4',
     );
     await soundOn(page);
     let during = null;

@@ -12,6 +12,7 @@ import {
   showTab,
   tabNow,
   waitForLink,
+  choosePlace,
 } from './ui.mjs';
 
 const SIDE = '?cam=side-port';
@@ -65,8 +66,8 @@ export async function liveM51Checks({ openPage, viewports, outDir, prefix, probl
     );
     check('Controls is selected', (await tabNow(page)) === 'controls', String(await tabNow(page)));
     check(
-      'the Mode tab reads "Easy"',
-      (await tabText(page, 'mode')) === 'Easy',
+      'the Mode tab reads "Sail freely · Easy"',
+      (await tabText(page, 'mode')) === 'Sail freely · Easy',
       await tabText(page, 'mode'),
     );
     check(
@@ -133,7 +134,7 @@ export async function liveM51Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm51 mode tab', SIDE);
     await showTab(page, 'mode');
-    await page.getByTestId('mode-choice-learn').click();
+    await page.getByTestId('activity-choice-learn').click();
     // The link is written 300 ms (app time) after a change.
     await page.waitForTimeout(400);
     const link = await waitForLink(page, ['m=learn']);
@@ -149,17 +150,17 @@ export async function liveM51Checks({ openPage, viewports, outDir, prefix, probl
       await tabText(page, 'mode'),
     );
     await showTab(page, 'mode');
-    await page.getByTestId('mode-choice-easy').click();
+    await page.getByTestId('activity-choice-sail').click();
     check(
-      'Easy: Controls is selected',
+      'Sail freely: Controls is selected',
       (await tabNow(page)) === 'controls',
       String(await tabNow(page)),
     );
-    await showTab(page, 'mode');
-    await page.getByTestId('mode-choice-harbour').click();
+    // M124: Harbour mode is Sail freely at the marina (PHASE_CONSOLE_SPEC 12.3).
+    await choosePlace(page, 'marina');
     await settled(page);
     check(
-      'Harbour: Controls opens with the Engine first',
+      'At the marina: Controls opens with the Engine first',
       (await tabNow(page)) === 'controls' && (await dataOpen(page, 'engine')) === 'true',
       `${await tabNow(page)} ${await dataOpen(page, 'engine')}`,
     );

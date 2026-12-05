@@ -233,8 +233,8 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('card-more').click();
     // The link is written 300 ms after a change: wait it out, then read it.
     await page.waitForTimeout(600);
-    const link = await waitForLink(page, ['m=harbour'], ['m=learn']);
-    check('more: the link keeps m=harbour', true, link);
+    const link = await waitForLink(page, ['pl=marina'], ['m=learn']);
+    check('more: the link stays in Sail freely at the marina (M124: was m=harbour)', true, link);
     const entry = await page.getByTestId('learn-name').innerText();
     check('more: the entry is the Mainsail', entry === 'Mainsail', entry);
     check('more: the Learn section is open', await sectionShown(page, 'learn'), 'not shown');
