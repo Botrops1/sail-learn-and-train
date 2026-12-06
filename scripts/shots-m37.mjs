@@ -183,9 +183,12 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
     }
     const sailing = widths.filter((w) => w.label !== 'held');
     const held = widths.find((w) => w.label === 'held');
+    // Owner, PR #317: on the console an empty heel or AUTO cell takes no line, so only the width
+    // stays the same there (the menu under the card does not move; M123 check 11).
+    const sameHeight = viewport.layout === 'console' || new Set(sailing.map((w) => w.h)).size === 1;
     check(
-      `${viewport.name}: the wind box has one width and height while sailing`,
-      new Set(sailing.map((w) => w.w)).size === 1 && new Set(sailing.map((w) => w.h)).size === 1,
+      `${viewport.name}: the wind box has one width (a phone: and height) while sailing`,
+      new Set(sailing.map((w) => w.w)).size === 1 && sameHeight,
       JSON.stringify(widths),
     );
     // M92: on a phone the box's numbers flow into the room the time widget leaves, so Held still

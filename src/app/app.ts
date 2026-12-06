@@ -347,6 +347,16 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         : panel.openLearnEntry(id),
   });
   menu.onChange(() => card.refresh());
+  // Owner, PR #317: with the Learn drawer open, tapping another part opens its article there.
+  store.subscribe((state, previous) => {
+    if (
+      state.selection &&
+      state.selection !== previous.selection &&
+      layout.viewport().mode !== 'stacked' &&
+      menu.openId() === 'learn'
+    )
+      panel.showLearnEntry(state.selection);
+  });
   // M109: the card that says a picture of a sail not on this boat is showing.
   layout.view.append(createPictureBanner(store));
   panel.onChange(() => card.refresh());
