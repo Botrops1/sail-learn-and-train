@@ -937,8 +937,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         (eye === null ||
           Math.hypot(placement.feet[0] - eye[0], placement.feet[2] - eye[2]) <
             SCENE.people.hideNearEyeM);
-      // His idle movement runs on the simulation clock, so Pause freezes him with the rest (issue #32).
-      boatModel.setCaptain(placement, captainHidden, state.rig.timeS, captainDt);
+      // His idle movement runs on the simulation clock, so Pause freezes him with the rest (issue #32);
+      // his easing to it gets no frame time while paused, or he would still settle (issue #308).
+      boatModel.setCaptain(placement, captainHidden, state.rig.timeS, state.paused ? 0 : captainDt);
       captainLast = { placement, hidden: captainHidden };
       dangerZone.update(state.rig);
       // The sails and the streaks feel the apparent wind (PHASE2_SPEC 6.6).

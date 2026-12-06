@@ -83,4 +83,33 @@ describe('M111 captain figure', () => {
     // 360 deg/s over 0.05 s: 18 degrees towards the new facing, the short way
     expect(Math.abs(model.object.rotation.y)).toBeCloseTo((18 * Math.PI) / 180, 6);
   });
+
+  it('issue #308: paused (dt 0) he stands still, and a pose asked for meanwhile shows at once', () => {
+    const model = buildCaptain('low');
+    const angles = (m = model) => {
+      const out: number[] = [];
+      m.object.traverse((o) => {
+        if (o instanceof THREE.Bone) out.push(o.rotation.x, o.rotation.y, o.rotation.z);
+      });
+      return [...out, m.object.rotation.y];
+    };
+    const walk = { feet: [0, 0, 0], faceDeg: 0, pose: 'walk', walkedM: 0 } as const;
+    model.update(walk, false, 0, 0);
+    // Walking on: the joints ease after the stride, so they lag behind it when Pause comes.
+    for (let i = 1; i <= 5; i += 1)
+      model.update({ ...walk, walkedM: 0.3 * i }, false, 0.1 * i, 0.1);
+    const atPause = angles();
+    model.update({ ...walk, walkedM: 1.5 }, false, 0.5, 0);
+    model.update({ ...walk, walkedM: 1.5 }, false, 0.5, 0);
+    expect(angles()).toEqual(atPause);
+    // A new pose and facing while paused: shown whole on the next frame, then still again.
+    const steer = { feet: [0, 0, 0], faceDeg: 90, pose: 'steer', walkedM: 0 } as const;
+    model.update(steer, false, 0.5, 0);
+    const snapped = angles();
+    const fresh = buildCaptain('low');
+    fresh.update(steer, false, 0.5, 0);
+    expect(snapped).toEqual(angles(fresh));
+    model.update(steer, false, 0.5, 0);
+    expect(angles()).toEqual(snapped);
+  });
 });

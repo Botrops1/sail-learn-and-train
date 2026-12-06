@@ -14,7 +14,10 @@ import { buildFigureMesh, type BoneName } from './figureMesh';
 
 export interface CaptainModel {
   object: THREE.Group;
-  /** Places and poses the figure; `t` and `dt` in seconds (the scene's frame time). */
+  /**
+   * Places and poses the figure; `t` and `dt` in seconds (the scene's frame time). `dt` 0 (Pause):
+   * he stands still, but a new pose or facing chosen meanwhile is shown at once.
+   */
   update(placement: CaptainPlacement, hidden: boolean, t: number, dt: number): void;
   triangles(): number;
 }
@@ -50,6 +53,9 @@ export function buildCaptain(detail: Detail): CaptainModel {
   const current: JointAngles = { ...REST_JOINTS };
   let placed = false;
   let yawNow = 0;
+  /** The pose and facing the figure was last asked for (a change while paused is shown at once). */
+  let askedPose = '';
+  let askedYaw = 0;
   /** Standing pelvis height above the feet: where the dinghy sailor's hip joint sits in the figure. */
   const pelvisM = SCENE.people.body.ankleY + SCENE.people.body.shin + SCENE.people.body.thigh;
   const qYaw = new THREE.Quaternion();
@@ -91,7 +97,11 @@ export function buildCaptain(detail: Detail): CaptainModel {
       const side = placement.hip !== undefined && placement.hip[2] < 0 ? -1 : 1;
       let target = figureJoints(placement.pose, t, placement.walkedM);
       if (sailor && side === -1) target = mirrorJoints(target);
-      if (!placed) {
+      // Paused (dt 0) the joints and the turn stand still; a change asked for meanwhile is shown whole.
+      const changed = placement.pose !== askedPose || yaw !== askedYaw;
+      askedPose = placement.pose;
+      askedYaw = yaw;
+      if (!placed || (dt === 0 && changed)) {
         yawNow = yaw;
         Object.assign(current, target);
         placed = true;
