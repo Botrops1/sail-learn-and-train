@@ -139,7 +139,7 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
 
 /**
  * A link's keys as the boat in use reads them: on the dinghy the keys above and the controls it
- * does not show are removed, a mode the boat does not offer (Realistic, Harbour) is dropped so
+ * does not show are removed, a mode the boat does not offer (Realistic) is dropped so
  * the link opens in Easy (`cam=helm` is the Sailor view, M115). The Hanse's keys pass unchanged.
  */
 function paramsForBoat(source: URLSearchParams): URLSearchParams {
@@ -250,20 +250,19 @@ export function parseUrlState(
   let ropesMode: RopesMode | undefined;
   const mode = params.get('mode');
   if (mode !== null && isRopesMode(mode)) ropesMode = mode;
-  // Harbour mode (`m=harbour`, M41) wins over a `learn=` key, which is then dropped. Learn mode:
+  // An old Harbour-mode link (`m=harbour`, M41; gone in M124) reads as no `m`: the mode follows
+  // `mode=` (PHASE_CONSOLE_SPEC 12.4). It still drops a `learn=` key, as it did. Learn mode:
   // `m=learn`, or an old link with an open entry (Phase 4 opened the Learn tab).
   const harbourMode = params.get('m') === 'harbour';
   if (harbourMode) learn = null;
   // Exercises mode (`m=exercise`, M66) opens the list; it drops `learn=` too.
-  const exerciseMode = !harbourMode && params.get('m') === 'exercise';
+  const exerciseMode = params.get('m') === 'exercise';
   if (exerciseMode) learn = null;
-  const appMode: AppMode | undefined = harbourMode
-    ? 'harbour'
-    : exerciseMode
-      ? 'exercise'
-      : params.get('m') === 'learn' || learn !== null
-        ? 'learn'
-        : undefined;
+  const appMode: AppMode | undefined = exerciseMode
+    ? 'exercise'
+    : params.get('m') === 'learn' || learn !== null
+      ? 'learn'
+      : undefined;
 
   const realistic = parseRealistic(params);
   const windMode = parseWindMode(params);

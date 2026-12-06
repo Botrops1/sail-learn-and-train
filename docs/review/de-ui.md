@@ -757,17 +757,20 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | sheet.height.full | full height | volle Höhe |
 | mode.label | Mode | Modus |
 | mode.chip | Mode: {name}. Tap to change it. | Modus: {name}. Tippen, um ihn zu ändern. |
-| mode.learn | Learn | Lernen |
-| mode.easy | Easy | Einfach |
-| mode.realistic | Realistic | Realistisch |
-| mode.harbour | Harbour | Hafen |
 | mode.section | Mode: {name} | Modus: {name} |
-| mode.learn.desc | For looking things up. The Learn list comes first; tap any part of the boat to read about it. | Zum Nachschlagen. Die Liste Lernen steht vorn; tippen Sie auf ein beliebiges Teil des Bootes, um darüber zu lesen. |
-| mode.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | Um zu lernen, was jede Leine tut. Jede Leine ist ein Schieber, und das Boot reagiert sofort. |
-| mode.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | Zum Üben wie an Deck. Klemmen, Winschen und Ihre Hand bedienen die Leinen, wie auf dem Boot. |
-| mode.harbour.desc | For bringing her in and out of a harbour. The engine and the thrusters come first. | Um das Boot in einen Hafen hinein- und wieder hinauszubringen. Motor und Strahlruder stehen vorn. |
-| mode.exercise | Exercises | Übungen |
-| mode.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Zum Üben Schritt für Schritt. Wählen Sie eine Übung: Sie stellt Boot und Wind ein, zeigt jeden Schritt und hakt ihn ab, wenn Sie ihn richtig machen. |
+| mode.activity | What you are doing | Was Sie tun |
+| mode.controls | Controls | Bedienung |
+| mode.sailWith | {activity} · {controls} | {activity} · {controls} |
+| activity.learn | Learn | Lernen |
+| activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Sehen Sie sich am Boot um und lesen Sie, was jedes Teil tut. Tippen Sie auf ein Teil, um darüber zu lesen. |
+| activity.sail | Sail freely | Frei segeln |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Segeln Sie, wohin Sie wollen: auf offenem Wasser, in der Marina oder in der Bucht (wählen Sie es unter Ort). |
+| activity.exercise | Exercise | Übung |
+| activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Zum Üben Schritt für Schritt. Wählen Sie eine Übung: Sie stellt Boot und Wind ein, zeigt jeden Schritt und hakt ihn ab, wenn Sie ihn richtig machen. |
+| controls.easy | Easy | Einfach |
+| controls.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | Um zu lernen, was jede Leine tut. Jede Leine ist ein Schieber, und das Boot reagiert sofort. |
+| controls.realistic | Realistic | Realistisch |
+| controls.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | Zum Üben wie an Deck. Klemmen, Winschen und Ihre Hand bedienen die Leinen, wie auf dem Boot. |
 | exercise.label | Exercises | Übungen |
 | exercise.hint | Each exercise sets up the boat, the wind and the place, then shows one step at a time. A step ticks itself off when the boat shows you did it. | Jede Übung stellt Boot, Wind und Ort ein und zeigt dann einen Schritt nach dem anderen. Ein Schritt hakt sich selbst ab, wenn das Boot zeigt, dass Sie es geschafft haben. |
 | exercise.group.sailing | Sailing skills | Segelkönnen |
@@ -1079,7 +1082,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | thrusters.sternPort | stern to port | Heck nach Backbord |
 | thrusters.sternStarboard | stern to starboard | Heck nach Steuerbord |
 | thrusters.weak | (little effect at this speed) | (geringe Wirkung bei dieser Fahrt) |
-| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer in Harbour mode hold A / D for the bow and J / L for the stern: both can work at once. | Ein Strahlruder ist ein Propeller in einem Tunnel quer durch den Rumpf (ein kleiner Propeller für die Seite). Es drückt ein Ende des Bootes seitwärts, solange Sie den Joystick halten. Bug und Heck in dieselbe Richtung versetzen es seitwärts; in entgegengesetzte Richtungen drehen sie es auf der Stelle. Sie wirken nur unterhalb von 2 Knoten gut. Halten Sie am Computer im Modus Hafen A / D für den Bug und J / L für das Heck: Beide können gleichzeitig arbeiten. |
+| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer at the marina or in the bay hold A / D for the bow and J / L for the stern: both can work at once. | Ein Strahlruder ist ein Propeller in einem Tunnel quer durch den Rumpf (ein kleiner Propeller für die Seite). Es drückt ein Ende des Bootes seitwärts, solange Sie den Joystick halten. Bug und Heck in dieselbe Richtung versetzen es seitwärts; in entgegengesetzte Richtungen drehen sie es auf der Stelle. Sie wirken nur unterhalb von 2 Knoten gut. Halten Sie am Computer in der Marina oder in der Bucht A / D für den Bug und J / L für das Heck: Beide können gleichzeitig arbeiten. |
 | alerts.title | Attention | Achtung |
 | alerts.label | Alert history | Warnungsverlauf |
 | alerts.chipAria | Attention: open the alert history | Achtung: den Warnungsverlauf öffnen |
@@ -1191,8 +1194,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.jib | Jib sheet: trim / ease | Fockschot: dichter / fieren |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot ein (hält diesen Kurs) / aus |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
-| keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Bugstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
-| keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Heckstrahlruder nach Backbord / Steuerbord (Hafenmodus) |
+| keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Bugstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
+| keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Heckstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | In einer Übung: die Zeilen der Schrittleiste, ihre Knöpfe und „Zeig es mir“ |
 | keys.showMe | Enter: Show me (in an exercise) | Enter: Zeig es mir (in einer Übung) |
 | keys.help | Show or hide this list | Diese Liste ein- oder ausblenden |

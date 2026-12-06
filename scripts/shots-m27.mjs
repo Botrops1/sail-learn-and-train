@@ -98,7 +98,11 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm27 easy', '?');
     await page.waitForTimeout(500);
-    check('the chip reads Easy', (await chipLabel(page)) === 'Easy', await chipLabel(page));
+    check(
+      'the chip reads Sail freely · Easy',
+      (await chipLabel(page)) === 'Sail freely · Easy',
+      await chipLabel(page),
+    );
     const ids = await sectionIds(page);
     check('Easy order', ids.join() === SECTION_ORDER.easy.join(), ids.join());
     const opens = [];
@@ -181,7 +185,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await opened.page.waitForTimeout(500);
     check(
       '?mode=realistic opens Realistic',
-      (await chipLabel(opened.page)) === 'Realistic',
+      (await chipLabel(opened.page)) === 'Sail freely · Realistic',
       await chipLabel(opened.page),
     );
     await opened.context.close();
@@ -258,7 +262,11 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await tryPage.waitForTimeout(500);
     await tryPage.getByTestId('learn-try-rope_vang').click();
     await waitForLink(tryPage, ['sel=rope_vang'], ['m=learn']);
-    check('Try it: Easy', (await chipLabel(tryPage)) === 'Easy', await chipLabel(tryPage));
+    check(
+      'Try it: Easy',
+      (await chipLabel(tryPage)) === 'Sail freely · Easy',
+      await chipLabel(tryPage),
+    );
     check('the Ropes section is shown', await sectionShown(tryPage, 'ropes'), 'not shown');
     const strip = await tryPage
       .locator('[data-testid="rope-strip"] > :not([hidden]) .control-name')
@@ -349,12 +357,11 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(phone, 'm27 ru', '?lang=ru&wd=60&ws=12');
     await page.waitForTimeout(500);
     await showTab(page, 'mode');
-    const names = await page
-      .locator('[data-testid="mode-choices"] .mode-option-name')
-      .allInnerTexts();
+    const names = await page.locator('.mode-picker .mode-option-name').allInnerTexts();
     check(
       'the mode menu in Russian',
-      names.map((n) => n.trim()).join() === 'Обучение,Простой,Реалистичный,Гавань,Упражнения',
+      names.map((n) => n.trim()).join() ===
+        'Обучение,Свободное плавание,Упражнение,Простой,Реалистичный',
       names.join(),
     );
     const latinMenu = await scanLatin(page);

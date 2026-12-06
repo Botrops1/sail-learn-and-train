@@ -81,7 +81,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       'legend',
     );
     const title = await page.getByTestId('mode-chip').innerText();
-    check(`${name}: the mode chip names the mode`, title.includes('Mode: Easy'), title);
+    // M124 (PHASE_CONSOLE_SPEC 12.10): the chip reads "Sail freely · Easy", no "Mode:".
+    check(`${name}: the mode chip names the mode`, title.includes('Sail freely · Easy'), title);
 
     // The corners.
     const view = await box(page, 'view-top'); // only to know the view's left edge
@@ -173,19 +174,20 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(desktop, 'm38 mode card', `${BOAT}&ms=40&vg=70`);
     await page.getByTestId('mode-chip').click();
     await page.getByTestId('mode-card').waitFor({ state: 'visible' });
-    const choices = await page.locator('[data-testid^="mode-choice-"]').count();
+    const choices = await page.locator('.mode-picker .mode-choice').count();
     const names = await page.locator('.mode-choice .mode-option-name').allInnerTexts();
     const hints = await page.locator('.mode-choice .mode-option-hint').allInnerTexts();
     check(
-      'the mode card lists Learn, Easy, Realistic, Harbour and Exercises, each with a description',
+      'M124: the mode card lists Learn, Sail freely, Exercise, then Easy and Realistic, each with a description',
       choices === 5 &&
-        names.join() === 'Learn,Easy,Realistic,Harbour,Exercises' &&
+        names.join() === 'Learn,Sail freely,Exercise,Easy,Realistic' &&
         hints.every((hint) => hint.length > 30),
       JSON.stringify({ names, hints }),
     );
     check(
-      'Easy is the checked one',
-      (await page.getByTestId('mode-choice-easy').getAttribute('aria-checked')) === 'true',
+      'Sail freely and Easy are the checked ones',
+      (await page.getByTestId('activity-choice-sail').getAttribute('aria-checked')) === 'true' &&
+        (await page.getByTestId('controls-choice-easy').getAttribute('aria-checked')) === 'true',
       'aria-checked',
     );
     await shot(page, 'live-wide-mode-open');
@@ -198,8 +200,9 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
         link.includes('ms=40') &&
         link.includes('vg=70') &&
         (await page.getByTestId('mode-card').isHidden()) &&
-        (await page.getByTestId('mode-chip').innerText()).includes('Mode: Realistic') &&
-        (await page.getByTestId('mode-choice-realistic').getAttribute('aria-checked')) === 'true',
+        (await page.getByTestId('mode-chip').innerText()).includes('Sail freely · Realistic') &&
+        (await page.getByTestId('controls-choice-realistic').getAttribute('aria-checked')) ===
+          'true',
       link,
     );
     await setMode(page, 'learn');
@@ -224,10 +227,14 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     // Keyboard: arrow keys move between the choices.
     await setMode(page, 'easy');
     await page.getByTestId('mode-chip').click();
-    await page.getByTestId('mode-choice-easy').focus();
+    await page.getByTestId('activity-choice-learn').focus();
     await page.keyboard.press('ArrowDown');
-    const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-mode'));
-    check('the arrow keys move between the modes', focused === 'realistic', String(focused));
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+    check(
+      'the arrow keys move between the choices',
+      focused === 'activity-choice-sail',
+      String(focused),
+    );
     problems.push(...(await auditPage(page, 'm38 mode card open')));
     await context.close();
   }
@@ -350,7 +357,11 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       `${openAfter} ${heading}`,
     );
     const modeTitle = await page.getByTestId('mode-chip').innerText();
-    check('Russian: the mode chip names the mode', modeTitle.includes('Режим'), modeTitle);
+    check(
+      'Russian: the mode chip names the mode',
+      modeTitle.includes('Свободное плавание · Простой'),
+      modeTitle,
+    );
     problems.push(...(await auditPage(page, 'm38 settings Russian')));
     await shot(page, 'live-wide-settings-ru');
     await context.close();
@@ -373,8 +384,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     );
     const chipText = (await page.getByTestId('mode-chip').innerText()).replace(/\s+/g, ' ').trim();
     check(
-      'the mode chip reads "Easy" there',
-      chipText === 'Easy ▾' || chipText === 'Easy',
+      'the mode chip reads "Sail freely · Easy" there',
+      chipText === 'Sail freely · Easy ▾' || chipText === 'Sail freely · Easy',
       chipText,
     );
     await openSettings(page);
@@ -437,11 +448,9 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       ids.join(),
     );
     await showTab(page, 'mode');
-    const hints = await page
-      .locator('[data-testid="mode-choices"] .mode-option-hint:visible')
-      .allInnerTexts();
+    const hints = await page.locator('.mode-picker .mode-option-hint:visible').allInnerTexts();
     check(
-      'phone: the Mode tab has a line under each mode',
+      'phone: the Mode tab has a line under each choice',
       hints.length === 5 && hints.every((hint) => hint.length > 10),
       JSON.stringify(hints),
     );

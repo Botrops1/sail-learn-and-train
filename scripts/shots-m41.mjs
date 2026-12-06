@@ -10,8 +10,8 @@ import { holdThruster, setMode, setSheet, showSection, waitForLink } from './ui.
 const AWAY = 'wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
 
 export const M41_SCENES = [
-  { name: 'harbour-mode', query: `?m=harbour&${AWAY}`, sheet: 'half' },
-  { name: 'harbour-peek', query: `?m=harbour&${AWAY}`, sheet: 'peek' },
+  { name: 'harbour-mode', query: `?m=harbour&pl=bay&${AWAY}`, sheet: 'half' },
+  { name: 'harbour-peek', query: `?m=harbour&pl=bay&${AWAY}`, sheet: 'peek' },
   {
     name: 'helm-thrusters',
     query: '?wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&mode=realistic&st=helm&cam=helm',
@@ -37,7 +37,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. Hold the bow joystick to starboard: the status line names it and the heading grows.
   {
-    const { context, page } = await openPage(phone, 'm41 spin', `?m=harbour&${AWAY}&tx=4`, {
+    const { context, page } = await openPage(phone, 'm41 spin', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
       testClock: true,
     });
     const before = await heading(page);
@@ -58,25 +58,35 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 2. Harbour is in the mode chip and the link, and survives a reload.
+  // 2. M124: Harbour mode is Sail freely at the marina: the place is in the link and survives a
+  // reload; no m= is written.
   {
     const { context, page } = await openPage(phone, 'm41 mode link', `?${AWAY}`);
     await setMode(page, 'harbour');
-    const link = await waitForLink(page, ['m=harbour']);
-    check('mode link: the link has m=harbour', link.includes('m=harbour'), link);
+    const link = await waitForLink(page, ['pl=marina'], ['&m=', '?m=']);
+    check('mode link: the link has pl=marina and no m=', !link.includes('m=harbour'), link);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     // M51: on the phone the mode is named on the Mode tab.
     const chip = (await page.getByTestId('panel-tab-mode').textContent()) ?? '';
-    check('mode link: after a reload the chip reads "Harbour"', /Harbour/.test(chip), chip.trim());
+    check(
+      'mode link: after a reload the tab reads "Sail freely · Easy"',
+      /Sail freely · Easy/.test(chip),
+      chip.trim(),
+    );
     await context.close();
   }
 
   // 3. Blur lets go of the joystick.
   {
-    const { context, page } = await openPage(phone, 'm41 release', `?m=harbour&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      phone,
+      'm41 release',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     let held = '';
     let released = '';
     await holdThruster(page, 'bow', 1, 1000, 'section', async () => {
@@ -92,9 +102,14 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. The strip at the bottom: the lever's − / + and two small joysticks fit and work.
   {
-    const { context, page } = await openPage(phone, 'm41 quick row', `?m=harbour&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      phone,
+      'm41 quick row',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     await setSheet(page, 'peek');
     const row = page.getByTestId('quick-harbour');
     const box = await row.boundingBox();
@@ -138,7 +153,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(
       phone,
       'm41 weak',
-      '?m=harbour&wd=0&ws=0&mf=0&jf=0&js=100&bs=4&eng=1&lv=40&ap=off&cam=top',
+      '?m=harbour&pl=bay&wd=0&ws=0&mf=0&jf=0&js=100&bs=4&eng=1&lv=40&ap=off&cam=top',
       { testClock: true },
     );
     let status = '';
@@ -179,7 +194,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 7. The strip names its two groups (owner, PR #99).
   {
-    const { context, page } = await openPage(phone, 'm41 tags', `?m=harbour&${AWAY}`);
+    const { context, page } = await openPage(phone, 'm41 tags', `?m=harbour&pl=bay&${AWAY}`);
     await setSheet(page, 'peek');
     const engine = (await page.getByTestId('quick-engine').textContent()) ?? '';
     const thrusters = (await page.getByTestId('quick-thrusters').textContent()) ?? '';
@@ -190,7 +205,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 8. The keyboard works both thrusters at once, in Harbour mode only.
   {
-    const { context, page } = await openPage(phone, 'm41 keys', `?m=harbour&${AWAY}&tx=4`, {
+    const { context, page } = await openPage(phone, 'm41 keys', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
       testClock: true,
     });
     await page.keyboard.down('KeyA');
@@ -224,7 +239,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 9. On a phone with the sheet at half, the open block does not reach under the next header.
   for (const [what, query] of [
-    ['harbour', `?m=harbour&${AWAY}`],
+    ['harbour', `?m=harbour&pl=bay&${AWAY}`],
     ['easy with a rope', '?wd=0&ws=0&sel=rope_mainsheet'],
   ]) {
     const { context, page } = await openPage(phone, `m41 overlap ${what}`, query);

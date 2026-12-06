@@ -1,3 +1,4 @@
+import { modeName } from './modeChip';
 import type { Store } from '../app/store';
 import { el } from './dom';
 import { t } from './i18n';
@@ -100,12 +101,16 @@ export function createPanelTabs(store: Store): PanelTabs {
 
   // The mode tab reads the mode in force ("Easy"), not the word "Mode".
   const syncMode = () => {
-    const name = t(`mode.${store.getState().appMode}` as const);
+    const name = modeName(store.getState());
     modeLabel.textContent = name;
     buttons[0]?.button.setAttribute('aria-label', t('mode.section', { name }));
   };
   store.subscribe((state, previous) => {
-    if (state.appMode !== previous.appMode) syncMode();
+    if (
+      state.appMode !== previous.appMode ||
+      state.settings.ropesMode !== previous.settings.ropesMode
+    )
+      syncMode();
   });
   syncMode();
   select(current);

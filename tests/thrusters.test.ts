@@ -1,3 +1,4 @@
+import { sailingInPlace } from '../src/app/activity';
 import { describe, expect, it } from 'vitest';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
@@ -117,18 +118,17 @@ describe('store (test 3)', () => {
   });
 });
 
-describe('Harbour mode and the link (test 4)', () => {
-  it('m=harbour round-trips and keeps the ropes mode', () => {
+describe('Harbour mode and the link (test 4; M124: an old link)', () => {
+  it('an old m=harbour link opens the ropes mode and writes no m', () => {
     const state = parseUrlState('?m=harbour&mode=realistic');
-    expect(state.appMode).toBe('harbour');
+    expect(state.appMode).toBe('realistic');
     expect(state.settings.ropesMode).toBe('realistic');
-    expect(serializeUrlState(state)).toContain('m=harbour');
-    expect(parseUrlState(serializeUrlState(state)).appMode).toBe('harbour');
+    expect(serializeUrlState(state)).not.toMatch(/[?&]m=/);
   });
 
-  it('m=harbour wins over learn=, which is dropped', () => {
+  it('m=harbour still drops learn=', () => {
     const state = parseUrlState('?m=harbour&learn=part_boom');
-    expect(state.appMode).toBe('harbour');
+    expect(state.appMode).toBe('easy');
     expect(state.learn).toBeNull();
     expect(serializeUrlState(state)).not.toContain('learn=');
   });
@@ -142,15 +142,14 @@ describe('Harbour mode and the link (test 4)', () => {
     expect(serializeUrlState(on)).toBe(link);
   });
 
-  it('choosing Harbour keeps the ropes mode; changing the ropes mode keeps Harbour', () => {
+  it('M124: sailing in a place (was Harbour mode) follows the ropes mode and keeps the place', () => {
     const real = reduce(initialState(), { type: 'setAppMode', mode: 'realistic' });
-    const harbour = reduce(real, { type: 'setAppMode', mode: 'harbour' });
-    expect(harbour.appMode).toBe('harbour');
-    expect(harbour.settings.ropesMode).toBe('realistic');
-    const back = reduce(harbour, { type: 'setRopesMode', mode: 'easy' });
-    expect(back.appMode).toBe('harbour');
-    expect(back.settings.ropesMode).toBe('easy');
-    expect(reduce(harbour, { type: 'setAppMode', mode: 'easy' }).appMode).toBe('easy');
+    const there = reduce(real, { type: 'goToPlace', place: 'marina' });
+    expect(sailingInPlace(there)).toBe(true);
+    const back = reduce(there, { type: 'setRopesMode', mode: 'easy' });
+    expect(back.appMode).toBe('easy');
+    expect(back.harbour.place).toBe('marina');
+    expect(sailingInPlace(back)).toBe(true);
   });
 });
 

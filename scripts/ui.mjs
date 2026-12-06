@@ -154,15 +154,41 @@ async function openDrawer(page) {
   );
 }
 
-/** M27: chooses a mode (learn, easy, realistic, harbour): from the Mode tab (M51, phone) or the mode card the mode chip opens (M52, side and wide layouts). */
-export async function setMode(page, mode) {
+/** Opens the mode picker: the Mode tab (M51, phone) or the mode card the mode chip opens (M52, console). */
+async function openModePicker(page) {
   if (await isStacked(page)) {
     await showTab(page, 'mode');
   } else if (!(await page.getByTestId('mode-card').isVisible())) {
     await page.getByTestId('mode-chip').click();
     await page.getByTestId('mode-card').waitFor({ state: 'visible' });
   }
-  await page.getByTestId(`mode-choice-${mode}`).click();
+}
+
+/**
+ * M27: chooses a mode (learn, easy, realistic, exercise, harbour). M124 (PHASE_CONSOLE_SPEC 12.7):
+ * learn and exercise are an activity; easy and realistic are Sail freely, then the controls;
+ * harbour is Sail freely, then the marina (the checks that chose Harbour wanted its picture).
+ */
+export async function setMode(page, mode) {
+  await openModePicker(page);
+  if (mode === 'learn' || mode === 'exercise') {
+    await page.getByTestId(`activity-choice-${mode}`).click();
+    return;
+  }
+  await page.getByTestId('activity-choice-sail').click();
+  if (mode === 'harbour') {
+    await choosePlace(page, 'marina');
+    return;
+  }
+  const choice = page.getByTestId(`controls-choice-${mode}`);
+  if ((await choice.count()) === 0) return;
+  if ((await choice.getAttribute('aria-checked')) === 'true') return;
+  await openModePicker(page);
+  await choice.click();
+  // A Controls choice leaves the phone's Mode tab and the console's card open (12.10a item 9):
+  // go back to Controls, as choosing a mode always did, or close the card.
+  if (await isStacked(page)) await showTab(page, 'controls');
+  else await page.getByTestId('mode-chip').click();
 }
 
 /** M35: the ids of the sections that are available now (open or folded), in page order; on the console those with a place in a block or a drawer. */

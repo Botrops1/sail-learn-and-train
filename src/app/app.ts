@@ -1,3 +1,4 @@
+import { sailingInPlace } from './activity';
 import { createScene, type SceneView } from '../render3d/scene';
 import { createCameraChip, createViewBottom } from '../ui/cameraChip';
 import { createHelmViews } from '../ui/helmViews';
@@ -333,15 +334,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       (panel.shows('ropes') &&
         ropesTabShows(partId) &&
         store.getState().appMode !== 'learn' &&
-        store.getState().appMode !== 'harbour') ||
+        !sailingInPlace(store.getState())) ||
       (panel.shows('learn') && store.getState().learn === partId),
     atPeek: sheet.atPeek,
     atFull: sheet.atFull,
     // Owner, PR #311: on the console the Learn drawer is the one card; the part card waits.
     besideDrawer: () => layout.viewport().mode !== 'stacked' && menu.openId() === 'learn',
-    // Harbour mode stays (issue #102); the other modes still switch to Learn mode.
+    // Sailing in a place stays (issue #102; was Harbour mode); the other modes switch to Learn mode.
     showLearn: (id) =>
-      store.getState().appMode === 'harbour' || store.getState().appMode === 'exercise'
+      sailingInPlace(store.getState()) || store.getState().appMode === 'exercise'
         ? panel.showLearnEntry(id)
         : panel.openLearnEntry(id),
   });

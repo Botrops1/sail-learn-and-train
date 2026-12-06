@@ -240,7 +240,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     check('the ? opens the Learn drawer', drawer === 'learn', String(drawer));
     // M52: on the wide layout the mode chip names the mode.
     const chipText = await page.getByTestId('mode-chip').innerText();
-    check('the ? keeps the mode', chipText.includes('Mode: Easy'), chipText);
+    check('the ? keeps the mode', chipText.includes('Sail freely · Easy'), chipText);
     const learnOpen = await page.getByTestId('section-learn').getAttribute('data-open');
     const name = await page.getByTestId('learn-name').innerText();
     check(

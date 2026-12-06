@@ -1,3 +1,4 @@
+import { sailingInPlace } from '../app/activity';
 import type { AppState, Store } from '../app/store';
 import { thrusterEnds, thrusterSpeedFactor, type ThrustDir } from '../model/thrusters';
 import { el, isTypingTarget } from './dom';
@@ -47,13 +48,13 @@ const KEYS: Record<string, readonly [End, ThrustDir]> = {
 };
 
 /**
- * The thruster keys work in Harbour mode, and (M79) while an exercise runs whose current step
+ * The thruster keys work while sailing freely at the marina or in the bay (M124: was Harbour mode), and (M79) while an exercise runs whose current step
  * shows the thrusters row, whether or not the bar is on screen.
  */
 function thrusterKeysOn(state: AppState, onConsole = false): boolean {
   // M120: on the console the joysticks are in the engine block in every mode.
   if (onConsole) return hasAnyThruster() && !helmCovered(state);
-  if (state.appMode === 'harbour') return true;
+  if (sailingInPlace(state)) return true;
   const run = state.exercise;
   if (run === null || !barShown(state)) return false;
   const def = exerciseDef(run.id);

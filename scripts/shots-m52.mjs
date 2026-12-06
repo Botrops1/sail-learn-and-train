@@ -87,8 +87,8 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
       }
       const text = (await page.getByTestId('mode-chip').innerText()).replace(/\s+/g, ' ').trim();
       check(
-        `${name}: the mode chip reads ${wide ? '"Mode: Easy"' : '"Easy"'}`,
-        text.startsWith(wide ? 'Mode: Easy' : 'Easy') && (wide || !text.includes('Mode')),
+        `${name}: the mode chip reads "Sail freely · Easy" (M124)`,
+        text.startsWith('Sail freely · Easy') && !text.includes('Mode'),
         text,
       );
       await shot(page, `live-${name}-chips`);
@@ -102,20 +102,22 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('mode-chip').click();
       await page.getByTestId('mode-card').waitFor({ state: 'visible' });
       check(
-        `${name}: the mode card opens with Easy checked and the focus on it`,
-        (await page.getByTestId('mode-choice-easy').getAttribute('aria-checked')) === 'true' &&
-          (await focusedId(page)) === 'mode-choice-easy',
+        `${name}: the mode card opens with Sail freely checked and the focus on it`,
+        (await page.getByTestId('activity-choice-sail').getAttribute('aria-checked')) === 'true' &&
+          (await focusedId(page)) === 'activity-choice-sail',
         await focusedId(page),
       );
       await shot(page, `live-${name}-mode-card`);
       const problemsOpen = await auditPage(page, `m52 ${name} mode card open`);
       problems.push(...problemsOpen);
-      await page.getByTestId('mode-choice-realistic').click();
+      // M124: a Controls choice keeps the card open (12.10a item 9); Escape closes it.
+      await page.getByTestId('controls-choice-realistic').click();
+      await page.keyboard.press('Escape');
       await page.getByTestId('mode-card').waitFor({ state: 'hidden' });
       await page.waitForTimeout(400);
       const chipText = (await page.getByTestId('mode-chip').innerText()).trim();
       check(
-        `${name}: choosing Realistic closes the card, the link and the chip say so`,
+        `${name}: choosing Realistic, then Escape closes the card, the link and the chip say so`,
         (await search(page)).includes('mode=realistic') &&
           chipText.includes('Realistic') &&
           (await focusedId(page)) === 'mode-chip',
