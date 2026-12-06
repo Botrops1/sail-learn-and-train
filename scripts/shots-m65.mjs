@@ -62,7 +62,13 @@ export async function liveM65Checks({ openPage, viewports, outDir, prefix, probl
       ['fit_deck_hatch', 'top'],
       ['fit_portlight', 'side-port'],
     ]) {
-      const { context, page } = await open(viewport, `tap ${partId}`, `detail=high&cam=${cam}`);
+      // On the test clock (issue #307): the framing glides after the sheet move on the app's
+      // clock. A busy runner that drew no frame for a while measured the hit areas in the old
+      // framing, then tapped in the new one (on the jib furling line). In 100 ms frames, each drawn
+      // to the end, the glide is over before they are measured, and nothing moves before the tap.
+      const { context, page } = await open(viewport, `tap ${partId}`, `detail=high&cam=${cam}`, {
+        testClock: true,
+      });
       await setSheet(page, 'peek');
       await page.addStyleTag({ content: '.debug { display: none !important; }' });
       if (partId === 'fit_deck_hatch') {
