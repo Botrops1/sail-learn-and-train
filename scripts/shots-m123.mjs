@@ -338,15 +338,21 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
         const b = node.getBoundingClientRect();
         return { x: b.x, y: b.y, r: b.right, b: b.bottom, w: b.width, h: b.height };
       }, selector);
-    const labels = await page.locator('.label3d[data-part-id]').evaluateAll((nodes) =>
-      nodes
-        .map((n) => ({ id: n.dataset.partId, b: n.getBoundingClientRect() }))
-        .filter((n) => n.b.width > 0 && n.b.x > 300 && n.b.right < 540)
-        .map((n) => n.id),
-    );
     const view = await box('.view');
     await tid(page, 'menu-learn').click();
     await page.waitForTimeout(400);
+    await page.waitForTimeout(800);
+    // Labels a tap reaches once the camera has framed the boat beside the drawer.
+    const labels = await page.locator('.label3d[data-part-id]').evaluateAll((nodes) =>
+      nodes
+        .filter((n) => {
+          const b = n.getBoundingClientRect();
+          if (b.width === 0) return false;
+          const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+          return hit === n || n.contains(hit);
+        })
+        .map((n) => n.dataset.partId),
+    );
     const drawerBox = await box('[data-testid="drawer"]');
     const menu = await box('.console-menu');
     const items = await page.evaluate(() =>
