@@ -56,8 +56,7 @@ describe('exercise places (issue #314)', () => {
 
   it('the names come from the titles the screen shows', () => {
     const phone = placeNames({ layout: 'stacked', ropes: 'easy' });
-    expect(phone.lines).toBe('in the Lines tab');
-    expect(phone.lines).toContain(t('tab.ropes'));
+    expect(phone.lines).toBe('in the Lines section');
     expect(phone.steering).toContain(t(SECTION_TITLES.autopilot));
     expect(phone.sails).toBe('in the Sails section');
     expect(phone.gennaker).toBe('in the step bar, or in Sails → Gennaker');
@@ -70,6 +69,10 @@ describe('exercise places (issue #314)', () => {
     expect(console.lines).toBe(`in the ${t('lines.port')} or ${t('lines.starboard')} block`);
     expect(console.sails).toBe('in the sails strip');
     expect(console.gennaker).toBe(`in ${t('menu.sails')} → Gennaker`);
+    // Realistic: the blocks are titled by the station ("Port · clutch bank B").
+    expect(placeNames({ layout: 'console', ropes: 'realistic' }).lines).toBe(
+      'in the Port or Starboard block',
+    );
   });
 
   it('a filled text has no mark left, in every language and on every screen', () => {

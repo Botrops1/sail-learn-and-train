@@ -514,7 +514,7 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // Issue #314: on a phone the same step text names the Lines tab and the Sails section.
+  // Issue #314: on a phone the same step text names the Lines section and the Sails section.
   {
     const phone = viewports.find((v) => v.name.startsWith('phone-390'));
     const { context, page } = await openPage(phone, 'm123 phone text', POS, { testClock: true });
@@ -525,8 +525,8 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       () => document.querySelector('[data-testid="step-card-how"]')?.textContent ?? '',
     );
     check(
-      '#314: phone: the step text names the Lines tab and the Sails section',
-      how.includes('In the Lines tab') && how.includes('in the Sails section'),
+      '#314: phone: the step text names the Lines section and the Sails section',
+      how.includes('In the Lines section') && how.includes('in the Sails section'),
       how,
     );
     await context.close();

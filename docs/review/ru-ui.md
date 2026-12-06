@@ -806,7 +806,6 @@
 | exercise.list | Back to the list | К списку |
 | exercise.stepOf | Step {n} of {total} | Шаг {n} из {total} |
 | exercise.how | How? | Как? |
-| exercise.where.tab | in the {name} tab | на вкладке «{name}» |
 | exercise.where.section | in the {name} section | в разделе «{name}» |
 | exercise.where.block | in the {name} block | в блоке «{name}» |
 | exercise.where.lineBlocks | in the {port} or {starboard} block | в блоке «{port}» или «{starboard}» |

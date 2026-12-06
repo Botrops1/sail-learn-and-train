@@ -237,7 +237,23 @@ export function createStepCard(
 
   // Enter presses Show me on the console (11.10a item 6), as the bar's Enter does on a phone.
   // A console button keeps the focus after a mouse click; Enter still presses Show me then, and
-  // only a button reached with the keyboard (Tab: `:focus-visible`) keeps Enter (issue #312).
+  // only a button reached with the keyboard (Tab) keeps Enter (issue #312). `:focus-visible`
+  // cannot tell them apart: Chromium sets it on the key press itself, so the way the focus came
+  // is remembered here.
+  const clickFocused = new WeakSet<EventTarget>();
+  let pointerDown = false;
+  document.addEventListener('pointerdown', () => (pointerDown = true), true);
+  document.addEventListener('keydown', () => (pointerDown = false), true);
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (event.target === null) return;
+      if (pointerDown) clickFocused.add(event.target);
+      else clickFocused.delete(event.target);
+      pointerDown = false;
+    },
+    true,
+  );
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.defaultPrevented || event.repeat) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -245,7 +261,7 @@ export function createStepCard(
     const target = event.target;
     if (target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement) {
       const clicked =
-        target.closest('[data-testid="console"]') !== null && !target.matches(':focus-visible');
+        target.closest('[data-testid="console"]') !== null && clickFocused.has(target);
       if (!clicked) return;
     }
     if (document.querySelector('.welcome-backdrop') !== null) return;

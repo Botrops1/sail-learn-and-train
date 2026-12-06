@@ -806,7 +806,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.list | Back to the list | Zurück zur Liste |
 | exercise.stepOf | Step {n} of {total} | Schritt {n} von {total} |
 | exercise.how | How? | Wie? |
-| exercise.where.tab | in the {name} tab | im Tab „{name}“ |
 | exercise.where.section | in the {name} section | im Abschnitt „{name}“ |
 | exercise.where.block | in the {name} block | im Block „{name}“ |
 | exercise.where.lineBlocks | in the {port} or {starboard} block | im Block „{port}“ oder „{starboard}“ |

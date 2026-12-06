@@ -10,8 +10,7 @@ export interface PlaceScreen {
 
 /**
  * The names of the places a step text points at (issue #314), built from the same keys as the
- * titles on the screen, so a renamed block or section renames them too. Phone: the Lines tab and
- * the sections (in Realistic the autopilot and the engine are in the Helm section); console: the
+ * titles on the screen, so a renamed block or section renames them too. Phone: the sections (in Realistic the autopilot and the engine are in the Helm section); console: the
  * line blocks, the Wheel and Engine blocks, the sails strip and the Sails drawer.
  */
 export function placeNames(screen: PlaceScreen): Record<PlaceId, string> {
@@ -19,12 +18,16 @@ export function placeNames(screen: PlaceScreen): Record<PlaceId, string> {
   const block = (key: Parameters<typeof t>[0]) => t('exercise.where.block', { name: t(key) });
   const path = (from: Parameters<typeof t>[0]) =>
     t('exercise.where.path', { from: t(from), to: t('gennaker.title') });
+  const realistic = screen.ropes === 'realistic';
   if (screen.layout === 'console') {
+    // The line blocks' titles (`linesTitle` in consoleLines.ts): "Port lines", or in Realistic the
+    // station ("Port · clutch bank B").
     return {
       lines: t('exercise.where.lineBlocks', {
-        port: t('lines.port'),
-        starboard: t('lines.starboard'),
+        port: t(realistic ? 'real.station.port' : 'lines.port'),
+        starboard: t(realistic ? 'real.station.starboard' : 'lines.starboard'),
       }),
+      // The dinghy's block reads Tiller (`control.tiller`): no dinghy text names {steering} yet.
       steering: block('wheel.title'),
       engine: block('engine.title'),
       sails: t('exercise.where.sailsStrip'),
@@ -32,9 +35,8 @@ export function placeNames(screen: PlaceScreen): Record<PlaceId, string> {
     };
   }
   const helm = section(SECTION_TITLES.helm);
-  const realistic = screen.ropes === 'realistic';
   return {
-    lines: t('exercise.where.tab', { name: t('tab.ropes') }),
+    lines: section(SECTION_TITLES.ropes),
     steering: realistic ? helm : section(SECTION_TITLES.autopilot),
     engine: realistic ? helm : section(SECTION_TITLES.engine),
     sails: section(SECTION_TITLES.sails),

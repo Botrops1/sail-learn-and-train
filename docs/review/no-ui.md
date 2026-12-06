@@ -806,7 +806,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.list | Back to the list | Tilbake til listen |
 | exercise.stepOf | Step {n} of {total} | Steg {n} av {total} |
 | exercise.how | How? | Hvordan? |
-| exercise.where.tab | in the {name} tab | i fanen «{name}» |
 | exercise.where.section | in the {name} section | i «{name}»-seksjonen |
 | exercise.where.block | in the {name} block | i «{name}»-blokken |
 | exercise.where.lineBlocks | in the {port} or {starboard} block | i blokken «{port}» eller «{starboard}» |

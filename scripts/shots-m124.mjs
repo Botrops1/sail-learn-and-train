@@ -12,7 +12,8 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
   };
   const desktop = viewports.find((v) => v.name.startsWith('desktop'));
   const phone = viewports.find((v) => v.name.startsWith('phone-390'));
-  const fold = viewports.find((v) => v.name.startsWith('foldable-820'));
+  // Issue #318: at 820 x 700 the full German name does not fit the chip row (at 820 x 1000 it does).
+  const narrow = { name: 'console-820x700', width: 820, height: 700, layout: 'console' };
   const E = '?wd=60&ws=8';
   const chip = async (page) =>
     (await page.getByTestId('mode-chip').innerText()).replace('▾', '').replace(/\s+/g, ' ').trim();
@@ -151,7 +152,7 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
   // controls alone, uncut, the aria label keeps the full name, and the camera chip keeps its width.
   {
     const { context, page } = await openPage(
-      fold,
+      narrow,
       'm124 narrow german',
       `${E}&lang=de&mode=realistic`,
       {

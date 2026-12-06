@@ -799,7 +799,6 @@
   "exercise.list": "К списку",
   "exercise.stepOf": "Шаг {n} из {total}",
   "exercise.how": "Как?",
-  "exercise.where.tab": "на вкладке «{name}»",
   "exercise.where.section": "в разделе «{name}»",
   "exercise.where.block": "в блоке «{name}»",
   "exercise.where.lineBlocks": "в блоке «{port}» или «{starboard}»",

@@ -799,7 +799,6 @@
   "exercise.list": "Tilbake til listen",
   "exercise.stepOf": "Steg {n} av {total}",
   "exercise.how": "Hvordan?",
-  "exercise.where.tab": "i fanen «{name}»",
   "exercise.where.section": "i «{name}»-seksjonen",
   "exercise.where.block": "i «{name}»-blokken",
   "exercise.where.lineBlocks": "i blokken «{port}» eller «{starboard}»",

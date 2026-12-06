@@ -799,7 +799,6 @@
   "exercise.list": "Zurück zur Liste",
   "exercise.stepOf": "Schritt {n} von {total}",
   "exercise.how": "Wie?",
-  "exercise.where.tab": "im Tab „{name}“",
   "exercise.where.section": "im Abschnitt „{name}“",
   "exercise.where.block": "im Block „{name}“",
   "exercise.where.lineBlocks": "im Block „{port}“ oder „{starboard}“",
