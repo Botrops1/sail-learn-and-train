@@ -75,9 +75,12 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // Pause (issue #32): the picture stands still, then moves again after Resume.
+  // Pause (issue #32): the picture stands still, then moves again after Resume. On the test clock,
+  // in frames of 100 ms like a busy runner's: the captain's easing still moved after Pause (#308).
   {
-    const { context, page } = await openPage(phone, 'm14 pause', '?wd=90&ws=15&cam=side-port');
+    const { context, page } = await openPage(phone, 'm14 pause', '?wd=90&ws=15&cam=side-port', {
+      testClock: true,
+    });
     await page.waitForTimeout(2500);
     await page.getByTestId('pause-button').click();
     await page.waitForTimeout(300);
