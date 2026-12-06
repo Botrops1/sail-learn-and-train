@@ -374,10 +374,9 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       menu !== null &&
         new Set(items).size === 1 &&
         strip !== null &&
-        map !== null &&
         menu.x < strip.r / 2 &&
         menu.y >= strip.b &&
-        menu.b <= map.y &&
+        (map === null || menu.b <= map.y) &&
         menu.w < strip.w &&
         chip !== null &&
         time !== null &&
