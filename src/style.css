@@ -1252,8 +1252,9 @@ button.segment {
   font-weight: 800;
 }
 
-/* A cell with nothing to show keeps its width (the box stays as wide) but takes no line. */
-.strip-cell:has(> :not(.strip-ghost)[hidden]) {
+/* The console: a cell with nothing to show keeps its width (the card stays as wide) but takes no
+   line (owner, PR #317); `consoleFrame.ts` keeps the menu under it from moving. */
+html[data-layout='console'] .strip-cell:has(> :not(.strip-ghost)[hidden]) {
   height: 0;
   overflow: hidden;
 }
@@ -6047,7 +6048,7 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2px;
+  gap: 0;
   width: max(128px, var(--console-left-w, 128px));
   padding: 4px;
   border: 1px solid var(--console-edge);
@@ -6056,7 +6057,7 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
 }
 
 .console-menu-item {
-  min-height: 34px;
+  min-height: var(--touch);
   padding: 2px 10px;
   border: 0;
   border-radius: 10px;

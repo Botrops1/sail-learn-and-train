@@ -224,10 +224,19 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
       const hit = document.elementFromPoint(c.left + 20, c.top + 60);
       return hit?.closest('[data-testid="time-card"]') !== null;
     });
+    // Owner, PR #317: on the console the card stands over the right column, clear of the boat.
+    const view = await page.evaluate(() => {
+      const b = document.querySelector('.view').getBoundingClientRect();
+      return { w: b.width, r: b.right };
+    });
     check(
-      'desktop: the card is 420 px at most and on top',
-      !!card && card.w <= 420.5 && onTop,
-      JSON.stringify({ card, onTop }),
+      'desktop: the card is in the right column (a third of the view, 480 px at most) and on top',
+      !!card &&
+        !!view &&
+        card.w <= Math.min(480, view.w / 3) + 0.5 &&
+        card.r >= view.r - 12 &&
+        onTop,
+      JSON.stringify({ card, view, onTop }),
     );
     await shot(page, 'live-desktop-card');
     problems.push(...(await auditPage(page, 'm92 desktop card')));

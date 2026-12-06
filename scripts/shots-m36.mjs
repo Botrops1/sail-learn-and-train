@@ -194,11 +194,15 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
       () => document.documentElement.dataset.layout === 'console',
     );
     const chip = await box(page, onConsole ? 'alert-chip' : 'view-top');
+    // Owner, PR #317: on the console the card stands over the right column, clear of the boat.
+    const inColumn = onConsole
+      ? !!card && card.x + card.width >= viewport.width - 24 && card.width <= viewport.width / 3 + 1
+      : !!card && !!chip && card.y >= chip.y + chip.height;
     check(
-      `${name}: the card is inside the view, under the Attention button (phone: the top row)`,
+      `${name}: the card is inside the view, in the right column (phone: under the top row)`,
       !!card &&
         !!chip &&
-        card.y >= chip.y + chip.height &&
+        inColumn &&
         card.x >= 0 &&
         card.x + card.width <= viewport.width &&
         card.y + card.height <= viewport.height,

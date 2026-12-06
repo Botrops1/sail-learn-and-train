@@ -15,6 +15,10 @@ import type { LayoutShell } from './layout';
 export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void {
   const gap = 8;
   let queued = false;
+  // The lowest the card has reached at this view size: its empty heel and AUTO lines fold away
+  // (owner, PR #317), and the menu under it should not move each time one comes or goes.
+  let lowest = 0;
+  let sized = '';
   const place = () => {
     queued = false;
     if (layout.viewport().mode === 'stacked') {
@@ -46,7 +50,13 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
       view.style.setProperty('--top-chips-left', `${width}px`);
       return;
     }
-    const under = card ? card.bottom - box.top + gap : gap;
+    const size = `${Math.round(box.width)}x${Math.round(box.height)}`;
+    if (size !== sized) {
+      sized = size;
+      lowest = 0;
+    }
+    lowest = Math.max(lowest, card ? card.bottom - box.top + gap : gap);
+    const under = lowest;
     const floor =
       map && map.offsetHeight > 0
         ? map.getBoundingClientRect().top - box.top - gap
