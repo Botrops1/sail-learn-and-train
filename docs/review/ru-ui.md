@@ -806,6 +806,13 @@
 | exercise.list | Back to the list | К списку |
 | exercise.stepOf | Step {n} of {total} | Шаг {n} из {total} |
 | exercise.how | How? | Как? |
+| exercise.where.tab | in the {name} tab | на вкладке «{name}» |
+| exercise.where.section | in the {name} section | в разделе «{name}» |
+| exercise.where.block | in the {name} block | в блоке «{name}» |
+| exercise.where.lineBlocks | in the {port} or {starboard} block | в блоке «{port}» или «{starboard}» |
+| exercise.where.sailsStrip | in the sails strip | в полосе парусов |
+| exercise.where.path | in {from} → {to} | в «{from}» → «{to}» |
+| exercise.where.stepBarOr | in the step bar, or {place} | на панели шагов или {place} |
 | exercise.open | Show the controls | Показать органы управления |
 | exercise.hold | Good. Hold it: {s} s | Хорошо. Держите: {s} с |
 | exercise.stop | Stop the exercise | Остановить упражнение |

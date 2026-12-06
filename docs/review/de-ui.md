@@ -806,6 +806,13 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.list | Back to the list | Zurück zur Liste |
 | exercise.stepOf | Step {n} of {total} | Schritt {n} von {total} |
 | exercise.how | How? | Wie? |
+| exercise.where.tab | in the {name} tab | im Tab „{name}“ |
+| exercise.where.section | in the {name} section | im Abschnitt „{name}“ |
+| exercise.where.block | in the {name} block | im Block „{name}“ |
+| exercise.where.lineBlocks | in the {port} or {starboard} block | im Block „{port}“ oder „{starboard}“ |
+| exercise.where.sailsStrip | in the sails strip | in der Segelleiste |
+| exercise.where.path | in {from} → {to} | unter {from} → {to} |
+| exercise.where.stepBarOr | in the step bar, or {place} | in der Leiste oder {place} |
 | exercise.open | Show the controls | Bedienung einblenden |
 | exercise.hold | Good. Hold it: {s} s | Gut. Halten: {s} s |
 | exercise.stop | Stop the exercise | Übung beenden |

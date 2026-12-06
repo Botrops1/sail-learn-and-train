@@ -14,7 +14,6 @@ import {
   exercisesForBoat,
   EXERCISE_SETTINGS,
   exerciseDef,
-  exerciseText,
   type ExerciseDef,
   type ExerciseGroup,
   type ExerciseStep,
@@ -22,6 +21,7 @@ import {
 import { el } from './dom';
 import { createDebrief, type DebriefView } from './exerciseDebrief';
 import { currentLanguage, t } from './i18n';
+import { exerciseTextHere } from './exercisePlaces';
 import {
   SECTION_IDS,
   SECTION_TITLES,
@@ -135,7 +135,7 @@ export function createExercisePanel(
     const left = run && step && run.holdS > 0 ? holdLeftS(run, step.holdS) : 0;
     const shown = run ? lastMistakeShown(run) : false;
     const debrief = run && (run.status === 'done' || run.status === 'failed' || soFarOpen);
-    return `${run?.id}|${debrief ? run?.log.length : ''}|${soFarOpen}|${run?.status}|${run?.step}|${left}|${state.settings.ropesMode}|${currentLanguage()}|${run?.waypoints.length}|${run?.mistake?.atS}|${run?.options.pauseOnMistake}|${run?.options.pauseOnStep}|${run?.options.crew}|${run?.options.level}|${run?.demo}|${shown}`;
+    return `${run?.id}|${debrief ? run?.log.length : ''}|${soFarOpen}|${run?.status}|${run?.step}|${left}|${state.settings.ropesMode}|${currentLanguage()}|${document.documentElement.dataset.layout}|${run?.waypoints.length}|${run?.mistake?.atS}|${run?.options.pauseOnMistake}|${run?.options.pauseOnStep}|${run?.options.crew}|${run?.options.level}|${run?.demo}|${shown}`;
   };
 
   /** "Open water · starts 12:20": the place, and the start time when the start link has `clk` (M96). */
@@ -153,7 +153,7 @@ export function createExercisePanel(
       if (inGroup.length === 0) continue;
       root.append(el('h3', { class: 'section-title' }, [groupTitle(group)]));
       for (const def of inGroup) {
-        const text = exerciseText(def.id, currentLanguage());
+        const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
         const done = progress.done[def.id];
         const item = el(
           'button',
@@ -189,7 +189,7 @@ export function createExercisePanel(
   }
 
   function stepsList(def: ExerciseDef, run: ExerciseRun | null): HTMLElement {
-    const text = exerciseText(def.id, currentLanguage());
+    const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const list = el('ol', { class: 'exercise-steps' });
     def.steps.forEach((step, index) => {
       const done = run !== null && index < run.step;
@@ -239,7 +239,7 @@ export function createExercisePanel(
   }
 
   function renderSetup(def: ExerciseDef, run: ExerciseRun, state: AppState): void {
-    const text = exerciseText(def.id, currentLanguage());
+    const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const card = el('div', { class: 'exercise-card', 'data-testid': 'exercise-setup' }, [
       el('h3', {}, [text.title]),
     ]);
@@ -465,7 +465,9 @@ export function createExercisePanel(
       soFarOpen = !soFarOpen;
       render(store.getState(), true);
     });
-    return soFarOpen ? [button, createDebrief(run, def, debriefView)] : [button];
+    return soFarOpen
+      ? [button, createDebrief(run, def, debriefView, store.getState().settings.ropesMode)]
+      : [button];
   }
 
   /** The red/orange card of a mistake that stopped time, or of a serious one that stopped the run. */
@@ -473,7 +475,9 @@ export function createExercisePanel(
     const mistake = run.mistake;
     if (!mistake) return;
     const failed = run.status === 'failed';
-    const m = exerciseText(def.id, currentLanguage()).mistakes[mistake.mistakeId];
+    const m = exerciseTextHere(def.id, store.getState().settings.ropesMode).mistakes[
+      mistake.mistakeId
+    ];
     const last = run.waypoints[run.waypoints.length - 1];
     const back = el(
       'button',
@@ -524,14 +528,15 @@ export function createExercisePanel(
       buttons.append(go, back);
     }
     card.append(buttons);
-    if (failed) card.append(createDebrief(run, def, debriefView));
+    if (failed)
+      card.append(createDebrief(run, def, debriefView, store.getState().settings.ropesMode));
     else card.append(...soFarBlock(def, run));
     root.append(card);
     if (failed) root.append(waypointsBlock(run, state));
   }
 
   function renderRunning(def: ExerciseDef, run: ExerciseRun, state: AppState): void {
-    const text = exerciseText(def.id, currentLanguage());
+    const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const step = def.steps[run.step];
     if (!step) return;
     if (run.status === 'mistake') renderMistake(def, run, state);
@@ -630,7 +635,7 @@ export function createExercisePanel(
   }
 
   function renderDone(def: ExerciseDef, run: ExerciseRun, state: AppState): void {
-    const text = exerciseText(def.id, currentLanguage());
+    const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const again = el(
       'button',
       { type: 'button', class: 'exercise-start', 'data-testid': 'exercise-again' },
@@ -660,7 +665,7 @@ export function createExercisePanel(
           again,
           listButton(),
         ]),
-        createDebrief(run, def, debriefView),
+        createDebrief(run, def, debriefView, store.getState().settings.ropesMode),
       ]),
       waypointsBlock(run, state),
     );

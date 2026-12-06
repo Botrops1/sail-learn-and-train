@@ -499,7 +499,10 @@ describe('Russian exercise texts', () => {
     // M71: the clutch is printed JIB ROLL on the boat, so the words of the boat's labels stay (as in languages.test.ts).
     const allowed = latinAllowed();
     const stray = strings(ru).flatMap((text) =>
-      (text.match(/[A-Za-z]{2,}/g) ?? []).filter((word) => !allowed.has(word.toLowerCase())),
+      // A {place} mark is filled in on screen (issue #314).
+      (text.replace(/\{\w+\}/g, '').match(/[A-Za-z]{2,}/g) ?? []).filter(
+        (word) => !allowed.has(word.toLowerCase()),
+      ),
     );
     expect(stray).toEqual([]);
   });

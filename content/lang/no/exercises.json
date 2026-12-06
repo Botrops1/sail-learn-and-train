@@ -11,23 +11,23 @@
     "steps": {
       "close-hauled": {
         "goal": "Bidevind: hal storseilet inn til det slutter å slå.",
-        "how": "Under «Tau», trykk − på Storskjøt til det viser omtrent 12 %. Se på «Seil»-seksjonen: begge seilene viser Bra når de er trimmet."
+        "how": "{lines}, trykk − på Storskjøt til det viser omtrent 12 %. Se på seilene {sails}: begge viser Bra når de er trimmet."
       },
       "close-reach": {
         "goal": "Knapp halvvind: sving 20° bort fra vinden, og fire så storseilet.",
-        "how": "Åpne «Styring» (Autopilot-blokken) og trykk −10 to ganger. Hvert trykk svinger båten 10° mot babord (venstre), bort fra vinden, som kommer over styrbord side. Fire så Storskjøt til omtrent 25 % under «Tau». Med Realistiske tau er Autopiloten på Rorplass."
+        "how": "{steering}, trykk −10 to ganger (autopilotens knapper). Hvert trykk svinger båten 10° mot babord (venstre), bort fra vinden, som kommer over styrbord side. Fire så Storskjøt til omtrent 25 % {lines}."
       },
       "beam-reach": {
         "goal": "Halvvind: vind fra siden. Fire storseilet og la fokkeskjøtet gå helt ut.",
-        "how": "Under «Styring», trykk −10 tre ganger til. Fire så Storskjøt til omtrent 50 % og Fokkeskjøt til 100 % under «Tau». På halvvind kan den selvslående fokken (som skifter side av seg selv) ikke gå langt nok ut til å vise Bra: la skjøtet gå helt ut."
+        "how": "{steering}, trykk −10 tre ganger til. Fire så Storskjøt til omtrent 50 % og Fokkeskjøt til 100 % {lines}. På halvvind kan den selvslående fokken (som skifter side av seg selv) ikke gå langt nok ut til å vise Bra: la skjøtet gå helt ut."
       },
       "broad-reach": {
         "goal": "Slør: vind skrått bakfra. La storseilet gå helt ut.",
-        "how": "Under «Styring», trykk −10 fire ganger til. Fire Storskjøt til 85 % eller mer under «Tau»: bommen stopper ved vantene (wirene som holder masten oppe), så storseilet kan ikke gå lenger ut."
+        "how": "{steering}, trykk −10 fire ganger til. Fire Storskjøt til 85 % eller mer {lines}: bommen stopper ved vantene (wirene som holder masten oppe), så storseilet kan ikke gå lenger ut."
       },
       "run": {
         "goal": "Lens: vind bakfra. Hold kursen i 10 sekunder uten jibb.",
-        "how": "Under «Styring», trykk −10 tre ganger til, til omtrent 165° fra vinden. Gå ikke lenger: med vinden rett bakfra eller på den andre siden kan bommen svinge over av seg selv."
+        "how": "{steering}, trykk −10 tre ganger til, til omtrent 165° fra vinden. Gå ikke lenger: med vinden rett bakfra eller på den andre siden kan bommen svinge over av seg selv."
       }
     },
     "mistakes": {
@@ -41,13 +41,13 @@
         "name": "å seile på feil side (by the lee)",
         "what": "Du seiler på feil side (by the lee): vinden kommer fra den siden bommen står på.",
         "why": "Båten svingte forbi rett medvind, så bommen kan jibbe når som helst.",
-        "fix": "Sving 10–20° tilbake mot vinden med en gang: trykk +10 under «Styring» én eller to ganger."
+        "fix": "Sving 10–20° tilbake mot vinden med en gang: trykk +10 {steering} én eller to ganger."
       },
       "in-irons": {
         "name": "å stoppe rett i vinden",
         "what": "Båten har stoppet og peker mot vinden (i vindøyet).",
         "why": "Den svingte mot vinden i stedet for bort fra den: ingen seil virker med vinden rett forfra.",
-        "fix": "Sving bort fra vinden med −10 under «Styring» (Vind-autopilot); svarer ikke båten, gjør øvelsen «Ut av vindøyet»."
+        "fix": "Sving bort fra vinden med −10 {steering} (Vind-autopilot); svarer ikke båten, gjør øvelsen «Ut av vindøyet»."
       }
     }
   },
@@ -62,19 +62,19 @@
     "steps": {
       "tack-autopilot": {
         "goal": "Vend med autopiloten, og la båten få opp farten til 4 knop.",
-        "how": "Under «Styring», trykk Vend. Autopiloten svinger båten gjennom vinden og holder den samme vinkelen på den andre siden. Vent til farten på stripen viser 4 knop eller mer."
+        "how": "{steering}, trykk Vend. Autopiloten svinger båten gjennom vinden og holder den samme vinkelen på den andre siden. Vent til farten på stripen viser 4 knop eller mer."
       },
       "tack-by-hand": {
         "goal": "Vend nå tilbake for hånd: autopiloten til Standby, rattet hardt mot babord.",
-        "how": "Under «Styring», trykk Standby (autopiloten slutter å styre), sett så Ratt til −25° (mot babord: vinden kommer nå fra babord, så babord er mot den) og hold det der mens baugen krysser vinden."
+        "how": "{steering}, trykk Standby (autopiloten slutter å styre), sett så Ratt til −25° (mot babord: vinden kommer nå fra babord, så babord er mot den) og hold det der mens baugen krysser vinden."
       },
       "centre-wheel": {
         "goal": "Når vinden er 35° på den nye siden, midtstill rattet.",
-        "how": "Se på vindvinkelen på stripen. Når den viser omtrent 35° fra styrbord, sett Ratt til 0° under «Styring». Hvis du midtstiller tidligere, blir båten stående fast rett i vinden."
+        "how": "Se på vindvinkelen på stripen. Når den viser omtrent 35° fra styrbord, sett Ratt til 0° {steering}. Hvis du midtstiller tidligere, blir båten stående fast rett i vinden."
       },
       "pick-up-speed": {
         "goal": "Seil bidevind og la båten få opp farten til 4 knop.",
-        "how": "Under «Styring», trykk Vind (den holder vinkelen båten har nå), og deretter «10° til babord» én gang, til omtrent 45° fra vinden. Begge seilene skal vise Bra."
+        "how": "{steering}, trykk Vind (den holder vinkelen båten har nå), og deretter −10 én gang (10° til babord), til omtrent 45° fra vinden. Begge seilene skal vise Bra."
       }
     },
     "mistakes": {
@@ -97,15 +97,15 @@
     "steps": {
       "ease-sheets": {
         "goal": "Fire begge skjøtene ut til 40 % eller mer.",
-        "how": "Under «Tau», sett Storskjøt og Fokkeskjøt til omtrent 60 %."
+        "how": "{lines}, sett Storskjøt og Fokkeskjøt til omtrent 60 %."
       },
       "wheel-over": {
         "goal": "Sett rattet hardt over og vent til vinden er 35° eller mer på baugen.",
-        "how": "Under «Styring», sett Ratt til +30° og hold det der. Båten driver bakover og baugen faller sakte av fra vinden. Det tar omtrent ett minutt."
+        "how": "{steering}, sett Ratt til +30° og hold det der. Båten driver bakover og baugen faller sakte av fra vinden. Det tar omtrent ett minutt."
       },
       "sail-away": {
         "goal": "Midtstill rattet, hal inn skjøtene og seil av gårde med 3 knop eller mer.",
-        "how": "Under «Styring», sett Ratt til 0°. Under «Tau», sett Storskjøt til omtrent 12 % og Fokkeskjøt til omtrent 30 %. Begge seilene skal vise Bra."
+        "how": "{steering}, sett Ratt til 0°. {lines}, sett Storskjøt til omtrent 12 % og Fokkeskjøt til omtrent 30 %. Begge seilene skal vise Bra."
       }
     },
     "mistakes": {}
@@ -121,19 +121,19 @@
     "steps": {
       "haul-main": {
         "goal": "Hal storseilet inn til bommen er nær midten.",
-        "how": "Under «Tau», sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."
+        "how": "{lines}, sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."
       },
       "gybe": {
         "goal": "Jibb: sving til vinden er på den andre siden.",
-        "how": "Under «Styring», trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."
+        "how": "{steering}, trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."
       },
       "ease-main": {
         "goal": "La storseilet gå helt ut på den nye siden.",
-        "how": "Under «Tau», sett Storskjøt til 85 % eller mer."
+        "how": "{lines}, sett Storskjøt til 85 % eller mer."
       },
       "accidental": {
         "goal": "Se nå en utilsiktet jibb med vilje: sving 30° lenger fra vinden, forbi rett medvind.",
-        "how": "Under «Styring», trykk Kurs, og deretter «10° til styrbord» tre ganger: båten svinger fra 15° før rett medvind til 15° forbi. Først holder vinden fortsatt bommen ute; til sjøs setter en rull, en bølge eller en liten sving den i gang over (appen gir den den starten), og når bommen er forbi vindlinjen (peker rett mot dit vinden kommer fra), kaster vinden den resten av veien. Se på jibbrapporten: farten til bommen og belastningen på storskjøtet."
+        "how": "{steering}, trykk Kurs, og deretter +10 tre ganger (10° til styrbord hver gang): båten svinger fra 15° før rett medvind til 15° forbi. Først holder vinden fortsatt bommen ute; til sjøs setter en rull, en bølge eller en liten sving den i gang over (appen gir den den starten), og når bommen er forbi vindlinjen (peker rett mot dit vinden kommer fra), kaster vinden den resten av veien. Se på jibbrapporten: farten til bommen og belastningen på storskjøtet."
       }
     },
     "mistakes": {
@@ -160,7 +160,7 @@
       },
       "ease-main": {
         "goal": "Fire storseilet til båten krenger mindre enn 22°.",
-        "how": "Under «Tau», fire Storskjøt til omtrent 30 %. Krengingen synker til omtrent 18°, og rattet går tilbake til bare noen få grader."
+        "how": "{lines}, fire Storskjøt til omtrent 30 %. Krengingen synker til omtrent 18°, og rattet går tilbake til bare noen få grader."
       }
     },
     "mistakes": {
@@ -183,7 +183,7 @@
     "steps": {
       "three-gusts": {
         "goal": "Kom deg gjennom tre vindkast: fire storseilet i hvert av dem og hal inn etterpå.",
-        "how": "Se på stripen: KAST vises mens et vindkast blåser (fra omtrent 16,5 knop). Under «Tau», sett Storskjøt til omtrent 45 % når det vises, og tilbake til omtrent 25 % når det er borte. Tre sterke vindkast tar omtrent to og et halvt minutt."
+        "how": "Se på stripen: KAST vises mens et vindkast blåser (fra omtrent 16,5 knop). {lines}, sett Storskjøt til omtrent 45 % når det vises, og tilbake til omtrent 25 % når det er borte. Tre sterke vindkast tar omtrent to og et halvt minutt."
       },
       "trim-back": {
         "goal": "Trim begge seilene til Bra.",
@@ -220,7 +220,7 @@
       },
       "bear-away": {
         "goal": "Fall av 20° så seilene fylles igjen.",
-        "how": "Under «Styring», trykk −10 to ganger. Båten dreier til 25°, og seilene viser Bra igjen."
+        "how": "{steering}, trykk −10 to ganger. Båten dreier til 25°, og seilene viser Bra igjen."
       },
       "lift-comes": {
         "goal": "Vent på at vinden skifter videre tilbake.",
@@ -228,7 +228,7 @@
       },
       "head-up": {
         "goal": "Luv opp 40° for å seile bidevind igjen.",
-        "how": "Under «Styring», trykk +10 fire ganger. Båten dreier til 65°: høyere enn der du begynte, takket være romskiftet."
+        "how": "{steering}, trykk +10 fire ganger. Båten dreier til 65°: høyere enn der du begynte, takket være romskiftet."
       }
     },
     "mistakes": {
@@ -251,15 +251,15 @@
     "steps": {
       "jib-in": {
         "goal": "Rull fokken inn til 45 % eller mindre: fire skjøtet først.",
-        "how": "Under «Tau», sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Sett deretter Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå. Med skjøtet stramt slutter fokken å rulle."
+        "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Sett deretter Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå. Med skjøtet stramt slutter fokken å rulle."
       },
       "main-in": {
         "goal": "Rull storseilet inn til mellom 50 og 65 %.",
-        "how": "Under «Tau», sett Storseil ut til 60 %."
+        "how": "{lines}, sett Storseil ut til 60 %."
       },
       "settle": {
         "goal": "Hal storskjøtet inn til storseilet viser Bra, med mindre enn 20° krenging.",
-        "how": "Under «Tau», sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. (En delvis rullet fokk viser Stallet i appen ved alle skjøteinnstillinger: la skjøtet stå på omtrent 75 %.)"
+        "how": "{lines}, sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. (En delvis rullet fokk viser Stallet i appen ved alle skjøteinnstillinger: la skjøtet stå på omtrent 75 %.)"
       }
     },
     "mistakes": {
@@ -302,7 +302,7 @@
       },
       "bear-away": {
         "goal": "Sving til knapp halvvind (50–75° fra vinden) med storseilet på Bra.",
-        "how": "Lukk den venstre «Main furling»-stopperen og ta tauet av vinsjen. I linjen (Realistiske tau: fanen Rorplass) eller i Rorplass-seksjonen, sett autopiloten til Vind og trykk «10° til babord» seks ganger. Storskjøtet på 30 % er omtrent riktig."
+        "how": "Lukk den venstre «Main furling»-stopperen og ta tauet av vinsjen. {steering}, sett autopiloten til Vind og trykk −10 seks ganger (10° til babord hver gang). Storskjøtet på 30 % er omtrent riktig."
       },
       "jib-out": {
         "goal": "Rull ut fokken og skjøt den til Bra.",
@@ -310,7 +310,7 @@
       },
       "engine-off": {
         "goal": "Stopp motoren og seil med 4 knop eller mer.",
-        "how": "I linjen (Realistiske tau: fanen Rorplass) eller i Rorplass-seksjonen, sett motorspaken i fri og trykk så Stopp."
+        "how": "{engine}, sett motorspaken i fri og trykk så Stopp."
       }
     },
     "mistakes": {
@@ -351,7 +351,7 @@
     "steps": {
       "engine-on": {
         "goal": "Start motoren og la den stå i fri.",
-        "how": "I linjen (Realistiske tau: fanen Rorplass) eller i Rorplass-seksjonen, trykk Start. La spaken stå i midten (fri)."
+        "how": "{engine}, trykk Start. La spaken stå i midten (fri)."
       },
       "jib-in": {
         "goal": "Rull fokken helt inn (5 % eller mindre).",
@@ -359,7 +359,7 @@
       },
       "head-to-wind": {
         "goal": "Motor sakte forover og sving baugen mot vinden (innenfor 20°).",
-        "how": "I linjen (Realistiske tau: fanen Rorplass) eller i Rorplass-seksjonen, sett motorspaken sakte forover (omtrent 30 %). Sett autopiloten til Kurs og trykk «10° til styrbord» seks ganger."
+        "how": "{engine}, sett motorspaken sakte forover (omtrent 30 %). {steering}, sett autopiloten til Kurs og trykk +10 seks ganger (10° til styrbord hver gang)."
       },
       "main-in": {
         "goal": "Rull storseilet inn i masten (5 % eller mindre) med baugen mot vinden.",
@@ -402,16 +402,16 @@
     "mistake": "Å heise gennakeren mens fokken fortsatt er ute: fokken tar vinden gennakeren trenger. Eller å trimme den for hardt (seilet stalles) eller for lite (forkanten fortsetter å krølle seg).",
     "done": "Gennakeren er rigget, heist og trekker. Rekkefølgen er alltid den samme: halslin, skjøter, fall, heis; fokken går bort først. Fire til forkanten begynner å krølle seg, og trim så litt inn.",
     "steps": {
-      "tack-line": {"goal": "Ta sekken til baugen og fest halslinen i gennakerens hals.", "how": "Trykk Neste trinn (i linjen eller under Seil → Gennaker). Sekken går til baugen, og halslinen festes i seilets hals (det nedre fremre hjørnet)."},
+      "tack-line": {"goal": "Ta sekken til baugen og fest halslinen i gennakerens hals.", "how": "Trykk Neste trinn ({gennaker}). Sekken går til baugen, og halslinen festes i seilets hals (det nedre fremre hjørnet)."},
       "sheets": {"goal": "Legg begge skjøtene utenfor alt (vant, rekkverksstolper, rekkverk) til blokkene akterut.", "how": "Trykk Neste trinn. Begge skjøtene legges utenfor alt, så gjennom blokkene akterut til vinsjene."},
       "halyard": {"goal": "Fest fallet i toppen, foran forstaget.", "how": "Trykk Neste trinn. Fallet festes i toppen (det øverste hjørnet), foran forstaget (wiren fra masten til baugen)."},
-      "furl-jib": {"goal": "Rull inn fokken: den ville tatt vinden fra gennakeren.", "how": "Under «Liner», fire fokkeskjøtet til 100 % (fokken ruller seg bare inn når skjøtet er slakt), og sett så Fokk ut til 0 %: fokken ruller seg inn."},
+      "furl-jib": {"goal": "Rull inn fokken: den ville tatt vinden fra gennakeren.", "how": "{lines}, fire fokkeskjøtet til 100 % (fokken ruller seg bare inn når skjøtet er slakt), og sett så Fokk ut til 0 %: fokken ruller seg inn."},
       "hoist": {"goal": "Heis gennakeren i strømpen.", "how": "Trykk Neste trinn: gennakeren heises, fortsatt lukket i strømpen."},
-      "sock-up": {"goal": "Trekk strømpen opp: seilet åpner seg.", "how": "Under «Liner», sett Gennaker-strømpe til 100 %: strømpen går opp og seilet åpner seg."},
-      "trim": {"goal": "Fire skjøtet til forkanten begynner å krølle seg, trim så litt inn og hold det der.", "how": "Fire gennakerskjøtet (under «Liner» eller i linjen) til forkanten begynner å krølle seg, og trim så litt inn til Seil-delen sier «Trekker godt». Hold det der."}
+      "sock-up": {"goal": "Trekk strømpen opp: seilet åpner seg.", "how": "{lines}, sett Gennaker-strømpe til 100 %: strømpen går opp og seilet åpner seg."},
+      "trim": {"goal": "Fire skjøtet til forkanten begynner å krølle seg, trim så litt inn og hold det der.", "how": "Fire gennakerskjøtet ({lines}) til forkanten begynner å krølle seg, og trim så litt inn til gennakeren viser «Trekker godt» {sails}. Hold det der."}
     },
     "mistakes": {
-      "jib-still-out": {"name": "Fokken var fortsatt ute med gennakeren oppe", "what": "Gennakeren var oppe, og fokken var fortsatt ute.", "why": "Fokken tar vinden gennakeren trenger.", "fix": "Rull inn fokken før du heiser: under «Liner», sett Fokk ut til 0 %."},
+      "jib-still-out": {"name": "Fokken var fortsatt ute med gennakeren oppe", "what": "Gennakeren var oppe, og fokken var fortsatt ute.", "why": "Fokken tar vinden gennakeren trenger.", "fix": "Rull inn fokken før du heiser: {lines}, sett Fokk ut til 0 %."},
       "overpowered": {"name": "å krenge for mye", "what": "Båten krenget for mye (mer enn 25°).", "why": "Storskjøtet var for stramt for vinden: seilene presset hardere enn kjølen kunne holde båten oppreist.", "fix": "Fire storskjøtet så snart kastet treffer; hal inn igjen når det har passert."},
       "round-up": {"name": "en brodd", "what": "Båten dreide opp i vinden av seg selv (en brodd).", "why": "For mye krenging med stramt storseil: roret mistet grepet og seilene dreide båten opp i vinden.", "fix": "Fire storseilet med en gang, så kommer båten under kontroll igjen. Fire tidligere i neste vindkast."}
     }
@@ -425,11 +425,11 @@
     "mistake": "Å la gennakeren bli på den gamle siden etter at båten har gybbet: den blir bakket (vinden presser den mot båten). Eller å gybbe mens storseilet fortsatt er ute.",
     "done": "Begge seilene er på den nye siden. Båten gybbet først, med storseilet trimmet inn; så fulgte gennakeren: det slakke skjøtet tok over, det gamle ble sluppet, og seilet gikk rundt fronten.",
     "steps": {
-      "bear-away": {"goal": "Gå mot lens.", "how": "Under «Styring», trykk «Sving 10° til babord» tre ganger: båten svinger fra en slør mot lens (vind 160–175° fra baugen)."},
-      "haul-main": {"goal": "Trim storseilet til bommen er nær midten.", "how": "Under «Liner», sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."},
-      "gybe-main": {"goal": "Gybb: sving hekken gjennom vinden.", "how": "Under «Styring», trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."},
-      "gybe-gennaker": {"goal": "Gybb gennakeren: det nye skjøtet tar over, og seilet går rundt fronten.", "how": "Trykk Gybb gennakeren (i linjen eller under Seil → Gennaker). Det nye skjøtet tar over, og seilet går rundt fronten av båten til den nye siden."},
-      "come-up": {"goal": "Gå opp til en slør på den nye siden, fire storseilet og trim gennakeren.", "how": "Under «Styring», trykk «Sving 10° til babord» tre ganger (mot vinden). Sett så Storskjøt til omtrent 90 % og gennakerskjøtet til omtrent 40 % til Seil-delen sier «Trekker godt»."}
+      "bear-away": {"goal": "Gå mot lens.", "how": "{steering}, trykk −10 tre ganger (10° til babord hver gang): båten svinger fra en slør mot lens (vind 160–175° fra baugen)."},
+      "haul-main": {"goal": "Trim storseilet til bommen er nær midten.", "how": "{lines}, sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."},
+      "gybe-main": {"goal": "Gybb: sving hekken gjennom vinden.", "how": "{steering}, trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."},
+      "gybe-gennaker": {"goal": "Gybb gennakeren: det nye skjøtet tar over, og seilet går rundt fronten.", "how": "Trykk Gybb gennakeren ({gennaker}). Det nye skjøtet tar over, og seilet går rundt fronten av båten til den nye siden."},
+      "come-up": {"goal": "Gå opp til en slør på den nye siden, fire storseilet og trim gennakeren.", "how": "{steering}, trykk +10 tre ganger (mot vinden). Sett så Storskjøt til omtrent 90 % og gennakerskjøtet til omtrent 40 % {lines}, til gennakeren viser «Trekker godt» {sails}."}
     },
     "mistakes": {
       "backed": {"name": "Gennakeren ble på feil side", "what": "Båten hadde gybbet, men gennakeren var fortsatt på sin gamle side, bakket mot båten.", "why": "Bare båten gybbet: gennakerens skjøter ble ikke byttet.", "fix": "Trykk Gybb gennakeren rett etter at båten gybber: seilet går rundt fronten til den nye siden."},
@@ -445,11 +445,11 @@
     "mistake": "Å trekke strømpen ned mens seilet fortsatt har vind i seg: strømpen må samle et seil som trekker.",
     "done": "Gennakeren er nede og stuet bort, og fokken er ute igjen. Ta den ned bak storseilet med skjøtet firt, og rigg så ned i omvendt rekkefølge.",
     "steps": {
-      "bear-away": {"goal": "Gå medvind til storseilet skjuler gennakeren.", "how": "Under «Styring», sving til babord (noen trykk) til vinden er 170° eller mer fra baugen. Seil-delen sier at gennakeren er skjult bak storseilet."},
-      "ease": {"goal": "Fire skjøtet.", "how": "Under «Liner», sett gennakerskjøtet til 70 % eller mer."},
-      "sock-down": {"goal": "Trekk strømpen ned over seilet.", "how": "Under «Liner», sett Gennaker-strømpe til 0 %: strømpen kommer ned over seilet."},
+      "bear-away": {"goal": "Gå medvind til storseilet skjuler gennakeren.", "how": "{steering}, sving til babord (noen trykk på −10) til vinden er 170° eller mer fra baugen. {sails} viser gennakeren da at den er skjult bak storseilet."},
+      "ease": {"goal": "Fire skjøtet.", "how": "{lines}, sett gennakerskjøtet til 70 % eller mer."},
+      "sock-down": {"goal": "Trekk strømpen ned over seilet.", "how": "{lines}, sett Gennaker-strømpe til 0 %: strømpen kommer ned over seilet."},
       "lower": {"goal": "Fire det ned og løsne alt, i omvendt rekkefølge.", "how": "Trykk Angre et trinn fire ganger: fallet løsnes, skjøtene og halslinen løsnes, og gennakeren stues bort."},
-      "jib-out": {"goal": "Rull ut fokken.", "how": "Under «Liner», sett Fokk ut til 100 %: fokken ruller seg ut igjen."}
+      "jib-out": {"goal": "Rull ut fokken.", "how": "{lines}, sett Fokk ut til 100 %: fokken ruller seg ut igjen."}
     },
     "mistakes": {
       "douse-in-wind": {"name": "Strømpen kom ned mens seilet fortsatt hadde vind", "what": "Du trakk strømpen ned mens gennakeren fortsatt trakk.", "why": "Et seil med vind i er vanskelig å samle; bak storseilet har det ingen.", "fix": "Gå medvind til storseilet skjuler det, og fire skjøtet; trekk så strømpen ned."},
@@ -793,11 +793,11 @@
       },
       "jib-in": {
         "goal": "Rull fokken inn til 45 % eller mindre: fire skjøtet først.",
-        "how": "Under «Tau», sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Med skjøtet stramt ruller ikke fokken."
+        "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Med skjøtet stramt ruller ikke fokken."
       },
       "main-in": {
         "goal": "Rull storseilet inn til mellom 50 og 65 %.",
-        "how": "Under «Tau», sett Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå, og sett så Storseil ut til 60 %."
+        "how": "{lines}, sett Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå, og sett så Storseil ut til 60 %."
       },
       "peak": {
         "goal": "Seil videre til 13:30 med mindre enn 22° krenging.",
@@ -836,11 +836,11 @@
     "steps": {
       "jib-away": {
         "goal": "Rull fokken inn til 25 % eller mindre, før buraen kommer.",
-        "how": "Under «Tau», sett Fokkeskjøt til 100 %, så Fokk ut til 0 %."
+        "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 0 %."
       },
       "main-small": {
         "goal": "Rull storseilet inn til mellom 30 og 55 %.",
-        "how": "Under «Tau», sett Storseil ut til 45 %."
+        "how": "{lines}, sett Storseil ut til 45 %."
       },
       "three-gusts": {
         "goal": "Hold båten oppreist gjennom tre vindkast.",

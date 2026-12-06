@@ -575,3 +575,37 @@ export function exerciseText(id: string, language: string): ExerciseText {
   const source = own ?? EXERCISE_TEXTS['en']?.[id];
   return source as ExerciseText;
 }
+
+/**
+ * The places a step text names that differ between the phone and the console (issue #314):
+ * `{lines}`, `{steering}`, `{engine}`, `{sails}`, `{gennaker}` in `content/lang/<code>/exercises.json`.
+ * The UI (`ui/exercisePlaces.ts`) gives their names, built from the titles the screen shows.
+ */
+export const PLACE_IDS = ['lines', 'steering', 'engine', 'sails', 'gennaker'] as const;
+export type PlaceId = (typeof PLACE_IDS)[number];
+
+const PLACE_PATTERN = new RegExp(`\\{(${PLACE_IDS.join('|')})\\}`, 'g');
+
+/** One text with its `{place}` marks replaced; a mark at the start of a sentence gets a capital. */
+export function fillPlaceText(text: string, names: Readonly<Record<PlaceId, string>>): string {
+  return text.replace(PLACE_PATTERN, (_mark, id: PlaceId, offset: number) => {
+    const name = names[id];
+    const before = text.slice(0, offset).trimEnd();
+    const starts = before === '' || /[.!?]$/.test(before);
+    return starts ? name.charAt(0).toUpperCase() + name.slice(1) : name;
+  });
+}
+
+/** An exercise's texts with every `{place}` mark replaced by the names of this screen. */
+export function fillPlaces(
+  text: ExerciseText,
+  names: Readonly<Record<PlaceId, string>>,
+): ExerciseText {
+  const fill = (node: unknown): unknown =>
+    typeof node === 'string'
+      ? fillPlaceText(node, names)
+      : node !== null && typeof node === 'object'
+        ? Object.fromEntries(Object.entries(node).map(([key, child]) => [key, fill(child)]))
+        : node;
+  return fill(text) as ExerciseText;
+}

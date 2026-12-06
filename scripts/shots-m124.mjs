@@ -1,7 +1,8 @@
 // M124 (What you are doing, and controls, PHASE_CONSOLE_SPEC section 12): live checks for
 // scripts/shots.mjs, group m38 (GROUP_ALIASES), on the test clock, in English. The mode picker has
 // two groups, What you are doing (Learn, Sail freely, Exercise) and Controls (Easy, Realistic); the
-// chip reads "Sail freely · Easy"; an old m=harbour link opens Sail freely.
+// chip reads "Sail freely · Easy" (the controls alone where that does not fit: German on the
+// 820 px console); an old m=harbour link opens Sail freely.
 import { showTab, waitForLink } from './ui.mjs';
 
 export async function liveM124Checks({ openPage, viewports, problems }) {
@@ -11,6 +12,7 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
   };
   const desktop = viewports.find((v) => v.name.startsWith('desktop'));
   const phone = viewports.find((v) => v.name.startsWith('phone-390'));
+  const fold = viewports.find((v) => v.name.startsWith('foldable-820'));
   const E = '?wd=60&ws=8';
   const chip = async (page) =>
     (await page.getByTestId('mode-chip').innerText()).replace('▾', '').replace(/\s+/g, ' ').trim();
@@ -141,6 +143,40 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
       (await page.getByTestId('controls-choice-realistic').count()) === 0 &&
         (await page.getByTestId('controls-choice-easy').isVisible()),
       'controls',
+    );
+    await context.close();
+  }
+
+  // 6. Issue #318: on the 820 px console in German the full name does not fit; the chip reads the
+  // controls alone, uncut, the aria label keeps the full name, and the camera chip keeps its width.
+  {
+    const { context, page } = await openPage(
+      fold,
+      'm124 narrow german',
+      `${E}&lang=de&mode=realistic`,
+      {
+        testClock: true,
+      },
+    );
+    await page.waitForTimeout(800);
+    const fit = await page.evaluate(() => {
+      const chip = document.querySelector('[data-testid="mode-chip"]');
+      const label = chip?.querySelector('.chip-label');
+      const camera = document.querySelector('[data-testid="camera-chip"]');
+      return {
+        text: label?.textContent,
+        cut: label ? label.scrollWidth > label.clientWidth : true,
+        aria: chip?.getAttribute('aria-label') ?? '',
+        cameraSquashed: camera ? camera.scrollWidth > camera.clientWidth : true,
+      };
+    });
+    check(
+      '6: narrow German console: the chip reads "Realistisch" uncut, the aria label has the full name',
+      fit.text === 'Realistisch' &&
+        !fit.cut &&
+        fit.aria.includes('Frei segeln · Realistisch') &&
+        !fit.cameraSquashed,
+      JSON.stringify(fit),
     );
     await context.close();
   }

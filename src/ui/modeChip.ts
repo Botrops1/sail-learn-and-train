@@ -10,7 +10,9 @@ import type { LayoutShell } from './layout';
  * WebGL. A tap opens the mode card, whose body holds the one mode picker (`panel.ts` puts it
  * there). The label reads the activity, and for Sail freely the controls too ("Sail freely ·
  * Easy"; M124, PHASE_CONSOLE_SPEC 12.6), on both console widths; on a phone the chip is hidden
- * (the Mode tab does its job). Returns the card.
+ * (the Mode tab does its job). Where "Sail freely · Realistic" does not fit (a narrow console in
+ * German or Russian, issue #318), the label reads the controls alone; the aria label and the card
+ * keep the full name. Returns the card.
  */
 export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShell): ChipCard {
   const label = el('span', { class: 'chip-label' });
@@ -23,10 +25,32 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
   const card = createChipCard(chip, t('mode.label'), 'mode-card', 'mode-card-title');
 
   const sync = () => {
-    const name = modeName(store.getState());
-    label.textContent = name;
+    const state = store.getState();
+    const name = modeName(state);
+    if (label.textContent !== name) label.textContent = name;
+    delete chip.dataset.short;
     chip.setAttribute('aria-label', t('mode.chip', { name }));
+    // Measured only while the chip shows (on a phone it is hidden). The short label keeps its
+    // width (`data-short`, style.css): the sails strip beside it gives way instead.
+    if (chip.offsetParent !== null && label.scrollWidth > label.clientWidth) {
+      const short = modeShortName(state);
+      if (short !== name) {
+        label.textContent = short;
+        chip.dataset.short = 'true';
+      }
+    }
   };
+  // The row's width changes with the window and the sails strip beside it; fit the label again
+  // after the frame (not inside the observer, whose own size change would loop).
+  let fitQueued = false;
+  new ResizeObserver(() => {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => {
+      fitQueued = false;
+      sync();
+    });
+  }).observe(row);
   store.subscribe((state, previous) => {
     if (
       state.appMode !== previous.appMode ||
@@ -57,4 +81,11 @@ export function modeName(state: Pick<AppState, 'appMode' | 'settings'>): string 
     activity: t('activity.sail'),
     controls: t(`controls.${state.settings.ropesMode}`),
   });
+}
+
+/** The short form where the full name does not fit: the controls alone for Sail freely ("Easy"). */
+export function modeShortName(state: Pick<AppState, 'appMode' | 'settings'>): string {
+  const activity = activityOf(state.appMode);
+  if (activity !== 'sail') return t(`activity.${activity}`);
+  return t(`controls.${state.settings.ropesMode}`);
 }

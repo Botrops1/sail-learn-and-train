@@ -388,6 +388,11 @@ html[data-layout='console'] .helm-views {
   min-width: var(--touch);
 }
 
+/* On the console only the mode chip gives way; its label then drops the activity (#318). */
+html[data-layout='console'] .view-bottom .view-chip:is(:not(.mode-chip), [data-short='true']) {
+  flex-shrink: 0;
+}
+
 .chip-label {
   overflow: hidden;
   text-overflow: ellipsis;
