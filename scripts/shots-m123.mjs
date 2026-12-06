@@ -382,10 +382,18 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await page.locator(`.label3d[data-part-id="${first}"]`).click();
     await page.waitForTimeout(400);
     const open1 = await attr(page, '[data-testid="drawer"]', 'data-drawer');
-    const learnA = await page.evaluate(() => new URLSearchParams(location.search).get('learn'));
+    const learnA = await page.evaluate(
+      () =>
+        document.querySelector('[data-testid="drawer"] [data-testid="learn-name"]')?.textContent ??
+        null,
+    );
     await page.locator(`.label3d[data-part-id="${second}"]`).click();
     await page.waitForTimeout(400);
-    const learnB = await page.evaluate(() => new URLSearchParams(location.search).get('learn'));
+    const learnB = await page.evaluate(
+      () =>
+        document.querySelector('[data-testid="drawer"] [data-testid="learn-name"]')?.textContent ??
+        null,
+    );
     check(
       '11: with Learn open, tapping another part opens its article in the column',
       open1 === 'learn' && learnA !== null && learnB !== null && learnA !== learnB,
