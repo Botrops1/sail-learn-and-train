@@ -945,6 +945,18 @@ PR: `Closes #301`, `Closes #161`. Done when the picker offers the two choices on
 
 Not in this milestone: new activities (Quest, Race, Arcade, First person: later, section 1).
 
+### 12.12 Decided in the M124 PR (recommended; merging accepts it)
+
+1. **A Controls choice keeps the mode card open** on the console, as it keeps the phone's Mode tab (12.10a item 9): only the three activities close it. So both choices can be made in one visit; Escape, × or a tap outside closes the card.
+2. **Controls is refused during an exercise**: its two choices do nothing while an exercise is loaded (the group shows `aria-disabled`, dimmed); the exercise's own Easy / Realistic buttons stay the way to change it.
+3. **Older browser checks that opened Harbour mode in open water** (`m=harbour` without `pl`: groups m40 (M41), m47, m63, m87 (M89)) now add `pl=bay`, so they keep testing the thrusters and their keys on the phone where 12.10a item 8 takes them away in open water. Checks that chose Harbour with `setMode` go to the marina (12.7).
+4. **The Mode section's title** on the phone reads "Mode: Sail freely · Easy" (the chip's text, 12.10a item 1); the phone's Mode tab reads "Sail freely · Easy".
+5. **Group m38's recorded time** is 90 s (was 110, measured about 80 s with the M124 pages), under the 120 s limit, so it needs no `ci-budget.json` entry.
+6. **The console's mode card is wide** (up to 760 px) with the two groups side by side, and may cover the instruments, so Exercise shows without scrolling on a 1,366 × 768 laptop (review finding 1).
+7. **The phone's Mode tab** may wrap to two lines (13 px, at most 44 vw), because "Sail freely · Realistic" and its Russian form are longer than the old names.
+8. **Check 1 (12.9)** reads the port drawing and the "walk to starboard" button after choosing Realistic: as M121 is built, only the captain's side shows its drawing.
+9. **A place change on the phone** opens the Engine first (12.10a item 4), so a check that chooses a place and then looks at the Place section opens it again.
+
 ## 13. Decisions (owner)
 
 **PR #293, comment of 2026-11-27** (the concept's ten questions):

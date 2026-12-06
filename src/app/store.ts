@@ -169,7 +169,7 @@ export interface AppState {
   selection: string | null;
   /** The entry the Learn tab shows (a registry id), or null for the list (M21) or the empty page (M20). In the link as `learn`. */
   learn: string | null;
-  /** The mode (PHASE5_SPEC 4.1): 'learn' or 'harbour' (M41), or the ropes mode. In the link as `m=learn` / `m=harbour`. */
+  /** The mode (PHASE5_SPEC 4.1): 'learn' or 'exercise', or the ropes mode. In the link as `m=learn` / `m=exercise`. */
   appMode: AppMode;
   /** Realistic mode (PHASE1_SPEC 7.2.2): stations, clutches, winches. Kept while in Easy mode. */
   realistic: RealisticState;
@@ -326,7 +326,7 @@ export interface InitialOverrides {
   settings?: Partial<Settings>;
   selection?: string | null;
   learn?: string | null;
-  /** From a shared link: Learn or Harbour mode (`m=learn`, `m=harbour`); otherwise the mode follows the ropes mode. */
+  /** From a shared link: Learn or Exercises mode (`m=learn`, `m=exercise`); otherwise the mode follows the ropes mode. */
   appMode?: AppMode;
   /** From a shared link: rig history the controls alone do not give (see RigHistory). */
   history?: RigHistory;
@@ -845,7 +845,7 @@ function reduceAction(state: AppState, action: Action): AppState {
       return withTimeRule({
         ...state,
         settings: withRopesMode(state.settings, action.mode, state.appMode),
-        // Out of Learn and Harbour mode, the mode is the ropes mode (PHASE5_SPEC 3.1, PHASE7_SPEC 4.4).
+        // Out of Learn and Exercises mode, the mode is the ropes mode (PHASE5_SPEC 3.1, PHASE7_SPEC 4.4).
         appMode: keepsRopesMode(state.appMode) ? state.appMode : action.mode,
       });
     case 'setAppMode': {
@@ -861,7 +861,7 @@ function reduceAction(state: AppState, action: Action): AppState {
               },
             }
           : next;
-      // Learn, Harbour and Exercises keep the ropes mode as it is; any other mode ends a run.
+      // Learn and Exercises keep the ropes mode as it is; any other mode ends a run.
       if (keepsRopesMode(action.mode)) {
         return labelsFollow({ ...state, appMode: action.mode, exercise: null });
       }

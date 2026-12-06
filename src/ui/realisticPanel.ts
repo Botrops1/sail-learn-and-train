@@ -607,7 +607,7 @@ function buildRealistic(
     const { settings: now, learn, appMode } = store.getState();
     const next = parseUrlState(scenario.query, now.detail);
     const settings = { ...next.settings, debug: now.debug, step: now.step };
-    // Learn and Harbour mode stay (PHASE5_SPEC 8.3, PHASE7_SPEC 7.4); otherwise the scenario's own
+    // Learn mode stays (PHASE5_SPEC 8.3); otherwise the scenario's own
     // ropes mode is the mode.
     store.dispatch({
       type: 'load',
@@ -615,7 +615,7 @@ function buildRealistic(
         ...next,
         settings,
         learn,
-        appMode: appMode === 'learn' || appMode === 'harbour' ? appMode : next.appMode,
+        appMode: appMode === 'learn' ? appMode : next.appMode,
       },
     });
   });

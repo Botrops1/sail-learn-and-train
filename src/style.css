@@ -712,6 +712,15 @@ html[data-layout='stacked'] .sheet-handle {
   color: var(--accent);
 }
 
+/* M124: the Mode tab reads "Sail freely · Realistic": it may wrap to two lines instead of widening. */
+.panel-tab[data-testid='panel-tab-mode'] {
+  max-width: 44vw;
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+
 .panel-tab[aria-selected='true']::after {
   position: absolute;
   right: 10px;
@@ -4341,6 +4350,54 @@ html[data-layout='stacked'] .picture-area[data-picture='traveller'] {
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px 12px;
+}
+
+/* M124: the picker's two groups, What you are doing and Controls, each under a small title. */
+.mode-group-title {
+  margin: 0;
+  padding: 10px 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* On the console the card is wide and holds the two groups side by side, so both show without scrolling. */
+html[data-layout='console'] .chip-card[data-testid='mode-card'] {
+  width: min(760px, calc(100% - 16px));
+  /* It may cover the instruments: the Exercise choice must show on a 1,366 x 768 laptop. */
+  max-height: calc(100% - var(--view-bottom-inset, 0px) - 76px);
+}
+
+html[data-layout='console'] .mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+html[data-layout='console'] #mode-activity-title,
+html[data-layout='console'] #mode-controls-title {
+  grid-row: 1;
+}
+
+html[data-layout='console'] #mode-activity-title,
+html[data-layout='console'] .mode-picker > [data-testid='activity-choices'] {
+  grid-column: 1;
+}
+
+html[data-layout='console'] #mode-controls-title,
+html[data-layout='console'] .mode-picker > [data-testid='controls-choices'] {
+  grid-column: 2;
+}
+
+html[data-layout='console'] .mode-picker > .mode-choices {
+  grid-row: 2;
+}
+
+.mode-choices[aria-disabled='true'] .mode-choice {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .mode-choice {

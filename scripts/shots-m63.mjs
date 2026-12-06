@@ -95,7 +95,7 @@ export async function liveM63Checks({ openPage, viewports, outDir, prefix, probl
       const { context, page } = await open(
         viewport,
         'thruster',
-        'debug=1&held=1&sea=flat&m=harbour&cam=helm',
+        'debug=1&held=1&sea=flat&m=harbour&pl=bay&cam=helm',
       );
       await page.keyboard.press('Escape');
       await page.keyboard.down('KeyD');
@@ -145,7 +145,7 @@ export async function liveM63Checks({ openPage, viewports, outDir, prefix, probl
         },
         {
           name: 'live-panel-harbour',
-          query: `debug=1&held=1&sea=flat&m=harbour&cam=helm&detail=${detail}`,
+          query: `debug=1&held=1&sea=flat&m=harbour&pl=bay&cam=helm&detail=${detail}`,
           key: 'KeyD',
         },
       ]) {

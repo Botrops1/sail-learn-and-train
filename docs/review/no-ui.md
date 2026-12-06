@@ -757,17 +757,20 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | sheet.height.full | full height | full høyde |
 | mode.label | Mode | Modus |
 | mode.chip | Mode: {name}. Tap to change it. | Modus: {name}. Trykk for å endre den. |
-| mode.learn | Learn | Lær |
-| mode.easy | Easy | Enkel |
-| mode.realistic | Realistic | Realistisk |
-| mode.harbour | Harbour | Havn |
 | mode.section | Mode: {name} | Modus: {name} |
-| mode.learn.desc | For looking things up. The Learn list comes first; tap any part of the boat to read about it. | For å slå opp ting. Lær-listen kommer først; trykk på en hvilken som helst del av båten for å lese om den. |
-| mode.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | For å lære hva hvert tau gjør. Hvert tau er en glidebryter, og båten svarer med en gang. |
-| mode.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | For å øve som på dekk. Stoppere, vinsjer og hånden din betjener tauene, som på båten. |
-| mode.harbour.desc | For bringing her in and out of a harbour. The engine and the thrusters come first. | For å føre båten inn og ut av en havn. Motoren og baug- og hekkpropellen kommer først. |
-| mode.exercise | Exercises | Øvelser |
-| mode.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | For å øve steg for steg. Velg en øvelse: den setter opp båten og vinden, viser hvert steg og krysser det av når du får det riktig. |
+| mode.activity | What you are doing | Hva du gjør |
+| mode.controls | Controls | Betjening |
+| mode.sailWith | {activity} · {controls} | {activity} · {controls} |
+| activity.learn | Learn | Lær |
+| activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Se deg rundt på båten og les hva hver del gjør. Trykk på en del for å lese om den. |
+| activity.sail | Sail freely | Seil fritt |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Seil hvor du vil: på åpent vann, i marinaen eller i bukta (velg det under Sted). |
+| activity.exercise | Exercise | Øvelse |
+| activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | For å øve steg for steg. Velg en øvelse: den setter opp båten og vinden, viser hvert steg og krysser det av når du får det riktig. |
+| controls.easy | Easy | Enkel |
+| controls.easy.desc | For learning what each line does. Every line is a slider and the boat answers at once. | For å lære hva hvert tau gjør. Hvert tau er en glidebryter, og båten svarer med en gang. |
+| controls.realistic | Realistic | Realistisk |
+| controls.realistic.desc | For practising as on deck. Clutches, winches and your hand work the lines, as on the boat. | For å øve som på dekk. Stoppere, vinsjer og hånden din betjener tauene, som på båten. |
 | exercise.label | Exercises | Øvelser |
 | exercise.hint | Each exercise sets up the boat, the wind and the place, then shows one step at a time. A step ticks itself off when the boat shows you did it. | Hver øvelse setter opp båten, vinden og stedet, og viser så ett steg om gangen. Et steg krysses av når båten viser at du gjorde det. |
 | exercise.group.sailing | Sailing skills | Seilferdigheter |
@@ -1079,7 +1082,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | thrusters.sternPort | stern to port | hekken mot babord |
 | thrusters.sternStarboard | stern to starboard | hekken mot styrbord |
 | thrusters.weak | (little effect at this speed) | (liten effekt ved denne farten) |
-| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer in Harbour mode hold A / D for the bow and J / L for the stern: both can work at once. | En thruster er en propell i en tunnel på tvers av skroget (thruster: en liten sidepropell). Den skyver den ene enden av båten til siden mens du holder joysticken. Baug og hekk i samme retning flytter båten sideveis; motsatt retning dreier den på stedet. De virker bare godt under 2 knop. På en datamaskin i Havn-modus holder du A / D for baugen og J / L for hekken: begge kan virke samtidig. |
+| thrusters.hint | A thruster is a propeller in a tunnel across the hull (thruster: a small sideways propeller). It pushes one end of the boat sideways while you hold the joystick. Bow and stern the same way move her sideways; opposite ways turn her on the spot. They only work well below 2 knots. On a computer at the marina or in the bay hold A / D for the bow and J / L for the stern: both can work at once. | En thruster er en propell i en tunnel på tvers av skroget (thruster: en liten sidepropell). Den skyver den ene enden av båten til siden mens du holder joysticken. Baug og hekk i samme retning flytter båten sideveis; motsatt retning dreier den på stedet. De virker bare godt under 2 knop. På en datamaskin i marinaen eller i bukta holder du A / D for baugen og J / L for hekken: begge kan virke samtidig. |
 | alerts.title | Attention | Oppmerksomhet |
 | alerts.label | Alert history | Varselhistorikk |
 | alerts.chipAria | Attention: open the alert history | Oppmerksomhet: åpne varselhistorikken |
@@ -1191,8 +1194,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.jib | Jib sheet: trim / ease | Fokkeskjøt: stram / gi ut |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot på (holder denne kursen) / av |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
-| keys.bowThruster | Bow thruster to port / starboard (Harbour mode) | Baugpropell til babord / styrbord (havnemodus) |
-| keys.sternThruster | Stern thruster to port / starboard (Harbour mode) | Akterpropell til babord / styrbord (havnemodus) |
+| keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Baugpropell til babord / styrbord (i marinaen eller i bukta) |
+| keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Akterpropell til babord / styrbord (i marinaen eller i bukta) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | I en øvelse: trinnlinjens rader, knappene deres og Vis meg |
 | keys.showMe | Enter: Show me (in an exercise) | Enter: Vis meg (i en øvelse) |
 | keys.help | Show or hide this list | Vis eller skjul denne listen |

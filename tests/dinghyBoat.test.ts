@@ -292,13 +292,7 @@ describe('M113: the dinghy in the link, the modes and the sections', () => {
   });
 
   it('7.8.6. the modes and the sections', () => {
-    expect(modesForBoat(HANSE_508, 'hanse508')).toEqual([
-      'learn',
-      'easy',
-      'realistic',
-      'harbour',
-      'exercise',
-    ]);
+    expect(modesForBoat(HANSE_508, 'hanse508')).toEqual(['learn', 'easy', 'realistic', 'exercise']);
     expect(modesForBoat(DINGHY.data, 'dinghy')).toEqual(['learn', 'easy', 'exercise']);
     useDinghy();
     const state = initialState();

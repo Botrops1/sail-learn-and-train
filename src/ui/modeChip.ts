@@ -1,4 +1,5 @@
-import type { Store } from '../app/store';
+import { activityOf } from '../app/activity';
+import type { AppState, Store } from '../app/store';
 import { createChipCard, type ChipCard } from './chipCard';
 import { el } from './dom';
 import { t } from './i18n';
@@ -7,8 +8,9 @@ import type { LayoutShell } from './layout';
 /**
  * The mode chip (PHASE5_SPEC 8.5; M52, PHASE8_SPEC 10.2): first in the chip row, with or without
  * WebGL. A tap opens the mode card, whose body holds the one mode picker (`panel.ts` puts it
- * there). The label reads "Mode: Easy" on the wide console and "Easy" on the narrow one; on a
- * phone the chip is hidden (the Mode tab does its job). Returns the card.
+ * there). The label reads the activity, and for Sail freely the controls too ("Sail freely ·
+ * Easy"; M124, PHASE_CONSOLE_SPEC 12.6), on both console widths; on a phone the chip is hidden
+ * (the Mode tab does its job). Returns the card.
  */
 export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShell): ChipCard {
   const label = el('span', { class: 'chip-label' });
@@ -21,12 +23,16 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
   const card = createChipCard(chip, t('mode.label'), 'mode-card', 'mode-card-title');
 
   const sync = () => {
-    const name = t(`mode.${store.getState().appMode}` as const);
-    label.textContent = layout.viewport().console === 'wide' ? t('mode.section', { name }) : name;
+    const name = modeName(store.getState());
+    label.textContent = name;
     chip.setAttribute('aria-label', t('mode.chip', { name }));
   };
   store.subscribe((state, previous) => {
-    if (state.appMode !== previous.appMode) sync();
+    if (
+      state.appMode !== previous.appMode ||
+      state.settings.ropesMode !== previous.settings.ropesMode
+    )
+      sync();
   });
   // A layout change closes the card and changes the label.
   let kind = `${layout.viewport().mode}${layout.viewport().console}`;
@@ -38,4 +44,17 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
   });
   sync();
   return card;
+}
+
+/**
+ * The mode's name as the chip, the phone's Mode tab and the Mode section read it (12.10a item 1):
+ * "Learn", "Exercise", or "Sail freely · Easy".
+ */
+export function modeName(state: Pick<AppState, 'appMode' | 'settings'>): string {
+  const activity = activityOf(state.appMode);
+  if (activity !== 'sail') return t(`activity.${activity}`);
+  return t('mode.sailWith', {
+    activity: t('activity.sail'),
+    controls: t(`controls.${state.settings.ropesMode}`),
+  });
 }

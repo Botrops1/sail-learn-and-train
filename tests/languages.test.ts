@@ -60,6 +60,7 @@ const SAME_AS_ENGLISH: Record<string, string> = {
   'clock.zone': 'only placeholders, a dot and the time-zone letters (UTC)',
   'learn.alternativeWithNote': 'only placeholders and brackets',
   'quick.harbour.short': 'only placeholders',
+  'mode.sailWith': 'only placeholders and the separator',
   'exercise.line': 'only placeholders and a dot (the step number, the total and the goal)',
   'exercise.target.control': 'only placeholders, a dash and a percent sign',
   'exercise.target.trim': 'only placeholders and a colon',
