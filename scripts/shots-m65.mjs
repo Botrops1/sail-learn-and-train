@@ -27,8 +27,8 @@ export async function liveM65Checks({ openPage, viewports, outDir, prefix, probl
   const desktop = viewports[2];
   const centres = (page, partId) =>
     page.evaluate((id) => window.__sailDebug.hitCentres().filter((c) => c.partId === id), partId);
-  const open = async (viewport, what, query) => {
-    const opened = await openPage(viewport, `m65 ${what}`, `?${query}&${BASE}`);
+  const open = async (viewport, what, query, options = {}) => {
+    const opened = await openPage(viewport, `m65 ${what}`, `?${query}&${BASE}`, options);
     await opened.page.waitForTimeout(800);
     return opened;
   };
