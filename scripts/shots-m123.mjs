@@ -360,6 +360,8 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
         .filter((n) => !n.hidden)
         .map((n) => Math.round(n.getBoundingClientRect().x)),
     );
+    const strip = await box('.instrument-strip');
+    const map = await box('.mini-map');
     const chip = await box('[data-testid="alert-chip"]');
     const time = await box('.time-bar');
     check(
@@ -368,14 +370,20 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       JSON.stringify({ drawer: drawerBox?.w, third: view.w / 3 }),
     );
     check(
-      '11: the menu is one column, between the card and the mini-map; Attention is in the top row with the time widget',
+      '11: the menu is one narrow column at the left, between the card and the mini-map; Attention is in the top row with the time widget',
       menu !== null &&
         new Set(items).size === 1 &&
+        strip !== null &&
+        map !== null &&
+        menu.x < strip.r / 2 &&
+        menu.y >= strip.b &&
+        menu.b <= map.y &&
+        menu.w < strip.w &&
         chip !== null &&
         time !== null &&
         Math.abs(chip.y - time.y) < 12 &&
         chip.r <= time.x + 8,
-      JSON.stringify({ menu, columns: [...new Set(items)], chip, time }),
+      JSON.stringify({ menu, strip, map, columns: [...new Set(items)], chip, time }),
     );
     const first = labels[0];
     const second = labels.find((id) => id !== first);

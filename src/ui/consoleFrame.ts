@@ -5,11 +5,10 @@ import type { LayoutShell } from './layout';
  * menu under it and the mini-map at the bottom; the time widget and Attention centred at the top;
  * the step card and the drawer in the right column. CSS places them from the values set here:
  *
- * - `--console-left-w`: the instrument card's width (the menu takes the same width);
- * - `--menu-top`, `--menu-left`: under the card, or beside it where the room down to the
- *   mini-map is too short (`data-menu-place` = `under` or `beside`);
- * - `--top-chips-left`: where the room of the centred time widget and Attention starts (after the
- *   card, or after the menu beside it);
+ * - `--console-left-w`: the instrument card's width;
+ * - `--menu-top`, `--menu-left`: under the card; `--menu-item-h`, `--menu-max-h`: the menu's
+ *   button height and its most height, so it fits above the mini-map (`data-menu-place` = `under`);
+ * - `--top-chips-left`: where the room of the centred time widget and Attention starts;
  * - `--top-chips-bottom`: the bottom of the centred time widget and Attention, for their cards.
  */
 export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void {
@@ -26,6 +25,8 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
         '--console-left-w',
         '--menu-top',
         '--menu-left',
+        '--menu-item-h',
+        '--menu-max-h',
         '--top-chips-left',
         '--top-chips-bottom',
       ])
@@ -61,17 +62,18 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
       map && map.offsetHeight > 0
         ? map.getBoundingClientRect().top - box.top - gap
         : box.height - gap;
-    // The menu's height as it would stand under the card (same width either way).
-    const fits = menu.hidden || under + menu.offsetHeight <= floor;
-    const menuLeft = fits || !card ? gap : Math.ceil(card.right - box.left + gap);
-    view.dataset.menuPlace = fits ? 'under' : 'beside';
-    view.style.setProperty('--menu-top', `${fits ? under : gap}px`);
-    view.style.setProperty('--menu-left', `${menuLeft}px`);
-    // Beside the card the menu takes the start of the top row: the chips start after it.
-    view.style.setProperty(
-      '--top-chips-left',
-      `${fits || menu.hidden ? width : menuLeft + menu.offsetWidth - gap}px`,
-    );
+    // Owner, PR #320: the menu always stands in the left column, under the card and above the
+    // mini-map. Where that room is short its buttons get lower (44 px down to 28 px) rather than
+    // the menu moving; below that it scrolls.
+    const items = menu.querySelectorAll('.console-menu-item:not([hidden])').length || 1;
+    const room = Math.max(0, floor - under);
+    const itemH = Math.max(28, Math.min(44, Math.floor((room - 8) / items)));
+    view.dataset.menuPlace = 'under';
+    view.style.setProperty('--menu-top', `${under}px`);
+    view.style.setProperty('--menu-left', `${gap}px`);
+    view.style.setProperty('--menu-item-h', `${itemH}px`);
+    view.style.setProperty('--menu-max-h', `${Math.max(itemH + 8, room)}px`);
+    view.style.setProperty('--top-chips-left', `${width}px`);
   };
   const queue = () => {
     if (queued) return;
