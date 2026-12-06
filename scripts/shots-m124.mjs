@@ -153,13 +153,13 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(
       narrow,
-      'm124 narrow german',
+      // Sailing, as the owner saw it: a label with "m<digits>" would open her held still, where
+      // the row is wider and the full name fits. The chip does not depend on app time.
+      'narrow german chip',
       `${E}&lang=de&mode=realistic`,
-      {
-        testClock: true,
-      },
     );
-    await page.waitForTimeout(800);
+    await page.getByTestId('mode-chip').waitFor();
+    await page.waitForTimeout(1500);
     const fit = await page.evaluate(() => {
       const chip = document.querySelector('[data-testid="mode-chip"]');
       const label = chip?.querySelector('.chip-label');
