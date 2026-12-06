@@ -843,6 +843,8 @@ Not in this milestone: lighting the part on the 3D boat (part B); new exercise d
 6. **The sections an exercise leaves out** are still hidden on the phone; on the console `sectionAvailable(id, state, 'console')` skips the test for the sections in a block or replaced by one (wheel, engine, lines, harbour gear and anchor), so a run never hides a block.
 7. **Older checks.** The step bar's checks on a computer are gone or moved to the console: `shots-m79` checks 5, 5b and 5c now check that the console has no bar, that 1 and Space do nothing there and W still works, and that the chip row and mini-map keep their place; `shots-m82` check 4 (the bar's keys after a click on a computer) is deleted; `shots-m93` check 5 (foldable) expects one box and no bar. `shots-m37` lines 267–291 check the time bar and stay. The other exercise checks that start runs with Do it myself (m81, m108, m118) run on the phone and are unchanged.
 8. **Russian key text.** `keys.showMe` in Russian says «Ввод» for Enter (the Latin word is not allowed in a Russian screen text).
+9. **Enter after a mouse click** (issue #312, decided in the fix PR; recommended; merging accepts it): a console button focused by a click does not keep Enter; Enter presses Show me. A button reached with Tab keeps Enter (keyboard users). The step card remembers how the focus came (`:focus-visible` cannot tell: Chromium sets it on the key press).
+10. **Step texts name the screen's places** (issue #314, decided in the fix PR; recommended; merging accepts it): a step or mistake text marks a place as `{lines}`, `{steering}`, `{engine}`, `{sails}` or `{gennaker}`, and `src/ui/exercisePlaces.ts` names it for the screen from the keys of the titles shown there: on the phone the Lines, Steering, Engine and Sails sections (Helm in Realistic) and "the step bar, or Sails → Gennaker"; on the console the Port and Starboard line blocks (by the station in Realistic), the Wheel and Engine blocks, the sails strip and Sails → Gennaker. Each phrase is one key per language (`exercise.where.*`, with its preposition, so German and Russian read right). The autopilot buttons are named by what they show (−10, +10) on both screens.
 
 ## 12. M124: What you are doing, and controls
 
@@ -888,6 +890,8 @@ The picker (the phone's Mode tab and the console's mode card) has two groups, in
 2. **`{mode.controls}` "Controls"**: a radiogroup `data-testid="controls-choices"` with `controls-choice-easy` and `controls-choice-realistic` (the latter only on a boat with winches): `controls.easy` "Easy" / today's `mode.easy.desc`; `controls.realistic` "Realistic" / today's `mode.realistic.desc`. While an exercise is loaded the group is disabled (`aria-disabled`, the exercise sets its own ropes mode, as today).
 
 `mode.harbour` and `mode.harbour.desc` leave every language; `mode.learn`, `mode.easy`, `mode.realistic`, `mode.exercise` and their `.desc` keys go too once nothing reads them (`grep`). The **mode chip** reads `{activity}` for Learn and Exercise and `{activity} · {controls}` for Sail freely ("Sail freely · Easy"), on both console widths. Its testid stays `mode-chip`, the card's `mode-card`.
+
+**Decided in the fix PR for issue #318 (recommended; merging accepts it):** where the full name does not fit the chip row (German or Russian on an 820 px console), the chip reads the controls alone ("Realistisch") and keeps its width; the aria label and the card keep the full name. On the console the other chips of the row do not shrink.
 
 ### 12.7 Strings and helpers
 

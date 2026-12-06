@@ -1,16 +1,12 @@
 import type { ExerciseRun } from '../app/exerciseRun';
 import { alertTimeText } from '../model/alerts';
 import { debriefRows, debriefSummary } from '../model/debrief';
-import {
-  EXERCISE_SETTINGS,
-  exerciseText,
-  type ExerciseDef,
-  type LoggedAction,
-} from '../model/exercises';
+import { EXERCISE_SETTINGS, type ExerciseDef, type LoggedAction } from '../model/exercises';
 import { tailSpec } from '../model/realistic';
 import { alertText } from './alertCentre';
 import { el } from './dom';
-import { currentLanguage, t, type StringKey } from './i18n';
+import { t, type StringKey } from './i18n';
+import { exerciseTextHere } from './exercisePlaces';
 
 /** Where the "Show my actions" switch is kept between re-renders (the panel's closure). */
 export interface DebriefView {
@@ -134,8 +130,9 @@ export function createDebrief(
   run: ExerciseRun,
   def: ExerciseDef,
   view: DebriefView = { showActions: false },
+  ropes: 'easy' | 'realistic' = 'easy',
 ): HTMLElement {
-  const text = exerciseText(def.id, currentLanguage());
+  const text = exerciseTextHere(def.id, ropes);
   const summary = debriefSummary(run.log, def.steps.length, run.elapsedS);
   const rows = debriefRows(run.log);
   const root = el('div', { class: 'exercise-debrief', 'data-testid': 'exercise-debrief' });

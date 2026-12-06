@@ -8,7 +8,6 @@ import {
   EXERCISE_SETTINGS,
   checkTargets,
   exerciseDef,
-  exerciseText,
   hourText,
   targetReading,
   type ExerciseDef,
@@ -19,6 +18,7 @@ import { overlayOpen } from './chipMenu';
 import { el, isTypingTarget } from './dom';
 import { SCENE } from '../render3d/sceneConfig';
 import { currentLanguage, t } from './i18n';
+import { exerciseTextHere } from './exercisePlaces';
 import type { LayoutShell } from './layout';
 import { layoutKindOf } from './modes';
 import { setText } from './stepper';
@@ -236,12 +236,34 @@ export function createStepCard(
   };
 
   // Enter presses Show me on the console (11.10a item 6), as the bar's Enter does on a phone.
+  // A console button keeps the focus after a mouse click; Enter still presses Show me then, and
+  // only a button reached with the keyboard (Tab) keeps Enter (issue #312). `:focus-visible`
+  // cannot tell them apart: Chromium sets it on the key press itself, so the way the focus came
+  // is remembered here.
+  const clickFocused = new WeakSet<EventTarget>();
+  let pointerDown = false;
+  document.addEventListener('pointerdown', () => (pointerDown = true), true);
+  document.addEventListener('keydown', () => (pointerDown = false), true);
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (event.target === null) return;
+      if (pointerDown) clickFocused.add(event.target);
+      else clickFocused.delete(event.target);
+      pointerDown = false;
+    },
+    true,
+  );
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.defaultPrevented || event.repeat) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (isTypingTarget(event.target) || overlayOpen()) return;
-    if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)
-      return;
+    const target = event.target;
+    if (target instanceof HTMLButtonElement || target instanceof HTMLAnchorElement) {
+      const clicked =
+        target.closest('[data-testid="console"]') !== null && clickFocused.has(target);
+      if (!clicked) return;
+    }
     if (document.querySelector('.welcome-backdrop') !== null) return;
     if (stacked() || showMe.hidden || store.getState().exercise?.demo != null) return;
     event.preventDefault();
@@ -364,7 +386,7 @@ export function createStepCard(
 
   /** The body of one row, built again when its key changes. */
   const buildBody = (def: ExerciseDef, run: ExerciseRun): Node[] => {
-    const texts = exerciseText(def.id, currentLanguage());
+    const texts = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     if (row === 1) {
       return [
         el('p', { class: 'step-card-how' }, [t('exercise.demo.nowYou')]),
@@ -477,7 +499,7 @@ export function createStepCard(
     if (doneNow) flash();
 
     row = rowOf(state, run);
-    const texts = exerciseText(def.id, currentLanguage());
+    const texts = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const what = run.mistake
       ? (texts.mistakes[run.mistake.mistakeId]?.what ?? run.mistake.mistakeId)
       : '';
@@ -552,6 +574,9 @@ export function createStepCard(
       run.step,
       row === 4 ? `${run.mistake?.mistakeId}|${run.waypoints.length}` : '',
       currentLanguage(),
+      // The step texts name the places of this screen (issue #314): rebuilt on a fold or a mode.
+      layoutKindOf(layout.viewport()),
+      state.settings.ropesMode,
     ].join('|');
     if (key !== built) {
       built = key;

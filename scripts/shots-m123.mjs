@@ -1,7 +1,8 @@
 // M123 (Exercises on the console, PHASE_CONSOLE_SPEC section 11): scenes and live checks for
 // scripts/shots.mjs, group m93 (GROUP_ALIASES), on the test clock, in English. On the console an
 // exercise has no step bar: the parts the step needs carry `data-need` (a pulsing orange outline)
-// and the other blocks `data-dim`.
+// and the other blocks `data-dim`. The step texts name the places of the screen (issue #314), and
+// Enter presses Show me also after a mouse click on a console button (issue #312).
 import { FAST, act, controls, read, run, setSpeed, turn, waitForStep } from './exercise-drive.mjs';
 import { showSection, waitForLink } from './ui.mjs';
 
@@ -59,6 +60,17 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       onSetup !== null && afterStart === null,
       `setup ${onSetup}, running ${afterStart}`,
     );
+    // Issue #314: the step text names the console's line blocks and sails strip.
+    const how = await page.evaluate(
+      () => document.querySelector('[data-testid="step-card-how"]')?.textContent ?? '',
+    );
+    check(
+      '#314: the step text names the line blocks and the sails strip, no mark left',
+      how.includes('In the Port lines or Starboard lines block') &&
+        how.includes('in the sails strip') &&
+        !/\{\w+\}/.test(how),
+      how,
+    );
 
     const barShown = await tid(page, 'exercise-bar').isVisible();
     const marks = {
@@ -98,16 +110,37 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await tid(page, 'step-card-stopdemo').click();
     await page.waitForTimeout(300);
     const stopped = (await run(page)).demo;
-    await page.evaluate(() => document.activeElement?.blur());
+    // Issue #312: a console button clicked with the mouse keeps the focus; Enter still presses
+    // Show me, not that button (it gets no second click).
+    await tid(page, 'engine-startstop').click();
+    await page.evaluate(() => {
+      const button = document.querySelector('[data-testid="engine-startstop"]');
+      window.__m123Clicks = 0;
+      button?.addEventListener('click', () => (window.__m123Clicks += 1));
+    });
+    await page.waitForTimeout(300);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(300);
     const byEnter = (await run(page)).demo;
+    const buttonNotPressed = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute('data-testid') === 'engine-startstop' &&
+        window.__m123Clicks === 0,
+    );
     check(
-      '3: Show me plays the step, Stop watching shows while it plays, Enter presses Show me',
-      showMe && playing === 'showMe' && stopShown && stopped === null && byEnter === 'showMe',
-      JSON.stringify({ showMe, playing, stopShown, stopped, byEnter }),
+      '3: Show me plays the step, Stop watching shows while it plays, Enter presses Show me (also after a click on a console button)',
+      showMe &&
+        playing === 'showMe' &&
+        stopShown &&
+        stopped === null &&
+        byEnter === 'showMe' &&
+        buttonNotPressed === true,
+      JSON.stringify({ showMe, playing, stopShown, stopped, byEnter, buttonNotPressed }),
     );
     await act(page, { type: 'exercise', command: { demo: null } });
+    await page.waitForTimeout(300);
+    await tid(page, 'engine-startstop').click();
+    await page.evaluate(() => document.activeElement?.blur());
     await page.waitForTimeout(300);
 
     // 7 (end): the run driven to done opens the Exercises drawer again.
@@ -477,6 +510,24 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
         alert.color === 'rgb(238, 244, 248)' &&
         alert.bg.startsWith('rgba(255, 159, 28, 0.'),
       JSON.stringify({ before: before.y, during: during.y, alert }),
+    );
+    await context.close();
+  }
+
+  // Issue #314: on a phone the same step text names the Lines section and the Sails section.
+  {
+    const phone = viewports.find((v) => v.name.startsWith('phone-390'));
+    const { context, page } = await openPage(phone, 'm123 phone text', POS, { testClock: true });
+    await showSection(page, 'exercises');
+    await tid(page, 'exercise-start').click();
+    await page.waitForTimeout(500);
+    const how = await page.evaluate(
+      () => document.querySelector('[data-testid="step-card-how"]')?.textContent ?? '',
+    );
+    check(
+      '#314: phone: the step text names the Lines section and the Sails section',
+      how.includes('In the Lines section') && how.includes('in the Sails section'),
+      how,
     );
     await context.close();
   }
