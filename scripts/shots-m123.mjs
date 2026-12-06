@@ -322,6 +322,81 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
+  // 11 (owner, PR #317, on the Fold): the right column is at most a third of the view; the menu
+  // is one compact column; Attention stays in the top row beside the time widget; the part card
+  // stands in the right column; with Learn open, tapping another part opens its article there.
+  {
+    const fold = viewports.find((v) => v.name === FOLDABLE);
+    const { context, page } = await openPage(fold, 'm123 right column', '?wd=60&ws=12&ms=40', {
+      testClock: true,
+    });
+    await page.waitForTimeout(800);
+    const box = (selector) =>
+      page.evaluate((sel) => {
+        const node = document.querySelector(sel);
+        if (!node || node.getClientRects().length === 0) return null;
+        const b = node.getBoundingClientRect();
+        return { x: b.x, y: b.y, r: b.right, b: b.bottom, w: b.width, h: b.height };
+      }, selector);
+    const labels = await page.locator('.label3d[data-part-id]').evaluateAll((nodes) =>
+      nodes
+        .map((n) => ({ id: n.dataset.partId, b: n.getBoundingClientRect() }))
+        .filter((n) => n.b.width > 0 && n.b.x > 300 && n.b.right < 540)
+        .map((n) => n.id),
+    );
+    const view = await box('.view');
+    await tid(page, 'menu-learn').click();
+    await page.waitForTimeout(400);
+    const drawerBox = await box('[data-testid="drawer"]');
+    const menu = await box('.console-menu');
+    const items = await page.evaluate(() =>
+      [...document.querySelectorAll('.console-menu-item')]
+        .filter((n) => !n.hidden)
+        .map((n) => Math.round(n.getBoundingClientRect().x)),
+    );
+    const chip = await box('[data-testid="alert-chip"]');
+    const time = await box('.time-bar');
+    check(
+      '11: the right column is at most a third of the view',
+      drawerBox !== null && drawerBox.w <= view.w / 3 + 1,
+      JSON.stringify({ drawer: drawerBox?.w, third: view.w / 3 }),
+    );
+    check(
+      '11: the menu is one column, between the card and the mini-map; Attention is in the top row with the time widget',
+      menu !== null &&
+        new Set(items).size === 1 &&
+        chip !== null &&
+        time !== null &&
+        Math.abs(chip.y - time.y) < 12 &&
+        chip.r <= time.x + 8,
+      JSON.stringify({ menu, columns: [...new Set(items)], chip, time }),
+    );
+    const first = labels[0];
+    const second = labels.find((id) => id !== first);
+    await page.locator(`.label3d[data-part-id="${first}"]`).click();
+    await page.waitForTimeout(400);
+    const open1 = await attr(page, '[data-testid="drawer"]', 'data-drawer');
+    const learnA = await page.evaluate(() => new URLSearchParams(location.search).get('learn'));
+    await page.locator(`.label3d[data-part-id="${second}"]`).click();
+    await page.waitForTimeout(400);
+    const learnB = await page.evaluate(() => new URLSearchParams(location.search).get('learn'));
+    check(
+      '11: with Learn open, tapping another part opens its article in the column',
+      open1 === 'learn' && learnA !== null && learnB !== null && learnA !== learnB,
+      JSON.stringify({ first, second, open1, learnA, learnB }),
+    );
+    await tid(page, 'drawer-close').click();
+    await page.locator(`.label3d[data-part-id="${first}"]`).click();
+    await page.waitForTimeout(400);
+    const card = await box('[data-testid="info-card"]');
+    check(
+      '11: the part card stands in the right column, clear of the boat',
+      card !== null && card.r > view.w - 12 && card.w <= view.w / 3 + 1,
+      JSON.stringify({ card, view: view.w }),
+    );
+    await context.close();
+  }
+
   // 10 (owner, PR #311). Tapping a sail in the sails strip during a run neither leaves Exercise
   // mode nor opens Learn: the run goes on.
   {
@@ -353,7 +428,16 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     );
     await page.emulateMedia({ colorScheme: 'dark' });
     const button = page.locator('.console-tools [data-testid="act-button"]');
-    const before = await button.boundingBox();
+    // The console band slides into place on a CSS transition (real time): press only once the
+    // button stands still, or a slow machine measures it on the way (nightly 2026-12-06).
+    let before = await button.boundingBox();
+    for (let i = 0; i < 40; i++) {
+      await page.realWaitForTimeout(150);
+      const next = await button.boundingBox();
+      const still = Math.abs(next.y - before.y) < 0.5 && Math.abs(next.x - before.x) < 0.5;
+      before = next;
+      if (still) break;
+    }
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(800);
