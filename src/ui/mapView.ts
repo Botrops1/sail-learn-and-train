@@ -794,6 +794,8 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
         trackPoints: () => store.getState().track.length,
         /** The names of the steps of the last map frame, in order (M59). */
         drawOrder: () => [...lastDrawOrder],
+        /** How many coast rings the last map frame traced (the real area; 0 elsewhere). */
+        coastRings: () => lastCoastRings,
         /** The middle of the blue arrow on the canvas, CSS px. */
         apparentMid: () => {
           const state = store.getState();
@@ -916,7 +918,7 @@ function drawMap(
   });
   step('windField', () => drawWindField(ctx, state, view, timeS));
   step('seabed', () => drawSeabed(ctx, state, view));
-  step('coast', () => drawCoast(ctx, view, false));
+  if (area.real) step('coast', () => drawCoast(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('track', () => drawTrack(ctx, state.track, state, view));
@@ -931,6 +933,9 @@ function drawMap(
   step('anchorMark', () => drawAnchorMark(ctx, state, view, false));
   if (steps !== null) lastDrawOrder = steps;
 }
+
+/** The coast rings the last `drawCoast` call of the map traced (debug probe). */
+let lastCoastRings = 0;
 
 /** The step names of the last `drawMap` call, filled only with `?debug=1` (M59). */
 let lastDrawOrder: readonly string[] = [];
@@ -1191,6 +1196,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boole
   ctx.strokeStyle = COLOURS.coastLine;
   ctx.lineWidth = mini ? 0.75 : 1;
   ctx.beginPath();
+  let traced = 0;
   for (const ring of ringBoxes(real.coast)) {
     if (
       ring.box.west > view.centreEastM + reach ||
@@ -1200,6 +1206,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boole
     ) {
       continue;
     }
+    traced += 1;
     const flat = ring.points;
     for (let i = 0; i + 1 < flat.length; i += 2) {
       const p = mapToScreen(flat[i] ?? 0, flat[i + 1] ?? 0, view);
@@ -1210,6 +1217,7 @@ function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boole
   }
   ctx.stroke();
   ctx.restore();
+  if (!mini) lastCoastRings = traced;
 }
 
 const ringBoxCache = new WeakMap<

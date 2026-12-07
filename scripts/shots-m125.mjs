@@ -1,11 +1,11 @@
-// M125 (Choose the area, real map, PHASE_REAL_AREA_SPEC 6.9): one scene and live checks for
+// M125 (Choose the area, real map, PHASE_REAL_AREA_SPEC 6.9): live checks for
 // scripts/shots.mjs, new group m125 (M126–M129 join it). On the phone with touch: Settings →
 // Area switches to the real map and back; the depth sounder and the Place section follow the
 // area. The formulas (depth, coast index, places, link keys) are unit tests.
 import path from 'node:path';
 import { closeSettings, openSettings, showSection, showTab, waitForLink } from './ui.mjs';
 
-export const M125_SCENES = [{ name: 'map', query: '?ar=trogir&cam=map&debug=1' }];
+export const M125_SCENES = [];
 
 export async function liveM125Checks({ openPage, viewports, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
@@ -31,13 +31,31 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     return metres;
   };
 
-  // 1. The map scene's draw order has the coast (the scene's picture is the scene shot).
+  // 1. The map zoomed out to 500 m: the coast shows (rings traced, picture) and, only in the
+  // real area, the draw order has the coast step after the seabed.
   {
     const { context, page } = await openPage(phone, 'm125 map', '?ar=trogir&cam=map&debug=1');
     await page.waitForTimeout(500);
-    const order = await page.evaluate(() => window.__sailMap?.drawOrder() ?? []);
-    check('1: the map draws the coast after the seabed', order.includes('coast'), order.join(','));
+    const near = await page.evaluate(() => window.__sailMap.coastRings());
+    for (let i = 0; i < 6; i += 1) {
+      await page.getByTestId('map-zoom-out').tap();
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(500);
+    const far = await page.evaluate(() => window.__sailMap.coastRings());
+    const order = await page.evaluate(() => window.__sailMap.drawOrder());
+    check(
+      '1: zoomed out, the map traces coast rings, after the seabed',
+      far > 0 && order.indexOf('coast') === order.indexOf('seabed') + 1,
+      `${near} rings close, ${far} far: ${order.join(',')}`,
+    );
+    await shot(page, 'phone-map-far');
     await context.close();
+    const adriatic = await openPage(phone, 'm125 adriatic map', '?cam=map&debug=1');
+    await adriatic.page.waitForTimeout(500);
+    const plain = await adriatic.page.evaluate(() => window.__sailMap.drawOrder());
+    check('1: the Adriatic map has no coast step', !plain.includes('coast'), plain.join(','));
+    await adriatic.context.close();
   }
 
   // 2. Settings → Area on the phone: to the real map, the sounder, the places, and back.

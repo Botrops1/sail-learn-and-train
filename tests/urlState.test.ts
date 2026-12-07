@@ -944,6 +944,13 @@ describe('the area in the link (PHASE_REAL_AREA_SPEC 6.4)', () => {
       expect(serializeUrlState(again)).toBe(link);
     });
 
+    it('opens an exercise link as a plain link: the real area has no exercises', () => {
+      const state = parseUrlState('?ar=trogir&m=exercise&ex=points-of-sail');
+      expect(state.appMode).not.toBe('exercise');
+      expect(state.exercise).toBeNull();
+      expect(parseUrlState('?ar=trogir&m=exercise').appMode).not.toBe('exercise');
+    });
+
     it('falls back to Trogir for a place of the other area', () => {
       expect(parseUrlState('?ar=trogir&pl=open').harbour.place).toBe('trogir');
     });

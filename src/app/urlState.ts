@@ -65,7 +65,7 @@ import { initialDinghy, UPRIGHT, type DinghyState } from '../model/dinghy';
 import { pointToMap } from '../model/lowSpeed';
 import type { BoatState } from '../model/motion';
 import { defaultPlace, isPlace, placeKind, placeStart, type PlaceStart } from '../model/places';
-import { area, DEFAULT_AREA_ID } from '../model/area';
+import { area, DEFAULT_AREA_ID, isRealArea } from '../model/area';
 import { depthAt } from '../model/seabed';
 import { isTimeLapseScale, isTimeScale, timeLapseAvailable } from '../model/timeScale';
 import { defaultSeaSetting, isSeaSetting } from '../model/waves';
@@ -144,15 +144,20 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
  * the link opens in Easy (`cam=helm` is the Sailor view, M115). The Hanse's keys pass unchanged.
  */
 function paramsForBoat(source: URLSearchParams): URLSearchParams {
-  if (!isDinghy()) return source;
+  const real = isRealArea();
+  if (!isDinghy() && !real) return source;
   const params = new URLSearchParams(source);
-  for (const key of DINGHY_IGNORED_KEYS) params.delete(key);
-  for (const [key, id] of URL_CONTROLS) if (!boatHasControl(id)) params.delete(key);
+  if (isDinghy()) {
+    for (const key of DINGHY_IGNORED_KEYS) params.delete(key);
+    for (const [key, id] of URL_CONTROLS) if (!boatHasControl(id)) params.delete(key);
+  }
   const modes = modesForBoat(boatInUse, boatId);
   const m = params.get('m');
   if (m !== null && !(modes as readonly string[]).includes(m)) params.delete('m');
   const mode = params.get('mode');
   if (mode !== null && !(modes as readonly string[]).includes(mode)) params.delete('mode');
+  // The real area offers no exercises (PHASE_REAL_AREA_SPEC 6.3): an exercise link opens as a plain link.
+  if (real) params.delete('ex');
   return params;
 }
 

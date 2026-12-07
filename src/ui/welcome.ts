@@ -77,7 +77,7 @@ export function createWelcome(
 
     // M113: "Watch the first exercise" is the Hanse's; a boat with no exercises has none to watch.
     const watch =
-      canWatch && exercisesForBoat(boatId).length > 0
+      canWatch && !area.real && exercisesForBoat(boatId).length > 0
         ? button('welcome-watch', 'exercise-start', t('welcome.watch'))
         : null;
     const look = button('welcome-look', 'exercise-start', t('welcome.look'));
