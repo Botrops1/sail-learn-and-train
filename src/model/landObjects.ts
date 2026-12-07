@@ -50,6 +50,8 @@ export interface LandObjects {
   trees: PlacedThing[];
   /** Tall, narrow trees (cypresses), a share of the trees. */
   cypresses: PlacedThing[];
+  /** Umbrella pines (a tall bare trunk under a wide, flat crown), a share of the trees. */
+  pines: PlacedThing[];
   bushes: PlacedThing[];
   stones: PlacedThing[];
 }
@@ -71,14 +73,19 @@ export const LAND = {
     rock: { tree: 0.03, bush: 0.12, stone: 0.5 },
     open: { tree: 0.06, bush: 0.16, stone: 0.08 },
   } satisfies Record<LandKind | 'open', Odds>,
-  /** The share of the trees that are cypresses. */
+  /** The share of the scattered trees that are cypresses, and that are umbrella pines. */
   cypressShare: 0.15,
+  pineShare: 0.35,
   /** Heights, m: [least, greatest]. */
   treeM: [6, 12],
   cypressM: [8, 14],
+  pineM: [8, 15],
   orchardTreeM: [3, 5],
-  bushM: [0.8, 2.2],
+  bushM: [1.1, 2.6],
   stoneM: [0.4, 1.4],
+  /** Stones along the coast: one chance every `everyM` along each coast edge, `odds` of a stone,
+   *  `acrossM` from the coast line (− into the water, + onto the land), standing on ground above `lowM`. */
+  shore: { everyM: 4, odds: 0.6, acrossM: [-1.5, 5], lowM: -1.2, stoneM: [0.4, 1.8] },
   /** No plant or stone this close to a building's walls, m. */
   buildingClearM: 1.5,
   /** A building is big (flat roof) from this footprint (m²) or this wall height (m). */
@@ -221,8 +228,16 @@ export function landObjectsNear(
   centre: { eastM: number; northM: number },
   cellM: number,
   ground: (eastM: number, northM: number) => number,
+  coast: readonly (readonly number[])[] = [],
 ): LandObjects {
-  const out: LandObjects = { buildings: [], trees: [], cypresses: [], bushes: [], stones: [] };
+  const out: LandObjects = {
+    buildings: [],
+    trees: [],
+    cypresses: [],
+    pines: [],
+    bushes: [],
+    stones: [],
+  };
   const reach = LAND.reachM;
   const near = (e: number, n: number) => Math.hypot(e - centre.eastM, n - centre.northM) <= reach;
 
@@ -324,6 +339,8 @@ export function landObjectsNear(
           out.trees.push({ ...thing, sizeM: between(LAND.orchardTreeM, size) });
         else if (variant < LAND.cypressShare)
           out.cypresses.push({ ...thing, sizeM: between(LAND.cypressM, size) });
+        else if (variant < LAND.cypressShare + LAND.pineShare)
+          out.pines.push({ ...thing, sizeM: between(LAND.pineM, size) });
         else out.trees.push({ ...thing, sizeM: between(LAND.treeM, size) });
       } else if (pick < odds.tree + odds.bush) {
         out.bushes.push({ ...thing, sizeM: between(LAND.bushM, size) });
@@ -332,5 +349,44 @@ export function landObjectsNear(
       }
     }
   }
+  // Stones along the coast (the rings are counter-clockwise: the outward normal points to the water).
+  const sh = LAND.shore;
+  coast.forEach((ring, r) => {
+    const count = ring.length / 2;
+    for (let a = 0; a < count; a += 1) {
+      const b = (a + 1) % count;
+      const ae = ring[a * 2] ?? 0;
+      const an = ring[a * 2 + 1] ?? 0;
+      const ex = (ring[b * 2] ?? 0) - ae;
+      const ey = (ring[b * 2 + 1] ?? 0) - an;
+      const length = Math.hypot(ex, ey);
+      if (length === 0) continue;
+      if (!near(ae, an) && !near(ae + ex, an + ey) && length < 2 * reach) continue;
+      const outE = ey / length;
+      const outN = -ex / length;
+      const steps = Math.max(1, Math.round(length / sh.everyM));
+      for (let k = 0; k < steps; k += 1) {
+        const random = mulberry32(cellSeed(r * 100003 + a, k));
+        const t = (k + random()) / steps;
+        const across = between(sh.acrossM, random());
+        const pick = random();
+        const size = random();
+        const variant = random();
+        if (pick >= sh.odds) continue;
+        const e = ae + ex * t - outE * across;
+        const n = an + ey * t - outN * across;
+        if (!near(e, n)) continue;
+        const g = ground(e, n);
+        if (g < sh.lowM || !clear(e, n)) continue;
+        out.stones.push({
+          eastM: e,
+          northM: n,
+          baseM: g,
+          sizeM: between(sh.stoneM, size),
+          variant,
+        });
+      }
+    }
+  });
   return out;
 }

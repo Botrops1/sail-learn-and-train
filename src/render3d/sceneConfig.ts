@@ -308,17 +308,21 @@ export const SCENE = {
     roof: '#b5523b',
     /** A small building's roof: its ridge height as a share of the building's width. */
     roofPitch: 0.35,
-    trunk: '#5b4532',
-    crown: '#3f5a2c',
-    cypress: '#2f4426',
-    bush: '#5b6b38',
-    stone: '#9a948a',
-    /** The share of a tree's height that is bare trunk; the crown's width as a share of its height. */
-    trunkShare: 0.35,
-    crownWidth: 0.8,
+    trunk: '#6b5440',
+    crown: '#4f7a34',
+    pine: '#3f6630',
+    cypress: '#2c4a26',
+    bush: '#738a40',
+    stone: '#a8a296',
+    /** A plant's or stone's width as a share of its height, by shape. */
+    crownWidth: 0.9,
+    pineWidth: 1.0,
     cypressWidth: 0.22,
+    /** A shape is darkened to `shadeBottom` at its foot and lightened to `shadeTop` at its top. */
+    shadeBottom: 0.6,
+    shadeTop: 1.15,
     /** Each object's shade varies by up to this share. */
-    shadeSpread: 0.18,
+    shadeSpread: 0.22,
   },
   /** The bay (M45, PHASE7_SPEC 11.5): the terrain over the bay, the marina basin's bottom, the shore rings and the mooring buoys. */
   bay: {

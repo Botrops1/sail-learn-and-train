@@ -98,7 +98,8 @@ describe('landObjectsNear', () => {
       inFlatRing(ring, t.eastM, t.northM);
     const wood = inside(square(-300, 0, 140));
     const rock = inside(square(300, 0, 140));
-    const woodTrees = o.trees.filter(wood).length + o.cypresses.filter(wood).length;
+    const woodTrees =
+      o.trees.filter(wood).length + o.cypresses.filter(wood).length + o.pines.filter(wood).length;
     expect(woodTrees).toBeGreaterThan(
       3 * (o.bushes.filter(wood).length + o.stones.filter(wood).length),
     );
@@ -130,6 +131,30 @@ describe('landObjectsNear', () => {
         Math.abs(t.eastM - 100) < 10 + LAND.buildingClearM &&
         Math.abs(t.northM - 50) < 5 + LAND.buildingClearM;
       expect(near).toBe(false);
+    }
+  });
+
+  it('lays stones along the coast, from the water’s edge onto the land', () => {
+    // An island 200 m square round (0, 0); ground falls to the water at its edge.
+    const ring = square(0, 0, 100);
+    const ground = (e: number, n: number) => 0.3 * (100 - Math.max(Math.abs(e), Math.abs(n)));
+    const o = landObjectsNear(empty(), centre, 14, () => -5, [ring]);
+    expect(o.stones).toHaveLength(0); // all water: no ground for a stone
+    // The coast's stones are those the same land without its coast does not have.
+    const scattered = new Set(
+      landObjectsNear(empty(), centre, 14, ground).stones.map((t) => `${t.eastM},${t.northM}`),
+    );
+    const s = landObjectsNear(empty(), centre, 14, ground, [ring]).stones.filter(
+      (t) => !scattered.has(`${t.eastM},${t.northM}`),
+    );
+    const perimeter = 800;
+    const expected = (perimeter / LAND.shore.everyM) * LAND.shore.odds;
+    expect(s.length).toBeGreaterThan(expected * 0.8);
+    expect(s.length).toBeLessThan(expected * 1.2);
+    for (const t of s) {
+      const inland = 100 - Math.max(Math.abs(t.eastM), Math.abs(t.northM));
+      expect(inland).toBeGreaterThanOrEqual(LAND.shore.acrossM[0] - 1e-6);
+      expect(inland).toBeLessThanOrEqual(LAND.shore.acrossM[1] + 1e-6);
     }
   });
 

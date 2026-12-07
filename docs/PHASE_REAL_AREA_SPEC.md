@@ -428,12 +428,13 @@ Config, verbatim: `"land": { "reachM": 1000, "minBuildingM2": 12, "maxBuildingM"
 - `gridGround(rect, stepM, columns, heights)` gives the height of the terrain **as drawn** (the M126 mesh's own vertices and triangles), so nothing floats or sinks between vertices.
 - `landObjectsNear(land, centre, cellM, ground)`: everything within `LAND.reachM` (950 m) of the terrain's centre.
   - **Buildings**: walls from the lowest corner's ground minus `sinkM` (0.5 m) to the centre's ground plus the height; **big** (flat roof) from `bigAreaM2` (300 m²) or `bigHeightM` (10 m), else small (a hipped tile roof). A building whose centre's ground is under `minGroundM` (0.6 m) is not drawn.
-  - **Scatter**: the map is cut into square cells of `cellM` (14 m at High, 22 m at Low) aligned to the map's origin. Each cell is seeded by its indices (`cellSeed`), so a place shows the same objects every time and after the terrain moves. A cell gets at most one object at a random point inside it, by its land kind's odds (`LAND.odds`: wood mostly trees, scrub mostly bushes, orchard small trees, rock mostly stones, the rest of the land a sparse mix); `cypressShare` (15 %) of the trees are cypresses. Nothing on ground under `minGroundM` (the water and the beach) or within `buildingClearM` (1.5 m) of a building.
+  - **Scatter**: the map is cut into square cells of `cellM` (14 m at High, 22 m at Low) aligned to the map's origin. Each cell is seeded by its indices (`cellSeed`), so a place shows the same objects every time and after the terrain moves. A cell gets at most one object at a random point inside it, by its land kind's odds (`LAND.odds`: wood mostly trees, scrub mostly bushes, orchard small trees, rock mostly stones, the rest of the land a sparse mix); `cypressShare` (15 %) of the scattered trees are cypresses and `pineShare` (35 %) umbrella pines. Nothing on ground under `minGroundM` (the water and the beach) or within `buildingClearM` (1.5 m) of a building.
   - The map's single trees are always placed (same rules).
+  - **Stones along the coast** (owner, during the build: "some random stones at a shore"): along each coast edge near the centre, one chance every `shore.everyM` (4 m) with `shore.odds` (60 %), at a random point from 1.5 m out in the water to 5 m onto the land (`shore.acrossM`), wherever the drawn ground is above `shore.lowM` (−1.2 m, so some stand in the shallows); 0.4–1.8 m. Seeded by the ring and the edge, so they never move.
 
 ### 7b.4 3D (`src/render3d/landObjects.ts`)
 
-`buildLandObjects(areaData)` → `{ object, update(state, ground), counts() }`, added to the world group in the real area only, and to the picker. `seabed.realGround()` gives the terrain's heights, centre, detail and a build counter; the land objects are rebuilt (synchronously) when that counter changes, i.e. whenever the terrain is. Low-poly instanced meshes with flat shading and per-instance shade (`SCENE.landObjects`): walls (white stone; big buildings grey), hipped terracotta roofs, flat grey roofs, trunks and round crowns, cypress cones, bushes, stones. No shadows. Taps: buildings `env_land_building`, trees and bushes `env_land_plants` (new ids, `status: "draft"`, group `sea`, no Show me), stones `env_shore`.
+`buildLandObjects(areaData)` → `{ object, update(state, ground), counts() }`, added to the world group in the real area only, and to the picker. `seabed.realGround()` gives the terrain's heights, centre, detail and a build counter; the land objects are rebuilt (synchronously) when that counter changes, i.e. whenever the terrain is. Low-poly instanced meshes with flat shading and per-instance shade (`SCENE.landObjects`): walls (white stone; big buildings grey), hipped terracotta roofs, flat grey roofs. Plants and stones are each one merged shape with vertex colours, darker at the foot and lighter at the top (`shadeBottom`, `shadeTop`), slightly lumpy: broad trees (a trunk and a crown of five lumps), umbrella pines (a tall trunk under a wide, flat crown), cypresses (a narrow flame), bushes (four lumps), stones; each instance is turned, stretched and shaded a little by its variant. No shadows. Taps: buildings `env_land_building`, trees and bushes `env_land_plants` (new ids, `status: "draft"`, group `sea`, no Show me), stones `env_shore`.
 
 Debug hook `__sailDebug.landObjects(): { buildings, trees, bushes, stones } | null` (null in the Adriatic and before the first build).
 
@@ -443,7 +444,7 @@ Scenes at noon: `m126b-trogir-town` (`?ar=trogir&clk=202606011200&pe=600&pn=-60&
 
 ### 7b.6 Tests (`tests/landObjects.test.ts`)
 
-`gridGround` at vertices and inside triangles; nothing on water; open land's density within 15 % of its odds; the same objects at a point whatever the centre; woods are mostly trees and bare rock mostly stones; a building stands on its lowest corner and clears plants round it; the map's single trees kept, a building in the water dropped; the build script's `orientedBox`, `buildingHeight`, `landKindOf`, `joinOuterWays`; the committed file's buildings all on land and within reach.
+`gridGround` at vertices and inside triangles; nothing on water; open land's density within 15 % of its odds; the same objects at a point whatever the centre; woods are mostly trees and bare rock mostly stones; stones along a coast ring at the expected rate, within 1.5 m of water to 5 m of land; a building stands on its lowest corner and clears plants round it; the map's single trees kept, a building in the water dropped; the build script's `orientedBox`, `buildingHeight`, `landKindOf`, `joinOuterWays`; the committed file's buildings all on land and within reach.
 
 ### 7b.7 Done when / not
 
@@ -455,6 +456,7 @@ Done when the real shore shows houses, bigger buildings, trees, bushes and stone
 2. **Buildings are boxes of the right size and turn** with a tile roof (small) or a flat roof (big); the height comes from the map where it has one.
 3. **Trees, bushes and stones are scattered by the kind of land the map shows**, with a sparse mix on the rest of the land, seeded by place so they never jump.
 4. **Two new Learn entries** (buildings; trees and bushes), drafts; stones name the shore.
+5. **Three kinds of tree** (broad trees, umbrella pines, cypresses) and **stones along the waterline**, asked by the owner while the map data was downloading.
 
 ## 8. M127: Touching land and the bottom
 
