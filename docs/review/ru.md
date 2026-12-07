@@ -2709,6 +2709,36 @@
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 
+### Деревья и кусты (`env_land_plants`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Trees and bushes | Деревья и кусты |
+| Другие названия | — | — |
+| Коротко | Woods, scrub and single trees on the shore, drawn from the map. | Лес, кустарник и отдельные деревья на берегу, нарисованные по карте. |
+| Что делает / что значит | On the real map the land is green where the map shows woods, scrub (low, thick bushes), orchards or vineyards, and stony where it shows bare rock. The single trees are placed by chance inside those areas, so they show what kind of land it is, not each real tree. Dark pines and tall, thin cypresses are typical of the Dalmatian coast. | На настоящей карте земля зелёная там, где карта показывает лес, кустарник (низкие густые кусты), сады или виноградники, и каменистая там, где голая скала. Отдельные деревья расставлены случайно внутри этих участков: они показывают, какая там земля, а не каждое настоящее дерево. Тёмные сосны и высокие тонкие кипарисы типичны для далматинского берега. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | — | — |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Здания (`env_land_building`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Buildings | Здания |
+| Другие названия | — | — |
+| Коротко | Houses, flats and other buildings on the shore, drawn from the map. | Дома и другие здания на берегу, нарисованные по карте. |
+| Что делает / что значит | On the real map round Trogir and Split the buildings stand where the map shows them, with their true size and turn. Small houses get a red tile roof, big buildings a flat one. Seen from the water they help you know where you are: a church tower, a hotel or a row of houses can be found on the chart. | На настоящей карте у Трогира и Сплита здания стоят там, где их показывает карта, в настоящую величину и с настоящим поворотом. У маленьких домов красная черепичная крыша, у больших зданий плоская. С воды они помогают понять, где вы: колокольню, гостиницу или ряд домов можно найти и на морской карте. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | — | — |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
 ### килевая качка (`term_pitch`)
 
 | Поле | English | Русский |

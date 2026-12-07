@@ -649,12 +649,12 @@ describe('groups (PHASE4_SPEC 7.2, 7.6)', () => {
   it('the groups have the expected sizes and members', () => {
     // The Hanse 508's list (M117: without the dinghy's own parts).
     expect(GROUPS.map((group) => groupEntries(group).length)).toEqual([
-      19, 13, 15, 9, 22, 23, 13, 14, 34, 10, 20,
+      19, 13, 15, 9, 22, 23, 13, 14, 34, 12, 20,
     ]);
     // The registry as a whole: the hull and the cockpit hold the dinghy's parts, sailing its two terms (M117).
     const inRegistry = (group: string): number =>
       (entries as { group?: string }[]).filter((entry) => entry.group === group).length;
-    expect(GROUPS.map(inRegistry)).toEqual([19, 13, 15, 10, 22, 27, 13, 14, 36, 10, 20]);
+    expect(GROUPS.map(inRegistry)).toEqual([19, 13, 15, 10, 22, 27, 13, 14, 36, 12, 20]);
     const samples: Record<string, string> = {
       rope_vang: 'ropes',
       part_telltale: 'sails',

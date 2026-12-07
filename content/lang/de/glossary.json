@@ -2147,6 +2147,20 @@
       "showMe": "Nach Osten segeln: Die Kamera blickt quer über das Boot nach Norden zu den Bergen. Steuere, und das Land zieht hinter dem Boot vorbei.",
       "textStatus": "draft"
     },
+    "env_land_building": {
+      "name": "Gebäude",
+      "alternatives": [],
+      "short": "Häuser, Wohnblöcke und andere Gebäude an Land, nach der Karte gezeichnet.",
+      "what": "Auf der echten Karte um Trogir und Split stehen die Gebäude dort, wo die Karte sie zeigt, in echter Größe und Ausrichtung. Kleine Häuser haben ein rotes Ziegeldach, große Gebäude ein Flachdach. Vom Wasser aus helfen sie, den eigenen Ort zu finden: Ein Kirchturm, ein Hotel oder eine Häuserreihe ist auch in der Seekarte zu finden.",
+      "textStatus": "draft"
+    },
+    "env_land_plants": {
+      "name": "Bäume und Büsche",
+      "alternatives": [],
+      "short": "Wald, Buschland und einzelne Bäume an Land, nach der Karte gezeichnet.",
+      "what": "Auf der echten Karte ist das Land grün, wo die Karte Wald, Buschland (niedrige, dichte Büsche), Obstgärten oder Weinberge zeigt, und steinig, wo sie nackten Fels zeigt. Die einzelnen Bäume stehen zufällig in diesen Flächen: Sie zeigen die Art des Landes, nicht jeden echten Baum. Dunkle Kiefern und hohe, schlanke Zypressen sind typisch für die dalmatinische Küste.",
+      "textStatus": "draft"
+    },
     "env_rock": {
       "name": "Unterwasserfels",
       "alternatives": [

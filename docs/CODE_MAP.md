@@ -24,6 +24,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `lang/<code>/glossary.json` | The Learn entries of one language by registry id. `en` is the source; `ru` is an AI draft. A key `<id>@<boat>` is a boat's own text for an entry. Read through `model/glossary.ts`. |
 | `areas/adriatic.json` | A sailing area: position, time zone, fetch per Waves setting, practice buoys, default clock, local winds, places (each with its kind), marina and bay. Loaded by id (`model/area.ts`). |
 | `areas/trogir.json` | The real area round Trogir and Split, written by `npm run area:build -- trogir` (never by hand): places, and in `real` the coast rings, depth grids, rocks, sea marks and map credits. |
+| `areas/trogir-land.json` | The real area's land objects, written by `npm run area:land -- trogir` (never by hand): building boxes, woods, scrub, orchards and bare rock as rings, and single trees, from OpenStreetMap. Loaded beside `trogir.json` by `main.ts`. |
 
 ## `src/app/` (state and wiring)
 
@@ -67,6 +68,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `mooringLines.ts` | Mooring lines as numbers: springs that pull only when stretched, line commands (take, tighten, ease, let go), the crew task, a line round the propeller, the bay's bow and shore lines. |
 | `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay and marina, or the real area through `realArea.ts`), ground forces on a keel that is too deep, the bay's shore as obstacles. |
 | `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge) and the depth near the shore; `REAL` holds its rules; also the horizon profile seen from a point. |
+| `landObjects.ts` | The real area's land objects as numbers: buildings standing on the drawn terrain, and trees, cypresses, bushes and stones scattered one per cell by the map's land kind, seeded by place (`landObjectsNear`, `gridGround`, `LAND`). |
 | `anchor.ts` | The anchor and windlass as numbers: `AnchorState`, the chain's pull and curve, holding by bottom and scope, windlass motion, dragging and the alarm. |
 | `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the places of the area in use, their kinds, and where the boat starts in each. |
 | `harbour.ts` | `HarbourState`: fenders out or in, place, marina layout and traffic, fenders lost, and the hints for fenders and fenders-in. |
@@ -122,6 +124,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `harbourDetail.ts` | The marina's surroundings: the rock breakwater, entrance lights, paved land, buildings, lamp posts, bollards and the pontoon's floats. |
 | `exerciseTarget.ts` | The magenta outline of the current step's target, hidden when no step shows one. |
 | `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys; in the real area the terrain is a 2 km square that follows the boat. |
+| `landObjects.ts` | The real area's buildings (tile or flat roofs), trees, cypresses, bushes and stones as instanced low-poly meshes on the terrain, rebuilt whenever the terrain is (`seabed.realGround()`). |
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
@@ -216,6 +219,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 - Test helpers (not test files): `tests/quotedLabels.ts` (the Russian wording of the labels the glossary quotes), `tests/motionHelpers.ts`, `tests/geometry.ts`, `tests/harbourPilot.ts` (`goodRun`, `runFrom`, `withBoatOf` for the exercise tests).
 - `scripts/shots.mjs`: the browser checks and screenshots (options at its top). `scripts/shots-m<N>.mjs`: each milestone's scenes and live checks; the comment at the top of each file says what it checks. `scripts/ui.mjs` (types in `scripts/ui.d.mts`): the helpers the checks use to open the panel, the settings, a section, a tab, the camera and a link, and `exerciseItemTestIds(boat)`, which reads a boat's exercise list from `content/exercises/exercises.json` so no check names the exercises. Checks reach the panel only through these helpers.
 - `scripts/area/build.mjs` (with `tiff.mjs`, a GeoTIFF reader, and `<id>.config.json`): `npm run area:build -- <id>` downloads the coast and sea marks (Overpass) and the depths (EMODnet) and writes `content/areas/<id>.json`; `tests/areaBuild.test.ts` tests its pure steps.
+- `scripts/area/land.mjs` (types in `land.d.mts`): `npm run area:land -- <id>` downloads the buildings, land areas and single trees near the coast (Overpass) and writes `content/areas/<id>-land.json`; its pure steps (`orientedBox`, `buildingHeight`, `landKindOf`, `joinOuterWays`) are unit-tested.
 - `scripts/check.mjs` (types in `check.d.mts`): `npm run check` runs typecheck, lint, format, tests and build with each step's output captured, one line per step, the last 80 lines of the first step that fails; `--from <step>` starts later. `scripts/quiet-log.mjs` (types in `quiet-log.d.mts`): `shots.mjs` holds back the lines of a scene, a tap sweep or a live group and prints them only if it went wrong; `tests/quietChecks.test.ts` tests both.
 - `scripts/exercise-drive.mjs`: drives an exercise run from a check (read it, turn, set the controls, wait for a step) and sets the time scale, so a run that only leads to the state a check looks at goes at ×16 (a scripted pilot at ×4).
 - `scripts/budget.mjs`: the `budget` browser check run on every PR: draw calls and triangles in each preset view, both details, Easy and Realistic ropes, against `BUDGET`. `scripts/a11y-audit.mjs`: accessibility audit. `scripts/visual-shots.mjs`: detail-level close-ups. `scripts/compare/`: model against a reference sketch.

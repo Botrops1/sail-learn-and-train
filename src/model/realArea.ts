@@ -1,4 +1,5 @@
 import type { AreaData } from './area';
+import type { RealLandData } from './landObjects';
 
 /**
  * A real sailing area built from open map data (PHASE_REAL_AREA_SPEC 4.1): its depth grids, its
@@ -49,6 +50,8 @@ export interface RealAreaData {
   farGrid: RealGrid;
   rocks: [number, number][];
   seamarks: RealSeamark[];
+  /** The land objects (section 7b), from their own file, put here by `main.ts`. */
+  land?: RealLandData;
 }
 
 /** The rules of the real area's model (assumptions in BOAT_REFERENCE section 5). */

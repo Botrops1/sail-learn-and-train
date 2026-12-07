@@ -2634,6 +2634,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 
 ## Wasser und Wellen
 
+### Bäume und Büsche (`env_land_plants`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Trees and bushes | Bäume und Büsche |
+| Andere Namen | — | — |
+| Kurz | Woods, scrub and single trees on the shore, drawn from the map. | Wald, Buschland und einzelne Bäume an Land, nach der Karte gezeichnet. |
+| Was es tut / was es bedeutet | On the real map the land is green where the map shows woods, scrub (low, thick bushes), orchards or vineyards, and stony where it shows bare rock. The single trees are placed by chance inside those areas, so they show what kind of land it is, not each real tree. Dark pines and tall, thin cypresses are typical of the Dalmatian coast. | Auf der echten Karte ist das Land grün, wo die Karte Wald, Buschland (niedrige, dichte Büsche), Obstgärten oder Weinberge zeigt, und steinig, wo sie nackten Fels zeigt. Die einzelnen Bäume stehen zufällig in diesen Flächen: Sie zeigen die Art des Landes, nicht jeden echten Baum. Dunkle Kiefern und hohe, schlanke Zypressen sind typisch für die dalmatinische Küste. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | — | — |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Fernes Land (`env_distant_land`)
 
 | Feld | English | Deutsch |
@@ -2661,6 +2676,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Typische Fehler | — | — |
 | „Zeigen“ | Sheltered water in 15 kn: small waves. Set “Waves” in Conditions to “Open sea”: the same wind makes much bigger waves. | Geschütztes Wasser bei 15 kn: kleine Wellen. Stellen Sie „Wellen“ unter Bedingungen auf „Offene See“: Derselbe Wind macht deutlich größere Wellen. |
 | Belegstatus | Checked against a written source. | Gegen eine schriftliche Quelle geprüft. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Gebäude (`env_land_building`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Buildings | Gebäude |
+| Andere Namen | — | — |
+| Kurz | Houses, flats and other buildings on the shore, drawn from the map. | Häuser, Wohnblöcke und andere Gebäude an Land, nach der Karte gezeichnet. |
+| Was es tut / was es bedeutet | On the real map round Trogir and Split the buildings stand where the map shows them, with their true size and turn. Small houses get a red tile roof, big buildings a flat one. Seen from the water they help you know where you are: a church tower, a hotel or a row of houses can be found on the chart. | Auf der echten Karte um Trogir und Split stehen die Gebäude dort, wo die Karte sie zeigt, in echter Größe und Ausrichtung. Kleine Häuser haben ein rotes Ziegeldach, große Gebäude ein Flachdach. Vom Wasser aus helfen sie, den eigenen Ort zu finden: Ein Kirchturm, ein Hotel oder eine Häuserreihe ist auch in der Seekarte zu finden. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | — | — |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
