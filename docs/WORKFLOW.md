@@ -96,11 +96,43 @@ The checklists of merged milestones (M0 to M123) are in [`archive/CHECKLISTS.md`
 
 ### Checklists
 
-Console, part A ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md)). Check on a computer, and on the Fold unfolded where a line says so; the phone checks are on a phone.
+Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](PHASE_REAL_AREA_SPEC.md)). Check on the phone unless a line says otherwise. `ar=trogir` opens the real area; `pl` its places (`trogir`, `channel`, `saldun`, `necujam`).
 
-#### M124: What you are doing, and controls
+#### M125: Choose the area, real map
 
-- [ ] Two choices: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — the chip at the bottom right says "Sail freely · Easy"; open it: "What you are doing" and "Controls"; choose Realistic: the chip says "Sail freely · Realistic" and the line blocks show the clutch banks.
-- [ ] Learn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — choose Learn: the chip says "Learn".
-- [ ] Old harbour link: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=harbour&pl=marina&wd=60&ws=8 — opens Sail freely at the marina; on the phone the Controls tab starts with the engine, as Harbour mode did.
-- [ ] Phone: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — on the phone the Mode tab shows the two groups.
+- [ ] Choose it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=8 — open Settings: a new Area block above Boat shows "Adriatic (Split)" and its description; choose "Trogir and Split (real map)": the app reloads at Trogir with the sails rolled up and the engine running, and the address has `ar=trogir`.
+- [ ] Depth: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — the depth sounder shows about 4–5 m; open Place: four places (Trogir, Split channel, Saldun bay, Nečujam bay); tap Split channel: the sounder shows about 60 m.
+- [ ] Map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the map shows the real coast round Trogir and Čiovo with darker shades of blue near the shore (shallow water) and beige land; zoom out: Split, Šolta and Drvenik Veli.
+- [ ] Mini-map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — the mini-map shows the coast round the boat.
+- [ ] No exercises: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — the mode chip offers Learn and Sail freely, not Exercise.
+- [ ] Credits: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — Settings → About ends with "Map data: © OpenStreetMap contributors …; EMODnet …" and "For training only, not for navigation".
+- [ ] Back: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — choose "Adriatic (Split)" in Settings → Area: the app reloads in the practice waters; exercises are back.
+- [ ] Practice waters unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay — the made-up bay looks and behaves as before.
+
+#### M126: Real land and sea bottom in 3D
+
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=side-port — the shore of the Trogir channel and the hills behind it round the boat; the mountains behind Kaštela on the horizon to the north.
+- [ ] Sail on: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=channel — sail a few hundred metres: the land and the bottom keep up with the boat, with no gap.
+- [ ] Shallow bottom: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — the bay's bottom shows through the water near the shore.
+- [ ] Practice waters unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12 — the made-up land on the horizon as before.
+
+#### M127: Touching land and the bottom
+
+- [ ] Bump the coast: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&hdg=0&eng=1&lv=100&ws=0 — the boat motors north at full speed towards the mainland: it runs aground a few metres off the shore (the water gets shallow near the coast), and a contact report appears.
+- [ ] Aground: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam — motor slowly towards the head of the bay: the sounder's depth drops, it turns to "shallow", and the keel touches the bottom.
+- [ ] Rocks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — rocks show on the map as a cross with four dots.
+- [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=saldun — drop the anchor: it holds in about 10 m of water.
+- [ ] Practice waters unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay — grounding in the made-up bay as before.
+
+#### M128: Buoys, beacons and lights
+
+- [ ] Buoys: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&cam=side-port — red and green buoys line the Trogir channel; tap a red one: Learn opens "Port-hand mark".
+- [ ] Night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=side-port — the buoys' red and green lights flash in their own rhythm.
+- [ ] Map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the marks show as small red squares, green triangles, yellow diamonds and magenta stars (lights); tap one: its Learn entry opens.
+- [ ] Learn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — Learn has entries for the port and starboard marks, cardinal, isolated danger, special and safe water marks and lights, marked as not yet checked by a sailor.
+
+#### M129: Edge of the map, sign-off
+
+- [ ] Edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=19200&pn=-5000&hdg=90&eng=1&lv=100&ws=0 — motoring east off Split: a notice "Near the edge of the map", then "Edge of the map": the boat stops there; turn back and it moves again.
+- [ ] Map edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the map's edge is a dashed red line.
+- [ ] Whole area: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — sail freely from Trogir to the Split channel: land, depth, buoys and the maps all agree. Reply on the PR to sign off the real area.

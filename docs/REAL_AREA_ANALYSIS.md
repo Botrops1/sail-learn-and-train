@@ -28,6 +28,13 @@ Study for a later `/plan` (owner's question, 2026-12-06): can open map data, Ope
   - The **coastline and land heights are right**: Split harbour, the Marjan peninsula, Kaštela bay, Čiovo and Trogir all come out in the right places. The highest point in the box is 1,293 m (the Mosor ridge; the horizon study uses 1,339 m).
   - The **sea depth is not there**: zoomed in, every sea point reads 0 m. Zoomed out it reads about −9 m in the middle of the channel south of Split, which is really about 60–80 m deep. So these tiles are for land, never for depth. This confirms that depth must come from EMODnet.
 
+### 3.1 Later findings (2026-12-07, while planning)
+
+- **OpenSeaMap** (owner's link): its buoys and lights are OpenStreetMap's `seamark:*` data, which the plan uses. Its *water depth* layer is sailors' logged echo-sounder tracks: around Split only a few single tracks, served as pictures only (its data service is switched off), so it is not used. Its 25 m / 50 m contour lines are GEBCO's, coarser than EMODnet.
+- **EMODnet works** from the cloud sessions and gives real depths (about 50 m in the middle of the Brač channel, 92 m at the deepest point of the box) and land heights.
+- **Overpass**: the main server cannot be reached from the cloud sessions; the public mirrors `overpass.kumi.systems` and `overpass.private.coffee` can, with retries.
+- The plan: [PHASE_REAL_AREA_SPEC](PHASE_REAL_AREA_SPEC.md) (M125–M129), Trogir as the centre.
+
 ## 4. How it would work (a sketch for `/plan`)
 
 1. **A build script, run once per area, not in the app** (`scripts/area/…`): it downloads the OSM extract and the EMODnet grid for a box, cuts them to the box, converts latitude and longitude to metres east and north of the area's reference point (the app's map frame), simplifies the coast to about 5 m, and writes `content/areas/<id>.json` with the sources and licences inside. The result is committed. The app stays offline and fast on a phone, and the data is reviewed in a PR like any other content.

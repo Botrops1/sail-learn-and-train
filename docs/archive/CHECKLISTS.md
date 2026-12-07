@@ -1269,3 +1269,10 @@ Console, part A ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md)). Check on a comput
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic — choose Exercise and start "Setting the sails" with Do it myself: on the step that needs the starboard winch, the outline shows where to walk and which clutch to open.
 - [ ] Harbour: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina — choose Exercise and start "Entering the berth stern-to" with Do it myself: at the fenders step the harbour gear unfolds by itself with the fenders outlined.
 - [ ] Phone unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12 — on the phone, the same exercise has its step bar as before.
+
+#### M124: What you are doing, and controls
+
+- [ ] Two choices: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — the chip at the bottom right says "Sail freely · Easy"; open it: "What you are doing" and "Controls"; choose Realistic: the chip says "Sail freely · Realistic" and the line blocks show the clutch banks.
+- [ ] Learn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — choose Learn: the chip says "Learn".
+- [ ] Old harbour link: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=harbour&pl=marina&wd=60&ws=8 — opens Sail freely at the marina; on the phone the Controls tab starts with the engine, as Harbour mode did.
+- [ ] Phone: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12&ms=40 — on the phone the Mode tab shows the two groups.
