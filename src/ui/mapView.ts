@@ -3,7 +3,7 @@ import type { AppState, Store } from '../app/store';
 import { DEG, compassDeg, wrap180 } from '../model/angles';
 import { rollerPoint } from '../model/anchor';
 import { boat, hasFeature } from '../model/boat';
-import { area } from '../model/area';
+import { area, marinaOf } from '../model/area';
 import { jibClew } from '../model/jib';
 import { pointToMap } from '../model/lowSpeed';
 import { mapToBoat } from '../model/mapFrame';
@@ -138,6 +138,8 @@ const COLOURS = {
   depth10: '#a9d3ea',
   depth20: '#86bfdf',
   land: '#d8cfa6',
+  /** The real area's coast line (PHASE_REAL_AREA_SPEC 6.5). */
+  coastLine: '#5b5340',
   chartSymbol: '#000000',
   mooringBuoy: '#f28c28',
   anchor: '#1d2a36',
@@ -792,6 +794,8 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
         trackPoints: () => store.getState().track.length,
         /** The names of the steps of the last map frame, in order (M59). */
         drawOrder: () => [...lastDrawOrder],
+        /** How many coast rings the last map frame traced (the real area; 0 elsewhere). */
+        coastRings: () => lastCoastRings,
         /** The middle of the blue arrow on the canvas, CSS px. */
         apparentMid: () => {
           const state = store.getState();
@@ -914,6 +918,7 @@ function drawMap(
   });
   step('windField', () => drawWindField(ctx, state, view, timeS));
   step('seabed', () => drawSeabed(ctx, state, view));
+  if (area.real) step('coast', () => drawCoast(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('track', () => drawTrack(ctx, state.track, state, view));
@@ -928,6 +933,9 @@ function drawMap(
   step('anchorMark', () => drawAnchorMark(ctx, state, view, false));
   if (steps !== null) lastDrawOrder = steps;
 }
+
+/** The coast rings the last `drawCoast` call of the map traced (debug probe). */
+let lastCoastRings = 0;
 
 /** The step names of the last `drawMap` call, filled only with `?debug=1` (M59). */
 let lastDrawOrder: readonly string[] = [];
@@ -945,6 +953,7 @@ function marinaScreen(
   lights: { x: number; y: number; colour: string }[];
   geometry: ReturnType<typeof marinaGeometry>;
 } | null {
+  if (!area.marina) return null;
   const { layout, traffic } = state.harbour;
   const geometry = marinaGeometry(layout, traffic);
   const reachM = Math.hypot(view.widthPx, view.heightPx) * view.metresPerPx;
@@ -1073,7 +1082,7 @@ export function drawHarbour(
   }
   if (!mini) {
     // The lines between the berths, from the stern end out to the berth zone.
-    const zone = area.marina.berthZoneM;
+    const zone = marinaOf(area).berthZoneM;
     ctx.strokeStyle = COLOURS.berthLine;
     ctx.beginPath();
     for (const berth of geometry.berths) {
@@ -1099,12 +1108,12 @@ export function drawHarbour(
   }
   // Our berth, outlined in yellow.
   const ours = geometry.ourBerth;
-  const north = area.marina.quayFaceNorthM;
+  const north = marinaOf(area).quayFaceNorthM;
   const corners = [
     [ours.centreEastM - ours.widthM / 2, north],
     [ours.centreEastM + ours.widthM / 2, north],
-    [ours.centreEastM + ours.widthM / 2, ours.sternNorthM - area.marina.berthZoneM],
-    [ours.centreEastM - ours.widthM / 2, ours.sternNorthM - area.marina.berthZoneM],
+    [ours.centreEastM + ours.widthM / 2, ours.sternNorthM - marinaOf(area).berthZoneM],
+    [ours.centreEastM - ours.widthM / 2, ours.sternNorthM - marinaOf(area).berthZoneM],
   ].map(([east, northM]) => mapToScreen(east as number, northM as number, view));
   tracePath(ctx, corners);
   ctx.strokeStyle = COLOURS.ourBerth;
@@ -1124,6 +1133,7 @@ function bayPoints(
   view: MapViewport,
 ): { x: number; y: number; id: string; kind: 'rock' | 'ring' | 'buoy' }[] {
   const bay = area.bay;
+  if (!bay) return [];
   return [
     ...bay.rocks.map((rock) => ({
       ...mapToScreen(rock.eastM, rock.northM, view),
@@ -1155,7 +1165,9 @@ function depthShade(metres: number): string | null {
 
 /** Where the depth is not simply `openDepthM`: the bay's coast plus the distance it takes to reach it, and the marina's basin. */
 function chartRegions(): { west: number; east: number; south: number; north: number }[] {
+  if (area.real) return [area.real.sailBox];
   const { bay, marina, openDepthM } = area;
+  if (!bay || !marina) return [];
   const xs = bay.coast.map((p) => p[0]);
   const ys = bay.coast.map((p) => p[1]);
   const reach = openDepthM / bay.slope;
@@ -1168,6 +1180,70 @@ function chartRegions(): { west: number; east: number; south: number; north: num
     },
     marina.basin,
   ];
+}
+
+/**
+ * The real area's coast (PHASE_REAL_AREA_SPEC 6.5): every ring as a closed line, over the depth
+ * cells. Only the rings whose box reaches the view are traced.
+ */
+function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
+  const real = area.real;
+  if (!real) return;
+  const reach = (Math.hypot(view.widthPx, view.heightPx) / 2) * view.metresPerPx;
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = COLOURS.coastLine;
+  ctx.lineWidth = mini ? 0.75 : 1;
+  ctx.beginPath();
+  let traced = 0;
+  for (const ring of ringBoxes(real.coast)) {
+    if (
+      ring.box.west > view.centreEastM + reach ||
+      ring.box.east < view.centreEastM - reach ||
+      ring.box.south > view.centreNorthM + reach ||
+      ring.box.north < view.centreNorthM - reach
+    ) {
+      continue;
+    }
+    traced += 1;
+    const flat = ring.points;
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      const p = mapToScreen(flat[i] ?? 0, flat[i + 1] ?? 0, view);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+  }
+  ctx.stroke();
+  ctx.restore();
+  if (!mini) lastCoastRings = traced;
+}
+
+const ringBoxCache = new WeakMap<
+  number[][],
+  { points: number[]; box: { west: number; east: number; south: number; north: number } }[]
+>();
+
+function ringBoxes(
+  coast: number[][],
+): { points: number[]; box: { west: number; east: number; south: number; north: number } }[] {
+  const found = ringBoxCache.get(coast);
+  if (found) return found;
+  const built = coast.map((points) => {
+    const box = { west: Infinity, east: -Infinity, south: Infinity, north: -Infinity };
+    for (let i = 0; i + 1 < points.length; i += 2) {
+      const e = points[i] ?? 0;
+      const n = points[i + 1] ?? 0;
+      box.west = Math.min(box.west, e);
+      box.east = Math.max(box.east, e);
+      box.south = Math.min(box.south, n);
+      box.north = Math.max(box.north, n);
+    }
+    return { points, box };
+  });
+  ringBoxCache.set(coast, built);
+  return built;
 }
 
 /** The shaded depth cells, drawn into an offscreen canvas that is reused until the view changes (one per map and mini-map). */
@@ -1915,6 +1991,7 @@ export function drawMiniMap(
   drawGrid(ctx, view);
   drawGustBands(ctx, state, view);
   drawSeabed(ctx, state, view, true);
+  drawCoast(ctx, view, true);
   drawHarbour(ctx, state, view, true);
   drawExerciseTarget(ctx, state, view);
   drawTrack(ctx, state.track, state, view);

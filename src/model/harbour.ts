@@ -1,9 +1,9 @@
-import { area as adriatic, type AreaData } from './area';
+import { area as adriatic, type AreaData, marinaOf } from './area';
 import { boat as hanse508, type BoatData } from './boat';
 import { pointToMap } from './lowSpeed';
 import { marinaGeometry, type MarinaLayoutId, type TrafficId } from './marina';
 import type { BoatState } from './motion';
-import type { PlaceId } from './places';
+import { defaultPlace, type PlaceId } from './places';
 
 /**
  * Harbour gear and place (M33, PHASE6_SPEC 4.2; M42, PHASE7_SPEC 8.3): the fenders, and where the
@@ -31,7 +31,10 @@ export interface HarbourState {
 
 export const DEFAULT_HARBOUR: Readonly<HarbourState> = {
   fendersOut: false,
-  place: 'open',
+  /** The area's first place, read when used (PHASE_REAL_AREA_SPEC 4.2). */
+  get place(): PlaceId {
+    return defaultPlace();
+  },
   layout: 'medium',
   traffic: 'half',
   berthArrow: true,
@@ -59,5 +62,5 @@ export function fendersInHintShown(
     sternEast - (west[0] + east[0]) / 2,
     sternNorth - (west[1] + east[1]) / 2,
   );
-  return distanceM <= areaData.marina.fendersHintM;
+  return distanceM <= marinaOf(areaData).fendersHintM;
 }

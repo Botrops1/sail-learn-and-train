@@ -192,7 +192,7 @@ describe('languages (PHASE4_SPEC 9.3)', () => {
       for (const status of statuses) {
         expect(strings[`learn.status.${status}`], `${code}/${status}`).toBeDefined();
       }
-      for (const id of Object.keys(AREAS))
+      for (const id of [...Object.keys(AREAS), 'trogir'])
         expect(strings[`area.${id}`], `${code}/${id}`).toBeDefined();
     }
   });

@@ -11,7 +11,7 @@ import {
 import { buildHorizonLand } from '../src/render3d/horizonLand';
 import { SCENE } from '../src/render3d/sceneConfig';
 
-const ridges = area.horizonLand.ridges;
+const ridges = (area.horizonLand as NonNullable<typeof area.horizonLand>).ridges;
 const north = ridges.find((r) => r.name === 'mountains north') as HorizonRidge;
 
 describe('horizon land data (M104)', () => {

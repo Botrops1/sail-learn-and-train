@@ -64,7 +64,8 @@ import {
 import { initialDinghy, UPRIGHT, type DinghyState } from '../model/dinghy';
 import { pointToMap } from '../model/lowSpeed';
 import type { BoatState } from '../model/motion';
-import { isPlace, placeStart, type PlaceStart } from '../model/places';
+import { defaultPlace, isPlace, placeKind, placeStart, type PlaceStart } from '../model/places';
+import { area, DEFAULT_AREA_ID, isRealArea } from '../model/area';
 import { depthAt } from '../model/seabed';
 import { isTimeLapseScale, isTimeScale, timeLapseAvailable } from '../model/timeScale';
 import { defaultSeaSetting, isSeaSetting } from '../model/waves';
@@ -143,15 +144,20 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
  * the link opens in Easy (`cam=helm` is the Sailor view, M115). The Hanse's keys pass unchanged.
  */
 function paramsForBoat(source: URLSearchParams): URLSearchParams {
-  if (!isDinghy()) return source;
+  const real = isRealArea();
+  if (!isDinghy() && !real) return source;
   const params = new URLSearchParams(source);
-  for (const key of DINGHY_IGNORED_KEYS) params.delete(key);
-  for (const [key, id] of URL_CONTROLS) if (!boatHasControl(id)) params.delete(key);
+  if (isDinghy()) {
+    for (const key of DINGHY_IGNORED_KEYS) params.delete(key);
+    for (const [key, id] of URL_CONTROLS) if (!boatHasControl(id)) params.delete(key);
+  }
   const modes = modesForBoat(boatInUse, boatId);
   const m = params.get('m');
   if (m !== null && !(modes as readonly string[]).includes(m)) params.delete('m');
   const mode = params.get('mode');
   if (mode !== null && !(modes as readonly string[]).includes(mode)) params.delete('mode');
+  // The real area offers no exercises (PHASE_REAL_AREA_SPEC 6.3): an exercise link opens as a plain link.
+  if (real) params.delete('ex');
   return params;
 }
 
@@ -191,7 +197,9 @@ export function parseUrlState(
 
   // A link with `pl=` opens in that place's ready state for every key it does not give (M42).
   const harbour = parseHarbour(params);
-  const start = harbour.place === 'open' ? null : placeStart(harbour);
+  // Every place has a start; an open-water place has no ready state (PHASE_REAL_AREA_SPEC 4.2).
+  const placed = placeStart(harbour);
+  const start = placeKind(harbour.place) === 'open' ? null : placed;
   if (start) {
     controls.ctl_main_furl ??= 0;
     controls.ctl_jib_furl ??= 0;
@@ -274,6 +282,7 @@ export function parseUrlState(
   const clockShown = params.get('clock') === '0' ? false : undefined;
   const { boat: boatState, autopilot } = parseBoat(params, controls.ctl_wind_dir ?? 60, start);
   if (start) Object.assign(boatState, parsePosition(params, start));
+  else Object.assign(boatState, { eastM: placed.eastM, northM: placed.northM });
 
   // `jr`: how far the jib is out when that is less than the controls alone give (the sheet was
   // hauled against a jib furled with the sheet released). Never less than "Jib out" asked for.
@@ -595,7 +604,8 @@ export function waypointLink(state: AppState, wp: ExerciseWaypoint): string {
  */
 function parseHarbour(params: URLSearchParams): HarbourState {
   const pl = params.get('pl');
-  const place = pl !== null && isPlace(pl) ? pl : DEFAULT_HARBOUR.place;
+  // An unknown place, or none, is the area's first (`ar=trogir` alone opens at Trogir).
+  const place = pl !== null && isPlace(pl) ? pl : defaultPlace();
   const ml = params.get('ml');
   const tr = params.get('tr');
   const marina = place === 'marina';
@@ -613,15 +623,22 @@ function parseHarbour(params: URLSearchParams): HarbourState {
   };
 }
 
-/** A position in the link: up to four digits and one decimal, e.g. `-95.0`. */
-const POSITION_M = /^-?\d{1,4}(\.\d)?$/;
+/** A position in the link: up to five digits and one decimal, e.g. `-95.0` (the real area is 29 km wide). */
+const POSITION_M = /^-?\d{1,5}(\.\d)?$/;
 
 /** `pe` and `pn` (metres east and north): both valid, or both from the place's start. */
 function parsePosition(params: URLSearchParams, start: PlaceStart): Partial<BoatState> {
   const pe = params.get('pe');
   const pn = params.get('pn');
   if (pe !== null && pn !== null && POSITION_M.test(pe) && POSITION_M.test(pn)) {
-    return { eastM: Number(pe), northM: Number(pn) };
+    const eastM = Number(pe);
+    const northM = Number(pn);
+    // In the real area a position off the map falls back to the place's start.
+    const box = area.real?.sailBox;
+    const onMap =
+      !box ||
+      (eastM >= box.west && eastM <= box.east && northM >= box.south && northM <= box.north);
+    if (onMap) return { eastM, northM };
   }
   return { eastM: start.eastM, northM: start.northM };
 }
@@ -698,7 +715,7 @@ function parseAnchor(params: URLSearchParams, boatState: BoatState): AnchorState
 /** `an`, `ax` and `as` while the anchor is down (M46); nothing when it is stowed or in open water. */
 export function anchorParams(state: AppState): [string, string][] {
   const { anchor } = state;
-  if (state.harbour.place === 'open' || anchor.phase === 'stowed') return [];
+  if (placeKind(state.harbour.place) === 'open' || anchor.phase === 'stowed') return [];
   const result: [string, string][] = [['an', anchor.chainOutM.toFixed(1)]];
   if (anchor.phase === 'bottom' || anchor.phase === 'set') {
     result.push(['ax', `${metresWritten(anchor.eastM)},${metresWritten(anchor.northM)}`]);
@@ -707,29 +724,31 @@ export function anchorParams(state: AppState): [string, string][] {
   return result;
 }
 
-/** A position written to one decimal, within the four digits a link can read. */
+/** A position written to one decimal, within the five digits a link can read. */
 function metresWritten(metres: number): string {
-  const clamped = Math.max(-9999.9, Math.min(9999.9, metres)).toFixed(1);
+  const clamped = Math.max(-99999.9, Math.min(99999.9, metres)).toFixed(1);
   return clamped === '-0.0' ? '0.0' : clamped;
 }
 
 /** The lines that are on, in the order sp, ss, ll, bl, sl, as `ln` (M44, M45); nothing when none is on. */
 export function linesParams(state: AppState): [string, string][] {
-  if (state.harbour.place === 'open' || state.lines.lines.length === 0) return [];
+  if (placeKind(state.harbour.place) === 'open' || state.lines.lines.length === 0) return [];
   const entry = (line: MooringLine) =>
     `${line.code}${line.farIndex >= 0 ? line.farIndex : ''}:${line.lengthM.toFixed(2)}`;
   return [['ln', state.lines.lines.map(entry).join(',')]];
 }
 
 /**
- * The place parameters (PHASE7_SPEC 8.4), written when the place is not open water: `pl`, `ml`
- * (when not medium), `tr` (when not half), `ba=0` (arrow over our berth off), then the boat's position `pe`, `pn`.
+ * The place parameters (PHASE7_SPEC 8.4, PHASE_REAL_AREA_SPEC 4.2): `pl` when the place is not
+ * the area's first; outside open water `ml` and `tr` (a marina-kind place, when not medium / half),
+ * `ba=0` (arrow over our berth off), then the boat's position `pe`, `pn`, the lines and the anchor.
  */
 export function placeParams(state: AppState): [string, string][] {
   const { place, layout, traffic, berthArrow } = state.harbour;
-  if (place === 'open') return [];
-  const result: [string, string][] = [['pl', place]];
-  if (place === 'marina') {
+  const result: [string, string][] = place === defaultPlace() ? [] : [['pl', place]];
+  const kind = placeKind(place);
+  if (kind === 'open') return result;
+  if (kind === 'marina') {
     if (layout !== DEFAULT_HARBOUR.layout) result.push(['ml', layout]);
     if (traffic !== DEFAULT_HARBOUR.traffic) result.push(['tr', traffic]);
   }
@@ -772,7 +791,7 @@ function parseSea(params: URLSearchParams, start: PlaceStart | null = null) {
  * place link without it opens with the place's own sea).
  */
 export function seaParams(state: AppState): [string, string][] {
-  return state.sea.setting === defaultSeaSetting() && state.harbour.place === 'open'
+  return state.sea.setting === defaultSeaSetting() && placeKind(state.harbour.place) === 'open'
     ? []
     : [['sea', state.sea.setting]];
 }
@@ -800,7 +819,7 @@ function parseEngine(
 export function engineParams(state: AppState): [string, string][] {
   const result: [string, string][] = [];
   if (state.engine.running) result.push(['eng', '1']);
-  else if (state.harbour.place !== 'open') result.push(['eng', '0']);
+  else if (placeKind(state.harbour.place) !== 'open') result.push(['eng', '0']);
   if (state.engine.leverPct !== 0) result.push(['lv', String(Math.round(state.engine.leverPct))]);
   return result;
 }
@@ -930,7 +949,9 @@ export function boatParams(state: AppState): [string, string][] {
   const { boat: boatState, autopilot } = state;
   const heading = headingParam(boatState);
   // In a place `hdg` is always written: a link without it opens at the place's heading (east in the marina).
-  if (heading !== 0 || state.harbour.place !== 'open') result.push(['hdg', String(heading)]);
+  if (heading !== 0 || placeKind(state.harbour.place) !== 'open') {
+    result.push(['hdg', String(heading)]);
+  }
   if (boatState.mode === 'held') result.push(['held', '1']);
   else {
     const kn = Math.round(mpsToKn(boatState.speedMps) * 10) / 10;
@@ -940,7 +961,7 @@ export function boatParams(state: AppState): [string, string][] {
   const target = Math.round(autopilot.targetDeg);
   const holdsHeading = autopilot.mode === 'heading' && wrap360(target) % 360 === heading;
   // In a place a link without `ap` means off, so a heading hold is written too.
-  if (holdsHeading && state.harbour.place !== 'open') result.push(['ap', 'hdg']);
+  if (holdsHeading && placeKind(state.harbour.place) !== 'open') result.push(['ap', 'hdg']);
   if (!holdsHeading) {
     result.push(['ap', AUTOPILOT_PARAMS[autopilot.mode]]);
     if (autopilot.mode === 'heading') result.push(['apt', String(compassDeg(target) % 360)]);
@@ -1071,6 +1092,8 @@ export function serializeUrlState(state: AppState): string {
   }
   const params = new URLSearchParams();
   params.set('v', String(URL_STATE_VERSION));
+  // The area comes first after the version, only when it is not the Adriatic (PHASE_REAL_AREA_SPEC 4.2; `main.ts` reads it).
+  if (area.id !== DEFAULT_AREA_ID) params.set('ar', area.id);
   // M58: the boat comes right after the version, only when it is not the Hanse 508 (`parseUrlState` ignores it).
   if (boatId !== HANSE_508.meta.id) params.set('boat', boatId);
   // A clock wind (M94) sets the wind itself: `wd` and `ws` would be stale, so they are not written.

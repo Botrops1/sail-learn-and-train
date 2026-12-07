@@ -1,5 +1,6 @@
 import { BUILD_INFO, ISSUES_URL, REPO_URL } from '../app/buildInfo';
 import { versionLine } from '../app/buildChannel';
+import { areaKey, setChosenArea } from '../app/areaStore';
 import { removeBoat, saveBoat, setChosenBoat, storedBoats } from '../app/boatStore';
 import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
@@ -14,6 +15,7 @@ import {
   builtInBoat,
   hasFeature,
 } from '../model/boat';
+import { AREA_IDS, area, isAreaId, type AreaId } from '../model/area';
 import { checkBoatProfile, makeBoatProfile } from '../model/boatProfile';
 import { LANGUAGES, languageName } from '../model/languages';
 import type { KeyHelp } from './keyHelp';
@@ -119,6 +121,7 @@ export function createSettingsContent(
       el('p', { class: 'disclaimer', 'data-testid': 'disclaimer' }, [t('footer.disclaimer')]),
       el('p', { class: 'about-note', 'data-testid': 'privacy-note' }, [t('footer.privacy')]),
       el('p', { class: 'about-note', 'data-testid': 'maker-note' }, [t('footer.maker')]),
+      ...areaCredits(),
       el(
         'a',
         {
@@ -482,6 +485,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     languageGroup,
     buildKeysField(keyHelp),
     buildSoundField(),
+    buildAreaField(store),
     buildBoatField(store),
     ...(hasFeature('gennaker') ? [gennakerField] : []),
     labelsField,
@@ -540,9 +544,62 @@ const BOAT_PROBLEMS_SHOWN = 5;
 function startOnBoat(store: Store, id: string): void {
   openAfterReload('settings');
   const { language } = store.getState().settings;
-  const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${id}`;
+  const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${encodeURIComponent(id)}`;
+  const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
+  const ar = isAreaId(area.id) ? areaKey(area.id) : '';
+  window.location.assign(`${window.location.pathname}?v=1${ar}${boatKey}${langKey}`);
+}
+
+/** Starts the app fresh in another area, on the same boat, in the same language (PHASE_REAL_AREA_SPEC 6.5). */
+function startOnArea(store: Store, id: AreaId): void {
+  openAfterReload('settings');
+  const { language } = store.getState().settings;
+  const boatKey = boatId === HANSE_508.meta.id ? '' : `&boat=${boatId}`;
   const langKey = language === 'en' ? '' : `&lang=${language}`;
-  window.location.assign(`${window.location.pathname}?v=1${boatKey}${langKey}`);
+  window.location.assign(`${window.location.pathname}?v=1${areaKey(id)}${boatKey}${langKey}`);
+}
+
+/** The area's name and description keys. */
+const AREA_TEXT: Record<AreaId, { name: StringKey; desc: StringKey }> = {
+  adriatic: { name: 'area.adriatic', desc: 'area.adriatic.desc' },
+  trogir: { name: 'area.trogir', desc: 'area.trogir.desc' },
+};
+
+/**
+ * PHASE_REAL_AREA_SPEC 6.5: Area. The made-up practice waters or the real map round Trogir; a
+ * change remembers the choice on this device and starts the app fresh there.
+ */
+function buildAreaField(store: Store): HTMLElement {
+  const current: AreaId = isAreaId(area.id) ? area.id : 'adriatic';
+  const select = el(
+    'select',
+    { class: 'area-select', 'aria-label': t('area.label'), 'data-testid': 'area-select' },
+    AREA_IDS.map((id) => el('option', { value: id }, [t(AREA_TEXT[id].name)])),
+  );
+  select.value = current;
+  const hint = el('p', { class: 'hint', 'data-testid': 'area-hint' }, [t(AREA_TEXT[current].desc)]);
+  select.addEventListener('change', () => {
+    const id = select.value;
+    if (!isAreaId(id) || id === current) return;
+    setChosenArea(id);
+    startOnArea(store, id);
+  });
+  return el('div', { class: 'field', 'data-testid': 'area-field' }, [
+    el('p', { class: 'field-title' }, [t('settings.area')]),
+    select,
+    hint,
+  ]);
+}
+
+/** The real area's map credits and the not-for-navigation note, in About (PHASE_REAL_AREA_SPEC 6.5). */
+function areaCredits(): HTMLElement[] {
+  const real = area.real;
+  if (!real) return [];
+  return [
+    el('p', { class: 'about-note', 'data-testid': 'area-credits' }, [
+      `${t('area.credits', { credits: real.credits.join('; ') })} ${t('area.notForNavigation')}`,
+    ]),
+  ];
 }
 
 /**

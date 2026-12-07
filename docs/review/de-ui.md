@@ -734,6 +734,17 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | number.thousandsSeparator | , | . |
 | clock.date | {weekday} {day} {month} {year} | {weekday}, {day}. {month} {year} |
 | area.adriatic | Adriatic (Split) | Adria (Split) |
+| settings.area | Area | Revier |
+| area.label | Sailing area | Segelrevier |
+| area.trogir | Trogir and Split (real map) | Trogir und Split (echte Karte) |
+| area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Übungsgewässer: eine erfundene Marina und Bucht, für alle Übungen. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Die echte Küste, Tiefen, Tonnen und Leuchtfeuer zwischen Trogir, Split und den Inseln, aus offenen Kartendaten. Nur freies Segeln, keine Übungen. |
+| area.credits | Map data: {credits}. | Kartendaten: {credits}. |
+| area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Nur zum Üben, nicht zur Navigation: Tiefen und Seezeichen sind ungefähr. |
+| place.trogir.trogir | Trogir | Trogir |
+| place.trogir.channel | Split channel | Kanal von Split |
+| place.trogir.saldun | Saldun bay (Čiovo) | Bucht Saldun (Čiovo) |
+| place.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |
 | quote.label | “{text}” | „{text}“ |
 | map.scale | {metres} m | {metres} m |
 | settings.button | Settings | Einstellungen |

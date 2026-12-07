@@ -1,5 +1,6 @@
 import { sailingInPlace } from '../src/app/activity';
 import { describe, expect, it } from 'vitest';
+import { placeIds, placeKind } from '../src/model/places';
 import { APP_MODES } from '../src/app/appMode';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
@@ -186,11 +187,11 @@ describe('Sail freely in a place (M41 Harbour mode, M124, PHASE7_SPEC 7.5)', () 
   });
 
   it('12.8 test 5: sailingInPlace is false for Learn and Exercise in any place', () => {
-    for (const place of ['open', 'marina', 'bay'] as const) {
+    for (const place of placeIds()) {
       const harbour = { ...initialState().harbour, place };
       expect(sailingInPlace({ appMode: 'learn', harbour })).toBe(false);
       expect(sailingInPlace({ appMode: 'exercise', harbour })).toBe(false);
-      expect(sailingInPlace({ appMode: 'realistic', harbour })).toBe(place !== 'open');
+      expect(sailingInPlace({ appMode: 'realistic', harbour })).toBe(placeKind(place) !== 'open');
     }
   });
 

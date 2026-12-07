@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { area } from '../src/model/area';
+import { area, bayOf } from '../src/model/area';
 import { boat as boatData } from '../src/model/boat';
 import type { ContactReport } from '../src/model/contact';
 import { damageText } from '../src/ui/damageReport';
@@ -16,7 +16,7 @@ import {
 
 /** M45 (PHASE7_SPEC 11.7): the bay's depths, bottom and the bottom's push on the keel. */
 
-const bay = area.bay;
+const bay = bayOf(area);
 
 describe('M45 depthAt', () => {
   it('gives the worked values of the spec', () => {

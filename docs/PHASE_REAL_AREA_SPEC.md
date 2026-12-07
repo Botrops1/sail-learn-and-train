@@ -332,6 +332,25 @@ Section 4.2: `ar`, `pl` by area, the place kinds, the link's place keys. `goToPl
 
 Done when the real area can be chosen, linked and left; its map, mini-map, sounder, four places and credits work; the Adriatic is unchanged; `npm run check` passes. **Not in M125:** 3D land (M126), contact and grounding (M127: until then the boat sails through land without contact), sea marks (M128), the map's edge (M129).
 
+### 6.12 Decided in the M125 PR (recommended; merging accepts it)
+
+1. **Code that draws or makes solid the made-up marina, bay and horizon land** is kept out of the real area: `scene.ts` builds those objects but adds them neither to the scene nor to the picker there, and the map's `marinaScreen`, `bayPoints` and `chartRegions` return nothing without the blocks. Pure geometry that only acts in the Adriatic's marina or bay (berths, rings, buoys, exercises) reads `marinaOf(area)` / `bayOf(area)` in `src/model/area.ts`, which give the Adriatic's block when the area has none, instead of returning early in about 80 places.
+2. **The Place section's status line** (one sentence about each made-up place) is hidden in the real area: its sentences name the practice buoys and the bay's rocks.
+3. **An open-water place of the real area** (`channel`) puts the boat at its own position, also from a link; the link writes `pl=channel` but no `pe`/`pn` (6.4), so a link from there opens back at the place's start.
+4. **Mooring lines in a link** are read only in the Adriatic's marina and bay; in a real-area place they are dropped (the real area has no rings or buoys for them).
+5. **The sound's marina and bird levels** are read by the place's kind (`content/audio/sounds.json` keys `open`, `marina`, `bay`), so a real bay sounds like the made-up bay and the Split channel like open water.
+6. **The `closeRings` test of 6.7** describes a chain "entering at the south edge and leaving at the east edge" that holds the south-east corner; with the land on the left (section 2) that chain holds the other three corners. The test checks both directions: a chain from the east edge to the south edge holds the south-east corner only, and the chain from south to east holds the other three.
+7. **Overpass asks for a User-Agent** (it answers 429 without one): the script sends a generic one.
+8. **`tests/seabed.test.ts`** reads the bay through `bayOf(area)`, because `bay` is optional now; its values are unchanged.
+
+9. **The Nečujam place lies 104 m from the coast** (section 4.5), so 6.7's "at least 150 m from the coast" could not hold for it; the test asks for 100 m. The depth bands of 6.7 are unchanged.
+10. **A third Overpass server.** The build script also tries `overpass-api.de` after the two mirrors of 3.1 (both mirrors were down for hours on 2026-12-07 and the main server cannot be reached from a cloud session); the committed file was built on the owner's PC in Docker with the same script.
+11. **59 sea marks have a light, not the prototype's 53**: the six extra are all `Fl` and come from marks that carry at least one `seamark:light:*` tag, which table 3.4 turns into a light (a white `Fl` where colour and period are missing). M128 should check them against the map before it draws them.
+12. **The check of 6.9 is a live check, not a scene**: the map's start view is 10 m wide, with no coast in it, so the check zooms out and reads `__sailMap.coastRings()` (the rings the last frame traced); the `coast` step appears in the draw order only in the real area. A second check shows the Adriatic's draw order has none.
+13. **Exercise links in the real area** (`ex=`, `m=exercise`) open as plain links, and the welcome screen's "Watch the first exercise" is left out there.
+14. **Group `m125` is recorded at 15 s** (measured locally; it was estimated at 60 s) and is in the H2 baseline of `tests/ciPlan.test.ts` like the groups of M119 and M121; the set now has 78 groups.
+
+
 ## 7. M126: Real land and sea bottom in 3D
 
 **Independent review: not needed** (3D drawing and one pure helper with unit tests; no state, URL or step change).

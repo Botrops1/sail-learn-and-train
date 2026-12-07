@@ -734,6 +734,17 @@
 | number.thousandsSeparator | , | U+00A0 |
 | clock.date | {weekday} {day} {month} {year} | {weekday}, {day} {month} {year} |
 | area.adriatic | Adriatic (Split) | Адриатика (Сплит) |
+| settings.area | Area | Район |
+| area.label | Sailing area | Район плавания |
+| area.trogir | Trogir and Split (real map) | Трогир и Сплит (реальная карта) |
+| area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Учебная акватория: вымышленные марина и бухта, для всех упражнений. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Реальный берег, глубины, буи и огни между Трогиром, Сплитом и островами, по открытым картографическим данным. Только свободное плавание, без упражнений. |
+| area.credits | Map data: {credits}. | Картографические данные: {credits}. |
+| area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Только для обучения, не для навигации: глубины и знаки приблизительны. |
+| place.trogir.trogir | Trogir | Трогир |
+| place.trogir.channel | Split channel | Сплитский канал |
+| place.trogir.saldun | Saldun bay (Čiovo) | Бухта Салдун (Чиово) |
+| place.trogir.necujam | Nečujam bay (Šolta) | Бухта Нечуям (Шолта) |
 | quote.label | “{text}” | «{text}» |
 | map.scale | {metres} m | {metres} м |
 | settings.button | Settings | Настройки |

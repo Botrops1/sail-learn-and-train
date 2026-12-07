@@ -1,4 +1,5 @@
 import en from '../../content/lang/en/ui.json';
+import { area } from '../model/area';
 import { DEFAULT_LANGUAGE, UI_STRINGS, isLanguage } from '../model/languages';
 import { partInfo, type PartInfo } from '../model/registry';
 
@@ -24,6 +25,16 @@ export function t(key: StringKey, params: Record<string, string | number> = {}):
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in params ? String(params[name]) : match,
   );
+}
+
+/**
+ * A place's name (PHASE_REAL_AREA_SPEC 4.2): `place.<areaId>.<id>` when that string exists, else
+ * `place.<id>` (the Adriatic's keys).
+ */
+export function placeName(id: string, areaId: string = area.id): string {
+  const own = `place.${areaId}.${id}`;
+  if (own in en) return t(own as StringKey);
+  return `place.${id}` in en ? t(`place.${id}` as StringKey) : id;
 }
 
 /** partInfo in the current language. Every UI caller uses this instead of partInfo. */

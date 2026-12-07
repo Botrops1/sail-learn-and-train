@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, type AreaData, marinaOf } from '../model/area';
 import { distanceToRect, type Rect } from '../model/marina';
 import { requirePartId } from '../model/registry';
 import { depthAt, seabedAt } from '../model/seabed';
@@ -35,7 +35,7 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
   const basinMaterial = new THREE.MeshStandardMaterial({ color: c.mudColour, roughness: 1 });
 
   const terrainRect: Rect = c.terrain;
-  const basin = areaData.marina.basin;
+  const basin = marinaOf(areaData).basin;
   const basinPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(basin.north - basin.south, basin.east - basin.west),
     basinMaterial,
@@ -45,7 +45,7 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
   basinPlane.rotation.z = -Math.PI / 2;
   basinPlane.position.set(
     (basin.north + basin.south) / 2,
-    -areaData.marina.depthM,
+    -marinaOf(areaData).depthM,
     (basin.east + basin.west) / 2,
   );
   basinPlane.userData = { partId: requirePartId('env_seabed') };

@@ -49,7 +49,7 @@ export function buildHorizonLand(areaData: AreaData = area): HorizonLand {
   const dayColours = {} as Record<HorizonLayer, THREE.Color>;
   for (const layer of HORIZON_LAYERS) {
     const settings = config[layer];
-    const profile = horizonProfile(areaData.horizonLand.ridges, layer, config.stepDeg);
+    const profile = horizonProfile(areaData.horizonLand?.ridges ?? [], layer, config.stepDeg);
     const material = new THREE.MeshBasicMaterial({
       color: new THREE.Color(settings.dayColour),
       side: THREE.DoubleSide,
