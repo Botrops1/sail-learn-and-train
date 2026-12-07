@@ -38,6 +38,7 @@ import { buildBay } from './bay';
 import { buildHarbourDetail } from './harbourDetail';
 import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
+import { realHorizonProfile, REAL } from '../model/realArea';
 import { buildSeabed } from './seabed';
 import { buildMooringLines } from './mooringLines';
 import { buildMarks } from './marks';
@@ -121,6 +122,13 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   // objects are built from the Adriatic's numbers but never added (M126 draws the real land).
   const madeUp = area.real === undefined;
   if (madeUp) scene.add(horizonLand.object);
+  else {
+    // M126: the real horizon: the far layer follows the boat's position, the near one is off.
+    scene.add(horizonLand.object);
+    horizonLand.layers.near.visible = false;
+    horizonLand.setProfile('near', new Array(360).fill(0));
+  }
+  let horizonAt: { e: number; n: number } | null = null;
   /** The heading the land was last drawn with (the debug probe reads it). */
   let drawnHeadingDeg = 0;
   scene.fog = new THREE.Fog(0xffffff, SCENE.fogNear, SCENE.fogFar);
@@ -211,7 +219,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const harbourDetail = buildHarbourDetail();
   if (madeUp) world.group.add(harbourDetail.object);
   const seabed = buildSeabed(undefined, detail);
-  if (madeUp) world.group.add(seabed.object);
+  world.group.add(seabed.object);
   const bay = buildBay();
   if (madeUp) world.group.add(bay.object);
   const mooringLines = buildMooringLines();
@@ -229,7 +237,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
 
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
-    ...(madeUp ? [marina.object, harbourDetail.object, seabed.object, bay.object] : []),
+    seabed.object,
+    ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
   ]);
@@ -445,6 +454,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
           const pose = rig.pose();
           return { position: pose.position, target: pose.target };
         },
+        /** M126: the real terrain's centre and vertex count (null in the made-up area). */
+        realTerrain: () => seabed.realTerrain(),
         /** M104: where the distant land is and how big it is. */
         horizonLandState: () => ({
           position: horizonLand.object.position.toArray() as Vec3,
@@ -983,7 +994,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       const colours = skyColours(elevationDeg);
       belowColour.copy(belowDay).lerp(belowNight, light.night);
       dome.update(camera, colours, light.skyDirection, boatState.headingDeg, belowColour);
-      if (madeUp) horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
+      if (!madeUp) {
+        const moved = horizonAt
+          ? Math.hypot(boatState.eastM - horizonAt.e, boatState.northM - horizonAt.n)
+          : Infinity;
+        if (moved > REAL.horizonRecomputeM) {
+          horizonAt = { e: boatState.eastM, n: boatState.northM };
+          horizonLand.setProfile(
+            'far',
+            realHorizonProfile(boatState.eastM, boatState.northM, area, SCENE.horizonLand.stepDeg),
+          );
+        }
+      }
+      horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
@@ -994,9 +1017,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       if (madeUp) {
         marina.update(state);
         harbourDetail.update(state);
-        seabed.update(state);
         bay.update(state, water.heightAt);
       }
+      seabed.update(state);
       exerciseTarget.update(state);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);

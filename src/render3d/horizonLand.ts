@@ -15,6 +15,8 @@ export interface HorizonLand {
   layers: Readonly<Record<HorizonLayer, THREE.Mesh>>;
   /** Every frame, after the camera has moved. `horizon` is the sky's horizon colour (not changed). */
   update(camera: THREE.Camera, headingDeg: number, horizon: THREE.Color, night: number): void;
+  /** Replace a layer's heights (degrees of elevation per bearing) and rebuild its strip (M126). */
+  setProfile(layer: HorizonLayer, profile: readonly number[]): void;
 }
 
 /** One layer's strip: local frame x = north, z = east, y = up (the world group's frame). */
@@ -70,6 +72,11 @@ export function buildHorizonLand(areaData: AreaData = area): HorizonLand {
   return {
     object,
     layers,
+    setProfile(layer, profile) {
+      const mesh = layers[layer];
+      mesh.geometry.dispose();
+      mesh.geometry = layerGeometry(profile, config[layer].radiusM);
+    },
     update(camera, headingDeg, horizon, night) {
       object.position.set(camera.position.x, 0, camera.position.z);
       object.rotation.y = headingDeg * DEG;

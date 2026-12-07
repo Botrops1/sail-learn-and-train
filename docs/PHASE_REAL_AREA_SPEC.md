@@ -387,6 +387,15 @@ Scenes at phone and desktop size, at noon (`clk=202606011200`): `m126-trogir` (`
 
 Done when the real shore, hills, bottom and horizon show and follow the boat, and the Adriatic's land and horizon are unchanged. **Not:** buildings, trees, the town (land is coloured ground only); land in the water reflections.
 
+### 7.6 Decided in the M126 PR (recommended; merging accepts it)
+
+1. **The real area's far horizon layer is added to the scene** (the made-up one was kept out in M125); the near layer is built but hidden, with a zero profile.
+2. **The terrain meshes are tappable** in the real area (`seabed.object` is in the picker): a tap names the shore or the bottom.
+3. **Debug hook `realTerrain`** sits beside the other `__sailDebug` hooks and reads the seabed's own state; null until the first frame builds the terrain.
+4. **The m126 scenes and live checks run inside group `m125`** (`liveM126Checks` is called from it).
+5. **Low shore between 750 m and 840 m from the boat may pop into view**: the terrain reaches 750 m at worst and the horizon strip stands at 840 m. Accepted as the spec's numbers; high land is covered by the strip.
+6. **The browser checks of the older renderers run in CI** through the PR's `CI groups: m44, m18` line; the m126 part joins group `m125` at 32 s.
+
 ## 8. M127: Touching land and the bottom
 
 **Independent review: required** (contact and ground forces).

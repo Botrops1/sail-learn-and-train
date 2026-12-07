@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { area, type AreaData, marinaOf } from '../model/area';
+import { area, type AreaData, isRealArea, marinaOf } from '../model/area';
 import { distanceToRect, type Rect } from '../model/marina';
 import { requirePartId } from '../model/registry';
 import { depthAt, seabedAt } from '../model/seabed';
@@ -11,6 +11,8 @@ export interface Seabed {
   /** Added to the world group: its position follows the boat so meshes sit at map positions (as the marina). */
   object: THREE.Group;
   update(state: AppState): void;
+  /** The real area's terrain (M126): its centre and vertex count; null in the made-up area. */
+  realTerrain(): { centreE: number; centreN: number; vertices: number } | null;
   /** Detail Low has fewer, bigger cells. */
   setDetail(detail: Detail): void;
 }
@@ -23,8 +25,14 @@ export interface Seabed {
  * two meshes sharing their vertices (the land is `env_shore`, the bottom `env_seabed`) so a tap
  * names what it hits. Each mesh hides itself when its rectangle is more than 1,000 m away.
  */
-export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): Seabed {
-  const c = SCENE.bay;
+export function buildSeabed(
+  areaData: AreaData = area,
+  detail: Detail = 'low',
+  rect?: Rect,
+): Seabed {
+  const real = isRealArea(areaData);
+  const rt = SCENE.realTerrain;
+  const c = real ? { ...SCENE.bay, highLandM: rt.highLandM } : SCENE.bay;
   const object = new THREE.Group();
   object.name = 'seabed';
   const material = new THREE.MeshStandardMaterial({
@@ -34,22 +42,34 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
   });
   const basinMaterial = new THREE.MeshStandardMaterial({ color: c.mudColour, roughness: 1 });
 
-  const terrainRect: Rect = c.terrain;
-  const basin = marinaOf(areaData).basin;
+  // The real area's square follows the boat (rebuilt round a new centre); the bay's is fixed.
+  let terrainRect: Rect = rect ?? c.terrain;
+  let centre: { e: number; n: number } | null = null;
+  const squareAround = (e: number, n: number): Rect => ({
+    west: e - rt.sizeM / 2,
+    east: e + rt.sizeM / 2,
+    south: n - rt.sizeM / 2,
+    north: n + rt.sizeM / 2,
+  });
+  const basin = real ? null : marinaOf(areaData).basin;
   const basinPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(basin.north - basin.south, basin.east - basin.west),
+    basin
+      ? new THREE.PlaneGeometry(basin.north - basin.south, basin.east - basin.west)
+      : new THREE.BufferGeometry(),
     basinMaterial,
   );
   // PlaneGeometry lies in x–y facing +z: turn it flat, facing up, with x = north and y(plane) = east.
   basinPlane.rotation.x = -Math.PI / 2;
   basinPlane.rotation.z = -Math.PI / 2;
-  basinPlane.position.set(
-    (basin.north + basin.south) / 2,
-    -marinaOf(areaData).depthM,
-    (basin.east + basin.west) / 2,
-  );
-  basinPlane.userData = { partId: requirePartId('env_seabed') };
-  object.add(basinPlane);
+  if (basin) {
+    basinPlane.position.set(
+      (basin.north + basin.south) / 2,
+      -marinaOf(areaData).depthM,
+      (basin.east + basin.west) / 2,
+    );
+    basinPlane.userData = { partId: requirePartId('env_seabed') };
+    object.add(basinPlane);
+  }
 
   const colours = {
     sand: new THREE.Color(c.sandColour),
@@ -77,7 +97,13 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
   const build = (next: Detail) => {
     dispose();
     builtDetail = next;
-    const step = next === 'high' ? c.cellM.high : c.cellM.low;
+    const step = real
+      ? next === 'high'
+        ? rt.stepM.high
+        : rt.stepM.low
+      : next === 'high'
+        ? c.cellM.high
+        : c.cellM.low;
     const columns = Math.round((terrainRect.east - terrainRect.west) / step) + 1;
     const rows = Math.round((terrainRect.north - terrainRect.south) / step) + 1;
     const positions = new Float32Array(columns * rows * 3);
@@ -129,20 +155,46 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
     land = make(landIndex, requirePartId('env_shore'));
     bottom = make(bottomIndex, requirePartId('env_seabed'));
   };
-  build(detail);
+  let vertices = 0;
+  let wantedDetail = detail;
+  const buildCounted = (next: Detail) => {
+    build(next);
+    const position = (land ?? bottom)?.geometry.getAttribute('position');
+    vertices = position ? position.count : 0;
+  };
+  if (!real) buildCounted(detail);
+
+  /** The boat's position rounded to a multiple of `recentreM` on each axis. */
+  const snap = (v: number) => Math.round(v / rt.recentreM) * rt.recentreM;
 
   return {
     object,
+    realTerrain: () => (real && centre ? { centreE: centre.e, centreN: centre.n, vertices } : null),
     setDetail(next) {
-      if (next !== builtDetail) build(next);
+      wantedDetail = next;
+      if (next === builtDetail || (real && !centre)) return;
+      buildCounted(next);
     },
     update(state) {
       const { boat } = state;
       object.position.set(-boat.northM, 0, -boat.eastM);
+      if (real) {
+        const wanted = wantedDetail;
+        if (!centre) {
+          centre = { e: snap(boat.eastM), n: snap(boat.northM) };
+          terrainRect = squareAround(centre.e, centre.n);
+          buildCounted(wanted);
+        } else if (Math.hypot(boat.eastM - centre.e, boat.northM - centre.n) > rt.recentreM) {
+          centre = { e: snap(boat.eastM), n: snap(boat.northM) };
+          terrainRect = squareAround(centre.e, centre.n);
+          buildCounted(wanted);
+        }
+        return;
+      }
       const terrainNear = distanceToRect(terrainRect, boat.eastM, boat.northM) <= c.maxDrawM;
       if (land) land.visible = terrainNear;
       if (bottom) bottom.visible = terrainNear;
-      basinPlane.visible = distanceToRect(basin, boat.eastM, boat.northM) <= c.maxDrawM;
+      if (basin) basinPlane.visible = distanceToRect(basin, boat.eastM, boat.northM) <= c.maxDrawM;
     },
   };
 }

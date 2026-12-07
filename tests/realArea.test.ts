@@ -12,6 +12,7 @@ import {
   inGrid,
   REAL,
   realDepthAt,
+  realHorizonProfile,
   type RealAreaData,
 } from '../src/model/realArea';
 import { depthAt, seabedAt } from '../src/model/seabed';
@@ -279,5 +280,34 @@ describe('the area to start in (4.2)', () => {
     const text = readFileSync('src/app/areaStore.ts', 'utf8');
     const imports = [...text.matchAll(/^import[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
     expect(imports).toEqual(['../model/area']);
+  });
+});
+
+describe('M126: realHorizonProfile (PHASE_REAL_AREA_SPEC 7.3)', () => {
+  const at0 = realHorizonProfile(0, 0, trogir);
+  it('gives 360 values, none negative', () => {
+    expect(at0).toHaveLength(360);
+    expect(Math.min(...at0)).toBeGreaterThanOrEqual(0);
+  });
+  it('from the Trogir start: the hills to the north and north-west, open sea to the south', () => {
+    expect(at0[0]).toBeGreaterThanOrEqual(6.0);
+    expect(at0[0]).toBeLessThanOrEqual(9.0);
+    expect(at0[300]).toBeGreaterThanOrEqual(7.0);
+    expect(at0[300]).toBeLessThanOrEqual(10.0);
+    expect(at0[180]).toBeLessThan(2.5);
+  });
+  it('from the channel: land low ahead, open water to the east', () => {
+    const p = realHorizonProfile(5008, -8985, trogir);
+    expect(p[0]).toBeGreaterThanOrEqual(1.0);
+    expect(p[0]).toBeLessThanOrEqual(2.5);
+    expect(p[90]).toBeLessThan(0.3);
+  });
+  it('sees Mosor, whose top lies outside the data box (the far grid)', () => {
+    const p = realHorizonProfile(16000, -1800, trogir);
+    expect(p[60]).toBeGreaterThanOrEqual(3.0);
+    expect(p[60]).toBeLessThanOrEqual(5.5);
+  });
+  it('a larger step gives fewer values', () => {
+    expect(realHorizonProfile(0, 0, trogir, 10)).toHaveLength(36);
   });
 });

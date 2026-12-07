@@ -66,7 +66,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `contact.ts` | Contact as numbers: the hull's contact points, spring-damper `contactForces`, severity, one damage report per new contact (merged within 3 s), fenders torn off at speed. |
 | `mooringLines.ts` | Mooring lines as numbers: springs that pull only when stretched, line commands (take, tighten, ease, let go), the crew task, a line round the propeller, the bay's bow and shore lines. |
 | `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay and marina, or the real area through `realArea.ts`), ground forces on a keel that is too deep, the bay's shore as obstacles. |
-| `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge) and the depth near the shore; `REAL` holds its rules. |
+| `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge) and the depth near the shore; `REAL` holds its rules; also the horizon profile seen from a point. |
 | `anchor.ts` | The anchor and windlass as numbers: `AnchorState`, the chain's pull and curve, holding by bottom and scope, windlass motion, dragging and the alarm. |
 | `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the places of the area in use, their kinds, and where the boat starts in each. |
 | `harbour.ts` | `HarbourState`: fenders out or in, place, marina layout and traffic, fenders lost, and the hints for fenders and fenders-in. |
@@ -116,12 +116,12 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `waterSurface.ts` | The water: wave mesh with its grid lines, flat outer water to the horizon, the tap plane; vertex colours (wind darkening, gust patch, white crests); `heightAt`. |
 | `daylight.ts` | The sun's light from the clock: its direction in the boat frame and at its true height for the sky, and how strong the sun, the sky light and the night are. |
 | `skyDome.ts`, `skyColours.ts` | The sky as a shader on a sphere round the camera (gradient, clouds, sun, stars) and the sky colours for a sun height; also rendered into a small cube map for High detail's reflections. |
-| `horizonLand.ts` | The distant land: two rings of hills round the horizon, fixed to the compass, following the camera so it is never reached. |
+| `horizonLand.ts` | The distant land: two rings of hills round the horizon, fixed to the compass, following the camera so it is never reached; the real area's far ring takes its profile from the map data. |
 | `people/figureMesh.ts`, `people/captain.ts` | The captain as one skinned mesh with vertex colours, and his model: placed and posed each frame (the dinghy sailor by his hip, leaning outboard), with an invisible tap area. |
 | `marina.ts` | The marina in 3D (quay, wall, pontoon, rings, our berth's stripe and arrow, moored yachts as instanced meshes), built at map positions in the world group and moved with the boat. |
 | `harbourDetail.ts` | The marina's surroundings: the rock breakwater, entrance lights, paved land, buildings, lamp posts, bollards and the pontoon's floats. |
 | `exerciseTarget.ts` | The magenta outline of the current step's target, hidden when no step shows one. |
-| `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys. |
+| `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys; in the real area the terrain is a 2 km square that follows the boat. |
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |

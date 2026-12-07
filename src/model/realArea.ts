@@ -67,6 +67,18 @@ export const REAL = {
   landSlope: 0.3,
   /** The bottom is rock this close to the coast, m. */
   rockShoreM: 15,
+  /** The horizon's samples: from, to and every, m (M126). */
+  horizonFromM: 400,
+  horizonToM: 25000,
+  horizonStepM: 100,
+  /** The eye's height for the horizon, m. */
+  eyeM: 2.5,
+  /** The curvature drop's factor (not tunable). */
+  refraction: 0.87,
+  /** The Earth's mean radius, m (not tunable). */
+  earthRadiusM: 6371008.8,
+  /** The boat's move before the horizon is computed again, m. */
+  horizonRecomputeM: 300,
 } as const;
 
 const EARTH_M_PER_DEG = (Math.PI / 180) * 6371008.8;
@@ -336,4 +348,44 @@ export function realDepthAt(eastM: number, northM: number, areaData: AreaData): 
     return Math.min(Math.max(g, REAL.minDepthM), REAL.shoreSlope * s);
   }
   return -Math.min(Math.max(-g, REAL.minLandM), REAL.landSlope * s);
+}
+
+/**
+ * Elevation angle (deg ≥ 0) of the highest land on each bearing (i · stepDeg) seen from a map
+ * point: samples from `REAL.horizonFromM` to `REAL.horizonToM` every `REAL.horizonStepM`, the
+ * height from the data grid where it reaches, else the far grid (the raw grids, not
+ * `realDepthAt`); angle = atan2(h − drop − eye, d) with the curvature drop. Water is skipped;
+ * a bearing with no land above the horizon gives 0.
+ */
+export function realHorizonProfile(
+  eastM: number,
+  northM: number,
+  areaData: AreaData,
+  stepDeg = 1,
+): number[] {
+  const real = areaData.real;
+  if (!real) return [];
+  const origin = areaData.position;
+  const count = Math.round(360 / stepDeg);
+  const out: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const b = ((i * stepDeg) / 180) * Math.PI;
+    const se = Math.sin(b);
+    const sn = Math.cos(b);
+    let best = 0;
+    for (let d = REAL.horizonFromM; d <= REAL.horizonToM; d += REAL.horizonStepM) {
+      const e = eastM + se * d;
+      const n = northM + sn * d;
+      const g = inGrid(real.grid, e, n, origin)
+        ? gridAt(real.grid, e, n, origin)
+        : gridAt(real.farGrid, e, n, origin);
+      const h = -g;
+      if (h <= 0) continue;
+      const drop = (REAL.refraction * d * d) / (2 * REAL.earthRadiusM);
+      const angle = (Math.atan2(h - drop - REAL.eyeM, d) * 180) / Math.PI;
+      if (angle > best) best = angle;
+    }
+    out.push(best);
+  }
+  return out;
 }
