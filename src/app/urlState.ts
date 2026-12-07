@@ -537,8 +537,6 @@ export function exerciseStartLink(
   const options: ExerciseOptions = { ...DEFAULT_OPTIONS, ...state.exercise?.options, ...over };
   const params = new URLSearchParams();
   params.set('v', String(URL_STATE_VERSION));
-  // The area comes first after the version, only when it is not the Adriatic (PHASE_REAL_AREA_SPEC 4.2; `main.ts` reads it).
-  if (area.id !== DEFAULT_AREA_ID) params.set('ar', area.id);
   if (boatId !== HANSE_508.meta.id) params.set('boat', boatId);
   params.set('m', 'exercise');
   params.set('ex', id);
@@ -1089,6 +1087,8 @@ export function serializeUrlState(state: AppState): string {
   }
   const params = new URLSearchParams();
   params.set('v', String(URL_STATE_VERSION));
+  // The area comes first after the version, only when it is not the Adriatic (PHASE_REAL_AREA_SPEC 4.2; `main.ts` reads it).
+  if (area.id !== DEFAULT_AREA_ID) params.set('ar', area.id);
   // M58: the boat comes right after the version, only when it is not the Hanse 508 (`parseUrlState` ignores it).
   if (boatId !== HANSE_508.meta.id) params.set('boat', boatId);
   // A clock wind (M94) sets the wind itself: `wd` and `ws` would be stale, so they are not written.
