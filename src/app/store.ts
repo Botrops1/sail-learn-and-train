@@ -66,7 +66,7 @@ import { engineThrustN, initialEngine, stepEngine, type EngineState } from '../m
 import { defaultClockUtcMs, isClockTime, type ClockState } from '../model/clock';
 import { EMPTY_ALERTS, recordAlerts, type AlertLog } from '../model/alerts';
 import { DEFAULT_HARBOUR, type HarbourState } from '../model/harbour';
-import { area } from '../model/area';
+import { area, isRealArea } from '../model/area';
 import {
   ANCHOR_STOWED,
   stepAnchor,
@@ -1203,7 +1203,8 @@ function reduceAction(state: AppState, action: Action): AppState {
         ? state
         : { ...state, contact: { ...state.contact, reports: [], notice: null } };
     case 'line': {
-      if (placeKind(state.harbour.place) === 'open') return state;
+      // Lines go to the made-up marina's rings and the bay's buoys and rings: none in a real area.
+      if (placeKind(state.harbour.place) === 'open' || isRealArea()) return state;
       const lines = lineCommand(action.code, action.command, linesInputs(state));
       return lines === state.lines ? state : { ...state, lines };
     }
@@ -1330,17 +1331,20 @@ function reduceAction(state: AppState, action: Action): AppState {
       // The engine runs in Held still too (the boat just does not move).
       let engine = stepEngine(state.engine, dt);
       // The crew's walk, and a slack line near the propeller with the engine in gear (M44).
-      const solidGeometry = marinaGeometry(state.harbour.layout, state.harbour.traffic);
-      const solid = solidAround(
-        state.harbour.place,
-        state.boat.eastM,
-        state.boat.northM,
-        solidGeometry,
-      );
+      // A real area has no made-up marina (PHASE_REAL_AREA_SPEC 4.4): nothing of it is solid there.
+      const solidGeometry = area.marina
+        ? marinaGeometry(state.harbour.layout, state.harbour.traffic)
+        : null;
+      const solid = solidGeometry
+        ? solidAround(state.harbour.place, state.boat.eastM, state.boat.northM, solidGeometry)
+        : { marina: false, bay: false };
       // On Hard, the neighbours' bow lines (PHASE10_SPEC 17.4): the propeller over one in gear
       // fouls like a slack line; the keel or rudder over one is a contact report.
       const hardLines = solid.marina && state.exercise?.options.level === 'hard';
-      const catches = hardLines ? bowLinesUnder(state.boat, bowLines(solidGeometry)) : NO_CATCHES;
+      const catches =
+        hardLines && solidGeometry
+          ? bowLinesUnder(state.boat, bowLines(solidGeometry))
+          : NO_CATCHES;
       const overBowLine = catches.some((c) => c.part === 'saildrive');
       let lines = state.lines;
       if (lines.lines.length > 0 || lines.crew !== null || lines.foulS !== 0 || overBowLine) {
@@ -1409,7 +1413,8 @@ function reduceAction(state: AppState, action: Action): AppState {
                   anchor: windlassed,
                   place: state.harbour.place,
                   bay: solid.bay,
-                  obstacles: solid.marina ? marinaObstacles(solidGeometry) : NO_OBSTACLES,
+                  obstacles:
+                    solid.marina && solidGeometry ? marinaObstacles(solidGeometry) : NO_OBSTACLES,
                   fenders: { out: state.harbour.fendersOut, lost: state.harbour.fendersLost },
                   lines: lines.lines,
                 })

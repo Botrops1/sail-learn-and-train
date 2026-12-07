@@ -589,7 +589,7 @@ export function linesFromLink(
   data: BoatData = hanse508,
   areaData: AreaData = area,
 ): MooringLine[] {
-  if (placeKind(harbour.place, areaData) === 'open') return [];
+  if (placeKind(harbour.place, areaData) === 'open' || !areaData.marina) return [];
   const marina = harbour.place === 'marina';
   const geometry = marinaGeometry(harbour.layout, harbour.traffic, areaData);
   const inputs: LinesInputs = {

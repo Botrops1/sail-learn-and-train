@@ -171,6 +171,8 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
     ) {
       return;
     }
+    // No lines in a real area (no made-up marina or bay): the rows stay hidden.
+    if (!area.marina) return;
     const inputs = linesInputs(state);
     const line = state.lines.lines.find((candidate) => candidate.code === code);
     const walking = state.lines.crew?.code === code ? state.lines.crew : null;

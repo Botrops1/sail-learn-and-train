@@ -135,6 +135,8 @@ const world = (east: number, north: number, height: number): Vec3 => [north, hei
  * berth's lazy line waiting on the quay face and the bottom at half opacity until it is taken.
  */
 export function buildMooringLines(areaData: AreaData = area): MooringLines {
+  // No lines in an area without the made-up marina (a real area).
+  if (!areaData.marina) return { object: new THREE.Group(), update: () => undefined };
   const h = SCENE.harbour.lines;
   const object = new THREE.Group();
   object.name = 'mooringLines';
