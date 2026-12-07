@@ -458,8 +458,8 @@ Done when the real shore shows houses, bigger buildings, trees, bushes and stone
 2. **Buildings are boxes of the right size and turn** with a tile roof (small) or a flat roof (big); the height comes from the map where it has one.
 3. **Trees, bushes and stones are scattered by the kind of land the map shows**, with a sparse mix on the rest of the land, seeded by place so they never jump.
 4. **Two new Learn entries** (buildings; trees and bushes), drafts; stones name the shore.
-6. **An offline way for the land data** (7b.2), because Overpass could not answer the buildings query.
 5. **Three kinds of tree** (broad trees, umbrella pines, cypresses) and **stones along the waterline**, asked by the owner while the map data was downloading.
+6. **An offline way for the land data** (7b.2), because Overpass could not answer the buildings query.
 
 ## 8. M127: Touching land and the bottom
 
