@@ -4613,7 +4613,8 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   font-weight: 600;
 }
 
-.boat-select {
+.boat-select,
+.area-select {
   width: 100%;
   min-height: var(--touch);
   margin: 0 0 6px;
@@ -4625,7 +4626,8 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   font: inherit;
 }
 
-.boat-select:focus-visible {
+.boat-select:focus-visible,
+.area-select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
