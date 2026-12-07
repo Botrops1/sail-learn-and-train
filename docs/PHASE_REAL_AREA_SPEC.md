@@ -460,6 +460,8 @@ Done when the real shore shows houses, bigger buildings, trees, bushes and stone
 4. **Two new Learn entries** (buildings; trees and bushes), drafts; stones name the shore.
 5. **Three kinds of tree** (broad trees, umbrella pines, cypresses) and **stones along the waterline**, asked by the owner while the map data was downloading.
 6. **An offline way for the land data** (7b.2), because Overpass could not answer the buildings query.
+7. **The land file is kept whole** (1.2 MB, about 450 KB compressed, loaded only in the real area): buildings up to 1 km from the coast stay, so the hills behind the shore are not bare.
+8. **The two Learn entries stay drafts** until a sailor checks them.
 
 ## 8. M127: Touching land and the bottom
 
