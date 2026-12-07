@@ -544,8 +544,8 @@ const BOAT_PROBLEMS_SHOWN = 5;
 function startOnBoat(store: Store, id: string): void {
   openAfterReload('settings');
   const { language } = store.getState().settings;
-  const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${id}`;
-  const langKey = language === 'en' ? '' : `&lang=${language}`;
+  const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${encodeURIComponent(id)}`;
+  const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
   const ar = isAreaId(area.id) ? areaKey(area.id) : '';
   window.location.assign(`${window.location.pathname}?v=1${ar}${boatKey}${langKey}`);
 }
