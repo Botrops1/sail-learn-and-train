@@ -12,6 +12,7 @@ import {
   type HullPart,
 } from './lowSpeed';
 import { insidePolygon, rectPolygon } from './marina';
+import { coastIndex, REAL, realDepthAt } from './realArea';
 import type { BoatState } from './motion';
 
 /**
@@ -36,6 +37,7 @@ function distanceToEdges(polygon: readonly [number, number][], x: number, y: num
 }
 
 function inBasin(eastM: number, northM: number, areaData: AreaData): boolean {
+  if (!areaData.marina) return false;
   const b = areaData.marina.basin;
   return eastM >= b.west && eastM <= b.east && northM >= b.south && northM <= b.north;
 }
@@ -47,8 +49,10 @@ function inBasin(eastM: number, northM: number, areaData: AreaData): boolean {
  * side instead of being stopped by a wall.
  */
 export function depthAt(eastM: number, northM: number, areaData: AreaData = area): number {
-  if (inBasin(eastM, northM, areaData)) return areaData.marina.depthM;
+  if (areaData.real) return realDepthAt(eastM, northM, areaData);
+  if (areaData.marina && inBasin(eastM, northM, areaData)) return areaData.marina.depthM;
   const bay = areaData.bay;
+  if (!bay) return areaData.openDepthM;
   const b = distanceToEdges(bay.coast, eastM, northM);
   if (insidePolygon(bay.coast, eastM, northM)) {
     return -Math.min(bay.landMaxHeightM, bay.landSlope * b);
@@ -66,7 +70,14 @@ export function depthAt(eastM: number, northM: number, areaData: AreaData = area
 
 /** What the bottom is made of at a map point. */
 export function seabedAt(eastM: number, northM: number, areaData: AreaData = area): SeabedType {
+  const real = areaData.real;
+  if (real) {
+    const index = coastIndex(real);
+    if (index.isLand(eastM, northM)) return 'rock';
+    return index.nearestCoast(eastM, northM, REAL.rockShoreM) ? 'rock' : 'sand';
+  }
   const bay = areaData.bay;
+  if (!bay) return 'sand';
   for (const rock of bay.rocks) {
     if (Math.hypot(eastM - rock.eastM, northM - rock.northM) <= rock.radiusM) return 'rock';
   }
@@ -75,7 +86,7 @@ export function seabedAt(eastM: number, northM: number, areaData: AreaData = are
   for (const patch of bay.weed) {
     if (Math.hypot(eastM - patch.eastM, northM - patch.northM) <= patch.radiusM) return 'weed';
   }
-  if (inBasin(eastM, northM, areaData)) return areaData.marina.seabed;
+  if (areaData.marina && inBasin(eastM, northM, areaData)) return areaData.marina.seabed;
   return 'sand';
 }
 
@@ -168,15 +179,17 @@ export function groundForces(
 
 const landCache = new WeakMap<AreaData, Obstacle[]>();
 
-/** The bay's land as obstacles for `contactForces` (id `land`, `env_shore`); the same list for the same area. */
+/** The bay's land as obstacles for `contactForces` (id `land`, `env_shore`); the same list for the same area. None in a real area (its contact comes in M127). */
 export function landObstacles(areaData: AreaData = area): Obstacle[] {
   const found = landCache.get(areaData);
   if (found) return found;
-  const built = areaData.bay.landObstacles.map((rect): Obstacle => ({
-    id: 'land',
-    partId: 'env_shore',
-    polygon: rectPolygon(rect),
-  }));
+  const built = (areaData.real ? [] : (areaData.bay?.landObstacles ?? [])).map(
+    (rect): Obstacle => ({
+      id: 'land',
+      partId: 'env_shore',
+      polygon: rectPolygon(rect),
+    }),
+  );
   landCache.set(areaData, built);
   return built;
 }

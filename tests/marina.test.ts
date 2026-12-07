@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
-import { area } from '../src/model/area';
+import { area, marinaOf } from '../src/model/area';
 import { DEFAULT_HARBOUR } from '../src/model/harbour';
 import {
   MARINA_LAYOUT_IDS,
@@ -104,8 +104,8 @@ describe('Phase 7, M42: the marina (geometry)', () => {
         const ours: Rect = {
           west: g.ourBerth.centreEastM - w / 2,
           east: g.ourBerth.centreEastM + w / 2,
-          south: area.marina.quayFaceNorthM - area.marina.sternGapM - area.marina.berthZoneM,
-          north: area.marina.quayFaceNorthM,
+          south: marinaOf().quayFaceNorthM - marinaOf().sternGapM - marinaOf().berthZoneM,
+          north: marinaOf().quayFaceNorthM,
         };
         const fixed = [g.quay, g.wall, g.pontoon, ours].map(rectPolygon);
         g.yachts.forEach((yacht, i) => {
@@ -610,8 +610,8 @@ describe("M75: the neighbours' bow lines on Hard (PHASE10_SPEC 17.4, 17.6)", () 
   });
 
   it('the model line is the drawn line', () => {
-    expect(area.marina.bowLine.deckAboveM).toBe(SCENE.harbour.hullAboveM);
-    expect(area.marina.bowLine.slope).toBe(1);
+    expect(marinaOf().bowLine.deckAboveM).toBe(SCENE.harbour.hullAboveM);
+    expect(marinaOf().bowLine.slope).toBe(1);
   });
 
   it('the saildrive, keel and rudder catch where the line is not deeper than they are', () => {

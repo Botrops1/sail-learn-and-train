@@ -1,4 +1,4 @@
-import { area as adriatic, type AreaData } from './area';
+import { area as adriatic, type AreaData, marinaOf } from './area';
 import { boat as hanse508, type BoatData } from './boat';
 import { pointToMap } from './lowSpeed';
 import { marinaGeometry, type MarinaLayoutId, type TrafficId } from './marina';
@@ -59,5 +59,5 @@ export function fendersInHintShown(
     sternEast - (west[0] + east[0]) / 2,
     sternNorth - (west[1] + east[1]) / 2,
   );
-  return distanceM <= areaData.marina.fendersHintM;
+  return distanceM <= marinaOf(areaData).fendersHintM;
 }

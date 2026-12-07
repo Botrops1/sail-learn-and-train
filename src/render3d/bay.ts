@@ -24,6 +24,7 @@ export interface Bay {
 export function buildBay(areaData: AreaData = area): Bay {
   const c = SCENE.bay;
   const bay = areaData.bay;
+  if (!bay) return { object: new THREE.Group(), update: () => undefined };
   const object = new THREE.Group();
   object.name = 'bay';
   const ringId = requirePartId('env_shore_ring');

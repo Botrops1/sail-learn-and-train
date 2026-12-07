@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, marinaOf, type AreaData } from '../model/area';
 import {
   distanceToRect,
   marinaBounds,
@@ -27,8 +27,9 @@ export interface HarbourDetail {
  * the layout or the traffic changes, and hidden beyond `maxDrawM`.
  */
 export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
+  if (!areaData.marina) return { object: new THREE.Group(), update: () => undefined };
   const h = SCENE.harbour;
-  const m = areaData.marina;
+  const m = marinaOf(areaData);
   const object = new THREE.Group();
   object.name = 'harbourDetail';
   const layoutGroup = new THREE.Group();

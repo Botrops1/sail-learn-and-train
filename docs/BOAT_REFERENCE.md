@@ -371,6 +371,9 @@ The captain's spots and walkways (`people` in `content/boat/hanse508.json`) are 
 | On the coachroof and foredeck (`coachroofSide`, `mast`, `foredeckSide`, `bow`) | beside and behind the mast by the furling gearbox; on the foredeck behind the windlass | **Assumption** |
 | One stride (`strideM`) | 1.39 m for one full walking cycle (two steps) of the figure, legs 0.85 m, thigh swing 0.42 rad | **Assumption** |
 | Walking speed (`walkSpeedMps`) | 2 m/s: a brisk walk on a moving deck, one hand for the boat (owner, PR 264: 0.8 m/s was too slow); from the winch to the bow about 9 s | **Assumption** |
+| Real area (M125) | Trogir and Split: origin 43.5145° N 16.2396° E (the western entrance of the Trogir channel); sail box 43.37–43.55° N, 16.12–16.48° E; coast, rocks and sea marks from OpenStreetMap (ODbL 1.0), depths from EMODnet Bathymetry (CC BY 4.0), fetched by `scripts/area/build.mjs` | **From data** (PHASE_REAL_AREA_SPEC 3) |
+| Real depth near the shore | at least 4 m of water away from the shore (`minDepthM`), 0.15 m deeper per metre from the coast, land at least 1 m high and 0.3 m higher per metre inland | **Assumption**: the 115 m depth grid cannot see the shore; 4 m keeps narrow channels navigable for the Hanse 508 |
+| Real seabed | rock within 15 m of the coast, sand elsewhere | **Assumption** |
 
 ## 6. Open questions for the skipper / next time aboard
 

@@ -1,3 +1,4 @@
+import { area, isRealArea, type AreaData } from '../model/area';
 import { hasFeature, type BoatData } from '../model/boat';
 import { exercisesForBoat } from '../model/exercises';
 
@@ -22,12 +23,13 @@ export function isAppMode(value: string): value is AppMode {
 
 /**
  * M113 (PHASE_DINGHY_SPEC 7.4): the modes a boat offers. All four, minus Realistic without
- * winches, minus Exercises when no exercise is written for the boat.
+ * winches, minus Exercises when no exercise is written for the boat or the area is a real one
+ * (PHASE_REAL_AREA_SPEC 6.3: the exercises are written for the practice waters).
  */
-export function modesForBoat(data: BoatData, id: string): AppMode[] {
+export function modesForBoat(data: BoatData, id: string, areaData: AreaData = area): AppMode[] {
   return APP_MODES.filter((mode) => {
     if (mode === 'realistic') return hasFeature('winches', data);
-    if (mode === 'exercise') return exercisesForBoat(id).length > 0;
+    if (mode === 'exercise') return !isRealArea(areaData) && exercisesForBoat(id).length > 0;
     return true;
   });
 }

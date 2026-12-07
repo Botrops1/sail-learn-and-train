@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, marinaOf, type AreaData } from '../model/area';
 import { boat } from '../model/boat';
 import { pointToMap } from '../model/lowSpeed';
 import { distanceToRect, marinaBounds, marinaGeometry } from '../model/marina';
@@ -218,7 +218,7 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
       const walk = near ? lazyWalk(state.lines, boatState, geometry) : null;
       walking.mesh.visible = walk !== null;
       if (walk) {
-        const m = areaData.marina;
+        const m = marinaOf(areaData);
         const a = cleatPoint(walk.from);
         const b = cleatPoint(walk.to);
         const hand: Vec3 = [
@@ -250,7 +250,7 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
       const showWaiting = near && !onCodes.has('ll');
       waiting.mesh.visible = showWaiting;
       if (showWaiting) {
-        const m = areaData.marina;
+        const m = marinaOf(areaData);
         const [sinkerEast, sinkerNorth, sinkerHeight] = geometry.ourSinker;
         const edge = world(sinkerEast, m.quayFaceNorthM, m.quayHeightM);
         const foot = world(sinkerEast, m.quayFaceNorthM, -m.depthM);

@@ -192,7 +192,8 @@ describe('languages (PHASE4_SPEC 9.3)', () => {
       for (const status of statuses) {
         expect(strings[`learn.status.${status}`], `${code}/${status}`).toBeDefined();
       }
-      for (const id of Object.keys(AREAS))
+      // The real area is not in AREAS (its file loads only when used): its name is checked too.
+      for (const id of [...Object.keys(AREAS), 'trogir'])
         expect(strings[`area.${id}`], `${code}/${id}`).toBeDefined();
     }
   });

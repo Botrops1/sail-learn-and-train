@@ -1,13 +1,16 @@
 import adriatic from '../../content/areas/adriatic.json';
 import type { HorizonLandData } from './horizonLand';
 import type { MarinaLayoutId } from './marina';
-import type { PlaceId } from './places';
+import type { PlaceId, PlaceKind } from './places';
+import type { RealAreaData } from './realArea';
 import type { SeabedType } from './seabed';
 import type { SeaSetting } from './waves';
 
 /** One place the boat can be put in (M42, PHASE7_SPEC 8.2): open water has a position, the others a sea. */
 export interface PlaceData {
   id: PlaceId;
+  /** How the place behaves (PHASE_REAL_AREA_SPEC 2): open water, the marina's layout, or a bay start. */
+  kind: PlaceKind;
   eastM?: number;
   northM?: number;
   headingDeg?: number;
@@ -86,13 +89,42 @@ export interface BayData {
 /** A sailing area's data (content/areas/<id>.json; PHASE3_SPEC 6.2, PHASE7_SPEC 8.2). */
 export type AreaData = Omit<typeof adriatic, 'places' | 'marina' | 'bay' | 'horizonLand'> & {
   places: PlaceData[];
-  marina: MarinaData;
-  bay: BayData;
-  horizonLand: HorizonLandData;
+  /** The made-up marina, bay and far land (absent in a real area, PHASE_REAL_AREA_SPEC 3.3). */
+  marina?: MarinaData;
+  bay?: BayData;
+  horizonLand?: HorizonLandData;
+  /** A real area's map data (PHASE_REAL_AREA_SPEC 3.3). */
+  real?: RealAreaData;
 };
 export const AREAS: Readonly<Record<string, AreaData>> = {
   adriatic: adriatic as unknown as AreaData,
 };
-export const DEFAULT_AREA_ID = 'adriatic';
-/** The area in use (the only one in Phase 3). */
-export const area: AreaData = adriatic as unknown as AreaData;
+export const DEFAULT_AREA_ID: AreaId = 'adriatic';
+/** Every area the app knows (PHASE_REAL_AREA_SPEC 2); the real ones are loaded only when used. */
+export const AREA_IDS = ['adriatic', 'trogir'] as const;
+export type AreaId = (typeof AREA_IDS)[number];
+export function isAreaId(value: string): value is AreaId {
+  return (AREA_IDS as readonly string[]).includes(value);
+}
+/** The area in use: the Adriatic unless `useArea` ran. A live binding: read it at call time, never copy it. */
+export let area: AreaData = adriatic as unknown as AreaData;
+/** Puts an area in place (main.ts, before the app's modules load). */
+export function useArea(data: AreaData): void {
+  area = data;
+}
+/** True for an area built from real map data. */
+export function isRealArea(a: AreaData = area): boolean {
+  return a.real !== undefined;
+}
+
+/** The area's made-up marina. Throws in an area without one: callers check the place's kind or `isRealArea` first. */
+export function marinaOf(a: AreaData = area): MarinaData {
+  if (!a.marina) throw new Error(`The area ${a.id} has no marina`);
+  return a.marina;
+}
+
+/** The area's made-up bay. Throws in an area without one: callers check first. */
+export function bayOf(a: AreaData = area): BayData {
+  if (!a.bay) throw new Error(`The area ${a.id} has no bay`);
+  return a.bay;
+}

@@ -1,5 +1,6 @@
 import { BUILD_INFO, ISSUES_URL, REPO_URL } from '../app/buildInfo';
 import { versionLine } from '../app/buildChannel';
+import { setChosenArea } from '../app/areaStore';
 import { removeBoat, saveBoat, setChosenBoat, storedBoats } from '../app/boatStore';
 import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
@@ -14,6 +15,7 @@ import {
   builtInBoat,
   hasFeature,
 } from '../model/boat';
+import { area, AREA_IDS, DEFAULT_AREA_ID, isAreaId, type AreaId } from '../model/area';
 import { checkBoatProfile, makeBoatProfile } from '../model/boatProfile';
 import { LANGUAGES, languageName } from '../model/languages';
 import type { KeyHelp } from './keyHelp';
@@ -119,6 +121,13 @@ export function createSettingsContent(
       el('p', { class: 'disclaimer', 'data-testid': 'disclaimer' }, [t('footer.disclaimer')]),
       el('p', { class: 'about-note', 'data-testid': 'privacy-note' }, [t('footer.privacy')]),
       el('p', { class: 'about-note', 'data-testid': 'maker-note' }, [t('footer.maker')]),
+      ...(area.real
+        ? [
+            el('p', { class: 'about-note', 'data-testid': 'area-credits' }, [
+              `${t('area.credits', { credits: area.real.credits.join('; ') })} ${t('area.notForNavigation')}`,
+            ]),
+          ]
+        : []),
       el(
         'a',
         {
@@ -482,6 +491,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     languageGroup,
     buildKeysField(keyHelp),
     buildSoundField(),
+    buildAreaField(store),
     buildBoatField(store),
     ...(hasFeature('gennaker') ? [gennakerField] : []),
     labelsField,
@@ -536,13 +546,47 @@ function builtInName(id: string): string {
 /** How many problems of a bad profile the Boat field lists. */
 const BOAT_PROBLEMS_SHOWN = 5;
 
-/** Starts the app fresh on another boat: nothing of the old boat's state carries over, only the language (PHASE8_SPEC 16.5). */
-function startOnBoat(store: Store, id: string): void {
+/** The link of a fresh start: the area (first), the boat and the language; nothing else carries over. */
+function freshStart(store: Store, areaId: string, boatChoice: string): void {
   openAfterReload('settings');
   const { language } = store.getState().settings;
-  const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${id}`;
+  const areaKey = areaId === DEFAULT_AREA_ID ? '' : `&ar=${areaId}`;
+  const boatKey = boatChoice === HANSE_508.meta.id ? '' : `&boat=${boatChoice}`;
   const langKey = language === 'en' ? '' : `&lang=${language}`;
-  window.location.assign(`${window.location.pathname}?v=1${boatKey}${langKey}`);
+  window.location.assign(`${window.location.pathname}?v=1${areaKey}${boatKey}${langKey}`);
+}
+
+/** Starts the app fresh on another boat: nothing of the old boat's state carries over, only the area and the language (PHASE8_SPEC 16.5). */
+function startOnBoat(store: Store, id: string): void {
+  freshStart(store, area.id, id);
+}
+
+/** Starts the app fresh in another sailing area, with the same boat and language (PHASE_REAL_AREA_SPEC 6.5). */
+function startOnArea(store: Store, id: AreaId): void {
+  freshStart(store, id, boatId);
+}
+
+/** Settings → Area (PHASE_REAL_AREA_SPEC 6.5): the made-up practice waters or a real map. */
+function buildAreaField(store: Store): HTMLElement {
+  const select = el(
+    'select',
+    { class: 'boat-select', 'aria-label': t('area.label'), 'data-testid': 'area-select' },
+    AREA_IDS.map((id) => el('option', { value: id }, [t(`area.${id}`)])),
+  );
+  select.value = area.id;
+  const hint = el('p', { class: 'hint', 'data-testid': 'area-hint' }, [
+    t(`area.${isAreaId(area.id) ? area.id : DEFAULT_AREA_ID}.desc`),
+  ]);
+  select.addEventListener('change', () => {
+    if (!isAreaId(select.value)) return;
+    setChosenArea(select.value);
+    startOnArea(store, select.value);
+  });
+  return el('div', { class: 'field', 'data-testid': 'area-field' }, [
+    el('p', { class: 'field-title' }, [t('settings.area')]),
+    select,
+    hint,
+  ]);
 }
 
 /**

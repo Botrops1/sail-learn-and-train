@@ -1,8 +1,9 @@
 import type { AppState, Store } from '../app/store';
 import { MARINA_LAYOUT_IDS, TRAFFIC_IDS } from '../model/marina';
-import { PLACE_IDS } from '../model/places';
+import { isRealArea } from '../model/area';
+import { placeIds, placeKind } from '../model/places';
 import { el } from './dom';
-import { t } from './i18n';
+import { placeName, t } from './i18n';
 
 /** A row of buttons, one pressed (the same look as the autopilot's modes). */
 function choiceRow<T extends string>(
@@ -54,8 +55,8 @@ export function createPlacePanel(store: Store): HTMLElement[] {
     'place-choice',
     'place',
     t('place.label'),
-    PLACE_IDS,
-    (id) => t(`place.${id}`),
+    placeIds(),
+    (id) => placeName(id),
     (place) => store.dispatch({ type: 'goToPlace', place }),
   );
   const layouts = choiceRow(
@@ -91,11 +92,14 @@ export function createPlacePanel(store: Store): HTMLElement[] {
     places.sync(place);
     layouts.sync(layout);
     traffic.sync(level);
-    layouts.row.hidden = place !== 'marina';
-    traffic.row.hidden = place !== 'marina';
-    arrow.hidden = place !== 'marina';
+    const marina = placeKind(place) === 'marina';
+    layouts.row.hidden = !marina;
+    traffic.row.hidden = !marina;
+    arrow.hidden = !marina;
     arrowBox.checked = state.harbour.berthArrow;
-    status.textContent = t(`place.status.${place}`);
+    // The status lines describe the practice waters' places; a real area's places have none.
+    status.hidden = isRealArea();
+    status.textContent = isRealArea() ? '' : t(`place.status.${placeKind(place)}`);
   };
   store.subscribe(sync);
   sync(store.getState());

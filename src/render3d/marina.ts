@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, marinaOf, type AreaData } from '../model/area';
 import {
   distanceToRect,
   marinaBounds,
@@ -61,6 +61,7 @@ export interface Marina {
  * is hidden by itself when the marina is far: the raycaster ignores a parent's visibility.
  */
 export function buildMarina(areaData: AreaData = area): Marina {
+  if (!areaData.marina) return { object: new THREE.Group(), update: () => undefined };
   const h = SCENE.harbour;
   const object = new THREE.Group();
   object.name = 'marina';
@@ -92,7 +93,7 @@ export function buildMarina(areaData: AreaData = area): Marina {
     side: THREE.DoubleSide,
   });
 
-  const m = areaData.marina;
+  const m = marinaOf(areaData);
   let bounds: Rect = marinaBounds(marinaGeometry('medium', 'half', areaData));
 
   /** A box over a map rectangle from `belowM` under the water to `aboveM` above it. */

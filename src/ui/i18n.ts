@@ -1,4 +1,5 @@
 import en from '../../content/lang/en/ui.json';
+import { area } from '../model/area';
 import { DEFAULT_LANGUAGE, UI_STRINGS, isLanguage } from '../model/languages';
 import { partInfo, type PartInfo } from '../model/registry';
 
@@ -42,4 +43,12 @@ export function formatThousands(value: number): string {
   const [sign, digits] =
     value < 0 ? ['-', String(Math.round(-value))] : ['', String(Math.round(value))];
   return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+}
+
+/** A place's name (PHASE_REAL_AREA_SPEC 4.2): `place.<area>.<id>` when it exists, else `place.<id>` (the Adriatic's keys). */
+export function placeName(id: string): string {
+  const own = `place.${area.id}.${id}`;
+  if (own in en) return t(own as StringKey);
+  const shared = `place.${id}`;
+  return shared in en ? t(shared as StringKey) : id;
 }

@@ -734,6 +734,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | number.thousandsSeparator | , | U+00A0 |
 | clock.date | {weekday} {day} {month} {year} | {weekday} {day}. {month} {year} |
 | area.adriatic | Adriatic (Split) | Adriaterhavet (Split) |
+| settings.area | Area | Farvann |
+| area.label | Sailing area | Seilingsområde |
+| area.trogir | Trogir and Split (real map) | Trogir og Split (ekte kart) |
+| area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Øvingsfarvann: en oppdiktet marina og bukt, brukt av alle øvelsene. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Den ekte kysten, dybdene, bøyene og fyrene mellom Trogir, Split og øyene, fra åpne kartdata. Bare fri seiling, ingen øvelser. |
+| area.credits | Map data: {credits}. | Kartdata: {credits}. |
+| area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Bare til øving, ikke til navigasjon: dybder og merker er omtrentlige. |
 | quote.label | “{text}” | «{text}» |
 | map.scale | {metres} m | {metres} m |
 | settings.button | Settings | Innstillinger |
@@ -998,6 +1005,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | place.open | Open water | Åpent vann |
 | place.marina | Marina | Marina |
 | place.bay | Bay | Bukt |
+| place.trogir.trogir | Trogir | Trogir |
+| place.trogir.channel | Split channel | Splitkanalen |
+| place.trogir.saldun | Saldun bay (Čiovo) | Saldun-bukta (Čiovo) |
+| place.trogir.necujam | Nečujam bay (Šolta) | Nečujam-bukta (Šolta) |
 | place.layout | Marina layout | Marinaoppsett |
 | place.layout.tight | Tight | Trangt |
 | place.layout.medium | Medium | Middels |

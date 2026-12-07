@@ -1,0 +1,45 @@
+{
+  "id": "trogir",
+  "origin": { "latitudeDeg": 43.5145, "longitudeDeg": 16.2396 },
+  "sailBox": { "south": 43.37, "west": 16.12, "north": 43.55, "east": 16.48 },
+  "dataBox": { "south": 43.35, "west": 16.1, "north": 43.57, "east": 16.5 },
+  "farBox": { "south": 43.1, "west": 15.8, "north": 43.8, "east": 16.9 },
+  "grid": { "cols": 384, "rows": 211 },
+  "farGrid": { "cols": 132, "rows": 84 },
+  "simplifyM": 5,
+  "minRingAreaM2": 200,
+  "places": [
+    {
+      "id": "trogir",
+      "kind": "bay",
+      "latitudeDeg": 43.5145,
+      "longitudeDeg": 16.2396,
+      "headingDeg": 90,
+      "sea": "sheltered"
+    },
+    {
+      "id": "channel",
+      "kind": "open",
+      "latitudeDeg": 43.4337,
+      "longitudeDeg": 16.3017,
+      "headingDeg": 0
+    },
+    {
+      "id": "saldun",
+      "kind": "bay",
+      "latitudeDeg": 43.49629,
+      "longitudeDeg": 16.24642,
+      "headingDeg": 180,
+      "sea": "sheltered"
+    },
+    {
+      "id": "necujam",
+      "kind": "bay",
+      "latitudeDeg": 43.38761,
+      "longitudeDeg": 16.31774,
+      "headingDeg": 180,
+      "sea": "sheltered"
+    }
+  ],
+  "copyFrom": "adriatic"
+}

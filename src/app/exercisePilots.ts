@@ -1,5 +1,5 @@
 import { wrap180 } from '../model/angles';
-import { area } from '../model/area';
+import { marinaOf } from '../model/area';
 import type { ControlId } from '../model/controls';
 import { atBoard, type DinghyCommand } from '../model/dinghy';
 import { boatPoint, exerciseDef, twaSignedDeg, type ExerciseLevel } from '../model/exercises';
@@ -88,7 +88,7 @@ export function enterPilot(_level: ExerciseLevel, opts: { skipFenders?: boolean 
     // PHASE10_PHONE_SPEC 3.5: a fresh pilot starts in the phase its step needs.
     if (phase === -1) phase = [0, 0, 4, 6, 6, 8][s.exercise.step] ?? 0;
     const c = marinaGeometry(s.harbour.layout, s.harbour.traffic).ourBerth.centreEastM;
-    const gap = area.marina.quayFaceNorthM - stern(s)[1];
+    const gap = marinaOf().quayFaceNorthM - stern(s)[1];
     const v = s.boat.speedMps;
     const keep = (state: AppState, lat = true): AppState => {
       const e = stern(state)[0] - c;
@@ -291,7 +291,7 @@ export function sternAnchorPilot(): Pilot {
     const run = s.exercise;
     if (run === null) return s;
     const c = marinaGeometry(s.harbour.layout, s.harbour.traffic).ourBerth.centreEastM;
-    const gap = area.marina.quayFaceNorthM - stern(s)[1];
+    const gap = marinaOf().quayFaceNorthM - stern(s)[1];
     const v = s.boat.speedMps;
     const keep = (state: AppState): AppState => {
       const e = stern(state)[0] - c;

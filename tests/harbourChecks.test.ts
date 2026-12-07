@@ -3,7 +3,7 @@ import { actionText } from '../src/ui/exerciseDebrief';
 import { shownTarget, stepExercise } from '../src/app/exerciseRun';
 import { exerciseStartLink, parseUrlState } from '../src/app/urlState';
 import { initialState, reduce, type AppState } from '../src/app/store';
-import { area } from '../src/model/area';
+import { marinaOf } from '../src/model/area';
 import { scopeNeededM } from '../src/model/anchor';
 import { depthAt } from '../src/model/seabed';
 import { setLanguage } from '../src/ui/i18n';
@@ -97,7 +97,7 @@ describe('M74 checks (16.7 test 2)', () => {
     expect(pass({ anchor: { scopeOk: true } }, anchored(50))).toBe(true);
     expect(pass({ anchor: { scopeOk: true } }, anchored(40))).toBe(false);
     expect(pass({ anchor: { phase: ['set'], chainOutM: [45, 60] } }, anchored(50))).toBe(true);
-    expect(area.marina.quayFaceNorthM).toBe(1500);
+    expect(marinaOf().quayFaceNorthM).toBe(1500);
   });
 
   it('a source without harbour, lines or anchor fails those fields', () => {

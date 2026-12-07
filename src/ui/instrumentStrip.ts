@@ -1,3 +1,5 @@
+import { isRealArea } from '../model/area';
+import { placeKind } from '../model/places';
 import type { AppState, Store } from '../app/store';
 import { compassDeg, mpsToKn, wrap180 } from '../model/angles';
 import { SAIL_LEARN, wornSail } from '../model/alerts';
@@ -219,8 +221,9 @@ export function createInstrumentStrip(
     const running = state.engine.running;
     setText(engine, running ? t('instruments.engine', { rpm: rpmNumber(state.engine.rpm) }) : '');
     engine.hidden = !running;
-    // The sounder under the hull shows in the marina and the bay, also held still (the depth where she lies).
-    const sounding = state.harbour.place !== 'open';
+    // The sounder under the hull shows in the marina and the bay, also held still (the depth where
+    // she lies), and everywhere in a real area.
+    const sounding = isRealArea() || placeKind(state.harbour.place) !== 'open';
     if (sounding) {
       const metres = depthAt(...pointToMap(boat, boatData.hull.saildrive.x, 0));
       setText(depth, t('instruments.depth', { m: metres.toFixed(1) }));

@@ -4,7 +4,7 @@ Where things are, so a session can go straight to the right file instead of sear
 
 ## How a frame runs
 
-`src/main.ts` puts the chosen or linked boat in place (`useBoat`), then loads the app → `app/app.ts` builds the layout, the 3D scene and the panel, then runs the frame loop: each `requestAnimationFrame` dispatches `{ type: 'step', dt }` to the store (`app/store.ts`), which advances the pure model (`model/sim.ts` and the sailing modules, order in PHASE2_SPEC 4.2); then the renderers and panels read the new state.
+`src/main.ts` puts the chosen or linked boat in place (`useBoat`) and the sailing area (`useArea`, loading a real area's file), then loads the app → `app/app.ts` builds the layout, the 3D scene and the panel, then runs the frame loop: each `requestAnimationFrame` dispatches `{ type: 'step', dt }` to the store (`app/store.ts`), which advances the pure model (`model/sim.ts` and the sailing modules, order in PHASE2_SPEC 4.2); then the renderers and panels read the new state.
 
 The 3D view fills the page; over it sit the chip row, the mini-map, the time widget and the info card. The panel is a sheet with five tabs on a phone (`ui/sheet.ts`, `ui/panelTabs.ts`), replaced on a computer or tablet by the console, a band of blocks with a menu and a drawer (`ui/console.ts`, `ui/panel.ts`); its content is a list of sections ordered and opened by the mode (`ui/modes.ts`). UI code only dispatches actions; it never changes state directly. `src/style.css` holds all the styles. `app/urlSync.ts` writes the state into the address bar.
 
@@ -22,17 +22,19 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `lang/<code>/ui.json` | UI strings of one language, read through `t()`; every language has the same keys as `en`, in the same order. |
 | `lang/latin-words.json` | The Latin words allowed on a Russian screen (instrument letters, makers, quoted foreign words). |
 | `lang/<code>/glossary.json` | The Learn entries of one language by registry id. `en` is the source; `ru` is an AI draft. A key `<id>@<boat>` is a boat's own text for an entry. Read through `model/glossary.ts`. |
-| `areas/adriatic.json` | A sailing area: position, time zone, fetch per Waves setting, practice buoys, default clock, local winds, places, marina and bay. Loaded by id (`model/area.ts`). |
+| `areas/adriatic.json` | A sailing area: position, time zone, fetch per Waves setting, practice buoys, default clock, local winds, places with their kinds, marina and bay. The default area (`model/area.ts`). |
+| `areas/trogir.json` | The real area Trogir and Split, written by `npm run area:build -- trogir` (never by hand): places, credits, coast rings, depth grids, rocks and sea marks. Loaded by `main.ts` only in that area. |
 
 ## `src/app/` (state and wiring)
 
 | File | What |
 |---|---|
 | `app.ts` | Builds everything, runs the frame loop, FPS and frame times for the debug overlay; shows the note for a link to a boat not on this device. |
+| `areaStore.ts` | The sailing area to start in: `chosenArea`, `setChosenArea` (`localStorage`), `linkAreaId` (the link's `ar`), `startAreaId`. Imports only `model/area`, because `main.ts` reads it first. |
 | `boatStore.ts` | The imported boats on this device (`localStorage`): `storedBoats`, `saveBoat`, `removeBoat`, `chosenBoat`, `setChosenBoat`, `linkBoatId`, `startBoatId`. Imports only `model/boat` and `model/boatProfile`, because `main.ts` reads it first. |
 | `store.ts` | The single store: `AppState`, all actions, the `step` order. `reduce` cuts a fast time-lapse frame into slices and applies a step's speed-up; the `demo` action replays a pilot without logging it. |
 | `activity.ts` | What you are doing (pure): `Activity` (Learn, Sail freely, Exercise), its mode for a ropes mode, `sailingInPlace` (Sail freely at the marina or in the bay) and the activities a boat offers. |
-| `appMode.ts` | `AppMode` (`learn`, `easy`, `realistic`, `exercise`) and `modesForBoat`, the modes a boat offers. |
+| `appMode.ts` | `AppMode` (`learn`, `easy`, `realistic`, `exercise`) and `modesForBoat`, the modes a boat offers (no exercises in a real area). |
 | `exerciseRun.ts` | The coach, pure: `ExerciseRun`, `newRun`, `startRun`, `stepExercise` (a step's check and hold), mistakes from alerts and held conditions, waypoints and `restoreWaypoint`, the action log, run events (tack, gybe, gusts), crew and level options, the demo and a step's speed-up. |
 | `exerciseBar.ts` | The step bar's pure part: which control rows a step shows (`barRowsFor`), which row an action works (`barRowOf`), the gennaker rows, the dinghy's rows (sit, centreboard, capsize steps), Realistic-ropes rows and stations. |
 | `consoleTargets.ts` | What an exercise step outlines on the console (pure): the step's bar rows, Realistic rope rows turned into their clutches or winch leads, and the sails strip and wind compass for the trim and wind-angle checks. |
@@ -63,9 +65,10 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `thrusters.ts`, `harbourForces.ts` | The bow and stern thruster as numbers (a boat may have none, one or both); `harbourForces` builds the `external` force function `stepBoat` calls every substep (thrusters, contact, lines, ground, chain). |
 | `contact.ts` | Contact as numbers: the hull's contact points, spring-damper `contactForces`, severity, one damage report per new contact (merged within 3 s), fenders torn off at speed. |
 | `mooringLines.ts` | Mooring lines as numbers: springs that pull only when stretched, line commands (take, tighten, ease, let go), the crew task, a line round the propeller, the bay's bow and shore lines. |
-| `seabed.ts` | The bay as numbers: water depth, bottom kind, ground forces on a keel that is too deep, the shore as obstacles. |
+| `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay, or a real area through `realArea.ts`), ground forces on a keel that is too deep, the bay's shore as obstacles. |
+| `realArea.ts` | A real area's data types and rules (`REAL`): the decoded depth grid, the coast index (land test, nearest coast), and the depth from grid and coast. |
 | `anchor.ts` | The anchor and windlass as numbers: `AnchorState`, the chain's pull and curve, holding by bottom and scope, windlass motion, dragging and the alarm. |
-| `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the places and where the boat starts in each. |
+| `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the area's places, their kinds and where the boat starts in each. |
 | `harbour.ts` | `HarbourState`: fenders out or in, place, marina layout and traffic, fenders lost, and the hints for fenders and fenders-in. |
 | `controls.ts`, `settings.ts`, `steering.ts`, `wind.ts` | Control targets, settings, wheel/rudder, test-wind helpers. |
 | `boomSolver.ts`, `pitchLimits.ts`, `mainsheet.ts`, `mainFurl.ts` | Mainsail and boom: free angle, vang/topping-lift limits, German mainsheet, in-mast furling. |
@@ -98,7 +101,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `windModes.ts`, `timeScale.ts` | Steady/gusty/shifty/building/dying/scripted wind and the local wind ids; the time scales (with the time-lapse ones), where the speed part shows and where Pause is replaced by "Held still". |
 | `localWinds.ts` | The Adriatic's local winds as functions of the clock (`localWindMean`, `windMean`, `trueWind`, `localHourOf`) and the scripted wind's timetable (`scriptMean`). |
 | `pointsOfSail.ts`, `mapFrame.ts`, `track.ts` | Map helpers: points of sail (and `pointOfSailArcs`, the mini-map's ring of arcs), map frame (`mapToBoat`/`boatToMap`, water shift), the track. |
-| `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area's data. |
+| `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area in use (`area`, `useArea`, `isRealArea`) and its data. |
 | `clock.ts`, `sun.ts` | The on-board clock (UTC ms, local and summer time, the `clk` link form) and the sun (height, direction, sunrise and sunset). |
 | `windOnWater.ts` | How many white horses a wind makes, the gust profile upwind, and where the practice buoys are relative to the boat. |
 
@@ -201,7 +204,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `stepCard.ts` | The one card over the 3D view while an exercise runs: Now you, Step done, mistake, stopped, done, the running step with its fold, the hold ring, the live target rows; on the console it is the right column (from the top down to the chip row; an open drawer stands under it) with ▶ Show me and Stop watching beside the step, and Enter for Show me. |
 | `exerciseDemo.ts` | The pilot of Watch and Show me (a closure, never in `AppState`); `app.ts` calls `frame()` before each part of a frame; lets go of held buttons when a demo ends. |
 | `exercisePanel.ts`, `exerciseDebrief.ts` | The Exercises section: the list (groups, place lines, Watched marks), the setup card (crew, level, start time, Watch it or Do it myself), the step, mistake, failed and done cards, waypoints; `exerciseDebrief.ts` draws the debrief. |
-| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing: buoys, the marina, breakwater and buildings, the seabed, rocks, rings, gust bands, the point-of-sail ring and the anchor sign; taps name what they hit; `__sailMap` for the checks. |
+| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing: buoys, the marina, breakwater and buildings, the seabed, a real area's coast line, rocks, rings, gust bands, the point-of-sail ring and the anchor sign; taps name what they hit; `__sailMap` for the checks. |
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |
@@ -215,6 +218,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 - `scripts/check.mjs` (types in `check.d.mts`): `npm run check` runs typecheck, lint, format, tests and build with each step's output captured, one line per step, the last 80 lines of the first step that fails; `--from <step>` starts later. `scripts/quiet-log.mjs` (types in `quiet-log.d.mts`): `shots.mjs` holds back the lines of a scene, a tap sweep or a live group and prints them only if it went wrong; `tests/quietChecks.test.ts` tests both.
 - `scripts/exercise-drive.mjs`: drives an exercise run from a check (read it, turn, set the controls, wait for a step) and sets the time scale, so a run that only leads to the state a check looks at goes at ×16 (a scripted pilot at ×4).
 - `scripts/budget.mjs`: the `budget` browser check run on every PR: draw calls and triangles in each preset view, both details, Easy and Realistic ropes, against `BUDGET`. `scripts/a11y-audit.mjs`: accessibility audit. `scripts/visual-shots.mjs`: detail-level close-ups. `scripts/compare/`: model against a reference sketch.
+- `scripts/area/build.mjs` (with `tiff.mjs`, types in `.d.mts`, config `<id>.config.json`): `npm run area:build -- <id>` fetches the coast and sea marks (Overpass) and the depths (EMODnet) and writes `content/areas/<id>.json`; `tests/areaBuild.test.ts` tests its steps.
 - `scripts/review-doc.mjs` (types in `review-doc.d.mts`): `npm run review-doc -- <code>` writes the review document for a sailor who reads one language (`docs/review/<code>.md`, `<code>-ui.md` and `<code>-exercises.md`: ru, de, no); `tests/glossary.test.ts` fails when the committed files are out of date. `docs/LANGUAGES.md`: how to add a language.
 - `scripts/ci-shots.mjs` (types in `ci-shots.d.mts`, tests in `tests/ciRetry.test.ts`): runs one browser part of CI and, if it fails, runs only the groups that failed once more (`shots.mjs` writes them to `SHOTS_FAILED_FILE`); a pass the second time is green with a "Flaky check" warning and a record. `scripts/flaky-report.mjs` (types in `flaky-report.d.mts`): turns the records into the `browser-checks` summary and, in `nightly.yml`, into the issue "Flaky check: <group>".
 - `scripts/ci-plan.mjs` (types in `ci-plan.d.mts`, tests in `tests/ciPlan.test.ts`): plans the browser checks of CI (live groups, docs-only PRs, groups by changed path, packing into parts, the matrix); the `plan` job runs its command line.

@@ -35,21 +35,28 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
   const basinMaterial = new THREE.MeshStandardMaterial({ color: c.mudColour, roughness: 1 });
 
   const terrainRect: Rect = c.terrain;
-  const basin = areaData.marina.basin;
-  const basinPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(basin.north - basin.south, basin.east - basin.west),
-    basinMaterial,
-  );
-  // PlaneGeometry lies in x–y facing +z: turn it flat, facing up, with x = north and y(plane) = east.
-  basinPlane.rotation.x = -Math.PI / 2;
-  basinPlane.rotation.z = -Math.PI / 2;
-  basinPlane.position.set(
-    (basin.north + basin.south) / 2,
-    -areaData.marina.depthM,
-    (basin.east + basin.west) / 2,
-  );
-  basinPlane.userData = { partId: requirePartId('env_seabed') };
-  object.add(basinPlane);
+  // The marina's mud basin, where the area has the made-up marina.
+  const marina = areaData.marina;
+  let basinPlane: THREE.Mesh | null = null;
+  let basinRect: Rect | null = null;
+  if (marina) {
+    const basin = marina.basin;
+    basinPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(basin.north - basin.south, basin.east - basin.west),
+      basinMaterial,
+    );
+    // PlaneGeometry lies in x–y facing +z: turn it flat, facing up, with x = north and y(plane) = east.
+    basinPlane.rotation.x = -Math.PI / 2;
+    basinPlane.rotation.z = -Math.PI / 2;
+    basinPlane.position.set(
+      (basin.north + basin.south) / 2,
+      -marina.depthM,
+      (basin.east + basin.west) / 2,
+    );
+    basinPlane.userData = { partId: requirePartId('env_seabed') };
+    basinRect = basin;
+    object.add(basinPlane);
+  }
 
   const colours = {
     sand: new THREE.Color(c.sandColour),
@@ -129,12 +136,13 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
     land = make(landIndex, requirePartId('env_shore'));
     bottom = make(bottomIndex, requirePartId('env_seabed'));
   };
-  build(detail);
+  // The made-up bay's terrain; a real area's land and bottom come in M126.
+  if (!areaData.real) build(detail);
 
   return {
     object,
     setDetail(next) {
-      if (next !== builtDetail) build(next);
+      if (next !== builtDetail && !areaData.real) build(next);
     },
     update(state) {
       const { boat } = state;
@@ -142,7 +150,9 @@ export function buildSeabed(areaData: AreaData = area, detail: Detail = 'low'): 
       const terrainNear = distanceToRect(terrainRect, boat.eastM, boat.northM) <= c.maxDrawM;
       if (land) land.visible = terrainNear;
       if (bottom) bottom.visible = terrainNear;
-      basinPlane.visible = distanceToRect(basin, boat.eastM, boat.northM) <= c.maxDrawM;
+      if (basinPlane && basinRect) {
+        basinPlane.visible = distanceToRect(basinRect, boat.eastM, boat.northM) <= c.maxDrawM;
+      }
     },
   };
 }

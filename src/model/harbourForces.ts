@@ -1,11 +1,11 @@
 import { chainForces, type AnchorState, type SeabedEnv } from './anchor';
-import { area, type AreaData } from './area';
+import { area, isRealArea, type AreaData } from './area';
 import { boat as hanse508, type BoatData } from './boat';
 import { contactForces, type FenderSet, type Obstacle } from './contact';
 import { addForces, type ExternalForces } from './lowSpeed';
 import { lineForces, type MooringLine } from './mooringLines';
 import type { BoatState } from './motion';
-import type { PlaceId } from './places';
+import { placeKind, type PlaceId } from './places';
 import { depthAt, groundForces, landObstacles, seabedAt } from './seabed';
 import { thrusterForces, type ThrusterState } from './thrusters';
 
@@ -46,7 +46,11 @@ export function harbourForces(
   data: BoatData = hanse508,
   areaData: AreaData = area,
 ): (boat: BoatState) => ExternalForces {
-  const bay = inputs.bay ?? inputs.place === 'bay';
+  const bay =
+    inputs.bay ??
+    (inputs.place !== undefined &&
+      placeKind(inputs.place, areaData) === 'bay' &&
+      !isRealArea(areaData));
   const obstacles = bay ? [...inputs.obstacles, ...landObstacles(areaData)] : inputs.obstacles;
   const anchor = inputs.anchor;
   const env = inputs.env ?? SEABED_ENV;
