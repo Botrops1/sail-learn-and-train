@@ -117,7 +117,10 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   // M104: the distant land. A child of the scene, not of the world group (which is shifted with
   // the map): it follows the camera, so it is never reached. Not in the picker or reflections.
   const horizonLand = buildHorizonLand();
-  scene.add(horizonLand.object);
+  // The real area has no made-up horizon land, marina or bay (PHASE_REAL_AREA_SPEC 4.4): their
+  // objects are built from the Adriatic's numbers but never added (M126 draws the real land).
+  const madeUp = area.real === undefined;
+  if (madeUp) scene.add(horizonLand.object);
   /** The heading the land was last drawn with (the debug probe reads it). */
   let drawnHeadingDeg = 0;
   scene.fog = new THREE.Fog(0xffffff, SCENE.fogNear, SCENE.fogFar);
@@ -202,15 +205,15 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const marks = buildMarks();
   world.group.add(marks.object);
   const marina = buildMarina();
-  world.group.add(marina.object);
+  if (madeUp) world.group.add(marina.object);
   const exerciseTarget = buildExerciseTarget();
   world.group.add(exerciseTarget.object);
   const harbourDetail = buildHarbourDetail();
-  world.group.add(harbourDetail.object);
+  if (madeUp) world.group.add(harbourDetail.object);
   const seabed = buildSeabed(undefined, detail);
-  world.group.add(seabed.object);
+  if (madeUp) world.group.add(seabed.object);
   const bay = buildBay();
-  world.group.add(bay.object);
+  if (madeUp) world.group.add(bay.object);
   const mooringLines = buildMooringLines();
   world.group.add(mooringLines.object);
   const anchorChain = buildAnchorChain(detail);
@@ -226,10 +229,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
 
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
-    marina.object,
-    harbourDetail.object,
-    seabed.object,
-    bay.object,
+    ...(madeUp ? [marina.object, harbourDetail.object, seabed.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
   ]);
@@ -983,7 +983,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       const colours = skyColours(elevationDeg);
       belowColour.copy(belowDay).lerp(belowNight, light.night);
       dome.update(camera, colours, light.skyDirection, boatState.headingDeg, belowColour);
-      horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
+      if (madeUp) horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
@@ -991,11 +991,13 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       const shift = world.update(boatState.eastM, boatState.northM, boatState.headingDeg);
       water.update(state, shift, waveTrains(state.sea), light.night);
       marks.update(state, water.heightAt);
-      marina.update(state);
-      harbourDetail.update(state);
+      if (madeUp) {
+        marina.update(state);
+        harbourDetail.update(state);
+        seabed.update(state);
+        bay.update(state, water.heightAt);
+      }
       exerciseTarget.update(state);
-      seabed.update(state);
-      bay.update(state, water.heightAt);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);
       wake.update(state, state.rig.timeS, water.heightAt);
