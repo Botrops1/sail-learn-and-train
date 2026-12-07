@@ -249,6 +249,7 @@ export function landObjectsNear(
     const g = ground(e, n);
     if (g < LAND.minGroundM) continue;
     const low = Math.min(...corners.map(([ce, cn]) => ground(ce, cn)));
+    if (low < 0) continue; // a corner in the water (a pier or a thin spit)
     out.buildings.push({
       eastM: e,
       northM: n,

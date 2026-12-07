@@ -296,7 +296,9 @@ async function buildLand(/** @type {string} */ id) {
     let found = [];
     if (el.type === 'way' && el.geometry) {
       const ring = el.geometry.map((/** @type {any} */ g) => project(g.lat, g.lon));
-      if (ring.length >= 4) found = [ring.slice(0, -1)];
+      const closed =
+        ring.length >= 4 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1];
+      if (closed) found = [ring.slice(0, -1)];
     } else if (el.type === 'relation' && el.members) {
       const outers = el.members
         .filter((/** @type {any} */ m) => m.type === 'way' && m.role !== 'inner' && m.geometry)
