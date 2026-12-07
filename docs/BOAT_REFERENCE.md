@@ -380,6 +380,8 @@ The real sailing area round Trogir and Split ([PHASE_REAL_AREA_SPEC](PHASE_REAL_
 |---|---|---|
 | Real area (M125) | origin 43.5145° N, 16.2396° E (the western entrance of the Trogir channel); sail box 43.37–43.55° N, 16.12–16.48° E; coast, rocks and sea marks from OpenStreetMap (ODbL 1.0), depths from EMODnet Bathymetry (CC BY 4.0), fetched by `npm run area:build -- trogir` | **From data** |
 | Real depth near the shore | at least 4 m of water (`minDepthM`) away from the shore; 0.15 m of depth per metre from the coast (`shoreSlope`), 0.3 m of height per metre inland (`landSlope`), land at least 1 m high (`minLandM`) | **Assumption**: the 115 m depth grid cannot see the shore; 4 m keeps narrow channels navigable for the Hanse 508 |
+| Real terrain in 3D (M126) | a 2,000 m square round the boat, 10 m cells (High) or 20 m (Low), rebuilt when the boat is 250 m from its centre; land above 60 m is rock-grey | **Assumption** |
+| Real horizon (M126) | highest land on each bearing from 400 m to 25 km, eye 2.5 m, refraction factor 0.87, recomputed every 300 m of travel | **Assumption** (refraction 0.87 is the usual 1/7 curvature correction) |
 | Real seabed | rock on land and within 15 m of the coast (`rockShoreM`), sand elsewhere | **Assumption** |
 
 ## 6. Open questions for the skipper / next time aboard
