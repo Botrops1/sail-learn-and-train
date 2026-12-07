@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import landFile from '../content/areas/trogir-land.json';
 import trogirFile from '../content/areas/trogir.json';
-import { buildingHeight, joinOuterWays, landKindOf, orientedBox } from '../scripts/area/land.mjs';
+import {
+  buildingHeight,
+  fromGeojson,
+  joinOuterWays,
+  landKindOf,
+  orientedBox,
+} from '../scripts/area/land.mjs';
 import type { AreaData } from '../src/model/area';
 import {
   gridGround,
@@ -208,6 +214,30 @@ describe('build script steps (scripts/area/land.mjs)', () => {
     expect(landKindOf({ landuse: 'vineyard' })).toBe('orchard');
     expect(landKindOf({ natural: 'scree' })).toBe('rock');
     expect(landKindOf({ landuse: 'residential' })).toBeNull();
+  });
+  it('fromGeojson reads an osmium export as the three Overpass replies', () => {
+    const square = [
+      [16.24, 43.51],
+      [16.241, 43.51],
+      [16.241, 43.511],
+      [16.24, 43.511],
+      [16.24, 43.51],
+    ];
+    const r = fromGeojson({
+      features: [
+        { properties: { building: 'yes' }, geometry: { type: 'Polygon', coordinates: [square] } },
+        {
+          properties: { natural: 'scrub' },
+          geometry: { type: 'MultiPolygon', coordinates: [[square], [square]] },
+        },
+        { properties: { natural: 'tree' }, geometry: { type: 'Point', coordinates: [16.2, 43.5] } },
+        { properties: { highway: 'path' }, geometry: { type: 'LineString', coordinates: square } },
+        { properties: { building: 'no' }, geometry: { type: 'Polygon', coordinates: [square] } },
+      ],
+    });
+    expect(r.buildings.elements).toHaveLength(1);
+    expect(r.areas.elements).toHaveLength(2);
+    expect(r.trees.elements).toEqual([{ type: 'node', lon: 16.2, lat: 43.5 }]);
   });
   it('joinOuterWays joins open ways into a ring, either way round', () => {
     const rings = joinOuterWays([

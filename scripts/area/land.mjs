@@ -2,6 +2,12 @@
 // woods, scrub, orchards and bare rock (as simplified rings) and single trees.
 // PHASE_REAL_AREA_SPEC section 7b. Run: npm run area:land -- trogir
 // (reads scripts/area/<id>.config.json and content/areas/<id>.json, writes content/areas/<id>-land.json)
+// Offline, when the Overpass servers are down or full: from a Geofabrik extract cut with osmium,
+//   osmium extract -b <west>,<south>,<east>,<north> croatia-latest.osm.pbf -o area.pbf
+//   osmium tags-filter area.pbf nwr/building nwr/natural=wood,scrub,heath,bare_rock,scree,tree \
+//     nwr/landuse=forest,orchard,vineyard -o land.pbf
+//   osmium export land.pbf -o land.geojson
+//   npm run area:land -- trogir --geojson land.geojson
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -190,6 +196,52 @@ function coastBuckets(/** @type {number[][]} */ coast, /** @type {number} */ cel
   };
 }
 
+/**
+ * Reads an `osmium export` GeoJSON file (the offline way, 7b.2) into the same shape as the three
+ * Overpass replies: buildings and land areas as closed ways with `geometry` (each outer ring of a
+ * multipolygon its own way; holes ignored), single trees as nodes.
+ * @param {{ features: { geometry: { type: string, coordinates: any } | null, properties: Record<string, string> | null }[] }} geojson
+ */
+export function fromGeojson(geojson) {
+  /** @type {any[]} */
+  const buildings = [];
+  /** @type {any[]} */
+  const areas = [];
+  /** @type {any[]} */
+  const trees = [];
+  for (const f of geojson.features ?? []) {
+    const tags = f.properties ?? {};
+    const g = f.geometry;
+    if (!g) continue;
+    if (g.type === 'Point') {
+      if (tags.natural === 'tree')
+        trees.push({ type: 'node', lon: g.coordinates[0], lat: g.coordinates[1] });
+      continue;
+    }
+    /** @type {number[][][]} */
+    const outers =
+      g.type === 'Polygon'
+        ? [g.coordinates[0]]
+        : g.type === 'MultiPolygon'
+          ? g.coordinates.map((/** @type {number[][][]} */ poly) => poly[0])
+          : [];
+    for (const outer of outers) {
+      const way = {
+        type: 'way',
+        tags,
+        geometry: outer.map((/** @type {number[]} */ c) => ({ lon: c[0], lat: c[1] })),
+      };
+      if (tags.building && tags.building !== 'no') buildings.push(way);
+      else if (landKindOf(tags)) areas.push(way);
+    }
+  }
+  return {
+    buildings: { elements: buildings },
+    areas: { elements: areas },
+    trees: { elements: trees },
+  };
+}
+
 // ---- fetching -------------------------------------------------------------
 
 async function overpass(/** @type {string} */ query) {
@@ -220,7 +272,8 @@ async function overpass(/** @type {string} */ query) {
 
 const r0 = (/** @type {number} */ x) => Math.round(x) + 0;
 
-async function buildLand(/** @type {string} */ id) {
+async function buildLand(/** @type {string} */ id, /** @type {string | undefined} */ geojsonPath) {
+  const offline = geojsonPath ? fromGeojson(JSON.parse(readFileSync(geojsonPath, 'utf8'))) : null;
   const config = JSON.parse(readFileSync(join(here, `${id}.config.json`), 'utf8'));
   const areaFile = JSON.parse(readFileSync(join(root, 'content', 'areas', `${id}.json`), 'utf8'));
   const land = config.land;
@@ -247,7 +300,9 @@ async function buildLand(/** @type {string} */ id) {
     rings.some((r) => inRing([e, n], r));
 
   // Buildings.
-  const bRaw = await overpass(`[out:json][timeout:240];way["building"]${box};out tags geom;`);
+  const bRaw =
+    offline?.buildings ??
+    (await overpass(`[out:json][timeout:240];way["building"]${box};out tags geom;`));
   /** @type {number[][]} */
   const buildings = [];
   for (const el of bRaw.elements) {
@@ -271,14 +326,16 @@ async function buildLand(/** @type {string} */ id) {
   }
 
   // Land areas (ways and multipolygon relations).
-  const aRaw = await overpass(
-    `[out:json][timeout:240];(` +
-      `way["natural"~"^(wood|scrub|heath|bare_rock|scree)$"]${box};` +
-      `way["landuse"~"^(forest|orchard|vineyard)$"]${box};` +
-      `relation["natural"~"^(wood|scrub|heath|bare_rock|scree)$"]${box};` +
-      `relation["landuse"~"^(forest|orchard|vineyard)$"]${box};` +
-      `);out tags geom;`,
-  );
+  const aRaw =
+    offline?.areas ??
+    (await overpass(
+      `[out:json][timeout:240];(` +
+        `way["natural"~"^(wood|scrub|heath|bare_rock|scree)$"]${box};` +
+        `way["landuse"~"^(forest|orchard|vineyard)$"]${box};` +
+        `relation["natural"~"^(wood|scrub|heath|bare_rock|scree)$"]${box};` +
+        `relation["landuse"~"^(forest|orchard|vineyard)$"]${box};` +
+        `);out tags geom;`,
+    ));
   /** @type {Record<string, number[][]>} */
   const areas = { wood: [], scrub: [], orchard: [], rock: [] };
   const inReach = (/** @type {number[][]} */ ring) =>
@@ -317,7 +374,9 @@ async function buildLand(/** @type {string} */ id) {
   }
 
   // Single trees.
-  const tRaw = await overpass(`[out:json][timeout:120];node["natural"="tree"]${box};out skel qt;`);
+  const tRaw =
+    offline?.trees ??
+    (await overpass(`[out:json][timeout:120];node["natural"="tree"]${box};out skel qt;`));
   /** @type {number[]} */
   const trees = [];
   for (const el of tRaw.elements) {
@@ -363,11 +422,14 @@ async function buildLand(/** @type {string} */ id) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const id = process.argv[2];
+  // Offline: `--geojson <file>`, an `osmium export` of the area (when Overpass is down or full).
+  const at = process.argv.indexOf('--geojson');
+  const geojsonPath = at > 0 ? process.argv[at + 1] : undefined;
   if (!id) {
-    console.error('Usage: npm run area:land -- <area id>');
+    console.error('Usage: npm run area:land -- <area id> [--geojson <osmium export>]');
     process.exit(1);
   }
-  buildLand(id).catch((e) => {
+  buildLand(id, geojsonPath).catch((e) => {
     console.error(String(e));
     process.exit(1);
   });

@@ -419,6 +419,8 @@ Config, verbatim: `"land": { "reachM": 1000, "minBuildingM2": 12, "maxBuildingM"
 - **Single trees**: `node["natural"="tree"]`, kept by the buildings' rule.
 - The file: `id`, `credits` (`"© OpenStreetMap contributors (ODbL 1.0)"`), `fetched`, `buildingsFields`, `buildings`, `areas` (`wood`, `scrub`, `orchard`, `rock`: lists of flat rings), `trees` (flat `[e0, n0, …]`). One summary line is printed.
 
+**Offline** (decided in the M126b PR: the Overpass servers were down or full for hours on 2026-12-07): `npm run area:land -- trogir --geojson <file>` reads the same features from an `osmium export` of a Geofabrik extract (`fromGeojson`; commands in the script's header), with the same rules; run in Docker on the owner's PC.
+
 `main.ts` loads it beside `trogir.json` (both are chunks of their own, loaded only in the real area) and sets `real.land`. The Adriatic loads neither.
 
 ### 7b.3 Model (`src/model/landObjects.ts`, pure)
@@ -456,6 +458,7 @@ Done when the real shore shows houses, bigger buildings, trees, bushes and stone
 2. **Buildings are boxes of the right size and turn** with a tile roof (small) or a flat roof (big); the height comes from the map where it has one.
 3. **Trees, bushes and stones are scattered by the kind of land the map shows**, with a sparse mix on the rest of the land, seeded by place so they never jump.
 4. **Two new Learn entries** (buildings; trees and bushes), drafts; stones name the shore.
+6. **An offline way for the land data** (7b.2), because Overpass could not answer the buildings query.
 5. **Three kinds of tree** (broad trees, umbrella pines, cypresses) and **stones along the waterline**, asked by the owner while the map data was downloading.
 
 ## 8. M127: Touching land and the bottom
