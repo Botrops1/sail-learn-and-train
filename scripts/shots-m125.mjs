@@ -3,7 +3,7 @@
 // Area switches to the real map and back; the depth sounder and the Place section follow the
 // area. The formulas (depth, coast index, places, link keys) are unit tests.
 import path from 'node:path';
-import { closeSettings, openSettings, showSection, waitForLink } from './ui.mjs';
+import { closeSettings, openSettings, showSection, showTab, waitForLink } from './ui.mjs';
 
 export const M125_SCENES = [{ name: 'map', query: '?ar=trogir&cam=map&debug=1' }];
 
@@ -83,11 +83,11 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
   {
     const { context, page } = await openPage(phone, 'm125 no exercise', '?ar=trogir');
     await page.waitForTimeout(500);
-    await page.getByTestId('mode-chip').tap();
-    await page.getByTestId('mode-card').waitFor({ state: 'visible' });
+    // On the phone the mode picker is the Mode tab.
+    await showTab(page, 'mode');
+    await page.getByTestId('activity-choice-sail').waitFor({ state: 'visible' });
     const exercise = await page.getByTestId('activity-choice-exercise').count();
-    check('3: the mode chip offers no Exercise', exercise === 0, String(exercise));
-    await page.keyboard.press('Escape');
+    check('3: the mode picker offers no Exercise', exercise === 0, String(exercise));
     await openSettings(page);
     const credits = page.getByTestId('area-credits');
     const text = (await credits.count()) > 0 ? await credits.innerText() : '';
