@@ -7,6 +7,8 @@ import { loadExercise } from './exercisePanel';
 import { t } from './i18n';
 import type { LayoutShell } from './layout';
 import type { Sheet } from './sheet';
+import { areaKey } from '../app/areaStore';
+import { area, isAreaId } from '../model/area';
 
 /** The device remembers that the welcome was closed (PHASE_LAUNCH_SPEC 9.2). */
 export const WELCOME_KEY = 'sail-learn.welcome';
@@ -102,7 +104,8 @@ export function createWelcome(
       // The language lives only in the link: keep it, as the Settings chooser does.
       const { language } = store.getState().settings;
       const langKey = language === 'en' ? '' : `&lang=${language}`;
-      window.location.assign(`${window.location.pathname}?v=1&boat=dinghy${langKey}`);
+      const ar = isAreaId(area.id) ? areaKey(area.id) : '';
+      window.location.assign(`${window.location.pathname}?v=1${ar}&boat=dinghy${langKey}`);
     });
     closeButton.addEventListener('click', close);
 

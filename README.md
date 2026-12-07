@@ -102,6 +102,8 @@ Hanse and Hanse 508 are names of their owner; this project is not affiliated wit
 
 GPL-3.0-only. See [`LICENSE`](LICENSE).
 
+The real sailing area (`content/areas/trogir.json`): the coast, rocks and sea marks are derived from OpenStreetMap and are available under the Open Database License 1.0; the depths are derived from EMODnet Bathymetry (CC BY 4.0).
+
 The photos in [`docs/reference/photos/`](docs/reference/photos) are the project owner's own, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ---

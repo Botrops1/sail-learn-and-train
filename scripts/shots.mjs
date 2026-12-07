@@ -101,6 +101,7 @@ import { liveM121Checks, M121_SCENES } from './shots-m121.mjs';
 import { liveM122Checks, M122_SCENES } from './shots-m122.mjs';
 import { liveM123Checks, M123_SCENES } from './shots-m123.mjs';
 import { liveM124Checks } from './shots-m124.mjs';
+import { liveM125Checks, M125_SCENES } from './shots-m125.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -298,6 +299,7 @@ const SCENES = [
   ...M106_SCENES.map((scene) => ({ ...scene, name: `m106-${scene.name}` })),
   ...M107_SCENES.map((scene) => ({ ...scene, name: `m107-${scene.name}` })),
   ...M108_SCENES.map((scene) => ({ ...scene, name: `m108-${scene.name}` })),
+  ...M125_SCENES.map((scene) => ({ ...scene, name: `m125-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
   ...M27_SCENES.map((scene) => ({ ...scene, name: `m27-${scene.name}` })),
@@ -1407,6 +1409,7 @@ try {
       ['m121', () => liveM121Checks(onTestClock)],
       ['m122', () => liveM122Checks(onTestClock)],
     ),
+    m125: () => liveM125Checks(live),
     budget: () => checkBudget(live),
   };
   // Test-only (not in CI's group list): a group that fails on its first run only, or always, so the

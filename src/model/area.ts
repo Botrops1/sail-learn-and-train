@@ -97,7 +97,7 @@ export type AreaData = Omit<typeof adriatic, 'places' | 'marina' | 'bay' | 'hori
 export const AREAS: Readonly<Record<string, AreaData>> = {
   adriatic: adriatic as unknown as AreaData,
 };
-export const DEFAULT_AREA_ID = 'adriatic';
+export const DEFAULT_AREA_ID = 'adriatic' as const;
 /** The areas that can be chosen (the real one's file is loaded on demand by `main.ts`). */
 export const AREA_IDS = ['adriatic', 'trogir'] as const;
 export type AreaId = (typeof AREA_IDS)[number];

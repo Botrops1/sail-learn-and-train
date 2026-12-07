@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import trogirFile from '../content/areas/trogir.json';
+import { AREAS, useArea, type AreaData } from '../src/model/area';
 import { createStore, initialState, reduce, type AppState } from '../src/app/store';
 import {
   exerciseStartLink,
@@ -899,5 +901,70 @@ describe('the afternoon maestral in the link (M96, PHASE10_SPEC 26.6)', () => {
     }
     expect(waypoint).toContain('exw=0');
     expect(waypoint).toContain('wm=summer');
+  });
+});
+
+describe('the area in the link (PHASE_REAL_AREA_SPEC 6.4)', () => {
+  const adriatic = AREAS.adriatic as AreaData;
+  const trogir = trogirFile as unknown as AreaData;
+  const params = (link: string) => new URLSearchParams(link);
+
+  it('writes no ar in the Adriatic, and an Adriatic marina link round-trips unchanged', () => {
+    const link = serializeUrlState(parseUrlState('?pl=marina&ml=tight&tr=busy'));
+    expect(params(link).has('ar')).toBe(false);
+    expect(params(link).get('pl')).toBe('marina');
+    expect(params(link).get('ml')).toBe('tight');
+    expect(params(link).get('tr')).toBe('busy');
+    expect(serializeUrlState(parseUrlState(link))).toBe(link);
+  });
+
+  describe('in the real area', () => {
+    beforeAll(() => useArea(trogir));
+    afterAll(() => useArea(adriatic));
+
+    it('ar=trogir alone opens at Trogir, ready as a bay', () => {
+      const state = parseUrlState('?ar=trogir');
+      expect(state.harbour.place).toBe('trogir');
+      expect(state.boat.eastM).toBe(0);
+      expect(state.boat.northM).toBe(0);
+      expect(state.boat.headingDeg).toBe(90);
+      expect(state.engine.running).toBe(true);
+      expect(state.engine.leverPct).toBe(0);
+      expect(state.sea.setting).toBe('sheltered');
+      expect(state.controls.ctl_main_furl).toBe(0);
+      expect(state.controls.ctl_jib_furl).toBe(0);
+    });
+
+    it('round-trips ar=trogir&pl=saldun, with ar first after v', () => {
+      const link = serializeUrlState(parseUrlState('?ar=trogir&pl=saldun'));
+      expect(link.startsWith('?v=1&ar=trogir&')).toBe(true);
+      expect(params(link).get('pl')).toBe('saldun');
+      const again = parseUrlState(link);
+      expect(again.harbour.place).toBe('saldun');
+      expect(serializeUrlState(again)).toBe(link);
+    });
+
+    it('falls back to Trogir for a place of the other area', () => {
+      expect(parseUrlState('?ar=trogir&pl=open').harbour.place).toBe('trogir');
+    });
+
+    it('keeps a position on the map and drops one off it', () => {
+      const kept = parseUrlState('?ar=trogir&pe=12000.5&pn=-8000');
+      expect(kept.boat.eastM).toBe(12000.5);
+      expect(kept.boat.northM).toBe(-8000);
+      const off = parseUrlState('?ar=trogir&pe=40000&pn=0');
+      expect(off.boat.eastM).toBe(0);
+      expect(off.boat.northM).toBe(0);
+    });
+
+    it('writes no position for an open-water place', () => {
+      const state = parseUrlState('?ar=trogir&pl=channel');
+      const channel = trogir.places.find((p) => p.id === 'channel');
+      expect(state.boat.eastM).toBe(channel?.eastM);
+      const link = serializeUrlState(state);
+      expect(params(link).get('pl')).toBe('channel');
+      expect(params(link).has('pe')).toBe(false);
+      expect(params(link).has('pn')).toBe(false);
+    });
   });
 });
