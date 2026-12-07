@@ -10,9 +10,11 @@ import { readTiffFloat32 } from './tiff.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 
+// The main server last: the cloud sessions cannot reach it, a home connection usually can.
 const OVERPASS = [
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
 ];
 const WCS = 'https://ows.emodnet-bathymetry.eu/wcs';
 const CREDITS = [
@@ -406,7 +408,7 @@ export function inRing(/** @type {number[]} */ p, /** @type {number[][]} */ ring
 async function overpass(/** @type {string} */ query) {
   let last = '';
   for (let attempt = 0; attempt < 6; attempt++) {
-    const url = OVERPASS[attempt % 2];
+    const url = OVERPASS[attempt % OVERPASS.length];
     try {
       const res = await fetch(url, {
         method: 'POST',
