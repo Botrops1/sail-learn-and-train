@@ -32,16 +32,19 @@
   "places": [
     {
       "id": "open",
+      "kind": "open",
       "eastM": 0,
       "northM": 0,
       "headingDeg": 0
     },
     {
       "id": "marina",
+      "kind": "marina",
       "sea": "flat"
     },
     {
       "id": "bay",
+      "kind": "bay",
       "eastM": -1250,
       "northM": 0,
       "headingDeg": 270,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseStartLink, parseUrlState } from '../src/app/urlState';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { obstacleKind, type ExerciseLevel } from '../src/model/exercises';
-import { area } from '../src/model/area';
+import { area, marinaOf } from '../src/model/area';
 import { scopeNeededM } from '../src/model/anchor';
 import { depthAt } from '../src/model/seabed';
 import {
@@ -84,7 +84,7 @@ describe('enter-berth named tests (PHASE10_SPEC 17.6)', () => {
     expect(s.exercise?.status).toBe('done');
     for (let i = 0; i < 600; i += 1) s = reduce(s, { type: 'step', dt: 0.05 });
     const off = Math.abs(((H(s) - 180 + 540) % 360) - 180);
-    const gap = area.marina.quayFaceNorthM - stern(s)[1];
+    const gap = marinaOf(area).quayFaceNorthM - stern(s)[1];
     expect(off).toBeLessThanOrEqual(15);
     expect(gap).toBeGreaterThanOrEqual(0.3);
     expect(gap).toBeLessThanOrEqual(3.0);
@@ -528,7 +528,7 @@ describe('stern-to-anchor good run (PHASE10_SPEC 20.5)', () => {
     const result = sternAnchorRun(undefined, 30);
     const s = result.after;
     expect(Math.abs(((H(s) - 180 + 540) % 360) - 180)).toBeLessThanOrEqual(10);
-    const gap = area.marina.quayFaceNorthM - stern(s)[1];
+    const gap = marinaOf(area).quayFaceNorthM - stern(s)[1];
     expect(gap).toBeGreaterThanOrEqual(0.3);
     expect(gap).toBeLessThanOrEqual(3.0);
   });

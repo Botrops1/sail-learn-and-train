@@ -5,15 +5,30 @@ import { distanceToRect, marinaBounds, marinaGeometry, type MarinaGeometry } fro
 import type { HarbourState } from './harbour';
 
 /**
- * Places the boat can be put in (M42, M45, PHASE7_SPEC 8.3, 11.3): open water near the practice
- * buoys, the marina and the bay. Pure.
+ * Places the boat can be put in (M42, M45, PHASE7_SPEC 8.3, 11.3; by area, PHASE_REAL_AREA_SPEC
+ * 4.2): each area lists its places, each with a kind that says how it behaves. Pure.
  */
-export type PlaceId = 'open' | 'marina' | 'bay';
+export type PlaceId = string;
+/** How a place behaves: open water, the made-up marina's layout, a bay. */
+export type PlaceKind = 'open' | 'marina' | 'bay';
 
-export const PLACE_IDS: readonly PlaceId[] = ['open', 'marina', 'bay'];
+/** The area's place ids, in file order. */
+export function placeIds(a: AreaData = area): PlaceId[] {
+  return a.places.map((p) => p.id);
+}
 
-export function isPlace(value: string): value is PlaceId {
-  return (PLACE_IDS as readonly string[]).includes(value);
+export function isPlace(value: string, a: AreaData = area): value is PlaceId {
+  return a.places.some((p) => p.id === value);
+}
+
+/** The kind of a place of the area; open water for an unknown id. */
+export function placeKind(id: PlaceId, a: AreaData = area): PlaceKind {
+  return a.places.find((p) => p.id === id)?.kind ?? 'open';
+}
+
+/** The area's first place: open water in the Adriatic, Trogir in the real area. */
+export function defaultPlace(a: AreaData = area): PlaceId {
+  return a.places[0]?.id ?? 'open';
 }
 
 export interface PlaceStart {
@@ -26,33 +41,27 @@ export interface PlaceStart {
 
 /** Where the boat starts in the place of `h`, and the sea the place sets. */
 export function placeStart(h: HarbourState, areaData: AreaData = area): PlaceStart {
-  if (h.place === 'marina') {
+  const marina = areaData.marina;
+  if (marina && placeKind(h.place, areaData) === 'marina') {
     const { fairway } = marinaGeometry(h.layout, h.traffic, areaData);
-    const entry = areaData.places.find((place) => place.id === 'marina');
+    const entry = areaData.places.find((place) => place.id === h.place);
     const sea = entry?.sea;
     return {
-      eastM: areaData.marina.westEndEastM + areaData.marina.startInsetM,
+      eastM: marina.westEndEastM + marina.startInsetM,
       northM: (fairway.north + fairway.south) / 2,
       headingDeg: 90,
       sea: sea !== undefined && isSeaSetting(sea) ? sea : null,
     };
   }
-  if (h.place === 'bay') {
-    const entry = areaData.places.find((place) => place.id === 'bay');
-    const sea = entry?.sea;
-    return {
-      eastM: entry?.eastM ?? 0,
-      northM: entry?.northM ?? 0,
-      headingDeg: entry?.headingDeg ?? 0,
-      sea: sea !== undefined && isSeaSetting(sea) ? sea : null,
-    };
-  }
-  const open = areaData.places.find((place) => place.id === 'open');
+  const entry =
+    areaData.places.find((place) => place.id === h.place) ??
+    areaData.places.find((place) => place.id === defaultPlace(areaData));
+  const sea = entry?.sea;
   return {
-    eastM: open?.eastM ?? 0,
-    northM: open?.northM ?? 0,
-    headingDeg: open?.headingDeg ?? 0,
-    sea: null,
+    eastM: entry?.eastM ?? 0,
+    northM: entry?.northM ?? 0,
+    headingDeg: entry?.headingDeg ?? 0,
+    sea: sea !== undefined && isSeaSetting(sea) ? sea : null,
   };
 }
 
@@ -68,8 +77,10 @@ export function solidAround(
   areaData: AreaData = area,
   data: BoatData = boat,
 ): { marina: boolean; bay: boolean } {
+  const bayData = areaData.bay;
+  if (!areaData.marina || !bayData) return { marina: false, bay: false };
   const nearM = data.physics.contact.nearM;
-  const coastEast = Math.max(...areaData.bay.coast.map((p) => p[0]));
+  const coastEast = Math.max(...bayData.coast.map((p) => p[0]));
   return {
     marina: place === 'marina' || distanceToRect(marinaBounds(geometry), eastM, northM) <= nearM,
     bay: place === 'bay' || eastM <= coastEast + nearM,

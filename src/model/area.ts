@@ -1,13 +1,16 @@
 import adriatic from '../../content/areas/adriatic.json';
 import type { HorizonLandData } from './horizonLand';
 import type { MarinaLayoutId } from './marina';
-import type { PlaceId } from './places';
+import type { PlaceId, PlaceKind } from './places';
+import type { RealAreaData } from './realArea';
 import type { SeabedType } from './seabed';
 import type { SeaSetting } from './waves';
 
 /** One place the boat can be put in (M42, PHASE7_SPEC 8.2): open water has a position, the others a sea. */
 export interface PlaceData {
   id: PlaceId;
+  /** How the place behaves (PHASE_REAL_AREA_SPEC 2): the Adriatic's three ids equal their kinds. */
+  kind: PlaceKind;
   eastM?: number;
   northM?: number;
   headingDeg?: number;
@@ -83,16 +86,51 @@ export interface BayData {
   buoyRingHeightM: number;
 }
 
-/** A sailing area's data (content/areas/<id>.json; PHASE3_SPEC 6.2, PHASE7_SPEC 8.2). */
+/** A sailing area's data (content/areas/<id>.json; PHASE3_SPEC 6.2, PHASE7_SPEC 8.2). A real area (PHASE_REAL_AREA_SPEC 4.2) has `real` and no marina, bay or made-up horizon land. */
 export type AreaData = Omit<typeof adriatic, 'places' | 'marina' | 'bay' | 'horizonLand'> & {
   places: PlaceData[];
-  marina: MarinaData;
-  bay: BayData;
-  horizonLand: HorizonLandData;
+  marina?: MarinaData;
+  bay?: BayData;
+  horizonLand?: HorizonLandData;
+  real?: RealAreaData;
 };
 export const AREAS: Readonly<Record<string, AreaData>> = {
   adriatic: adriatic as unknown as AreaData,
 };
 export const DEFAULT_AREA_ID = 'adriatic';
-/** The area in use (the only one in Phase 3). */
-export const area: AreaData = adriatic as unknown as AreaData;
+/** The areas that can be chosen (the real one's file is loaded on demand by `main.ts`). */
+export const AREA_IDS = ['adriatic', 'trogir'] as const;
+export type AreaId = (typeof AREA_IDS)[number];
+
+export function isAreaId(value: string): value is AreaId {
+  return (AREA_IDS as readonly string[]).includes(value);
+}
+
+const ADRIATIC = adriatic as unknown as AreaData;
+
+/**
+ * The marina block of an area, or the Adriatic's for an area without one (PHASE_REAL_AREA_SPEC
+ * 4.4): pure geometry for code that only acts in the marina; whatever draws the marina or makes
+ * it solid checks `areaData.marina` itself.
+ */
+export function marinaOf(a: AreaData = area): MarinaData {
+  return a.marina ?? (ADRIATIC.marina as MarinaData);
+}
+
+/** The bay block of an area, or the Adriatic's (as `marinaOf`). */
+export function bayOf(a: AreaData = area): BayData {
+  return a.bay ?? (ADRIATIC.bay as BayData);
+}
+
+/** The area in use: the Adriatic unless `useArea` ran. A live binding: read it at call time, never copy it. */
+export let area: AreaData = adriatic as unknown as AreaData;
+
+/** Puts an area in place before the app's modules load (as `useBoat` does for the boat). */
+export function useArea(data: AreaData): void {
+  area = data;
+}
+
+/** True for an area built from real map data. */
+export function isRealArea(a: AreaData = area): boolean {
+  return a.real !== undefined;
+}

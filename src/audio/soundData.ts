@@ -1,6 +1,6 @@
 import data from '../../content/audio/sounds.json';
 import type { Severity } from '../model/contact';
-import type { PlaceId } from '../model/places';
+import type { PlaceKind } from '../model/places';
 import type { TrafficId } from '../model/marina';
 import type { Daylight } from '../model/clock';
 import type { SoundGroup } from './types';
@@ -110,7 +110,7 @@ export interface SoundData {
     s: number;
   };
   lapping: {
-    place: Record<PlaceId, number>;
+    place: Record<PlaceKind, number>;
     gain: number;
     rate: number;
     lowpassHz: number;
@@ -118,8 +118,8 @@ export interface SoundData {
     s: number;
   };
   gulls: {
-    perMinute: Record<PlaceId, number>;
-    gain: Record<PlaceId, number>;
+    perMinute: Record<PlaceKind, number>;
+    gain: Record<PlaceKind, number>;
     fromHz: number;
     toHz: number;
     noteS: number;
@@ -131,7 +131,7 @@ export interface SoundData {
     attackS: number;
   };
   smallBirds: {
-    perMinute: Record<PlaceId, number>;
+    perMinute: Record<PlaceKind, number>;
     gain: number;
     fromHz: number;
     toHz: number;

@@ -18,7 +18,7 @@ import type { EngineState } from './engine';
 import type { HarbourState } from './harbour';
 import { insideRect, marinaGeometry, type Rect } from './marina';
 import { canTighten, type LineCode, type LinesState } from './mooringLines';
-import { area, type AreaData } from './area';
+import { area, type AreaData, marinaOf } from './area';
 import { localHourOf } from './localWinds';
 import type { Severity } from './contact';
 import { depthAt } from './seabed';
@@ -282,7 +282,7 @@ export function resolveTarget(
   }
   const geometry = marinaGeometry(harbour.layout, harbour.traffic, areaData);
   if (target.shape === 'fairway') return { shape: 'rect', rect: geometry.fairway };
-  const m = areaData.marina;
+  const m = marinaOf(areaData);
   const c = geometry.ourBerth.centreEastM;
   const w = geometry.ourBerth.widthM;
   const f = m.quayFaceNorthM;
@@ -307,7 +307,7 @@ export function insideTarget(target: ResolvedTarget, eastM: number, northM: numb
 function quayGap(source: CheckSource): number | null {
   const { harbour } = source;
   if (!harbour || harbour.place !== 'marina') return null;
-  return area.marina.quayFaceNorthM - boatPoint(source.boat, 'stern')[1];
+  return marinaOf(area).quayFaceNorthM - boatPoint(source.boat, 'stern')[1];
 }
 
 function berthOffset(source: CheckSource): number | null {

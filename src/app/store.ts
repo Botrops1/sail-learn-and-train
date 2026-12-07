@@ -103,7 +103,7 @@ import {
   type LineCode,
   type LinesState,
 } from '../model/mooringLines';
-import { isPlace, placeStart, solidAround, type PlaceId } from '../model/places';
+import { isPlace, placeKind, placeStart, solidAround, type PlaceId } from '../model/places';
 import { hasThruster, THRUSTERS_OFF, type ThrustDir, type ThrusterState } from '../model/thrusters';
 import { appendTrack, type TrackPoint } from '../model/track';
 import {
@@ -666,7 +666,7 @@ function inPlace(state: AppState, placed: HarbourState): AppState {
   };
   const start = placeStart(harbour);
   // The marina and the bay both start ready for harbour work (M42, M45).
-  const marina = harbour.place !== 'open';
+  const marina = placeKind(harbour.place) !== 'open';
   const controls = marina
     ? { ...state.controls, ctl_main_furl: 0, ctl_jib_furl: 0, ctl_jib_sheet: 100, ctl_rudder: 0 }
     : state.controls;

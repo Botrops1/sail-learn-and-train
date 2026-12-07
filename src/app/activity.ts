@@ -2,6 +2,7 @@ import { boat as boatInUse, boatId as boatIdInUse, type BoatData } from '../mode
 import type { RopesMode } from '../model/settings';
 import { modesForBoat, type AppMode } from './appMode';
 import type { AppState } from './store';
+import { placeKind } from '../model/places';
 
 /** What the learner is doing (PHASE_CONSOLE_SPEC 12.2): the first of the mode picker's two choices. */
 export type Activity = 'learn' | 'sail' | 'exercise';
@@ -19,7 +20,7 @@ export function modeFor(activity: Activity, ropes: RopesMode): AppMode {
 
 /** Sail freely at the marina or in the bay: what Harbour mode was (12.3). */
 export function sailingInPlace(state: Pick<AppState, 'appMode' | 'harbour'>): boolean {
-  return activityOf(state.appMode) === 'sail' && state.harbour.place !== 'open';
+  return activityOf(state.appMode) === 'sail' && placeKind(state.harbour.place) !== 'open';
 }
 
 /** The activities a boat offers, from its modes (12.10a item 6); defaults to the boat in use. */

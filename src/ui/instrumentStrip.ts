@@ -11,6 +11,8 @@ import { isClockWind } from '../model/windModes';
 import { depthAt } from '../model/seabed';
 import { rpmNumber } from './enginePanel';
 import type { LayoutShell } from './layout';
+import { isRealArea } from '../model/area';
+import { placeKind } from '../model/places';
 
 /** Collapses the space left where a wind straight ahead or astern has no side letter. */
 function tidy(text: string): string {
@@ -219,8 +221,9 @@ export function createInstrumentStrip(
     const running = state.engine.running;
     setText(engine, running ? t('instruments.engine', { rpm: rpmNumber(state.engine.rpm) }) : '');
     engine.hidden = !running;
-    // The sounder under the hull shows in the marina and the bay, also held still (the depth where she lies).
-    const sounding = state.harbour.place !== 'open';
+    // The sounder under the hull shows in the marina and the bay, also held still (the depth where
+    // she lies), and everywhere in the real area (PHASE_REAL_AREA_SPEC 6.5).
+    const sounding = isRealArea() || placeKind(state.harbour.place) !== 'open';
     if (sounding) {
       const metres = depthAt(...pointToMap(boat, boatData.hull.saildrive.x, 0));
       setText(depth, t('instruments.depth', { m: metres.toFixed(1) }));

@@ -1,4 +1,4 @@
-import { area, type AreaData } from './area';
+import { area, type AreaData, marinaOf, bayOf } from './area';
 import { boat as hanse508, type BoatData } from './boat';
 import type { EngineState } from './engine';
 import type { HarbourState } from './harbour';
@@ -213,7 +213,7 @@ function ringFor(
 
 /** A quay ring as a line's far end: on the quay, `quayHeightM` above the water. */
 function ringEnd(ring: [number, number]): FarEnd {
-  return { eastM: ring[0], northM: ring[1], heightM: area.marina.quayHeightM };
+  return { eastM: ring[0], northM: ring[1], heightM: marinaOf(area).quayHeightM };
 }
 
 function distanceToFar(boat: BoatState, cleatId: CleatId, far: FarEnd, data: BoatData): number {
@@ -255,16 +255,16 @@ function bowCleatFor(boat: BoatState, sinker: FarEnd, data: BoatData): CleatId {
 
 /** A mooring buoy of the bay as a line's far end: its ring, `buoyRingHeightM` above the water. */
 function buoyEnd(areaData: AreaData, index: number): FarEnd | null {
-  const buoy = areaData.bay.buoys[index];
+  const buoy = bayOf(areaData).buoys[index];
   if (!buoy) return null;
-  return { eastM: buoy[0], northM: buoy[1], heightM: areaData.bay.buoyRingHeightM };
+  return { eastM: buoy[0], northM: buoy[1], heightM: bayOf(areaData).buoyRingHeightM };
 }
 
 /** A shore ring of the bay as a line's far end: `ringHeightM` above the water. */
 function shoreRingEnd(areaData: AreaData, index: number): FarEnd | null {
-  const ring = areaData.bay.rings[index];
+  const ring = bayOf(areaData).rings[index];
   if (!ring) return null;
-  return { eastM: ring[0], northM: ring[1], heightM: areaData.bay.ringHeightM };
+  return { eastM: ring[0], northM: ring[1], heightM: bayOf(areaData).ringHeightM };
 }
 
 /** The buoy nearest to the bow fitting's tip, and the horizontal distance to it. */
@@ -275,7 +275,7 @@ function nearestBuoy(
 ): { index: number; distanceM: number } | null {
   const [tipEast, tipNorth] = pointToMap(boat, data.hull.bowFittingTipX, 0);
   let best: { index: number; distanceM: number } | null = null;
-  areaData.bay.buoys.forEach(([east, north], index) => {
+  bayOf(areaData).buoys.forEach(([east, north], index) => {
     const distanceM = Math.hypot(east - tipEast, north - tipNorth);
     if (!best || distanceM < best.distanceM) best = { index, distanceM };
   });
@@ -292,7 +292,7 @@ function nearestRing(
     cleatInMap(boat, id, data),
   );
   let best: { index: number; distanceM: number } | null = null;
-  areaData.bay.rings.forEach(([east, north], index) => {
+  bayOf(areaData).rings.forEach(([east, north], index) => {
     const distanceM = Math.min(...cleats.map((c) => Math.hypot(east - c.east, north - c.north)));
     if (!best || distanceM < best.distanceM) best = { index, distanceM };
   });
@@ -586,7 +586,8 @@ export function linesFromLink(
   data: BoatData = hanse508,
   areaData: AreaData = area,
 ): MooringLine[] {
-  if (harbour.place === 'open') return [];
+  // Lines exist only in the Adriatic's marina and bay (the real area's places have none, M125).
+  if (harbour.place !== 'marina' && harbour.place !== 'bay') return [];
   const marina = harbour.place === 'marina';
   const geometry = marinaGeometry(harbour.layout, harbour.traffic, areaData);
   const inputs: LinesInputs = {

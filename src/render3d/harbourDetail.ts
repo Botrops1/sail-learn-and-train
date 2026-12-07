@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, type AreaData, marinaOf } from '../model/area';
 import {
   distanceToRect,
   marinaBounds,
@@ -28,7 +28,7 @@ export interface HarbourDetail {
  */
 export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
   const h = SCENE.harbour;
-  const m = areaData.marina;
+  const m = marinaOf(areaData);
   const object = new THREE.Group();
   object.name = 'harbourDetail';
   const layoutGroup = new THREE.Group();

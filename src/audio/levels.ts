@@ -1,5 +1,6 @@
 import type { AppState } from '../app/store';
 import { area } from '../model/area';
+import { placeKind } from '../model/places';
 import { boat } from '../model/boat';
 import { daylight } from '../model/clock';
 import { sunPosition } from '../model/sun';
@@ -227,7 +228,7 @@ export function soundTargets(
     voices.thrusterStern = { gain: th.gain, hz: th.sternHz, rate: 0 };
 
   // The marina and the birds (M90): rates are calls per second, gain is the peak of one call.
-  const place = state.harbour.place;
+  const place = placeKind(state.harbour.place);
   const tws = state.wind.twsKn;
   const ha = data.halyards;
   const haRate =

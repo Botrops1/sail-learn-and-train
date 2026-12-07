@@ -1,4 +1,4 @@
-import { area, type AreaData } from './area';
+import { area, type AreaData, marinaOf } from './area';
 import { boat as hanse508, type BoatData } from './boat';
 import type { Obstacle } from './contact';
 import type { ContactHit } from './lowSpeed';
@@ -112,7 +112,7 @@ function buildMarina(
   traffic: TrafficId,
   areaData: AreaData,
 ): MarinaGeometry {
-  const m = areaData.marina;
+  const m = marinaOf(areaData);
   const F = m.quayFaceNorthM;
   const g = m.sternGapM;
   const Z = m.berthZoneM;
@@ -387,7 +387,7 @@ export function bowLinesUnder(
   areaData: AreaData = area,
   data: BoatData = hanse508,
 ): readonly BowLineCatch[] {
-  const { deckAboveM, slope, catchM } = areaData.marina.bowLine;
+  const { deckAboveM, slope, catchM } = marinaOf(areaData).bowLine;
   const hull = data.hull;
   const points: { part: BowLinePart; x: number; depthM: number }[] = [
     { part: 'saildrive', x: hull.saildrive.x, depthM: -hull.saildrive.bottomY },

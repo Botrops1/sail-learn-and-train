@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { area, type AreaData } from '../model/area';
+import { area, type AreaData, bayOf } from '../model/area';
 import { distanceToRect, type Rect } from '../model/marina';
 import { requirePartId } from '../model/registry';
 import { SCENE } from './sceneConfig';
@@ -23,7 +23,7 @@ export interface Bay {
  */
 export function buildBay(areaData: AreaData = area): Bay {
   const c = SCENE.bay;
-  const bay = areaData.bay;
+  const bay = bayOf(areaData);
   const object = new THREE.Group();
   object.name = 'bay';
   const ringId = requirePartId('env_shore_ring');
