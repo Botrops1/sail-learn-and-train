@@ -277,18 +277,23 @@ describe('the committed land file', () => {
   });
   it('has every building on land and in reach of the sail box', () => {
     const box = real.sailBox;
-    for (const b of land.buildings) {
+    // One assertion over the whole list: 30,000 buildings × nine expects slowed the other test
+    // files that run at the same time (the depth timing test in realArea.test.ts).
+    const bad = land.buildings.filter((b) => {
       const [e = 0, n = 0, length = 0, width = 0, angle = 0, height = 0] = b;
-      expect(coast.isLand(e, n)).toBe(true);
-      expect(e).toBeGreaterThan(box.west - 1000);
-      expect(e).toBeLessThan(box.east + 1000);
-      expect(n).toBeGreaterThan(box.south - 1000);
-      expect(n).toBeLessThan(box.north + 1000);
-      expect(length).toBeGreaterThanOrEqual(width);
-      expect(angle).toBeGreaterThanOrEqual(0);
-      expect(angle).toBeLessThan(180);
-      expect(height).toBeGreaterThanOrEqual(3);
-    }
+      return !(
+        coast.isLand(e, n) &&
+        e > box.west - 1000 &&
+        e < box.east + 1000 &&
+        n > box.south - 1000 &&
+        n < box.north + 1000 &&
+        length >= width &&
+        angle >= 0 &&
+        angle < 180 &&
+        height >= 3
+      );
+    });
+    expect(bad).toEqual([]);
   });
   it('keeps depthAt untouched (the land objects are not ground)', () => {
     const area = trogirFile as unknown as AreaData;
