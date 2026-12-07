@@ -394,6 +394,7 @@ Done when the real shore, hills, bottom and horizon show and follow the boat, an
 3. **Debug hook `realTerrain`** sits beside the other `__sailDebug` hooks and reads the seabed's own state; null until the first frame builds the terrain.
 4. **The m126 scenes and live checks run inside group `m125`** (`liveM126Checks` is called from it).
 5. **Low shore between 750 m and 840 m from the boat may pop into view**: the terrain reaches 750 m at worst and the horizon strip stands at 840 m. Accepted as the spec's numbers; high land is covered by the strip.
+6. **The browser checks of the older renderers run in CI** through the PR's `CI groups: m44, m18` line; the m126 part joins group `m125` at 32 s.
 
 ## 8. M127: Touching land and the bottom
 
