@@ -119,7 +119,7 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](PHASE_REAL_AREA_SPEC.md)).
 #### M126b: Buildings, trees and stones on land
 
 - [ ] Trogir town: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=600&pn=-60&hdg=90&cam=side-port — houses with red tile roofs on both sides of the channel (Trogir to the north, Čiovo to the south), bigger flat-roofed buildings among them, trees and bushes between.
-- [ ] Woods and scrub: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=saldun&cam=side-port — the hills of Čiovo round the bay with trees, bushes and some stones; fewer houses.
+- [ ] Woods and scrub: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=605&pn=-2193&hdg=77&cam=side-port — the shore of Čiovo by Saldun bay: umbrella pines, round trees, a few dark cypresses, bushes, and stones along the water's edge.
 - [ ] Tap: on the same page, tap a house: the card says "Buildings"; tap a tree: "Trees and bushes".
 - [ ] Sail on: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=channel — sail a few hundred metres towards the land: the houses and trees stay where they are and keep up with the land, none floats or jumps.
 - [ ] Practice waters unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=12 — no new objects on the made-up shore.

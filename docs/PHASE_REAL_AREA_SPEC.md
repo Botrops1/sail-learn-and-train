@@ -442,7 +442,7 @@ Debug hook `__sailDebug.landObjects(): { buildings, trees, bushes, stones } | nu
 
 ### 7b.5 Browser checks (`scripts/shots-m126b.mjs`, joins `m125`)
 
-Scenes at noon: `m126b-trogir-town` (`?ar=trogir&clk=202606011200&pe=600&pn=-60&hdg=90&cam=side-port`, the old town and Čiovo's houses), `m126b-saldun` (`?ar=trogir&pl=saldun&clk=202606011200&cam=side-port`, woods and scrub on Čiovo). Live: in the real area `landObjects()` counts buildings, trees, bushes and stones, all above zero, and fewer at `detail=low` than at High; the Adriatic gives null.
+Scenes at noon: `m126b-trogir-town` (`?ar=trogir&clk=202606011200&pe=600&pn=-60&hdg=90&cam=side-port`, the old town and Čiovo's houses), `m126b-saldun` (`?ar=trogir&pe=605&pn=-2193&hdg=77&clk=202606011200&cam=side-port`, woods, scrub and shore stones on Čiovo by Saldun bay). Live: in the real area `landObjects()` counts buildings, trees, bushes and stones, all above zero, and fewer at `detail=low` than at High; the Adriatic gives null.
 
 ### 7b.6 Tests (`tests/landObjects.test.ts`)
 

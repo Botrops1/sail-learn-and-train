@@ -5,7 +5,7 @@ export const M126B_SCENES = [
     name: 'trogir-town',
     query: '?ar=trogir&clk=202606011200&pe=600&pn=-60&hdg=90&cam=side-port',
   },
-  { name: 'saldun', query: '?ar=trogir&pl=saldun&clk=202606011200&cam=side-port' },
+  { name: 'saldun', query: '?ar=trogir&pe=605&pn=-2193&hdg=77&clk=202606011200&cam=side-port' },
 ];
 
 export async function liveM126bChecks({ openPage, viewports, problems }) {
