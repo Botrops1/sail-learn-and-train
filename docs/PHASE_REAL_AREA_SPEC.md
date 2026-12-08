@@ -639,6 +639,12 @@ The PR's phone checklist covers the whole area (WORKFLOW). Its description says 
 
 Done when the boat cannot leave the map, the notices show, and the owner signs off. **Not:** a second real area.
 
+### 10.7 Decided in the M129 PR (recommended; merging accepts it)
+
+1. **No new browser check.** The browser-check set's 14 parts are full (M128, decision 7), so 10.4's live check is not built, as in M127; the edge in the store is a unit test (`tests/mapEdge.test.ts`, "the step in the real area": 5 m from the east edge at 4 m/s the store writes `mapEdgeNear` at the first step, `mapEdge` once, and the boat stays 0.5 m inside). `m129` still runs group `m125` from a PR title.
+2. **Two short labels over the 3D view** (`windIndicator.ts`, with the other rig alerts), because the phone check asks to see the notices: "Near the edge of the map." for 5 s after it is written; "Edge of the map: the boat stops here. Turn back." while the boat is held at the edge.
+3. **Only while Sailing.** In Held still nothing moves, so `keepOnMap` and the notices do not run; `mapEdge` keeps its last value.
+
 ## 11. Decided (owner in the planning chat, 2026-12-06 and 2026-12-07: "Accept all. Make Trogir the center starting point.")
 
 1. A second area next to the made-up one, not instead of it.
