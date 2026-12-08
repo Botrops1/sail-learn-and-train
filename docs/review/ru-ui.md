@@ -165,6 +165,8 @@
 | alert.tack | Tack: the boom moved across | Поворот оверштаг: гик перешёл на другой борт |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: проскальзывает на барабане лебёдки. Добавьте шлаг. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Лебёдка {side} борта отключилась: слишком большая нагрузка. |
+| alert.mapEdgeNear | Near the edge of the map. | Рядом край карты. |
+| alert.mapEdge | Edge of the map: the boat stops here. Turn back. | Край карты: лодка здесь останавливается. Поверните назад. |
 | alert.clutchOnRunning | A clutch was shut on a running line under load: it can be damaged. | Стопор закрыли на бегущем нагруженном конце: он может повредиться. |
 | control.jibSheet | Jib sheet | Стаксель-шкот |
 | control.gennakerSheet | Gennaker sheet | Шкот геннакера |

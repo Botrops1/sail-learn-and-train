@@ -158,6 +158,8 @@
   "alert.tack": "Wende: Der Baum ist herübergekommen",
   "alert.ropeSlipping": "{rope}: rutscht auf der Winschtrommel. Legen Sie eine Windung auf.",
   "alert.winchCutOut": "Die Winsch an {side} hat abgeschaltet: zu große Last.",
+  "alert.mapEdgeNear": "In der Nähe des Kartenrands.",
+  "alert.mapEdge": "Kartenrand: Das Boot hält hier an. Kehren Sie um.",
   "alert.clutchOnRunning": "Eine Klemme wurde unter Last auf eine laufende Leine geschlossen: Sie kann beschädigt werden.",
   "control.jibSheet": "Fockschot",
   "control.gennakerSheet": "Gennakerschot",

@@ -165,6 +165,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | alert.tack | Tack: the boom moved across | Wende: Der Baum ist herübergekommen |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: rutscht auf der Winschtrommel. Legen Sie eine Windung auf. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Die Winsch an {side} hat abgeschaltet: zu große Last. |
+| alert.mapEdgeNear | Near the edge of the map. | In der Nähe des Kartenrands. |
+| alert.mapEdge | Edge of the map: the boat stops here. Turn back. | Kartenrand: Das Boot hält hier an. Kehren Sie um. |
 | alert.clutchOnRunning | A clutch was shut on a running line under load: it can be damaged. | Eine Klemme wurde unter Last auf eine laufende Leine geschlossen: Sie kann beschädigt werden. |
 | control.jibSheet | Jib sheet | Fockschot |
 | control.gennakerSheet | Gennaker sheet | Gennakerschot |

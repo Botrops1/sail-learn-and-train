@@ -158,6 +158,8 @@
   "alert.tack": "Tack: the boom moved across",
   "alert.ropeSlipping": "{rope}: slipping on the winch drum. Add a turn.",
   "alert.winchCutOut": "The {side} winch cut out: too much load.",
+  "alert.mapEdgeNear": "Near the edge of the map.",
+  "alert.mapEdge": "Edge of the map: the boat stops here. Turn back.",
   "alert.clutchOnRunning": "A clutch was shut on a running line under load: it can be damaged.",
   "control.jibSheet": "Jib sheet",
   "control.gennakerSheet": "Gennaker sheet",

@@ -2478,6 +2478,13 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_map_edge": {
+      "name": "Kartkanten",
+      "alternatives": [],
+      "short": "Det ekte kartet dekker farvannet fra Drvenik Veli til Split og fra Kaštela til Šolta.",
+      "what": "Det ekte kartet dekker farvannet fra Drvenik Veli til Split og fra Kaštela til Šolta. Båten kan ikke seile forbi kanten: snu tilbake mot Trogir.",
+      "textStatus": "draft"
+    },
     "env_mark_port": {
       "name": "Babord sidemerke",
       "alternatives": [

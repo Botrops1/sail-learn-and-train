@@ -2769,6 +2769,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 
+### Kartkanten (`env_map_edge`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Edge of the map | Kartkanten |
+| Andre navn | — | — |
+| Kort | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. | Det ekte kartet dekker farvannet fra Drvenik Veli til Split og fra Kaštela til Šolta. |
+| Hva det gjør / hva det betyr | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. The boat cannot sail past its edge: turn back towards Trogir. | Det ekte kartet dekker farvannet fra Drvenik Veli til Split og fra Kaštela til Šolta. Båten kan ikke seile forbi kanten: snu tilbake mot Trogir. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | — | — |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Kjølvann (`env_wake`)
 
 | Felt | English | Norsk |

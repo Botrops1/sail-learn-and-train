@@ -9,12 +9,14 @@ import { t } from './i18n';
 const OVERPOWERED_AFTER_S = boat.physics.alerts.overpoweredAfterS;
 /** The by-the-lee warning gets stronger after this long, seconds (PHASE2_SPEC 11.3). */
 const BY_THE_LEE_STRONG_AFTER_S = 3;
+/** M129: "Near the edge of the map" shows this long after it was written, seconds. */
+const MAP_EDGE_NEAR_SHOW_S = 5;
 
 /**
  * Over the 3D view (PHASE1_SPEC 8.1, 8.4; the wind chip became the instrument strip in M6): the
  * short "GYBE" flash after an accidental gybe (wind from behind), a quieter "Tack" note when the
  * boom crosses with the wind from ahead, the "by the lee" warning, the heel and round-up warnings (M8), and the note that the
- * autopilot went to Standby because the wheel was turned.
+ * autopilot went to Standby because the wheel was turned; in the real area the map's edge (M129).
  */
 export function createWindIndicator(host: HTMLElement, store: Store): void {
   const gybe = el('div', { class: 'rig-alert rig-alert-gybe', 'data-testid': 'gybe-label' }, [
@@ -41,6 +43,13 @@ export function createWindIndicator(host: HTMLElement, store: Store): void {
   const windwardHeel = el('div', { class: 'rig-alert', 'data-testid': 'windward-heel-label' }, [
     t('alert.windwardHeel'),
   ]);
+  // M129: the real map's edge: a note as the boat comes near it, a warning while it holds her.
+  const edgeNear = el('div', { class: 'rig-alert', 'data-testid': 'map-edge-near-label' }, [
+    t('alert.mapEdgeNear'),
+  ]);
+  const edge = el('div', { class: 'rig-alert rig-alert-gybe', 'data-testid': 'map-edge-label' }, [
+    t('alert.mapEdge'),
+  ]);
   const alerts = el('div', { class: 'rig-alerts', 'aria-live': 'polite' }, [
     gybe,
     roundUp,
@@ -49,6 +58,8 @@ export function createWindIndicator(host: HTMLElement, store: Store): void {
     overpowered,
     windwardHeel,
     wheel,
+    edgeNear,
+    edge,
   ]);
   host.append(alerts);
   createGybeReport(alerts, store);
@@ -76,6 +87,17 @@ export function createWindIndicator(host: HTMLElement, store: Store): void {
     if (roundUp.hidden === turning) roundUp.hidden = !turning;
     const tookWheel = state.autopilotNoticeS > 0;
     if (wheel.hidden === tookWheel) wheel.hidden = !tookWheel;
+    const held = state.mapEdge.clamped;
+    if (edge.hidden === held) edge.hidden = !held;
+    const lastNear = [...state.alerts.entries]
+      .reverse()
+      .find((entry) => entry.kind === 'mapEdgeNear');
+    const near =
+      !held &&
+      lastNear !== undefined &&
+      state.rig.timeS - lastNear.atS < MAP_EDGE_NEAR_SHOW_S &&
+      state.rig.timeS >= lastNear.atS;
+    if (edgeNear.hidden === near) edgeNear.hidden = !near;
   };
   store.subscribe(refresh);
   refresh(store.getState());
