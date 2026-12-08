@@ -128,7 +128,7 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](PHASE_REAL_AREA_SPEC.md)).
 
 - [ ] Bump the coast: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&hdg=0&eng=1&lv=100&ws=0 — the boat motors north at full speed towards the mainland: it runs aground a few metres off the shore (the water gets shallow near the coast), and a contact report appears.
 - [ ] Aground: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam — motor slowly towards the head of the bay: the sounder's depth drops, it turns to "shallow", and the keel touches the bottom.
-- [ ] Rocks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — rocks show on the map as a cross with four dots.
+- [ ] Rocks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=12500&pn=-900&cam=map — the map opens off the south-east shore of Čiovo, where the charted rocks are: they show as a cross with four dots (a short distance north of the start point; the Trogir start itself has none near).
 - [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=saldun — drop the anchor: it holds in about 10 m of water.
 - [ ] Practice waters unchanged: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay — grounding in the made-up bay as before.
 

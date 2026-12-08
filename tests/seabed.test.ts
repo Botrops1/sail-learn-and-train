@@ -11,6 +11,7 @@ import {
   groundForces,
   groundPoints,
   landObstacles,
+  rockMound,
   seabedAt,
 } from '../src/model/seabed';
 
@@ -143,5 +144,15 @@ describe('M45 the bottom in the damage report', () => {
     const rudder = damageText(report('stern'));
     expect(rudder).toContain('the rudder struck the bottom');
     expect(rudder).not.toContain('keel');
+  });
+});
+
+describe('M127 rockMound', () => {
+  const rock = { eastM: 10, northM: 20, radiusM: 6, topDepthM: 0.5 };
+  it('is the natural depth at and beyond the radius, the top over the centre', () => {
+    expect(rockMound(12, 16, 20, rock)).toBe(12);
+    expect(rockMound(12, 40, 20, rock)).toBe(12);
+    expect(rockMound(12, 10, 20, rock)).toBeCloseTo(0.5, 9);
+    expect(rockMound(12, 13, 20, rock)).toBeCloseTo(0.5 + 11.5 * 0.25, 9);
   });
 });
