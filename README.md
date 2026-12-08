@@ -14,17 +14,17 @@ On your first visit a short **welcome card** offers to start the first exercise 
 
 | On a phone: an exercise | On a computer: sailing | Harbour: entering a berth |
 |---|---|---|
-| <img src="docs/screenshots/exercise-phone.jpg" alt="Tacking exercise on a phone: the step card at the top, the boat in the middle, the step's controls with Show me at the bottom" width="220"> | <img src="docs/screenshots/sailing.jpg" alt="The yacht sailing, heeled, with the Sails section saying both telltales stream" width="420"> | <img src="docs/screenshots/berth-exercise.jpg" alt="Entering a berth stern-to in the marina, with the step card and the engine and fender buttons" width="420"> |
+| <img src="docs/screenshots/exercise-phone.jpg" alt="Tacking exercise on a phone: the step card at the top, the boat in the middle, the step's controls with Show me at the bottom" width="220"> | <img src="docs/screenshots/sailing.jpg" alt="The yacht sailing on the autopilot, heeled, with the console along the bottom: port lines, the wheel and autopilot, the engine and thrusters" width="420"> | <img src="docs/screenshots/berth-exercise.jpg" alt="Entering a berth stern-to in the marina: the step card at the top right, and the fenders outlined in orange in the open harbour gear" width="420"> |
 
-| Learn: every part and rope | Evening in the bay |
-|---|---|
-| <img src="docs/screenshots/learn-phone.jpg" alt="The Learn entry for the vang on a phone: names, the label on the boat and what it does" width="220"> | <img src="docs/screenshots/sunset-bay.jpg" alt="The yacht in the bay at sunset, with the mini-map of the bay" width="420"> |
+| Learn: every part and rope | Evening in the bay | Real waters: Trogir |
+|---|---|---|
+| <img src="docs/screenshots/learn-phone.jpg" alt="The Learn entry for the vang on a phone: names, the label on the boat and what it does" width="220"> | <img src="docs/screenshots/sunset-bay.jpg" alt="The yacht in the bay at sunset, with the mini-map of the bay" width="420"> | <img src="docs/screenshots/trogir.jpg" alt="The yacht at the entrance of the Trogir channel, with the town's red roofs, pines and cypresses behind her and the real coast on the mini-map" width="420"> |
 
 > **Honest limits today.**
-> - **Phone or computer:** the exercises and the Learn list work on a phone; the full experience (Realistic rope work, the map and the panels side by side) wants a computer.
-> - **Simple surroundings:** sea, sky, a marina and a bay, drawn plainly. Enough for the exercises, not a game.
+> - **Phone or computer:** the exercises and the Learn list work on a phone; the full experience (the console with Realistic rope work, the map) wants a computer or a tablet held sideways.
+> - **Simple surroundings:** a made-up marina and bay, and the real coast round Trogir and Split, drawn plainly. Enough to learn, not a game, and **not for navigation**.
 > - **Clarity over realism:** the physics is simplified on purpose.
-> - **English only for now:** the **Russian text is an AI draft** that no sailor has checked yet.
+> - **English is the checked language:** the **German, Norwegian and Russian texts are AI drafts** that no sailor has checked yet.
 
 ## What you can do
 
@@ -33,44 +33,53 @@ On your first visit a short **welcome card** offers to start the first exercise 
 - Open the **Learn** tab: every part, rope and sailing word has an entry (what it is called, what it does, how it works on this boat, typical mistakes and fixes, how sure the app is, with sources). **Show it working** and **Where is it?** fly the camera to the part. A search finds names, other names and the words printed on the boat.
 
 **Work the ropes**
-- Set a test wind (direction on a dial, speed in knots, presets) and move the ropes. **Easy mode**: every rope is a slider. **Realistic mode**: you stand at one place on the boat (port, starboard, helm, mast), open and close the clutches (the levers that hold a rope), wrap ropes on the electric winches (the drums that pull them in), and use the winch handle. Ropes slip or run out when they are not held, and the loads on them come from the real sail forces.
+- Set a test wind (direction on a dial, speed in knots, presets) and move the ropes. **Easy controls**: every rope has a value and − / + (on a computer, in a Port and a Starboard block of the console). **Realistic mode**: you stand at one place on the boat (port, starboard, helm, mast), open and close the clutches (the levers that hold a rope), wrap ropes on the electric winches (the drums that pull them in), and use the winch handle. Ropes slip or run out when they are not held, and the loads on them come from the real sail forces.
 - The idea to keep: *ropes limit, wind pushes*. Easing a sheet (a rope that sets a sail's angle) only lets the wind push the sail further.
 
 **Sail**
-- Switch from *Held still* to *Sailing*: the wind pushes the boat, the wheel turns her only while she moves, and the **autopilot** holds a heading or a wind angle and tacks or gybes on a button.
+- Switch from *Held still* to *Sailing*: the wind pushes the boat, the wheel (drag it round on a computer, or use ← →) turns her only while she moves, and the **autopilot** holds a heading or a wind angle and tacks or gybes on a button.
 - See what your trim does: sails flap (luff) or work well or stall, with telltales (short ribbons), the boat heels and gets weather helm (pulls toward the wind), and can round up. A gybe (the stern passing through the wind) shows the boom's speed and the load on the main sheet.
 - Wind modes (steady, gusty, shifty, building, dying), waves sized by the wind, a clock and sun for Croatia (Split) with sunset, night and stars, and a time bar (slow motion, pause, up to ×16).
-- A bird's-eye **map** (and a mini-map in a corner) with the boat, her track, both winds and the no-go zone.
+- A bird's-eye **map** (and a mini-map in a corner) with the boat, her track, both winds, the no-go zone and the six points of sail.
+- The **gennaker** (a big light sail for sailing with the wind behind): rig it, hoist it with its sock, trim it and gybe it.
+
+**Real waters: Trogir and Split**
+- Besides the made-up practice waters, a real area from open map data: the coast of Trogir, Čiovo, Split and Šolta, the real sea depths, the town's buildings and trees, and the mountains on the horizon. Choose it under **Location**; a first visit to the site opens there.
+- The boat runs aground near the shore and on charted rocks, the anchor holds by the real depth, and the real buoys, beacons and lights stand on the water and flash at night. Tap one to learn what it means.
+
+**A second boat: the training dinghy**
+- A small one-person boat with one sail, a tiller and a centreboard (Settings → Boat). Your weight matters: sit out to keep her flat, or she capsizes, and a card shows how to right her.
 
 **Harbour and anchor**
-- **Harbour mode**: engine lever (one lever, astern to ahead), bow and stern **thrusters**, fenders, mooring lines and the windlass (the anchor winch). Move the boat to open water, a made-up Mediterranean **marina** (tight, medium or spacious berths, busy or empty) or a **bay** with a depth map, rocks, shore rings and mooring buoys.
+- **Sail freely at the marina or in the bay**: engine lever (one lever, astern to ahead), bow and stern **thrusters**, fenders, mooring lines and the windlass (the anchor winch). Under **Location**, move the boat to open water, a made-up Mediterranean **marina** (tight, medium or spacious berths, busy or empty) or a **bay** with a depth map, rocks, shore rings and mooring buoys.
 - Slowly, the wind pushes her sideways and the propeller walks the stern; touching a quay, a yacht or the bottom gives a **damage report**. Go stern-to in the marina, take a bow line to a buoy, or **anchor** (chain out and in, scope, an alarm if the anchor drags, a line ashore). A night at anchor runs twelve hours in a few minutes, and the wind follows the clock: the Adriatic's maestral, bura and jugo.
 
 **Helm panels and the status**
+- A captain figure at the wheel, who walks between the rope stations in Realistic mode.
 - A control panel at each wheel (engine lever and tachometer, thruster joysticks, compass, wind data, autopilot keypad) with live values, and a **Helm camera** at either wheel looking ahead, at the panel or at the ropes.
 - A **Status** section: the sails, the gear, any damage and a tagged history of what happened.
 
 **Exercises**
 - **Exercises mode** gives guided tasks with a coach: a card with what you see, what is happening, the right action and the typical mistake; steps that tick themselves off; mistakes that can pause time and explain themselves; waypoints to go back to; and a **debrief** at the end.
-- Exercises work on a normal phone. A **step bar** over the 3D view holds the controls the current step needs. **Watch it** lets the app sail the exercise for you and stops after each step; **Show me** plays one step, then it is your turn.
-- Nineteen exercises today. **Sailing:** trim through the points of sail, tacking, getting out of irons (head to wind and stuck), gybing (controlled and accidental), weather helm, gusts, too much wind (reduce sail), setting and furling the sails (alone or with crew). **Harbour and anchor:** leaving the berth, entering the berth stern-to, turning in her own length, picking up a mooring buoy, anchoring with a line ashore, going stern-to on your own anchor, and a night at anchor. **Wind and weather:** a header and a lift (wind shifts), the afternoon maestral (the Adriatic's summer sea breeze) and a bura coming (its strong, gusty north-east wind).
+- Exercises work on a normal phone, where a **step bar** over the 3D view holds the controls the current step needs. On a computer the exact control the step needs gets an **orange outline** on the console and the rest is dimmed. **Watch it** lets the app sail the exercise for you and stops after each step; **Show me** plays one step, then it is your turn.
+- 26 exercises today. **Sailing:** trim through the points of sail, tacking, getting out of irons (head to wind and stuck), gybing (controlled and accidental), weather helm, gusts, too much wind (reduce sail), setting and furling the sails (alone or with crew). **Gennaker:** rig and hoist, gybe, take it down. **Harbour and anchor:** leaving the berth, entering the berth stern-to, turning in her own length, picking up a mooring buoy, anchoring with a line ashore, going stern-to on your own anchor, and a night at anchor. **Wind and weather:** a header and a lift (wind shifts), the afternoon maestral (the Adriatic's summer sea breeze) and a bura coming (its strong, gusty north-east wind). **Dinghy:** go and stop, tack, gybe, capsize and right her.
 - The full list, with what each one teaches: [`docs/EXERCISES.md`](docs/EXERCISES.md).
 
 **Sound**
 - Wind, waves, flapping and full sails, the engine, winches, the anchor chain, the marina and birds, and quiet music, all generated by the app (no sound files). Off until you switch it on (Settings → Sound).
 
 **Languages, sharing and your own setup**
-- The whole app in **English or Russian** (Settings). More languages can be added as data: [`docs/LANGUAGES.md`](docs/LANGUAGES.md).
+- The whole app in **English, German, Norwegian or Russian** (Settings → Language). More languages can be added as data: [`docs/LANGUAGES.md`](docs/LANGUAGES.md).
 - **The link is the state.** The address holds the wind, the boat, the ropes, the place, the time and the exercise step. **Share** (Settings → Share) copies a link that reproduces exactly what you see: send it with a question or a bug report, and the other person sees the same thing. Your whole **setup can be saved to a file** and loaded again.
 - **Boat profiles**: download the boat's numbers as a file, edit them for a similar yacht and import it. See [`docs/BOAT_PROFILE.md`](docs/BOAT_PROFILE.md).
 
-**The screen.** On a phone the controls sit in a **sheet** pulled up from the bottom (with tabs for mode, controls, conditions, Learn and settings); on a computer they sit in columns on the right (two columns on a wide screen), with **Mode** and **Settings** chips. Three modes decide what comes first (**Learn**, **Easy**, **Realistic**), and there are **Harbour** and **Exercises**. A mode never changes the boat; every section can be reached from every mode.
+**The screen.** On a phone the controls sit in a **sheet** pulled up from the bottom (with tabs for mode, controls, conditions, Learn and settings). On a computer, a tablet held sideways or an unfolded Fold the boat fills the window: a **console** along the bottom holds the lines, the wheel and autopilot, the engine and the harbour gear, and a short menu opens Exercises, Learn, Sails, Location and Status beside the boat. The **mode** is two choices: what you are doing (**Learn**, **Sail freely**, **Exercise**) and the controls (**Easy**, **Realistic**). A mode never changes the boat.
 
 ## Where the project stands
 
-Done: the boat and its controls, the moving boat, waves and sky, the Learn layer in English and Russian, the layout and modes, boat details, harbour and anchor, panels, status, setup files and boat profiles, the visual work, sound, all three parts of the exercises (sailing; harbour and anchor; wind and weather), exercises on a normal phone, easier camera control, releases and a welcome for new visitors.
+Done: the boat and its controls, the moving boat, waves and sky, the Learn layer, the layout and modes, boat details, harbour and anchor, panels, status, setup files and boat profiles, the visual work, sound, all three parts of the exercises (sailing; harbour and anchor; wind and weather), exercises on a normal phone, easier camera control, releases and a welcome for new visitors, sailors' first feedback, the gennaker, the captain on board, the training dinghy, the computer console and the real waters round Trogir and Split. What each release brought: [Releases](https://github.com/Botrops1/sail-learn-and-train/releases).
 
-Next: a sailor's review of the Russian text and more languages, a fuller physics model with people on board ([study](docs/PHYSICS_ENGINE_ANALYSIS.md)), the computer controls outside exercises ([#161](https://github.com/Botrops1/sail-learn-and-train/issues/161)), and whatever sailors who try it ask for most. Phases and decisions: [`docs/ROADMAP.md`](docs/ROADMAP.md). Public launch checklist: [issue #165](https://github.com/Botrops1/sail-learn-and-train/issues/165).
+Next: the phone's Watch screen (console part B), a sailor's review of the German, Norwegian and Russian texts ([#233](https://github.com/Botrops1/sail-learn-and-train/issues/233)), a fuller physics model with more people on board ([study](docs/PHYSICS_ENGINE_ANALYSIS.md)), and whatever sailors who try it ask for most. Phases and decisions: [`docs/ROADMAP.md`](docs/ROADMAP.md). Public launch checklist: [issue #165](https://github.com/Botrops1/sail-learn-and-train/issues/165).
 
 Open limits: the frame rate on phones is still to be checked on real devices; a browser without WebGL shows the panel but not the 3D boat.
 
@@ -132,7 +141,8 @@ The address reproduces the state. The main keys (all of them are read in [`src/a
 
 | Key | Meaning |
 |---|---|
-| `lang` | `ru` shows the app in Russian |
+| `lang` | `de`, `no` or `ru` shows the app in that language |
+| `ar` | the sailing area: `trogir` is the real map (without it, a link opens the practice waters) |
 | `m`, `mode` | the mode (`m=learn` opens Learn mode; the ropes mode stays `mode`) |
 | `sea` | waves: `flat`, `sheltered`, `coastal`, `open` |
 | `clk`, `clock` | time on board (local `YYYYMMDDHHMM`); `clock=0` hides the clock chip |
@@ -165,6 +175,12 @@ Old links keep opening the same picture.
 | [`docs/PHASE_TIME_SPEC.md`](docs/PHASE_TIME_SPEC.md) | The time widget (M92) |
 | [`docs/PHASE_STEP_CARD_SPEC.md`](docs/PHASE_STEP_CARD_SPEC.md) | One step card over the 3D view (M93) |
 | [`docs/PHASE_CAMERA_SPEC.md`](docs/PHASE_CAMERA_SPEC.md) | Easier camera control (M99) |
+| [`docs/PHASE_FEEDBACK_SPEC.md`](docs/PHASE_FEEDBACK_SPEC.md), [`docs/PHASE_HORIZON_SPEC.md`](docs/PHASE_HORIZON_SPEC.md) | Sailor feedback (M100–M103), distant land (M104) |
+| [`docs/PHASE_RIGGING_SPEC.md`](docs/PHASE_RIGGING_SPEC.md), [`docs/PHASE_PEOPLE_SPEC.md`](docs/PHASE_PEOPLE_SPEC.md) | The gennaker and downwind sails (M105–M110), the captain (M111–M112) |
+| [`docs/PHASE_DINGHY_SPEC.md`](docs/PHASE_DINGHY_SPEC.md) | The training dinghy (M113–M118) |
+| [`docs/PHASE_CONSOLE_SPEC.md`](docs/PHASE_CONSOLE_SPEC.md) | The computer and tablet console (M119–M124) |
+| [`docs/PHASE_REAL_AREA_SPEC.md`](docs/PHASE_REAL_AREA_SPEC.md) | Real waters: Trogir and Split (M125–M129) |
+| [`docs/RELEASE_NOTES_v1.2.0.md`](docs/RELEASE_NOTES_v1.2.0.md) | What changed in the latest release |
 | [`docs/PHYSICS_ENGINE_ANALYSIS.md`](docs/PHYSICS_ENGINE_ANALYSIS.md) | The study for a fuller physics model and people on board |
 | [`docs/MAINTAINING.md`](docs/MAINTAINING.md) | For the owner: how to handle issues and pull requests from other people |
 | [`docs/screenshots/`](docs/screenshots) | The README's pictures and how to retake them |
