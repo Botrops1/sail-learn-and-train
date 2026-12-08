@@ -134,8 +134,8 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](PHASE_REAL_AREA_SPEC.md)).
 
 #### M128: Buoys, beacons and lights
 
-- [ ] Buoys: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&cam=side-port — red and green buoys line the Trogir channel; tap a red one: Learn opens "Port-hand mark".
-- [ ] Night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=side-port — the buoys' red and green lights flash in their own rhythm.
+- [ ] Buoys: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&cam=bow — red and green buoys line the Trogir channel; tap a red one: Learn opens "Port-hand mark".
+- [ ] Night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=bow — the buoys' red and green lights flash in their own rhythm.
 - [ ] Map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the marks show as small red squares, green triangles, yellow diamonds and magenta stars (lights); tap one: its Learn entry opens.
 - [ ] Learn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — Learn has entries for the port and starboard marks, cardinal, isolated danger, special and safe water marks and lights, marked as not yet checked by a sailor.
 

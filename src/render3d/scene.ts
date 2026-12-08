@@ -307,6 +307,10 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (store.getState().settings.debug) {
     Object.assign(window, {
       __sailDebug: {
+        /** M128: how many sea marks are built now. */
+        seamarkCount: () => seamarks.count(),
+        /** M128: how many sea-mark lights are showing now. */
+        seamarkLights: () => seamarks.lightsShowing(),
         hitCentres: () => {
           const rect = renderer.domElement.getBoundingClientRect();
           return picker.hitCentres(rect.width, rect.height);

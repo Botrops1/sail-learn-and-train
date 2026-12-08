@@ -18,6 +18,10 @@ export interface SeamarksView {
   ): void;
   /** The built marks of one kind, nearest the boat first (the test hook). */
   builtOfKind(kind: SeamarkKind): THREE.Object3D[];
+  /** How many marks are built now. */
+  count(): number;
+  /** How many lights are showing now (the test hook). */
+  lightsShowing(): number;
 }
 
 type Colour = keyof typeof SCENE.seamarks.colours;
@@ -30,6 +34,7 @@ interface Built {
   /** The X topmark turns to face the boat. */
   cross: THREE.Object3D | null;
   light: THREE.Object3D | null;
+  glow: THREE.Sprite | null;
   distanceM: number;
 }
 
@@ -269,6 +274,7 @@ export function buildSeamarks(areaData: AreaData = area): SeamarksView {
     const tm = topmark(root, kind, bodyTop + (kind === 'light' ? 0 : gap));
     let top = tm.top;
     let light: THREE.Object3D | null = null;
+    let glow: THREE.Sprite | null = null;
     const colour = markLightColour(mark);
     if (mark.light && colour) {
       const lm = lightMaterial(colour);
@@ -277,7 +283,7 @@ export function buildSeamarks(areaData: AreaData = area): SeamarksView {
       light.position.y = y;
       const core = new THREE.Mesh(sphere, lm.core);
       core.scale.setScalar(c.lightM);
-      const glow = new THREE.Sprite(lm.glow);
+      glow = new THREE.Sprite(lm.glow);
       glow.scale.setScalar(c.glowM);
       glow.userData = { noPick: true };
       light.add(core, glow);
@@ -287,7 +293,7 @@ export function buildSeamarks(areaData: AreaData = area): SeamarksView {
     }
     root.userData = { partId: requirePartId(markPartId(kind)), hitPoints: [[0, top, 0]] };
     object.add(root);
-    return { mark, root, floats: shape === 'buoy', cross: tm.cross, light, distanceM: 0 };
+    return { mark, root, floats: shape === 'buoy', cross: tm.cross, light, glow, distanceM: 0 };
   };
 
   return {
@@ -313,10 +319,14 @@ export function buildSeamarks(areaData: AreaData = area): SeamarksView {
         b.distanceM = Math.hypot(dE, dN);
         b.root.position.set(dN, b.floats ? heightAt(dE, dN) : 0, dE);
         if (b.cross) b.cross.rotation.y = Math.atan2(dN, dE);
+        // The glow grows with distance so a far light still shows (decided in the M128 PR).
+        if (b.glow) b.glow.scale.setScalar(Math.max(c.glowM, c.glowPerM * b.distanceM));
         if (b.light && b.mark.light)
           b.light.visible = lit && lightOn(b.mark.light, state.rig.timeS);
       }
     },
+    count: () => built.size,
+    lightsShowing: () => [...built.values()].filter((b) => b.light?.visible).length,
     builtOfKind(kind) {
       return [...built.values()]
         .filter((b) => b.mark.kind === kind)

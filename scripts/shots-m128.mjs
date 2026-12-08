@@ -5,7 +5,7 @@ import path from 'node:path';
 export const M128_SCENES = [
   {
     name: 'night',
-    query: '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=side-port',
+    query: '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=bow',
     waitMs: 2500,
     viewports: ['phone-390x844', 'desktop-1440x900'],
   },
@@ -20,7 +20,7 @@ export async function liveM128Checks({ openPage, viewports, outDir, prefix, prob
   const { context, page } = await openPage(
     phone,
     'm128 tap',
-    '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&debug=1',
+    '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&cam=bow&debug=1',
   );
   await page.waitForTimeout(1500);
   const spot = await page.evaluate(() => window.__sailWater.seamarkScreen('port'));
@@ -38,4 +38,29 @@ export async function liveM128Checks({ openPage, viewports, outDir, prefix, prob
     await page.screenshot({ path: path.join(outDir, `${prefix}m128-tap.png`) });
   }
   await context.close();
+
+  // At night the lights flash: some are showing at some moment, none by day.
+  const night = await openPage(
+    phone,
+    'm128 night',
+    '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=bow&debug=1',
+    { testClock: true },
+  );
+  let most = 0;
+  for (let i = 0; i < 12; i += 1) {
+    await night.page.waitForTimeout(250);
+    most = Math.max(most, await night.page.evaluate(() => window.__sailDebug.seamarkLights()));
+  }
+  check('at night some lights are showing', most > 0, `${most} at most`);
+  await night.context.close();
+  const day = await openPage(
+    phone,
+    'm128 day',
+    '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&cam=bow&debug=1',
+    { testClock: true },
+  );
+  await day.page.waitForTimeout(500);
+  const byDay = await day.page.evaluate(() => window.__sailDebug.seamarkLights());
+  check('by day no light is showing', byDay === 0, `${byDay}`);
+  await day.context.close();
 }

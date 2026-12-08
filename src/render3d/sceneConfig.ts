@@ -326,6 +326,8 @@ export const SCENE = {
     /** The light: a sphere this wide at the top, with a glow sprite `glowM` wide, m. */
     lightM: 0.4,
     glowM: 3,
+    /** The glow is at least this fraction of the distance wide, so a far light still shows. */
+    glowPerM: 0.03,
     /** A buoy's waterline: the body starts this far below the water, m. */
     floatDepthM: 0.15,
   },
