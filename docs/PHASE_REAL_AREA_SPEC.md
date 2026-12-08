@@ -505,6 +505,13 @@ Live, test clock, phone size: `?ar=trogir&hdg=0&eng=1&lv=100&ws=0` (engine at fu
 
 Done when the boat runs aground near the real shore and on rocks and bumps the coast with today's reports, the anchor uses the real depth and bottom, and the Adriatic's contacts are unchanged. **Not:** damage to the hull beyond today's reports; tides (the Adriatic's are under 0.5 m); shoals the depth grid shows under 4 m (section 4.1).
 
+### 8.7 Decided in the M127 PR (recommended; merging accepts it)
+
+1. **A hull point on land finds its way out within 50 m** of the coast (`LAND_SEARCH_M`); a point deeper than that is skipped, as the spec says it cannot happen at the boat's speeds.
+2. **The rock check in the app is a contact report within 120 s** of full ahead north from the Trogir start (it comes after about 50 s); the formulas are unit tests.
+3. **The "Rocks" phone check opens the map at the south-east shore of Čiovo** (`pe=12500&pn=-900`), because all 47 charted rocks lie between 12 km and 15 km east of the start.
+4. **The group `m125` now takes 95 s** in the recorded times; it stays under the 120 s budget.
+
 ## 9. M128: Buoys, beacons and lights
 
 **Independent review: required** (the Learn texts teach buoyage; a wrong text teaches wrong sailing).
