@@ -1,5 +1,6 @@
 import type { AreaData } from './area';
 import type { RealLandData } from './landObjects';
+import { rockMound } from './seabed';
 
 /**
  * A real sailing area built from open map data (PHASE_REAL_AREA_SPEC 4.1): its depth grids, its
@@ -82,6 +83,9 @@ export const REAL = {
   earthRadiusM: 6371008.8,
   /** The boat's move before the horizon is computed again, m. */
   horizonRecomputeM: 300,
+  /** A charted rock's mound: its radius and the depth of water over its top, m (M127; OSM gives no depth: an assumption). */
+  rockRadiusM: 6,
+  rockTopM: 0.5,
 } as const;
 
 const EARTH_M_PER_DEG = (Math.PI / 180) * 6371008.8;
@@ -328,6 +332,46 @@ function buildIndex(real: RealAreaData): CoastIndex {
   };
 }
 
+/** The rock bucket size, m. */
+const ROCK_BUCKET_M = 100;
+
+const rockCache = new WeakMap<RealAreaData, Map<string, [number, number][]>>();
+
+function rockBuckets(real: RealAreaData): Map<string, [number, number][]> {
+  const found = rockCache.get(real);
+  if (found) return found;
+  const built = new Map<string, [number, number][]>();
+  for (const rock of real.rocks) {
+    const key = `${Math.floor(rock[0] / ROCK_BUCKET_M)},${Math.floor(rock[1] / ROCK_BUCKET_M)}`;
+    const list = built.get(key);
+    if (list) list.push(rock);
+    else built.set(key, [rock]);
+  }
+  rockCache.set(real, built);
+  return built;
+}
+
+/** The charted rocks within maxM (≤ 100 m) of a map point: the point's 100 m bucket and its 8 neighbours. */
+export function rocksNear(
+  real: RealAreaData,
+  eastM: number,
+  northM: number,
+  maxM: number,
+): [number, number][] {
+  const buckets = rockBuckets(real);
+  const c = Math.floor(eastM / ROCK_BUCKET_M);
+  const r = Math.floor(northM / ROCK_BUCKET_M);
+  const out: [number, number][] = [];
+  for (let dr = -1; dr <= 1; dr += 1) {
+    for (let dc = -1; dc <= 1; dc += 1) {
+      for (const rock of buckets.get(`${c + dc},${r + dr}`) ?? []) {
+        if (Math.hypot(rock[0] - eastM, rock[1] - northM) <= maxM) out.push(rock);
+      }
+    }
+  }
+  return out;
+}
+
 const indexCache = new WeakMap<RealAreaData, CoastIndex>();
 
 /** Built once per RealAreaData and cached. */
@@ -347,10 +391,20 @@ export function realDepthAt(eastM: number, northM: number, areaData: AreaData): 
   const g = gridAt(real.grid, eastM, northM, areaData.position);
   const near = index.nearestCoast(eastM, northM, REAL.shoreSearchM);
   const s = near ? near.distanceM : Infinity;
-  if (!index.isLand(eastM, northM)) {
-    return Math.min(Math.max(g, REAL.minDepthM), REAL.shoreSlope * s);
+  const natural = index.isLand(eastM, northM)
+    ? -Math.min(Math.max(-g, REAL.minLandM), REAL.landSlope * s)
+    : Math.min(Math.max(g, REAL.minDepthM), REAL.shoreSlope * s);
+  let depth = natural;
+  for (const [rockE, rockN] of rocksNear(real, eastM, northM, REAL.rockRadiusM)) {
+    const rock = {
+      eastM: rockE,
+      northM: rockN,
+      radiusM: REAL.rockRadiusM,
+      topDepthM: REAL.rockTopM,
+    };
+    depth = Math.min(depth, rockMound(natural, eastM, northM, rock));
   }
-  return -Math.min(Math.max(-g, REAL.minLandM), REAL.landSlope * s);
+  return depth;
 }
 
 /**

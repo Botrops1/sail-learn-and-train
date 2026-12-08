@@ -1,11 +1,13 @@
 import { chainForces, type AnchorState, type SeabedEnv } from './anchor';
 import { area, isRealArea, type AreaData } from './area';
 import { boat as hanse508, type BoatData } from './boat';
-import { contactForces, type FenderSet, type Obstacle } from './contact';
+import { contactForces, hullOf, type FenderSet, type Obstacle } from './contact';
 import { addForces, type ExternalForces } from './lowSpeed';
 import { lineForces, type MooringLine } from './mooringLines';
 import type { BoatState } from './motion';
 import { placeKind, type PlaceId } from './places';
+import { coastIndex, REAL, rocksNear } from './realArea';
+import { coastContactForces } from './realCoast';
 import { depthAt, groundForces, landObstacles, seabedAt } from './seabed';
 import { thrusterForces, type ThrusterState } from './thrusters';
 
@@ -24,6 +26,8 @@ export interface HarbourInputs {
   place?: PlaceId;
   /** PHASE10_SPEC 15.3: the bay's land and bottom act (from any place, when the boat is near them). Falls back to a bay-kind place in the made-up area. */
   bay?: boolean;
+  /** M127: the real area's coast and bottom act while the boat is near the shore or a rock. */
+  real?: boolean;
   /** M46: the anchor; its chain pulls once the anchor is on the bottom. Stowed when left out. */
   anchor?: AnchorState;
   /** M46: the depth and bottom the chain works in. The bay's seabed when left out. */
@@ -46,7 +50,7 @@ export function harbourForces(
   data: BoatData = hanse508,
   areaData: AreaData = area,
 ): (boat: BoatState) => ExternalForces {
-  // The bay's land and bottom model is the Adriatic's; the real area's contact comes in M127.
+  // The bay's land and bottom model is the Adriatic's; the real area has its own (`real`).
   const bay =
     inputs.bay ??
     (inputs.place !== undefined &&
@@ -55,8 +59,20 @@ export function harbourForces(
   const obstacles = bay ? [...inputs.obstacles, ...landObstacles(areaData)] : inputs.obstacles;
   const anchor = inputs.anchor;
   const env = inputs.env ?? SEABED_ENV;
-  return (boat) =>
-    addForces(
+  const real = inputs.real === true ? areaData.real : undefined;
+  // Near the shore: within the hull's reach plus the distance at which the shore slope is
+  // shallower than the draft and 1 m (PHASE_REAL_AREA_SPEC 8.2).
+  const shoreM = hullOf(data).reachM + (data.dimensions.draft + 1) / REAL.shoreSlope;
+  const rockM = hullOf(data).reachM + REAL.rockRadiusM;
+  const groundsAnywhere = data.dimensions.draft + 1 > REAL.minDepthM;
+  const nearShore = (boat: BoatState): boolean =>
+    real !== undefined &&
+    (groundsAnywhere ||
+      coastIndex(real).nearestCoast(boat.eastM, boat.northM, shoreM) !== null ||
+      rocksNear(real, boat.eastM, boat.northM, rockM).length > 0);
+  return (boat) => {
+    const shore = nearShore(boat);
+    return addForces(
       ...(anchor && (anchor.phase === 'bottom' || anchor.phase === 'set')
         ? [chainForces(anchor, boat, env, data)]
         : []),
@@ -64,5 +80,12 @@ export function harbourForces(
       contactForces(boat, obstacles, inputs.fenders, data),
       lineForces(inputs.lines ?? NO_LINES, boat, data),
       ...(bay ? [groundForces(boat, areaData, data)] : []),
+      ...(shore
+        ? [
+            coastContactForces(boat, inputs.fenders, areaData, data),
+            groundForces(boat, areaData, data),
+          ]
+        : []),
     );
+  };
 }

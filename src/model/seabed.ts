@@ -1,5 +1,5 @@
 import { area, bayOf, marinaOf, type AreaData } from './area';
-import { coastIndex, REAL, realDepthAt } from './realArea';
+import { coastIndex, REAL, realDepthAt, rocksNear } from './realArea';
 import { boat as hanse508, type BoatData } from './boat';
 import type { Obstacle } from './contact';
 import {
@@ -43,6 +43,22 @@ function inBasin(eastM: number, northM: number, areaData: AreaData): boolean {
 }
 
 /**
+ * A hidden rock's mound: the depth at a map point, rising smoothly from `natural` at the rock's
+ * radius to `topDepthM` over its centre (`natural` beyond the radius), so a keel that meets it is
+ * pushed off its side instead of being stopped by a wall.
+ */
+export function rockMound(
+  natural: number,
+  eastM: number,
+  northM: number,
+  rock: { eastM: number; northM: number; radiusM: number; topDepthM: number },
+): number {
+  const r = Math.hypot(eastM - rock.eastM, northM - rock.northM);
+  if (r >= rock.radiusM) return natural;
+  return rock.topDepthM + (natural - rock.topDepthM) * (r / rock.radiusM) ** 2;
+}
+
+/**
  * Water depth in metres at a map point (≤ 0 = land): the marina's basin is `marina.depthM`; the
  * bay's land rises inland; water gets deeper with the distance from the coast up to
  * `openDepthM`; a hidden rock rises as a smooth mound so a keel that meets it is pushed off its
@@ -58,12 +74,7 @@ export function depthAt(eastM: number, northM: number, areaData: AreaData = area
   }
   const natural = Math.min(areaData.openDepthM, bay.slope * b);
   let depth = natural;
-  for (const rock of bay.rocks) {
-    const r = Math.hypot(eastM - rock.eastM, northM - rock.northM);
-    if (r >= rock.radiusM) continue;
-    const mound = rock.topDepthM + (natural - rock.topDepthM) * (r / rock.radiusM) ** 2;
-    depth = Math.min(depth, mound);
-  }
+  for (const rock of bay.rocks) depth = Math.min(depth, rockMound(natural, eastM, northM, rock));
   return depth;
 }
 
@@ -71,6 +82,7 @@ export function depthAt(eastM: number, northM: number, areaData: AreaData = area
 export function seabedAt(eastM: number, northM: number, areaData: AreaData = area): SeabedType {
   const real = areaData.real;
   if (real) {
+    if (rocksNear(real, eastM, northM, REAL.rockRadiusM).length > 0) return 'rock';
     const index = coastIndex(real);
     const nearShore = index.nearestCoast(eastM, northM, REAL.rockShoreM) !== null;
     return index.isLand(eastM, northM) || nearShore ? 'rock' : 'sand';
@@ -177,7 +189,7 @@ export function groundForces(
 
 const landCache = new WeakMap<AreaData, Obstacle[]>();
 
-/** The bay's land as obstacles for `contactForces` (id `land`, `env_shore`); the same list for the same area. None in the real area (its contact comes in M127). */
+/** The bay's land as obstacles for `contactForces` (id `land`, `env_shore`); the same list for the same area. None in the real area (its coast is `coastContactForces`). */
 export function landObstacles(areaData: AreaData = area): Obstacle[] {
   const found = landCache.get(areaData);
   if (found) return found;

@@ -919,6 +919,7 @@ function drawMap(
   step('windField', () => drawWindField(ctx, state, view, timeS));
   step('seabed', () => drawSeabed(ctx, state, view));
   if (area.real) step('coast', () => drawCoast(ctx, view, false));
+  if (area.real) step('rocks', () => drawRocks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('track', () => drawTrack(ctx, state.track, state, view));
@@ -1433,27 +1434,51 @@ function drawBaySymbols(ctx: CanvasRenderingContext2D, view: MapViewport, mini: 
       ctx.fillStyle = COLOURS.mooringBuoy;
       ctx.fill();
     } else {
-      // The chart symbol for a dangerous underwater rock: a cross with four dots.
-      ctx.strokeStyle = COLOURS.chartSymbol;
-      ctx.fillStyle = COLOURS.chartSymbol;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(p.x - 4, p.y);
-      ctx.lineTo(p.x + 4, p.y);
-      ctx.moveTo(p.x, p.y - 4);
-      ctx.lineTo(p.x, p.y + 4);
-      ctx.stroke();
-      for (const [dx, dy] of [
-        [-4, -4],
-        [4, -4],
-        [-4, 4],
-        [4, 4],
-      ] as const) {
-        ctx.beginPath();
-        ctx.arc(p.x + dx, p.y + dy, 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      drawRockSymbol(ctx, p.x, p.y);
     }
+  }
+}
+
+/** The chart symbol for a dangerous underwater rock: a cross with four dots. */
+function drawRockSymbol(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.strokeStyle = COLOURS.chartSymbol;
+  ctx.fillStyle = COLOURS.chartSymbol;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 4, y);
+  ctx.lineTo(x + 4, y);
+  ctx.moveTo(x, y - 4);
+  ctx.lineTo(x, y + 4);
+  ctx.stroke();
+  for (const [dx, dy] of [
+    [-4, -4],
+    [4, -4],
+    [-4, 4],
+    [4, 4],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(x + dx, y + dy, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** The real area's charted rocks inside the view (M127; not on the mini-map). */
+function drawRocks(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
+  const real = area.real;
+  if (!real || mini) return;
+  const margin = 12;
+  ctx.setLineDash([]);
+  for (const [e, n] of real.rocks) {
+    const p = mapToScreen(e, n, view);
+    if (
+      p.x < -margin ||
+      p.y < -margin ||
+      p.x > view.widthPx + margin ||
+      p.y > view.heightPx + margin
+    ) {
+      continue;
+    }
+    drawRockSymbol(ctx, p.x, p.y);
   }
 }
 
