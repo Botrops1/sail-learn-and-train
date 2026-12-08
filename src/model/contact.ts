@@ -40,16 +40,16 @@ export interface FenderSet {
 export type Severity = 'fender' | 'touch' | 'bump' | 'knock' | 'hit';
 
 /** The deepest a point can count as inside an obstacle, metres (deeper would flip the nearest edge in a thin pontoon). */
-const MAX_DEPTH_M = 1;
+export const MAX_DEPTH_M = 1;
 
 /** `1` → `'starboard'`, `-1` → `'port'`. */
 export function sideName(side: Side): 'starboard' | 'port' {
   return side === 1 ? 'starboard' : 'port';
 }
 
-type HullPoint = { x: number; z: number; part: HullPart };
+export type HullPoint = { x: number; z: number; part: HullPart };
 
-interface HullCache {
+export interface HullCache {
   points: HullPoint[];
   polygon: [number, number][];
   /** The polygon runs counter-clockwise in the (x, z) plane. */
@@ -62,7 +62,7 @@ interface HullCache {
 
 const hullCache = new WeakMap<BoatData, HullCache>();
 
-function partOf(x: number, z: number, data: BoatData): HullPart {
+export function partOf(x: number, z: number, data: BoatData): HullPart {
   if (x >= 4.0) return 'bow';
   if (x <= data.hull.transomX + 1.0) return 'stern';
   return z < 0 ? 'port' : 'starboard';
@@ -78,7 +78,7 @@ function signedArea(polygon: readonly [number, number][]): number {
   return sum / 2;
 }
 
-function hullOf(data: BoatData): HullCache {
+export function hullOf(data: BoatData): HullCache {
   const found = hullCache.get(data);
   if (found) return found;
   const edge = data.hull.deckEdgeHalfBeam.points as unknown as readonly [number, number][];
@@ -117,17 +117,24 @@ export function hullPolygon(data: BoatData = hanse508): [number, number][] {
   return hullOf(data).polygon;
 }
 
+/** The nearest edge of a polygon to a point: distance and its outward unit normal. */
+export interface EdgeHit {
+  d: number;
+  nx: number;
+  ny: number;
+}
+
 /**
  * The smallest distance from (px, py) to the polygon's edges and the outward unit normal of that
  * edge (`ccw`: the polygon runs counter-clockwise).
  */
-function nearestEdge(
+export function nearestEdge(
   polygon: readonly [number, number][],
   px: number,
   py: number,
   ccw: boolean,
-): { d: number; nx: number; ny: number } {
-  let best = { d: Infinity, nx: 0, ny: 0 };
+): EdgeHit {
+  let best: EdgeHit = { d: Infinity, nx: 0, ny: 0 };
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [ax, ay] = polygon[j] as [number, number];
     const [bx, by] = polygon[i] as [number, number];
@@ -192,7 +199,7 @@ function fendersOf(data: BoatData): ReturnType<typeof fenderPlaces> {
 }
 
 /** The fender that covers the hull point (x, side), if any: its number. */
-function coveringFender(
+export function coveringFender(
   x: number,
   side: Side,
   fenders: FenderSet,
@@ -206,6 +213,107 @@ function coveringFender(
     if (Math.abs(place.top[0] - x) <= reach) return i;
   }
   return undefined;
+}
+
+/** The forces and hits of one contact frame, summed in place by `pushOut` and `pushIn`. */
+export interface ContactAcc {
+  surgeN: number;
+  sideN: number;
+  momentNm: number;
+  contacts: ContactHit[];
+}
+
+/**
+ * The push of an obstacle on one hull point inside it (boat frame `point`, map position
+ * east/north): a spring along the edge's normal (softer through a fender), damping against the
+ * approach, and friction along the edge. `edge.d` is already capped at `MAX_DEPTH_M`.
+ */
+export function pushOut(
+  boat: BoatState,
+  point: HullPoint,
+  east: number,
+  north: number,
+  edge: EdgeHit,
+  fendered: boolean,
+  obstacleId: string,
+  partId: string,
+  acc: ContactAcc,
+  data: BoatData,
+): void {
+  void east;
+  void north;
+  const c = data.physics.contact;
+  const fenderT = data.deckFittings.fenders.diameter;
+  const d = edge.d;
+  const [ve, vn] = pointVelocity(boat, point.x, point.z, data);
+  const vDotN = ve * edge.nx + vn * edge.ny;
+  const approach = Math.max(0, -vDotN);
+  const force = fendered
+    ? c.fenderStiffnessNPerM * Math.min(d, fenderT) +
+      c.hullStiffnessNPerM * Math.max(0, d - fenderT) +
+      c.fenderDampingNsPerM * approach
+    : c.hullStiffnessNPerM * d + c.hullDampingNsPerM * approach;
+  const te = ve - vDotN * edge.nx;
+  const tn = vn - vDotN * edge.ny;
+  const slide = Math.max(Math.hypot(te, tn), 0.05);
+  const fe = force * edge.nx - (c.friction * force * te) / slide;
+  const fn = force * edge.ny - (c.friction * force * tn) / slide;
+  const [fx, fz] = vectorToBoat(fe, fn, boat.headingDeg);
+  addAt(acc, point.x, point.z, fx, fz, data);
+  acc.contacts.push({
+    key: `${obstacleId}:${point.part}`,
+    obstacleId,
+    partId,
+    part: point.part,
+    approachMps: approach,
+    fender: fendered,
+  });
+}
+
+/**
+ * The push of an obstacle's corner inside our hull (boat frame xv, zv; `edge` the hull edge it is
+ * nearest to, its depth not yet capped): it pushes the hull away along that edge's normal.
+ */
+export function pushIn(
+  boat: BoatState,
+  xv: number,
+  zv: number,
+  edge: EdgeHit,
+  obstacleId: string,
+  partId: string,
+  acc: ContactAcc,
+  data: BoatData,
+): void {
+  const c = data.physics.contact;
+  const d = Math.min(edge.d, MAX_DEPTH_M);
+  const [ve, vn] = pointVelocity(boat, xv, zv, data);
+  const [vx, vz] = vectorToBoat(ve, vn, boat.headingDeg);
+  const approach = Math.max(0, vx * edge.nx + vz * edge.ny);
+  const force = c.hullStiffnessNPerM * d + c.hullDampingNsPerM * approach;
+  addAt(acc, xv, zv, -force * edge.nx, -force * edge.ny, data);
+  const part = partOf(xv, zv, data);
+  acc.contacts.push({
+    key: `${obstacleId}:${part}`,
+    obstacleId,
+    partId,
+    part,
+    approachMps: approach,
+    fender: false,
+  });
+}
+
+function addAt(
+  acc: ContactAcc,
+  x: number,
+  z: number,
+  fx: number,
+  fz: number,
+  data: BoatData,
+): void {
+  const f = forceAt(x, z, fx, fz, data);
+  acc.surgeN += f.surgeN;
+  acc.sideN += f.sideN;
+  acc.momentNm += f.momentNm;
 }
 
 /**
@@ -233,16 +341,7 @@ export function contactForces(
   const h = boat.headingDeg * DEG;
   const sinH = Math.sin(h);
   const cosH = Math.cos(h);
-  let surgeN = 0;
-  let sideN = 0;
-  let momentNm = 0;
-  const contacts: ContactHit[] = [];
-  const apply = (x: number, z: number, fx: number, fz: number) => {
-    const f = forceAt(x, z, fx, fz, data);
-    surgeN += f.surgeN;
-    sideN += f.sideN;
-    momentNm += f.momentNm;
-  };
+  const acc: ContactAcc = { surgeN: 0, sideN: 0, momentNm: 0, contacts: [] };
 
   for (const o of near) {
     for (const p of hull.points) {
@@ -255,30 +354,8 @@ export function contactForces(
       const north = boat.northM + p.x * cosH - z * sinH;
       if (!insidePolygon(o.polygon, east, north)) continue;
       const edge = nearestEdge(o.polygon, east, north, true);
-      const d = Math.min(edge.d, MAX_DEPTH_M);
-      const [ve, vn] = pointVelocity(boat, p.x, p.z, data);
-      const vDotN = ve * edge.nx + vn * edge.ny;
-      const approach = Math.max(0, -vDotN);
-      const force = fendered
-        ? c.fenderStiffnessNPerM * Math.min(d, fenderT) +
-          c.hullStiffnessNPerM * Math.max(0, d - fenderT) +
-          c.fenderDampingNsPerM * approach
-        : c.hullStiffnessNPerM * d + c.hullDampingNsPerM * approach;
-      const te = ve - vDotN * edge.nx;
-      const tn = vn - vDotN * edge.ny;
-      const slide = Math.max(Math.hypot(te, tn), 0.05);
-      const fe = force * edge.nx - (c.friction * force * te) / slide;
-      const fn = force * edge.ny - (c.friction * force * tn) / slide;
-      const [fx, fz] = vectorToBoat(fe, fn, boat.headingDeg);
-      apply(p.x, p.z, fx, fz);
-      contacts.push({
-        key: `${o.id}:${p.part}`,
-        obstacleId: o.id,
-        partId: o.partId,
-        part: p.part,
-        approachMps: approach,
-        fender: fendered,
-      });
+      const capped = { d: Math.min(edge.d, MAX_DEPTH_M), nx: edge.nx, ny: edge.ny };
+      pushOut(boat, p, east, north, capped, fendered, o.id, o.partId, acc, data);
     }
     // A corner of the obstacle inside our hull (a neighbour's pointed bow between two of our points).
     for (const [vertexEast, vertexNorth] of o.polygon) {
@@ -292,25 +369,10 @@ export function contactForces(
       if (near.some((other) => other !== o && insideOrOn(other.polygon, vertexEast, vertexNorth))) {
         continue;
       }
-      const edge = nearestEdge(hull.polygon, xv, zv, hull.ccw);
-      const d = Math.min(edge.d, MAX_DEPTH_M);
-      const [ve, vn] = pointVelocity(boat, xv, zv, data);
-      const [vx, vz] = vectorToBoat(ve, vn, boat.headingDeg);
-      const approach = Math.max(0, vx * edge.nx + vz * edge.ny);
-      const force = c.hullStiffnessNPerM * d + c.hullDampingNsPerM * approach;
-      apply(xv, zv, -force * edge.nx, -force * edge.ny);
-      const part = partOf(xv, zv, data);
-      contacts.push({
-        key: `${o.id}:${part}`,
-        obstacleId: o.id,
-        partId: o.partId,
-        part,
-        approachMps: approach,
-        fender: false,
-      });
+      pushIn(boat, xv, zv, nearestEdge(hull.polygon, xv, zv, hull.ccw), o.id, o.partId, acc, data);
     }
   }
-  return contacts.length === 0 ? NO_FORCES : { surgeN, sideN, momentNm, contacts };
+  return acc.contacts.length === 0 ? NO_FORCES : acc;
 }
 
 /** How bad a contact is, from how fast we moved into it (9.2: `severityMps`, `fenderMaxMps`). */

@@ -66,7 +66,7 @@ import { engineThrustN, initialEngine, stepEngine, type EngineState } from '../m
 import { defaultClockUtcMs, isClockTime, type ClockState } from '../model/clock';
 import { EMPTY_ALERTS, recordAlerts, type AlertLog } from '../model/alerts';
 import { DEFAULT_HARBOUR, type HarbourState } from '../model/harbour';
-import { area } from '../model/area';
+import { area, isRealArea } from '../model/area';
 import {
   ANCHOR_STOWED,
   stepAnchor,
@@ -1396,12 +1396,13 @@ function reduceAction(state: AppState, action: Action): AppState {
             autopilot.mode === 'off' ? undefined : boatData.physics.autopilot.maxRudderDeg,
           // Open-water sailing does no extra work: the hook is built only while a thruster runs,
           // the boat is near the marina or the bay (from any place, PHASE10_SPEC 15.3) or the
-          // anchor is on the bottom.
+          // anchor is on the bottom; in the real area its coast and bottom (M127).
           external:
             state.thrusters.bow !== 0 ||
             state.thrusters.stern !== 0 ||
             solid.marina ||
             solid.bay ||
+            isRealArea() ||
             windlassed.phase === 'bottom' ||
             windlassed.phase === 'set'
               ? harbourForces({
@@ -1409,6 +1410,7 @@ function reduceAction(state: AppState, action: Action): AppState {
                   anchor: windlassed,
                   place: state.harbour.place,
                   bay: solid.bay,
+                  real: isRealArea(),
                   obstacles: solid.marina ? marinaObstacles(solidGeometry) : NO_OBSTACLES,
                   fenders: { out: state.harbour.fendersOut, lost: state.harbour.fendersLost },
                   lines: lines.lines,
