@@ -7,12 +7,17 @@ export async function liveM127Checks({ openPage, viewports, problems }) {
     console.log(`live M127 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const phone = viewports.find((v) => v.name.startsWith('phone-390')) ?? viewports[0];
-  const kinds = (page) =>
-    page.evaluate(() =>
+  const kinds = async (page) => {
+    // The list is in the page only while the Attention card is open.
+    if (!(await page.getByTestId('alert-centre').isVisible())) {
+      await page.getByTestId('alert-chip').click();
+    }
+    return page.evaluate(() =>
       [...document.querySelectorAll('[data-testid="alert-item"]')].map((n) =>
         n.getAttribute('data-kind'),
       ),
     );
+  };
   const { context, page } = await openPage(
     phone,
     'm127 aground',
