@@ -279,7 +279,7 @@ export function buildSeamarks(areaData: AreaData = area): SeamarksView {
     if (mark.light && colour) {
       const lm = lightMaterial(colour);
       light = new THREE.Group();
-      const y = kind === 'light' ? bodyTop + c.tower.lanternM / 2 : top + gap + c.lightM / 2;
+      const y = kind === 'light' ? bodyTop + c.tower.lanternM + c.lightM / 2 : top + gap + c.lightM / 2;
       light.position.y = y;
       const core = new THREE.Mesh(sphere, lm.core);
       core.scale.setScalar(c.lightM);

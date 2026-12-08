@@ -149,7 +149,8 @@ export function openScene(store: Store, query: string): void {
   const state = store.getState();
   const { detail } = state.settings;
   const link = serializeUrlState(state);
-  if (!showsScene(link, query)) {
+  const otherArea = linkAreaId(query) !== area.id;
+  if (!otherArea && !showsScene(link, query)) {
     const here = `${window.location.pathname}${link}${window.location.hash}`;
     window.history.replaceState(null, '', here);
     window.history.pushState(null, '', here);
