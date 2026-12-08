@@ -206,7 +206,7 @@ describe('realDepthAt (6.7, bands from 4.5)', () => {
     expect(Number.isFinite(gridAt(real.grid, -1e6, 1e6, trogir.position))).toBe(true);
   });
 
-  it('20,000 calls over the sail box take under 400 ms', () => {
+  it('20,000 calls over the sail box take under 1000 ms', () => {
     const random = seeded(3);
     const box = real.sailBox;
     realDepthAt(0, 0, trogir);
@@ -218,7 +218,9 @@ describe('realDepthAt (6.7, bands from 4.5)', () => {
         trogir,
       );
     }
-    expect(performance.now() - t0).toBeLessThan(400);
+    // 1000 ms, not 400: GitHub's shared machines took 376 to 463 ms for the same code (owner, 2026-12-08).
+    // A brute-force search would still be many times slower.
+    expect(performance.now() - t0).toBeLessThan(1000);
   });
 });
 

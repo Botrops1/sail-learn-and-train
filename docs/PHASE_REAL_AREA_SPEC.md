@@ -312,7 +312,7 @@ Section 4.2: `ar`, `pl` by area, the place kinds, the link's place keys. `goToPl
 - `realDepthAt`, bands from 4.5: Trogir start (0, 0) 3.4–7 m; channel place 50–75 m; Saldun place 8–15 m; Nečujam place 6–11 m; (693, 0) 4.0 m exactly (`minDepthM`); Marjan (13959, −534) between −180 and −100. Continuity: from (5008, −8985) walking north in 10 m steps until the first land point, no two consecutive water points differ by more than 2 m.
 - `depthAt` in the Adriatic: today's worked values unchanged (the existing `tests/seabed.test.ts` passes untouched).
 - Places: `placeIds()` in each area; `defaultPlace()`; `placeKind('saldun')` is `bay` in the real area; `isPlace('marina')` is false there.
-- Speed: 20,000 `realDepthAt` calls over the sail box take under 400 ms in the test (a guard against a brute-force search).
+- Speed: 20,000 `realDepthAt` calls over the sail box take under 1,000 ms in the test (a guard against a brute-force search). It was 400 ms until GitHub's shared machines took up to 463 ms for unchanged code and blocked the deploy of `/next/` and the v1.2.0 release; decided by the owner on 2026-12-08.
 
 ### 6.8 BOAT_REFERENCE section 5 rows
 
