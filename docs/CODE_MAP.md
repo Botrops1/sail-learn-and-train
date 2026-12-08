@@ -69,6 +69,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay and marina, or the real area through `realArea.ts`), ground forces on a keel that is too deep, a hidden rock's mound, the bay's shore as obstacles. |
 | `realCoast.ts` | Contact with the real area's coast: hull points on land pushed out along the nearest coast edge, coast vertices inside the hull pushed away (`coastContactForces`). |
 | `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge), the charted rocks near a point and the depth near the shore and over rocks; `REAL` holds its rules; also the horizon profile seen from a point. |
+| `seamarks.ts` | The real area's sea marks as numbers: when a light is on in its rhythm (`lightOn`), when lights are lit, the Learn entry a mark opens and the marks near a point. |
 | `landObjects.ts` | The real area's land objects as numbers: buildings standing on the drawn terrain, and trees, cypresses, bushes and stones scattered one per cell by the map's land kind, seeded by place (`landObjectsNear`, `gridGround`, `LAND`). |
 | `anchor.ts` | The anchor and windlass as numbers: `AnchorState`, the chain's pull and curve, holding by bottom and scope, windlass motion, dragging and the alarm. |
 | `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the places of the area in use, their kinds, and where the boat starts in each. |
@@ -128,6 +129,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `landObjects.ts` | The real area's buildings (tile or flat roofs), trees, cypresses, bushes and stones as instanced low-poly meshes on the terrain, rebuilt whenever the terrain is (`seabed.realGround()`). |
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
+| `seamarks.ts` | The real area's buoys, beacons and light towers (IALA region A) within 1 km of the boat, tappable; their lights shown at night in their rhythm. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
 | `mooringLines.ts` | The mooring lines in 3D: each line that is on as a tube from its cleat (slack ones sag), our berth's lazy line, and the one the crew walks. |
 | `boat/index.ts` | Builds the boat and applies the solved rig each frame; each builder runs only when the boat has its feature. |

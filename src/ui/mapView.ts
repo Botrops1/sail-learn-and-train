@@ -18,6 +18,8 @@ import { depthAt } from '../model/seabed';
 import { buoyOffsets, gustAt, gustProfile } from '../model/windOnWater';
 import { pointOfSail, pointOfSailArcs } from '../model/pointsOfSail';
 import { requirePartId } from '../model/registry';
+import type { SeamarkKind } from '../model/realArea';
+import { markPartId } from '../model/seamarks';
 import type { CameraPreset } from '../model/settings';
 import type { TrackPoint } from '../model/track';
 import { el } from './dom';
@@ -486,6 +488,12 @@ export function pickMap(
   for (const buoy of buoyPoints(state, view)) {
     if (Math.hypot(x - buoy.x, y - buoy.y) <= MAP.hitPx) return requirePartId('env_buoy');
   }
+  // A real sea mark (M128): its chart symbol opens its Learn entry.
+  for (const mark of seamarkPoints(view)) {
+    if (Math.hypot(x - mark.x, y - mark.y) <= MAP.hitPx) {
+      return requirePartId(markPartId(mark.kind));
+    }
+  }
   // The anchor (M46): its sign on the chart.
   const anchored = anchorPoint(state, view);
   if (anchored && Math.hypot(x - anchored.x, y - anchored.y) <= MAP.hitPx) {
@@ -920,6 +928,7 @@ function drawMap(
   step('seabed', () => drawSeabed(ctx, state, view));
   if (area.real) step('coast', () => drawCoast(ctx, view, false));
   if (area.real) step('rocks', () => drawRocks(ctx, view, false));
+  if (area.real) step('seamarks', () => drawSeamarks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('track', () => drawTrack(ctx, state.track, state, view));
@@ -1482,6 +1491,167 @@ function drawRocks(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boole
   }
 }
 
+/** The real area's sea marks on the canvas (CSS px), nearest the canvas only (M128). */
+function seamarkPoints(view: MapViewport): (ScreenPoint & { kind: SeamarkKind; lit: boolean })[] {
+  const real = area.real;
+  if (!real) return [];
+  const margin = 12;
+  const out: (ScreenPoint & { kind: SeamarkKind; lit: boolean })[] = [];
+  for (const mark of real.seamarks) {
+    const p = mapToScreen(mark.eastM, mark.northM, view);
+    if (
+      p.x < -margin ||
+      p.y < -margin ||
+      p.x > view.widthPx + margin ||
+      p.y > view.heightPx + margin
+    ) {
+      continue;
+    }
+    out.push({ x: p.x, y: p.y, kind: mark.kind, lit: mark.light !== undefined });
+  }
+  return out;
+}
+
+/**
+ * The sea marks' chart symbols (PHASE_REAL_AREA_SPEC 9.4), halved on the mini-map: port a red
+ * square, starboard a green triangle, a cardinal a yellow diamond black on the mark's side, danger
+ * a black circle with a red ring, special a yellow X, safe water a red and white circle, a light
+ * a magenta star; a buoy or beacon with a light gets a magenta dot on its upper right.
+ */
+function drawSeamarks(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
+  const k = mini ? 0.5 : 1;
+  const outline = '#1b1b1b';
+  const magenta = '#d0209a';
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = outline;
+  for (const { x, y, kind, lit } of seamarkPoints(view)) {
+    ctx.beginPath();
+    switch (kind) {
+      case 'port': {
+        const s = 6 * k;
+        ctx.rect(x - s / 2, y - s / 2, s, s);
+        ctx.fillStyle = '#d0202a';
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      case 'starboard': {
+        const s = 7 * k;
+        ctx.moveTo(x, y - s / 2);
+        ctx.lineTo(x + s / 2, y + s / 2);
+        ctx.lineTo(x - s / 2, y + s / 2);
+        ctx.closePath();
+        ctx.fillStyle = '#1f9a3a';
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      case 'north':
+      case 'south':
+      case 'east':
+      case 'west': {
+        const r = 4 * k;
+        const diamond = () => {
+          ctx.beginPath();
+          ctx.moveTo(x, y - r);
+          ctx.lineTo(x + r, y);
+          ctx.lineTo(x, y + r);
+          ctx.lineTo(x - r, y);
+          ctx.closePath();
+        };
+        diamond();
+        ctx.fillStyle = '#f2c400';
+        ctx.fill();
+        // The half on the mark's side is black.
+        ctx.save();
+        ctx.beginPath();
+        if (kind === 'north') ctx.rect(x - r, y - r, 2 * r, r);
+        else if (kind === 'south') ctx.rect(x - r, y, 2 * r, r);
+        else if (kind === 'east') ctx.rect(x, y - r, r, 2 * r);
+        else ctx.rect(x - r, y - r, r, 2 * r);
+        ctx.clip();
+        diamond();
+        ctx.fillStyle = '#1b1b1b';
+        ctx.fill();
+        ctx.restore();
+        diamond();
+        ctx.stroke();
+        break;
+      }
+      case 'danger': {
+        const r = 3 * k;
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#1b1b1b';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, r + 1.5 * k, 0, Math.PI * 2);
+        ctx.strokeStyle = '#d0202a';
+        ctx.lineWidth = 1.5 * k;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = outline;
+        break;
+      }
+      case 'special': {
+        const s = 3.5 * k;
+        ctx.moveTo(x - s, y - s);
+        ctx.lineTo(x + s, y + s);
+        ctx.moveTo(x + s, y - s);
+        ctx.lineTo(x - s, y + s);
+        ctx.lineWidth = 4 * k;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - s, y - s);
+        ctx.lineTo(x + s, y + s);
+        ctx.moveTo(x + s, y - s);
+        ctx.lineTo(x - s, y + s);
+        ctx.strokeStyle = '#f2c400';
+        ctx.lineWidth = 2 * k;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = outline;
+        break;
+      }
+      case 'safe': {
+        const r = 3 * k;
+        ctx.arc(x, y, r, Math.PI / 2, (Math.PI * 3) / 2);
+        ctx.fillStyle = '#d0202a';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2);
+        ctx.fillStyle = '#f2f2f2';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      }
+      case 'light': {
+        const outer = 4 * k;
+        const inner = outer * 0.45;
+        for (let i = 0; i < 10; i += 1) {
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const r = i % 2 === 0 ? outer : inner;
+          if (i === 0) ctx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
+          else ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+        }
+        ctx.closePath();
+        ctx.fillStyle = magenta;
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+    }
+    if (lit && kind !== 'light') {
+      ctx.beginPath();
+      ctx.arc(x + 4.5 * k, y - 4.5 * k, k, 0, Math.PI * 2);
+      ctx.fillStyle = magenta;
+      ctx.fill();
+    }
+  }
+}
+
 /** Where each practice buoy is on the canvas (CSS px), with its letter. */
 /** Where the anchor lies on the canvas while it is on the bottom (M46), else null. */
 function anchorPoint(state: AppState, view: MapViewport): ScreenPoint | null {
@@ -2017,6 +2187,7 @@ export function drawMiniMap(
   drawGustBands(ctx, state, view);
   drawSeabed(ctx, state, view, true);
   drawCoast(ctx, view, true);
+  drawSeamarks(ctx, view, true);
   drawHarbour(ctx, state, view, true);
   drawExerciseTarget(ctx, state, view);
   drawTrack(ctx, state.track, state, view);

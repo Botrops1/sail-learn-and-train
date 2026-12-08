@@ -2,6 +2,8 @@ import type { Settings } from '../model/settings';
 import type { AppState, Store } from './store';
 import { boatId } from '../model/boat';
 import { clockParam } from '../model/clock';
+import { area } from '../model/area';
+import { linkAreaId } from './areaStore';
 import { linkBoatId } from './boatStore';
 import {
   anchorParams,
@@ -44,7 +46,8 @@ export function startUrlSync(store: Store): void {
     // Another boat in the link (Back across a boat change, M58): the same, the app starts on it.
     if (
       next.settings.language !== current.settings.language ||
-      linkBoatId(window.location.search) !== boatId
+      linkBoatId(window.location.search) !== boatId ||
+      linkAreaId(window.location.search) !== area.id
     ) {
       window.location.reload();
       return;
@@ -150,6 +153,16 @@ export function openScene(store: Store, query: string): void {
     const here = `${window.location.pathname}${link}${window.location.hash}`;
     window.history.replaceState(null, '', here);
     window.history.pushState(null, '', here);
+  }
+  // A scene in another area (M128: the real sea marks' entries): the app starts in that area,
+  // as for a boat, in the viewer's language; Back returns across the reload.
+  if (linkAreaId(query) !== area.id) {
+    const { language } = state.settings;
+    const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
+    const boatKey = new URLSearchParams(link).get('boat');
+    const boatPart = boatKey ? `&boat=${encodeURIComponent(boatKey)}` : '';
+    window.location.assign(`${window.location.pathname}${query}${boatPart}${langKey}`);
+    return;
   }
   const next = parseUrlState(query, detail);
   store.dispatch({

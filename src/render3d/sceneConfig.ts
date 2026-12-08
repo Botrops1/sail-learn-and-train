@@ -300,6 +300,35 @@ export const SCENE = {
   anchor: { chainColour: '#3b4046', chainRadiusM: 0.03, points: 24 },
   /** The real area's land and bottom round the boat (M126, PHASE_REAL_AREA_SPEC 7.2). */
   realTerrain: { sizeM: 2000, stepM: { high: 10, low: 20 }, recentreM: 250, highLandM: 60 },
+  /** The real area's sea marks (PHASE_REAL_AREA_SPEC 9.3, IALA region A); sizes tunable. */
+  seamarks: {
+    colours: {
+      red: '#d0202a',
+      green: '#1f9a3a',
+      yellow: '#f2c400',
+      black: '#1b1b1b',
+      white: '#f2f2f2',
+    },
+    lightColours: { red: '#ff3020', green: '#30ff60', white: '#ffffff', yellow: '#ffd640' },
+    roughness: 0.6,
+    /** Built within this distance of the boat, removed beyond `removeM`, checked every `recheckM` moved, m. */
+    buildM: 1000,
+    removeM: 1200,
+    recheckM: 100,
+    can: { heightM: 1.2, diameterM: 0.8, topmarkM: 0.3 },
+    cone: { heightM: 1.2, baseM: 0.8, topmarkM: 0.35 },
+    pillar: { heightM: 2.0, diameterM: 0.6, floatDiameterM: 1.0, floatHeightM: 0.5 },
+    cardinalCone: { baseM: 0.35, heightM: 0.3, gapM: 0.1 },
+    ballM: 0.3,
+    cross: { lengthM: 0.5, thicknessM: 0.08 },
+    beacon: { heightM: 4, diameterM: 0.25 },
+    tower: { heightM: 5, diameterM: 1.2, lanternM: 0.6 },
+    /** The light: a sphere this wide at the top, with a glow sprite `glowM` wide, m. */
+    lightM: 0.4,
+    glowM: 3,
+    /** A buoy's waterline: the body starts this far below the water, m. */
+    floatDepthM: 0.15,
+  },
   /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
   landObjects: {
     wall: '#ece4d4',

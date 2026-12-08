@@ -14,6 +14,8 @@
     "photo:jib-roll": "docs/reference/photos/jib-roll-clutch.jpg",
     "photo:engine": "docs/reference/photos/engine-control.jpg",
     "photo:mast": "docs/reference/photos/mast-furling-gearbox.jpg",
+    "wiki:iala": "https://en.wikipedia.org/wiki/IALA_Maritime_Buoyage_System",
+    "wiki:light-characteristic": "https://en.wikipedia.org/wiki/Light_characteristic",
     "wiki:point-of-sail": "https://en.wikipedia.org/wiki/Point_of_sail",
     "sailingworld:vang": "https://www.sailingworld.com/how-to/finer-points-the-boom-vang/",
     "boatingnz:hanse508": "https://boatingnz.wpcharged.nz/boat-reviews/hanse-508/",
@@ -252,6 +254,13 @@
     {"id": "term_downwind_sails", "kind": "term", "phase": 109, "group": "sailing", "boats": ["hanse508"], "status": "draft", "sources": ["wiki:spinnaker"], "related": ["sail_gennaker", "sail_spinnaker", "sail_code_zero"], "showMe": "?pic=spinnaker&wd=150&ws=12&ms=100&jf=0&held=1&sea=flat&cam=side-starboard"},
     {"id": "part_traveller_track", "kind": "part", "phase": 110, "group": "deck", "boats": ["hanse508"], "status": "draft", "sources": ["wiki:traveller"], "related": ["part_traveller_car", "rope_traveller_mainsheet", "rope_mainsheet"], "showMe": "?pic=traveller&tv=-60&wd=60&ws=10&ms=30&jf=0&held=1&sea=flat&cam=top"},
     {"id": "part_traveller_car", "kind": "part", "phase": 110, "group": "deck", "boats": ["hanse508"], "status": "draft", "sources": ["wiki:traveller"], "related": ["part_traveller_track", "rope_traveller_mainsheet", "rope_mainsheet"], "showMe": "?pic=traveller&tv=-60&wd=60&ws=10&ms=30&jf=0&held=1&sea=flat&cam=top"},
-    {"id": "rope_traveller_mainsheet", "kind": "rope", "phase": 110, "group": "ropes", "boats": ["hanse508"], "status": "draft", "sources": ["wiki:traveller"], "related": ["part_traveller_car", "rope_mainsheet"], "showMe": "?pic=traveller&tv=-60&wd=60&ws=10&ms=30&jf=0&held=1&sea=flat&cam=top"}
+    {"id": "rope_traveller_mainsheet", "kind": "rope", "phase": 110, "group": "ropes", "boats": ["hanse508"], "status": "draft", "sources": ["wiki:traveller"], "related": ["part_traveller_car", "rope_mainsheet"], "showMe": "?pic=traveller&tv=-60&wd=60&ws=10&ms=30&jf=0&held=1&sea=flat&cam=top"},
+    {"id": "env_mark_port", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_starboard", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_mark_starboard", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_port", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_mark_cardinal", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_port", "env_mark_starboard", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_mark_danger", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_port", "env_mark_starboard", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_mark_special", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_port", "env_mark_starboard", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_mark_safe", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala"], "related": ["env_mark_port", "env_mark_starboard", "env_light"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"},
+    {"id": "env_light", "kind": "environment", "phase": 128, "group": "sea", "status": "draft", "sources": ["wiki:iala", "wiki:light-characteristic"], "related": ["env_mark_port", "env_mark_starboard"], "showMe": "?ar=trogir&pe=300.0&pn=-45.0&hdg=90"}
   ]
 }

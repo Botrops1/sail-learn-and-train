@@ -5,6 +5,8 @@ import { APP_MODES } from '../src/app/appMode';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat } from '../src/model/boat';
+import trogirFile from '../content/areas/trogir.json';
+import { area, useArea, type AreaData } from '../src/model/area';
 import { GROUPS, groupEntries, learnEntry } from '../src/model/glossary';
 import {
   layoutOrder,
@@ -144,7 +146,12 @@ describe('Show me links (8.8 test 5)', () => {
         // A link for the training dinghy is read with the dinghy in use, as the app starts it (M113).
         const dinghy = new URLSearchParams(query).get('boat') === 'dinghy';
         if (dinghy) useBoat(DINGHY.id, DINGHY.name, DINGHY.data);
+        // A link in the real area is read with that area in use, as the app starts it (M128).
+        const real = new URLSearchParams(query).get('ar') === 'trogir';
+        const was = area;
+        if (real) useArea(trogirFile as unknown as AreaData);
         const back = new URLSearchParams(serializeUrlState(parseUrlState(query, 'low')));
+        if (real) useArea(was);
         if (dinghy) useBoat(HANSE_508.meta.id, HANSE_508.meta.name, HANSE_508);
         for (const [key, value] of new URLSearchParams(query)) {
           expect(back.get(key), `${id}: ${key}`).toBe(value);
