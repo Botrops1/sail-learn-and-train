@@ -76,7 +76,12 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(800);
     const link = await waitForLink(page, ['ar=trogir']);
     check('2: the link has ar=trogir after the reload', link.includes('ar=trogir'), link);
-    const reopened = await page.getByTestId('area-select').isVisible();
+    // The app may still be starting: poll in app time (the test clock).
+    let reopened = false;
+    for (let i = 0; i < 40 && !reopened; i += 1) {
+      reopened = await page.getByTestId('area-select').isVisible();
+      if (!reopened) await page.waitForTimeout(100);
+    }
     check('2: the Location section is open again after the reload', reopened, String(reopened));
     const start = await waitDepth(page, 3.4, 7);
     check('2: the sounder shows 3.4–7 m at Trogir', start >= 3.4 && start <= 7, String(start));
