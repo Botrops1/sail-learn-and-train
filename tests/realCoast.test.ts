@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import trogirFile from '../content/areas/trogir.json';
-import { AREAS, type AreaData } from '../src/model/area';
+import { AREAS, useArea, type AreaData } from '../src/model/area';
 import { boat as boatData } from '../src/model/boat';
 import { hullContactPoints } from '../src/model/contact';
 import { engineThrustN, initialEngine, stepEngine } from '../src/model/engine';
@@ -11,7 +11,7 @@ import { coastIndex, type RealAreaData } from '../src/model/realArea';
 import { coastContactForces } from '../src/model/realCoast';
 import { depthAt, seabedAt } from '../src/model/seabed';
 import { THRUSTERS_OFF } from '../src/model/thrusters';
-import { harbourStart } from './motionHelpers';
+import { harbourStart, run } from './motionHelpers';
 
 /** PHASE_REAL_AREA_SPEC 8.4: contact with the real coast, grounding near it and on its rocks. */
 
@@ -163,5 +163,17 @@ describe('M127 the committed area', () => {
       boat = stepBoat(boat, inputs(0, external), 1 / 60).boat;
     }
     expect(performance.now() - t0).toBeLessThan(300);
+  });
+});
+
+describe('M127 in the store', () => {
+  beforeAll(() => useArea(trogir));
+  afterAll(() => useArea(AREAS.adriatic as AreaData));
+
+  it('motoring north 100 m from the Trogir start, the store reports the keel or rudder on the bottom within 60 s', () => {
+    const state = harbourStart({ engine: { running: true, leverPct: 100 }, headingDeg: 0 });
+    const from = { ...state, boat: { ...state.boat, eastM: 0, northM: 100 } };
+    const after = run(from, 60, 20);
+    expect(after.contact.reports.some((r) => r.obstacleId === 'bottom')).toBe(true);
   });
 });

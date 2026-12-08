@@ -508,9 +508,8 @@ Done when the boat runs aground near the real shore and on rocks and bumps the c
 ### 8.7 Decided in the M127 PR (recommended; merging accepts it)
 
 1. **A hull point on land finds its way out within 50 m** of the coast (`LAND_SEARCH_M`); a point deeper than that is skipped, as the spec says it cannot happen at the boat's speeds.
-2. **The rock check in the app is a contact report within 120 s** of full ahead north from the Trogir start (it comes after about 50 s); the formulas are unit tests.
+2. **No new browser check.** The browser-check set already fills its 14 parts (`tests/ciPlan.test.ts`: another 25 s in group `m125` fails it), and the store's wiring is a store rule, so it is a unit test (`tests/realCoast.test.ts`, "in the store": from 100 m north of the Trogir start at full ahead, the store reports the bottom within 60 s). Section 8.5's live check is not built; `m127` still runs group `m125` from a PR title.
 3. **The "Rocks" phone check opens the map at the south-east shore of Čiovo** (`pe=12500&pn=-900`), because all 47 charted rocks lie between 12 km and 15 km east of the start.
-4. **The group `m125` now takes 95 s** in the recorded times; it stays under the 120 s budget.
 
 ## 9. M128: Buoys, beacons and lights
 
