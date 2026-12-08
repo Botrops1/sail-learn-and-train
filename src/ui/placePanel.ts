@@ -1,9 +1,57 @@
+import { areaKey, setChosenArea } from '../app/areaStore';
 import type { AppState, Store } from '../app/store';
 import { MARINA_LAYOUT_IDS, TRAFFIC_IDS } from '../model/marina';
-import { isRealArea } from '../model/area';
+import { AREA_IDS, area, isAreaId, isRealArea, type AreaId } from '../model/area';
+import { HANSE_508, boatId, hasFeature } from '../model/boat';
 import { placeIds, placeKind } from '../model/places';
 import { el } from './dom';
-import { placeName, t } from './i18n';
+import { placeName, t, type StringKey } from './i18n';
+import { openAfterReload } from './settingsMenu';
+
+/** The area's name and description keys. */
+const AREA_TEXT: Record<AreaId, { name: StringKey; desc: StringKey }> = {
+  adriatic: { name: 'area.adriatic', desc: 'area.adriatic.desc' },
+  trogir: { name: 'area.trogir', desc: 'area.trogir.desc' },
+};
+
+/**
+ * Starts the app fresh in another area, on the same boat, in the same language
+ * (PHASE_REAL_AREA_SPEC 6.5); the Location section opens again after the reload.
+ */
+function startOnArea(store: Store, id: AreaId): void {
+  openAfterReload('place');
+  const { language } = store.getState().settings;
+  const boatKey = boatId === HANSE_508.meta.id ? '' : `&boat=${boatId}`;
+  const langKey = language === 'en' ? '' : `&lang=${language}`;
+  window.location.assign(`${window.location.pathname}?v=1${areaKey(id)}${boatKey}${langKey}`);
+}
+
+/**
+ * Area (PHASE_REAL_AREA_SPEC 6.5; in the Location section since 2026-12-08, owner): the made-up
+ * practice waters or the real map round Trogir; a change remembers the choice on this device and
+ * starts the app fresh there.
+ */
+function buildAreaField(store: Store): HTMLElement {
+  const current: AreaId = isAreaId(area.id) ? area.id : 'adriatic';
+  const select = el(
+    'select',
+    { class: 'area-select', 'aria-label': t('area.label'), 'data-testid': 'area-select' },
+    AREA_IDS.map((id) => el('option', { value: id }, [t(AREA_TEXT[id].name)])),
+  );
+  select.value = current;
+  const hint = el('p', { class: 'hint', 'data-testid': 'area-hint' }, [t(AREA_TEXT[current].desc)]);
+  select.addEventListener('change', () => {
+    const id = select.value;
+    if (!isAreaId(id) || id === current) return;
+    setChosenArea(id);
+    startOnArea(store, id);
+  });
+  return el('div', { class: 'field', 'data-testid': 'area-field' }, [
+    el('p', { class: 'field-title' }, [t('settings.area')]),
+    select,
+    hint,
+  ]);
+}
 
 /** A row of buttons, one pressed (the same look as the autopilot's modes). */
 function choiceRow<T extends string>(
@@ -46,11 +94,15 @@ function choiceRow<T extends string>(
 }
 
 /**
- * The Place section (M42, PHASE7_SPEC 8.6): Open water or Marina, and in the marina its layout
+ * The Location section (the Place section of M42, PHASE7_SPEC 8.6): the sailing area first, then,
+ * on a boat with harbour gear, Open water or Marina, and in the marina its layout
  * how many other yachts lie there, and the arrow over our berth. Choosing a place puts the boat there ready for harbour
  * work (also choosing the one she is in: back to the start). The damage report moved to the Status section (M55).
  */
 export function createPlacePanel(store: Store): HTMLElement[] {
+  const areaField = buildAreaField(store);
+  // A boat without harbour gear (the dinghy) has no places to choose: only the area.
+  if (!hasFeature('harbour')) return [areaField];
   const places = choiceRow(
     'place-choice',
     'place',
@@ -103,5 +155,5 @@ export function createPlacePanel(store: Store): HTMLElement[] {
   };
   store.subscribe(sync);
   sync(store.getState());
-  return [places.row, layouts.row, traffic.row, arrow, status, hint];
+  return [areaField, places.row, layouts.row, traffic.row, arrow, status, hint];
 }

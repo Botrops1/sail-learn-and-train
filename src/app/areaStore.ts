@@ -8,6 +8,13 @@ import { DEFAULT_AREA_ID, isAreaId, type AreaId } from '../model/area';
 
 export const AREA_KEY = 'sail-learn.area';
 
+/**
+ * The area a first visit opens in, with no link and nothing chosen on this device: the real map
+ * round Trogir, the showcase (owner, 2026-12-08). A link with no `ar` still means the Adriatic,
+ * so every older link, exercise link and test opens as before.
+ */
+export const FIRST_VISIT_AREA_ID: AreaId = 'trogir';
+
 function storage(): Storage | null {
   try {
     return globalThis.localStorage ?? null;
@@ -16,13 +23,13 @@ function storage(): Storage | null {
   }
 }
 
-/** The area chosen last on this device, else the Adriatic. */
+/** The area chosen last on this device, else the first visit's area. */
 export function chosenArea(): AreaId {
   try {
     const id = storage()?.getItem(AREA_KEY) ?? null;
-    return id !== null && isAreaId(id) ? id : DEFAULT_AREA_ID;
+    return id !== null && isAreaId(id) ? id : FIRST_VISIT_AREA_ID;
   } catch {
-    return DEFAULT_AREA_ID;
+    return FIRST_VISIT_AREA_ID;
   }
 }
 
@@ -40,7 +47,7 @@ export function linkAreaId(search: string): AreaId {
   return id !== null && isAreaId(id) ? id : DEFAULT_AREA_ID;
 }
 
-/** The area to start in: the link's area when the address has a query; with none, the area chosen last. */
+/** The area to start in: the link's area when the address has a query; with none, the area chosen last (on a first visit, Trogir). */
 export function startAreaId(search: string): AreaId {
   if (search.replace(/^\?/, '') !== '') return linkAreaId(search);
   return chosenArea();

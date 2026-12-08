@@ -81,7 +81,7 @@
 | conditions.setupNote | Turn on Set up to change the wind and waves. | Включите «Настроить», чтобы менять ветер и волны. |
 | conditions.speed | {kn} kn | {kn} уз |
 | menu.conditions | Conditions | Условия |
-| menu.place | Place | Место |
+| menu.place | Location | Локация |
 | menu.status | Status | Состояние |
 | drawer.close | Close | Закрыть |
 | layout.console | Console | Консоль |
@@ -777,7 +777,7 @@
 | activity.learn | Learn | Обучение |
 | activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Осмотрите яхту и прочитайте, что делает каждая часть. Нажмите на любую часть, чтобы прочитать о ней. |
 | activity.sail | Sail freely | Свободное плавание |
-| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Плывите куда хотите: в открытой воде, в марине или в бухте (выберите это в разделе «Место»). |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Location). | Плывите куда хотите: в открытой воде, в марине или в бухте (выберите это в разделе «Локация»). |
 | activity.exercise | Exercise | Упражнение |
 | activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Для тренировки по шагам. Выберите упражнение: оно подготовит яхту и ветер, покажет каждый шаг и отметит его, когда у вас получится. |
 | controls.easy | Easy | Простой |
@@ -950,6 +950,7 @@
 | debrief.gennaker.rig | Gennaker: rigged | Геннакер: оснащён |
 | debrief.gennaker.stow | Gennaker: stowed | Геннакер: убран |
 | section.conditions | Conditions | Условия |
+| section.location | Location | Локация |
 | section.explain | Explain: {name} | Пояснение: {name} |
 | quick.easy | Tap a line: its − and + appear here. | Нажмите на конец: здесь появятся − и +. |
 | quick.realistic | Pull the panel up to work the clutches and winches. | Поднимите панель, чтобы работать стопорами и лебёдками. |

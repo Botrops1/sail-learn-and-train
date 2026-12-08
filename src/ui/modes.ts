@@ -75,7 +75,7 @@ export const SECTION_TITLES: Record<SectionId, StringKey> = {
   engine: 'engine.label',
   conditions: 'section.conditions',
   learn: 'tab.learn',
-  place: 'place.label',
+  place: 'section.location',
   anchor: 'anchor.label',
   harbour: 'harbour.title',
   status: 'status.label',
@@ -279,7 +279,9 @@ export function sectionAvailable(
     case 'anchor':
       // M122: on the console the harbour block holds the windlass in both ropes modes.
       return (layout === 'console' || state.settings.ropesMode === 'easy') && hasFeature('anchor');
+    // The Location section always holds the area; its places need the harbour gear (placePanel.ts).
     case 'place':
+      return true;
     case 'harbour':
       return hasFeature('harbour');
     case 'dinghy':

@@ -31,7 +31,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | File | What |
 |---|---|
 | `app.ts` | Builds everything, runs the frame loop, FPS and frame times for the debug overlay; shows the note for a link to a boat not on this device. |
-| `areaStore.ts` | The area to start in: the link's `ar`, else the one chosen last on this device (`localStorage`). Imports only `model/area`, because `main.ts` reads it first. |
+| `areaStore.ts` | The area to start in: the link's `ar` (none: the Adriatic), else with no link the one chosen last on this device (`localStorage`), else on a first visit Trogir. Imports only `model/area`, because `main.ts` reads it first. |
 | `boatStore.ts` | The imported boats on this device (`localStorage`): `storedBoats`, `saveBoat`, `removeBoat`, `chosenBoat`, `setChosenBoat`, `linkBoatId`, `startBoatId`. Imports only `model/boat` and `model/boatProfile`, because `main.ts` reads it first. |
 | `store.ts` | The single store: `AppState`, all actions, the `step` order. `reduce` cuts a fast time-lapse frame into slices and applies a step's speed-up; the `demo` action replays a pilot without logging it. |
 | `activity.ts` | What you are doing (pure): `Activity` (Learn, Sail freely, Exercise), its mode for a ropes mode, `sailingInPlace` (Sail freely at the marina or in the bay) and the activities a boat offers. |
@@ -183,7 +183,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `modeChip.ts`, `modePicker.ts`, `quickRow.ts` | The mode chip (opens the mode card; the controls alone where the full name does not fit) and the mode's name it, the Mode tab and section read; the mode picker (What you are doing, and Controls; body of the Mode tab and card); the quick row in the sheet's head (the selected rope's − / +, or, sailing at the marina or in the bay, the engine lever and thruster joysticks). |
 | `files.ts`, `deviceSettings.ts` | `downloadJson`, `pickJsonFile`; reading and writing the device's saved settings (time-bar fold) in their stored format. |
 | `settingsMenu.ts` | The gear's settings card, or on a phone the Settings section: Language (one button that opens a dialog listing the languages), Sound, Labels, Time, Clock, Mini-map, Step size, Detail, Boat (profile download, chooser, import), Your setup, Share, Reset, Debug, About. `createConfirmButton` is the two-tap button. |
-| `welcome.ts` | The welcome card for a first visit (Watch the first exercise, Look around the boat, Close); a link with settings never shows it. |
+| `welcome.ts` | The welcome card for a first visit (Watch the first exercise, which in the real area reloads into the practice waters first; Look around the boat; Close); a link with settings never shows it. |
 | `soundSettings.ts`, `soundChip.ts` | The Sound block of Settings (on, Music, Surroundings, Boat sounds, volume) and the speaker chip. |
 | `chipCard.ts` | `createChipCard`: the card that opens above a chip over the 3D view (header with ×, scrolling body, not modal, one overlay at a time). |
 | `cameraChip.ts`, `chipMenu.ts` | The chip row over the bottom of the 3D view, the camera chip and its menu (with the help line), the Close-map chip; `chipMenu.ts` is the menu behaviour. |
@@ -195,7 +195,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `thrusterPanel.ts` | The Thrusters block under the engine lever and the joystick itself (also in the quick row and at the Helm station); hidden when the boat has none; A / D and J / L keys in Harbour. |
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list) and the one `keydown` listener; the key list dialog. |
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
-| `placePanel.ts` | The Place section: Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
+| `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |
 | `alertCentre.ts` | The alert history list with tag chips and filter, the Attention button and the history card. |

@@ -268,12 +268,20 @@ describe('the area to start in (4.2)', () => {
   it('reads the link first, then the stored choice', () => {
     expect(linkAreaId('?ar=trogir')).toBe('trogir');
     expect(linkAreaId('?ar=nowhere')).toBe('adriatic');
-    expect(startAreaId('')).toBe('adriatic');
-    setChosenArea('trogir');
-    expect(chosenArea()).toBe('trogir');
-    expect(startAreaId('')).toBe('trogir');
     expect(startAreaId('?v=1')).toBe('adriatic');
     expect(startAreaId('?ar=trogir&pl=saldun')).toBe('trogir');
+    setChosenArea('adriatic');
+    expect(chosenArea()).toBe('adriatic');
+    expect(startAreaId('')).toBe('adriatic');
+    setChosenArea('trogir');
+    expect(startAreaId('')).toBe('trogir');
+  });
+
+  it('opens a first visit (no link, nothing chosen) in the real area; a link without ar stays in the Adriatic', () => {
+    stand.clear();
+    expect(chosenArea()).toBe('trogir');
+    expect(startAreaId('')).toBe('trogir');
+    expect(startAreaId('?ex=points-of-sail')).toBe('adriatic');
   });
 
   it('imports only model/area, so main.ts can read it before the app loads', () => {

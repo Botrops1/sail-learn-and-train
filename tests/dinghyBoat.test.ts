@@ -296,10 +296,11 @@ describe('M113: the dinghy in the link, the modes and the sections', () => {
     expect(modesForBoat(DINGHY.data, 'dinghy')).toEqual(['learn', 'easy', 'exercise']);
     useDinghy();
     const state = initialState();
-    for (const id of ['engine', 'anchor', 'place', 'harbour', 'helm'] as const) {
+    for (const id of ['engine', 'anchor', 'harbour', 'helm'] as const) {
       expect(sectionAvailable(id, state), id).toBe(false);
     }
-    for (const id of ['autopilot', 'ropes'] as const) {
+    // The Location section stays for the area (owner, 2026-12-08); its places need harbour gear.
+    for (const id of ['autopilot', 'ropes', 'place'] as const) {
       expect(sectionAvailable(id, state), id).toBe(true);
     }
   });

@@ -93,7 +93,8 @@ export function createPanel(
   settingsContent: HTMLElement,
   modePicker: HTMLElement,
   cards: { mode: ChipCard; settings: ChipCard },
-  reopen: boolean,
+  /** What opens again after a reload: Settings (a new language) or Location (a new area). */
+  reopen: 'settings' | 'place' | null,
   consoleParts: { console: ConsoleView; menu: ConsoleMenu },
 ): Panel {
   const body = el('div', { class: 'panel-body panel-scroll' });
@@ -300,7 +301,8 @@ export function createPanel(
   function applyOpen(state: AppState, fromLink = false): void {
     if (layoutKind === 'console') {
       // The blocks are always open; a link that names something opens its drawer.
-      const target = fromLink ? linkTarget(state) : null;
+      // After a change of area (the app's own reload) the Location drawer opens again.
+      const target = fromLink ? (reopen === 'place' ? 'place' : linkTarget(state)) : null;
       if (target) showSection(target);
       return;
     }
@@ -309,7 +311,10 @@ export function createPanel(
     if (target) openOnly(target);
     // A new language reloads the page: the Settings tab it was chosen in is open again (M38, M52;
     // on the console the settings card reopens, settingsMenu.ts).
-    if (fromLink && reopen && layoutKind === 'stacked') openOnly('settings');
+    if (fromLink && reopen === 'settings' && layoutKind === 'stacked') openOnly('settings');
+    // A new area reloads the page (the app's own link, whose place would open the Engine first):
+    // the Location section it was chosen in is open again.
+    if (fromLink && reopen === 'place') showSection('place');
   }
 
   /**

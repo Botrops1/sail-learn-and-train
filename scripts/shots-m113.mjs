@@ -126,7 +126,8 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     const autopilot = await steeringSection.getByTestId('autopilot').count();
     const label = await steeringSection.locator('label[for="control-ctl_rudder"]').innerText();
     const ids = await sectionIds(page);
-    const bad = ['engine', 'anchor', 'place', 'harbour', 'helm'].filter((id) => ids.includes(id));
+    // The Location section (place) stays for the area (owner, 2026-12-08).
+    const bad = ['engine', 'anchor', 'harbour', 'helm'].filter((id) => ids.includes(id));
     check(
       'sections: Learn, Easy and Exercise, two lines, the steering without autopilot buttons',
       modes.join() === 'learn,sail,exercise,easy' &&

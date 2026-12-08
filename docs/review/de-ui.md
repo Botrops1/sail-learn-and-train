@@ -81,7 +81,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | conditions.setupNote | Turn on Set up to change the wind and waves. | Schalte „Einstellen“ ein, um Wind und Wellen zu ändern. |
 | conditions.speed | {kn} kn | {kn} kn |
 | menu.conditions | Conditions | Bedingungen |
-| menu.place | Place | Ort |
+| menu.place | Location | Standort |
 | menu.status | Status | Status |
 | drawer.close | Close | Schließen |
 | layout.console | Console | Konsole |
@@ -777,7 +777,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | activity.learn | Learn | Lernen |
 | activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Sehen Sie sich am Boot um und lesen Sie, was jedes Teil tut. Tippen Sie auf ein Teil, um darüber zu lesen. |
 | activity.sail | Sail freely | Frei segeln |
-| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Segeln Sie, wohin Sie wollen: auf offenem Wasser, in der Marina oder in der Bucht (wählen Sie es unter Ort). |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Location). | Segeln Sie, wohin Sie wollen: auf offenem Wasser, in der Marina oder in der Bucht (wählen Sie es unter Standort). |
 | activity.exercise | Exercise | Übung |
 | activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | Zum Üben Schritt für Schritt. Wählen Sie eine Übung: Sie stellt Boot und Wind ein, zeigt jeden Schritt und hakt ihn ab, wenn Sie ihn richtig machen. |
 | controls.easy | Easy | Einfach |
@@ -950,6 +950,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | debrief.gennaker.rig | Gennaker: rigged | Gennaker: aufgeriggt |
 | debrief.gennaker.stow | Gennaker: stowed | Gennaker: verstaut |
 | section.conditions | Conditions | Bedingungen |
+| section.location | Location | Standort |
 | section.explain | Explain: {name} | Erklären: {name} |
 | quick.easy | Tap a line: its − and + appear here. | Tippen Sie auf eine Leine: Ihr − und + erscheinen hier. |
 | quick.realistic | Pull the panel up to work the clutches and winches. | Ziehen Sie das Panel hoch, um Klemmen und Winschen zu bedienen. |

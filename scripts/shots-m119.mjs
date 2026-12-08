@@ -293,7 +293,8 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 10. The dinghy: its own section in the engine block; no harbour, no place.
+  // 10. The dinghy: its own section in the engine block; no harbour. The Location item stays,
+  // for the area (owner, 2026-12-08, PR #336).
   {
     const { context, page } = await openPage(
       desktop,
@@ -308,8 +309,8 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     const harbour = await visible(page, 'harbour-toggle');
     const place = await visible(page, 'menu-place');
     check(
-      'the dinghy: section-dinghy in the engine block; no harbour or place item',
-      inside > 0 && !harbour && !place,
+      'the dinghy: section-dinghy in the engine block; no harbour item; a Location item',
+      inside > 0 && !harbour && place,
       JSON.stringify({ inside, harbour, place }),
     );
     await context.close();
