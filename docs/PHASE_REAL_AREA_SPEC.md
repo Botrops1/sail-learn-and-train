@@ -641,7 +641,7 @@ Done when the boat cannot leave the map, the notices show, and the owner signs o
 
 ### 10.7 Decided in the M129 PR (recommended; merging accepts it)
 
-1. **No new browser check.** The browser-check set's 14 parts are full (M128, decision 7), so 10.4's live check is not built, as in M127; the edge in the store is a unit test (`tests/mapEdge.test.ts`, "the step in the real area": 5 m from the east edge at 4 m/s the store writes `mapEdgeNear` at the first step, `mapEdge` once, and the boat stays 0.5 m inside). `m129` still runs group `m125` from a PR title.
+1. **No new browser check.** The browser-check set's 14 parts are full (M128, decision 7), so 10.4's live check is not built, as in M127; the edge in the store is a unit test (`tests/mapEdge.test.ts`, "the step in the real area": 5 m from the east edge at 4 m/s the store writes `mapEdgeNear` at the first step, `mapEdge` once, and the boat stays 0.5 m inside). There is no `m129` alias (`tests/ciPlan.test.ts` accepts an alias only with a `scripts/shots-m129.mjs`); the PR runs group `m125` through its description line `CI groups: all`.
 2. **Two short labels over the 3D view** (`windIndicator.ts`, with the other rig alerts), because the phone check asks to see the notices: "Near the edge of the map." for 5 s after it is written; "Edge of the map: the boat stops here. Turn back." while the boat is held at the edge.
 3. **Only while Sailing.** In Held still nothing moves, so `keepOnMap` and the notices do not run; `mapEdge` keeps its last value.
 

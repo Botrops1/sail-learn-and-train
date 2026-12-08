@@ -1195,24 +1195,32 @@ function chartRegions(): { west: number; east: number; south: number; north: num
   ];
 }
 
-/**
- * The real area's coast (PHASE_REAL_AREA_SPEC 6.5): every ring as a closed line, over the depth
- * cells. Only the rings whose box reaches the view are traced.
- */
 /** M129: the real map's edge (the sail box) as a dashed line; thinner and finer on the mini-map. */
 function drawMapEdge(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
   const box = area.real?.sailBox;
   if (!box) return;
-  const a = mapToScreen(box.west, box.north, view);
-  const b = mapToScreen(box.east, box.south, view);
+  // All four corners: the full map can be turned (Boat up), so the box is not always upright.
+  const corners = [
+    mapToScreen(box.west, box.north, view),
+    mapToScreen(box.east, box.north, view),
+    mapToScreen(box.east, box.south, view),
+    mapToScreen(box.west, box.south, view),
+  ];
   ctx.save();
   ctx.strokeStyle = COLOURS.mapEdge;
   ctx.lineWidth = mini ? 1 : 2;
   ctx.setLineDash(mini ? [4, 3] : [8, 6]);
-  ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+  ctx.beginPath();
+  corners.forEach((p, n) => (n === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.stroke();
   ctx.restore();
 }
 
+/**
+ * The real area's coast (PHASE_REAL_AREA_SPEC 6.5): every ring as a closed line, over the depth
+ * cells. Only the rings whose box reaches the view are traced.
+ */
 function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
   const real = area.real;
   if (!real) return;
