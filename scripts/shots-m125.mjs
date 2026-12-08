@@ -1,9 +1,8 @@
 // M125 (Choose the area, real map, PHASE_REAL_AREA_SPEC 6.9): live checks for
-// scripts/shots.mjs, new group m125 (M126–M129 join it). On the phone with touch: Settings →
-// Area switches to the real map and back; the depth sounder and the Place section follow the
-// area. The formulas (depth, coast index, places, link keys) are unit tests.
+// scripts/shots.mjs, new group m125 (M126–M129 join it). On the phone with touch: Location →
+// Area switches to the real map and back; the depth sounder and the places follow the area. The formulas (depth, coast index, places, link keys) are unit tests.
 import path from 'node:path';
-import { closeSettings, openSettings, showSection, showTab, waitForLink } from './ui.mjs';
+import { openSettings, showSection, showTab, waitForLink } from './ui.mjs';
 
 export const M125_SCENES = [];
 
@@ -58,16 +57,17 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await adriatic.context.close();
   }
 
-  // 2. Settings → Area on the phone: to the real map, the sounder, the places, and back.
+  // 2. Location → Area on the phone (in Settings until 2026-12-08): to the real map, the sounder,
+  // the places, and back. After each reload the Location section is open again.
   {
     const { context, page } = await openPage(phone, 'm125 switch', '?wd=60&ws=8', {
       testClock: true,
     });
     await page.waitForTimeout(500);
-    await openSettings(page);
+    await showSection(page, 'place');
     const select = page.getByTestId('area-select');
     check(
-      '2: the area select shows the Adriatic',
+      '2: the area select (Location) shows the Adriatic',
       (await select.inputValue()) === 'adriatic' &&
         (await page.getByTestId('area-hint').innerText()).includes('Practice waters'),
       await select.inputValue(),
@@ -76,17 +76,18 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(800);
     const link = await waitForLink(page, ['ar=trogir']);
     check('2: the link has ar=trogir after the reload', link.includes('ar=trogir'), link);
-    await closeSettings(page);
+    const reopened = await page.getByTestId('area-select').isVisible();
+    check('2: the Location section is open again after the reload', reopened, String(reopened));
     const start = await waitDepth(page, 3.4, 7);
     check('2: the sounder shows 3.4–7 m at Trogir', start >= 3.4 && start <= 7, String(start));
     await showSection(page, 'place');
     const places = await page.locator('[data-testid="place-choice"] button').count();
-    check('2: the Place section lists four places', places === 4, String(places));
+    check('2: the Location section lists four places', places === 4, String(places));
     await shot(page, 'phone-trogir-places');
     await page.getByTestId('place-channel').tap();
     const deep = await waitDepth(page, 50, 200);
     check('2: Split channel: the sounder shows more than 50 m', deep > 50, String(deep));
-    await openSettings(page);
+    await showSection(page, 'place');
     await Promise.all([
       page.waitForEvent('load'),
       page.getByTestId('area-select').selectOption('adriatic'),
@@ -94,6 +95,20 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(800);
     const back = await page.evaluate(() => window.location.search);
     check('2: back in the Adriatic: no ar in the link', !back.includes('ar='), back);
+    await context.close();
+  }
+
+  // 2b. The dinghy (no harbour gear) still has the Location section, with only the area.
+  {
+    const { context, page } = await openPage(phone, 'm125 dinghy area', '?boat=dinghy');
+    await showSection(page, 'place');
+    const area = await page.getByTestId('area-select').isVisible();
+    const places = await page.getByTestId('place-choice').count();
+    check(
+      '2b: dinghy: Location shows the area, no places',
+      area && places === 0,
+      `${area} ${places}`,
+    );
     await context.close();
   }
 

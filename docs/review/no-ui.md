@@ -81,7 +81,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | conditions.setupNote | Turn on Set up to change the wind and waves. | Slå på «Juster» for å endre vind og bølger. |
 | conditions.speed | {kn} kn | {kn} kn |
 | menu.conditions | Conditions | Forhold |
-| menu.place | Place | Sted |
+| menu.place | Location | Posisjon |
 | menu.status | Status | Status |
 | drawer.close | Close | Lukk |
 | layout.console | Console | Konsoll |
@@ -777,7 +777,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | activity.learn | Learn | Lær |
 | activity.learn.desc | Look round the boat and read what each part does. Tap any part to read about it. | Se deg rundt på båten og les hva hver del gjør. Trykk på en del for å lese om den. |
 | activity.sail | Sail freely | Seil fritt |
-| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Place). | Seil hvor du vil: på åpent vann, i marinaen eller i bukta (velg det under Sted). |
+| activity.sail.desc | Sail where you like: in open water, at the marina or in the bay (choose it under Location). | Seil hvor du vil: på åpent vann, i marinaen eller i bukta (velg det under Posisjon). |
 | activity.exercise | Exercise | Øvelse |
 | activity.exercise.desc | For practising step by step. Pick an exercise: it sets up the boat and the wind, shows each step and ticks it off when you get it right. | For å øve steg for steg. Velg en øvelse: den setter opp båten og vinden, viser hvert steg og krysser det av når du får det riktig. |
 | controls.easy | Easy | Enkel |
@@ -950,6 +950,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | debrief.gennaker.rig | Gennaker: rigged | Gennaker: rigget |
 | debrief.gennaker.stow | Gennaker: stowed | Gennaker: stuet bort |
 | section.conditions | Conditions | Forhold |
+| section.location | Location | Posisjon |
 | section.explain | Explain: {name} | Forklaring: {name} |
 | quick.easy | Tap a line: its − and + appear here. | Trykk på et tau: − og + vises her. |
 | quick.realistic | Pull the panel up to work the clutches and winches. | Dra panelet opp for å betjene stoppere og vinsjer. |

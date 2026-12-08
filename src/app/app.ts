@@ -1,4 +1,5 @@
 import { sailingInPlace } from './activity';
+import { isRealArea } from '../model/area';
 import { createScene, type SceneView } from '../render3d/scene';
 import { createCameraChip, createViewBottom } from '../ui/cameraChip';
 import { createHelmViews } from '../ui/helmViews';
@@ -45,7 +46,7 @@ import { twaSignedDeg } from '../model/exercises';
 import { mpsToKn } from '../model/angles';
 import { boat, boatId, isDinghy } from '../model/boat';
 import { isTimeLapseScale } from '../model/timeScale';
-import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
+import { WATCH_AFTER_RELOAD, createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
 import { createInstrumentStrip } from '../ui/instrumentStrip';
@@ -85,7 +86,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The settings and the mode picker are built once (M52): a phone shows them in the Settings and
   // Mode tabs, elsewhere the cards of the gear and the mode chip hold them (`panel.ts` moves them).
   // `welcome` is assigned further down, once the panel and the 3D view exist (as `reframe` is).
-  let welcome: { open(): void } | undefined = undefined;
+  let welcome: { open(): void; startWatch(): void } | undefined = undefined;
   const keyHelp = createKeyHelp();
   const settingsContent = createSettingsContent(
     store,
@@ -95,8 +96,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     },
     keyHelp,
   );
-  // The page may have reloaded for a new language: the Settings tab or card opens again (read once).
-  const reopen = takeOpenAfterReload() === 'settings';
+  // The page may have reloaded for a new language (the Settings tab or card opens again) or a new
+  // area (the Location section opens again); read once.
+  const reopenId = takeOpenAfterReload();
+  const reopen = reopenId === 'settings';
   // The chip row at the bottom of the view (M25): the gear always (the settings work without
   // WebGL), the camera chip only with the 3D view. Not on a phone (M51: the Mode and Settings tabs).
   const chipRow = createViewBottom(layout.view);
@@ -202,7 +205,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     settingsContent,
     modePicker,
     { mode: modeCard, settings: settingsCard },
-    reopen,
+    reopenId === 'settings' || reopenId === 'place' ? reopenId : null,
     { console: consoleView, menu },
   );
   late.panel = panel;
@@ -441,6 +444,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     panel.showSection('learn'),
   );
   if (shouldWelcome(firstSearch, welcomeSeen())) welcome.open();
+  // The welcome's Watch, chosen in the real area, reloaded into the practice waters: watch there.
+  else if (reopenId === WATCH_AFTER_RELOAD && scene !== undefined && !isRealArea())
+    welcome.startWatch();
 
   let frames = 0;
   let windowStart = performance.now();

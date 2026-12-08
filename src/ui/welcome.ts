@@ -9,6 +9,10 @@ import type { LayoutShell } from './layout';
 import type { Sheet } from './sheet';
 import { areaKey } from '../app/areaStore';
 import { area, isAreaId } from '../model/area';
+import { openAfterReload } from './settingsMenu';
+
+/** The mark `openAfterReload` leaves when the welcome's Watch moves to the practice waters. */
+export const WATCH_AFTER_RELOAD = 'welcome-watch';
 
 /** The device remembers that the welcome was closed (PHASE_LAUNCH_SPEC 9.2). */
 export const WELCOME_KEY = 'sail-learn.welcome';
@@ -46,7 +50,7 @@ export function createWelcome(
   sheet: Sheet,
   canWatch: boolean,
   showLearn: () => void,
-): { open(): void } {
+): { open(): void; startWatch(): void } {
   let backdrop: HTMLElement | null = null;
   let returnFocus: HTMLElement | null = null;
 
@@ -68,6 +72,14 @@ export function createWelcome(
     returnFocus = null;
   }
 
+  /** Watches the first exercise (the welcome's first way on). */
+  function startWatch(): void {
+    loadExercise(store, 'points-of-sail', 'easy');
+    store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
+    store.dispatch({ type: 'exercise', command: 'start' });
+    if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
+  }
+
   function open(): void {
     if (backdrop) return;
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -76,8 +88,9 @@ export function createWelcome(
       el('button', { type: 'button', class: className, 'data-testid': testid }, [text]);
 
     // M113: "Watch the first exercise" is the Hanse's; a boat with no exercises has none to watch.
+    // In the real area (no exercises there) it moves to the practice waters and starts there.
     const watch =
-      canWatch && !area.real && exercisesForBoat(boatId).length > 0
+      canWatch && exercisesForBoat(boatId).length > 0
         ? button('welcome-watch', 'exercise-start', t('welcome.watch'))
         : null;
     const look = button('welcome-look', 'exercise-start', t('welcome.look'));
@@ -88,10 +101,15 @@ export function createWelcome(
 
     watch?.addEventListener('click', () => {
       close();
-      loadExercise(store, 'points-of-sail', 'easy');
-      store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
-      store.dispatch({ type: 'exercise', command: 'start' });
-      if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
+      if (area.real) {
+        // The language lives only in the link: keep it. The area chosen on this device stays.
+        const { language } = store.getState().settings;
+        const langKey = language === 'en' ? '' : `&lang=${language}`;
+        openAfterReload(WATCH_AFTER_RELOAD);
+        window.location.assign(`${window.location.pathname}?v=1${langKey}`);
+        return;
+      }
+      startWatch();
     });
     look.addEventListener('click', () => {
       close();
@@ -142,5 +160,5 @@ export function createWelcome(
     (watch ?? look).focus();
   }
 
-  return { open };
+  return { open, startWatch };
 }

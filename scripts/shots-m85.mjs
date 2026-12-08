@@ -36,6 +36,9 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     }));
     check('phone no page scroll', !scroll.x && !scroll.y, JSON.stringify(scroll));
     await shot(page, 'm85-welcome-phone');
+    // A first visit opens the real map round Trogir, the showcase (owner, 2026-12-08).
+    const first = await waitForLink(page, ['ar=trogir']);
+    check('first visit opens Trogir', first.includes('ar=trogir'), first);
     await tid(page, 'welcome-close').click();
     check('phone close hides it', !(await welcomeShown(page)), 'gone after Close');
     check('phone close stores the flag', (await settingsKey(page)) === '1', 'flag is 1');
@@ -55,14 +58,20 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. Watch the first exercise.
+  // 3. Watch the first exercise: from the first visit's real area the page reloads into the
+  // practice waters (the exercises' area) and the watch starts there.
   {
     const { context, page } = await openPage(phone, 'm85-watch', '', { welcome: true });
-    await tid(page, 'welcome-watch').click();
+    await Promise.all([page.waitForEvent('load'), tid(page, 'welcome-watch').click()]);
+    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(1000);
     const link = await waitForLink(page, ['ex=points-of-sail']);
     const line = await exerciseLine(page);
-    check('watch address', link.includes('ex=points-of-sail'), link);
+    check(
+      'watch address (practice waters)',
+      link.includes('ex=points-of-sail') && !link.includes('ar='),
+      link,
+    );
     check('watch line', line !== null && line.startsWith('Watching ·'), String(line));
     check('watch hides welcome', !(await welcomeShown(page)), 'gone');
     await context.close();
