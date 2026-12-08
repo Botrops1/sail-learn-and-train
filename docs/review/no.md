@@ -2634,6 +2634,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 
 ## Vann og bølger
 
+### Babord sidemerke (`env_mark_port`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Port-hand mark | Babord sidemerke |
+| Andre navn | Red buoy<br>Red beacon | Rød bøye<br>Rød stake |
+| Kort | A red can-shaped buoy or a red pole (beacon) at the side of a channel. | En rød, sylinderformet bøye eller en rød stang (stake) ved siden av en led. |
+| Hva det gjør / hva det betyr | A red can-shaped buoy or a red pole (beacon) at the side of a channel. In Europe (IALA region A), going in the direction of buoyage you keep it on your left (port side); going the other way, on your right. The direction of buoyage is the way in from the open sea towards a harbour or up a river; along a coast the chart shows it with an arrow. At night its light, if it has one, is red. | En rød, sylinderformet bøye eller en rød stang (stake) ved siden av en led. I Europa (IALA region A) holder du den på venstre side (babord) når du går i merkingsretningen; går du motsatt vei, på høyre side. Merkingsretningen er veien inn fra åpent hav mot en havn eller opp en elv; langs en kyst viser sjøkartet den med en pil. Om natten er lyset, hvis den har et, rødt. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Bygninger (`env_land_building`)
 
 | Felt | English | Norsk |
@@ -2679,6 +2694,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 
+### Fyr (`env_light`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Light | Fyr |
+| Andre navn | Lighthouse<br>Navigation light | Fyrtårn<br>Navigasjonslys |
+| Kort | A light on a tower, beacon or buoy that helps find the way at night. | Et lys på et tårn, en stake eller en bøye som hjelper deg å finne veien om natten. |
+| Hva det gjør / hva det betyr | A light on a tower, beacon or buoy that helps find the way at night. Each light has its own colour and rhythm, written on the chart: "Fl.R.2s" flashes red every 2 seconds, "Fl(3)G.10s" flashes green three times every 10 seconds, "F" stays on. A sailor knows which light it is by counting its flashes. | Et lys på et tårn, en stake eller en bøye som hjelper deg å finne veien om natten. Hvert lys har sin egen farge og rytme, skrevet i sjøkartet: "Fl.R.2s" blinker rødt hvert 2. sekund, "Fl(3)G.10s" blinker grønt tre ganger hvert 10. sekund, "F" lyser fast. En seiler kjenner igjen lyset ved å telle blinkene. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Hiv (`term_heave`)
 
 | Felt | English | Norsk |
@@ -2709,6 +2739,36 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 
+### Isolert faremerke (`env_mark_danger`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Isolated danger mark | Isolert faremerke |
+| Andre navn | Danger mark | Faremerke |
+| Kort | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. | Svart med et rødt bånd og to svarte kuler på toppen: det står på en liten fare, for eksempel en stein, med trygt vann rundt. |
+| Hva det gjør / hva det betyr | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. Keep well clear of it. | Svart med et rødt bånd og to svarte kuler på toppen: det står på en liten fare, for eksempel en stein, med trygt vann rundt. Hold god avstand. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
+### Kardinalmerke (`env_mark_cardinal`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Cardinal mark | Kardinalmerke |
+| Andre navn | North mark<br>South mark<br>East mark<br>West mark | Nordmerke<br>Sørmerke<br>Østmerke<br>Vestmerke |
+| Kort | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. | Et gult og svart merke som viser på hvilken side av en fare det trygge vannet er: gå nord for et nordmerke, øst for et østmerke, sør for et sørmerke, vest for et vestmerke. |
+| Hva det gjør / hva det betyr | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. Its two black cones show which: both up is north, both down is south, bases together is east, points together is west. The black bands are where the cones point: at the top for north, at the bottom for south, top and bottom for east, in the middle for west. | Et gult og svart merke som viser på hvilken side av en fare det trygge vannet er: gå nord for et nordmerke, øst for et østmerke, sør for et sørmerke, vest for et vestmerke. De to svarte kjeglene viser hvilket: begge opp er nord, begge ned er sør, bunnene mot hverandre er øst, spissene mot hverandre er vest. De svarte båndene sitter der kjeglene peker: øverst for nord, nederst for sør, øverst og nederst for øst, i midten for vest. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Kjølvann (`env_wake`)
 
 | Felt | English | Norsk |
@@ -2720,6 +2780,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | På denne båten | — | — |
 | Typiske feil | — | — |
 | «Vis meg» | Sailing fast with the wind from the side: the wake trails out behind her. Turn the wheel a little to see it curve. | Fort seiling med vinden fra siden: kjølvannet trekker seg ut bak båten. Vri rattet litt for å se det krumme seg. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
+### Midtledsmerke (`env_mark_safe`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Safe water mark | Midtledsmerke |
+| Andre navn | Fairway buoy | Innseilingsbøye |
+| Kort | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Røde og hvite striper med en rød kule på toppen: trygt vann rundt, ofte ved starten av en led. |
+| Hva det gjør / hva det betyr | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Røde og hvite striper med en rød kule på toppen: trygt vann rundt, ofte ved starten av en led. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
@@ -2739,6 +2814,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 
+### Spesialmerke (`env_mark_special`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Special mark | Spesialmerke |
+| Andre navn | Yellow buoy | Gul bøye |
+| Kort | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. | Gult, ofte med et gult X på toppen: det merker noe spesielt, for eksempel et badeområde, et rør eller en kabel, ikke en led eller en fare å styre etter. |
+| Hva det gjør / hva det betyr | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. The chart says what it means. | Gult, ofte med et gult X på toppen: det merker noe spesielt, for eksempel et badeområde, et rør eller en kabel, ikke en led eller en fare å styre etter. Sjøkartet sier hva det betyr. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Stamping (`term_pitch`)
 
 | Felt | English | Norsk |
@@ -2751,6 +2841,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Typiske feil | — | — |
 | «Vis meg» | Waves from ahead: she pitches, bow up and down, by about 3°. | Bølger forfra: båten stamper, baugen opp og ned, omtrent 3°. |
 | Faktastatus | Checked against a written source. | Sjekket mot en skriftlig kilde. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
+### Styrbord sidemerke (`env_mark_starboard`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Starboard-hand mark | Styrbord sidemerke |
+| Andre navn | Green buoy<br>Green beacon | Grønn bøye<br>Grønn stake |
+| Kort | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. | En grønn, kjegleformet bøye eller en grønn stang (stake) ved siden av en led. |
+| Hva det gjør / hva det betyr | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. Going in the direction of buoyage you keep it on your right (starboard side); going the other way, on your left. At night its light, if it has one, is green. | En grønn, kjegleformet bøye eller en grønn stang (stake) ved siden av en led. Går du i merkingsretningen, holder du den på høyre side (styrbord); går du motsatt vei, på venstre. Om natten er lyset, hvis den har et, grønt. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | In the Trogir channel the red and green marks line both sides; tap one to see it. | I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 

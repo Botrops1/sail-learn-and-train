@@ -2493,6 +2493,108 @@
       "onThisBoat": "",
       "mistakes": [],
       "textStatus": "draft"
+    },
+    "env_mark_port": {
+      "name": "Port-hand mark",
+      "alternatives": [
+        {
+          "term": "Red buoy"
+        },
+        {
+          "term": "Red beacon"
+        }
+      ],
+      "short": "A red can-shaped buoy or a red pole (beacon) at the side of a channel.",
+      "what": "A red can-shaped buoy or a red pole (beacon) at the side of a channel. In Europe (IALA region A), going in the direction of buoyage you keep it on your left (port side); going the other way, on your right. The direction of buoyage is the way in from the open sea towards a harbour or up a river; along a coast the chart shows it with an arrow. At night its light, if it has one, is red.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_mark_starboard": {
+      "name": "Starboard-hand mark",
+      "alternatives": [
+        {
+          "term": "Green buoy"
+        },
+        {
+          "term": "Green beacon"
+        }
+      ],
+      "short": "A green cone-shaped buoy or a green pole (beacon) at the side of a channel.",
+      "what": "A green cone-shaped buoy or a green pole (beacon) at the side of a channel. Going in the direction of buoyage you keep it on your right (starboard side); going the other way, on your left. At night its light, if it has one, is green.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_mark_cardinal": {
+      "name": "Cardinal mark",
+      "alternatives": [
+        {
+          "term": "North mark"
+        },
+        {
+          "term": "South mark"
+        },
+        {
+          "term": "East mark"
+        },
+        {
+          "term": "West mark"
+        }
+      ],
+      "short": "A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark.",
+      "what": "A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. Its two black cones show which: both up is north, both down is south, bases together is east, points together is west. The black bands are where the cones point: at the top for north, at the bottom for south, top and bottom for east, in the middle for west.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_mark_danger": {
+      "name": "Isolated danger mark",
+      "alternatives": [
+        {
+          "term": "Danger mark"
+        }
+      ],
+      "short": "Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round.",
+      "what": "Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. Keep well clear of it.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_mark_special": {
+      "name": "Special mark",
+      "alternatives": [
+        {
+          "term": "Yellow buoy"
+        }
+      ],
+      "short": "Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by.",
+      "what": "Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. The chart says what it means.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_mark_safe": {
+      "name": "Safe water mark",
+      "alternatives": [
+        {
+          "term": "Fairway buoy"
+        }
+      ],
+      "short": "Red and white stripes with a red ball on top: safe water all round, often at the start of a channel.",
+      "what": "Red and white stripes with a red ball on top: safe water all round, often at the start of a channel.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
+    },
+    "env_light": {
+      "name": "Light",
+      "alternatives": [
+        {
+          "term": "Lighthouse"
+        },
+        {
+          "term": "Navigation light"
+        }
+      ],
+      "short": "A light on a tower, beacon or buoy that helps find the way at night.",
+      "what": "A light on a tower, beacon or buoy that helps find the way at night. Each light has its own colour and rhythm, written on the chart: \"Fl.R.2s\" flashes red every 2 seconds, \"Fl(3)G.10s\" flashes green three times every 10 seconds, \"F\" stays on. A sailor knows which light it is by counting its flashes.",
+      "showMe": "In the Trogir channel the red and green marks line both sides; tap one to see it.",
+      "textStatus": "draft"
     }
   }
 }

@@ -2477,6 +2477,108 @@
       "onThisBoat": "",
       "mistakes": [],
       "textStatus": "draft"
+    },
+    "env_mark_port": {
+      "name": "Babord sidemerke",
+      "alternatives": [
+        {
+          "term": "Rød bøye"
+        },
+        {
+          "term": "Rød stake"
+        }
+      ],
+      "short": "En rød, sylinderformet bøye eller en rød stang (stake) ved siden av en led.",
+      "what": "En rød, sylinderformet bøye eller en rød stang (stake) ved siden av en led. I Europa (IALA region A) holder du den på venstre side (babord) når du går i merkingsretningen; går du motsatt vei, på høyre side. Merkingsretningen er veien inn fra åpent hav mot en havn eller opp en elv; langs en kyst viser sjøkartet den med en pil. Om natten er lyset, hvis den har et, rødt.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_mark_starboard": {
+      "name": "Styrbord sidemerke",
+      "alternatives": [
+        {
+          "term": "Grønn bøye"
+        },
+        {
+          "term": "Grønn stake"
+        }
+      ],
+      "short": "En grønn, kjegleformet bøye eller en grønn stang (stake) ved siden av en led.",
+      "what": "En grønn, kjegleformet bøye eller en grønn stang (stake) ved siden av en led. Går du i merkingsretningen, holder du den på høyre side (styrbord); går du motsatt vei, på venstre. Om natten er lyset, hvis den har et, grønt.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_mark_cardinal": {
+      "name": "Kardinalmerke",
+      "alternatives": [
+        {
+          "term": "Nordmerke"
+        },
+        {
+          "term": "Sørmerke"
+        },
+        {
+          "term": "Østmerke"
+        },
+        {
+          "term": "Vestmerke"
+        }
+      ],
+      "short": "Et gult og svart merke som viser på hvilken side av en fare det trygge vannet er: gå nord for et nordmerke, øst for et østmerke, sør for et sørmerke, vest for et vestmerke.",
+      "what": "Et gult og svart merke som viser på hvilken side av en fare det trygge vannet er: gå nord for et nordmerke, øst for et østmerke, sør for et sørmerke, vest for et vestmerke. De to svarte kjeglene viser hvilket: begge opp er nord, begge ned er sør, bunnene mot hverandre er øst, spissene mot hverandre er vest. De svarte båndene sitter der kjeglene peker: øverst for nord, nederst for sør, øverst og nederst for øst, i midten for vest.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_mark_danger": {
+      "name": "Isolert faremerke",
+      "alternatives": [
+        {
+          "term": "Faremerke"
+        }
+      ],
+      "short": "Svart med et rødt bånd og to svarte kuler på toppen: det står på en liten fare, for eksempel en stein, med trygt vann rundt.",
+      "what": "Svart med et rødt bånd og to svarte kuler på toppen: det står på en liten fare, for eksempel en stein, med trygt vann rundt. Hold god avstand.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_mark_special": {
+      "name": "Spesialmerke",
+      "alternatives": [
+        {
+          "term": "Gul bøye"
+        }
+      ],
+      "short": "Gult, ofte med et gult X på toppen: det merker noe spesielt, for eksempel et badeområde, et rør eller en kabel, ikke en led eller en fare å styre etter.",
+      "what": "Gult, ofte med et gult X på toppen: det merker noe spesielt, for eksempel et badeområde, et rør eller en kabel, ikke en led eller en fare å styre etter. Sjøkartet sier hva det betyr.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_mark_safe": {
+      "name": "Midtledsmerke",
+      "alternatives": [
+        {
+          "term": "Innseilingsbøye"
+        }
+      ],
+      "short": "Røde og hvite striper med en rød kule på toppen: trygt vann rundt, ofte ved starten av en led.",
+      "what": "Røde og hvite striper med en rød kule på toppen: trygt vann rundt, ofte ved starten av en led.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
+    },
+    "env_light": {
+      "name": "Fyr",
+      "alternatives": [
+        {
+          "term": "Fyrtårn"
+        },
+        {
+          "term": "Navigasjonslys"
+        }
+      ],
+      "short": "Et lys på et tårn, en stake eller en bøye som hjelper deg å finne veien om natten.",
+      "what": "Et lys på et tårn, en stake eller en bøye som hjelper deg å finne veien om natten. Hvert lys har sin egen farge og rytme, skrevet i sjøkartet: \"Fl.R.2s\" blinker rødt hvert 2. sekund, \"Fl(3)G.10s\" blinker grønt tre ganger hvert 10. sekund, \"F\" lyser fast. En seiler kjenner igjen lyset ved å telle blinkene.",
+      "showMe": "I Trogir-kanalen står røde og grønne merker på begge sider; trykk på ett for å se det.",
+      "textStatus": "draft"
     }
   }
 }

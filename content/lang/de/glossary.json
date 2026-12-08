@@ -2462,6 +2462,108 @@
       "onThisBoat": "",
       "mistakes": [],
       "textStatus": "draft"
+    },
+    "env_mark_port": {
+      "name": "Backbord-Lateralzeichen",
+      "alternatives": [
+        {
+          "term": "Rote Tonne"
+        },
+        {
+          "term": "Rote Bake"
+        }
+      ],
+      "short": "Eine rote, stumpfe (zylindrische) Tonne oder eine rote Stange (Bake) am Rand eines Fahrwassers.",
+      "what": "Eine rote, stumpfe (zylindrische) Tonne oder eine rote Stange (Bake) am Rand eines Fahrwassers. In Europa (IALA-Region A) lässt du sie in Betonnungsrichtung links (an Backbord) liegen; in Gegenrichtung rechts. Die Betonnungsrichtung führt von See her in einen Hafen hinein oder einen Fluss hinauf; entlang einer Küste zeigt die Seekarte sie mit einem Pfeil. Nachts ist ihr Feuer, wenn sie eines hat, rot.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_mark_starboard": {
+      "name": "Steuerbord-Lateralzeichen",
+      "alternatives": [
+        {
+          "term": "Grüne Tonne"
+        },
+        {
+          "term": "Grüne Bake"
+        }
+      ],
+      "short": "Eine grüne, spitze (kegelförmige) Tonne oder eine grüne Stange (Bake) am Rand eines Fahrwassers.",
+      "what": "Eine grüne, spitze (kegelförmige) Tonne oder eine grüne Stange (Bake) am Rand eines Fahrwassers. In Betonnungsrichtung lässt du sie rechts (an Steuerbord) liegen; in Gegenrichtung links. Nachts ist ihr Feuer, wenn sie eines hat, grün.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_mark_cardinal": {
+      "name": "Kardinalzeichen",
+      "alternatives": [
+        {
+          "term": "Nordzeichen"
+        },
+        {
+          "term": "Südzeichen"
+        },
+        {
+          "term": "Ostzeichen"
+        },
+        {
+          "term": "Westzeichen"
+        }
+      ],
+      "short": "Ein gelb-schwarzes Zeichen, das sagt, auf welcher Seite einer Gefahr das sichere Wasser liegt: nördlich an einem Nordzeichen vorbei, östlich an einem Ostzeichen, südlich an einem Südzeichen, westlich an einem Westzeichen.",
+      "what": "Ein gelb-schwarzes Zeichen, das sagt, auf welcher Seite einer Gefahr das sichere Wasser liegt: nördlich an einem Nordzeichen vorbei, östlich an einem Ostzeichen, südlich an einem Südzeichen, westlich an einem Westzeichen. Die zwei schwarzen Kegel zeigen es: beide nach oben ist Nord, beide nach unten Süd, Grundflächen zueinander Ost, Spitzen zueinander West. Die schwarzen Bänder liegen dort, wohin die Kegel zeigen: oben bei Nord, unten bei Süd, oben und unten bei Ost, in der Mitte bei West.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_mark_danger": {
+      "name": "Einzelgefahrenzeichen",
+      "alternatives": [
+        {
+          "term": "Gefahrenzeichen"
+        }
+      ],
+      "short": "Schwarz mit einem roten Band und zwei schwarzen Kugeln oben: Es steht auf einer kleinen Gefahr, etwa einem Felsen, mit sicherem Wasser rundherum.",
+      "what": "Schwarz mit einem roten Band und zwei schwarzen Kugeln oben: Es steht auf einer kleinen Gefahr, etwa einem Felsen, mit sicherem Wasser rundherum. Halte guten Abstand.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_mark_special": {
+      "name": "Sonderzeichen",
+      "alternatives": [
+        {
+          "term": "Gelbe Tonne"
+        }
+      ],
+      "short": "Gelb, oft mit einem gelben X oben: Es kennzeichnet etwas Besonderes, etwa einen Badebereich, ein Rohr oder ein Kabel, kein Fahrwasser und keine Gefahr, nach der man steuert.",
+      "what": "Gelb, oft mit einem gelben X oben: Es kennzeichnet etwas Besonderes, etwa einen Badebereich, ein Rohr oder ein Kabel, kein Fahrwasser und keine Gefahr, nach der man steuert. Die Seekarte sagt, was es bedeutet.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_mark_safe": {
+      "name": "Zeichen für sicheres Wasser",
+      "alternatives": [
+        {
+          "term": "Ansteuerungstonne"
+        }
+      ],
+      "short": "Rot-weiß senkrecht gestreift mit einer roten Kugel oben: rundherum sicheres Wasser, oft am Anfang eines Fahrwassers.",
+      "what": "Rot-weiß senkrecht gestreift mit einer roten Kugel oben: rundherum sicheres Wasser, oft am Anfang eines Fahrwassers.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
+    },
+    "env_light": {
+      "name": "Leuchtfeuer",
+      "alternatives": [
+        {
+          "term": "Leuchtturm"
+        },
+        {
+          "term": "Feuer"
+        }
+      ],
+      "short": "Ein Licht auf einem Turm, einer Bake oder einer Tonne, das nachts hilft, den Weg zu finden.",
+      "what": "Ein Licht auf einem Turm, einer Bake oder einer Tonne, das nachts hilft, den Weg zu finden. Jedes Feuer hat seine eigene Farbe und Kennung, die in der Seekarte steht: \"Fl.R.2s\" blitzt alle 2 Sekunden rot, \"Fl(3)G.10s\" blitzt alle 10 Sekunden dreimal grün, \"F\" brennt fest. Ein Segler erkennt das Feuer, indem er seine Blitze zählt.",
+      "showMe": "Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen.",
+      "textStatus": "draft"
     }
   }
 }

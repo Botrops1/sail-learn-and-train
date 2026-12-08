@@ -2739,6 +2739,51 @@
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 
+### Знак осевой линии (`env_mark_safe`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Safe water mark | Знак осевой линии |
+| Другие названия | Fairway buoy | Знак безопасной воды |
+| Коротко | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Красные и белые вертикальные полосы и красный шар наверху: вокруг безопасная вода, часто в начале фарватера. |
+| Что делает / что значит | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Красные и белые вертикальные полосы и красный шар наверху: вокруг безопасная вода, часто в начале фарватера. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Знак отдельной опасности (`env_mark_danger`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Isolated danger mark | Знак отдельной опасности |
+| Другие названия | Danger mark | Знак опасности |
+| Коротко | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. | Чёрный с красной полосой и двумя чёрными шарами наверху: стоит на небольшой опасности, например на камне, вокруг которой безопасная вода. |
+| Что делает / что значит | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. Keep well clear of it. | Чёрный с красной полосой и двумя чёрными шарами наверху: стоит на небольшой опасности, например на камне, вокруг которой безопасная вода. Держитесь от него подальше. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Кардинальный знак (`env_mark_cardinal`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Cardinal mark | Кардинальный знак |
+| Другие названия | North mark<br>South mark<br>East mark<br>West mark | Северный знак<br>Южный знак<br>Восточный знак<br>Западный знак |
+| Коротко | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. | Жёлто-чёрный знак, который говорит, с какой стороны опасности безопасная вода: проходите севернее северного знака, восточнее восточного, южнее южного, западнее западного. |
+| Что делает / что значит | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. Its two black cones show which: both up is north, both down is south, bases together is east, points together is west. The black bands are where the cones point: at the top for north, at the bottom for south, top and bottom for east, in the middle for west. | Жёлто-чёрный знак, который говорит, с какой стороны опасности безопасная вода: проходите севернее северного знака, восточнее восточного, южнее южного, западнее западного. Его два чёрных конуса показывают, какой это знак: оба вверх — север, оба вниз — юг, основаниями друг к другу — восток, вершинами друг к другу — запад. Чёрные полосы там, куда указывают конусы: наверху у северного, внизу у южного, наверху и внизу у восточного, посередине у западного. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
 ### килевая качка (`term_pitch`)
 
 | Поле | English | Русский |
@@ -2769,6 +2814,36 @@
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 
+### Левый латеральный знак (`env_mark_port`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Port-hand mark | Левый латеральный знак |
+| Другие названия | Red buoy<br>Red beacon | Красный буй<br>Красная веха |
+| Коротко | A red can-shaped buoy or a red pole (beacon) at the side of a channel. | Красный цилиндрический буй или красный шест (веха) у края фарватера. |
+| Что делает / что значит | A red can-shaped buoy or a red pole (beacon) at the side of a channel. In Europe (IALA region A), going in the direction of buoyage you keep it on your left (port side); going the other way, on your right. The direction of buoyage is the way in from the open sea towards a harbour or up a river; along a coast the chart shows it with an arrow. At night its light, if it has one, is red. | Красный цилиндрический буй или красный шест (веха) у края фарватера. В Европе (система МАМС, регион A), идя по направлению ограждения, вы оставляете его слева (по левому борту); идя обратно, справа. Направление ограждения ведёт с открытого моря в гавань или вверх по реке; вдоль берега карта показывает его стрелкой. Ночью его огонь, если он есть, красный. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Огонь (`env_light`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Light | Огонь |
+| Другие названия | Lighthouse<br>Navigation light | Маяк<br>Навигационный огонь |
+| Коротко | A light on a tower, beacon or buoy that helps find the way at night. | Огонь на башне, вехе или буе, который помогает найти путь ночью. |
+| Что делает / что значит | A light on a tower, beacon or buoy that helps find the way at night. Each light has its own colour and rhythm, written on the chart: "Fl.R.2s" flashes red every 2 seconds, "Fl(3)G.10s" flashes green three times every 10 seconds, "F" stays on. A sailor knows which light it is by counting its flashes. | Огонь на башне, вехе или буе, который помогает найти путь ночью. У каждого огня свой цвет и ритм, они написаны на карте: «Fl.R.2s» вспыхивает красным каждые 2 секунды, «Fl(3)G.10s» вспыхивает зелёным три раза каждые 10 секунд, «F» горит постоянно. Моряк узнаёт огонь, считая его вспышки. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
 ### поверхность воды (`env_water`)
 
 | Поле | English | Русский |
@@ -2780,6 +2855,21 @@
 | На этой яхте | — | — |
 | Типичные ошибки | — | — |
 | «Покажи» | Open sea in 20 kn of wind from the side: waves about 2 m high roll the boat. Change “Waves” in Conditions to compare. | Открытое море, ветер 20 уз сбоку: волны высотой около 2 м качают лодку. Меняйте «Волны» в разделе «Условия», чтобы сравнить. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Правый латеральный знак (`env_mark_starboard`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Starboard-hand mark | Правый латеральный знак |
+| Другие названия | Green buoy<br>Green beacon | Зелёный буй<br>Зелёная веха |
+| Коротко | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. | Зелёный конусный буй или зелёный шест (веха) у края фарватера. |
+| Что делает / что значит | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. Going in the direction of buoyage you keep it on your right (starboard side); going the other way, on your left. At night its light, if it has one, is green. | Зелёный конусный буй или зелёный шест (веха) у края фарватера. Идя по направлению ограждения, вы оставляете его справа (по правому борту); идя обратно, слева. Ночью его огонь, если он есть, зелёный. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
 | Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
@@ -2796,6 +2886,21 @@
 | Типичные ошибки | — | — |
 | «Покажи» | Sheltered water in 15 kn: small waves. Set “Waves” in Conditions to “Open sea”: the same wind makes much bigger waves. | Защищённая вода при 15 уз: небольшие волны. Поставьте «Волны» в разделе «Условия» в положение «Открытое море»: тот же ветер даёт гораздо большие волны. |
 | Достоверность | Checked against a written source. | Проверено по письменному источнику. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Специальный знак (`env_mark_special`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Special mark | Специальный знак |
+| Другие названия | Yellow buoy | Жёлтый буй |
+| Коротко | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. | Жёлтый, часто с жёлтым крестом наверху: обозначает что-то особое, например зону купания, трубу или кабель, а не фарватер и не опасность, по которой правят. |
+| Что делает / что значит | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. The chart says what it means. | Жёлтый, часто с жёлтым крестом наверху: обозначает что-то особое, например зону купания, трубу или кабель, а не фарватер и не опасность, по которой правят. Что он значит, говорит карта. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | In the Trogir channel the red and green marks line both sides; tap one to see it. | В канале Трогира красные и зелёные знаки стоят по обеим сторонам; нажмите на один, чтобы его увидеть. |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 

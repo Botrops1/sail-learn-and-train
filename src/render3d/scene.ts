@@ -38,11 +38,12 @@ import { buildBay } from './bay';
 import { buildHarbourDetail } from './harbourDetail';
 import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
-import { realHorizonProfile, REAL } from '../model/realArea';
+import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
 import { buildLandObjects } from './landObjects';
 import { buildMooringLines } from './mooringLines';
 import { buildMarks } from './marks';
+import { buildSeamarks } from './seamarks';
 import { buildHorizonLand } from './horizonLand';
 import { buildSkyDome } from './skyDome';
 import { skyColours } from './skyColours';
@@ -223,6 +224,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(seabed.object);
   const landObjects = buildLandObjects();
   if (!madeUp) world.group.add(landObjects.object);
+  const seamarks = buildSeamarks();
+  if (!madeUp) world.group.add(seamarks.object);
   const bay = buildBay();
   if (madeUp) world.group.add(bay.object);
   const mooringLines = buildMooringLines();
@@ -241,7 +244,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
     seabed.object,
-    ...(madeUp ? [] : [landObjects.object]),
+    ...(madeUp ? [] : [landObjects.object, seamarks.object]),
     ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
@@ -304,6 +307,10 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (store.getState().settings.debug) {
     Object.assign(window, {
       __sailDebug: {
+        /** M128: how many sea marks are built now. */
+        seamarkCount: () => seamarks.count(),
+        /** M128: how many sea-mark lights are showing now. */
+        seamarkLights: () => seamarks.lightsShowing(),
         hitCentres: () => {
           const rect = renderer.domElement.getBoundingClientRect();
           return picker.hitCentres(rect.width, rect.height);
@@ -555,6 +562,16 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
             .project(camera);
           if (ndc.z > 1 || ndc.z < -1) return null;
           return { x: ((ndc.x + 1) / 2) * rect.width, y: ((1 - ndc.y) / 2) * rect.height };
+        },
+        /** M128: the screen position of the built sea mark of a kind nearest the boat that is in front of the camera. */
+        seamarkScreen: (kind: SeamarkKind) => {
+          const rect = renderer.domElement.getBoundingClientRect();
+          for (const mark of seamarks.builtOfKind(kind)) {
+            const ndc = mark.getWorldPosition(new THREE.Vector3()).project(camera);
+            if (ndc.z > 1 || ndc.z < -1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
+            return { x: ((ndc.x + 1) / 2) * rect.width, y: ((1 - ndc.y) / 2) * rect.height };
+          }
+          return null;
         },
         buoyScreen: (id: string) => {
           const buoy = marks.buoyObject(id);
@@ -1027,6 +1044,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
       seabed.update(state);
       if (!madeUp) landObjects.update(state, seabed.realGround());
+      if (!madeUp) seamarks.update(state, water.heightAt, elevationDeg);
       exerciseTarget.update(state);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);

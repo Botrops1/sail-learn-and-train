@@ -3,6 +3,8 @@ import { QUOTED_UI_LABELS } from './quotedLabels';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import registry from '../content/registry/parts.json';
+import trogirFile from '../content/areas/trogir.json';
+import { area, useArea, type AreaData } from '../src/model/area';
 import { mpsToKn } from '../src/model/angles';
 import { DINGHY, HANSE_508, useBoat } from '../src/model/boat';
 import { boatLabelsFor } from '../src/model/boatLabels';
@@ -112,6 +114,14 @@ const COMPLETE_IDS = [
   'env_wake',
   'env_boom_danger_zone',
   'env_buoy',
+  // M128: the real area's sea marks
+  'env_mark_port',
+  'env_mark_starboard',
+  'env_mark_cardinal',
+  'env_mark_danger',
+  'env_mark_special',
+  'env_mark_safe',
+  'env_light',
   // M22: the 25 sailing words and the 33 new words
   'term_sheet',
   'term_halyard',
@@ -359,7 +369,12 @@ describe('show-me links (PHASE4_SPEC 3.5, 6.8)', () => {
       // A link for the training dinghy is read with the dinghy in use, as the app starts it (M113).
       const dinghy = new URLSearchParams(query).get('boat') === 'dinghy';
       if (dinghy) useBoat(DINGHY.id, DINGHY.name, DINGHY.data);
+      // A link in the real area is read with that area in use, as the app starts it (M128).
+      const real = new URLSearchParams(query).get('ar') === 'trogir';
+      const was = area;
+      if (real) useArea(trogirFile as unknown as AreaData);
       const back = new URLSearchParams(serializeUrlState(parseUrlState(query, 'low')));
+      if (real) useArea(was);
       if (dinghy) useBoat(HANSE_508.meta.id, HANSE_508.meta.name, HANSE_508);
       for (const [key, value] of new URLSearchParams(query)) {
         expect(back.get(key), `${entry.id}: ${key}`).toBe(value);
@@ -649,12 +664,12 @@ describe('groups (PHASE4_SPEC 7.2, 7.6)', () => {
   it('the groups have the expected sizes and members', () => {
     // The Hanse 508's list (M117: without the dinghy's own parts).
     expect(GROUPS.map((group) => groupEntries(group).length)).toEqual([
-      19, 13, 15, 9, 22, 23, 13, 14, 34, 12, 20,
+      19, 13, 15, 9, 22, 23, 13, 14, 34, 19, 20,
     ]);
     // The registry as a whole: the hull and the cockpit hold the dinghy's parts, sailing its two terms (M117).
     const inRegistry = (group: string): number =>
       (entries as { group?: string }[]).filter((entry) => entry.group === group).length;
-    expect(GROUPS.map(inRegistry)).toEqual([19, 13, 15, 10, 22, 27, 13, 14, 36, 12, 20]);
+    expect(GROUPS.map(inRegistry)).toEqual([19, 13, 15, 10, 22, 27, 13, 14, 36, 19, 20]);
     const samples: Record<string, string> = {
       rope_vang: 'ropes',
       part_telltale: 'sails',

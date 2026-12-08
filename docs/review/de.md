@@ -2634,6 +2634,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 
 ## Wasser und Wellen
 
+### Backbord-Lateralzeichen (`env_mark_port`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Port-hand mark | Backbord-Lateralzeichen |
+| Andere Namen | Red buoy<br>Red beacon | Rote Tonne<br>Rote Bake |
+| Kurz | A red can-shaped buoy or a red pole (beacon) at the side of a channel. | Eine rote, stumpfe (zylindrische) Tonne oder eine rote Stange (Bake) am Rand eines Fahrwassers. |
+| Was es tut / was es bedeutet | A red can-shaped buoy or a red pole (beacon) at the side of a channel. In Europe (IALA region A), going in the direction of buoyage you keep it on your left (port side); going the other way, on your right. The direction of buoyage is the way in from the open sea towards a harbour or up a river; along a coast the chart shows it with an arrow. At night its light, if it has one, is red. | Eine rote, stumpfe (zylindrische) Tonne oder eine rote Stange (Bake) am Rand eines Fahrwassers. In Europa (IALA-Region A) lässt du sie in Betonnungsrichtung links (an Backbord) liegen; in Gegenrichtung rechts. Die Betonnungsrichtung führt von See her in einen Hafen hinein oder einen Fluss hinauf; entlang einer Küste zeigt die Seekarte sie mit einem Pfeil. Nachts ist ihr Feuer, wenn sie eines hat, rot. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Bäume und Büsche (`env_land_plants`)
 
 | Feld | English | Deutsch |
@@ -2645,6 +2660,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Auf diesem Boot | — | — |
 | Typische Fehler | — | — |
 | „Zeigen“ | — | — |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Einzelgefahrenzeichen (`env_mark_danger`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Isolated danger mark | Einzelgefahrenzeichen |
+| Andere Namen | Danger mark | Gefahrenzeichen |
+| Kurz | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. | Schwarz mit einem roten Band und zwei schwarzen Kugeln oben: Es steht auf einer kleinen Gefahr, etwa einem Felsen, mit sicherem Wasser rundherum. |
+| Was es tut / was es bedeutet | Black with a red band and two black balls on top: it stands on a small danger, such as a rock, with safe water all round. Keep well clear of it. | Schwarz mit einem roten Band und zwei schwarzen Kugeln oben: Es steht auf einer kleinen Gefahr, etwa einem Felsen, mit sicherem Wasser rundherum. Halte guten Abstand. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
@@ -2694,6 +2724,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
+### Kardinalzeichen (`env_mark_cardinal`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Cardinal mark | Kardinalzeichen |
+| Andere Namen | North mark<br>South mark<br>East mark<br>West mark | Nordzeichen<br>Südzeichen<br>Ostzeichen<br>Westzeichen |
+| Kurz | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. | Ein gelb-schwarzes Zeichen, das sagt, auf welcher Seite einer Gefahr das sichere Wasser liegt: nördlich an einem Nordzeichen vorbei, östlich an einem Ostzeichen, südlich an einem Südzeichen, westlich an einem Westzeichen. |
+| Was es tut / was es bedeutet | A yellow and black mark that says on which side of a danger the safe water is: pass north of a north mark, east of an east mark, south of a south mark, west of a west mark. Its two black cones show which: both up is north, both down is south, bases together is east, points together is west. The black bands are where the cones point: at the top for north, at the bottom for south, top and bottom for east, in the middle for west. | Ein gelb-schwarzes Zeichen, das sagt, auf welcher Seite einer Gefahr das sichere Wasser liegt: nördlich an einem Nordzeichen vorbei, östlich an einem Ostzeichen, südlich an einem Südzeichen, westlich an einem Westzeichen. Die zwei schwarzen Kegel zeigen es: beide nach oben ist Nord, beide nach unten Süd, Grundflächen zueinander Ost, Spitzen zueinander West. Die schwarzen Bänder liegen dort, wohin die Kegel zeigen: oben bei Nord, unten bei Süd, oben und unten bei Ost, in der Mitte bei West. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Kielwasser (`env_wake`)
 
 | Feld | English | Deutsch |
@@ -2705,6 +2750,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Auf diesem Boot | — | — |
 | Typische Fehler | — | — |
 | „Zeigen“ | Sailing fast with the wind from the side: the wake trails out behind her. Turn the wheel a little to see it curve. | Schnelle Fahrt mit Wind von der Seite: Das Kielwasser zieht hinter dem Boot her. Drehen Sie das Steuerrad ein wenig, um zu sehen, wie es sich krümmt. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Leuchtfeuer (`env_light`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Light | Leuchtfeuer |
+| Andere Namen | Lighthouse<br>Navigation light | Leuchtturm<br>Feuer |
+| Kurz | A light on a tower, beacon or buoy that helps find the way at night. | Ein Licht auf einem Turm, einer Bake oder einer Tonne, das nachts hilft, den Weg zu finden. |
+| Was es tut / was es bedeutet | A light on a tower, beacon or buoy that helps find the way at night. Each light has its own colour and rhythm, written on the chart: "Fl.R.2s" flashes red every 2 seconds, "Fl(3)G.10s" flashes green three times every 10 seconds, "F" stays on. A sailor knows which light it is by counting its flashes. | Ein Licht auf einem Turm, einer Bake oder einer Tonne, das nachts hilft, den Weg zu finden. Jedes Feuer hat seine eigene Farbe und Kennung, die in der Seekarte steht: "Fl.R.2s" blitzt alle 2 Sekunden rot, "Fl(3)G.10s" blitzt alle 10 Sekunden dreimal grün, "F" brennt fest. Ein Segler erkennt das Feuer, indem er seine Blitze zählt. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
@@ -2754,6 +2814,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
+### Sonderzeichen (`env_mark_special`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Special mark | Sonderzeichen |
+| Andere Namen | Yellow buoy | Gelbe Tonne |
+| Kurz | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. | Gelb, oft mit einem gelben X oben: Es kennzeichnet etwas Besonderes, etwa einen Badebereich, ein Rohr oder ein Kabel, kein Fahrwasser und keine Gefahr, nach der man steuert. |
+| Was es tut / was es bedeutet | Yellow, often with a yellow X on top: it marks something special, such as a swimming area, a pipe or a cable, not a channel or a danger to steer by. The chart says what it means. | Gelb, oft mit einem gelben X oben: Es kennzeichnet etwas Besonderes, etwa einen Badebereich, ein Rohr oder ein Kabel, kein Fahrwasser und keine Gefahr, nach der man steuert. Die Seekarte sagt, was es bedeutet. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Stampfen (`term_pitch`)
 
 | Feld | English | Deutsch |
@@ -2766,6 +2841,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Typische Fehler | — | — |
 | „Zeigen“ | Waves from ahead: she pitches, bow up and down, by about 3°. | Wellen von vorn: Es stampft mit dem Bug auf und ab, um etwa 3°. |
 | Belegstatus | Checked against a written source. | Gegen eine schriftliche Quelle geprüft. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Steuerbord-Lateralzeichen (`env_mark_starboard`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Starboard-hand mark | Steuerbord-Lateralzeichen |
+| Andere Namen | Green buoy<br>Green beacon | Grüne Tonne<br>Grüne Bake |
+| Kurz | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. | Eine grüne, spitze (kegelförmige) Tonne oder eine grüne Stange (Bake) am Rand eines Fahrwassers. |
+| Was es tut / was es bedeutet | A green cone-shaped buoy or a green pole (beacon) at the side of a channel. Going in the direction of buoyage you keep it on your right (starboard side); going the other way, on your left. At night its light, if it has one, is green. | Eine grüne, spitze (kegelförmige) Tonne oder eine grüne Stange (Bake) am Rand eines Fahrwassers. In Betonnungsrichtung lässt du sie rechts (an Steuerbord) liegen; in Gegenrichtung links. Nachts ist ihr Feuer, wenn sie eines hat, grün. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
@@ -2811,6 +2901,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Typische Fehler | — | — |
 | „Zeigen“ | Coastal waves in 15 kn: the Waves block in Conditions says they are 0.7 m high, one every 3.8 s. | Küstenwellen bei 15 kn: Der Block Wellen unter Bedingungen nennt 0,7 m Höhe und eine Welle alle 3,8 s. |
 | Belegstatus | Checked against a written source. | Gegen eine schriftliche Quelle geprüft. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Zeichen für sicheres Wasser (`env_mark_safe`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Safe water mark | Zeichen für sicheres Wasser |
+| Andere Namen | Fairway buoy | Ansteuerungstonne |
+| Kurz | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Rot-weiß senkrecht gestreift mit einer roten Kugel oben: rundherum sicheres Wasser, oft am Anfang eines Fahrwassers. |
+| Was es tut / was es bedeutet | Red and white stripes with a red ball on top: safe water all round, often at the start of a channel. | Rot-weiß senkrecht gestreift mit einer roten Kugel oben: rundherum sicheres Wasser, oft am Anfang eines Fahrwassers. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | In the Trogir channel the red and green marks line both sides; tap one to see it. | Im Kanal von Trogir säumen rote und grüne Zeichen beide Seiten; tippe eines an, um es zu sehen. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 

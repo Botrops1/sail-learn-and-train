@@ -585,11 +585,21 @@ Registry (`parts.json`): each id `{ "kind": "environment", "phase": 128, "group"
 - The build script's `seamarkOf`: a starboard buoy tagged with a red light gets `green`; `Q(6)+LFl` gives `Q`; group `2+1` gives 3; `Mo(U)` gives `Fl`.
 - The committed file: at least 5 port and 5 starboard marks, and at least 40 marks with a `light` key, of any kind (2026-12-07: 6, 6 and 53); every lateral mark's light in its own colour.
 
-Browser (join `m125`): scene `m128-night`, `?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=side-port` (phone and desktop; `clk` is local time: 22:00 on 1 June, after sunset; the boat in the middle of the Trogir channel with four port and three starboard marks within 1 km). Look: red and green lights visible. Live, phone size, touch: `?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&debug=1`: `seamarkScreen('port')` is not null; tap there: the Learn entry `env_mark_port` opens. Group time after M128: about 130 s.
+Browser (join `m125`): scene `m128-night`, `?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=bow` (phone and desktop; `clk` is local time: 22:00 on 1 June, after sunset; the boat in the middle of the Trogir channel with four port and three starboard marks within 1 km). Look: red and green lights visible. Live, phone size, touch: `?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&cam=bow&debug=1`: `seamarkScreen('port')` is not null; tap there: the Learn entry `env_mark_port` opens. Group time after M128: about 130 s.
 
 ### 9.7 Done when / not
 
 Done when the real marks stand on the water and on the maps, light up at night in their pattern and open their Learn entries. **Not:** light sectors and ranges, fog signals, lights over 1 km away (the marks are built within 1 km), moorings and anchorage areas (79 mooring and 6 anchorage features stay unused).
+
+### 9.8 Decided in the M128 PR (recommended; merging accepts it)
+
+1. **A beacon or tower in water stands 4 m (5 m) above the water**, its pole reaching down to the bottom, not 4 m above the bottom: 10 of the 12 beacons lie in water deeper than 4 m, so the spec's "foot at the bottom" would sink them.
+2. **The phone check and the checklist links look ahead (`cam=bow`)**: the marks lie east of the start and the side camera looks north, so no mark showed.
+3. **A light's glow is at least 3 % of its distance wide** (3 m at most distances up to 100 m), so a light 120 m away still shows as more than a dot.
+4. **A scene in another area reloads the app** (`openScene`, Back), in both directions: the sea marks' "Show me" opens the real area, and another entry's "Show me" (no `ar`) from the real area opens the Adriatic, since those links name Adriatic positions. The reload adds its own history step.
+5. **Light characters (`Fl`, `F`, `R`, `G`, `s`) are allowed in the Russian text** (`content/lang/latin-words.json`): the chart's own notation.
+6. **A tower's light sphere sits on top of its lantern**, not inside it (an opaque lantern would hide it). The night scene's picture may catch the flashing lights off; the live check counts the lights showing.
+7. **Test hooks**: `__sailDebug.seamarkCount()` and `seamarkLights()` (marks built, lights showing); the group's recorded time goes from 32 s to 34 s (an estimate: the part packing is full, 36 s would need a 15th part; the first CI run shows the real time).
 
 ## 10. M129: Edge of the map, sign-off
 
