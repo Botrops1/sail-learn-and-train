@@ -133,6 +133,8 @@ const COLOURS = {
   buoy: '#f5c400',
   buoyOutline: '#3a3000',
   quay: '#b9b4a8',
+  /** M129: the edge of the real map (the sail box), dashed. */
+  mapEdge: '#8a2b2b',
   quayEdge: '#7b776d',
   // The bay's chart (M45): shaded depths, land, and the symbols for rocks, rings and buoys.
   tooShallow: '#e9b7a8',
@@ -927,6 +929,7 @@ function drawMap(
   step('windField', () => drawWindField(ctx, state, view, timeS));
   step('seabed', () => drawSeabed(ctx, state, view));
   if (area.real) step('coast', () => drawCoast(ctx, view, false));
+  if (area.real) step('mapEdge', () => drawMapEdge(ctx, view, false));
   if (area.real) step('rocks', () => drawRocks(ctx, view, false));
   if (area.real) step('seamarks', () => drawSeamarks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
@@ -1190,6 +1193,28 @@ function chartRegions(): { west: number; east: number; south: number; north: num
     },
     marina.basin,
   ];
+}
+
+/** M129: the real map's edge (the sail box) as a dashed line; thinner and finer on the mini-map. */
+function drawMapEdge(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
+  const box = area.real?.sailBox;
+  if (!box) return;
+  // All four corners: the full map can be turned (Boat up), so the box is not always upright.
+  const corners = [
+    mapToScreen(box.west, box.north, view),
+    mapToScreen(box.east, box.north, view),
+    mapToScreen(box.east, box.south, view),
+    mapToScreen(box.west, box.south, view),
+  ];
+  ctx.save();
+  ctx.strokeStyle = COLOURS.mapEdge;
+  ctx.lineWidth = mini ? 1 : 2;
+  ctx.setLineDash(mini ? [4, 3] : [8, 6]);
+  ctx.beginPath();
+  corners.forEach((p, n) => (n === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**
@@ -2187,6 +2212,7 @@ export function drawMiniMap(
   drawGustBands(ctx, state, view);
   drawSeabed(ctx, state, view, true);
   drawCoast(ctx, view, true);
+  drawMapEdge(ctx, view, true);
   drawSeamarks(ctx, view, true);
   drawHarbour(ctx, state, view, true);
   drawExerciseTarget(ctx, state, view);

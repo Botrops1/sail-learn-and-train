@@ -2814,6 +2814,21 @@
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 
+### Край карты (`env_map_edge`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Edge of the map | Край карты |
+| Другие названия | — | — |
+| Коротко | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. | Настоящая карта охватывает воды от Дрвеника-Вели до Сплита и от Каштелы до Шолты. |
+| Что делает / что значит | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. The boat cannot sail past its edge: turn back towards Trogir. | Настоящая карта охватывает воды от Дрвеника-Вели до Сплита и от Каштелы до Шолты. Лодка не может выйти за её край: поверните обратно к Трогиру. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | — | — |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
 ### Левый латеральный знак (`env_mark_port`)
 
 | Поле | English | Русский |

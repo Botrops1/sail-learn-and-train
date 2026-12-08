@@ -123,6 +123,8 @@ export const NOT_DRAWN: ReadonlySet<string> = new Set([
   'sailpart_foot',
   'fit_clutch',
   'fit_winch',
+  // M129: the edge of the real map is a dashed line on the maps, not a mesh.
+  'env_map_edge',
 ]);
 
 /** Drawn, but too far away for "Where is it?" to fly to (the entry's Show it working shows it instead). */

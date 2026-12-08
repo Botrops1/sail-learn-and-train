@@ -86,6 +86,10 @@ export const REAL = {
   /** A charted rock's mound: its radius and the depth of water over its top, m (M127; OSM gives no depth: an assumption). */
   rockRadiusM: 6,
   rockTopM: 0.5,
+  /** The edge of the map (M129): the notice this close to the sail box's edge, m; it shows again only after the boat was this far inside, m; the stop holds the boat this far inside, m. */
+  edgeWarnM: 500,
+  edgeRearmM: 700,
+  edgeInsetM: 0.5,
 } as const;
 
 const EARTH_M_PER_DEG = (Math.PI / 180) * 6371008.8;

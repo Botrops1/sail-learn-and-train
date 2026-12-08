@@ -29,6 +29,8 @@ export const ALERT_KINDS = [
   'winchCutOut',
   'clutchOnRunning',
   'fendersIn',
+  'mapEdgeNear',
+  'mapEdge',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
@@ -63,6 +65,9 @@ export const ALERT_INFO: Readonly<Record<AlertKind, AlertKindInfo>> = {
   clutchOnRunning: { learnId: 'fit_clutch', severity: 'warning' },
   // M59: backing into the berth with the fenders still in the locker.
   fendersIn: { learnId: 'fit_fender', severity: 'info' },
+  // M129: near the real map's edge, and stopped at it.
+  mapEdgeNear: { learnId: 'env_map_edge', severity: 'info' },
+  mapEdge: { learnId: 'env_map_edge', severity: 'warning' },
 };
 
 /** The two sails that can wear out, and the Learn entry of each. */
@@ -125,6 +130,8 @@ export function alertTag(entry: AlertEntry): AlertTag {
       return entry.report?.accidental ? 'danger' : 'steering';
     case 'tack':
     case 'tookWheel':
+    case 'mapEdgeNear':
+    case 'mapEdge':
       return 'steering';
     case 'byTheLee':
     case 'roundUp':
@@ -171,6 +178,8 @@ export interface AlertSource {
   contact: ContactState;
   /** M55: the rope and winch warnings of Realistic mode. */
   realistic: RealisticState;
+  /** M129: the real map's edge (the store passes it in the real area). */
+  mapEdge?: { clamped: boolean; nearArmed: boolean };
 }
 
 const { historyMax, repeatGapS, ropeRepeatGapS, overpoweredAfterS } = boat.physics.alerts;
@@ -228,6 +237,10 @@ function started(previous: AlertSource, next: AlertSource): AlertKind[] {
   if (!hint(previous) && hint(next)) kinds.push('fendersOut');
   if (!fendersInHintShown(previous) && fendersInHintShown(next)) kinds.push('fendersIn');
   if (!previous.anchor?.alarm && next.anchor?.alarm) kinds.push('anchorAlarm');
+  if (previous.mapEdge?.nearArmed === true && next.mapEdge?.nearArmed === false) {
+    kinds.push('mapEdgeNear');
+  }
+  if (previous.mapEdge?.clamped === false && next.mapEdge?.clamped === true) kinds.push('mapEdge');
   return kinds;
 }
 

@@ -158,6 +158,8 @@
   "alert.tack": "Stagvending: bommen gikk over",
   "alert.ropeSlipping": "{rope}: glir på vinsjtrommelen. Legg på et slag.",
   "alert.winchCutOut": "Vinsjen på {side} koblet ut: for stor belastning.",
+  "alert.mapEdgeNear": "Nær kanten av kartet.",
+  "alert.mapEdge": "Kanten av kartet: båten stopper her. Snu.",
   "alert.clutchOnRunning": "En stopper ble lukket på et tau som løp under belastning: den kan bli skadet.",
   "control.jibSheet": "Fokkeskjøt",
   "control.gennakerSheet": "Gennakerskjøt",

@@ -2494,6 +2494,13 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_map_edge": {
+      "name": "Edge of the map",
+      "alternatives": [],
+      "short": "The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta.",
+      "what": "The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. The boat cannot sail past its edge: turn back towards Trogir.",
+      "textStatus": "draft"
+    },
     "env_mark_port": {
       "name": "Port-hand mark",
       "alternatives": [

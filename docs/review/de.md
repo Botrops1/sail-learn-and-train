@@ -2739,6 +2739,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
+### Kartenrand (`env_map_edge`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Edge of the map | Kartenrand |
+| Andere Namen | — | — |
+| Kurz | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. | Die echte Karte umfasst das Wasser von Drvenik Veli bis Split und von Kaštela bis Šolta. |
+| Was es tut / was es bedeutet | The real map covers the waters from Drvenik Veli to Split and from Kaštela to Šolta. The boat cannot sail past its edge: turn back towards Trogir. | Die echte Karte umfasst das Wasser von Drvenik Veli bis Split und von Kaštela bis Šolta. Das Boot kann nicht über ihren Rand hinaus segeln: Kehren Sie Richtung Trogir um. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | — | — |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Kielwasser (`env_wake`)
 
 | Feld | English | Deutsch |

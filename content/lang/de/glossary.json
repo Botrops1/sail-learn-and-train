@@ -2463,6 +2463,13 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_map_edge": {
+      "name": "Kartenrand",
+      "alternatives": [],
+      "short": "Die echte Karte umfasst das Wasser von Drvenik Veli bis Split und von Kaštela bis Šolta.",
+      "what": "Die echte Karte umfasst das Wasser von Drvenik Veli bis Split und von Kaštela bis Šolta. Das Boot kann nicht über ihren Rand hinaus segeln: Kehren Sie Richtung Trogir um.",
+      "textStatus": "draft"
+    },
     "env_mark_port": {
       "name": "Backbord-Lateralzeichen",
       "alternatives": [

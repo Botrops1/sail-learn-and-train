@@ -76,6 +76,13 @@ import {
 } from '../model/anchor';
 import { harbourForces, SEABED_ENV } from '../model/harbourForces';
 import {
+  distanceInside,
+  keepOnMap,
+  MAP_EDGE_START,
+  nextNearArmed,
+  type MapEdgeState,
+} from '../model/mapEdge';
+import {
   NO_CONTACT,
   stepContact,
   stepFenders,
@@ -219,6 +226,8 @@ export interface AppState {
   alerts: AlertLog;
   /** The exercise in progress (M66), or null. In the link as `ex`. */
   exercise: ExerciseRun | null;
+  /** M129: the real map's edge: the boat held at it this step, and the near notice still to come. Not in the link. */
+  mapEdge: MapEdgeState;
   /** M113: where the sailor sits, the centreboard and the outhaul of the Training dinghy; never read on the Hanse. */
   dinghy: DinghyState;
 }
@@ -618,6 +627,7 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
     lines: NO_LINES,
     anchor: ANCHOR_STOWED,
     alerts: EMPTY_ALERTS,
+    mapEdge: MAP_EDGE_START,
     exercise: overrides.exercise ?? null,
     // M114: the sailor sits opposite the boom of the opening rig (only the dinghy reads it).
     dinghy: isDinghy()
@@ -1372,7 +1382,7 @@ function reduceAction(state: AppState, action: Action): AppState {
         dinghy = { ...dinghy, sit: 'in' };
         controls = withControls(controls, { ctl_mainsheet: 100 });
       }
-      const moving = stepBoat(
+      let moving = stepBoat(
         state.boat,
         {
           windDirDeg: wind.dirDeg,
@@ -1419,6 +1429,20 @@ function reduceAction(state: AppState, action: Action): AppState {
         },
         dt,
       );
+      // M129: in the real area the boat stops at the map's edge (section 10.2), before the alerts.
+      let mapEdge = state.mapEdge;
+      const real = sailing ? area.real : undefined;
+      if (real) {
+        const kept = keepOnMap(moving.boat, real.sailBox);
+        moving = { ...moving, boat: kept.boat };
+        mapEdge = {
+          clamped: kept.clamped,
+          nearArmed: nextNearArmed(
+            mapEdge.nearArmed,
+            distanceInside(real.sailBox, kept.boat.eastM, kept.boat.northM),
+          ),
+        };
+      }
       const boatAfter = comingUp ? { ...moving.boat, heelDeg: 0, heelRateDegS: 0 } : moving.boat;
       // After the boat moved: the damage report, then the fenders torn off at speed (4.3 step 6).
       // Held still: nothing touches anything and the fender timer stands still.
@@ -1460,6 +1484,7 @@ function reduceAction(state: AppState, action: Action): AppState {
         harbour,
         lines,
         anchor,
+        mapEdge,
         dinghy,
       };
       // The windlass lifted the anchor off the bottom, the last line was let go or Sailing was

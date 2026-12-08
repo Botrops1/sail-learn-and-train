@@ -165,6 +165,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | alert.tack | Tack: the boom moved across | Stagvending: bommen gikk over |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: glir på vinsjtrommelen. Legg på et slag. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Vinsjen på {side} koblet ut: for stor belastning. |
+| alert.mapEdgeNear | Near the edge of the map. | Nær kanten av kartet. |
+| alert.mapEdge | Edge of the map: the boat stops here. Turn back. | Kanten av kartet: båten stopper her. Snu. |
 | alert.clutchOnRunning | A clutch was shut on a running line under load: it can be damaged. | En stopper ble lukket på et tau som løp under belastning: den kan bli skadet. |
 | control.jibSheet | Jib sheet | Fokkeskjøt |
 | control.gennakerSheet | Gennaker sheet | Gennakerskjøt |
