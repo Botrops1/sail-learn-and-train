@@ -301,9 +301,9 @@ export function createPanel(
   function applyOpen(state: AppState, fromLink = false): void {
     if (layoutKind === 'console') {
       // The blocks are always open; a link that names something opens its drawer.
-      const target = fromLink ? linkTarget(state) : null;
+      // After a change of area (the app's own reload) the Location drawer opens again.
+      const target = fromLink ? (reopen === 'place' ? 'place' : linkTarget(state)) : null;
       if (target) showSection(target);
-      else if (fromLink && reopen === 'place') showSection('place');
       return;
     }
     for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
@@ -312,8 +312,9 @@ export function createPanel(
     // A new language reloads the page: the Settings tab it was chosen in is open again (M38, M52;
     // on the console the settings card reopens, settingsMenu.ts).
     if (fromLink && reopen === 'settings' && layoutKind === 'stacked') openOnly('settings');
-    // A new area reloads the page: the Location section it was chosen in is open again.
-    if (fromLink && reopen === 'place' && !target) showSection('place');
+    // A new area reloads the page (the app's own link, whose place would open the Engine first):
+    // the Location section it was chosen in is open again.
+    if (fromLink && reopen === 'place') showSection('place');
   }
 
   /**
