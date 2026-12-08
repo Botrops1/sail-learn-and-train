@@ -40,6 +40,7 @@ import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
 import { realHorizonProfile, REAL } from '../model/realArea';
 import { buildSeabed } from './seabed';
+import { buildLandObjects } from './landObjects';
 import { buildMooringLines } from './mooringLines';
 import { buildMarks } from './marks';
 import { buildHorizonLand } from './horizonLand';
@@ -220,6 +221,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (madeUp) world.group.add(harbourDetail.object);
   const seabed = buildSeabed(undefined, detail);
   world.group.add(seabed.object);
+  const landObjects = buildLandObjects();
+  if (!madeUp) world.group.add(landObjects.object);
   const bay = buildBay();
   if (madeUp) world.group.add(bay.object);
   const mooringLines = buildMooringLines();
@@ -238,6 +241,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
     seabed.object,
+    ...(madeUp ? [] : [landObjects.object]),
     ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
@@ -456,6 +460,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         },
         /** M126: the real terrain's centre and vertex count (null in the made-up area). */
         realTerrain: () => seabed.realTerrain(),
+        /** M126b: how many land objects the real area drew round the terrain's centre (null in the made-up area). */
+        landObjects: () => landObjects.counts(),
         /** M104: where the distant land is and how big it is. */
         horizonLandState: () => ({
           position: horizonLand.object.position.toArray() as Vec3,
@@ -1020,6 +1026,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         bay.update(state, water.heightAt);
       }
       seabed.update(state);
+      if (!madeUp) landObjects.update(state, seabed.realGround());
       exerciseTarget.update(state);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);

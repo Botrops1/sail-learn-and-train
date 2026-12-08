@@ -2634,6 +2634,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 
 ## Vann og bølger
 
+### Bygninger (`env_land_building`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Buildings | Bygninger |
+| Andre navn | — | — |
+| Kort | Houses, flats and other buildings on the shore, drawn from the map. | Hus, boligblokker og andre bygninger på land, tegnet etter kartet. |
+| Hva det gjør / hva det betyr | On the real map round Trogir and Split the buildings stand where the map shows them, with their true size and turn. Small houses get a red tile roof, big buildings a flat one. Seen from the water they help you know where you are: a church tower, a hotel or a row of houses can be found on the chart. | På det ekte kartet rundt Trogir og Split står bygningene der kartet viser dem, i riktig størrelse og retning. Små hus får rødt teglstak, store bygninger flatt tak. Sett fra sjøen hjelper de deg å vite hvor du er: et kirketårn, et hotell eller en husrekke finnes også i sjøkartet. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | — | — |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Bølgehøyde (`term_wave_height`)
 
 | Felt | English | Norsk |
@@ -2736,6 +2751,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Typiske feil | — | — |
 | «Vis meg» | Waves from ahead: she pitches, bow up and down, by about 3°. | Bølger forfra: båten stamper, baugen opp og ned, omtrent 3°. |
 | Faktastatus | Checked against a written source. | Sjekket mot en skriftlig kilde. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
+### Trær og busker (`env_land_plants`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Trees and bushes | Trær og busker |
+| Andre navn | — | — |
+| Kort | Woods, scrub and single trees on the shore, drawn from the map. | Skog, kratt og enkelttrær på land, tegnet etter kartet. |
+| Hva det gjør / hva det betyr | On the real map the land is green where the map shows woods, scrub (low, thick bushes), orchards or vineyards, and stony where it shows bare rock. The single trees are placed by chance inside those areas, so they show what kind of land it is, not each real tree. Dark pines and tall, thin cypresses are typical of the Dalmatian coast. | På det ekte kartet er landet grønt der kartet viser skog, kratt (lave, tette busker), frukthager eller vinmarker, og steinete der det viser bart fjell. Enkelttrærne står tilfeldig inne i disse områdene: de viser hva slags land det er, ikke hvert ekte tre. Mørke furuer og høye, slanke sypresser er typiske for kysten i Dalmatia. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | — | — |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 

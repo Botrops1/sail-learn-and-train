@@ -7,12 +7,26 @@ import { depthAt, seabedAt } from '../model/seabed';
 import type { Detail } from '../model/settings';
 import { SCENE } from './sceneConfig';
 
+export interface RealGround {
+  rect: Rect;
+  stepM: number;
+  columns: number;
+  heights: Float32Array;
+  centreE: number;
+  centreN: number;
+  detail: Detail;
+  /** Goes up by one at each build. */
+  build: number;
+}
+
 export interface Seabed {
   /** Added to the world group: its position follows the boat so meshes sit at map positions (as the marina). */
   object: THREE.Group;
   update(state: AppState): void;
   /** The real area's terrain (M126): its centre and vertex count; null in the made-up area. */
   realTerrain(): { centreE: number; centreN: number; vertices: number } | null;
+  /** The real terrain's heights as drawn (m, + up; row-major from the south-west corner) and the build count; null in the made-up area or before the first build. */
+  realGround(): RealGround | null;
   /** Detail Low has fewer, bigger cells. */
   setDetail(detail: Detail): void;
 }
@@ -83,6 +97,8 @@ export function buildSeabed(
   let land: THREE.Mesh | null = null;
   let bottom: THREE.Mesh | null = null;
   let builtDetail: Detail | null = null;
+  let ground: Omit<RealGround, 'centreE' | 'centreN'> | null = null;
+  let builds = 0;
 
   const dispose = () => {
     for (const mesh of [land, bottom]) {
@@ -139,6 +155,8 @@ export function buildSeabed(
         into.push(p00, p01, p10, p01, p11, p10);
       }
     }
+    builds += 1;
+    ground = { rect: terrainRect, stepM: step, columns, heights, detail: next, build: builds };
     const positionAttribute = new THREE.BufferAttribute(positions, 3);
     const colourAttribute = new THREE.BufferAttribute(colourData, 3);
     const make = (index: number[], partId: string) => {
@@ -170,6 +188,8 @@ export function buildSeabed(
   return {
     object,
     realTerrain: () => (real && centre ? { centreE: centre.e, centreN: centre.n, vertices } : null),
+    realGround: () =>
+      real && centre && ground ? { ...ground, centreE: centre.e, centreN: centre.n } : null,
     setDetail(next) {
       wantedDetail = next;
       if (next === builtDetail || (real && !centre)) return;

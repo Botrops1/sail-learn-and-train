@@ -2187,6 +2187,20 @@
       "showMe": "Sailing east: the camera looks across the boat to the north, at the mountains. Steer, and the land slides past behind the boat.",
       "textStatus": "draft"
     },
+    "env_land_building": {
+      "name": "Buildings",
+      "alternatives": [],
+      "short": "Houses, flats and other buildings on the shore, drawn from the map.",
+      "what": "On the real map round Trogir and Split the buildings stand where the map shows them, with their true size and turn. Small houses get a red tile roof, big buildings a flat one. Seen from the water they help you know where you are: a church tower, a hotel or a row of houses can be found on the chart.",
+      "textStatus": "draft"
+    },
+    "env_land_plants": {
+      "name": "Trees and bushes",
+      "alternatives": [],
+      "short": "Woods, scrub and single trees on the shore, drawn from the map.",
+      "what": "On the real map the land is green where the map shows woods, scrub (low, thick bushes), orchards or vineyards, and stony where it shows bare rock. The single trees are placed by chance inside those areas, so they show what kind of land it is, not each real tree. Dark pines and tall, thin cypresses are typical of the Dalmatian coast.",
+      "textStatus": "draft"
+    },
     "env_rock": {
       "name": "Underwater rock",
       "alternatives": [],

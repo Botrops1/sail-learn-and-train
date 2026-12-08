@@ -4,7 +4,7 @@ A second sailing area built from open map data: the real coast, depths, hills, r
 
 ## 0. How to use this spec
 
-- One milestone per PR, built in order: M125, M126, M127, M128, M129. PR title `M<N>: <name>` (section 5's table). Each PR says `Closes #<its milestone issue>` (section 5).
+- One milestone per PR, built in order: M125, M126, M126b, M127, M128, M129 (M126b was added by the owner after M126: "objects on the ground so it does not look that empty"). PR title `M<N>: <name>` (section 5's table). Each PR says `Closes #<its milestone issue>` (section 5).
 - Read sections 0–5, then your milestone's section only. Names (files, functions, fields, keys, `data-testid`s, string keys, ids) are required. Numbers are final unless marked **tunable**.
 - **Data comes from the build script, never by hand.** `content/areas/trogir.json` is written by `npm run area:build -- trogir` (M125). Do not edit it by hand; change the script or its config and run it again. A later milestone that needs different data changes the script and commits the regenerated file in its own PR.
 - **Text is data.** The English strings here are final. German, Norwegian and Russian strings are AI drafts the builder writes, `textStatus: "draft"`; run `npm run review-doc -- de`, `-- no` and `-- ru` after changing them. New registry ids get `status: "draft"`.
@@ -242,11 +242,12 @@ Data box grid 384 × 211; 46 rings, 5,546 vertices at 5 m; ring areas include Č
 |---|---|---|---|---|
 | M125: Choose the area, real map | Settings → Area; the real area's map, mini-map, depth sounder, four places, credits | — | **required** (shared state, URL keys, places, a new data pipeline) | #324 |
 | M126: Real land and sea bottom in 3D | The real shore, hills and bottom round the boat; the real horizon | M125 | not needed (3D and a pure tested helper) | #325 |
+| M126b: Buildings, trees and stones on land | Houses with tile roofs, bigger flat-roofed buildings, woods, bushes and stones on the real shore, from the map | M126 | not needed (3D drawing and pure placement with unit tests; no state, URL or step change) | — |
 | M127: Touching land and the bottom | Aground near the shore and on rocks, bumps on the coast, the anchor by real depth and bottom | M125 | **required** (contact and ground forces) | #326 |
 | M128: Buoys, beacons and lights | Real sea marks on the water and the maps, lit at night, with Learn entries | M126 | **required** (teaches buoyage: wrong text teaches wrong sailing) | #327 |
 | M129: Edge of the map, sign-off | A notice near the map's edge and a stop at it; the owner's check of the whole area | M127 | **required** (changes the step) | #328 |
 
-**Browser checks.** One new live group, `m125`, for everything of the real area, registered in `scripts/shots.mjs` (import, `SCENES`, `liveGroups`); M126–M129 join it (`GROUP_ALIASES` in `scripts/ci-plan.mjs`: `m126`, `m127`, `m128`, `m129` → `m125`, each added by its milestone). Each milestone refreshes the group's line in `.github/ci-times.json`. The group's time stays at most 120 s while it can; the first milestone whose measured time passes 120 s adds the group to `.github/ci-budget.json` with 150 s and the reason "five milestones of one area share one group". Unit tests carry the formulas; the browser checks only what needs a browser.
+**Browser checks.** One new live group, `m125`, for everything of the real area, registered in `scripts/shots.mjs` (import, `SCENES`, `liveGroups`); M126–M129 join it (`GROUP_ALIASES` in `scripts/ci-plan.mjs`: `m126`, `m127`, `m128`, `m129` → `m125`, each added by its milestone; M126b's title runs `m126`, which already points there). Each milestone refreshes the group's line in `.github/ci-times.json`. The group's time stays at most 120 s while it can; the first milestone whose measured time passes 120 s adds the group to `.github/ci-budget.json` with 150 s and the reason "five milestones of one area share one group". Unit tests carry the formulas; the browser checks only what needs a browser.
 
 ## 6. M125: Choose the area, real map
 
@@ -395,6 +396,72 @@ Done when the real shore, hills, bottom and horizon show and follow the boat, an
 4. **The m126 scenes and live checks run inside group `m125`** (`liveM126Checks` is called from it).
 5. **Low shore between 750 m and 840 m from the boat may pop into view**: the terrain reaches 750 m at worst and the horizon strip stands at 840 m. Accepted as the spec's numbers; high land is covered by the strip.
 6. **The browser checks of the older renderers run in CI** through the PR's `CI groups: m44, m18` line; the m126 part joins group `m125` at 32 s.
+
+## 7b. M126b: Buildings, trees and stones on land
+
+**Independent review: not needed** (3D drawing, a data script and a pure placement helper with unit tests; no state, URL or step change).
+
+PR title `M126b: Buildings, trees and stones on land`. Asked by the owner in chat after M126 (2026-12-07): "plan and implement basic objects on ground so it does not look that empty: stones, bushes, trees, small and big buildings based on map data". CI groups: m44 (the seabed renderer it reads).
+
+### 7b.1 Files
+
+- New: `scripts/area/land.mjs` (the land data step), `content/areas/trogir-land.json` (generated), `src/model/landObjects.ts`, `src/render3d/landObjects.ts`, `tests/landObjects.test.ts`, `scripts/shots-m126b.mjs`.
+- Changed: `package.json` (script `area:land`), `scripts/area/trogir.config.json` (`land` block), `src/main.ts` (loads the land file beside the area file), `src/model/realArea.ts` (`RealAreaData.land?`), `src/render3d/seabed.ts` (`realGround()`), `src/render3d/scene.ts`, `src/render3d/sceneConfig.ts` (`SCENE.landObjects`), `content/registry/parts.json` and every `content/lang/<code>/glossary.json` (two ids), `scripts/shots.mjs`, `docs/CODE_MAP.md`, `docs/BOAT_REFERENCE.md` (one assumption row).
+
+### 7b.2 Data: `npm run area:land -- trogir`
+
+A separate step from `area:build`, so the coast, depths and marks that M125–M126 tested are not fetched again. It reads `scripts/area/trogir.config.json` (its `dataBox`, `origin` and the new `land` block) and the committed `content/areas/trogir.json` (its coast rings and `sailBox`), queries Overpass (same hosts and retries as `area:build`) and writes `content/areas/trogir-land.json`.
+
+Config, verbatim: `"land": { "reachM": 1000, "minBuildingM2": 12, "maxBuildingM": 250, "simplifyM": 8, "minAreaM2": 400 }`.
+
+- **Buildings**: `way["building"](<data box>);out tags geom;`. Skipped: `building=roof` and `ruins`, a negative `layer`, a footprint under `minBuildingM2`, a side over `maxBuildingM`, a centre not on land (inside a coast ring) or farther than `reachM` from the coast's vertices or the sail box. Each kept footprint becomes one **oriented box** (`orientedBox`): the minimum-area rectangle round the convex hull, its sides scaled by √(footprint area ÷ rectangle area) so an L-shaped house keeps its floor area; `angleDeg` is the long side's direction counter-clockwise from east, in [0, 180). **Height** (`buildingHeight`): the `height` tag, else `building:levels` × 3 + 1, else 6 m under 250 m² and 9 m above; clamped to [3, 60]. Stored as `[eastM, northM, lengthM, widthM, angleDeg, heightM]`, whole metres.
+- **Land areas** (`landKindOf`): `natural=wood` or `landuse=forest` → `wood`; `natural=scrub` or `heath` → `scrub`; `landuse=orchard` or `vineyard` → `orchard`; `natural=bare_rock` or `scree` → `rock`. Ways and multipolygon relations (outer ways joined by their end points, `joinOuterWays`; inner rings ignored). Rings simplified at `simplifyM`, dropped under `minAreaM2` or wholly outside the sail box widened by `reachM`, turned counter-clockwise, whole metres.
+- **Single trees**: `node["natural"="tree"]`, kept by the buildings' rule.
+- The file: `id`, `credits` (`"© OpenStreetMap contributors (ODbL 1.0)"`), `fetched`, `buildingsFields`, `buildings`, `areas` (`wood`, `scrub`, `orchard`, `rock`: lists of flat rings), `trees` (flat `[e0, n0, …]`). One summary line is printed.
+
+**Offline** (decided in the M126b PR: the Overpass servers were down or full for hours on 2026-12-07): `npm run area:land -- trogir --geojson <file>` reads the same features from an `osmium export` of a Geofabrik extract (`fromGeojson`; commands in the script's header), with the same rules; run in Docker on the owner's PC.
+
+`main.ts` loads it beside `trogir.json` (both are chunks of their own, loaded only in the real area) and sets `real.land`. The Adriatic loads neither.
+
+### 7b.3 Model (`src/model/landObjects.ts`, pure)
+
+`RealLandData` (the file), `LAND` (the rules, all **tunable**), `gridGround`, `landObjectsNear`, `inFlatRing`, `cellSeed`.
+
+- `gridGround(rect, stepM, columns, heights)` gives the height of the terrain **as drawn** (the M126 mesh's own vertices and triangles), so nothing floats or sinks between vertices.
+- `landObjectsNear(land, centre, cellM, ground)`: everything within `LAND.reachM` (950 m) of the terrain's centre.
+  - **Buildings**: walls from the lowest corner's ground minus `sinkM` (0.5 m) to the centre's ground plus the height; **big** (flat roof) from `bigAreaM2` (300 m²) or `bigHeightM` (10 m), else small (a hipped tile roof). A building whose centre's ground is under `minGroundM` (0.6 m) is not drawn.
+  - **Scatter**: the map is cut into square cells of `cellM` (14 m at High, 22 m at Low) aligned to the map's origin. Each cell is seeded by its indices (`cellSeed`), so a place shows the same objects every time and after the terrain moves. A cell gets at most one object at a random point inside it, by its land kind's odds (`LAND.odds`: wood mostly trees, scrub mostly bushes, orchard small trees, rock mostly stones, the rest of the land a sparse mix); `cypressShare` (15 %) of the scattered trees are cypresses and `pineShare` (35 %) umbrella pines. Nothing on ground under `minGroundM` (the water and the beach) or within `buildingClearM` (1.5 m) of a building.
+  - The map's single trees are always placed (same rules).
+  - **Stones along the coast** (owner, during the build: "some random stones at a shore"): along each coast edge near the centre, one chance every `shore.everyM` (4 m) with `shore.odds` (60 %), at a random point from 1.5 m out in the water to 5 m onto the land (`shore.acrossM`), wherever the drawn ground is above `shore.lowM` (−1.2 m, so some stand in the shallows); 0.4–1.8 m. Seeded by the ring and the edge, so they never move.
+
+### 7b.4 3D (`src/render3d/landObjects.ts`)
+
+`buildLandObjects(areaData)` → `{ object, update(state, ground), counts() }`, added to the world group in the real area only, and to the picker. `seabed.realGround()` gives the terrain's heights, centre, detail and a build counter; the land objects are rebuilt (synchronously) when that counter changes, i.e. whenever the terrain is. Low-poly instanced meshes with flat shading and per-instance shade (`SCENE.landObjects`): walls (white stone; big buildings grey), hipped terracotta roofs, flat grey roofs. Plants and stones are each one merged shape with vertex colours, darker at the foot and lighter at the top (`shadeBottom`, `shadeTop`), slightly lumpy: broad trees (a trunk and a crown of five lumps), umbrella pines (a tall trunk under a wide, flat crown), cypresses (a narrow flame), bushes (four lumps), stones; each instance is turned, stretched and shaded a little by its variant. No shadows. Taps: buildings `env_land_building`, trees and bushes `env_land_plants` (new ids, `status: "draft"`, group `sea`, no Show me), stones `env_shore`.
+
+Debug hook `__sailDebug.landObjects(): { buildings, trees, bushes, stones } | null` (null in the Adriatic and before the first build).
+
+### 7b.5 Browser checks (`scripts/shots-m126b.mjs`, joins `m125`)
+
+Scenes at noon: `m126b-trogir-town` (`?ar=trogir&clk=202606011200&pe=600&pn=-60&hdg=90&cam=side-port`, the old town and Čiovo's houses), `m126b-saldun` (`?ar=trogir&pe=605&pn=-2193&hdg=77&clk=202606011200&cam=side-port`, woods, scrub and shore stones on Čiovo by Saldun bay). Live: in the real area `landObjects()` counts buildings, trees, bushes and stones, all above zero, and fewer at `detail=low` than at High; the Adriatic gives null.
+
+### 7b.6 Tests (`tests/landObjects.test.ts`)
+
+`gridGround` at vertices and inside triangles; nothing on water; open land's density within 15 % of its odds; the same objects at a point whatever the centre; woods are mostly trees and bare rock mostly stones; stones along a coast ring at the expected rate, within 1.5 m of water to 5 m of land; a building stands on its lowest corner and clears plants round it; the map's single trees kept, a building in the water dropped; the build script's `orientedBox`, `buildingHeight`, `landKindOf`, `joinOuterWays`; the committed file's buildings all on land and within reach.
+
+### 7b.7 Done when / not
+
+Done when the real shore shows houses, bigger buildings, trees, bushes and stones where the map has them, following the boat, and the Adriatic is unchanged. **Not:** each real tree (most woods have none mapped), building shapes other than boxes, windows, towers, roads, walls, lights at night, land objects in the far horizon layer, or contact with them (the boat meets the coast first).
+
+### 7b.8 Decided in the M126b PR (recommended; merging accepts it)
+
+1. **The land objects come from a separate file and step** (`area:land`), so the area file the earlier milestones tested stays byte for byte the same.
+2. **Buildings are boxes of the right size and turn** with a tile roof (small) or a flat roof (big); the height comes from the map where it has one.
+3. **Trees, bushes and stones are scattered by the kind of land the map shows**, with a sparse mix on the rest of the land, seeded by place so they never jump.
+4. **Two new Learn entries** (buildings; trees and bushes), drafts; stones name the shore.
+5. **Three kinds of tree** (broad trees, umbrella pines, cypresses) and **stones along the waterline**, asked by the owner while the map data was downloading.
+6. **An offline way for the land data** (7b.2), because Overpass could not answer the buildings query.
+7. **The land file is kept whole** (1.2 MB, about 450 KB compressed, loaded only in the real area): buildings up to 1 km from the coast stay, so the hills behind the shore are not bare.
+8. **The two Learn entries stay drafts** until a sailor checks them.
 
 ## 8. M127: Touching land and the bottom
 

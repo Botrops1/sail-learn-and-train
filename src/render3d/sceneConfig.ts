@@ -300,6 +300,30 @@ export const SCENE = {
   anchor: { chainColour: '#3b4046', chainRadiusM: 0.03, points: 24 },
   /** The real area's land and bottom round the boat (M126, PHASE_REAL_AREA_SPEC 7.2). */
   realTerrain: { sizeM: 2000, stepM: { high: 10, low: 20 }, recentreM: 250, highLandM: 60 },
+  /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
+  landObjects: {
+    wall: '#ece4d4',
+    bigWall: '#d9d6cf',
+    flatRoof: '#b9b4aa',
+    roof: '#b5523b',
+    /** A small building's roof: its ridge height as a share of the building's width. */
+    roofPitch: 0.35,
+    trunk: '#6b5440',
+    crown: '#4f7a34',
+    pine: '#3f6630',
+    cypress: '#2c4a26',
+    bush: '#738a40',
+    stone: '#a8a296',
+    /** A plant's or stone's width as a share of its height, by shape. */
+    crownWidth: 0.9,
+    pineWidth: 1.0,
+    cypressWidth: 0.22,
+    /** A shape is darkened to `shadeBottom` at its foot and lightened to `shadeTop` at its top. */
+    shadeBottom: 0.6,
+    shadeTop: 1.15,
+    /** Each object's shade varies by up to this share. */
+    shadeSpread: 0.22,
+  },
   /** The bay (M45, PHASE7_SPEC 11.5): the terrain over the bay, the marina basin's bottom, the shore rings and the mooring buoys. */
   bay: {
     /** The terrain's rectangle (east × north, metres), and its vertex spacing (High, Low). */

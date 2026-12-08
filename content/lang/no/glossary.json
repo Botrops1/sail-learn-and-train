@@ -2166,6 +2166,20 @@
       "showMe": "Seiler østover: kameraet ser på tvers av båten mot nord, på fjellene. Styr, så glir landet forbi bak båten.",
       "textStatus": "draft"
     },
+    "env_land_building": {
+      "name": "Bygninger",
+      "alternatives": [],
+      "short": "Hus, boligblokker og andre bygninger på land, tegnet etter kartet.",
+      "what": "På det ekte kartet rundt Trogir og Split står bygningene der kartet viser dem, i riktig størrelse og retning. Små hus får rødt teglstak, store bygninger flatt tak. Sett fra sjøen hjelper de deg å vite hvor du er: et kirketårn, et hotell eller en husrekke finnes også i sjøkartet.",
+      "textStatus": "draft"
+    },
+    "env_land_plants": {
+      "name": "Trær og busker",
+      "alternatives": [],
+      "short": "Skog, kratt og enkelttrær på land, tegnet etter kartet.",
+      "what": "På det ekte kartet er landet grønt der kartet viser skog, kratt (lave, tette busker), frukthager eller vinmarker, og steinete der det viser bart fjell. Enkelttrærne står tilfeldig inne i disse områdene: de viser hva slags land det er, ikke hvert ekte tre. Mørke furuer og høye, slanke sypresser er typiske for kysten i Dalmatia.",
+      "textStatus": "draft"
+    },
     "env_rock": {
       "name": "Blindskjær",
       "alternatives": [

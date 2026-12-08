@@ -1,12 +1,13 @@
 import './style.css';
 import { useArea, type AreaData } from './model/area';
+import type { RealLandData } from './model/landObjects';
 import { builtInBoat, useBoat } from './model/boat';
 import { startAreaId } from './app/areaStore';
 import { startBoatId, storedBoats } from './app/boatStore';
 
 // The boat and the area are put in place before the app's modules are loaded (PHASE8_SPEC 16.3,
 // PHASE_REAL_AREA_SPEC 4.2): several of them read the boat when they load. The real area's file
-// is a chunk of its own, loaded only there. Nothing else is imported here.
+// and its land objects' file are chunks of their own, loaded only there. Nothing else is imported here.
 const host = document.getElementById('app');
 const areaId = startAreaId(window.location.search);
 const id = startBoatId(window.location.search);
@@ -16,8 +17,13 @@ if (builtIn) useBoat(builtIn.id, builtIn.name, builtIn.data);
 else if (profile) useBoat(profile.id, profile.name, profile.boat);
 void (
   areaId === 'trogir'
-    ? import('../content/areas/trogir.json').then((file) => {
-        useArea(file.default as unknown as AreaData);
+    ? Promise.all([
+        import('../content/areas/trogir.json'),
+        import('../content/areas/trogir-land.json'),
+      ]).then(([file, land]) => {
+        const data = file.default as unknown as AreaData;
+        if (data.real) data.real.land = land.default as unknown as RealLandData;
+        useArea(data);
       })
     : Promise.resolve()
 )

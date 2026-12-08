@@ -8,6 +8,13 @@
   "farGrid": { "cols": 132, "rows": 84 },
   "simplifyM": 5,
   "minRingAreaM2": 200,
+  "land": {
+    "reachM": 1000,
+    "minBuildingM2": 12,
+    "maxBuildingM": 250,
+    "simplifyM": 8,
+    "minAreaM2": 400
+  },
   "places": [
     {
       "id": "trogir",
