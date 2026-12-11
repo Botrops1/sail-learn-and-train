@@ -129,8 +129,13 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: npx playwright install chromium
       # The cloud sessions' default font (Inter), so text sizes match theirs.
+      # The runner's extra sources (Microsoft's mirror) are not needed and
+      # sometimes answer 403, which made `apt-get update` fail the job: drop
+      # them, and let `apt-get install` be the step that fails if the font
+      # really cannot be fetched.
       - run: |
-          sudo apt-get update
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update || echo "apt-get update reported an error; trying the install anyway"
           sudo apt-get install -y --no-install-recommends fonts-inter
           mkdir -p ~/.config/fontconfig
           cp .github/fontconfig.conf ~/.config/fontconfig/fonts.conf
