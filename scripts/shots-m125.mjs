@@ -93,7 +93,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     check('2: the sounder shows 3.4–7 m at Trogir', start >= 3.4 && start <= 7, String(start));
     await showSection(page, 'place');
     const places = await page.locator('[data-testid="place-choice"] button').count();
-    check('2: the Location section lists four places', places === 4, String(places));
+    check('2: the Location section lists five places', places === 5, String(places));
     await shot(page, 'phone-trogir-places');
     await page.getByTestId('place-channel').tap();
     const deep = await waitDepth(page, 50, 200);
