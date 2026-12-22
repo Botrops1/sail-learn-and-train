@@ -259,7 +259,7 @@
       },
       "settle": {
         "goal": "Holen Sie die Großschot dicht, bis „Gut“ angezeigt wird, bei weniger als 20° Krängung.",
-        "how": "Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. (Eine teilweise eingerollte Fock zeigt in der App bei jeder Schotstellung „Strömungsabriss“: Lassen Sie ihre Schot auf etwa 75 %.)"
+        "how": "Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. Auch die kleinere Fock zeigt „Gut“, wenn ihre Schot auf etwa 75 % steht."
       }
     },
     "mistakes": {

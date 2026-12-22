@@ -151,7 +151,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | reduce-sail.steps.main-in.goal | Roll the main in to between 50 and 65 %. | Rollen Sie das Großsegel auf 50 bis 65 % ein. |
 | reduce-sail.steps.main-in.how | {lines}, set Mainsail out to 60 %. | Stellen Sie {lines} „Großsegel ausrollen“ auf 60 %. |
 | reduce-sail.steps.settle.goal | Trim the main until it reads Good, with less than 20° of heel. | Holen Sie die Großschot dicht, bis „Gut“ angezeigt wird, bei weniger als 20° Krängung. |
-| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. (A partly rolled jib reads Stalled in the app at any sheet: leave its sheet at about 75 %.) | Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. (Eine teilweise eingerollte Fock zeigt in der App bei jeder Schotstellung „Strömungsabriss“: Lassen Sie ihre Schot auf etwa 75 %.) |
+| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %. | Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. Auch die kleinere Fock zeigt „Gut“, wenn ihre Schot auf etwa 75 % steht. |
 | reduce-sail.mistakes.overpowered.name | heeling too far | zu starke Krängung |
 | reduce-sail.mistakes.overpowered.what | She heeled too far (more than 25°). | Das Boot krängte zu stark (mehr als 25°). |
 | reduce-sail.mistakes.overpowered.why | Too much sail for this wind, or the main sheet trimmed too far. | Zu viel Segelfläche für diesen Wind, oder die Großschot zu weit dichtgeholt. |
