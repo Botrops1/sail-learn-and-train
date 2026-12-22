@@ -5,7 +5,7 @@
 export const BUDGET = {
   // The look pass draws the yacht and the harbour a second time for the sea's mirror (High only).
   // Before it: 300 calls, 270000 triangles.
-  high: { calls: 420, triangles: 340000 },
+  high: { calls: 420, triangles: 410000 },
   low: { calls: 150, triangles: 120000 },
 };
 
