@@ -161,6 +161,9 @@ function endCap(
   return triangles(positions);
 }
 
+/** How far the side deck reaches under a rope box, metres. */
+const UNDER_BOX = 0.05;
+
 /**
  * Flat deck at sheer height, in two materials (M3b, owner request; M34: no raised aft deck behind
  * the well; M60b, owner): white non-slip only in the bow triangle from `nonSlipAftX`, teak
@@ -172,7 +175,12 @@ function deck(stations: number[], part: 'foredeck' | 'sideDecks'): THREE.BufferG
   const roof = boat.deck.coachroof;
   const whiteFrom = nonSlipAftX();
   const positions: number[] = [];
-  const xs = deckStations(stations);
+  const bin = ropeBinBox(1);
+  const xs = [...new Set([...deckStations(stations), bin.frontX])].sort((a, b) => a - b);
+  // Beside the rope boxes the deck begins inside the box: flush with its faces, a thin line of
+  // teak showed round it.
+  const inner = (x: number, mid: number) =>
+    mid < bin.frontX ? bin.outerZ - UNDER_BOX : sideDeckInnerHalfWidth(x);
   for (let i = 0; i < xs.length - 1; i += 1) {
     const x0 = xs[i] ?? 0;
     const x1 = xs[i + 1] ?? 0;
@@ -188,8 +196,8 @@ function deck(stations: number[], part: 'foredeck' | 'sideDecks'): THREE.BufferG
       continue;
     }
     // Beside the coachroof (under it there is nothing to draw) or beside the cockpit well.
-    const w0 = Math.min(sideDeckInnerHalfWidth(x0), b0);
-    const w1 = Math.min(sideDeckInnerHalfWidth(x1), b1);
+    const w0 = Math.min(inner(x0, mid), b0);
+    const w1 = Math.min(inner(x1, mid), b1);
     for (const side of [1, -1]) {
       pushQuad(
         positions,

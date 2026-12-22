@@ -65,6 +65,7 @@ import { motionTime } from './motionTime';
 import { buildSpray } from './spray';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
+import { NARROW_TENT, useSmoothShadows, WIDE_TENT } from './shadowFilter';
 import { buildWake } from './wake';
 import { buildWindStreaks } from './wind';
 import { createWorld } from './world';
@@ -123,6 +124,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = SCENE.light.toneMappingExposure;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  useSmoothShadows();
   // M49: the spotlight draws a frame in three passes; the debug overlay counts all of them.
   renderer.info.autoReset = false;
   renderer.domElement.classList.add('scene-canvas');
@@ -646,6 +648,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     renderer.setSize(size.width, size.height, false);
     // Shadows at both details; at Low a smaller map and fewer casters (boat/index.ts).
     renderer.shadowMap.enabled = high || (SCENE.shadows.atLow && fullPicture);
+    sun.shadow.radius = high && fullPicture ? WIDE_TENT : NARROW_TENT;
     sun.shadow.normalBias = high ? SCENE.shadows.normalBias : SCENE.shadows.normalBiasLow;
     const mapSize = high ? SCENE.shadows.mapSize : SCENE.shadows.mapSizeLow;
     if (sun.shadow.mapSize.x !== mapSize) {
@@ -1257,7 +1260,6 @@ function configureSunShadow(sun: THREE.DirectionalLight): void {
   cam.near = 1;
   cam.far = 2 * s.distance;
   cam.updateProjectionMatrix();
-  sun.shadow.radius = s.radius;
   sun.shadow.bias = s.bias;
   sun.shadow.normalBias = s.normalBias;
 }

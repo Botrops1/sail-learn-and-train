@@ -124,6 +124,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `strollers.ts` | High detail only: people walking and talking on the marina's quay, one instanced mesh whose shader walks them along free lanes (`strolls`). |
 | `motionTime.ts` | The simulation-clock time that moves the scenery, and the sway of trees (`addSway`). The scene leaves all of it out on a computer without a graphics chip and for people who ask their device for less motion. |
 | `environment.ts`, `world.ts`, `wake.ts`, `wind.ts` | The cloud and ripple textures, the world group (steps the water along the map), the wake's ribbon of foam, wind streaks. |
+| `shadowFilter.ts` | Soft shadow edges without a dot pattern: replaces three.js's own softening (wide at High, narrow at Low). |
 | `waterSurface.ts` | The water: wave mesh with its grid lines, flat outer water to the horizon, the tap plane; vertex colours (wind darkening, gust patch) and where the crests are white; `heightAt`. |
 | `waterShading.ts` | How the water is painted (a patch on three.js's materials): ripples, lighter crests, sky sheen, sun glints, foam in crisp patches (white crests, a collar round the hull, the bow wave's arms), the wake's foam; the foam texture and the map of distances from the hull. |
 | `waterMirror.ts` | High detail only: what the sea mirrors, a second picture of the yacht, the marks and the harbour from a camera under the water, half size, read by `waterShading.ts`. |

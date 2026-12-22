@@ -44,8 +44,11 @@ export function buildWake(): Wake {
   // the place across the ribbon.
   const mapM = new Float32Array(vertexCount * 2);
   const across = new Float32Array(vertexCount);
+  /** Metres to the nearer end of the ribbon. */
+  const toEnd = new Float32Array(vertexCount);
   geometry.setAttribute('mapM', new THREE.BufferAttribute(mapM, 2));
   geometry.setAttribute('side', new THREE.BufferAttribute(across, 1));
+  geometry.setAttribute('toEnd', new THREE.BufferAttribute(toEnd, 1));
   const index: number[] = [];
   for (let i = 0; i < w.maxPoints; i += 1) {
     const a = i * 2;
@@ -106,6 +109,13 @@ export function buildWake(): Wake {
       // Whole periods are taken off, so the numbers stay small and the pattern does not jump.
       const eastBase = Math.round(state.eastM / WATER_PERIOD_M) * WATER_PERIOD_M;
       const northBase = Math.round(state.northM / WATER_PERIOD_M) * WATER_PERIOD_M;
+      const along = [0];
+      for (let i = 1; i < local.length; i += 1) {
+        const [ax, az] = local[i - 1] ?? [0, 0];
+        const [bx, bz] = local[i] ?? [0, 0];
+        along.push((along[i - 1] ?? 0) + Math.hypot(bx - ax, bz - az));
+      }
+      const total = along[along.length - 1] ?? 0;
       chain.forEach((p, i) => {
         const age = Math.max(0, timeS - p.timeS);
         const before = local[Math.max(0, i - 1)] ?? [0, 0];
@@ -134,6 +144,9 @@ export function buildWake(): Wake {
           colors.set([1, 1, 1, alpha], v * 4);
           mapM.set([state.eastM - eastBase + dEast, state.northM - northBase + dNorth], v * 2);
           across[v] = side;
+          const s = along[i] ?? 0;
+          // The boat's end is shorter: the foam begins close behind the transom.
+          toEnd[v] = Math.min(s * w.nearEnd, total - s);
         }
       });
       // Collapse the unused tail of the strip.
@@ -147,6 +160,7 @@ export function buildWake(): Wake {
       geometry.getAttribute('color').needsUpdate = true;
       geometry.getAttribute('mapM').needsUpdate = true;
       geometry.getAttribute('side').needsUpdate = true;
+      geometry.getAttribute('toEnd').needsUpdate = true;
       object.visible = true;
     },
   };

@@ -882,6 +882,10 @@ export const SCENE = {
     opacity: 1,
     /** How strong the ribbon is right at the transom, a share of its full strength. */
     startShare: 0.15,
+    /** Over this length (m) the foam's pattern eats into both ends of the ribbon, so it has no straight end. */
+    endM: 2.2,
+    /** The end at the boat is this many times shorter. */
+    nearEnd: 3,
     /** Full strength at this speed; nothing is drawn below `minKn`. */
     fullOpacityKn: 8,
     minKn: 0.3,
@@ -1021,8 +1025,6 @@ export const SCENE = {
     mapSizeLow: 1024,
     /** Half-size of the square the shadow covers around the boat, metres (boat and mast). */
     halfExtent: 15,
-    /** Softness: PCF filter radius in shadow-map texels. */
-    radius: 2,
     bias: -0.0012,
     normalBias: 0.05,
     normalBiasLow: 0.09,
