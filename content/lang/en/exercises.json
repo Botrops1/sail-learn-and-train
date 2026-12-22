@@ -162,7 +162,7 @@
     "steps": {
       "jib-in": { "goal": "Roll the jib in to 45 % or less: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling." },
       "main-in": { "goal": "Roll the main in to between 50 and 65 %.", "how": "{lines}, set Mainsail out to 60 %." },
-      "settle": { "goal": "Trim the main until it reads Good, with less than 20° of heel.", "how": "{lines}, set Main sheet to about 35 % and hold it for 10 seconds. (A partly rolled jib reads Stalled in the app at any sheet: leave its sheet at about 75 %.)" }
+      "settle": { "goal": "Trim the main until it reads Good, with less than 20° of heel.", "how": "{lines}, set Main sheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %." }
     },
     "mistakes": {
       "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "Too much sail for this wind, or the main sheet trimmed too far.", "fix": "Ease the main sheet now, then roll in more sail." },

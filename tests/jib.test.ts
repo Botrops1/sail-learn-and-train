@@ -1,3 +1,5 @@
+import { createStore } from '../src/app/store';
+import { parseUrlState } from '../src/app/urlState';
 import { describe, expect, it } from 'vitest';
 import { boat } from '../src/model/boat';
 import { defaultControls, type Controls } from '../src/model/controls';
@@ -678,4 +680,56 @@ describe('jib furl in a shared link (M4a, jr)', () => {
       }
     }
   });
+});
+
+describe('sailing with less sail (PT-84, PT-85)', () => {
+  /** Settled on a course 50° off a flat-water wind, held by the autopilot, sheets at 20 %. */
+  function sail(windKn: number, outPct: number) {
+    const store = createStore(
+      parseUrlState(
+        `?wd=50&ws=${windKn}&sea=flat&mf=${outPct}&jf=${outPct}&jr=${outPct}&ms=20&js=20&bs=5&ap=hdg`,
+      ),
+    );
+    for (let t = 0; t < 60; t += 0.2) store.dispatch({ type: 'step', dt: 0.2 });
+    const { boat: b, rig } = store.getState();
+    return {
+      kn: b.speedMps * 1.944,
+      heel: Math.abs(b.heelDeg),
+      rudder: Math.abs(rig.applied.rudder),
+    };
+  }
+
+  it('PT-84 sheet released, jib partly rolled, sheet pulled in again: the smaller jib draws at the angle the full one has', () => {
+    for (const out of [80, 60, 40]) {
+      let rig = initialRig(controls({ ctl_wind_dir: 40, ctl_jib_sheet: 20 }));
+      const full = Math.abs(rig.jibSolution.headingDeg);
+      rig = run(rig, { ctl_wind_dir: 40, ctl_jib_sheet: 100, ctl_jib_furl: out }, 6);
+      expect(rig.jibSolution.fill, `flaps at ${out}`).toBe(0);
+      rig = run(rig, { ctl_wind_dir: 40, ctl_jib_sheet: 20, ctl_jib_furl: out }, 8);
+      expect(rig.jibSolution.unfurled).toBeCloseTo(out / 100, 6);
+      expect(Math.abs(rig.jibSolution.headingDeg), `out ${out}`).toBeCloseTo(full, 1);
+      expect(rig.jibSolution.fill).toBe(1);
+      expect(rig.jibSolution.sheet.state).toBe('taut');
+      // Easing opens it, and rolling further without easing is still stopped (PT-13).
+      const eased = run(rig, { ctl_wind_dir: 40, ctl_jib_sheet: 50, ctl_jib_furl: out }, 6);
+      expect(Math.abs(eased.jibSolution.headingDeg)).toBeGreaterThan(full + 2);
+      const more = run(rig, { ctl_wind_dir: 40, ctl_jib_sheet: 20, ctl_jib_furl: 0 }, 6);
+      expect(more.jibSolution.furlBlocked).toBe(true);
+      expect(more.jibSolution.unfurled).toBeGreaterThan(out / 100 - 0.15);
+      // Rolled out again, it is the full jib with the full jib's sheet.
+      const out100 = run(rig, { ctl_wind_dir: 40, ctl_jib_sheet: 20, ctl_jib_furl: 100 }, 8);
+      expect(out100.jibSolution.sheetAvailable).toBeCloseTo(availableJibSheet(20), 3);
+    }
+  });
+
+  it('PT-85 in strong wind less sail: she leans less, needs less rudder and is no slower; in light wind she is slower', () => {
+    for (const windKn of [25, 30]) {
+      const full = sail(windKn, 100);
+      const less = sail(windKn, 45);
+      expect(less.heel, `heel in ${windKn} kn`).toBeLessThan(full.heel - 5);
+      expect(less.rudder, `rudder in ${windKn} kn`).toBeLessThan(full.rudder - 5);
+      expect(less.kn, `speed in ${windKn} kn`).toBeGreaterThan(full.kn);
+    }
+    expect(sail(12, 45).kn).toBeLessThan(sail(12, 100).kn - 0.5);
+  }, 60_000);
 });

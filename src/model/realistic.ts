@@ -2,8 +2,8 @@ import { boat, type BoatData } from './boat';
 import type { RopeStatus } from './boomSolver';
 import { isControlId, type ControlId, type Controls } from './controls';
 import {
-  availableJibSheet,
   jibFurlingLinePaidOut,
+  jibSheetFor,
   jibSheetPaidOut,
   jibSheetReleased,
   minUnfurledFor,
@@ -937,22 +937,27 @@ interface TailWork {
 }
 
 /** Jib out (%) the jib sheet lets the furl reach: 0 when released (PT-13). */
-function jibFurlFloor(sheetPct: number, data: BoatData): number {
+function jibFurlFloor(sheetPct: number, sheetedFor: number, data: BoatData): number {
   if (jibSheetReleased(sheetPct, data)) return 0;
-  return minUnfurledFor(availableJibSheet(sheetPct, data), data) * 100;
+  return minUnfurledFor(jibSheetFor(sheetPct, sheetedFor, data), data) * 100;
 }
 
 /** The least jib sheet (% eased) that lets the jib furl to `jibOutPct` (100 = released). */
-function jibSheetForFurl(sheetPct: number, jibOutPct: number, data: BoatData): number {
-  if (jibFurlFloor(sheetPct, data) <= jibOutPct) return sheetPct;
+function jibSheetForFurl(
+  sheetPct: number,
+  jibOutPct: number,
+  sheetedFor: number,
+  data: BoatData,
+): number {
+  if (jibFurlFloor(sheetPct, sheetedFor, data) <= jibOutPct) return sheetPct;
   const released = data.sails.jib.sheet.releasedAtPct;
   let lo = sheetPct;
   let hi = released;
   // Just below "released" the sheet may still be too short: then it runs out all the way.
-  if (jibFurlFloor(released - 1e-6, data) > jibOutPct) return released;
+  if (jibFurlFloor(released - 1e-6, sheetedFor, data) > jibOutPct) return released;
   for (let i = 0; i < 30; i += 1) {
     const mid = (lo + hi) / 2;
-    if (jibFurlFloor(mid, data) <= jibOutPct) hi = mid;
+    if (jibFurlFloor(mid, sheetedFor, data) <= jibOutPct) hi = mid;
     else lo = mid;
   }
   return hi;
@@ -1001,12 +1006,14 @@ export function stepRealistic(
   /**
    * The jib sheet pulls a rolled jib's clew against JIB ROLL, which is free to run out (issue
    * #153): hauling the sheet then unrolls the jib, as the exercise's How? says, instead of
-   * moving the sheet. Held, JIB ROLL makes the sheet fight (PT-19a).
+   * moving the sheet. Held, a rolled-away jib makes the sheet fight (PT-19a) and a partly rolled
+   * one is trimmed.
    */
   const jibUnroll =
     rollFree &&
     (rig.jibSolution.sheet.state === 'fighting' ||
-      (rig.jibSolution.sheetReleased && rig.jibSolution.unfurled < 1));
+      (rig.jibSolution.unfurled < 1 &&
+        (rig.jibSolution.sheetReleased || rig.jibSolution.sheetedFor < 1)));
   const work = new Map<string, TailWork>();
   for (const spec of tailSpecs(data)) {
     if (!spec.controlId) continue;
@@ -1083,7 +1090,7 @@ export function stepRealistic(
       }
       // The jib furl needs the jib sheet to run out (PT-13).
       if (group.controlId === 'ctl_jib_furl' && note === null) {
-        const floor = jibFurlFloor(controls.ctl_jib_sheet, data);
+        const floor = jibFurlFloor(controls.ctl_jib_sheet, rig.jibSolution.sheetedFor, data);
         const sheet = tailSpecs(data).find((t) => t.controlId === 'ctl_jib_sheet');
         const sheetFree = sheet ? work.get(sheet.key)?.free === true : false;
         if (value <= floor + 1e-6 && !sheetFree && sheet) {
@@ -1303,10 +1310,13 @@ export function stepRealistic(
       const sheetFree = sheetSpec ? work.get(sheetSpec.key)?.free === true : false;
       const sheet = values.ctl_jib_sheet ?? controls.ctl_jib_sheet;
       if (sheetFree) {
-        const needed = jibSheetForFurl(sheet, next, data);
+        const needed = jibSheetForFurl(sheet, next, rig.jibSolution.sheetedFor, data);
         if (needed > sheet) values.ctl_jib_sheet = needed;
       } else {
-        next = Math.max(next, Math.min(value, jibFurlFloor(sheet, data)));
+        next = Math.max(
+          next,
+          Math.min(value, jibFurlFloor(sheet, rig.jibSolution.sheetedFor, data)),
+        );
       }
     }
     if (next !== value) {

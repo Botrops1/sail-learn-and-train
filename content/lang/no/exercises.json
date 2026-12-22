@@ -259,7 +259,7 @@
       },
       "settle": {
         "goal": "Hal storskjøtet inn til storseilet viser Bra, med mindre enn 20° krenging.",
-        "how": "{lines}, sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. (En delvis rullet fokk viser Stallet i appen ved alle skjøteinnstillinger: la skjøtet stå på omtrent 75 %.)"
+        "how": "{lines}, sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. Den mindre fokken viser også Bra når skjøtet står på omtrent 75 %."
       }
     },
     "mistakes": {

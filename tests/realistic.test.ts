@@ -396,13 +396,15 @@ describe('PT-19a electric winch', () => {
     expect(s.rig.jibSolution.unfurled).toBe(0);
   });
 
-  it('issue #153 a partly rolled jib held by JIB ROLL still fights its hauled sheet (PT-19a)', () => {
-    let s = jibStep(20, false);
+  it('PT-84 a partly rolled jib held by JIB ROLL is trimmed by its sheet: the winch pulls it in', () => {
+    let s = jibStep(50, false);
+    const eased = s.controls.ctl_jib_sheet;
     s = run(s, 3);
     expect(s.rig.jibSolution.furled).toBe(false);
-    expect(s.rig.jibSolution.sheet.state).toBe('fighting');
-    expect(s.realistic.winches[STBD]?.cutOut).toBe(true);
-    expect(s.realistic.reports[GENOA]?.note).toBe('cutOutFighting');
+    expect(s.rig.jibSolution.unfurled).toBeCloseTo(0.5, 2);
+    expect(s.rig.jibSolution.sheet.state).not.toBe('fighting');
+    expect(s.realistic.reports[GENOA]?.note).not.toBe('cutOutFighting');
+    expect(s.controls.ctl_jib_sheet).toBeLessThan(eased - 5);
   });
 
   it('PT-19a hauling a light rope works, and stops at the end with the cut-out ("fully hauled")', () => {

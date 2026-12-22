@@ -161,7 +161,7 @@ What the prototype found about the model (the exercises are built around it; eac
 
 - **The self-tacking jib reads "stalled" on every reach** (true wind angle 90° and more) whatever its sheet, because its car cannot go further out than the track's end. Steps from the beam reach on check the jib sheet (eased to 90 % or more), not the jib's trim.
 - **The main reads "stalled" from about 120° to 150° true wind angle even fully eased** (the boom stops at the shrouds at 72°); from 150° it reads "pushed". Broad-reach and run steps check the main sheet (85 % or more).
-- **A partly rolled jib reads "stalled" at every sheet below 100 % and "luffing" at 100 %.** The reduce-sail exercise checks only how far the jib is out.
+- **A partly rolled jib reads "stalled" at every sheet below 100 % and "luffing" at 100 %.** (Fixed 2026-12-22, PT-84: pulled in again it reads "good" from about 40 to 75 %; the exercise says so.) The reduce-sail exercise checks only how far the jib is out.
 - **Tacks are slow**: the autopilot's tack from 6 kn takes about 34 s and leaves her at about 2 kn; by hand, the wheel must stay over (−25°) until the wind is 35° on the other bow, about 30 s; centring it at head to wind leaves her in irons (the exercise's mistake).
 - **A gybe is controlled only with the main sheet at about 10 % or less** (boom within 20°: `physics.gybe.controlledMaxBoomDeg`); at 15 % it is reported accidental. The haul-main step asks for the boom within 16°.
 - **In irons with the wheel centred she drifts straight back and never falls off**; with the wheel hard over (30°) the bow falls off to 35° in about 53 s.

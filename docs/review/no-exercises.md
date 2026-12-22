@@ -151,7 +151,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | reduce-sail.steps.main-in.goal | Roll the main in to between 50 and 65 %. | Rull storseilet inn til mellom 50 og 65 %. |
 | reduce-sail.steps.main-in.how | {lines}, set Mainsail out to 60 %. | {lines}, sett Storseil ut til 60 %. |
 | reduce-sail.steps.settle.goal | Trim the main until it reads Good, with less than 20° of heel. | Hal storskjøtet inn til storseilet viser Bra, med mindre enn 20° krenging. |
-| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. (A partly rolled jib reads Stalled in the app at any sheet: leave its sheet at about 75 %.) | {lines}, sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. (En delvis rullet fokk viser Stallet i appen ved alle skjøteinnstillinger: la skjøtet stå på omtrent 75 %.) |
+| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %. | {lines}, sett Storskjøt til omtrent 35 % og hold det i 10 sekunder. Den mindre fokken viser også Bra når skjøtet står på omtrent 75 %. |
 | reduce-sail.mistakes.overpowered.name | heeling too far | å krenge for mye |
 | reduce-sail.mistakes.overpowered.what | She heeled too far (more than 25°). | Båten krenget for mye (mer enn 25°). |
 | reduce-sail.mistakes.overpowered.why | Too much sail for this wind, or the main sheet trimmed too far. | For mye seil for denne vinden, eller storskjøtet hentet for langt inn. |

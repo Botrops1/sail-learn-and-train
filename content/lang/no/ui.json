@@ -176,7 +176,7 @@
   "jib.hint": "Skjøtet til fokken går til en vogn (en slede) på en kort skinne foran masten. Vognen glir av seg selv til siden bort fra vinden, så fokken skifter side uten arbeid. Når fokken rulles inn, ruller den seg rundt forstaget (wiren til baugen): bakre hjørne flytter seg framover, så skjøtet må fires. Ved 100 % er skjøtet sluppet, og fokken kan rulles helt bort.",
   "debug.carZ": "Car z",
   "jib.carMiddle": "Vogn midt på skinnen",
-  "jib.sheetReleased": "Skjøtet er sluppet (100 %): det løper ut når fokken ruller seg opp, så fokken slår",
+  "jib.sheetReleased": "Skjøtet er sluppet (100 %): det løper ut når fokken ruller seg opp, så fokken slår. Hal inn skjøtet igjen for å seile med den mindre fokken",
   "jib.sheetFightsFurl": "Fokken er rullet inn lenger enn dette skjøtet tillater: skjøtet trekker mot rulletauet. Fire skjøtet til 100 %, eller rull fokken ut.",
   "jib.windShadow": "Med vinden rett bakfra ville storseilet stjele vinden fra fokken, og fokken ville falle sammen. Appen viser dette i et senere steg.",
   "control.wheel": "Ratt",

@@ -207,8 +207,8 @@ function forcesOf(
 /** What a shared link adds to its controls: the part of the rig's history that shows. */
 export interface RigHistory {
   /**
-   * Jib out as reached (0..1), when it is less than the controls alone give: the jib was furled
-   * with the sheet released, then the sheet was hauled (the sheet fights the furling line).
+   * The jib out (0..1) its sheet was taken up on, when that is not fully out: the jib was furled
+   * with the sheet released, then the sheet was hauled on the smaller sail.
    */
   jibUnfurled?: number;
 }
@@ -242,7 +242,12 @@ export function initialRig(
   );
   const jib = solveJib(
     input,
-    { side: fullyOut.side, phiDeg: fullyOut.phiDeg, unfurled: history.jibUnfurled ?? 1 },
+    {
+      side: fullyOut.side,
+      phiDeg: fullyOut.phiDeg,
+      unfurled: history.jibUnfurled ?? 1,
+      sheetedFor: history.jibUnfurled ?? 1,
+    },
     data,
   );
   const settled = {
@@ -456,6 +461,7 @@ export function step(
             side: rig.jibSolution.side,
             phiDeg: rig.jibSolution.phiDeg,
             unfurled: rig.jibSolution.unfurled,
+            sheetedFor: rig.jibSolution.sheetedFor,
           },
           data,
         );

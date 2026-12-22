@@ -151,7 +151,7 @@
 | reduce-sail.steps.main-in.goal | Roll the main in to between 50 and 65 %. | Закрутите грот до значения от 50 до 65 %. |
 | reduce-sail.steps.main-in.how | {lines}, set Mainsail out to 60 %. | {lines} поставьте «Грот наружу» на 60 %. |
 | reduce-sail.steps.settle.goal | Trim the main until it reads Good, with less than 20° of heel. | Выбирайте шкот грота, пока он не станет «Хорошо», при крене меньше 20°. |
-| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. (A partly rolled jib reads Stalled in the app at any sheet: leave its sheet at about 75 %.) | {lines} поставьте «Гика-шкот» примерно на 35 % и продержите 10 секунд. (Частично закрученный стаксель в приложении показывает «Срыв потока» при любом шкоте: оставьте его шкот около 75 %.) |
+| reduce-sail.steps.settle.how | {lines}, set Main sheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %. | {lines} поставьте «Гика-шкот» примерно на 35 % и продержите 10 секунд. Уменьшенный стаксель тоже показывает «Хорошо», если его шкот стоит примерно на 75 %. |
 | reduce-sail.mistakes.overpowered.name | heeling too far | слишком большой крен |
 | reduce-sail.mistakes.overpowered.what | She heeled too far (more than 25°). | Яхта накренилась слишком сильно (больше 25°). |
 | reduce-sail.mistakes.overpowered.why | Too much sail for this wind, or the main sheet trimmed too far. | Слишком много парусов для такого ветра или шкот грота выбран слишком туго. |

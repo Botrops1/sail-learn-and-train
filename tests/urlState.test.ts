@@ -280,13 +280,16 @@ describe('URL state: the jib sheet hauled against a partly furled jib (M3 → M4
     store.dispatch({ type: 'setControls', values: { ctl_jib_furl: 40 } });
     settle(store, 6);
     store.dispatch({ type: 'setControls', values: { ctl_jib_sheet: 30 } });
-    return settle(store, 4);
+    return settle(store, 9);
   }
 
-  it('the state itself: the jib stays at 40 % and the sheet fights the furling line', () => {
+  it('PT-84 the state itself: the jib stays at 40 % and its sheet trims it', () => {
     const state = hauledAgainstFurl();
     expect(state.rig.jibSolution.unfurled).toBeCloseTo(0.4, 9);
-    expect(state.rig.jibSolution.sheet.state).toBe('fighting');
+    expect(state.rig.jibSolution.sheet.state).toBe('taut');
+    // The same setting gives the smaller jib the full one's angle.
+    const full = parseUrlState('?js=30&jf=100&held=1').rig.jibSolution;
+    expect(Math.abs(state.rig.jibSolution.headingDeg)).toBeCloseTo(Math.abs(full.headingDeg), 1);
     expect(state.rig.jibSolution.furlBlocked).toBe(false);
   });
 
@@ -318,6 +321,15 @@ describe('URL state: the jib sheet hauled against a partly furled jib (M3 → M4
     expect(jibReachedParam(parseUrlState('?js=30&jf=40'))).toBeNull();
     expect(jibReachedParam(parseUrlState('?js=100&jf=40'))).toBeNull();
     expect(serializeUrlState(parseUrlState('?js=0&jf=0'))).not.toContain('jr=');
+  });
+
+  it('while a reefed jib rolls out again the link never says jr=100', () => {
+    const store = createStore(hauledAgainstFurl());
+    store.dispatch({ type: 'setControls', values: { ctl_jib_furl: 100 } });
+    for (let i = 0; i < 30; i += 1) {
+      store.dispatch({ type: 'step', dt: 0.1 });
+      expect(jibReachedParam(store.getState())).toBeNull();
+    }
   });
 
   it('a jr below "Jib out" or out of range is ignored', () => {

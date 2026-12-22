@@ -176,7 +176,7 @@
   "jib.hint": "Die Fockschot läuft zu einem Schlitten auf einer kurzen Schiene vor dem Mast. Der Schlitten gleitet von selbst auf die windabgewandte Seite, so wechselt die Fock ohne Arbeit die Seite. Einrollen rollt die Fock um das Vorstag (den Draht zum Bug): ihr Schothorn wandert nach vorn, deshalb muss die Schot gefiert werden. Bei 100 % ist die Schot losgeworfen und die Fock kann ganz eingerollt werden.",
   "debug.carZ": "Car z",
   "jib.carMiddle": "Schlitten in der Mitte seiner Schiene",
-  "jib.sheetReleased": "Schot losgeworfen (100 %): sie läuft aus, während die Fock einrollt, dadurch killt die Fock",
+  "jib.sheetReleased": "Schot losgeworfen (100 %): sie läuft aus, während die Fock einrollt, dadurch killt die Fock. Um mit der kleineren Fock zu segeln, holen Sie die Schot wieder dicht",
   "jib.sheetFightsFurl": "Die Fock ist weiter eingerollt, als diese Schot zulässt: die Schot zieht gegen die Rollreffleine. Fieren Sie die Schot auf 100 %, oder rollen Sie die Fock aus.",
   "jib.windShadow": "Bei Wind von hinten würde das Großsegel der Fock den Wind nehmen und die Fock würde zusammenfallen. Die App zeigt das in einem späteren Schritt.",
   "control.wheel": "Steuerrad",

@@ -988,7 +988,8 @@ try {
       }
       if (scene.settings) await openSettings(page);
       if (scene.sheet) await setSheet(page, scene.sheet);
-      if (scene.open) {
+      // Only the phone's strips fold these; the console has none.
+      if (scene.open && (await isStacked(page))) {
         await page.locator(`.rope-strip > :not([hidden]) ${scene.open} summary`).click();
       }
       for (const id of scene.click ?? []) await page.getByTestId(id).click();
