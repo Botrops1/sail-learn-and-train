@@ -441,7 +441,7 @@ export const SCENE = {
   /** The real marina's and the old town's shore (`realShore.ts`). */
   realShore: {
     quay: { colour: '#ddd2bd', belowM: 1.2 },
-    palms: { everyM: 15, inlandM: 4.6, heightM: 7, minPieceM: 60 },
+    palms: { everyM: 19, inlandM: 4.6, heightM: 7, minPieceM: 60 },
     castle: {
       colour: '#e3d3ae',
       towerColour: '#eee0c0',
