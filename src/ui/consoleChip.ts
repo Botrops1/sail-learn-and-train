@@ -47,6 +47,11 @@ export function createConsoleChip(row: HTMLElement, view: ConsoleView): HTMLButt
   chip.addEventListener('click', () => view.setShown(!view.shown()));
   view.onShownChange(sync);
   sync();
-  row.insertBefore(chip, row.querySelector('[data-testid="settings-button"]'));
+  // Before the speaker, which stays next to the gear (M87).
+  row.insertBefore(
+    chip,
+    row.querySelector('[data-testid="sound-chip"]') ??
+      row.querySelector('[data-testid="settings-button"]'),
+  );
   return chip;
 }
