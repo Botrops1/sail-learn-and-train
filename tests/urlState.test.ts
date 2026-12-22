@@ -933,7 +933,7 @@ describe('the area in the link (PHASE_REAL_AREA_SPEC 6.4)', () => {
       expect(state.boat.headingDeg).toBe(90);
       expect(state.engine.running).toBe(true);
       expect(state.engine.leverPct).toBe(0);
-      expect(state.sea.setting).toBe('sheltered');
+      expect(state.sea.setting).toBe('auto');
       expect(state.controls.ctl_main_furl).toBe(0);
       expect(state.controls.ctl_jib_furl).toBe(0);
     });

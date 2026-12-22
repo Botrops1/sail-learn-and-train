@@ -1,5 +1,5 @@
 import { sailingInPlace } from './activity';
-import { isRealArea } from '../model/area';
+import { area, isRealArea, type AreaId } from '../model/area';
 import { createScene, type SceneView } from '../render3d/scene';
 import { createCameraChip, createViewBottom } from '../ui/cameraChip';
 import { createHelmViews } from '../ui/helmViews';
@@ -44,7 +44,8 @@ import { createStepCard } from '../ui/stepCard';
 import { createExerciseBar } from '../ui/exerciseBar';
 import { twaSignedDeg } from '../model/exercises';
 import { mpsToKn } from '../model/angles';
-import { boat, boatId, isDinghy } from '../model/boat';
+import { boat, boatId, hasFeature, isDinghy } from '../model/boat';
+import { startPlaceKey } from './areaStore';
 import { isTimeLapseScale } from '../model/timeScale';
 import { WATCH_AFTER_RELOAD, createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
@@ -67,7 +68,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const firstSearch = window.location.search;
   // The language first: every element below is built once with t() (PHASE4_SPEC 9.3).
   const initial = parseUrlState(
-    window.location.search,
+    // With no link the real area opens in its marina (owner, 2026-12-22).
+    firstSearch.replace(/^\?/, '') === '' && isRealArea() && hasFeature('harbour')
+      ? `?ar=${area.id}${startPlaceKey(area.id as AreaId)}`
+      : firstSearch,
     defaultDetail(window.screen.width, window.screen.height),
   );
   setLanguage(initial.settings.language);

@@ -570,6 +570,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Bølger vugger båten: seilene kjenner vuggingen og slår, bølger bakfra på skrå slår baugen av kurs, og bølger forfra bremser den. |
 | waves.statusFlat | Flat water: no waves. | Flatt vann: ingen bølger. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Nesten flatt: vinden er for svak til å lage bølger. |
+| waves.auto | Automatic | Automatisk |
+| waves.statusTiny | Hardly any waves. | Nesten ingen bølger. |
+| waves.fetch | The wind reaches you over {km} km of open water. | Vinden når deg over {km} km åpent vann. |
 | sky.label | Sky | Himmel |
 | sky.auto | Automatic | Automatisk |
 | sky.clear | Clear | Klart |
@@ -754,6 +757,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | area.credits | Map data: {credits}. | Kartdata: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Bare for øving, ikke for navigasjon: dybdene og merkene er omtrentlige. |
 | place.trogir.trogir | Trogir | Trogir |
+| place.trogir.aci | Trogir marina (ACI) | Trogir marina (ACI) |
+| place.trogir.aci.status | Tied up opposite Trogir's old town. Let go of the lines, motor out between the piers and turn left into the channel: the red buoys stay on your right, the green beacons on your left, all the way to open water. | Fortøyd rett overfor gamlebyen i Trogir. Kast loss, gå for motor ut mellom bryggene og sving til venstre inn i kanalen: de røde bøyene holdes til høyre og de grønne merkene til venstre, helt ut i åpent vann. |
 | place.trogir.channel | Split channel | Splitkanalen |
 | place.trogir.saldun | Saldun bay (Čiovo) | Saldun-bukta (Čiovo) |
 | place.trogir.necujam | Nečujam bay (Šolta) | Nečujam-bukta (Šolta) |

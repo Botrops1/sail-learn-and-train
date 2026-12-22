@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { mpsToKn, smoothstep } from '../model/angles';
+import { DEG, mpsToKn, smoothstep } from '../model/angles';
 import { boat } from '../model/boat';
 import { modulo } from '../model/mapFrame';
 import { requirePartId } from '../model/registry';
 import type { Detail } from '../model/settings';
-import { elevation, type WaveTrain } from '../model/waves';
+import { elevation, significantHeightM, type WaveTrain } from '../model/waves';
+import { drawnSurface, drawnWaves, type DrawnWave } from './seaChop';
 import {
   gustAt,
   gustProfile,
@@ -263,7 +264,8 @@ export function buildWaterSurface(
   buildOuter();
 
   let lastShift = { x: 0, z: 0 };
-  let lastTrains: readonly WaveTrain[] = [];
+  let waves: DrawnWave[] = [];
+  const drawn: [number, number, number] = [0, 0, 0];
   let lastPhases: readonly number[] = [];
   const fadeAt = (x: number, z: number) =>
     1 - smoothstep(fadeStart, half, Math.max(Math.abs(x), Math.abs(z)));
@@ -290,7 +292,6 @@ export function buildWaterSurface(
         sea.stormShare * smoothstep(sea.stormFromKn, sea.stormToKn, state.wind.twsKn);
       paint.uRain.value.set(weather?.rain ?? 0, modulo(state.rig.timeS, 900));
       lastShift = shift;
-      lastTrains = trains;
       lastPhases = state.boat.waves.phases;
       // The ripples grow with the wind (M10): TWS / 12 kn, between 0.3 and 2.
       const scale = Math.min(
@@ -391,13 +392,19 @@ export function buildWaterSurface(
         inner.geometry.getAttribute('position').needsUpdate = true;
         inner.geometry.getAttribute('normal').needsUpdate = true;
       }
-      const rows = trains.map((train, j) => ({
-        a: train.amplitudeM,
-        k: train.k,
-        dE: train.dirEast,
-        dN: train.dirNorth,
-        phase: lastPhases[j] ?? 0,
-      }));
+      // The shortest wave the mesh can carry: four cells.
+      waves = drawnWaves(trains, lastPhases, state.boat, state.rig.timeS, 4 * cell);
+      paint.uRough.value = smoothstep(
+        SCENE.seaChop.roughM[0],
+        SCENE.seaChop.roughM[1],
+        significantHeightM(trains),
+      );
+      const [streaksFrom, streaksTo] = SCENE.seaChop.streaksKn;
+      paint.uStreaks.value.set(
+        Math.cos(windDir * DEG),
+        Math.sin(windDir * DEG),
+        heights ? smoothstep(streaksFrom, streaksTo, windKn) : 0,
+      );
       if (heights) flat = false;
       // Without waves the inner colours only change with the wind, as the outer ones do.
       const innerColoursChange = heights || coloursStale || windChanged || profile !== null;
@@ -412,18 +419,12 @@ export function buildWaterSurface(
             const i = (iz * perSide + ix) * 3;
             let eta = 0;
             if (heights) {
-              let slopeEast = 0;
-              let slopeNorth = 0;
-              for (const r of rows) {
-                const arg = r.phase + r.k * (r.dE * east + r.dN * north);
-                eta += r.a * Math.cos(arg);
-                const slope = r.a * r.k * Math.sin(arg);
-                slopeEast -= slope * r.dE;
-                slopeNorth -= slope * r.dN;
-              }
-              innerPositions[i + 1] = f * eta;
-              const nx = -f * slopeNorth;
-              const nz = -f * slopeEast;
+              drawnSurface(waves, east, north, drawn);
+              // White horses keep to the model's waves.
+              eta = elevation(trains, lastPhases, east, north);
+              innerPositions[i + 1] = f * drawn[0];
+              const nx = -f * drawn[2];
+              const nz = -f * drawn[1];
               const length = Math.hypot(nx, 1, nz);
               innerNormals[i] = nx / length;
               innerNormals[i + 1] = 1 / length;
@@ -463,7 +464,8 @@ export function buildWaterSurface(
       const x = dNorthM - lastShift.x;
       const z = dEastM - lastShift.z;
       if (Math.max(Math.abs(x), Math.abs(z)) >= half) return 0;
-      return fadeAt(x, z) * elevation(lastTrains, lastPhases, dEastM, dNorthM);
+      drawnSurface(waves, dEastM, dNorthM, drawn);
+      return fadeAt(x, z) * drawn[0];
     },
   };
 }

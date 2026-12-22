@@ -6,13 +6,11 @@ import {
   marinaBounds,
   marinaGeometry,
   type MarinaGeometry,
-  type MooredYacht,
   type Rect,
 } from '../model/marina';
 import { requirePartId } from '../model/registry';
 import { harbourTexture, metreUvs } from './harbourTextures';
-import { cylinderBetween, mooredYachtGeometry, type YachtPaint } from './mooredYacht';
-import { townNight } from './facade';
+import { createMooredYachts } from './mooredYachts';
 import { SCENE } from './sceneConfig';
 
 export interface Marina {
@@ -20,35 +18,6 @@ export interface Marina {
   object: THREE.Group;
   /** Moves the group to the boat, rebuilds the yachts when the layout or traffic changed, hides the marina when far. */
   update(state: AppState): void;
-}
-
-/** At night some of the moored yachts have a light on behind the cabin's windows. */
-function lightSomeCabins(material: THREE.MeshStandardMaterial): void {
-  const n = SCENE.night;
-  const lamp = { value: new THREE.Color(n.cabin.colour).multiplyScalar(n.cabin.atRest) };
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uTownNight: townNight, uCabinLamp: lamp });
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float pane;\nvarying float vLit;')
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vLit = 0.0;
-#ifdef USE_INSTANCING
-vLit = pane * step(fract(sin(dot(floor(instanceMatrix[3].xz * 2.0), vec2(12.9898, 78.233))) * 437.585), ${n.yachtsLit.toFixed(2)});
-#endif`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nuniform float uTownNight;\nuniform vec3 uCabinLamp;\nvarying float vLit;',
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uCabinLamp * vLit * uTownNight;',
-      );
-  };
-  material.customProgramCacheKey = () => 'moored-yacht';
 }
 
 /**
@@ -88,13 +57,7 @@ export function buildMarina(areaData: AreaData = area): Marina {
     roughness: 0.6,
   });
   const berthMaterial = new THREE.MeshStandardMaterial({ color: h.berthColour, roughness: 0.7 });
-  const yachtMaterial = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
-    vertexColors: true,
-    roughness: 0.4,
-    side: THREE.DoubleSide,
-  });
-  lightSomeCabins(yachtMaterial);
+  const moored = createMooredYachts();
 
   const m = marinaOf(areaData);
   let bounds: Rect = marinaBounds(marinaGeometry('medium', 'half', areaData));
@@ -212,8 +175,13 @@ export function buildMarina(areaData: AreaData = area): Marina {
     );
     add(stripe, quayId, layoutGroup);
 
-    buildYachts(geometry.yachts);
-    buildBowLines(geometry.yachts);
+    for (const mesh of moored.yachts(geometry.yachts)) {
+      add(mesh, yachtId, layoutGroup);
+      // Her shadow would only fall on the water beside her: not worth drawing every yacht twice.
+      mesh.castShadow = false;
+    }
+    const lines = moored.bowLines(geometry.yachts);
+    if (lines) add(lines, lazyLineId, layoutGroup);
     meshes = [];
     layoutGroup.traverse((node) => {
       if (node !== layoutGroup) meshes.push(node);
@@ -225,102 +193,6 @@ export function buildMarina(areaData: AreaData = area): Marina {
   /** The arrow shows in the marina only, when the marina is near and the Place section's box is ticked. */
   const showArrow = () => {
     for (const mesh of arrowMeshes) mesh.visible = shown && arrowOn;
-  };
-
-  /** The moored yachts: one instanced mesh per yacht type (length and beam), each type in its own colours. */
-  const buildYachts = (yachts: MooredYacht[]) => {
-    const byType = new Map<string, MooredYacht[]>();
-    for (const yacht of yachts) {
-      const key = `${yacht.lengthM}/${yacht.beamM}`;
-      byType.set(key, [...(byType.get(key) ?? []), yacht]);
-    }
-    const matrix = new THREE.Matrix4();
-    const { paints } = h.yacht;
-    for (const [type, group] of [...byType.values()].entries()) {
-      const first = group[0] as MooredYacht;
-      const mesh = new THREE.InstancedMesh(
-        mooredYachtGeometry(first.lengthM, first.beamM, paints[type % paints.length] as YachtPaint),
-        yachtMaterial,
-        group.length,
-      );
-      group.forEach((yacht, i) => {
-        // Local x (towards the bow) → (north, east) = (cos h, sin h); local z (starboard) →
-        // (−sin h, cos h); the scene's x is north and z is east.
-        const heading = (yacht.berth.headingDeg * Math.PI) / 180;
-        const c = Math.cos(heading);
-        const s = Math.sin(heading);
-        matrix.set(
-          c,
-          0,
-          -s,
-          yacht.berth.sternNorthM,
-          0,
-          1,
-          0,
-          0,
-          s,
-          0,
-          c,
-          yacht.berth.centreEastM,
-          0,
-          0,
-          0,
-          1,
-        );
-        mesh.setMatrixAt(i, matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-      add(mesh, yachtId, layoutGroup);
-      // Her shadow would only fall on the water beside her: not worth drawing every yacht twice.
-      mesh.castShadow = false;
-    }
-  };
-
-  /** M74: every moored yacht's bow line, one instanced mesh: a thin rod from her bow ahead and down at 45° (owner, PR 157). */
-  const bowLineMaterial = new THREE.MeshStandardMaterial({
-    color: h.bowLine.colour,
-    roughness: 0.9,
-  });
-  const buildBowLines = (yachts: MooredYacht[]) => {
-    if (yachts.length === 0) return;
-    const { runM, radiusM } = h.bowLine;
-    const deckY = h.hullAboveM;
-    const rod = cylinderBetween(
-      new THREE.Vector3(0, deckY, 0),
-      new THREE.Vector3(runM, deckY - runM, 0),
-      radiusM,
-      4,
-    );
-    const mesh = new THREE.InstancedMesh(rod, bowLineMaterial, yachts.length);
-    const matrix = new THREE.Matrix4();
-    yachts.forEach((yacht, i) => {
-      const heading = (yacht.berth.headingDeg * Math.PI) / 180;
-      const c = Math.cos(heading);
-      const s = Math.sin(heading);
-      matrix.set(
-        c,
-        0,
-        -s,
-        yacht.berth.sternNorthM + yacht.lengthM * c,
-        0,
-        1,
-        0,
-        0,
-        s,
-        0,
-        c,
-        yacht.berth.centreEastM + yacht.lengthM * s,
-        0,
-        0,
-        0,
-        1,
-      );
-      mesh.setMatrixAt(i, matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-    add(mesh, lazyLineId, layoutGroup);
   };
 
   return {

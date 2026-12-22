@@ -1,13 +1,14 @@
 import './style.css';
 import { useArea, type AreaData } from './model/area';
 import type { RealLandData } from './model/landObjects';
+import type { RealHarbourData } from './model/realHarbour';
 import { builtInBoat, useBoat } from './model/boat';
 import { startAreaId } from './app/areaStore';
 import { startBoatId, storedBoats } from './app/boatStore';
 
 // The boat and the area are put in place before the app's modules are loaded (PHASE8_SPEC 16.3,
 // PHASE_REAL_AREA_SPEC 4.2): several of them read the boat when they load. The real area's file
-// and its land objects' file are chunks of their own, loaded only there. Nothing else is imported here.
+// and its land objects' and piers' files are chunks of their own, loaded only there. Nothing else is imported here.
 const host = document.getElementById('app');
 const areaId = startAreaId(window.location.search);
 const id = startBoatId(window.location.search);
@@ -20,9 +21,13 @@ void (
     ? Promise.all([
         import('../content/areas/trogir.json'),
         import('../content/areas/trogir-land.json'),
-      ]).then(([file, land]) => {
+        import('../content/areas/trogir-harbour.json'),
+      ]).then(([file, land, harbour]) => {
         const data = file.default as unknown as AreaData;
-        if (data.real) data.real.land = land.default as unknown as RealLandData;
+        if (data.real) {
+          data.real.land = land.default as unknown as RealLandData;
+          data.real.harbour = harbour.default as unknown as RealHarbourData;
+        }
         useArea(data);
       })
     : Promise.resolve()

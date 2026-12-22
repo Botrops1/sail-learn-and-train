@@ -570,6 +570,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Wellen bewegen das Boot: Die Segel spüren das Schaukeln und flattern, Wellen schräg von achtern drücken den Bug vom Kurs ab, und Wellen von vorn bremsen es. |
 | waves.statusFlat | Flat water: no waves. | Glattes Wasser: keine Wellen. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Fast glatt: Der Wind ist zu schwach, um Wellen zu machen. |
+| waves.auto | Automatic | Automatisch |
+| waves.statusTiny | Hardly any waves. | Kaum Wellen. |
+| waves.fetch | The wind reaches you over {km} km of open water. | Der Wind kommt über {km} km offenes Wasser zu dir. |
 | sky.label | Sky | Himmel |
 | sky.auto | Automatic | Automatisch |
 | sky.clear | Clear | Klar |
@@ -754,6 +757,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | area.credits | Map data: {credits}. | Kartendaten: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Nur zum Üben, nicht zur Navigation: Tiefen und Seezeichen sind ungefähr. |
 | place.trogir.trogir | Trogir | Trogir |
+| place.trogir.aci | Trogir marina (ACI) | Marina Trogir (ACI) |
+| place.trogir.aci.status | Tied up opposite Trogir's old town. Let go of the lines, motor out between the piers and turn left into the channel: the red buoys stay on your right, the green beacons on your left, all the way to open water. | Festgemacht gegenüber der Altstadt von Trogir. Leinen los, unter Motor zwischen den Stegen hinaus und links in den Kanal: Die roten Bojen bleiben rechts, die grünen Baken links, bis ins offene Wasser. |
 | place.trogir.channel | Split channel | Kanal von Split |
 | place.trogir.saldun | Saldun bay (Čiovo) | Bucht Saldun (Čiovo) |
 | place.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |

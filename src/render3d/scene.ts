@@ -44,7 +44,9 @@ import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
 import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
+import { placeKind } from '../model/places';
 import { buildLandObjects } from './landObjects';
+import { buildRealPiers } from './realPiers';
 import { buildMooringLines } from './mooringLines';
 import { buildCrew, type CrewModel } from './people/crew';
 import { buildMarks } from './marks';
@@ -246,6 +248,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(seabed.object);
   const landObjects = buildLandObjects();
   if (!madeUp) world.group.add(landObjects.object);
+  const realPiers = buildRealPiers();
+  if (!madeUp) world.group.add(realPiers.object);
   const seamarks = buildSeamarks();
   if (!madeUp) world.group.add(seamarks.object);
   const bay = buildBay();
@@ -281,7 +285,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     marks.object,
     ...(madeUp
       ? [marina.object, harbourDetail.object, bay.object, bayPlants.object]
-      : [seamarks.object]),
+      : [seamarks.object, realPiers.object]),
   ]);
   let finish: Finish | undefined;
   const sizeExtras = () => {
@@ -294,13 +298,14 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const rig = createCameraRig(renderer.domElement);
   const camera = rig.camera;
   rig.setHelmView(store.getState().camera.helm, false);
+  rig.setBerthView(!madeUp && placeKind(store.getState().harbour.place) === 'marina');
   rig.goTo(store.getState().camera.preset, false);
   rig.onUserMove(() => store.dispatch({ type: 'setCameraPreset', preset: 'free' }));
 
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
     seabed.object,
-    ...(madeUp ? [] : [landObjects.object, seamarks.object]),
+    ...(madeUp ? [] : [landObjects.object, seamarks.object, realPiers.object]),
     ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
@@ -689,6 +694,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
 
   store.subscribe((state, previous) => {
     const preset = state.camera.preset;
+    if (state.harbour.place !== previous.harbour.place) {
+      rig.setBerthView(!madeUp && placeKind(state.harbour.place) === 'marina');
+    }
     // M64: a new Helm view. Coming to Helm from another preset: stored first, the preset's own glide runs;
     // a change that also leaves Helm (reset, load, back): only stored; otherwise it turns on the spot.
     if (state.camera.helm !== previous.camera.helm) {
@@ -1201,6 +1209,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
       seabed.update(state);
       if (!madeUp) landObjects.update(state, seabed.realGround());
+      if (!madeUp) realPiers.update(state);
       if (!madeUp) seamarks.update(state, water.heightAt, elevationDeg);
       exerciseTarget.update(state);
       mooringLines.update(state, ropeView);

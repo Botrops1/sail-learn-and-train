@@ -570,6 +570,9 @@
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Волны качают яхту: паруса чувствуют качку и дёргаются, волны сзади под углом сбивают нос с курса, а волны спереди замедляют её. |
 | waves.statusFlat | Flat water: no waves. | Гладкая вода: волн нет. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Почти гладко: ветер слишком слабый, чтобы поднять волны. |
+| waves.auto | Automatic | Авто |
+| waves.statusTiny | Hardly any waves. | Волн почти нет. |
+| waves.fetch | The wind reaches you over {km} km of open water. | Ветер идёт к вам над открытой водой: {km} км. |
 | sky.label | Sky | Небо |
 | sky.auto | Automatic | Авто |
 | sky.clear | Clear | Ясно |
@@ -754,6 +757,8 @@
 | area.credits | Map data: {credits}. | Картографические данные: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Только для обучения, не для навигации: глубины и знаки приблизительны. |
 | place.trogir.trogir | Trogir | Трогир |
+| place.trogir.aci | Trogir marina (ACI) | Марина Трогира (ACI) |
+| place.trogir.aci.status | Tied up opposite Trogir's old town. Let go of the lines, motor out between the piers and turn left into the channel: the red buoys stay on your right, the green beacons on your left, all the way to open water. | Яхта стоит на швартовах напротив старого города. Отдайте швартовы, выйдите под мотором между пирсами и поверните налево в канал: красные буи остаются справа, зелёные знаки — слева, до самой открытой воды. |
 | place.trogir.channel | Split channel | Сплитский канал |
 | place.trogir.saldun | Saldun bay (Čiovo) | Бухта Салдун (Чиово) |
 | place.trogir.necujam | Nečujam bay (Šolta) | Бухта Нечуям (Шолта) |

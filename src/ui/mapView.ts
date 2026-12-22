@@ -17,6 +17,7 @@ import {
 import { depthAt } from '../model/seabed';
 import { buoyOffsets, gustAt, gustProfile } from '../model/windOnWater';
 import { pointOfSail, pointOfSailArcs } from '../model/pointsOfSail';
+import { realHarbour } from '../model/realHarbour';
 import { requirePartId } from '../model/registry';
 import type { SeamarkKind } from '../model/realArea';
 import { markPartId } from '../model/seamarks';
@@ -507,6 +508,13 @@ export function pickMap(
   }
   // The marina (M42): a light, a building, the breakwater (M73), a moored yacht, then the quay,
   // the wall and the pontoon, and last the land behind the quay.
+  const real = realHarbourScreen(state, view);
+  if (real) {
+    const on = (outlines: ScreenPoint[][]) => outlines.some((o) => containsPoint(o, x, y));
+    if (on(real.yachts)) return requirePartId('env_moored_yacht');
+    if (on(real.piers)) return requirePartId('env_quay');
+    if (on(real.breakwater)) return requirePartId('env_breakwater');
+  }
   const marina = marinaScreen(state, view);
   if (marina) {
     if (marina.lights.some((light) => Math.hypot(x - light.x, y - light.y) <= 6)) {
@@ -1025,6 +1033,73 @@ function tracePath(ctx: CanvasRenderingContext2D, points: readonly ScreenPoint[]
   ctx.closePath();
 }
 
+/** The real area's piers and moored yachts on the screen, or null where there are none near. */
+function realHarbourScreen(state: AppState, view: MapViewport) {
+  const harbour = realHarbour(state.harbour.traffic);
+  if (!harbour) return null;
+  const reachM = (Math.hypot(view.widthPx, view.heightPx) / 2) * view.metresPerPx;
+  const near = (outline: readonly [number, number][]) => {
+    const [east, north] = outline[0] as [number, number];
+    return (
+      Math.hypot(east - view.centreEastM, north - view.centreNorthM) <= reachM + REAL_PIER_REACH_M
+    );
+  };
+  const screen = (outline: readonly [number, number][]) =>
+    outline.map(([east, north]) => mapToScreen(east, north, view));
+  const parts = harbour.parts.filter((p) => near(p.polygon));
+  return {
+    harbour,
+    piers: parts.filter((p) => p.kind !== 'breakwater').map((p) => screen(p.polygon)),
+    breakwater: parts.filter((p) => p.kind === 'breakwater').map((p) => screen(p.polygon)),
+    yachts: harbour.yachts.filter((y) => near(y.outline)).map((y) => screen(y.outline)),
+  };
+}
+
+/** The longest pier piece: a piece whose first corner is further off the screen than this is not on it. */
+const REAL_PIER_REACH_M = 480;
+
+/** The real marina: the piers, the moored yachts and our berth outlined in yellow. */
+function drawRealHarbour(
+  ctx: CanvasRenderingContext2D,
+  state: AppState,
+  view: MapViewport,
+  mini: boolean,
+): void {
+  const screen = realHarbourScreen(state, view);
+  if (!screen) return;
+  ctx.lineJoin = 'round';
+  ctx.setLineDash([]);
+  ctx.lineWidth = mini ? 0.5 : 1;
+  const fill = (outlines: ScreenPoint[][], colour: string, edge: string) => {
+    ctx.fillStyle = colour;
+    ctx.strokeStyle = edge;
+    for (const outline of outlines) {
+      tracePath(ctx, outline);
+      ctx.fill();
+      ctx.stroke();
+    }
+  };
+  fill(screen.breakwater, COLOURS.breakwater, COLOURS.breakwater);
+  fill(screen.piers, COLOURS.quay, COLOURS.quayEdge);
+  fill(screen.yachts, COLOURS.yacht, COLOURS.yachtEdge);
+  if (state.harbour.place !== 'aci') return;
+  const { west, east } = screen.harbour.ourRings;
+  const h = (screen.harbour.ourBerth.headingDeg * Math.PI) / 180;
+  const [oe, on] = [Math.sin(h) * OUR_BERTH_LENGTH_M, Math.cos(h) * OUR_BERTH_LENGTH_M];
+  tracePath(
+    ctx,
+    (
+      [west, east, [east[0] + oe, east[1] + on], [west[0] + oe, west[1] + on]] as [number, number][]
+    ).map(([e, n]) => mapToScreen(e, n, view)),
+  );
+  ctx.strokeStyle = COLOURS.ourBerth;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+/** How far the yellow outline of our berth reaches out from the pier. */
+const OUR_BERTH_LENGTH_M = 17;
+
 /** The dashed magenta outline of the exercise step's target (PHASE10_SPEC 16.5). */
 export function drawExerciseTarget(
   ctx: CanvasRenderingContext2D,
@@ -1066,6 +1141,7 @@ export function drawHarbour(
   view: MapViewport,
   mini = false,
 ): void {
+  drawRealHarbour(ctx, state, view, mini);
   const marina = marinaScreen(state, view);
   if (!marina) return;
   const { geometry } = marina;

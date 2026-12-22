@@ -334,3 +334,54 @@ describe("PT-46 the sun's path", () => {
     expect(length(6, 1) - length(12, 21)).toBeGreaterThan(5);
   });
 });
+
+describe('PT-82 and PT-83 driven by the waves', () => {
+  /** Speeds in knots from 60 s to 180 s, and the slams felt, on a held heading. */
+  const sailed = (
+    windDir: number,
+    windKn: number,
+    sea: 'flat' | 'coastal' | 'open',
+    ms: number,
+  ) => {
+    const speeds: number[] = [];
+    let slams = 0;
+    run(
+      initialState({
+        sea,
+        controls: {
+          ctl_wind_dir: windDir,
+          ctl_wind_speed: windKn,
+          ctl_mainsheet: ms,
+          ctl_jib_sheet: ms,
+        },
+        boat: { mode: 'sailing' },
+      }),
+      180,
+      30,
+      (s, t) => {
+        if (t >= 60) {
+          speeds.push(mpsToKn(s.boat.speedMps));
+          if (s.boat.waves.slam.agoS < 1 / 30) slams += 1;
+        }
+        return s;
+      },
+    );
+    return { swing: Math.max(...speeds) - Math.min(...speeds), mean: mean(speeds), slams };
+  };
+
+  it('PT-82 running before big waves she speeds up down each face and slows on its back', () => {
+    const open = sailed(180, 20, 'open', 90);
+    const flat = sailed(180, 20, 'flat', 90);
+    expect(open.swing).toBeGreaterThan(2);
+    expect(open.swing).toBeLessThan(6);
+    expect(flat.swing).toBeLessThan(0.05);
+    // Up and down again: on average she is no faster for it.
+    expect(Math.abs(open.mean - flat.mean)).toBeLessThan(0.4);
+  });
+
+  it('PT-83 she slams sailing into the waves, not running before them or in flat water', () => {
+    expect(sailed(45, 25, 'coastal', 20).slams).toBeGreaterThan(0);
+    expect(sailed(180, 25, 'coastal', 90).slams).toBe(0);
+    expect(sailed(45, 25, 'flat', 20).slams).toBe(0);
+  });
+});

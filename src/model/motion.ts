@@ -32,6 +32,7 @@ import {
   initialWaveMotion,
   rigMotion,
   stepWaveMotion,
+  surgeMps2,
   waveYawDeg,
   type WaveMotion,
 } from './waveMotion';
@@ -232,8 +233,13 @@ export function stepBoat(
   let report: MotionReport | undefined;
   const hits = new Map<string, ContactHit>();
   for (let i = 0; i < count; i += 1) {
-    if (!held) waves = stepWaveMotion(waves, trains, speedMps, headingDeg, h, data);
     const twaDeg = wrap180(inputs.windDirDeg - headingDeg);
+    if (!held) {
+      waves = stepWaveMotion(waves, trains, speedMps, headingDeg, h, data);
+      if (waves.slam.agoS === 0) {
+        speedMps *= 1 - data.physics.waveResponse.slam.speedLoss * waves.slam.strength;
+      }
+    }
     // Forces from outside, with the boat as it stands now (M40).
     const ext =
       !held && inputs.external
@@ -324,7 +330,7 @@ export function stepBoat(
     const waveResistance = addedResistanceN(speedMps, headingDeg, trains, data);
     const acceleration = (push - Math.sign(speedMps) * resistance.totalN - waveResistance) / mEff;
     const before = speedMps;
-    speedMps += acceleration * h;
+    speedMps += (acceleration + (trains.length > 0 ? surgeMps2(waves, data) : 0)) * h;
     if (before !== 0 && Math.sign(speedMps) !== Math.sign(before)) {
       // Crossed zero: she stops if the push cannot beat the resistance at the new speed.
       const after = hullResistance(

@@ -676,3 +676,23 @@ Done when the boat cannot leave the map, the notices show, and the owner signs o
 2. **First visit opens Trogir.** With no link and no area chosen on this device, the app opens the real area (`FIRST_VISIT_AREA_ID` in `areaStore.ts`). A link without `ar` still means the Adriatic practice waters, so every older link, exercise link, checklist link and browser check opens as before. A device that has chosen an area keeps it.
 3. **The welcome's "Watch the first exercise"** shows in the real area too: it reloads into the practice waters (no area stored) and starts the watch there, because the exercises exist only there (decision 7).
 4. **Questions of PR #336** (recommended; merging accepts them): the name *Location*; a device that never chose an area opens Trogir too; the welcome's Watch does not change the remembered area.
+
+## 13. The real marina (owner in chat, 2026-12-22)
+
+"I want to make better starting in marina, it should be based on real map data we collected and be interesting to navigate from." The first build of a real marina (section 1 left it out because the map has no berths).
+
+1. **Data.** `content/areas/trogir-harbour.json`: the centre lines of the ACI marina's piers (A to G, K, L), Marina Baotić's piers and breakwater, and Soline's, from the shore outwards. The area's build script never asked OpenStreetMap for piers; the servers did not answer on the day, so the lines were measured from an OpenStreetMap map view the owner supplied, laid over the stored coast. Check: the two charted green beacons stand within 6 m of the ends of piers B and E (`tests/realHarbour.test.ts`). Widths and heights are assumptions, marked in the file. To do when the servers answer: compare with the map's own `man_made=pier` lines.
+2. **Yachts and berths are made up.** They lie stern-to on both sides of a pier, 5.4 m a berth, by a fixed rule; *Other yachts* sets how many. Our berth: pier B, west side, 44 m out.
+3. **Start.** Place `aci` (kind `marina`): tied up by the two stern lines and the lazy line, fenders out, sails rolled away, engine in neutral, seen from over the pier. With no link the real area opens there, and so does a change of area; a link without `pl` still opens at the channel's entrance (4.2). The dinghy keeps the old start (she has no harbour gear).
+4. **The way out** (a test motors it): north between piers B and C, then west down the channel with the red buoys to starboard and the green beacons to port, about 5½ minutes to open water.
+5. **What people know Trogir by**: stone quays round the old town and along the marina, Kamerlengo castle in place of the map's plain building, and the cathedral's 47 m bell tower (Wikipedia, sources in the data file; shapes are cartoons).
+6. **Drawing.** Yachts further than 110 m (Low detail: 55 m) are plain shapes.
+
+## 14. Waves from the map (owner in chat, 2026-12-22)
+
+"The next thing we should check is big waves, how those are linked with weather conditions and how yacht behave on it."
+
+1. **Automatic** (`sea=auto`, only in the real area, where every place starts with it): the fetch of PT-39 is measured on the map (`src/model/fetch.ts`): the distance to the first land upwind, a mean over a fan of five directions within 40° of the wind, weighted by the cosine squared (assumption). The exact coast is used inside the data box, the coarse depth grid beyond it, and past its edge the area's open-sea fetch. The wave size follows from the same growth formula as before.
+2. It eases in over about 20 s (`waves.fetchLagS`, assumption). The status line under the Waves buttons says how many kilometres of water the wind has.
+3. A link that names a fixed setting keeps it. A real-area link without `sea` now opens with Automatic instead of the place's old fixed setting.
+4. Not in it: piers and breakwaters as shelter, waves that bend round headlands, shallow water, and swell from a wind elsewhere.

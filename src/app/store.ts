@@ -108,7 +108,11 @@ import {
   stepLines,
   type LineCode,
   type LinesState,
+  linesFromLink,
+  mooredLines,
+  mooringOf,
 } from '../model/mooringLines';
+import { realHarbour } from '../model/realHarbour';
 import { isPlace, placeKind, placeStart, solidAround, type PlaceId } from '../model/places';
 import { hasThruster, THRUSTERS_OFF, type ThrustDir, type ThrusterState } from '../model/thrusters';
 import { appendTrack, type TrackPoint } from '../model/track';
@@ -568,7 +572,10 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
   const patterned = windMode.mode !== 'steady';
   const engine = initialEngine(overrides.engine);
   // The sea first: a Sailing boat opens at the speed she settles at in these waves.
-  const sea = initialSea(overrides.sea ?? 'flat', wind);
+  const sea = initialSea(overrides.sea ?? 'flat', wind, {
+    eastM: overrides.boat?.eastM ?? 0,
+    northM: overrides.boat?.northM ?? 0,
+  });
   const boat = boatFor(
     controls,
     overrides.boat,
@@ -668,6 +675,24 @@ function withControls(controls: Controls, values: Partial<Controls>): Controls {
  * up (settings, mode, camera, wind, clock, Realistic mode) goes on unchanged; the selection, the
  * track, the thrusters and the alert history start again.
  */
+/**
+ * In the real marina she starts tied up in our berth: the two stern lines and the lazy line on,
+ * the fenders over the side. Everywhere else the state comes back as it is.
+ */
+export function tiedUp(state: AppState): AppState {
+  if (placeKind(state.harbour.place) !== 'marina' || !realHarbour(state.harbour.traffic)) {
+    return state;
+  }
+  const lines = linesFromLink(mooredLines(state.boat, state.harbour), state.boat, state.harbour);
+  return {
+    ...state,
+    // The view from the pier: from the side the neighbours would hide her.
+    camera: { ...state.camera, preset: 'free' },
+    harbour: { ...state.harbour, fendersOut: true },
+    lines: { ...NO_LINES, lines },
+  };
+}
+
 function inPlace(state: AppState, placed: HarbourState): AppState {
   // The fenders keep their place (out or in the locker); the ones torn off come back (M43).
   const harbour: HarbourState = {
@@ -682,7 +707,7 @@ function inPlace(state: AppState, placed: HarbourState): AppState {
   const controls = marina
     ? { ...state.controls, ctl_main_furl: 0, ctl_jib_furl: 0, ctl_jib_sheet: 100, ctl_rudder: 0 }
     : state.controls;
-  return initialState({
+  const placedState = initialState({
     controls,
     camera: state.camera,
     settings: state.settings,
@@ -704,6 +729,7 @@ function inPlace(state: AppState, placed: HarbourState): AppState {
     },
     autopilot: { mode: 'off', targetDeg: start.headingDeg, integralDeg: 0 },
   });
+  return tiedUp(placedState);
 }
 
 /** What the line commands and the crew task need (M44). The marina is the only place with lines. */
@@ -712,7 +738,7 @@ function linesInputs(state: AppState) {
     lines: state.lines,
     boat: state.boat,
     harbour: state.harbour,
-    geometry: marinaGeometry(state.harbour.layout, state.harbour.traffic),
+    geometry: mooringOf(state.harbour),
     engine: state.engine,
     area,
   };
@@ -1064,7 +1090,7 @@ function reduceAction(state: AppState, action: Action): AppState {
     }
     case 'setSeaSetting': {
       if (!isSeaSetting(action.setting) || action.setting === state.sea.setting) return state;
-      return withTimeRule({ ...state, sea: setSeaSetting(state.sea, action.setting) });
+      return withTimeRule({ ...state, sea: setSeaSetting(state.sea, action.setting, state.boat) });
     }
     case 'setClock': {
       if (!isClockTime(action.utcMs) || action.utcMs === state.clock.utcMs) return state;
@@ -1203,12 +1229,16 @@ function reduceAction(state: AppState, action: Action): AppState {
     case 'setMarinaLayout': {
       if (!isMarinaLayout(action.layout) || action.layout === state.harbour.layout) return state;
       const harbour = { ...state.harbour, layout: action.layout };
-      return state.harbour.place === 'marina' ? inPlace(state, harbour) : { ...state, harbour };
+      return placeKind(state.harbour.place) === 'marina'
+        ? inPlace(state, harbour)
+        : { ...state, harbour };
     }
     case 'setTraffic': {
       if (!isTraffic(action.traffic) || action.traffic === state.harbour.traffic) return state;
       const harbour = { ...state.harbour, traffic: action.traffic };
-      return state.harbour.place === 'marina' ? inPlace(state, harbour) : { ...state, harbour };
+      return placeKind(state.harbour.place) === 'marina'
+        ? inPlace(state, harbour)
+        : { ...state, harbour };
     }
     case 'setBerthArrow':
       return action.on === state.harbour.berthArrow
@@ -1320,7 +1350,7 @@ function reduceAction(state: AppState, action: Action): AppState {
       const wind = windNow(stepControls, state.windMode, utcMs, state.rig.timeS + dt, script);
       const patterned = state.windMode.mode !== 'steady';
       // The waves follow the wind slowly (M14); paused (dt = 0) they stay the same object.
-      const sea = stepSea(state.sea, wind, dt);
+      const sea = stepSea(state.sea, wind, dt, boatData, state.boat);
       const trains = waveTrains(sea);
       // The clock runs with the simulated time: ×16 is 16 times faster, paused it stands still.
       const clock = dt === 0 ? state.clock : { utcMs };
@@ -1427,7 +1457,9 @@ function reduceAction(state: AppState, action: Action): AppState {
                   place: state.harbour.place,
                   bay: solid.bay,
                   real: isRealArea(),
-                  obstacles: solid.marina ? marinaObstacles(solidGeometry) : NO_OBSTACLES,
+                  obstacles: solid.marina
+                    ? marinaObstacles(solidGeometry)
+                    : (realHarbour(state.harbour.traffic)?.obstacles ?? NO_OBSTACLES),
                   fenders: { out: state.harbour.fendersOut, lost: state.harbour.fendersLost },
                   lines: lines.lines,
                 })

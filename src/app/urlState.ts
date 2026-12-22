@@ -78,7 +78,7 @@ import {
   type WindModeId,
   type WindModeState,
 } from '../model/windModes';
-import { initialState, refreshWind, type AppState } from './store';
+import { initialState, refreshWind, tiedUp, type AppState } from './store';
 
 /** URL schema version (PHASE1_SPEC 9.2). Bump when a parameter changes meaning. */
 export const URL_STATE_VERSION = 1;
@@ -322,7 +322,7 @@ export function parseUrlState(
     autopilot,
     windMode,
     engine: parseEngine(params, start !== null),
-    sea: parseSea(params, start),
+    sea: parseSea(params, placed),
     ...parseClock(params),
     harbour,
     gennaker: parseGennaker(params, controls.ctl_wind_dir ?? 60, boatState.headingDeg ?? 0),
@@ -334,10 +334,15 @@ export function parseUrlState(
   // and so does the anchor, whose chain must reach from her bow (M46).
   const lines = linesFromLink(parseLines(params), state.boat, state.harbour);
   const anchor = start ? parseAnchor(params, state.boat) : ANCHOR_STOWED;
+  // A link to the real marina without a position: tied up in our berth.
+  const tied = params.get('pe') === null && params.get('pn') === null ? tiedUp(state) : state;
+  const berthed = tied === state || !preset ? tied : { ...tied, camera: state.camera };
   const attached =
-    lines.length === 0 && anchor === ANCHOR_STOWED
-      ? state
-      : { ...state, anchor, lines: lines.length === 0 ? state.lines : { ...NO_LINES, lines } };
+    berthed !== state
+      ? berthed
+      : lines.length === 0 && anchor === ANCHOR_STOWED
+        ? state
+        : { ...state, anchor, lines: lines.length === 0 ? state.lines : { ...NO_LINES, lines } };
   // A time-lapse `tx` opened at ×1 above (nothing held her yet): now that the anchor and the lines
   // are attached it applies where `timeLapseAvailable` holds (M95).
   return timeScale !== undefined &&
@@ -604,7 +609,7 @@ function parseHarbour(params: URLSearchParams): HarbourState {
   const place = pl !== null && isPlace(pl) ? pl : defaultPlace();
   const ml = params.get('ml');
   const tr = params.get('tr');
-  const marina = place === 'marina';
+  const marina = placeKind(place) === 'marina';
   return {
     fendersOut: params.get('fd') === '1',
     place,
