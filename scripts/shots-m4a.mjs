@@ -41,6 +41,7 @@ export const M4A_SCENES = [
     query: '?cam=side-port',
     section: 'ropes',
     scrollTo: '.rope-list',
+    viewports: ['phone-390x844'], // the console has no Ropes list (M121)
   },
   { name: 'settings-share-reset', query: '?cam=side-port', settings: true },
 ];
@@ -187,8 +188,8 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
     const metaHere = await page.locator(`${strip('rope_jib_sheet')} .control-meta`).innerText();
     const chipHere = await page.locator(`${strip('rope_jib_sheet')} .chip`).innerText();
     check(
-      'share: built the fighting state by hand',
-      chipHere === 'fighting',
+      'share: a partly rolled jib with its sheet pulled in again (PT-84), by hand',
+      chipHere === 'taut',
       `${chipHere} | ${metaHere.replace(/\n/g, ' | ')}`,
     );
     await openSettings(page);
