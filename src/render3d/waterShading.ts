@@ -227,6 +227,9 @@ varying float vAway;
 
 /** Slopes of the ripples at a map point: three layers that never line up. */
 vec2 rippleSlope(vec2 m) {
+  #ifdef PLAIN_SEA
+  return vec2(0.0);
+  #else
   vec2 p = m / ${WATER_PERIOD_M.toFixed(1)};
   vec2 d = uDrift / ${WATER_PERIOD_M.toFixed(1)};
   vec2 a = texture2D(uRipples, p * 4.0 + d * 4.0).xy - 0.5;
@@ -237,6 +240,7 @@ vec2 rippleSlope(vec2 m) {
   #else
   // Low detail: two layers, a little stronger.
   return a * 0.95 + vec2(b.x, -b.y) * 1.1;
+  #endif
   #endif
 }
 
@@ -281,8 +285,10 @@ float foamMask = 0.0;
 {
   vec2 foamUv = (mapM + slope * 0.6) / ${WATER_PERIOD_M.toFixed(1)};
   // Broad patches of slightly lighter and darker water, and light in the crests.
+  #ifndef PLAIN_SEA
   float patchy = texture2D(uFoam, foamUv).g - 0.5;
   diffuseColor.rgb *= 1.0 + 0.16 * patchy;
+  #endif
   diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45));
   // The foam's pattern is read only where there can be foam: most of the sea has none.
   if (vWhitecap > 0.001 || nearHull(vSceneM)) {

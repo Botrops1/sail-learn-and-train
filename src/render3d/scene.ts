@@ -54,7 +54,7 @@ import { createCameraRig } from './cameraRig';
 import { helmPose } from './cameraPresets';
 import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
-import { drawnByProcessor, wantsExtras } from './graphicsPower';
+import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
 import { createWaterMirror } from './waterMirror';
 import { shimmerTime } from './boat/shading';
 import { SCENE } from './sceneConfig';
@@ -107,8 +107,11 @@ export interface ScreenPoint {
  * soft sun shadows. Changing the detail rebuilds the boat with the other materials.
  */
 export function createScene(host: HTMLElement, store: Store): SceneView {
+  // Without a graphics chip the picture is plainer, or the app would crawl: no mirror and finish,
+  // no smoothed edges, no shadows at Low, a sea without ripples and plain hills.
+  const fullPicture = !drawnByProcessor() || pageWantsFullPicture();
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: fullPicture,
     powerPreference: 'high-performance',
   });
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -125,7 +128,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   scene.add(dome.object);
   // M104: the distant land. A child of the scene, not of the world group (which is shifted with
   // the map): it follows the camera, so it is never reached. Not in the picker or reflections.
-  const horizonLand = buildHorizonLand();
+  const horizonLand = buildHorizonLand(undefined, fullPicture);
   // The real area has no made-up horizon land, marina or bay (PHASE_REAL_AREA_SPEC 4.4): their
   // objects are built from the Adriatic's numbers but never added (M126 draws the real land).
   const madeUp = area.real === undefined;
@@ -216,10 +219,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const dangerZone = buildDangerZone();
   holder.add(dangerZone.object);
   const ripples = rippleNormalMap();
-  // Without a graphics chip the sea's mirror and the finish would halve the frame rate.
-  const extras = !drawnByProcessor(renderer) || wantsExtras(window.location.search);
   const mirror = createWaterMirror();
-  const water = buildWaterSurface(ripples, mirror.uniforms);
+  const water = buildWaterSurface(ripples, mirror.uniforms, fullPicture);
   const streaks = buildWindStreaks();
   const world = createWorld(water.object);
   const marks = buildMarks();
@@ -631,7 +632,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(size.width, size.height, false);
     // Shadows at both details; at Low a smaller map and fewer casters (boat/index.ts).
-    renderer.shadowMap.enabled = high || SCENE.shadows.atLow;
+    renderer.shadowMap.enabled = high || (SCENE.shadows.atLow && fullPicture);
     sun.shadow.normalBias = high ? SCENE.shadows.normalBias : SCENE.shadows.normalBiasLow;
     const mapSize = high ? SCENE.shadows.mapSize : SCENE.shadows.mapSizeLow;
     if (sun.shadow.mapSize.x !== mapSize) {
@@ -642,8 +643,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     // The reflections (High only) are made in `render`, when stale or when the sky has turned.
     scene.environment = high ? (reflections?.texture ?? null) : null;
     reflectionsStale = true;
-    mirror.setEnabled(high && extras);
-    if (high && extras) finish ??= createFinish();
+    mirror.setEnabled(high && fullPicture);
+    if (high && fullPicture) finish ??= createFinish();
     else {
       finish?.dispose();
       finish = undefined;

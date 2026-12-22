@@ -60,6 +60,7 @@ export interface WaterSurface {
 export function buildWaterSurface(
   ripples: THREE.Texture,
   mirror?: WaterMirror['uniforms'],
+  rippled = true,
 ): WaterSurface {
   const w = SCENE.water;
   const partId = requirePartId('env_water');
@@ -83,8 +84,11 @@ export function buildWaterSurface(
     depthWrite: false,
   });
   const paint = waterUniforms(ripples, mirror);
-  addWaterShading(high, paint);
-  addWaterShading(low, paint);
+  // Without a graphics chip (`rippled` false) the sea keeps its foam and loses its ripples.
+  for (const material of [high, low]) {
+    if (!rippled) material.defines = { ...material.defines, PLAIN_SEA: '' };
+    addWaterShading(material, paint);
+  }
   const gridMaterial = new THREE.LineBasicMaterial({
     color: SCENE.grid.color,
     transparent: true,

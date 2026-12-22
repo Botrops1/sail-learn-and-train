@@ -182,7 +182,8 @@ const VILLAGES = /* glsl */ `
     }
   }`;
 
-export function buildHorizonLand(areaData: AreaData = area): HorizonLand {
+/** `painted` false leaves the hills one plain colour (a computer without a graphics chip). */
+export function buildHorizonLand(areaData: AreaData = area, painted = true): HorizonLand {
   const config = SCENE.horizonLand;
   const partId = requirePartId('env_distant_land');
   const object = new THREE.Group();
@@ -202,7 +203,7 @@ export function buildHorizonLand(areaData: AreaData = area): HorizonLand {
       fog: false,
       toneMapped: false,
     });
-    addSlopes(material, layer, settings, shared);
+    if (painted) addSlopes(material, layer, settings, shared);
     const mesh = new THREE.Mesh(layerGeometry(profile, settings.radiusM), material);
     mesh.name = `horizon-land-${layer}`;
     mesh.userData.partId = partId;
