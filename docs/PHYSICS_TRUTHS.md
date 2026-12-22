@@ -150,6 +150,15 @@ Planned on 2026-11-23 in [`PHASE_DINGHY_SPEC.md`](PHASE_DINGHY_SPEC.md) (M113–
 | PT-84 | **A jib is made smaller in three steps: ease the sheet, roll part of it up, pull the sheet in again.** With the sheet eased the sail flaps; pulled in again, the smaller jib draws. (2026-12-22, owner) | `?wd=50&ws=25&sea=flat&jf=60&jr=60&js=20`: the smaller jib is full of wind; at `js=100` it flaps | source-checked [20] for easing first; that a setting gives the smaller jib the full one's angle: assumption |
 | PT-85 | **In strong wind less sail is better:** she leans less, needs less rudder and is no slower; in light wind the full sails are faster. (2026-12-22, owner) | `?wd=50&ws=25&sea=flat&ap=hdg&ms=20&js=20&mf=45&jf=45&jr=45`, then the same with 100 | source-checked [20] (heeling more than 15–20° or a hard helm: reduce sail), [63]; that she is no slower: the model, to-verify |
 
+## Goal rules (issue #352)
+
+Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133). The captain's advice also relies on PT-22, PT-26, PT-31, PT-58, PT-84 and PT-85. The "How to see it" links work once their milestone is merged.
+
+| Id | Rule | How to see it | Status |
+|---|---|---|---|
+| PT-86 | **To a place upwind the way is a zigzag.** A yacht cannot sail straight into the wind, so she sails first on one side of it, then on the other, tacking in between. (M130; sailed by the captain's advice in M131) | `?wd=0&ws=12&hdg=50&go=sea`: the dotted line zigzags, each part about 50° off the wind | source-checked [1], [64] (50°: a teaching choice inside PT-21) |
+| PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for the anchor; for the buoy: assumption (the same reason) |
+
 ## Sources
 
 1. Wikipedia, *Point of sail*. https://en.wikipedia.org/wiki/Point_of_sail. No-go zone about 45° (30–50°) either side of the wind; close-hauled about 45°; sails eased progressively when bearing away; gybing defined; "in irons".
@@ -247,3 +256,5 @@ Not reachable on 2026-10-15/16 (DNS failure from the build environment): sailmag
 61. Wikipedia, *Broach (nautical)*. https://en.wikipedia.org/wiki/Broach_(nautical). "'Wave riding' (traveling at the same speed as the waves) creates a substantial risk of broaching"; the risk occurs when travelling in the same general direction as the waves. Read 2026-12-22.
 62. Wikipedia, *Slamming*. https://en.wikipedia.org/wiki/Slamming. The impact of the bottom of a ship on the water, "mainly observed while sailing in waves, when the bow raises from the water and subsequently impacts on it". Read 2026-12-22.
 63. Wikipedia, *Reefing*. https://en.wikipedia.org/wiki/Reefing. Reefing is "reducing the area of a sail to preserve a sailing vessel's stability in strong winds". Read 2026-12-22.
+64. Wikipedia, *Tacking (sailing)*. https://en.wikipedia.org/wiki/Tacking_(sailing). Sailing vessels cannot sail higher than a certain angle towards the wind, so beating to windward in a zig-zag with a series of tacks lets them reach a destination that is closer to the wind. Read 2026-12-22.
+65. Wikipedia, *Anchor*. https://en.wikipedia.org/wiki/Anchor. An anchor is let go when the vessel is head to wind and has lost headway; once the scope is out she is gently forced astern, usually with the engine. Read 2026-12-22.

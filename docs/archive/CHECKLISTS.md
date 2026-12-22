@@ -1321,3 +1321,9 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](../PHASE_REAL_AREA_SPEC.md
 - [ ] Night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606012200&cam=bow — the buoys' red and green lights flash in their own rhythm.
 - [ ] Map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the marks show as small red squares, green triangles, yellow diamonds and magenta stars (lights); tap one: its Learn entry opens.
 - [ ] Learn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — Learn has entries for the port and starboard marks, cardinal, isolated danger, special and safe water marks and lights, marked as not yet checked by a sailor.
+
+#### M129: Edge of the map, sign-off
+
+- [ ] Edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=19200&pn=-5000&hdg=90&eng=1&lv=100&ws=0 — motoring east off Split: a notice "Near the edge of the map" at once, then within about a minute "Edge of the map: the boat stops here. Turn back.": the boat stops there; turn back and it moves again.
+- [ ] Map edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the map's edge is a dashed red line.
+- [ ] Whole area: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — sail freely from Trogir to the Split channel: land, depth, buoys and the maps all agree. Reply on the PR to sign off the real area.
