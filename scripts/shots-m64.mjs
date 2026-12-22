@@ -9,6 +9,9 @@ export const M64_SCENES = [];
 
 const EYE_PORT = [-8.2, 2.65, -0.88];
 const AHEAD_PORT = [-3.6042, 0.9399, -1.8569];
+// A wide screen has the head up (`camera.helmWide`).
+const EYE_PORT_WIDE = [-8.7, 3, -0.88];
+const AHEAD_PORT_WIDE = [-3.7463, 2.4774, -0.4466];
 const PANEL_PORT = [-7.0663, 2.0241, -0.7628];
 const ROPES_PORT = [-6.9, 1.6, -1.6];
 
@@ -29,6 +32,8 @@ export async function liveM64Checks({ openPage, viewports, outDir, prefix, probl
 
   for (const viewport of [phone, desktop]) {
     const name = viewport.name;
+    const eye = viewport === desktop ? EYE_PORT_WIDE : EYE_PORT;
+    const ahead = viewport === desktop ? AHEAD_PORT_WIDE : AHEAD_PORT;
 
     // 1. The buttons show on Helm only.
     {
@@ -64,7 +69,7 @@ export async function liveM64Checks({ openPage, viewports, outDir, prefix, probl
       await helmView(page, 'ropes');
       await page.waitForTimeout(250);
       p = await pose(page);
-      check(`Ropes: the eye stays ${name}`, near(p.position, EYE_PORT), `eye ${fmt(p.position)}`);
+      check(`Ropes: the eye stays ${name}`, near(p.position, eye), `eye ${fmt(p.position)}`);
       await page.waitForTimeout(350);
       p = await pose(page);
       await page.waitForTimeout(400);
@@ -76,7 +81,7 @@ export async function liveM64Checks({ openPage, viewports, outDir, prefix, probl
       await waitForLink(page, [], ['hl=']);
       await page.waitForTimeout(600);
       p = await pose(page);
-      check(`Ropes again: Ahead ${name}`, near(p.target, AHEAD_PORT), `target ${fmt(p.target)}`);
+      check(`Ropes again: Ahead ${name}`, near(p.target, ahead), `target ${fmt(p.target)}`);
 
       await helmView(page, 'other');
       await page.waitForTimeout(400);
@@ -120,7 +125,7 @@ export async function liveM64Checks({ openPage, viewports, outDir, prefix, probl
       const p = await pose(page);
       check(
         `old link ${name}`,
-        near(p.position, EYE_PORT) && near(p.target, AHEAD_PORT),
+        near(p.position, eye) && near(p.target, ahead),
         `eye ${fmt(p.position)}, target ${fmt(p.target)}`,
       );
       await context.close();

@@ -1157,6 +1157,18 @@ export const SCENE = {
     /** Helm preset looks down and a little towards the wheel's own side (to port at the port wheel), so wheel, winch and clutch bank show. */
     helmLookDownDeg: 20,
     helmYawToPortDeg: 12,
+    /**
+     * On a wide screen (the free part this much wider than high) the Helm view has its head up:
+     * the sea ahead, the sails above, the wheel at the foot. A narrow one needs the look down.
+     */
+    helmWide: {
+      fromAspect: 1.5,
+      eyeHeight: 2,
+      behindWheel: 1.5,
+      lookDownDeg: 6,
+      yawInboardDeg: 5,
+      verticalFovDeg: 60,
+    },
     /** Distance of the helm view's orbit centre in front of the eye, metres. */
     helmTargetDistance: 5,
     /** Wider lens for the helm view, so the cockpit fits on a portrait phone. */
