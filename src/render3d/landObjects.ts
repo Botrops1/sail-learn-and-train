@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
 import { area, type AreaData } from '../model/area';
 import { gridGround, LAND, landObjectsNear, type PlacedThing } from '../model/landObjects';
@@ -16,6 +17,21 @@ export interface LandObjectsView {
   update(state: AppState, ground: RealGround | null): void;
   /** How many of each were drawn; null in the made-up area or before the first build. */
   counts(): { buildings: number; trees: number; bushes: number; stones: number } | null;
+}
+
+/** A low thicket, one unit across and high: two lumps, dark at the foot. Drawn by the thousand, so very plain. */
+function scrubClump(): THREE.BufferGeometry {
+  const lump = (r: number, x: number, z: number, high: number) => {
+    const g = new THREE.IcosahedronGeometry(r, 0).scale(1, high, 1).rotateY(x * 9);
+    return g.translate(x, r * high * 0.62, z);
+  };
+  const merged = mergeGeometries([lump(0.36, -0.12, 0.06, 1.3), lump(0.26, 0.24, -0.1, 1.15)]);
+  const p = merged.getAttribute('position');
+  const light = Float32Array.from({ length: p.count * 3 }, (_, i) => {
+    return 0.5 + 0.7 * Math.min(1, Math.max(0, p.getY(Math.floor(i / 3)) / 0.7));
+  });
+  merged.setAttribute('color', new THREE.BufferAttribute(light, 3));
+  return merged;
 }
 
 /**
@@ -60,6 +76,13 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
     bush: bushShape,
     stone: stoneShape,
   } = plantShapes(true);
+
+  const scrubShape = scrubClump();
+  const scrubMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 1,
+    flatShading: true,
+  });
 
   const ids = {
     building: requirePartId('env_land_building'),
@@ -138,6 +161,7 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       ground.detail === 'high' ? LAND.cellM.high : LAND.cellM.low,
       gridGround(ground.rect, ground.stepM, ground.columns, ground.heights),
       areaData.real?.coast,
+      ground.detail === 'high',
     );
     const { buildings, trees, cypresses, pines } = objects;
     // No loose stones or bushes on a quay.
@@ -145,6 +169,7 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       !harbour || quayDistance(harbour, t.eastM, t.northM) > SCENE.realShore.clearM;
     const bushes = objects.bushes.filter(offQuay);
     const stones = objects.stones.filter(offQuay);
+    const scrub = objects.scrub.filter(offQuay);
     // Buildings: the long side along (cos a east, sin a north), i.e. local (x = sin a, z = cos a).
     const turn = (b: (typeof buildings)[number]) => {
       quaternion.setFromAxisAngle(up, (b.angleDeg * Math.PI) / 180 - Math.PI / 2);
@@ -216,6 +241,20 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
     plant(pines, pine, c.pineWidth);
     plant(cypresses, cypressShape, c.cypressWidth / 0.23);
     plant(bushes, bushShape, 1.2);
+    instanced(
+      scrubShape,
+      scrub.length,
+      ids.plants,
+      (i, m, col) => {
+        const t = scrub[i];
+        if (!t) return;
+        at(t, -0.2, t.sizeM * stretch(t.variant, 3.7) * 1.5, t.sizeM * 0.62, t.sizeM * 1.25, m);
+        // Holm oak, juniper, heather, dry broom: a few greens mixed at random.
+        const pick = c.scrub[Math.floor(((t.variant * 13.7) % 1) * c.scrub.length)];
+        col.set(pick ?? c.bush);
+      },
+      scrubMaterial,
+    );
     instanced(
       stoneShape,
       stones.length,

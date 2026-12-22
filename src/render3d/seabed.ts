@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addWildGround } from './wildGround';
 import type { AppState } from '../app/store';
 import { quayDistance } from '../model/realHarbour';
 import { area, type AreaData, isRealArea, marinaOf } from '../model/area';
@@ -64,6 +65,7 @@ export function buildSeabed(
     roughness: 1,
     metalness: 0,
   });
+  if (real) addWildGround(material);
   const basinMaterial = new THREE.MeshStandardMaterial({ color: c.mudColour, roughness: 1 });
 
   // The real area's square follows the boat (rebuilt round a new centre); the bay's is fixed.
@@ -139,6 +141,8 @@ export function buildSeabed(
     const positions = new Float32Array(columns * rows * 3);
     const colourData = new Float32Array(columns * rows * 3);
     const heights = new Float32Array(columns * rows);
+    // Where the ground is wild (1) and not paved or under water (0).
+    const wild = new Float32Array(columns * rows);
     for (let row = 0; row < rows; row += 1) {
       const north = terrainRect.south + row * step;
       for (let col = 0; col < columns; col += 1) {
@@ -160,6 +164,7 @@ export function buildSeabed(
         else colour = colours[seabedAt(east, north, areaData)];
         if (depth <= 0 && -depth < c.beachM) colour = colours.beach;
         if (paved) colour = colours.paved;
+        wild[index] = depth <= 0 && !paved ? 1 : 0;
         const v = 1 + c.patch * patchiness(east / c.patchM, north / c.patchM);
         // Seen through the water, pale sand turns turquoise and then blue.
         const [r, g, b] = SCENE.bay.throughWater.map((left) => Math.pow(left, Math.max(0, depth)));
@@ -189,10 +194,12 @@ export function buildSeabed(
     ground = { rect: terrainRect, stepM: step, columns, heights, detail: next, build: builds };
     const positionAttribute = new THREE.BufferAttribute(positions, 3);
     const colourAttribute = new THREE.BufferAttribute(colourData, 3);
+    const wildAttribute = new THREE.BufferAttribute(wild, 1);
     const make = (index: number[], partId: string) => {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', positionAttribute);
       geometry.setAttribute('color', colourAttribute);
+      if (real) geometry.setAttribute('wild', wildAttribute);
       geometry.setIndex(index);
       geometry.computeVertexNormals();
       const mesh = new THREE.Mesh(geometry, material);

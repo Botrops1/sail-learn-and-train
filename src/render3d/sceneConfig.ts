@@ -707,7 +707,20 @@ export const SCENE = {
   /** The anchor chain on the seabed (M46, PHASE7_SPEC 12.6): a dark grey tube of `chainRadiusM` through `points` points. */
   anchor: { chainColour: '#3b4046', chainRadiusM: 0.03, points: 24 },
   /** The real area's land and bottom round the boat (M126, PHASE_REAL_AREA_SPEC 7.2). */
-  realTerrain: { sizeM: 2000, stepM: { high: 10, low: 20 }, recentreM: 250, highLandM: 60 },
+  realTerrain: {
+    sizeM: 2000,
+    stepM: { high: 10, low: 20 },
+    recentreM: 250,
+    highLandM: 60,
+    /** The unpaved ground (`wildGround.ts`); bare rock along the water up to these heights, metres. */
+    wild: {
+      grass: '#7d8c4c',
+      dry: '#b5a468',
+      scrub: '#556a37',
+      rock: '#d3cab6',
+      rockShoreM: [1.1, 2.4],
+    },
+  },
   /** The real area's sea marks (PHASE_REAL_AREA_SPEC 9.3, IALA region A); sizes tunable. */
   seamarks: {
     colours: {
@@ -769,6 +782,7 @@ export const SCENE = {
     cypress: '#2c4a26',
     palm: '#5f8f3e',
     bush: '#738a40',
+    scrub: ['#4d6a35', '#5a7340', '#3f5a30', '#6d7c46', '#7f8450'],
     stone: '#a8a296',
     /** A plant's or stone's width as a share of its height, by shape. */
     crownWidth: 0.9,
