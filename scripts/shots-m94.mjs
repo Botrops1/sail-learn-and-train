@@ -1,7 +1,7 @@
 // M94 (the Adriatic winds, PHASE10_SPEC 24.8): scenes and live checks for scripts/shots.mjs, on the
 // test clock (the wind follows the clock, which runs with app time).
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showSection, waitForLink } from './ui.mjs';
 
 export const M94_SCENES = [
   {
@@ -89,6 +89,29 @@ export async function liveM94Checks({ openPage, viewports, outDir, prefix, probl
       bearing >= 45 && bearing <= 56,
       `${bearing}° (${await text(page, 'wind-now')})`,
     );
+    await context.close();
+  }
+
+  // The Sky block: it follows the wind until a sky is chosen, which goes into the link.
+  {
+    const { context, page } = await openPage(phone, 'm94 sky', '?wm=jugo&clk=202606011200', {
+      testClock: true,
+    });
+    await showSection(page, 'conditions');
+    await page.getByTestId('sky-setting').scrollIntoViewIfNeeded();
+    check('sky: the jugo brings rain', (await text(page, 'sky-now')) === 'Now: rain', 'jugo');
+    await pick(page, 'steady');
+    await page.waitForTimeout(300);
+    const fair = await text(page, 'sky-now');
+    check('sky: fair in a steady wind', fair === 'Now: fair, with a few clouds', fair);
+    await page.locator('label.segment', { has: page.getByTestId('sky-cloudy') }).click();
+    await waitForLink(page, ['sky=cloudy']);
+    check(
+      'sky: Cloudy shows and is in the link',
+      (await text(page, 'sky-now')) === 'Now: cloudy',
+      'sky=cloudy',
+    );
+    await shot(page, 'live-phone-m94-sky');
     await context.close();
   }
 

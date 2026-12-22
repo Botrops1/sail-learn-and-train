@@ -21,7 +21,7 @@ import {
 import { boat } from '../model/boat';
 import { halfBeamAt } from '../model/hullShape';
 import { labelAnchors } from '../model/labels3d';
-import { DEG } from '../model/angles';
+import { DEG, knToMps } from '../model/angles';
 import { area } from '../model/area';
 import { sunPosition } from '../model/sun';
 import { waveTrains } from '../model/waves';
@@ -63,6 +63,9 @@ import { cabinLight, sailAir, shimmerTime } from './boat/shading';
 import { buildGulls } from './gulls';
 import { motionTime } from './motionTime';
 import { buildSpray } from './spray';
+import { buildRain } from './rain';
+import { coverSky, createWeatherLook } from './weatherLook';
+import { skyKind } from '../model/weather';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
 import { NARROW_TENT, useSmoothShadows, WIDE_TENT } from './shadowFilter';
@@ -261,7 +264,15 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const lively = fullPicture && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spray = lively ? buildSpray() : undefined;
   const gulls = lively ? buildGulls() : undefined;
-  for (const moving of [spray, gulls]) if (moving) scene.add(moving.object);
+  const rain = buildRain();
+  for (const moving of [spray, gulls, rain]) if (moving) scene.add(moving.object);
+  // The weather: the picture only (`model/weather.ts`).
+  const weather = createWeatherLook();
+  let weatherAt = 0;
+  let weatherTimeS = 0;
+  const reflectionsWeather = { cover: 0, heaps: 0 };
+  const rainLight = new THREE.Color();
+  const whiteRain = new THREE.Color(0xffffff);
 
   // What the sea mirrors at High detail. The real area's land has too many triangles to draw twice.
   mirror.setSources([
@@ -1093,17 +1104,54 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       sun.position
         .set(...SCENE.shadowCentre)
         .addScaledVector(light.sunDirection, SCENE.shadows.distance);
-      sun.intensity = baseLight.sun * light.sun;
-      sun.color.copy(middaySun).lerp(warmSun, light.warm);
-      sun.castShadow = light.sun > SCENE.daylight.shadowMinSun;
-      hemisphere.intensity = baseLight.hemisphere * light.sky;
-      fill.intensity = baseLight.fill * light.sky;
+      const w = SCENE.weather;
+      const { now: air } = weather;
+      weather.update(
+        skyKind(state.settings.sky, state.windMode.mode),
+        Math.min(0.1, (now - weatherAt) / 1000),
+      );
+      weatherAt = now;
+      const rainDt = Math.min(0.1, Math.max(0, state.rig.timeS - weatherTimeS));
+      weatherTimeS = state.rig.timeS;
+      sun.intensity = baseLight.sun * light.sun * (1 - (1 - w.sunLeft) * air.cover);
+      sun.color.copy(middaySun).lerp(warmSun, light.warm * (1 - air.cover));
+      sun.castShadow = light.sun * (1 - (1 - w.sunLeft) * air.cover) > SCENE.daylight.shadowMinSun;
+      const skyLight = light.sky * (1 + w.skyGain * air.cover);
+      hemisphere.intensity = baseLight.hemisphere * skyLight;
+      fill.intensity = baseLight.fill * light.sky * (1 - 0.6 * air.cover);
       fill.color.set(0xffffff).lerp(moonColour, light.night);
-      scene.environmentIntensity = SCENE.light.environmentIntensity * light.sky;
+      scene.environmentIntensity = SCENE.light.environmentIntensity * skyLight;
       // The sky for this sun height: the dome, the fog that meets it and the reflections.
-      const colours = skyColours(elevationDeg);
+      const colours = coverSky(skyColours(elevationDeg), air);
       belowColour.copy(belowDay).lerp(belowNight, light.night);
-      dome.update(camera, colours, light.skyDirection, boatState.headingDeg, belowColour);
+      const windFrom = state.controls.ctl_wind_dir * DEG;
+      const drift = state.rig.timeS * SCENE.weather.driftPerS;
+      dome.update(camera, colours, light.skyDirection, boatState.headingDeg, belowColour, {
+        heaps: air.heaps,
+        cover: air.cover,
+        driftNorth: Math.cos(windFrom) * drift,
+        driftEast: Math.sin(windFrom) * drift,
+      });
+      if (
+        Math.abs(air.cover - reflectionsWeather.cover) > 0.05 ||
+        Math.abs(air.heaps - reflectionsWeather.heaps) > 0.05
+      ) {
+        reflectionsStale = true;
+        reflectionsWeather.cover = air.cover;
+        reflectionsWeather.heaps = air.heaps;
+      }
+      const fog = scene.fog as THREE.Fog;
+      fog.near = SCENE.fogNear + (w.fogNear - SCENE.fogNear) * air.rain;
+      fog.far = SCENE.fogFar + (w.fogFar - SCENE.fogFar) * air.rain;
+      rainLight.copy(colours.horizon).lerp(whiteRain, 0.45);
+      rain.update(
+        camera,
+        air.rain,
+        state.rig.wind.awaDeg,
+        knToMps(state.rig.wind.awsKn),
+        rainDt,
+        rainLight,
+      );
       if (!madeUp) {
         const moved = horizonAt
           ? Math.hypot(boatState.eastM - horizonAt.e, boatState.northM - horizonAt.n)
@@ -1116,7 +1164,13 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
           );
         }
       }
-      horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
+      horizonLand.update(
+        camera,
+        boatState.headingDeg,
+        colours.horizon,
+        light.night,
+        w.landHaze * air.cover + w.landHazeRain * air.rain,
+      );
       townNight.value = light.night;
       const linesOn = state.lines.lines.length;
       const atRest = linesOn > 0 || ['bottom', 'set'].includes(state.anchor.phase);
@@ -1134,9 +1188,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
-      sunShown = elevationDeg > SCENE.sky.sunCore.fadeFromDeg;
+      sunShown = elevationDeg > SCENE.sky.sunCore.fadeFromDeg && air.cover < 0.5;
       const shift = world.update(boatState.eastM, boatState.northM, boatState.headingDeg);
-      water.update(state, shift, waveTrains(state.sea), light.night, colours.horizon);
+      water.update(state, shift, waveTrains(state.sea), light.night, colours.horizon, air);
       marks.update(state, water.heightAt);
       if (madeUp) {
         marina.update(state);

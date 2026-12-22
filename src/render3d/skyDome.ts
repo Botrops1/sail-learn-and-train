@@ -18,6 +18,8 @@ export interface SkyDome {
     skyDirection: THREE.Vector3,
     headingDeg: number,
     below: THREE.Color,
+    /** The weather's clouds (0 … 1 each) and how far the cover has drifted (north, east). */
+    sky: { heaps: number; cover: number; driftNorth: number; driftEast: number },
   ): void;
 }
 
@@ -43,7 +45,33 @@ uniform float uStarCells;
 uniform float uSunCore;
 uniform vec2 uSunCoreCos;
 uniform sampler2D uClouds;
+uniform float uCover;
+uniform vec2 uDrift;
 varying vec3 vDir;
+
+float skyHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float skyNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(skyHash(i), skyHash(i + vec2(1.0, 0.0)), f.x),
+    mix(skyHash(i + vec2(0.0, 1.0)), skyHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float skyClouds(vec2 p) {
+  float sum = 0.0;
+  float size = 0.5;
+  for (int k = 0; k < 5; k += 1) {
+    sum += size * skyNoise(p);
+    p = vec2(p.x * 1.7 + p.y * 1.1, p.y * 1.7 - p.x * 1.1) + 11.7;
+    size *= 0.5;
+  }
+  return sum;
+}
 
 void main() {
   vec3 d = normalize(vDir);
@@ -63,6 +91,19 @@ void main() {
   vec3 cloudColour = mix(mix(uZenith, uHorizon, 0.72), uCloud, smoothstep(0.35, 0.95, cloud.r));
   float haze = smoothstep(0.0, 0.16, el);
   col = mix(col, mix(uHorizon, cloudColour, 0.35 + 0.65 * haze), cloud.a * uCloudOpacity * step(0.0, el));
+
+  // The grey cover: a layer of cloud overhead, seen flatter towards the horizon.
+  if (uCover > 0.01 && el > 0.0) {
+    vec2 at = vec2(mx, mz) / (d.y + 0.16) * 0.9 + uDrift;
+    float thick = skyClouds(at);
+    float body = skyClouds(at * 2.3 + 5.0);
+    float closed = smoothstep(0.95 - uCover, 1.3 - uCover, thick + 0.35 * uCover);
+    // Thin parts are bright, thick ones dark underneath.
+    float dark = smoothstep(0.3, 0.75, thick * 0.65 + body * 0.35);
+    vec3 grey = mix(uHorizon * 1.12, mix(uZenith, uHorizon, 0.25) * 0.72, dark);
+    grey = mix(uHorizon, grey, smoothstep(0.0, 0.22, el));
+    col = mix(col, grey, closed);
+  }
 
   float s = max(0.0, dot(d, uSunDir));
   col = mix(col, uGlow, clamp(pow(s, 48.0) * uGlowStrength + pow(s, 4.0) * 0.25 * uHalo, 0.0, 1.0));
@@ -97,7 +138,7 @@ export function buildSkyDome(clouds: THREE.Texture): SkyDome {
     uHalo: { value: 0 },
     uStars: { value: 0 },
     uHeading: { value: 0 },
-    uCloudOpacity: { value: s.cloudOpacity },
+    uCloudOpacity: { value: s.cloudOpacity as number },
     uStarThreshold: { value: s.starThreshold },
     uStarCells: { value: s.starCellsPerDeg },
     uSunCore: { value: 0 },
@@ -108,6 +149,8 @@ export function buildSkyDome(clouds: THREE.Texture): SkyDome {
       ),
     },
     uClouds: { value: clouds },
+    uCover: { value: 0 },
+    uDrift: { value: new THREE.Vector2() },
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -128,7 +171,10 @@ export function buildSkyDome(clouds: THREE.Texture): SkyDome {
   mesh.frustumCulled = false;
   return {
     object: mesh,
-    update(camera, colours, skyDirection, headingDeg, below) {
+    update(camera, colours, skyDirection, headingDeg, below, sky) {
+      uniforms.uCloudOpacity.value = s.cloudOpacity * sky.heaps;
+      uniforms.uCover.value = sky.cover;
+      uniforms.uDrift.value.set(sky.driftNorth, sky.driftEast);
       mesh.position.copy(camera.position);
       uniforms.uZenith.value.copy(colours.zenith);
       uniforms.uHorizon.value.copy(colours.horizon);
@@ -141,11 +187,8 @@ export function buildSkyDome(clouds: THREE.Texture): SkyDome {
       uniforms.uStars.value = colours.stars;
       uniforms.uHeading.value = headingDeg * DEG;
       const elevationDeg = Math.asin(Math.min(1, Math.max(-1, skyDirection.y))) / DEG;
-      uniforms.uSunCore.value = smoothstep(
-        s.sunCore.fadeFromDeg,
-        s.sunCore.fadeToDeg,
-        elevationDeg,
-      );
+      uniforms.uSunCore.value =
+        smoothstep(s.sunCore.fadeFromDeg, s.sunCore.fadeToDeg, elevationDeg) * (1 - sky.cover);
     },
   };
 }

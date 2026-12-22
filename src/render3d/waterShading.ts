@@ -135,6 +135,12 @@ export interface WaterUniforms {
   /** 1 by day … 0 at night. */
   uDay: { value: number };
   uSky: { value: THREE.Color };
+  /** How grey the cloud cover makes the sea (0 … 1). */
+  uGrey: { value: number };
+  /** How dark a strong wind makes the sea (0 … 1). */
+  uStorm: { value: number };
+  /** Rain on the water (0 … 1) and its clock, seconds. */
+  uRain: { value: THREE.Vector2 };
 }
 
 export function waterUniforms(
@@ -155,6 +161,11 @@ export function waterUniforms(
     uSpeed: { value: 0 },
     uDay: { value: 1 },
     uSky: { value: new THREE.Color() },
+    uGrey: { value: 0 },
+    uStorm: { value: 0 },
+    uStormSea: { value: new THREE.Color(SCENE.weather.sea.stormColour) },
+    uGreySea: { value: new THREE.Color(SCENE.weather.sea.colour) },
+    uRain: { value: new THREE.Vector2() },
     uCrest: { value: new THREE.Color(w.crestColour) },
     uFoamColour: { value: new THREE.Color(w.colour) },
     uGlint: { value: w.glint },
@@ -216,6 +227,11 @@ uniform float uRipple;
 uniform float uSpeed;
 uniform float uDay;
 uniform vec3 uSky;
+uniform float uGrey;
+uniform vec3 uGreySea;
+uniform float uStorm;
+uniform vec3 uStormSea;
+uniform vec2 uRain;
 uniform vec3 uCrest;
 uniform vec3 uFoamColour;
 uniform float uGlint;
@@ -242,6 +258,27 @@ vec2 rippleSlope(vec2 m) {
   return a * 0.95 + vec2(b.x, -b.y) * 1.1;
   #endif
   #endif
+}
+
+/** Rings where drops fall: one per cell at a time, in a new place each time. */
+vec2 rainRings(vec2 m) {
+  vec2 sum = vec2(0.0);
+  for (int k = 0; k < 2; k += 1) {
+    vec2 p = m / ${SCENE.weather.rain.ringCellM.toFixed(2)} + float(k) * vec2(3.7, 8.1);
+    vec2 cell = floor(p);
+    vec3 h = fract(vec3(cell.xyx) * 0.1031);
+    h += dot(h, h.yzx + 33.33);
+    float own = fract((h.x + h.y) * h.z);
+    float t = uRain.y / ${SCENE.weather.rain.ringS.toFixed(2)} + own * 7.0;
+    float turn = floor(t);
+    float age = t - turn;
+    vec2 at = 0.25 + 0.5 * fract(vec2(own * 91.7, own * 47.3) + turn * vec2(0.618, 0.367));
+    vec2 d = fract(p) - at;
+    float r = length(d);
+    float ring = (r - age * 0.24) * 26.0;
+    sum += d / max(r, 0.01) * sin(ring) * exp(-ring * ring * 0.35) * (1.0 - age);
+  }
+  return sum * 0.55;
 }
 
 /** Crisp foam: how much of it there is (0 … 1) decides how much of the web shows. */
@@ -284,6 +321,9 @@ const COLOUR_BODY = /* glsl */ `
 #include <color_fragment>
 vec2 mapM = vMapM + uMapOffset;
 vec2 slope = rippleSlope(mapM) * uRipple / (1.0 + vAway * 0.012);
+#ifndef PLAIN_SEA
+if (uRain.x > 0.02) slope += rainRings(mapM) * uRain.x * (1.0 - smoothstep(12.0, 45.0, vAway));
+#endif
 float foamMask = 0.0;
 {
   vec2 foamUv = (mapM + slope * 0.6) / ${WATER_PERIOD_M.toFixed(1)};
@@ -292,7 +332,9 @@ float foamMask = 0.0;
   float patchy = texture2D(uFoam, foamUv).g - 0.5;
   diffuseColor.rgb *= 1.0 + 0.16 * patchy;
   #endif
-  diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45));
+  diffuseColor.rgb = mix(diffuseColor.rgb, uStormSea * mix(0.12, 1.0, uDay), uStorm);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uGreySea * mix(0.12, 1.0, uDay), uGrey);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45) * (1.0 - 0.65 * max(uGrey, uStorm)));
   // The foam's pattern is read only where there can be foam: most of the sea has none.
   if (vWhitecap > 0.001 || nearHull(vSceneM)) {
     vec2 fine = texture2D(uFoam, foamUv * 11.0 + slope * 0.05).rg;
@@ -317,6 +359,10 @@ const LIGHT_BODY = /* glsl */ `
 #include <aomap_fragment>
 // Water is lit from inside as well: a shadow on it is soft, never black.
 reflectedLight.directDiffuse *= 0.55;
+#ifdef STANDARD
+// The glitter below stands for the sun's image; an even patch of white would burn out.
+reflectedLight.directSpecular *= 0.12;
+#endif
 reflectedLight.indirectDiffuse += diffuseColor.rgb * 0.34 * uDay;
 `;
 
@@ -360,7 +406,18 @@ const FINAL_BODY = /* glsl */ `
   #if NUM_DIR_LIGHTS > 0
   // Glints: small bright scales where a ripple mirrors the sun.
   vec3 mirrored = reflect(-directionalLights[0].direction, normal);
-  float glint = smoothstep(0.972, 0.992, dot(mirrored, view));
+  // A path of glitter: small facets, each with a tilt of its own, that catch the sun or do not.
+  #ifdef PLAIN_SEA
+  vec2 facet = vec2(0.0);
+  #else
+  vec2 fine = mapM / ${WATER_PERIOD_M.toFixed(1)};
+  vec2 fineAt = uDrift / ${WATER_PERIOD_M.toFixed(1)};
+  vec2 facet = texture2D(uRipples, fine * 29.0 + fineAt * 58.0).xy + texture2D(uRipples, fine.yx * 41.0 - fineAt.yx * 82.0).xy - 1.0;
+  #endif
+  vec3 tilted = normalize(normal + (viewMatrix * vec4(facet.x, 0.0, facet.y, 0.0)).xyz * (0.55 + 0.25 * uRipple));
+  float glint = smoothstep(0.985, 0.994, dot(reflect(-directionalLights[0].direction, tilted), view));
+  // Far away the facets are smaller than a pixel: an even shine.
+  glint = mix(glint, 0.5 * pow(max(dot(mirrored, view), 0.0), 60.0), smoothstep(60.0, 260.0, vAway));
   outgoingLight += directionalLights[0].color * uGlint * glint * (1.0 - foamMask);
   #endif
 }

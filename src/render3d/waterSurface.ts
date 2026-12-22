@@ -37,6 +37,8 @@ export interface WaterSurface {
     night: number,
     /** The sky's colour at the horizon, mirrored by the water at Low detail. */
     sky: THREE.Color,
+    /** The cloud cover and the rain, 0 … 1 each: the sea goes grey, drops make rings. */
+    weather?: { cover: number; rain: number },
   ): void;
   /**
    * The drawn surface height at a map offset from the boat: elevation × the inner mesh's fade at
@@ -281,7 +283,12 @@ export function buildWaterSurface(
       buildInner();
       buildOuter();
     },
-    update(state, shift, trains, night, sky) {
+    update(state, shift, trains, night, sky, weather) {
+      const sea = SCENE.weather.sea;
+      paint.uGrey.value = sea.share * (weather?.cover ?? 0);
+      paint.uStorm.value =
+        sea.stormShare * smoothstep(sea.stormFromKn, sea.stormToKn, state.wind.twsKn);
+      paint.uRain.value.set(weather?.rain ?? 0, modulo(state.rig.timeS, 900));
       lastShift = shift;
       lastTrains = trains;
       lastPhases = state.boat.waves.phases;

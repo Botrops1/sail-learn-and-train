@@ -570,6 +570,16 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Wellen bewegen das Boot: Die Segel spüren das Schaukeln und flattern, Wellen schräg von achtern drücken den Bug vom Kurs ab, und Wellen von vorn bremsen es. |
 | waves.statusFlat | Flat water: no waves. | Glattes Wasser: keine Wellen. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Fast glatt: Der Wind ist zu schwach, um Wellen zu machen. |
+| sky.label | Sky | Himmel |
+| sky.auto | Automatic | Automatisch |
+| sky.clear | Clear | Klar |
+| sky.cloudy | Cloudy | Bewölkt |
+| sky.rain | Rain | Regen |
+| sky.hint | Only the picture changes: the wind and the waves stay as you set them. “Automatic” gives the bura a clear sky and the jugo clouds and rain. | Nur das Bild ändert sich: Wind und Wellen bleiben, wie du sie eingestellt hast. „Automatisch“ gibt der Bora einen klaren Himmel und dem Jugo Wolken und Regen. |
+| sky.nowClear | Now: clear | Jetzt: klar |
+| sky.nowFair | Now: fair, with a few clouds | Jetzt: heiter mit einigen Wolken |
+| sky.nowCloudy | Now: cloudy | Jetzt: bewölkt |
+| sky.nowRain | Now: rain | Jetzt: Regen |
 | debug.waves | waves | waves |
 | debug.sun | sun | sun |
 | debug.waveMotion | wave motion | wave motion |
