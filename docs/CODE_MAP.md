@@ -122,6 +122,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `cameraRig.ts`, `cameraPresets.ts` | Camera control and the presets (Side, Top, Bow, Helm; on the dinghy the Sailor view from the drawn hip). Frames the boat in the area left by the sheet, chips and step stack (eased when only those change); the spotlight's close-up and way back; helm views; the hand camera (zoom to the pointer, slide, stop above the water, stay out of the hull, turn round a double-tapped point). |
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
 | `realPiers.ts`, `realShore.ts`, `mooredYachts.ts` | The real marina's piers, posts, berth mark and yachts (plain shapes far from the boat); stone quays, palms, the castle and the bell tower; the moored yachts and bow lines both marinas share. |
+| `seaChop.ts` | How waves are drawn: sharper crests, short waves on top of a big sea (picture only; none round the hull). |
 | `rain.ts`, `weatherLook.ts` | Rain streaks round the camera, slanting with the wind on board; what each sky looks like (cover, rain, fair-weather clouds), eased in, and the sky's colours under a grey cover. |
 | `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
 | `glowPoints.ts` | Lamps as soft glows in one drawn piece (the boat's lights, the quay's lamps, the harbour lights); a far one keeps a least size on the screen. |
