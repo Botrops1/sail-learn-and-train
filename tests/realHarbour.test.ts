@@ -120,10 +120,8 @@ describe('the real marina at Trogir', () => {
       [-420, -140],
     ];
     let next = 0;
-    let t = 0;
     store.dispatch({ type: 'engine', command: { leverPct: 35 } });
     run(store, 600, () => {
-      t += 0.05;
       const { boat } = store.getState();
       const goal = route[next];
       if (!goal) return;

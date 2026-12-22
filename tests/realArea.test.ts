@@ -236,7 +236,7 @@ describe('places by area (6.7)', () => {
   it('lists each area’s places and its first place', () => {
     expect(placeIds(adriatic)).toEqual(['open', 'marina', 'bay']);
     expect(defaultPlace(adriatic)).toBe('open');
-    expect(placeIds(trogir)).toEqual(['trogir', 'channel', 'saldun', 'necujam']);
+    expect(placeIds(trogir)).toEqual(['trogir', 'aci', 'channel', 'saldun', 'necujam']);
     expect(defaultPlace(trogir)).toBe('trogir');
     expect(placeKind('saldun', trogir)).toBe('bay');
     expect(placeKind('channel', trogir)).toBe('open');
