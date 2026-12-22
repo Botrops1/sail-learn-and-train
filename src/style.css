@@ -3638,9 +3638,19 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   transform: translateX(-50%);
 }
 
-/* Under the wind box and the North up / Boat up buttons, which fill the row on a phone. */
-.view[data-map] .map-pick {
+.view[data-map] .map-pick:not([hidden]) {
   top: calc(var(--view-top-h, 64px) + 62px);
+}
+
+/*
+ * On a phone the wind box and the North up / Boat up buttons fill the row, and the boat is near
+ * the top: the button stands at the right edge under them, not over what lies ahead of her.
+ */
+html[data-layout='stacked'] .view[data-map] .map-pick:not([hidden]) {
+  top: calc(var(--view-top-h, 64px) + 46px);
+  right: 8px;
+  left: auto;
+  transform: none;
 }
 
 .view[data-map] .map-pick[aria-pressed='true'] {

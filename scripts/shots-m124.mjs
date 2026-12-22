@@ -103,7 +103,10 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
     const first = await page.evaluate(
       () =>
         [...document.querySelectorAll('.panel-body > [data-section]')]
-          .filter((node) => !node.hidden && node.getAttribute('data-section') !== 'mode')
+          // Mode and Sail to stand on the Mode tab.
+          .filter(
+            (node) => !node.hidden && !['mode', 'goal'].includes(node.getAttribute('data-section')),
+          )
           .map((node) => node.getAttribute('data-section'))[0] ?? null,
     );
     check('3: phone: the Controls tab lists the engine first', first === 'engine', String(first));

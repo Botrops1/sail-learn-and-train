@@ -424,6 +424,7 @@ Live, on the phone page with touch, from `?wd=0&ws=12&hdg=50` (with `&cam=map` f
 - **The view does not turn by itself.** In the Port view on a phone the way lies past the bow, outside the picture: the learner turns the view, or sees it on the mini-map. The checklist line says so.
 - **Phone, Mode tab:** the mode picker and *Sail to* are both open and the tab scrolls as one page; *Sail to* does not fold there (`sharesTab` in `modes.ts`).
 - **On the map** the way disappears when the goal is reached, as in 3D, and the goal turns green. The names and the apparent-wind text are kept inside the sides of the map only while the boat is on it. After a goal is picked the map's hint stays away until the map opens again.
+- **Sail here… on a phone** stands at the right edge under North up / Boat up, not at the top centre: with the sheet at half height it covered the map just ahead of the boat.
 - **Tapping** the flag or a dot in the 3D view opens its entry, as a tap on the goal on the map does.
 - **The dots are drawn after the water** (`renderOrder` 2): the water is see-through and would cover them.
 - **The console menu** has five items while sailing freely; where room is short its buttons go down to 24 px (28 before), so *Status* still shows.
