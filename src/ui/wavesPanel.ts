@@ -1,12 +1,9 @@
 import type { AppState, Store } from '../app/store';
 import { compassDeg } from '../model/angles';
-import { boat } from '../model/boat';
-import { significantHeightM, waveTrains, type SeaSetting } from '../model/waves';
+import { seaFetchKm, seaSettings, significantHeightM, waveTrains } from '../model/waves';
 import { el } from './dom';
 import { t } from './i18n';
 import { setText } from './stepper';
-
-const SETTINGS = boat.waves.settings as readonly SeaSetting[];
 
 /** "045": a compass bearing with three digits (as windPanel writes them). */
 function bearing(deg: number): string {
@@ -18,22 +15,25 @@ export function seaStatusText(state: AppState): string {
   if (state.sea.setting === 'flat') return t('waves.statusFlat');
   const trains = waveTrains(state.sea);
   const main = trains[0];
-  if (!main) return t('waves.statusCalm');
-  return t('waves.status', {
+  const auto = state.sea.setting === 'auto';
+  const km = seaFetchKm(state.sea);
+  const fetch = auto ? ` ${t('waves.fetch', { km: km < 10 ? km.toFixed(1) : km.toFixed(0) })}` : '';
+  if (!main) return auto ? `${t('waves.statusTiny')}${fetch}` : t('waves.statusCalm');
+  return `${t('waves.status', {
     height: significantHeightM(trains).toFixed(1),
     period: main.periodS.toFixed(1),
     compass: bearing(state.sea.dirDeg),
-  });
+  })}${fetch}`;
 }
 
 /**
  * The Waves block of the Wind tab (PHASE3_SPEC 6.5), built like the wind-mode block:
- * [Flat] [Sheltered] [Coastal] [Open sea], what the waves are now, and a hint. It carries the
+ * [Automatic, on the real map] [Flat] [Sheltered] [Coastal] [Open sea], what the waves are now, and a hint. It carries the
  * water's id (`env_water`).
  */
 export function createWavesPanel(store: Store): HTMLElement {
   const options = el('div', { class: 'segments segments-wrap' });
-  const inputs = SETTINGS.map((setting) => {
+  const inputs = seaSettings().map((setting) => {
     const input = el('input', {
       type: 'radio',
       name: 'sea-setting',

@@ -687,3 +687,12 @@ Done when the boat cannot leave the map, the notices show, and the owner signs o
 4. **The way out** (a test motors it): north between piers B and C, then west down the channel with the red buoys to starboard and the green beacons to port, about 5½ minutes to open water.
 5. **What people know Trogir by**: stone quays round the old town and along the marina, Kamerlengo castle in place of the map's plain building, and the cathedral's 47 m bell tower (Wikipedia, sources in the data file; shapes are cartoons).
 6. **Drawing.** Yachts further than 110 m (Low detail: 55 m) are plain shapes.
+
+## 14. Waves from the map (owner in chat, 2026-12-22)
+
+"The next thing we should check is big waves, how those are linked with weather conditions and how yacht behave on it."
+
+1. **Automatic** (`sea=auto`, only in the real area, where every place starts with it): the fetch of PT-39 is measured on the map (`src/model/fetch.ts`): the distance to the first land upwind, a mean over a fan of five directions within 40° of the wind, weighted by the cosine squared (assumption). The exact coast is used inside the data box, the coarse depth grid beyond it, and past its edge the area's open-sea fetch. The wave size follows from the same growth formula as before.
+2. It eases in over about 20 s (`waves.fetchLagS`, assumption). The status line under the Waves buttons says how many kilometres of water the wind has.
+3. A link that names a fixed setting keeps it. A real-area link without `sea` now opens with Automatic instead of the place's old fixed setting.
+4. Not in it: piers and breakwaters as shelter, waves that bend round headlands, shallow water, and swell from a wind elsewhere.

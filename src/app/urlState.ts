@@ -323,7 +323,7 @@ export function parseUrlState(
     autopilot,
     windMode,
     engine: parseEngine(params, start !== null),
-    sea: parseSea(params, start),
+    sea: parseSea(params, placed),
     ...parseClock(params),
     harbour,
     gennaker: parseGennaker(params, controls.ctl_wind_dir ?? 60, boatState.headingDeg ?? 0),

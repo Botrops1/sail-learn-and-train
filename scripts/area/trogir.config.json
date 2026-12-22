@@ -22,7 +22,7 @@
       "latitudeDeg": 43.5145,
       "longitudeDeg": 16.2396,
       "headingDeg": 90,
-      "sea": "sheltered"
+      "sea": "auto"
     },
     {
       "id": "aci",
@@ -30,14 +30,15 @@
       "latitudeDeg": 43.51407,
       "longitudeDeg": 16.24419,
       "headingDeg": 262,
-      "sea": "flat"
+      "sea": "auto"
     },
     {
       "id": "channel",
       "kind": "open",
       "latitudeDeg": 43.4337,
       "longitudeDeg": 16.3017,
-      "headingDeg": 0
+      "headingDeg": 0,
+      "sea": "auto"
     },
     {
       "id": "saldun",
@@ -45,7 +46,7 @@
       "latitudeDeg": 43.49629,
       "longitudeDeg": 16.24642,
       "headingDeg": 180,
-      "sea": "sheltered"
+      "sea": "auto"
     },
     {
       "id": "necujam",
@@ -53,7 +54,7 @@
       "latitudeDeg": 43.38761,
       "longitudeDeg": 16.31774,
       "headingDeg": 180,
-      "sea": "sheltered"
+      "sea": "auto"
     }
   ],
   "copyFrom": "adriatic"

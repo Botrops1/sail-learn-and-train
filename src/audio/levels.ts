@@ -5,7 +5,7 @@ import { boat } from '../model/boat';
 import { daylight } from '../model/clock';
 import { sunPosition } from '../model/sun';
 import { trimState, type SailName } from '../model/trim';
-import { fetchKm, seaSize, significantHeightM, waveTrains } from '../model/waves';
+import { seaFetchKm, seaSize, significantHeightM, waveTrains } from '../model/waves';
 import { SOUND, type SoundData } from './soundData';
 import {
   GROUP_VOLUME_KEY,
@@ -98,7 +98,7 @@ export function soundTargets(
   // Waves: louder with the significant height; the swell follows the period.
   const v = data.waves;
   const hs = significantHeightM(waveTrains(state.sea));
-  const periodS = seaSize(state.sea.windKn, fetchKm(state.sea.setting)).periodS;
+  const periodS = seaSize(state.sea.windKn, seaFetchKm(state.sea)).periodS;
   const waveLevel = Math.max(v.floor, Math.min(1, Math.sqrt(hs / v.refHeightM)));
   voices.waves = { gain: v.gain * waveLevel, hz: v.lowpassHz, rate: 1 / periodS };
 

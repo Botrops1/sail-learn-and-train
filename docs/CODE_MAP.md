@@ -109,6 +109,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `pointsOfSail.ts`, `mapFrame.ts`, `track.ts` | Map helpers: points of sail (and `pointOfSailArcs`, the mini-map's ring of arcs), map frame (`mapToBoat`/`boatToMap`, water shift), the track. |
 | `realHarbour.ts` | The real marina at Trogir: the piers from `content/areas/trogir-harbour.json`, the yachts and our berth laid along them by rule, what the hull can bump into, the rings and weight for the lines, the quays and landmarks. |
 | `weather.ts` | The sky setting and the sky that shows: the one chosen, or the wind's own. |
+| `fetch.ts` | How far the wind blows over open water before it reaches the boat, measured on the real map (Automatic waves). |
 | `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area in use (`useArea`) and its data. |
 | `clock.ts`, `sun.ts` | The on-board clock (UTC ms, local and summer time, the `clk` link form) and the sun (height, direction, sunrise and sunset). |
 | `windOnWater.ts` | How many white horses a wind makes, the gust profile upwind, and where the practice buoys are relative to the boat. |

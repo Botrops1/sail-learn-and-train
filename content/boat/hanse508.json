@@ -2158,6 +2158,8 @@
     "minPeriodS": 1,
     "minHeightM": 0.02,
     "buildTimeS": 180,
+    "fetchLagS": 20,
+    "fetchNote": "assumption: with Automatic waves the fetch is measured on the real map where the boat is; it eases in over about 20 s so that the sea does not jump when a headland opens or closes.",
     "buildNote": "assumption: the waves follow the wind with a 3-minute time constant, so a gust (about 10 s) hardly changes them and a building wind (10 min) grows them visibly. Real waves take hours to reach their full size (Wikipedia, Wind wave); shortened for teaching (owner, Phase 3 plan).",
     "trains": [
       { "periodFactor": 1, "dirOffsetDeg": 0, "weight": 1, "phaseRad": 0 },

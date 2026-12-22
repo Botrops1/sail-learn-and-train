@@ -572,7 +572,10 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
   const patterned = windMode.mode !== 'steady';
   const engine = initialEngine(overrides.engine);
   // The sea first: a Sailing boat opens at the speed she settles at in these waves.
-  const sea = initialSea(overrides.sea ?? 'flat', wind);
+  const sea = initialSea(overrides.sea ?? 'flat', wind, {
+    eastM: overrides.boat?.eastM ?? 0,
+    northM: overrides.boat?.northM ?? 0,
+  });
   const boat = boatFor(
     controls,
     overrides.boat,
@@ -1087,7 +1090,7 @@ function reduceAction(state: AppState, action: Action): AppState {
     }
     case 'setSeaSetting': {
       if (!isSeaSetting(action.setting) || action.setting === state.sea.setting) return state;
-      return withTimeRule({ ...state, sea: setSeaSetting(state.sea, action.setting) });
+      return withTimeRule({ ...state, sea: setSeaSetting(state.sea, action.setting, state.boat) });
     }
     case 'setClock': {
       if (!isClockTime(action.utcMs) || action.utcMs === state.clock.utcMs) return state;
@@ -1347,7 +1350,7 @@ function reduceAction(state: AppState, action: Action): AppState {
       const wind = windNow(stepControls, state.windMode, utcMs, state.rig.timeS + dt, script);
       const patterned = state.windMode.mode !== 'steady';
       // The waves follow the wind slowly (M14); paused (dt = 0) they stay the same object.
-      const sea = stepSea(state.sea, wind, dt);
+      const sea = stepSea(state.sea, wind, dt, boatData, state.boat);
       const trains = waveTrains(sea);
       // The clock runs with the simulated time: ×16 is 16 times faster, paused it stands still.
       const clock = dt === 0 ? state.clock : { utcMs };
