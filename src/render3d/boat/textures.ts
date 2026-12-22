@@ -138,36 +138,67 @@ export function sailSeamTexture(): THREE.DataTexture {
   return seams;
 }
 
-let braid: THREE.DataTexture | undefined;
+interface Plait {
+  /** 0 deep between two strands … 1 on top of one. */
+  height: number;
+  /** On one of the dark strands that wind round the rope. */
+  marked: boolean;
+}
 
 /**
- * M60: the braided surface of a rope as a normal map (High only): two crossing sets of strands,
- * two crossings per repeat along the rope. One repeat is `SCENE.ropes.braid.periodM` long.
+ * The plaited surface of a rope: two sets of strands that wind round it to the left and to the
+ * right and pass over and under each other. `u` along (0 … 1: `stripePeriodM`), `v` round it.
  */
-export function braidNormalTexture(): THREE.DataTexture {
-  if (braid) return braid;
-  const { texelsAlong: along, texelsAround: around, strength } = SCENE.ropes.braid;
-  const height = (i: number, k: number): number => {
-    const s = ((((i % along) + along) % along) + 0.5) / along;
-    const q = ((((k % around) + around) % around) + 0.5) / around;
-    return Math.max(
-      0.5 + 0.5 * Math.cos(2 * Math.PI * (2 * s + q)),
-      0.5 + 0.5 * Math.cos(2 * Math.PI * (2 * s - q)),
-    );
-  };
-  const data = new Uint8Array(along * around * 4);
-  for (let k = 0; k < around; k += 1) {
-    for (let i = 0; i < along; i += 1) {
-      const dx = (height(i + 1, k) - height(i - 1, k)) / 2;
-      const dy = (height(i, k + 1) - height(i, k - 1)) / 2;
-      const length = Math.hypot(strength * dx, strength * dy, 1);
-      const index = (k * along + i) * 4;
-      data[index] = Math.round(((-strength * dx) / length + 1) * 0.5 * 255);
-      data[index + 1] = Math.round(((-strength * dy) / length + 1) * 0.5 * 255);
-      data[index + 2] = Math.round((1 / length + 1) * 0.5 * 255);
-      data[index + 3] = 255;
+function plait(u: number, v: number): Plait {
+  const { along, around, marked } = SCENE.ropes.plait;
+  const a = along * u + around * v;
+  const b = along * u - around * v;
+  const across = (x: number) => Math.sin(Math.PI * (x - Math.floor(x)));
+  // The strands take turns on top, as in a chequerboard.
+  const first = (Math.floor(a) + Math.floor(b)) % 2 === 0;
+  const [over, length] = first ? [across(a), across(b)] : [across(b), across(a)];
+  const strand = ((Math.floor(a) % around) + around) % around;
+  return { height: over * (0.5 + 0.5 * length), marked: first && strand < marked };
+}
+
+const ropeTextures: { colour?: THREE.DataTexture; normal?: THREE.DataTexture } = {};
+
+/** A light rope, darker between its strands, with dark strands that wind round it (times the rope's colour). */
+export function ropeColourTexture(): THREE.DataTexture {
+  const c = SCENE.ropes.plait;
+  const [width, height] = c.texels;
+  const data = new Uint8Array(width * height * 4);
+  for (let k = 0; k < height; k += 1) {
+    for (let i = 0; i < width; i += 1) {
+      const p = plait((i + 0.5) / width, (k + 0.5) / height);
+      const value = (1 - c.shade * (1 - p.height)) * (p.marked ? c.markedShade : 1);
+      data.fill(Math.round(255 * value), (k * width + i) * 4, (k * width + i) * 4 + 3);
+      data[(k * width + i) * 4 + 3] = 255;
     }
   }
-  braid = dataTexture(data, along, around, THREE.NoColorSpace);
-  return braid;
+  return (ropeTextures.colour ??= dataTexture(data, width, height, THREE.NoColorSpace));
+}
+
+/** M60: the same plait as a normal map (High only). */
+export function braidNormalTexture(): THREE.DataTexture {
+  const { texels, strength } = SCENE.ropes.plait;
+  const [width, height] = texels;
+  const at = (i: number, k: number) => plait((i + 0.5) / width, (k + 0.5) / height).height;
+  const data = new Uint8Array(width * height * 4);
+  const n = new THREE.Vector3();
+  for (let k = 0; k < height; k += 1) {
+    for (let i = 0; i < width; i += 1) {
+      n.set(
+        (-strength * (at(i + 1, k) - at(i - 1, k))) / 2,
+        (-strength * (at(i, k + 1) - at(i, k - 1))) / 2,
+        1,
+      ).normalize();
+      const o = (k * width + i) * 4;
+      data[o] = Math.round((n.x + 1) * 127.5);
+      data[o + 1] = Math.round((n.y + 1) * 127.5);
+      data[o + 2] = Math.round((n.z + 1) * 127.5);
+      data[o + 3] = 255;
+    }
+  }
+  return (ropeTextures.normal ??= dataTexture(data, width, height, THREE.NoColorSpace));
 }

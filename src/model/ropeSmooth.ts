@@ -167,6 +167,11 @@ function firstNormal(t: Vec3): Vec3 {
   return normalize(cross(t, Math.abs(dot(t, Y_AXIS)) > 0.9 ? X_AXIS : Y_AXIS));
 }
 
+function unitOrZero(v: Vec3): Vec3 {
+  const l = length(v);
+  return l < 1e-9 ? [0, 0, 0] : scale(v, 1 / l);
+}
+
 /** Steady tube frames along a line (parallel transport): a tangent and a normal at each point. */
 export function transportFrames(points: readonly Vec3[]): { tangent: Vec3; normal: Vec3 }[] {
   const frames: { tangent: Vec3; normal: Vec3 }[] = [];
@@ -174,9 +179,12 @@ export function transportFrames(points: readonly Vec3[]): { tangent: Vec3; norma
   for (let i = 0; i <= last; i += 1) {
     let tangent: Vec3 = X_AXIS;
     if (last > 0) {
-      const from = points[Math.max(0, i - 1)] as Vec3;
-      const to = points[Math.min(last, i + 1)] as Vec3;
-      const d = sub(to, from);
+      const at = points[i] as Vec3;
+      const back = sub(at, points[Math.max(0, i - 1)] as Vec3);
+      const ahead = sub(points[Math.min(last, i + 1)] as Vec3, at);
+      // Halfway between the two pieces' directions, however long each is: the ring stands square
+      // to the bend where a long straight run meets it.
+      const d = add(unitOrZero(back), unitOrZero(ahead));
       tangent = length(d) < 1e-9 ? (frames[i - 1]?.tangent ?? X_AXIS) : normalize(d);
     }
     let normal: Vec3;

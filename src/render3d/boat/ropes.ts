@@ -6,11 +6,11 @@ import { smoothDrawings, transportFrames, type DrawnStrand } from '../../model/r
 import type { Vec3 } from '../../model/vec3';
 import { SCENE } from '../sceneConfig';
 import { asThin, partMesh, type PartUserData, type PickSegment } from './parts';
-import { braidNormalTexture } from './textures';
+import { braidNormalTexture, ropeColourTexture } from './textures';
 
 /**
- * Ropes drawn as thin tubes (PHASE1_SPEC 8.7) in their teaching colour (7.3), with a stripe
- * pattern that slides along the rope as it is hauled or eased. Buffers are made once and
+ * Ropes drawn as thin tubes (PHASE1_SPEC 8.7) in their teaching colour (7.3), with dark
+ * strands in the plait that slide along with the rope as it is hauled or eased. Buffers are made once and
  * refilled every frame. Each rope is one mesh with its registry id (`rope_*`).
  */
 export interface RopeMeshes {
@@ -71,23 +71,6 @@ function colorKeyOf(id: string): ColorKey {
   const key = rope?.colorKey;
   if (!key || !(key in SCENE.ropes.colors)) throw new Error(`No rope colour for ${id}.`);
   return key as ColorKey;
-}
-
-/** A light rope with darker bands every `stripePeriodM` (multiplied with the rope colour). */
-function stripeTexture(): THREE.DataTexture {
-  const { stripeTexels, stripeDarkTexels, stripeDarkness } = SCENE.ropes;
-  const data = new Uint8Array(stripeTexels * 4);
-  for (let i = 0; i < stripeTexels; i += 1) {
-    const value = i < stripeTexels - stripeDarkTexels ? 255 : Math.round(255 * stripeDarkness);
-    data.set([value, value, value, 255], i * 4);
-  }
-  const texture = new THREE.DataTexture(data, stripeTexels, 1);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.magFilter = THREE.NearestFilter;
-  texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
 }
 
 interface RopeMesh {
@@ -284,17 +267,13 @@ export function buildRopes(
   detail: Detail = 'high',
   onAdd?: (mesh: THREE.Mesh) => void,
 ): RopeMeshes {
-  const texture = stripeTexture();
   const high = detail === 'high';
   const tube: Tube = {
     radial: high ? SCENE.ropes.radialSegmentsHigh : SCENE.ropes.radialSegmentsLow,
   };
-  // One shared braid normal map at High (M60), repeating once per `braid.periodM` along the rope.
+  // The plait: its colour at both details, its relief at High (M60), both shared by all ropes.
+  const texture = ropeColourTexture();
   const braid = high ? braidNormalTexture() : undefined;
-  braid?.repeat.set(
-    SCENE.ropes.stripePeriodM / SCENE.ropes.braid.periodM,
-    SCENE.ropes.braid.aroundRepeats,
-  );
   const ropes = new Map<string, RopeMesh>();
   let latest = { strands: 0, points: 0, whipped: 0, finite: true };
 

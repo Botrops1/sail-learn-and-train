@@ -158,7 +158,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `boat/fenders.ts` | The eight fenders and the ball fender; hidden in the locker. |
 | `boat/gennaker.ts` | The gennaker's bag, sock tube, sheet blocks and sail (gathered into the sock above its mouth), shown by rigging stage and solution; its lines come from `ropePaths.ts`. |
 | `pictures.ts` | The three pictures drawn on the boat (spinnaker with pole and lines, code 0 with its drum and sheet, traveller with track, car and sheet); only the one shown is visible. |
-| `boat/sailMesh.ts`, `boat/ropes.ts`, `boat/telltales.ts` | Sails, ropes (capped ends, smooth tubes, whipped tails, braid normal map), telltales and the tear mark; `BoatModel.ropeStats()` reads what was drawn. |
+| `boat/sailMesh.ts`, `boat/ropes.ts`, `boat/telltales.ts` | Sails, ropes (capped ends, smooth tubes, whipped tails, plait), telltales and the tear mark; `BoatModel.ropeStats()` reads what was drawn. |
 | `boat/winchHandle.ts` | The one winch handle, placed from `handlePose`, hidden when carried or in Easy ropes. |
 | `boat/smallFittings.ts` | High detail only: shroud feet, deck hatches, hull windows and soft contact patches (not pickable). |
 | `boat/livery.ts` | High detail only: the closed bathing platform with its ladder and the boat's name on the stern, the steel strip along the topsides, the flag that streams with the wind on board, and the shape of the bow's short sprit. |
