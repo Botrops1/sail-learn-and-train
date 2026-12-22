@@ -342,12 +342,24 @@ export function buildWaterSurface(
       gustNow.copy(gustColour).lerp(nightWaterColour, night);
       lullNow.copy(lullColour).lerp(nightWaterColour, night);
       const windDir = state.controls.ctl_wind_dir;
-      const coverage = trains.length > 0 ? whitecapCoverage(windKn) : 0;
+      // White horses need waves tall enough to break: none in a harbour, however hard it blows.
+      const [breakFrom, breakTo] = SCENE.seaChop.breaksM;
+      const coverage =
+        trains.length > 0
+          ? whitecapCoverage(windKn) * smoothstep(breakFrom, breakTo, significantHeightM(trains))
+          : 0;
+      // A breaking crest is long across the wind and short along it.
+      const along = trains[0];
+      const [acrossK, alongK] = SCENE.seaChop.whitecapStretch;
       const amplitudeSum = trains.reduce((sum, train) => sum + train.amplitudeM, 0);
       const boatEast = state.boat.eastM;
       const boatNorth = state.boat.northM;
       // Patches are never smaller than 1.5 vertex cells, or they could not be drawn.
       const patchSizeM = Math.max(boat.waves.whitecaps.patchSizeM, 1.5 * cell);
+      const crestPatch = (e: number, n: number) => {
+        const [dE, dN] = along ? [along.dirEast, along.dirNorth] : [0, 1];
+        return whitecapPatch((e * dN - n * dE) / acrossK, (e * dE + n * dN) / alongK, patchSizeM);
+      };
       /** Writes the colour of the vertex at a map offset from the boat (before any crest). */
       const tint = (east: number, north: number) => {
         colour.copy(windy);
@@ -436,10 +448,7 @@ export function buildWaterSurface(
               // Foam only in scattered patches fixed on the map, not along whole crest lines.
               const crest = f * whitecapAmount(eta, amplitudeSum, coverage);
               if (crest > 0) {
-                foam =
-                  w.whitecapMax *
-                  crest *
-                  whitecapPatch(boatEast + east, boatNorth + north, patchSizeM);
+                foam = w.whitecapMax * crest * crestPatch(boatEast + east, boatNorth + north);
               }
             }
             innerFoam[i / 3] = foam;

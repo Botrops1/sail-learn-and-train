@@ -14,6 +14,8 @@ export interface DrawnWave {
   dN: number;
   /** The phase at the boat. */
   phase: number;
+  /** Where along its groups the boat is, radians. */
+  group: number;
   /** A short wave of the picture's own: it fades out round the hull. */
   chop: boolean;
 }
@@ -25,12 +27,16 @@ export function drawnWaves(
   timeS: number,
   shortestM: number,
 ): DrawnWave[] {
+  const groupAt = (k: number, dE: number, dN: number, i: number) =>
+    ((k / SCENE.seaChop.groupWidth) * (dN * boat.eastM - dE * boat.northM) + i * 2.1) %
+    (2 * Math.PI);
   const waves: DrawnWave[] = trains.map((t, i) => ({
     a: t.amplitudeM,
     k: t.k,
     dE: t.dirEast,
     dN: t.dirNorth,
     phase: phases[i] ?? 0,
+    group: groupAt(t.k, t.dirEast, t.dirNorth, i),
     chop: false,
   }));
   const main = trains[0];
@@ -51,6 +57,7 @@ export function drawnWaves(
       dE,
       dN,
       phase: (k * (dE * boat.eastM + dN * boat.northM) - omega * timeS) % (2 * Math.PI),
+      group: groupAt(k, dE, dN, waves.length),
       chop: true,
     });
   }
@@ -74,9 +81,15 @@ export function drawnSurface(
     if (a === 0) continue;
     const arg = w.phase + w.k * (w.dE * eastM + w.dN * northM);
     const sharp = 0.5 * c.sharpness * w.k * a * a;
-    out[0] += a * Math.cos(arg) + sharp * Math.cos(2 * arg);
+    const height = a * Math.cos(arg) + sharp * Math.cos(2 * arg);
     const slope = -w.k * (a * Math.sin(arg) + 2 * sharp * Math.sin(2 * arg));
-    out[1] += slope * w.dE;
-    out[2] += slope * w.dN;
+    // Groups along the crest: no crest runs on for ever, or the sea shows stripes.
+    const q = w.k / c.groupWidth;
+    const place = q * (w.dN * eastM - w.dE * northM) + w.group;
+    const group = 1 + c.groups * away * Math.sin(place);
+    const change = c.groups * away * q * Math.cos(place);
+    out[0] += height * group;
+    out[1] += slope * group * w.dE + height * change * w.dN;
+    out[2] += slope * group * w.dN - height * change * w.dE;
   }
 }

@@ -402,9 +402,11 @@ const FINAL_BODY = /* glsl */ `
     // The mirrored yacht and shore, broken by the ripples; drawn out downwards, as on real water.
     vec2 at = vMirrorAt.xy / vMirrorAt.w;
     vec2 push = slope * uMirrorLook.z * (1.0 + 2.5 * uRough) / (1.0 + vAway * 0.02);
-    vec4 mirror = texture2D(uMirror, at + push * vec2(0.5, 1.0)) * 0.5
-      + texture2D(uMirror, at + push * vec2(0.8, 2.2)) * 0.3
-      + texture2D(uMirror, at + push * vec2(-0.4, 3.4)) * 0.2;
+    // Far off, waves smear it sideways too: no hard edge under a cloud's.
+    vec2 smear = vec2(0.022 * smoothstep(25.0, 150.0, vAway), 0.0);
+    vec4 mirror = texture2D(uMirror, at + push * vec2(0.5, 1.0)) * 0.4
+      + texture2D(uMirror, at + smear + push * vec2(0.8, 2.2)) * 0.3
+      + texture2D(uMirror, at - smear + push * vec2(-0.4, 3.4)) * 0.3;
     float strength = mix(uMirrorLook.x, uMirrorLook.y, smoothstep(0.35, 0.95, flat_)) * (1.0 - foamMask) * (1.0 - 0.6 * uRough);
     if (uDay < 0.6) {
       // On dark water a lamp's image is drawn out into a trembling streak.

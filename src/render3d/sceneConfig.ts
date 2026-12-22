@@ -296,6 +296,12 @@ export const SCENE = {
       { lengthM: 10, offsetDeg: 41, share: 0.035 },
     ],
     maxSteepness: 0.16,
+    /** White horses come between these significant heights, metres; their patches are stretched across and along the wind. */
+    breaksM: [0.2, 0.55],
+    whitecapStretch: [2.4, 0.9],
+    /** Waves run in groups: how much taller and lower than the mean, and a group's width in wave lengths. */
+    groups: 0.55,
+    groupWidth: 4.5,
     /** How much sharper crests are than troughs (1: a real steep wave; more for the cartoon). */
     sharpness: 2.2,
     /** No short waves within this distance of the boat's middle; full from the second, metres. */
