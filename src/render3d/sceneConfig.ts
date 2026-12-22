@@ -485,8 +485,34 @@ export const SCENE = {
     },
     /** The ground behind a quay: paved this far, a little below its top, then rising slowly (m per m). */
     ground: { pavedM: 45, belowTopM: 0.12, rise: 0.06, pavedColour: '#cdbfa4' },
+    /** The paving: slabs (long, wide), a darker band every so often, how far the promenade goes before gardens begin, metres. */
+    paving: {
+      slabM: [1.5, 0.75],
+      bandM: 9,
+      promenadeM: 19,
+      colour: '#d8d4c9',
+      bandColour: '#aea692',
+    },
     /** No loose stones or bushes this near a quay's edge, metres. */
-    clearM: 11,
+    clearM: 19,
+  },
+  /** What stands on the real town's waterfront (`promenade.ts`, High detail): distances from the quay's edge and along it, metres. */
+  promenade: {
+    leastPieceM: 40,
+    houseClearM: 1.4,
+    bollards: { inlandM: 0.7, everyM: 9 },
+    lamps: { inlandM: 3, everyM: 27, heightM: 4.1 },
+    benches: { inlandM: 5.8, everyM: 19 },
+    planters: { inlandM: 10, everyM: 11 },
+    cafe: { inlandM: [12.2, 15.6], everyM: 3.5, lengthM: [14, 30], gapM: [12, 34] },
+    walkerEveryM: 14,
+    ironColour: '#39434a',
+    stoneColour: '#d9d0bd',
+    woodColour: '#a9784a',
+    leafColour: '#4d7a3c',
+    chairColour: '#dfe3e0',
+    blossoms: ['#e87fa2', '#f6e9ea', '#d9577f'],
+    parasols: ['#f6efdf', '#3f7fae', '#c8483c', '#f1e2b4', '#3f8f7a'],
   },
   /** The real marina's piers (`realPiers.ts`). */
   realPiers: {

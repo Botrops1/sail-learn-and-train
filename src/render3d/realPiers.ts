@@ -6,6 +6,7 @@ import { DEG } from '../model/angles';
 import type { MooredYacht } from '../model/marina';
 import { realHarbour, type PierPart, type RealHarbour } from '../model/realHarbour';
 import { requirePartId } from '../model/registry';
+import { buildPromenade } from './promenade';
 import { harbourTexture, metreUvs } from './harbourTextures';
 import { cylinderBetween, painted } from './mooredYacht';
 import { createMooredYachts, headingMatrix } from './mooredYachts';
@@ -281,6 +282,7 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
   let at = { eastM: NaN, northM: NaN };
   let within = 0;
   let piersBuilt = false;
+  let promenade: THREE.Group | null = null;
   const show = (on: boolean) => object.traverse((node) => (node.visible = on));
   let shown = true;
   return {
@@ -292,7 +294,11 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
         piersBuilt = true;
         buildPiers(harbour);
         const data = areaData.real?.harbour;
-        if (data) shore.add(...buildRealShore(data));
+        if (data) {
+          shore.add(...buildRealShore(data));
+          promenade = buildPromenade(data, areaData.real?.land?.buildings ?? []);
+          shore.add(promenade);
+        }
       }
       const { eastM, northM } = state.boat;
       object.position.set(-northM, 0, -eastM);
@@ -312,6 +318,7 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
         shown = on;
         show(on);
       }
+      if (promenade) promenade.visible = on && high;
       // The arrow shows the way back: not while she lies there.
       const arrowOn =
         on &&
