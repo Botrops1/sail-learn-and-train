@@ -21,6 +21,26 @@ export interface Spray {
   ): void;
 }
 
+const MIST_HEAD = /* glsl */ `
+#include <common>
+varying float vSolid;
+varying vec2 vRagged;
+float mistHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float mistNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mistHash(i), mistHash(i + vec2(1.0, 0.0)), f.x),
+    mix(mistHash(i + vec2(0.0, 1.0)), mistHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}`;
+
 /** Drops per second: some from speed alone, many more while the bow falls into a wave (`plungeMps` > 0). */
 export function sprayRate(speedKn: number, plungeMps: number): number {
   const s = SCENE.motion.spray;
@@ -68,23 +88,19 @@ export function buildSpray(): Spray {
         'gl_PointSize = size;',
         'gl_PointSize = size * look.x;\nvSolid = look.y;\nvRagged = vec2(look.x > 0.2 ? 1.0 : 0.0, position.z * 9.0);',
       );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying float vSolid;\nvarying vec2 vRagged;',
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', MIST_HEAD).replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
 {
   vec2 q = gl_PointCoord - 0.5;
   float r = length(q) * 2.0;
-  // Mist has a torn outline, drops are round.
-  float a = atan(q.y, q.x);
-  r += vRagged.x * (0.18 * sin(a * 3.0 + vRagged.y) + 0.14 * sin(a * 7.0 - vRagged.y * 2.0) + 0.1);
-  diffuseColor.a *= vSolid * (1.0 - smoothstep(0.35, 1.0, r));
+  float solid = 1.0 - smoothstep(0.35, 1.0, r);
+  // Drops are round; mist is a soft cloud with thin and thick places.
+  float cloud = 0.65 * mistNoise(q * 5.0 + vRagged.y) + 0.35 * mistNoise(q * 11.0 - vRagged.y);
+  solid = mix(solid, (1.0 - smoothstep(0.0, 1.0, r)) * smoothstep(0.25, 0.75, cloud) * 1.5, vRagged.x);
+  diffuseColor.a *= vSolid * solid;
 }`,
-      );
+    );
   };
   material.customProgramCacheKey = () => 'spray';
   const object = new THREE.Points(geometry, material);

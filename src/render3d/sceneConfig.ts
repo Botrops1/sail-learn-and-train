@@ -263,7 +263,7 @@ export const SCENE = {
       /** Drops start up to this far aft of the stem, metres. */
       alongM: 2.6,
       dropM: 0.05,
-      puffM: 0.6,
+      puffM: 0.75,
       puffShare: 0.35,
     },
     /** The sails' cloth in the wind on board: folds that run along the leech, metres and per second. */
