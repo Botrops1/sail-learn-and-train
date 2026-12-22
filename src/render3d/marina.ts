@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
 import { area, type AreaData, marinaOf } from '../model/area';
 import {
@@ -8,43 +7,12 @@ import {
   marinaGeometry,
   type MarinaGeometry,
   type MooredYacht,
-  yachtOutline,
   type Rect,
 } from '../model/marina';
 import { requirePartId } from '../model/registry';
+import { harbourTexture, metreUvs } from './harbourTextures';
+import { cylinderBetween, mooredYachtGeometry, type YachtPaint } from './mooredYacht';
 import { SCENE } from './sceneConfig';
-
-/** A copy of `geometry` (position and normal only, not indexed) with every vertex painted `colour`: parts of one mesh get their colours from the vertices. */
-export function painted(geometry: THREE.BufferGeometry, colour: string): THREE.BufferGeometry {
-  const flat = geometry.index ? geometry.toNonIndexed() : geometry.clone();
-  for (const name of Object.keys(flat.attributes)) {
-    if (name !== 'position' && name !== 'normal') flat.deleteAttribute(name);
-  }
-  flat.clearGroups();
-  const c = new THREE.Color(colour);
-  const count = flat.getAttribute('position').count;
-  const colours = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) c.toArray(colours, i * 3);
-  flat.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-  return flat;
-}
-
-/** A cylinder from point `a` to point `b` (any frame). */
-export function cylinderBetween(
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  radius: number,
-  sides = 8,
-): THREE.BufferGeometry {
-  const length = a.distanceTo(b);
-  const geometry = new THREE.CylinderGeometry(radius, radius, length, sides);
-  const direction = b.clone().sub(a).normalize();
-  geometry.applyQuaternion(
-    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction),
-  );
-  geometry.translate(...a.clone().add(b).multiplyScalar(0.5).toArray());
-  return geometry;
-}
 
 export interface Marina {
   /** Added to the world group: its position is set each frame so the meshes can sit at map positions. */
@@ -68,9 +36,14 @@ export function buildMarina(areaData: AreaData = area): Marina {
   const ringId = requirePartId('env_quay_ring');
   const yachtId = requirePartId('env_moored_yacht');
   const lazyLineId = requirePartId('rope_lazy_line');
-  const quayMaterial = new THREE.MeshStandardMaterial({ color: h.quayColour, roughness: 0.9 });
+  const quayMaterial = new THREE.MeshStandardMaterial({
+    color: h.quayColour,
+    map: harbourTexture('stone'),
+    roughness: 0.9,
+  });
   const pontoonMaterial = new THREE.MeshStandardMaterial({
     color: h.pontoonColour,
+    map: harbourTexture('planks'),
     roughness: 0.8,
   });
   const ringMaterial = new THREE.MeshStandardMaterial({
@@ -98,7 +71,9 @@ export function buildMarina(areaData: AreaData = area): Marina {
   /** A box over a map rectangle from `belowM` under the water to `aboveM` above it. */
   const box = (rect: Rect, belowM: number, aboveM: number, material: THREE.Material) => {
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(rect.north - rect.south, belowM + aboveM, rect.east - rect.west),
+      metreUvs(
+        new THREE.BoxGeometry(rect.north - rect.south, belowM + aboveM, rect.east - rect.west),
+      ),
       material,
     );
     mesh.position.set(
@@ -218,82 +193,7 @@ export function buildMarina(areaData: AreaData = area): Marina {
     for (const mesh of arrowMeshes) mesh.visible = shown && arrowOn;
   };
 
-  /**
-   * The moored yachts: one instanced mesh per yacht type (length and beam), each with one merged
-   * geometry in the yacht's own frame (x from the stern to the bow, y up, z to starboard) and
-   * vertex colours (PHASE10_SPEC 15.5).
-   */
-  const yachtGeometry = (lengthM: number, beamM: number): THREE.BufferGeometry => {
-    const y = h.yacht;
-    const L = lengthM;
-    const B = beamM;
-    const parts: THREE.BufferGeometry[] = [];
-    // The hull: the outline extruded from under the water to the deck. The extrusion's caps
-    // (group 0) are the deck, its sides (group 1) the hull.
-    const shape = new THREE.Shape();
-    yachtOutline(L, B).forEach(([x, z], i) => {
-      if (i === 0) shape.moveTo(x, -z);
-      else shape.lineTo(x, -z);
-    });
-    shape.closePath();
-    const extruded = new THREE.ExtrudeGeometry(shape, {
-      depth: h.hullBelowM + h.hullAboveM,
-      bevelEnabled: false,
-    });
-    extruded.rotateX(-Math.PI / 2);
-    extruded.translate(0, -h.hullBelowM, 0);
-    const deck = new THREE.Color(y.deckColour);
-    const hullColour = new THREE.Color(h.hullColour);
-    const colours = new Float32Array(extruded.getAttribute('position').count * 3);
-    for (const group of extruded.groups) {
-      const colour = group.materialIndex === 0 ? deck : hullColour;
-      for (let i = group.start; i < group.start + group.count; i += 1)
-        colour.toArray(colours, i * 3);
-    }
-    extruded.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-    extruded.clearGroups();
-    extruded.deleteAttribute('uv');
-    parts.push(extruded);
-
-    const deckY = h.hullAboveM;
-    const cabin = new THREE.BoxGeometry((y.cabinTo - y.cabinFrom) * L, y.cabinM, y.cabinWidth * B);
-    cabin.translate(((y.cabinFrom + y.cabinTo) / 2) * L, deckY + y.cabinM / 2, 0);
-    parts.push(painted(cabin, h.hullColour));
-
-    const mastX = y.mastAt * L;
-    const mastTop = deckY + y.mastShare * L;
-    parts.push(
-      painted(
-        cylinderBetween(
-          new THREE.Vector3(mastX, deckY, 0),
-          new THREE.Vector3(mastX, mastTop, 0),
-          h.mastRadiusM,
-        ),
-        y.rigColour,
-      ),
-      painted(
-        cylinderBetween(
-          new THREE.Vector3(mastX, deckY + y.boomAboveM, 0),
-          new THREE.Vector3(mastX - y.boomShare * L, deckY + y.boomAboveM, 0),
-          h.mastRadiusM,
-        ),
-        y.rigColour,
-      ),
-      painted(
-        cylinderBetween(
-          new THREE.Vector3(L, deckY, 0),
-          new THREE.Vector3(mastX, deckY + 0.9 * y.mastShare * L, 0),
-          y.jibRadiusM,
-        ),
-        y.sailColour,
-      ),
-    );
-    const merged = mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)));
-    for (const part of parts) part.dispose();
-    if (!merged) throw new Error('the yacht parts do not merge');
-    return merged;
-  };
-
+  /** The moored yachts: one instanced mesh per yacht type (length and beam), each type in its own colours. */
   const buildYachts = (yachts: MooredYacht[]) => {
     const byType = new Map<string, MooredYacht[]>();
     for (const yacht of yachts) {
@@ -301,10 +201,11 @@ export function buildMarina(areaData: AreaData = area): Marina {
       byType.set(key, [...(byType.get(key) ?? []), yacht]);
     }
     const matrix = new THREE.Matrix4();
-    for (const group of byType.values()) {
+    const { paints } = h.yacht;
+    for (const [type, group] of [...byType.values()].entries()) {
       const first = group[0] as MooredYacht;
       const mesh = new THREE.InstancedMesh(
-        yachtGeometry(first.lengthM, first.beamM),
+        mooredYachtGeometry(first.lengthM, first.beamM, paints[type % paints.length] as YachtPaint),
         yachtMaterial,
         group.length,
       );
@@ -337,6 +238,8 @@ export function buildMarina(areaData: AreaData = area): Marina {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
       add(mesh, yachtId, layoutGroup);
+      // Her shadow would only fall on the water beside her: not worth drawing every yacht twice.
+      mesh.castShadow = false;
     }
   };
 

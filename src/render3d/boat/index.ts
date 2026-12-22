@@ -30,6 +30,7 @@ import { PANEL_AT_REST, type PanelReadings } from '../../model/helmPanel';
 import type { Vec3 } from '../../model/vec3';
 import { buildThrusters } from './thrusters';
 import { buildHull } from './hull';
+import { createDeckShade } from './deckShade';
 import { createMaterials } from './materials';
 import { buildMooringFittings } from './mooringFittings';
 import { buildRig } from './rig';
@@ -45,6 +46,19 @@ import { blanketFactor, NO_DAMAGE, type SailDamage } from '../../model/trim';
 
 /** A fully rigged gennaker: what the meshes are built for (the parts it does not draw are hidden). */
 const RIGGED: GennakerSetup = { stage: 4, side: 1, crossS: 0, crossFromDeg: 0 };
+
+/** At Low detail only these parts cast the sun's shadow. */
+const LOW_CASTERS: ReadonlySet<string> = new Set([
+  'part_hull',
+  'part_coachroof',
+  'part_cockpit',
+  'part_mast',
+  'part_boom',
+  'fit_sprayhood',
+  'fit_rope_bin',
+  'sail_main',
+  'sail_jib',
+]);
 
 /** What the viewer asks to see besides the boat as the rig solves it (M109, M110). */
 export interface BoatView {
@@ -107,6 +121,10 @@ export interface BoatModel {
   setCaptain(placement: CaptainPlacement, hidden: boolean, t: number, dt: number): void;
   /** M116: the captain (the dinghy's sailor) moves into `frame` (a group that is not rolled, for a capsize) or, with null, back onto the boat. */
   setCaptainFrame(frame: THREE.Object3D | null): void;
+  /** Once a frame, after the boat has been placed: the soft shade in its corners moves with it. */
+  followShade(): void;
+  /** Frees what the meshes do not hold themselves. */
+  dispose(): void;
 }
 
 /**
@@ -120,7 +138,8 @@ export function buildBoat(
   rig: RigState = initialRig(controls),
   detail: Detail = 'high',
 ): BoatModel {
-  const materials = createMaterials(detail);
+  const shade = createDeckShade(boat.dinghy?.cockpit.floorY ?? boat.deck.cockpit.soleY);
+  const materials = createMaterials(detail, shade);
   const root = new THREE.Group();
   root.name = 'boat';
   const dinghy = isDinghy() ? buildDinghyParts(materials) : null;
@@ -282,12 +301,15 @@ export function buildBoat(
     if (partId === 'fit_anchor') anchorMeshes.push(object);
     if (partId === 'fit_mainsheet_deck_blocks') deckBlockMeshes.push(object);
   });
-  // Sun shadows (drawn at high detail only): everything casts; thin ropes and see-through
-  // windows do not catch shadows.
+  shade.bake(root);
+  // Sun shadows: everything casts at High; at Low only the big shapes do (fewer drawn meshes, for
+  // phones). Thin ropes and see-through windows do not catch shadows.
   root.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const id = (object.userData as { partId?: string }).partId ?? '';
-    object.castShadow = !object.material.transparent || id.startsWith('sail_');
+    object.castShadow =
+      (!object.material.transparent || id.startsWith('sail_')) &&
+      (detail === 'high' || LOW_CASTERS.has(id));
     object.receiveShadow = !id.startsWith('rope_') && !object.material.transparent;
   });
   // The captain joins after the shadow pass above, which would give his tap area shadows. On the
@@ -318,6 +340,8 @@ export function buildBoat(
       const parent = frame ?? root;
       if (captain.object.parent !== parent) parent.add(captain.object);
     },
+    followShade: () => shade.follow(root),
+    dispose: shade.dispose,
     setAnchorStowed: (stowed) => {
       for (const mesh of anchorMeshes) mesh.visible = stowed;
     },

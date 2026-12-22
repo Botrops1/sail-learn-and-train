@@ -7,7 +7,7 @@ export const SCENE = {
   maxPixelRatio: 2,
   skyColor: '#cfe5f3',
   /** Fog fades the water into the horizon so the edge of the water plane is not visible. */
-  fogNear: 150,
+  fogNear: 260,
   fogFar: 900,
   /**
    * The sky dome (M3b, M18): colours come from `skyByElevation`, clouds from a procedural
@@ -16,10 +16,12 @@ export const SCENE = {
   sky: {
     /** What shows through the see-through water: deep water, not sky. */
     belowHorizon: '#14495a',
-    cloudOpacity: 0.55,
+    cloudOpacity: 0.96,
     /** The cloud texture, pixels. */
-    width: 1024,
-    height: 512,
+    width: 2048,
+    height: 1024,
+    /** The heaps of cloud: how many, the lowest base, how much higher the others lie, the half width of the biggest (radians). */
+    clouds: { count: 30, lowestRad: 0.05, spreadRad: 0.55, sizeRad: 0.3 },
     domeRadiusM: 900,
     domeWidthSegments: 48,
     domeHeightSegments: 24,
@@ -42,8 +44,8 @@ export const SCENE = {
     /** Degrees between outline points (must divide 360). */
     stepDeg: 1,
     /** Inside the 1000 m far plane (`camera.far`) and the water's reach: the water is a 2000 m square centred on the boat (`water.size`), the orbit camera stays within 140 m of her (`maxDistance`), so water lies at least 1000 − 140 = 860 m from the camera in every direction. */
-    far: { radiusM: 840, dayColour: '#6b7d8c', haze: 0.5 }, // dayColour, haze tunable
-    near: { radiusM: 800, dayColour: '#4f5f4c', haze: 0.25 }, // dayColour, haze tunable
+    far: { radiusM: 840, dayColour: '#5d7f9e', haze: 0.42, slopes: 0.16 }, // dayColour, haze tunable
+    near: { radiusM: 800, dayColour: '#4f7a4a', haze: 0.22, slopes: 0.34 }, // dayColour, haze tunable
     /** At full night the land is this fraction of the horizon colour: a dark shape just visible against the sky. Tunable. */
     nightShade: 0.6,
   },
@@ -95,8 +97,8 @@ export const SCENE = {
     },
     {
       elevDeg: 20,
-      zenith: '#5f97c8',
-      horizon: '#d6e7f2',
+      zenith: '#2f86d2',
+      horizon: '#c3e6f7',
       glow: '#fff6e0',
       cloud: '#ffffff',
       glowStrength: 0.8,
@@ -105,8 +107,8 @@ export const SCENE = {
     },
     {
       elevDeg: 90,
-      zenith: '#5f97c8',
-      horizon: '#d6e7f2',
+      zenith: '#2f86d2',
+      horizon: '#c3e6f7',
       glow: '#fff6e0',
       cloud: '#ffffff',
       glowStrength: 0.8,
@@ -141,7 +143,6 @@ export const SCENE = {
     warmSun: '#ffb46b',
     moonColour: '#9fb3ff',
     nightWater: '#0b2230',
-    nightWhitecapDim: 0.7,
     /** What shows below the horizon at night. */
     nightBelow: '#030a10',
     /** The wake, wind streaks and grid lines are this much darker at full night (0 … 1). */
@@ -152,14 +153,13 @@ export const SCENE = {
     shadowMinSun: 0.05,
   },
   water: {
-    color: '#1f7a8c',
+    color: '#0d86a8',
     /** Low detail (no reflections): a lighter, flat colour. */
-    lowColor: '#3f8fae',
-    opacity: 0.78,
-    lowOpacity: 0.6,
+    lowColor: '#1690b2',
+    opacity: 0.8,
+    lowOpacity: 0.72,
     roughness: 0.12,
-    /** Ripples: a tiling normal map, `rippleTileM` metres, drifting slowly. */
-    rippleTileM: 9,
+    /** Ripples: three crossing layers of a tiling normal map (`waterShading.ts`), drifting slowly. */
     rippleStrength: 0.35,
     /** The ripples scale with the true wind now: × (wind / this), kept between the two limits (M10). */
     rippleReferenceKn: 12,
@@ -185,7 +185,7 @@ export const SCENE = {
      * `windDarkToKn` of true wind, a gust darkens the patch it will arrive in, a lull lightens
      * it, and the crests of the waves go white.
      */
-    windyColor: '#16586a',
+    windyColor: '#0d5876',
     windDarkFromKn: 4,
     windDarkToKn: 24,
     windDarkAmount: 0.5,
@@ -193,9 +193,21 @@ export const SCENE = {
     gustAmount: 0.8,
     lullColor: '#5aa7bd',
     lullAmount: 0.3,
-    whitecapColor: '#f2f6f7',
     /** Foam never covers the water completely: the most a vertex turns white (owner, M16 PR). */
     whitecapMax: 0.85,
+  },
+  /** The sea's foam, crests and glints (`waterShading.ts`). */
+  waterFoam: {
+    colour: '#ffffff',
+    /** The light, green-blue water in the top of a wave. */
+    crestColour: '#4cc3c9',
+    /** The bow wave builds up between these two speeds, knots. */
+    fromKn: 0.5,
+    toKn: 7,
+    /** The height the hull's outline is taken at, and the room round it in the map, metres. */
+    waterlineY: 0.03,
+    mapMarginM: 3,
+    glint: 1.1,
   },
   /**
    * Frame-rate keys (M19, PHASE3_SPEC 11.2). The values below change nothing visible: the owner
@@ -228,8 +240,8 @@ export const SCENE = {
   exerciseTarget: { colour: '#d63cff', opacity: 0.85, lineM: 0.3, aboveM: 0.12 },
   /** The marina (M42, PHASE7_SPEC 8.6): quay, pontoon, rings, our berth's stripe and the moored yachts. */
   harbour: {
-    quayColour: '#b9b4a8',
-    pontoonColour: '#8a6a4a',
+    quayColour: '#d3c9b6',
+    pontoonColour: '#c39a6b',
     ringColour: '#2b2b2b',
     ringRadiusM: 0.12,
     ringTubeM: 0.025,
@@ -242,7 +254,7 @@ export const SCENE = {
     quayBelowM: 1.0,
     pontoonBelowM: 0.3,
     /** M73 (PHASE10_SPEC 15.5): the breakwater, the lights, the land, the buildings and the quay furniture. */
-    breakwater: { colour: '#8f887b', topAboveM: 2.5, belowM: 3, shade: 0.08 },
+    breakwater: { colour: '#b0a898', topAboveM: 2.5, belowM: 3, shade: 0.08 },
     light: {
       towerRadiusM: 0.6,
       towerM: 4,
@@ -252,10 +264,11 @@ export const SCENE = {
       green: '#1f9d55',
       emissive: 0.8,
     },
-    land: { colour: '#cfc8b8' },
+    land: { colour: '#ddd3bf' },
     building: {
-      wall: '#efe9df',
-      roof: '#b5523b',
+      /** The houses' walls take these in turn: the painted fronts of an Adriatic town. */
+      walls: ['#f3e3c3', '#f0c9a4', '#f5efe2', '#e9b98f', '#dfe3d6', '#f2d58c'],
+      roof: '#c4583c',
       roofM: 2.2,
       windowColour: '#4a4f55',
       floorM: 3,
@@ -277,9 +290,55 @@ export const SCENE = {
       boomShare: 0.35,
       boomAboveM: 2.2,
       jibRadiusM: 0.1,
-      deckColour: '#c9c5bb',
-      rigColour: '#9aa3ab',
-      sailColour: '#ecebe4',
+      deckColour: '#e6e1d4',
+      cabinColour: '#faf8f2',
+      woodColour: '#bd9364',
+      windowColour: '#24323f',
+      rigColour: '#aeb6bd',
+      wireRadiusM: 0.018,
+      /** The outline: points added between the model's corners, bulged outwards by this share of the beam. */
+      curveSteps: 2,
+      bulge: 0.03,
+      /** The hull's underwater edge: narrower than the deck by this share, and the bow this far back, metres. */
+      narrowing: 0.3,
+      bowRakeM: 0.45,
+      antifoulingTopM: 0.08,
+      stripeTopM: 0.2,
+      coveM: 0.14,
+      coveWidthM: 0.07,
+      cabinSlopeM: 0.35,
+      windowShare: [0.35, 0.78] as const,
+      cockpitFrom: 0.05,
+      cockpitWidth: 0.5,
+      coamingM: 0.3,
+      hoodM: 1.5,
+      hoodTopM: 1.15,
+      /** The covered mainsail on the boom: its radius at the mast and at the end. */
+      coverM: [0.1, 0.17] as const,
+      /** Each type of yacht has its own colours. */
+      paints: [
+        {
+          hull: '#fbfaf5',
+          stripe: '#2f4f86',
+          bottom: '#7d3431',
+          canvas: '#2a4a7c',
+          jib: '#3c5f96',
+        },
+        {
+          hull: '#27425f',
+          stripe: '#f3efe4',
+          bottom: '#8f3a36',
+          canvas: '#d9c7a3',
+          jib: '#efe9da',
+        },
+        {
+          hull: '#fdf9ee',
+          stripe: '#b5443a',
+          bottom: '#2f4a5c',
+          canvas: '#a83f38',
+          jib: '#f4f0e6',
+        },
+      ],
     },
     /** M74 (owner, PR 157): each moored yacht's bow line runs from her bow `runM` ahead and `runM` down (45°), one instanced mesh. */
     bowLine: { runM: 8, radiusM: 0.025, colour: '#d8d2c0' },
@@ -296,6 +355,33 @@ export const SCENE = {
     /** Beyond this distance from the boat the marina is not drawn or tappable, metres (the camera's far plane). */
     maxDrawM: 1000,
   },
+  /** Patterns of the harbour's surfaces (`harbourTextures.ts`): tile and block sizes in metres and counts. */
+  harbourTextures: {
+    stone: {
+      tileM: [2.4, 1.6],
+      blocks: [2, 4],
+      jointTexels: 2,
+      jointShade: 0.62,
+      spread: 0.2,
+      grain: 0.08,
+    },
+    paving: {
+      tileM: [3, 3],
+      blocks: [3, 4],
+      jointTexels: 1,
+      jointShade: 0.76,
+      spread: 0.1,
+      grain: 0.05,
+    },
+    planks: {
+      tileM: [1.2, 6],
+      blocks: [6, 1],
+      jointTexels: 2,
+      jointShade: 0.4,
+      spread: 0.22,
+      grain: 0.08,
+    },
+  } as const,
   /** The anchor chain on the seabed (M46, PHASE7_SPEC 12.6): a dark grey tube of `chainRadiusM` through `points` points. */
   anchor: { chainColour: '#3b4046', chainRadiusM: 0.03, points: 24 },
   /** The real area's land and bottom round the boat (M126, PHASE_REAL_AREA_SPEC 7.2). */
@@ -333,8 +419,8 @@ export const SCENE = {
   },
   /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
   landObjects: {
-    wall: '#ece4d4',
-    bigWall: '#d9d6cf',
+    wall: '#f3e6cc',
+    bigWall: '#e6dac6',
     flatRoof: '#b9b4aa',
     roof: '#b5523b',
     /** A small building's roof: its ridge height as a share of the building's width. */
@@ -360,13 +446,18 @@ export const SCENE = {
     /** The terrain's rectangle (east × north, metres), and its vertex spacing (High, Low). */
     terrain: { west: -2600, east: -1100, south: -1000, north: 1000 },
     cellM: { high: 10, low: 20 },
-    sandColour: '#d8c79a',
-    weedColour: '#4f6b3a',
-    rockColour: '#7a7066',
-    landColour: '#8f9a5b',
+    sandColour: '#ecd9a6',
+    weedColour: '#4f7a4a',
+    rockColour: '#8a7f70',
+    landColour: '#7f9c4e',
+    /** Land up to this height is beach, metres; the greens and the rock vary by up to `patch` over about `patchM`. */
+    beachM: 1.1,
+    beachColour: '#e8d5a4',
+    patch: 0.28,
+    patchM: 55,
     /** Land higher than this above the water is rock-grey. */
     highLandM: 6,
-    highLandColour: '#a39c8a',
+    highLandColour: '#a7a184',
     mudColour: '#6b5b45',
     /** The ring: a post as high as `bay.ringHeightM` with a torus on top. */
     ringColour: '#2b2b2b',
@@ -394,13 +485,13 @@ export const SCENE = {
    * the ropes stand out.
    */
   boat: {
-    hull: '#f3f4f1',
-    deck: '#e6e9e8',
-    gelcoat: '#f1f2ef',
+    hull: '#fbfaf5',
+    deck: '#e9e8e1',
+    gelcoat: '#f7f5ef',
     channelCover: '#bfc6cb',
     clearcoatRoughness: 0.12,
     dark: '#26292d',
-    appendage: '#3b4148',
+    appendage: '#7d3431',
     spar: '#c9ced3',
     spreader: '#41464c',
     wire: '#b9bec3',
@@ -417,18 +508,49 @@ export const SCENE = {
     roundedSegments: 3,
     /** M61: sides of a block's axle pin and shackle (tube, and arc). */
     blockSegments: { axle: 8, shackleTube: 6, shackleArc: 12 },
-    fabric: '#3d4248',
+    /** The canvas of the sprayhood and the cushions: the boat's own navy. */
+    fabric: '#2a4365',
+    cushion: '#e9dfca',
+    /** Windows in the hull and the cabin's side: dark, shiny glass. */
+    window: '#17222d',
     glass: '#1c2a33',
     glassOpacity: 0.55,
-    sail: '#f8f6ef',
-    sailOpacity: 0.93,
+    sail: '#fffdf8',
+    sailOpacity: 0.95,
+    /** The boat's accent: the stripe under the deck edge, the strip on the jib and the emblem's waves. */
+    accent: '#2f4f86',
+    emblem: '#f2a33a',
+    /** Sunlight that comes through the sailcloth from behind: its colour and its strength. */
+    sailGlow: '#fff0d8',
+    sailGlowStrength: 0.75,
+    /** The strip along the jib's leech and the emblem on the mainsail, metres. */
+    jibStripM: 0.14,
+    emblem3d: { heightShare: 0.5, fromLeechShare: 0.5, radiusM: 0.75 },
+    /** The stripe that follows the deck edge, metres below it: from … to. */
+    coveStripe: { belowSheerM: [0.085, 0.125] as const },
     /** Anti-fouling below the waterline and a thin boot stripe above it (heights in metres). */
     waterline: {
-      antifouling: '#2c3137',
-      antifoulingTopY: 0.03,
-      stripe: '#47525e',
-      stripeTopY: 0.1,
+      antifouling: '#8f3a36',
+      antifoulingTopY: 0.04,
+      stripe: '#2f4f86',
+      /** A thin white line lies between the bottom paint and the stripe. */
+      stripeFromY: 0.075,
+      stripeTopY: 0.17,
     },
+  },
+  /**
+   * Soft shade in the corners of the deck and the cockpit (`boat/deckShade.ts`): the height map's
+   * cell, the two distances over which things shade each other, how much of the sky's and of the
+   * sun's light they take, and the tint of the shaded side.
+   */
+  deckShade: {
+    cellM: 0.05,
+    borderCells: 12,
+    nearM: 0.35,
+    farM: 1.1,
+    skyShare: 0.9,
+    sunShare: 0.25,
+    tint: '#4a5c80',
   },
   /** The thrusters (M41, PHASE7_SPEC 7.6): the dark tunnels, and the jet shown while one runs. */
   thrusters: {
@@ -441,8 +563,8 @@ export const SCENE = {
   /** Procedural textures (M3b), see boat/textures.ts. */
   textures: {
     teak: {
-      color: '#a8733e',
-      caulkColor: '#231d19',
+      color: '#bd9364',
+      caulkColor: '#4a3524',
       planksPerTile: 8,
       plankWidthM: 0.065,
       tileLengthM: 2.4,
@@ -560,10 +682,12 @@ export const SCENE = {
     sampleS: 0.25,
     lifeS: 12,
     y: 0.02,
-    baseHalfWidthM: 0.6,
+    baseHalfWidthM: 1.15,
     /** The ribbon widens by this much per side per second of age, metres. */
-    widthPerS: 0.075,
-    opacity: 0.6,
+    widthPerS: 0.11,
+    opacity: 1,
+    /** How strong the ribbon is right at the transom, a share of its full strength. */
+    startShare: 0.15,
     /** Full strength at this speed; nothing is drawn below `minKn`. */
     fullOpacityKn: 8,
     minKn: 0.3,
@@ -677,31 +801,37 @@ export const SCENE = {
     doubleTapMaxPx: 24,
   },
   light: {
-    skyColor: '#ffffff',
-    groundColor: '#4d6b80',
-    hemisphereIntensity: 2.2,
+    skyColor: '#dcefff',
+    groundColor: '#8cc3d4',
+    hemisphereIntensity: 1.7,
     /** High detail: the sky's reflections light the boat too, so the sky light is weaker. */
-    hemisphereIntensityHigh: 0.6,
-    environmentIntensity: 0.9,
-    sunIntensity: 1.6,
-    sunIntensityHigh: 2.6,
+    hemisphereIntensityHigh: 0.85,
+    environmentIntensity: 0.62,
+    sunIntensity: 2.6,
+    sunIntensityHigh: 3.3,
+    /** The sun's colour at midday: a touch of yellow against the blue sky light. */
+    sunColour: '#fff1d6',
     /** A weaker light from the other side, so the starboard side and sails are not grey. */
-    fillIntensity: 0.9,
-    fillIntensityHigh: 0.35,
+    fillIntensity: 0.4,
+    fillIntensityHigh: 0.25,
     fillDirection: [-0.3, 0.6, 0.8] as const,
     toneMappingExposure: 1.0,
   },
   /** Centre of the sun's shadow box: the middle of the boat, a third of the way up the mast. */
   shadowCentre: [-1, 6, 0] as const,
-  /** Soft sun shadows, high detail only (M3b, owner request). */
+  /** Soft sun shadows (M3b; at both details since the look pass). */
   shadows: {
     mapSize: 2048,
+    /** Low detail (phones) has the sun's shadows too, with a smaller map; false is the first thing to try if a phone is too slow. */
+    atLow: true,
+    mapSizeLow: 1024,
     /** Half-size of the square the shadow covers around the boat, metres (boat and mast). */
     halfExtent: 15,
     /** Softness: PCF filter radius in shadow-map texels. */
-    radius: 3,
-    bias: -0.0004,
-    normalBias: 0.03,
+    radius: 2,
+    bias: -0.0012,
+    normalBias: 0.05,
+    normalBiasLow: 0.09,
     /** Distance of the shadow camera from the boat along the sun direction, metres. */
     distance: 45,
   },

@@ -1004,6 +1004,7 @@
       "height": 0.24,
       "width": 0.14
     },
+    "boomEndCap": { "lengthM": 0.09, "widthShare": 1.08 },
     "gooseneckSize": 0.14,
     "wireRenderRadius": 0.025,
     "wireRenderRadiusNote": "Shrouds and stays drawn thicker than real (about 12-16 mm) so they stay visible on a phone, like visual.ropeRenderRadius.",
@@ -1158,6 +1159,40 @@
       "frameTubeRadius": 0.014
     },
     "sprayhoodNote": "M3b: fabric hood over the companionway and the front of the cockpit, just aft of the mainsheet deck blocks (photo mainsheet-german.jpg: the deck blocks sit just in front of the hood's front edge). Its side edges rest on the covered line channels (rig.lineLead.channel), so the lines run under them; its front edge is at coachroof height; the back is open. Arched across, the front sloping up over windscreenLength to its crown, crownAboveCoachroof above the coachroof top. Estimated from photos (side-deck-jib-roll.jpg, mainsheet-german.jpg).",
+    "coachroofWindows": {
+      "source": "assumption (look pass): long tinted windows in the cabin's sides, the usual look of this kind of yacht; heights as a share of the side from the deck (0) to the roof (1), places clear of the channel fairings",
+      "fromShare": 0.34,
+      "toShare": 0.8,
+      "proudM": 0.006,
+      "count": 14,
+      "list": [
+        { "aftX": -2.25, "fwdX": -0.75 },
+        { "aftX": -0.6, "fwdX": 0.95 }
+      ]
+    },
+    "cockpitFurniture": {
+      "source": "assumption (look pass): two benches with cushions, a fixed table with a teak top and a step under the companionway, as on cruising yachts of this size; places clear of the captain's walkways, the wheels and the lines. Drawn only: nothing is solid",
+      "bench": { "fwdX": -3.42, "aftX": -6.2, "innerZ": 0.82, "seatY": 1.36, "edgeM": 0.03 },
+      "cushion": { "count": 3, "thicknessM": 0.08, "gapM": 0.02, "insetM": 0.03, "edgeM": 0.03 },
+      "backrest": { "heightM": 0.12, "thicknessM": 0.09, "edgeM": 0.03 },
+      "table": {
+        "fwdX": -4.75,
+        "aftX": -5.95,
+        "topY": 1.68,
+        "topWidthM": 0.46,
+        "topThicknessM": 0.035,
+        "baseWidthM": 0.2,
+        "baseInsetM": 0.12,
+        "edgeM": 0.015
+      },
+      "step": { "depthM": 0.28, "halfWidthM": 0.45, "topY": 1.3 }
+    },
+    "rails": {
+      "source": "assumption (look pass): a stainless rail at the bow (open in front, clear of the jib's furler) and one round each stern corner, joined to the lifelines",
+      "tubeRadiusM": 0.014,
+      "bow": { "tipX": 6.05, "tipZ": 0.19, "footX": 6.12, "footZ": 0.09 },
+      "stern": { "cornerX": -8.46, "innerZ": 1.5 }
+    },
     "lifelines": {
       "fwdX": 5.4,
       "aftX": -8.2,

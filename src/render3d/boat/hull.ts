@@ -57,7 +57,9 @@ export function buildHull(materials: BoatMaterials, detail: Detail = 'high'): TH
     partMesh('part_deck', [deck(stations, 'sideDecks')], materials.teak),
     partMesh('part_deck', [toerail(stations)], materials.gelcoat),
     ...coachroof(materials),
+    coachroofWindows(materials),
     ...cockpit(materials, detail),
+    ...cockpitFurniture(materials, detail),
     companionway(materials),
     bowFitting(materials),
   ];
@@ -290,6 +292,167 @@ function coachroof(materials: BoatMaterials): THREE.Object3D[] {
 }
 
 /**
+ * Long dark windows in the cabin's sides: a strip that follows the coachroof's outline, a little
+ * proud of it, with rounded ends.
+ */
+function coachroofWindows(materials: BoatMaterials): THREE.Object3D {
+  const r = boat.deck.coachroof;
+  const w = boat.modelDetail.coachroofWindows;
+  const bottom = coachroofHalfOutline(r.frontX);
+  const top = coachroofHalfOutline(r.topFrontX);
+  /** Half-width of an outline at x. */
+  const at = (outline: readonly (readonly [number, number])[], x: number): number => {
+    for (let i = 0; i + 1 < outline.length; i += 1) {
+      const [x0, z0] = outline[i] as readonly [number, number];
+      const [x1, z1] = outline[i + 1] as readonly [number, number];
+      if (x >= x0 && x <= x1 && x1 > x0) return z0 + ((z1 - z0) * (x - x0)) / (x1 - x0);
+    }
+    return outline[0]?.[1] ?? 0;
+  };
+  const positions: number[] = [];
+  for (const { aftX, fwdX } of w.list) {
+    for (const side of [1, -1]) {
+      const column = (k: number): [Vec3, Vec3] => {
+        const t = k / w.count;
+        const x = aftX + (fwdX - aftX) * t;
+        const deckY = sheerAt(x);
+        const middle = (w.fromShare + w.toShare) / 2;
+        // Rounded ends: the height follows a flat oval.
+        const half =
+          ((w.toShare - w.fromShare) / 2) * Math.pow(1 - Math.pow(Math.abs(2 * t - 1), 8), 0.5);
+        const point = (share: number): Vec3 => [
+          x,
+          deckY + (r.topY - deckY) * share,
+          side * (at(bottom, x) * (1 - share) + at(top, x) * share + w.proudM),
+        ];
+        return [point(middle - half), point(middle + half)];
+      };
+      for (let k = 0; k < w.count; k += 1) {
+        const [a0, a1] = column(k);
+        const [b0, b1] = column(k + 1);
+        if (side > 0) pushQuad(positions, a0, b0, b1, a1);
+        else pushQuad(positions, a0, a1, b1, b0);
+      }
+    }
+  }
+  return partMesh('part_coachroof', [triangles(positions)], materials.window);
+}
+
+/** Small furniture has one bevel step: enough to catch the light, few triangles. */
+const SOFT_EDGE = 1;
+
+/** Benches with cushions along both sides of the cockpit, the table between them and the step under the companionway. */
+function cockpitFurniture(materials: BoatMaterials, detail: Detail): THREE.Object3D[] {
+  const c = boat.deck.cockpit;
+  const f = boat.modelDetail.cockpitFurniture;
+  const { bench, cushion, backrest, table, step } = f;
+  const moulded: THREE.BufferGeometry[] = [];
+  const seats: THREE.BufferGeometry[] = [];
+  const backs: THREE.BufferGeometry[] = [];
+  const wood: THREE.BufferGeometry[] = [];
+  const length = bench.fwdX - bench.aftX;
+  const width = c.wellHalfWidth - bench.innerZ;
+  /** A box standing on the cockpit floor (its foot a little below it). */
+  const standing = (
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    topY: number,
+    edgeM: number,
+  ): THREE.BufferGeometry => {
+    const footY = c.soleY - 2 * edgeM;
+    return roundedBoxAt(
+      [(x0 + x1) / 2, (topY + footY) / 2, (z0 + z1) / 2],
+      [Math.abs(x1 - x0), topY - footY, Math.abs(z1 - z0)],
+      edgeM,
+      detail,
+      SOFT_EDGE,
+    );
+  };
+  for (const side of [1, -1]) {
+    moulded.push(
+      standing(
+        bench.aftX,
+        bench.fwdX,
+        side * bench.innerZ,
+        side * (c.wellHalfWidth + bench.edgeM),
+        bench.seatY,
+        bench.edgeM,
+      ),
+    );
+    const each = (length - 2 * cushion.insetM - (cushion.count - 1) * cushion.gapM) / cushion.count;
+    for (let k = 0; k < cushion.count; k += 1) {
+      const x = bench.aftX + cushion.insetM + each / 2 + k * (each + cushion.gapM);
+      const seatWidth = width - cushion.insetM - backrest.thicknessM;
+      seats.push(
+        roundedBoxAt(
+          [
+            x,
+            bench.seatY + cushion.thicknessM / 2,
+            side * (bench.innerZ + cushion.insetM + seatWidth / 2),
+          ],
+          [each, cushion.thicknessM, seatWidth],
+          cushion.edgeM,
+          detail,
+          SOFT_EDGE,
+        ),
+      );
+      backs.push(
+        roundedBoxAt(
+          [
+            x,
+            bench.seatY + cushion.thicknessM / 2 + backrest.heightM / 2,
+            side * (c.wellHalfWidth - backrest.thicknessM / 2),
+          ],
+          [each, cushion.thicknessM + backrest.heightM, backrest.thicknessM],
+          backrest.edgeM,
+          detail,
+          SOFT_EDGE,
+        ),
+      );
+    }
+  }
+  moulded.push(
+    standing(
+      table.aftX + table.baseInsetM,
+      table.fwdX - table.baseInsetM,
+      -table.baseWidthM / 2,
+      table.baseWidthM / 2,
+      table.topY - table.topThicknessM / 2,
+      table.edgeM,
+    ),
+    standing(
+      c.frontX - step.depthM,
+      c.frontX + EPS,
+      -step.halfWidthM,
+      step.halfWidthM,
+      step.topY,
+      table.edgeM,
+    ),
+  );
+  wood.push(
+    roundedBoxAt(
+      [(table.aftX + table.fwdX) / 2, table.topY, 0],
+      [table.fwdX - table.aftX, table.topThicknessM, table.topWidthM],
+      table.edgeM,
+      detail,
+      SOFT_EDGE,
+    ),
+    boxAt(
+      [c.frontX - step.depthM / 2, step.topY + 0.006, 0],
+      [step.depthM - 0.04, 0.012, 2 * step.halfWidthM - 0.06],
+    ),
+  );
+  return [
+    partMesh('part_cockpit', moulded, materials.gelcoat),
+    partMesh('part_cockpit', seats, materials.cushion),
+    partMesh('part_cockpit', backs, materials.fabric),
+    partMesh('part_cockpit', wood, materials.teak),
+  ];
+}
+
+/**
  * Cockpit well (sole and walls) and the side coamings that carry winches and clutches. The sole
  * is flat back to the transom (M34, owner on PR #81); the coamings end behind the winches, and
  * the rope tail boxes (`cockpitHardware.ts`) stand behind them.
@@ -375,7 +538,7 @@ function companionway(materials: BoatMaterials): THREE.Object3D {
     [cw.x + hatchLength / 2, coachroof.topY + PANEL / 2, 0],
     [hatchLength, PANEL, 2 * cw.halfWidth],
   );
-  return partMesh('part_companionway', [door, hatch], materials.dark, [
+  return partMesh('part_companionway', [door, hatch], materials.window, [
     [
       [doorX, cockpit.soleY, 0],
       [doorX, coachroof.topY, 0],

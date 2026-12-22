@@ -11,6 +11,7 @@ import {
 } from '../model/marina';
 import { mulberry32 } from '../model/random';
 import { requirePartId } from '../model/registry';
+import { harbourTexture, metreUvs } from './harbourTextures';
 import { SCENE } from './sceneConfig';
 
 export interface HarbourDetail {
@@ -47,8 +48,10 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     vertexColors: true,
     roughness: 1,
   });
+  rockMaterial.map = harbourTexture('stone');
   const landMaterial = standard(h.land.colour);
-  const wallMaterial = standard(h.building.wall);
+  landMaterial.map = harbourTexture('paving');
+  const wallMaterial = standard('#ffffff');
   const roofMaterial = standard(h.building.roof, 0.8);
   const windowMaterial = standard(h.building.windowColour, 0.3);
   const lampMaterial = standard(h.lamp.colour, 0.6);
@@ -151,7 +154,7 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
         .map((rect) => rectBox(rect, h.breakwater.belowM, top))
         .map((box) => {
           const flat = box.toNonIndexed();
-          flat.deleteAttribute('uv');
+          metreUvs(flat);
           const count = flat.getAttribute('position').count;
           const colours = new Float32Array(count * 3);
           for (let i = 0; i < count; i += 1) {
@@ -196,7 +199,10 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     }
 
     // The paved land behind the quay.
-    add(new THREE.Mesh(rectBox(geometry.land, h.quayBelowM, m.quayHeightM), landMaterial), quayId);
+    add(
+      new THREE.Mesh(metreUvs(rectBox(geometry.land, h.quayBelowM, m.quayHeightM)), landMaterial),
+      quayId,
+    );
 
     // The buildings: walls, pitched roofs and (at High detail) windows on the south face.
     {
@@ -227,7 +233,12 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
           }
         }
       }
-      add(placed(new THREE.BoxGeometry(1, 1, 1), wallMaterial, walls), buildingId);
+      const boxes = placed(new THREE.BoxGeometry(1, 1, 1), wallMaterial, walls);
+      const tint = new THREE.Color();
+      walls.forEach((_, i) =>
+        boxes.setColorAt(i, tint.set(bw.walls[i % bw.walls.length] ?? '#ffffff')),
+      );
+      add(boxes, buildingId);
       add(placed(roofGeometry(), roofMaterial, roofs), buildingId);
       windows = add(
         placed(

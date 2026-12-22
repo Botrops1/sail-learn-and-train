@@ -7,8 +7,8 @@ describe('skyColours (M18)', () => {
   it('gives today’s daytime sky at 20° and at 90°', () => {
     for (const elevation of [20, 90]) {
       const sky = skyColours(elevation);
-      expect(sky.zenith.getHexString()).toBe('5f97c8');
-      expect(sky.horizon.getHexString()).toBe('d6e7f2');
+      expect(sky.zenith.getHexString()).toBe('2f86d2');
+      expect(sky.horizon.getHexString()).toBe('c3e6f7');
     }
   });
 
@@ -41,8 +41,8 @@ describe('cloudTexture (M18)', () => {
   const data = texture.image.data as Uint8Array;
   const alphaAt = (x: number, y: number) => data[(y * width + x) * 4 + 3] ?? 0;
 
-  it('is 1024 × 512', () => {
-    expect([width, height]).toEqual([1024, 512]);
+  it('is 2048 × 1024', () => {
+    expect([width, height]).toEqual([2048, 1024]);
   });
 
   it('has no cloud in the bottom half (below the horizon)', () => {

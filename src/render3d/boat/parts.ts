@@ -303,16 +303,11 @@ export function roundedBoxAt(
   size: Vec3,
   radiusM: number,
   detail: Detail,
+  segments: number = SCENE.boat.roundedSegments,
 ): THREE.BufferGeometry {
   if (detail !== 'high') return boxAt(centre, size);
   const radius = Math.min(radiusM, 0.45 * Math.min(...size));
-  const geometry = new RoundedBoxGeometry(
-    size[0],
-    size[1],
-    size[2],
-    SCENE.boat.roundedSegments,
-    radius,
-  );
+  const geometry = new RoundedBoxGeometry(size[0], size[1], size[2], segments, radius);
   geometry.deleteAttribute('uv');
   geometry.translate(centre[0], centre[1], centre[2]);
   return geometry;

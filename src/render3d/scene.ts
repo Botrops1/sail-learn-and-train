@@ -105,7 +105,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     antialias: true,
     powerPreference: 'high-performance',
   });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = SCENE.light.toneMappingExposure;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   // M49: the spotlight draws a frame in three passes; the debug overlay counts all of them.
@@ -157,6 +157,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const fill = new THREE.DirectionalLight(0xffffff, SCENE.light.fillIntensity);
   // The detail's base light levels; `render` scales them by the time of day every frame.
   const baseLight = { hemisphere: 0, sun: 0, fill: 0 };
+  const middaySun = new THREE.Color(SCENE.light.sunColour);
   const warmSun = new THREE.Color(SCENE.daylight.warmSun);
   const moonColour = new THREE.Color(SCENE.daylight.moonColour);
   const belowColour = new THREE.Color();
@@ -601,7 +602,15 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     );
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(size.width, size.height, false);
-    renderer.shadowMap.enabled = high;
+    // Shadows at both details; at Low a smaller map and fewer casters (boat/index.ts).
+    renderer.shadowMap.enabled = high || SCENE.shadows.atLow;
+    sun.shadow.normalBias = high ? SCENE.shadows.normalBias : SCENE.shadows.normalBiasLow;
+    const mapSize = high ? SCENE.shadows.mapSize : SCENE.shadows.mapSizeLow;
+    if (sun.shadow.mapSize.x !== mapSize) {
+      sun.shadow.mapSize.set(mapSize, mapSize);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+    }
     // The reflections (High only) are made in `render`, when stale or when the sky has turned.
     scene.environment = high ? (reflections?.texture ?? null) : null;
     reflectionsStale = true;
@@ -646,6 +655,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       detail = state.settings.detail;
       holder.remove(boatModel.root);
       dispose(boatModel.root);
+      boatModel.dispose();
       boatModel = buildBoat(state.controls, state.rig, detail);
       captainAtMs = null;
       captainLevel = false;
@@ -989,6 +999,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         0,
         boatState.waves.pitchDeg * DEG,
       );
+      boatModel.followShade();
       levelHolder.position.y = boatState.waves.heaveM;
       levelHolder.rotation.set(0, 0, boatState.waves.pitchDeg * DEG);
       // M62/M63: the helm panels: instruments hide when the camera is far, the lever and joysticks
@@ -1007,8 +1018,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         .set(...SCENE.shadowCentre)
         .addScaledVector(light.sunDirection, SCENE.shadows.distance);
       sun.intensity = baseLight.sun * light.sun;
-      sun.color.set(0xffffff).lerp(warmSun, light.warm);
-      sun.castShadow = detail === 'high' && light.sun > SCENE.daylight.shadowMinSun;
+      sun.color.copy(middaySun).lerp(warmSun, light.warm);
+      sun.castShadow = light.sun > SCENE.daylight.shadowMinSun;
       hemisphere.intensity = baseLight.hemisphere * light.sky;
       fill.intensity = baseLight.fill * light.sky;
       fill.color.set(0xffffff).lerp(moonColour, light.night);
@@ -1035,7 +1046,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       lastSkyDirection.copy(light.skyDirection);
       sunShown = elevationDeg > SCENE.sky.sunCore.fadeFromDeg;
       const shift = world.update(boatState.eastM, boatState.northM, boatState.headingDeg);
-      water.update(state, shift, waveTrains(state.sea), light.night);
+      water.update(state, shift, waveTrains(state.sea), light.night, colours.horizon);
       marks.update(state, water.heightAt);
       if (madeUp) {
         marina.update(state);

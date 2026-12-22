@@ -131,7 +131,7 @@ Build everything from primitives and simple extrusions using `hanse508.json`. Lo
 - Procedural only: no model files, no image textures. Teak, non-slip deck and sail seams are generated textures; the sky is a generated gradient with clouds, used as the background and (blurred) for reflections.
 - **Detail: High / Low** (View tab, URL `detail=high|low`). Without the parameter, screens whose shorter side is under 600 CSS px (phones) start on Low, others on High.
   - High: physically based materials reflecting the sky, soft sun shadows, finer round shapes, pixel ratio up to 2.
-  - Low: simple (Lambert) materials with the same colours and textures, no shadows or reflections, pixel ratio up to 1.5.
+  - Low: simple (Lambert) materials with the same colours and textures, no reflections, sun shadows with a smaller map and fewer casters (since the look pass; before, none), pixel ratio up to 1.5.
 - The debug overlay shows the detail level, draw calls and triangles.
 - Control lines: out of the mast (or off the furling drum) almost vertically (75–80°) to one turning block per line at the mast foot, then flat aft in a covered channel on each side, under the sprayhood's side edge and along the coaming to the clutches (route points in `rig.lineLead`). The JIB ROLL line continues past its clutch to the port winch and ends in its self-tailer (M5, owner: now past the winch into the rope tail box behind it, see 6.1).
 - No rope passes through the coachroof or the sprayhood: a slack mainsheet part that would sag into the sprayhood lies on it.
@@ -402,7 +402,7 @@ Shows FPS, layout mode, viewport size and aspect, device pixel ratio, θ/ψ/φ, 
 
 ## 10. Quality and performance
 
-- Target ≥ 50 fps on a mid-range phone, never below 30 during interaction. Cap device pixel ratio at 2. Real-time shadows only at Detail: High (M3b, owner request; phones start on Low). Keep draw calls low (merge static meshes).
+- Target ≥ 50 fps on a mid-range phone, never below 30 during interaction. Cap device pixel ratio at 2. Real-time shadows at both details since the look pass (M3b had them at High only; `SCENE.shadows.atLow` turns them off at Low). Keep draw calls low (merge static meshes).
 - First load under 1.5 MB compressed, excluding three.js; fine to be a bit over if justified.
 - No console errors. TypeScript `strict`. ESLint clean.
 - Accessibility: every control has an accessible name and keyboard access. Colour is never the only signal.

@@ -61,7 +61,7 @@ function hatches(materials: BoatMaterials, data: BoatData): THREE.Object3D[] {
   const hits: Vec3[] = [];
   for (const hatch of hatchBoxes(data)) {
     for (const bar of hatch.frame) {
-      frames.push(roundedBoxAt(bar.centre, bar.size, SCENE.smallFittings.hatchEdgeM, 'high'));
+      frames.push(roundedBoxAt(bar.centre, bar.size, SCENE.smallFittings.hatchEdgeM, 'high', 2));
     }
     const lid = new THREE.BoxGeometry(...hatch.lid.size);
     lid.translate(...hatch.lid.centre);
@@ -105,7 +105,7 @@ function portlights(materials: BoatMaterials, data: BoatData): THREE.Object3D {
       hits.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
     }
   }
-  return smallPartMesh('fit_portlight', [triangles(positions)], materials.glass, hits);
+  return smallPartMesh('fit_portlight', [triangles(positions)], materials.window, hits);
 }
 
 /** A radial gradient from a typed array (no canvas, so it builds in Node): alpha falls linearly to 0 at the edge circle. */

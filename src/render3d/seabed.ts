@@ -31,6 +31,15 @@ export interface Seabed {
   setDetail(detail: Detail): void;
 }
 
+/** Slow, soft unevenness of a colour over the ground, about −0.5 … 0.5 (it never repeats in view). */
+function patchiness(x: number, y: number): number {
+  return (
+    0.22 * Math.sin(x * 1.9 + 1.3 * Math.sin(y * 1.1)) +
+    0.18 * Math.sin(y * 2.7 + 1.7 * Math.sin(x * 0.8 + 2)) +
+    0.1 * Math.sin((x + y) * 6.1)
+  );
+}
+
 /**
  * The bay's land and bottom in 3D (M45, PHASE7_SPEC 11.5): one terrain mesh whose height is
  * `−depthAt` (land above the water, the bottom below it) with vertex colours for the sand, weed,
@@ -90,6 +99,7 @@ export function buildSeabed(
     mud: new THREE.Color(c.mudColour),
     weed: new THREE.Color(c.weedColour),
     rock: new THREE.Color(c.rockColour),
+    beach: new THREE.Color(c.beachColour),
     land: new THREE.Color(c.landColour),
     highLand: new THREE.Color(c.highLandColour),
   };
@@ -136,7 +146,9 @@ export function buildSeabed(
         let colour: THREE.Color;
         if (depth <= 0) colour = -depth > c.highLandM ? colours.highLand : colours.land;
         else colour = colours[seabedAt(east, north, areaData)];
-        colourData.set([colour.r, colour.g, colour.b], index * 3);
+        if (depth <= 0 && -depth < c.beachM) colour = colours.beach;
+        const v = 1 + c.patch * patchiness(east / c.patchM, north / c.patchM);
+        colourData.set([colour.r * v, colour.g * v, colour.b * v], index * 3);
       }
     }
     const landIndex: number[] = [];

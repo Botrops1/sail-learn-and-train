@@ -57,9 +57,12 @@ void main() {
 
   float u = atan(mz, mx) / 6.2831853 + 0.5;
   float v = el / 3.1415927 + 0.5;
-  float a = texture2D(uClouds, vec2(u, v)).a;
-  float band = el > 0.0 ? sin(min(1.0, el / 0.9) * 3.1415927) : 0.0;
-  col = mix(col, uCloud, a * band * uCloudOpacity);
+  // The seam behind the boat would blend the whole texture into one column: no mip maps are used.
+  vec4 cloud = texture2D(uClouds, vec2(u, v));
+  // Shaded parts take the sky's own blue; low clouds melt into the haze.
+  vec3 cloudColour = mix(mix(uZenith, uHorizon, 0.72), uCloud, smoothstep(0.35, 0.95, cloud.r));
+  float haze = smoothstep(0.0, 0.16, el);
+  col = mix(col, mix(uHorizon, cloudColour, 0.35 + 0.65 * haze), cloud.a * uCloudOpacity * step(0.0, el));
 
   float s = max(0.0, dot(d, uSunDir));
   col = mix(col, uGlow, clamp(pow(s, 48.0) * uGlowStrength + pow(s, 4.0) * 0.25 * uHalo, 0.0, 1.0));
