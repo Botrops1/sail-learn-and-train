@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SCENE } from '../sceneConfig';
+import { foamTexture } from '../waterShading';
 import type { DeckShade } from './deckShade';
 
 /**
@@ -8,6 +9,9 @@ import type { DeckShade } from './deckShade';
  * hull by height (`hull`) and the sails' cloth with the sun shining through it (`sail`).
  */
 export type Finish = 'plain' | 'hull' | 'sail';
+
+/** The time of the light that plays on the topsides, seconds; every boat shares it. */
+export const shimmerTime = { value: 0 };
 
 const VERTEX_HEAD = /* glsl */ `
 #include <common>
@@ -56,6 +60,10 @@ uniform vec3 uAntifoul;
 uniform vec3 uStripe;
 uniform vec4 uBands;
 uniform vec2 uCove;
+uniform sampler2D uNet;
+uniform float uShimmerTime;
+uniform vec3 uShimmerColour;
+uniform vec4 uShimmer;
 varying vec2 vPaint;
 float band(float value, float low, float high) {
   float e = fwidth(value) + 1e-4;
@@ -119,6 +127,21 @@ const LIGHT_BODY = /* glsl */ `
   #endif
   reflectedLight.directDiffuse *= 1.0 - shade * uShade.w;
 }
+#if defined( HULL_PAINT ) && NUM_DIR_LIGHTS > 0
+{
+  // Sunlight thrown up by the sea: an even tint and a net of light that moves over the paint.
+  float height = vBoatPos.y / uShimmer.z;
+  float low = (1.0 - smoothstep(0.0, 1.0, height)) * smoothstep(-0.12, 0.05, height);
+  vec2 at = vec2(vBoatPos.x, vBoatPos.y * 2.4) * uShimmer.w;
+  float t = uShimmerTime * uShimmer.w;
+  // Thin lines where two moving patterns meet, as light through ripples makes them.
+  float a = texture2D(uNet, at + vec2(t, 0.3 * t)).r;
+  float b = texture2D(uNet, at.yx * vec2(1.3, 0.8) + vec2(0.4 * t, -t)).r;
+  float net = pow(max(0.0, 1.0 - 3.5 * abs(a - b)), 5.0);
+  reflectedLight.indirectDiffuse += diffuseColor.rgb * uShimmerColour * directionalLights[0].color
+    * low * (uShimmer.y + uShimmer.x * net) * RECIPROCAL_PI;
+}
+#endif
 #if defined( SAIL_CLOTH ) && NUM_DIR_LIGHTS > 0
 {
   // Sunlight that comes through the cloth from its other side.
@@ -173,6 +196,17 @@ export function addShading(
       uStripe: { value: new THREE.Color(w.stripe) },
       uBands: {
         value: new THREE.Vector4(w.antifoulingTopY, w.stripeFromY, w.stripeTopY, 0),
+      },
+      uNet: { value: foamTexture() },
+      uShimmerTime: shimmerTime,
+      uShimmerColour: { value: new THREE.Color(SCENE.shimmer.colour) },
+      uShimmer: {
+        value: new THREE.Vector4(
+          SCENE.shimmer.net,
+          SCENE.shimmer.bounce,
+          SCENE.shimmer.topM,
+          1 / SCENE.shimmer.tileM,
+        ),
       },
       uCove: { value: new THREE.Vector2(...b.coveStripe.belowSheerM) },
       uSheer: { value: new THREE.Vector3(...(options.paint?.sheer ?? [0, 0, 0])) },

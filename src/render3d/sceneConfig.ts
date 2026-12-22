@@ -209,6 +209,41 @@ export const SCENE = {
     mapMarginM: 3,
     glint: 1.1,
   },
+  /** High detail: the yacht and the harbour mirrored in the sea (`waterMirror.ts`). */
+  waterMirror: {
+    /** Size of the mirror's picture, a share of the screen's. */
+    resolution: 0.5,
+    /** Meshes with a smaller diagonal are left out, metres. */
+    minSizeM: 0.8,
+    /** What hangs less than this below the still water is mirrored too, so no gap shows in a wave. */
+    keepBelowM: 0.12,
+    /** How strong the mirror is seen straight down and at a flat angle (0 … 1). */
+    strength: [0.3, 0.8],
+    /** How far the ripples push the picture about, a share of the screen. */
+    breakUp: 0.09,
+  },
+  /** High detail: the finish of the whole picture (`finish.ts`). */
+  finish: {
+    /** Brightness (1 = white) where the glow starts and where it is full. */
+    glowRange: [0.95, 1.7],
+    glowNear: 0.22,
+    glowWide: 0.2,
+    contrast: 1.06,
+    colour: 1.08,
+    /** How much darker the corners of the picture are. */
+    corners: 0.16,
+  },
+  /** Light off the water that plays on the lower topsides (`boat/shading.ts`). */
+  shimmer: {
+    colour: '#8fe6ea',
+    /** The dancing net of light and the even tint from the sea. */
+    net: 0.3,
+    bounce: 0.12,
+    /** It fades out at this height above the water, metres. */
+    topM: 1.1,
+    tileM: 5,
+    driftMPerS: 0.22,
+  },
   /**
    * Frame-rate keys (M19, PHASE3_SPEC 11.2). The values below change nothing visible: the owner
    * measures on the phone and, if it misses 50 FPS, the steps are applied one per comment (the

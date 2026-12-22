@@ -16,6 +16,7 @@ import {
   type GustProfile,
 } from '../model/windOnWater';
 import { SCENE } from './sceneConfig';
+import type { WaterMirror } from './waterMirror';
 import { addWaterShading, WATER_PERIOD_M, waterUniforms } from './waterShading';
 
 export interface WaterSurface {
@@ -56,7 +57,10 @@ export interface WaterSurface {
  * darker water in more wind, a dark patch where a gust is about to arrive (and a light one for a
  * lull), and white crests on the inner mesh (PHASE3_SPEC 8.4).
  */
-export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
+export function buildWaterSurface(
+  ripples: THREE.Texture,
+  mirror?: WaterMirror['uniforms'],
+): WaterSurface {
   const w = SCENE.water;
   const partId = requirePartId('env_water');
   const group = new THREE.Group();
@@ -78,7 +82,7 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     opacity: w.lowOpacity,
     depthWrite: false,
   });
-  const paint = waterUniforms(ripples);
+  const paint = waterUniforms(ripples, mirror);
   addWaterShading(high, paint);
   addWaterShading(low, paint);
   const gridMaterial = new THREE.LineBasicMaterial({

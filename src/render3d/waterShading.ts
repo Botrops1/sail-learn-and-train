@@ -3,6 +3,7 @@ import { boat } from '../model/boat';
 import { halfBeamAtHeight } from '../model/hullShape';
 import { seededRandom } from './boat/textures';
 import { SCENE } from './sceneConfig';
+import type { WaterMirror } from './waterMirror';
 
 /**
  * How the sea is painted, at both details: crossing ripples, lighter water in the crests, the sky
@@ -136,7 +137,10 @@ export interface WaterUniforms {
   uSky: { value: THREE.Color };
 }
 
-export function waterUniforms(ripples: THREE.Texture): WaterUniforms {
+export function waterUniforms(
+  ripples: THREE.Texture,
+  mirror?: WaterMirror['uniforms'],
+): WaterUniforms {
   const w = SCENE.waterFoam;
   const hull = hullDistanceMap();
   return {
@@ -154,12 +158,24 @@ export function waterUniforms(ripples: THREE.Texture): WaterUniforms {
     uCrest: { value: new THREE.Color(w.crestColour) },
     uFoamColour: { value: new THREE.Color(w.colour) },
     uGlint: { value: w.glint },
+    ...(mirror ?? {
+      uMirror: { value: null },
+      uMirrorMatrix: { value: new THREE.Matrix4() },
+      uMirrorOn: { value: 0 },
+    }),
+    uMirrorLook: {
+      value: new THREE.Vector3(...SCENE.waterMirror.strength, SCENE.waterMirror.breakUp),
+    },
   };
 }
 
 const VERTEX_HEAD = /* glsl */ `
 #include <common>
 attribute float whitecap;
+#ifdef STANDARD
+uniform mat4 uMirrorMatrix;
+varying vec4 vMirrorAt;
+#endif
 varying float vWhitecap;
 varying float vRise;
 varying vec2 vMapM;
@@ -173,11 +189,22 @@ vWhitecap = whitecap;
 vRise = position.y;
 vMapM = position.xz;
 vSceneM = (modelMatrix * vec4(transformed, 1.0)).xz;
+#ifdef STANDARD
+// The flat sea's point, so a wave does not tear the mirrored picture.
+vec4 flatPoint = modelMatrix * vec4(transformed, 1.0);
+vMirrorAt = uMirrorMatrix * vec4(flatPoint.x, 0.0, flatPoint.z, 1.0);
+#endif
 vAway = length(cameraPosition - (modelMatrix * vec4(transformed, 1.0)).xyz);
 `;
 
 const FRAGMENT_HEAD = /* glsl */ `
 #include <common>
+#ifdef STANDARD
+uniform sampler2D uMirror;
+uniform float uMirrorOn;
+uniform vec3 uMirrorLook;
+varying vec4 vMirrorAt;
+#endif
 uniform sampler2D uRipples;
 uniform sampler2D uFoam;
 uniform sampler2D uHullMap;
@@ -276,7 +303,21 @@ const FINAL_BODY = /* glsl */ `
   #ifndef STANDARD
   outgoingLight = mix(outgoingLight, uSky, sheen * 0.75 * (1.0 - foamMask));
   #endif
-  diffuseColor.a = max(mix(diffuseColor.a, 1.0, sheen), foamMask);
+  float seen = 0.0;
+  #ifdef STANDARD
+  if (uMirrorOn > 0.5) {
+    // The mirrored yacht and shore, broken by the ripples; drawn out downwards, as on real water.
+    vec2 at = vMirrorAt.xy / vMirrorAt.w;
+    vec2 push = slope * uMirrorLook.z / (1.0 + vAway * 0.02);
+    vec4 mirror = texture2D(uMirror, at + push * vec2(0.5, 1.0)) * 0.5
+      + texture2D(uMirror, at + push * vec2(0.8, 2.2)) * 0.3
+      + texture2D(uMirror, at + push * vec2(-0.4, 3.4)) * 0.2;
+    float strength = mix(uMirrorLook.x, uMirrorLook.y, smoothstep(0.35, 0.95, flat_)) * (1.0 - foamMask);
+    seen = mirror.a * strength;
+    outgoingLight = outgoingLight * (1.0 - seen) + mirror.rgb * strength;
+  }
+  #endif
+  diffuseColor.a = max(max(mix(diffuseColor.a, 1.0, sheen), foamMask), seen);
   #if NUM_DIR_LIGHTS > 0
   // Glints: small bright scales where a ripple mirrors the sun.
   vec3 mirrored = reflect(-directionalLights[0].direction, normal);

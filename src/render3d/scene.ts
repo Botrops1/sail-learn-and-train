@@ -25,7 +25,7 @@ import { area } from '../model/area';
 import { sunPosition } from '../model/sun';
 import { waveTrains } from '../model/waves';
 import { HORIZON_LAYERS, type HorizonLayer } from '../model/horizonLand';
-import { mapToBoat } from '../model/mapFrame';
+import { mapToBoat, modulo } from '../model/mapFrame';
 import type { Vec3 } from '../model/vec3';
 import type { Detail } from '../model/settings';
 import type { RenderStats } from '../ui/debugOverlay';
@@ -51,6 +51,9 @@ import { buildWaterSurface } from './waterSurface';
 import { createCameraRig } from './cameraRig';
 import { helmPose } from './cameraPresets';
 import { createPicker, isDoubleTap, type TapMark } from './picking';
+import { createFinish, type Finish } from './finish';
+import { createWaterMirror } from './waterMirror';
+import { shimmerTime } from './boat/shading';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
 import { buildWake } from './wake';
@@ -210,7 +213,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const dangerZone = buildDangerZone();
   holder.add(dangerZone.object);
   const ripples = rippleNormalMap();
-  const water = buildWaterSurface(ripples);
+  const mirror = createWaterMirror();
+  const water = buildWaterSurface(ripples, mirror.uniforms);
   const streaks = buildWindStreaks();
   const world = createWorld(water.object);
   const marks = buildMarks();
@@ -235,6 +239,21 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(anchorChain.object);
   const wake = buildWake();
   scene.add(holder, levelHolder, world.group, wake.object, streaks.object);
+
+  // What the sea mirrors at High detail. The real area's land has too many triangles to draw twice.
+  mirror.setSources([
+    holder,
+    levelHolder,
+    marks.object,
+    ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : [seamarks.object]),
+  ]);
+  let finish: Finish | undefined;
+  const sizeExtras = () => {
+    const width = Math.max(1, Math.round(size.width * pixelRatio));
+    const height = Math.max(1, Math.round(size.height * pixelRatio));
+    mirror.resize(width, height);
+    finish?.resize(width, height);
+  };
 
   const rig = createCameraRig(renderer.domElement);
   const camera = rig.camera;
@@ -614,6 +633,13 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     // The reflections (High only) are made in `render`, when stale or when the sky has turned.
     scene.environment = high ? (reflections?.texture ?? null) : null;
     reflectionsStale = true;
+    mirror.setEnabled(high);
+    if (high) finish ??= createFinish();
+    else {
+      finish?.dispose();
+      finish = undefined;
+    }
+    sizeExtras();
     baseLight.hemisphere = high
       ? SCENE.light.hemisphereIntensityHigh
       : SCENE.light.hemisphereIntensity;
@@ -874,6 +900,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       if (width <= 0 || height <= 0) return;
       size = { width, height };
       renderer.setSize(width, height, false);
+      sizeExtras();
       canvasHeight = height;
       rig.setViewport(width, height, bottomInset, { topBowUp: stacked }, topInset, rightInset);
     },
@@ -1000,6 +1027,10 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         boatState.waves.pitchDeg * DEG,
       );
       boatModel.followShade();
+      shimmerTime.value = modulo(
+        state.rig.timeS * SCENE.shimmer.driftMPerS,
+        10 * SCENE.shimmer.tileM,
+      );
       levelHolder.position.y = boatState.waves.heaveM;
       levelHolder.rotation.set(0, 0, boatState.waves.pitchDeg * DEG);
       // M62/M63: the helm panels: instruments hide when the camera is far, the lever and joysticks
@@ -1068,8 +1099,14 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         .multiplyScalar(dim);
       if (detail === 'high') updateReflections(now, light.skyDirection);
       renderer.info.reset();
-      if (spot) renderSpotlit();
-      else renderer.render(scene, camera);
+      // (The first frame makes the shadows the mirror uses.)
+      if (!sun.castShadow || sun.shadow.map) mirror.render(renderer, scene, camera);
+      const draw = () => {
+        if (spot) renderSpotlit();
+        else renderer.render(scene, camera);
+      };
+      if (finish) finish.render(renderer, draw);
+      else draw();
     },
     stats() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
