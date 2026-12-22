@@ -440,8 +440,16 @@ const FINAL_BODY = /* glsl */ `
   #endif
   vec3 tilted = normalize(normal + (viewMatrix * vec4(facet.x, 0.0, facet.y, 0.0)).xyz * (0.55 + 0.25 * uRipple));
   float glint = smoothstep(0.985, 0.994, dot(reflect(-directionalLights[0].direction, tilted), view));
-  // Far away the facets are smaller than a pixel: an even shine.
-  glint = mix(glint, 0.5 * pow(max(dot(mirrored, view), 0.0), 60.0), smoothstep(60.0, 260.0, vAway));
+
+  // The path thins out to its sides instead of ending at a line.
+  float facing = max(dot(mirrored, view), 0.0);
+  #ifndef PLAIN_SEA
+  float sparse = texture2D(uRipples, fine * 13.0 - fineAt * 20.0).x;
+  glint *= smoothstep(0.35, 0.75, pow(facing, 34.0) + 0.9 * (sparse - 0.5));
+  #endif
+  // Far away: bright only in the middle, in bars where the waves tilt towards the sun.
+  float bars = 0.55 + 0.9 * clamp(0.5 + slope.x * 2.0 + slope.y * 1.3, 0.0, 1.0);
+  glint = mix(glint, bars * (0.1 * pow(facing, 220.0) + 0.018 * pow(facing, 40.0)), smoothstep(12.0, 60.0, vAway));
   outgoingLight += directionalLights[0].color * uGlint * glint * (1.0 - foamMask);
   #endif
 }
