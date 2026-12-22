@@ -22,6 +22,7 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
   [['J', 'L'], 'keys.sternThruster'],
   [['1–4', 'Space', 'Enter'], 'keys.bar'],
   [['Enter'], 'keys.showMe'],
+  [['C'], 'keys.console'],
   [['H', '?'], 'keys.help'],
 ];
 
@@ -29,7 +30,7 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
 function keyApplies(text: StringKey, onConsole: boolean): boolean {
   // M123: the step bar is the phone's; on the console Enter presses the step card's Show me.
   if (text === 'keys.bar') return !onConsole;
-  if (text === 'keys.showMe') return onConsole;
+  if (text === 'keys.showMe' || text === 'keys.console') return onConsole;
   if (text === 'keys.jib') return hasFeature('jib');
   if (text === 'keys.autopilot') return hasFeature('autopilot');
   if (text === 'keys.engine') return hasFeature('engine');

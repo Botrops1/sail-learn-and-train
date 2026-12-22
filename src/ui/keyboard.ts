@@ -9,10 +9,10 @@ import { layoutModeFor } from './layoutMode';
 
 /**
  * Keys on a computer (M101, PHASE_FEEDBACK_SPEC 8): ← → steer, W / S the mainsheet, R / F the
- * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), H or ? the key list. Every key sends an action a button already
+ * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), C the controls away or back, H or ? the key list. Every key sends an action a button already
  * sends; A, D, J and L stay the thruster keys (`thrusterPanel.ts`).
  */
-export type KeyResult = Action | 'help' | null;
+export type KeyResult = Action | 'help' | 'console' | null;
 
 const SHEET_KEYS: Record<string, readonly [ControlId, 1 | -1]> = {
   KeyW: ['ctl_mainsheet', -1],
@@ -31,6 +31,8 @@ export function keyAction(
 ): KeyResult {
   const helpKey = code === 'KeyH' || key === '?';
   if (helpKey) return 'help';
+  // The controls at the foot of the page, away and back: also while the app plays an exercise.
+  if (code === 'KeyC') return onConsole ? 'console' : null;
   const run = state.exercise;
   // The app is playing an exercise for the learner: no key but the help key acts.
   if (run !== null && run.demo !== null) return null;
@@ -85,7 +87,7 @@ export function keyAction(
 const REPEAT_MS = 150;
 
 /** The one `keydown` listener for the keys above; the key list opens and closes with H and ?. */
-export function createKeyboard(store: Store, help: KeyHelp): void {
+export function createKeyboard(store: Store, help: KeyHelp, toggleConsole: () => void): void {
   const lastActed = new Map<string, number>();
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -117,6 +119,10 @@ export function createKeyboard(store: Store, help: KeyHelp): void {
       return;
     }
     event.preventDefault();
+    if (result === 'console') {
+      if (!event.repeat) toggleConsole();
+      return;
+    }
     if (event.repeat) {
       if (event.code === 'KeyP') return;
       const last = lastActed.get(event.code);

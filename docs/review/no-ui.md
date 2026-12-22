@@ -61,6 +61,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | debug.build | Build | Build |
 | layout.stacked | stacked | stablet |
 | console.label | Boat controls | Båtkontroller |
+| console.hide | Hide the controls (key C) | Skjul kontrollene (tast C) |
+| console.show | Show the controls (key C) | Vis kontrollene (tast C) |
 | menu.label | Menu | Meny |
 | menu.exercises | Exercises | Øvelser |
 | menu.learn | Learn | Lær |
@@ -1233,6 +1235,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Akterpropell til babord / styrbord (i marinaen eller i bukta) |
 | keys.bar | In an exercise: the step bar's rows, its buttons and Show me | I en øvelse: trinnlinjens rader, knappene deres og Vis meg |
 | keys.showMe | Enter: Show me (in an exercise) | Enter: Vis meg (i en øvelse) |
+| keys.console | Hide or show the controls at the bottom | Skjul eller vis kontrollene nederst |
 | keys.help | Show or hide this list | Vis eller skjul denne listen |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R og F styrer skjøtene i enkel modus. I realistisk modus styrer du dem ved vinsjene. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Tastene gjør ingenting mens du skriver i et felt eller mens appen seiler en øvelse for deg. |

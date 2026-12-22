@@ -344,4 +344,44 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     );
     await context.close();
   }
+
+  // 12. The button in the chip row (and C) puts the band away: the yacht has the whole window.
+  {
+    const { context, page } = await openPage(desktop, 'm119 controls away', `${E}&debug=1`, {
+      testClock: true,
+    });
+    await page.waitForTimeout(600);
+    const bottom = async (id) => {
+      const b = await tid(page, id).boundingBox();
+      return b ? b.y + b.height : NaN;
+    };
+    const distance = () =>
+      page.evaluate(() => {
+        const { position: p, target: q } = window.__sailDebug.cameraPose();
+        return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      });
+    const before = { row: await bottom('view-bottom'), away: await distance() };
+    await tid(page, 'console-chip').click();
+    await page.waitForTimeout(1500);
+    const after = { row: await bottom('view-bottom'), away: await distance() };
+    check(
+      'controls away: the band is gone, the chips stand at the foot, the yacht is bigger',
+      !(await visible(page, 'console')) &&
+        after.row > before.row + 200 &&
+        after.row <= desktop.height &&
+        after.away < before.away - 1,
+      JSON.stringify({ before, after }),
+    );
+    await page.keyboard.press('c');
+    await page.waitForTimeout(1500);
+    const back = { row: await bottom('view-bottom'), away: await distance() };
+    check(
+      'C brings the controls back',
+      (await visible(page, 'console')) &&
+        Math.abs(back.row - before.row) < 2 &&
+        Math.abs(back.away - before.away) < 0.5,
+      JSON.stringify(back),
+    );
+    await context.close();
+  }
 }

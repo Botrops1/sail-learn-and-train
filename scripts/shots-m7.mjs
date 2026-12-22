@@ -271,7 +271,9 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
 
   // The wind instrument.
   {
-    const { context, page } = await openPage(phone, 'm7 instrument', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(phone, 'm7 instrument', '?wd=90&ws=12&ms=40&js=100', {
+      testClock: true,
+    });
     await showSection(page, 'conditions');
     await page.waitForTimeout(3000);
     const aws = parseFloat((await text(page, 'instrument-aws')).replace(/[^\d.]/g, ''));

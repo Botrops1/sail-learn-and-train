@@ -755,6 +755,7 @@ html[data-layout='stacked'] .sheet-handle {
 
 /* The mode and the settings are tabs on a phone (M51): their chips leave the chip row. */
 html[data-layout='stacked'] .mode-chip,
+html[data-layout='stacked'] .console-chip,
 html[data-layout='stacked'] .sound-chip,
 html[data-layout='stacked'] .settings-button {
   display: none;
@@ -5639,6 +5640,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   white-space: nowrap;
 }
 
+.console-chip,
 .sound-chip {
   width: var(--touch);
   height: var(--touch);
@@ -5878,6 +5880,15 @@ html[data-layout='console'] .view-top {
   left: 0;
   height: var(--console-h);
   pointer-events: none;
+}
+
+/* The controls put away (the chip beside the speaker, or C): the yacht has the whole window. */
+html[data-layout='console'][data-console-off] {
+  --console-inset: 0px;
+}
+
+html[data-console-off] .console {
+  display: none;
 }
 
 .console-band {
