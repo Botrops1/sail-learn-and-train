@@ -891,7 +891,7 @@ The picker (the phone's Mode tab and the console's mode card) has two groups, in
 
 `mode.harbour` and `mode.harbour.desc` leave every language; `mode.learn`, `mode.easy`, `mode.realistic`, `mode.exercise` and their `.desc` keys go too once nothing reads them (`grep`). The **mode chip** reads `{activity}` for Learn and Exercise and `{activity} · {controls}` for Sail freely ("Sail freely · Easy"), on both console widths. Its testid stays `mode-chip`, the card's `mode-card`.
 
-**Decided in the fix PR for issue #318 (recommended; merging accepts it):** where the full name does not fit the chip row (German or Russian on an 820 px console), the chip reads the controls alone ("Realistisch") and keeps its width; the aria label and the card keep the full name. On the console the other chips of the row do not shrink.
+**Decided in the fix PR for issue #318 (recommended; merging accepts it):** where the full name does not fit the chip row (German or Russian on an 820 px console), the chip reads the controls alone ("Realistisch") and keeps its width; the aria label and the card keep the full name. On the console the other chips of the row do not shrink. With the button that hides the controls (2026-12-22) the short form also shows in English at 820 px.
 
 ### 12.7 Strings and helpers
 

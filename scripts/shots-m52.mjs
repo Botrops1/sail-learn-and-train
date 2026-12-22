@@ -59,14 +59,14 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
       check(`${name}: the three chips are visible`, !!mode && !!camera && !!gear, 'chips');
       const view = await page.locator('.view').first().boundingBox();
       if (wide && mode && camera && gear) {
-        // M87: the speaker chip sits between the camera chip and the gear on a computer.
+        // On a computer the hide-controls chip and the speaker (M87) sit between camera and gear.
+        const hide = await box(page, 'console-chip');
         const sound = await box(page, 'sound-chip');
-        const beforeGear = sound ?? camera;
-        const gaps = [camera.x - (mode.x + mode.width), gear.x - (beforeGear.x + beforeGear.width)];
-        if (sound) gaps.push(sound.x - (camera.x + camera.width));
+        const order = [mode, camera, hide, sound, gear].filter((chip) => chip !== null);
+        const gaps = order.slice(1).map((chip, i) => chip.x - (order[i].x + order[i].width));
         check(
-          'wide: mode chip, camera chip, (speaker chip,) gear from left to right, 8 px apart',
-          gaps.every((gap) => gap >= 0 && gap <= 9),
+          'wide: mode chip, camera chip, hide chip, (speaker chip,) gear from left to right, 8 px apart',
+          hide !== null && gaps.every((gap) => gap >= 0 && gap <= 9),
           JSON.stringify(gaps),
         );
         check(
@@ -86,10 +86,15 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
         );
       }
       const text = (await page.getByTestId('mode-chip').innerText()).replace(/\s+/g, ' ').trim();
+      // At 820 px the row has no room for the full name: the controls alone (#318), the full name
+      // in the label for screen readers.
+      const spoken = (await page.getByTestId('mode-chip').getAttribute('aria-label')) ?? '';
       check(
-        `${name}: the mode chip reads "Sail freely · Easy" (M124)`,
-        text.startsWith('Sail freely · Easy') && !text.includes('Mode'),
-        text,
+        `${name}: the mode chip reads "${wide ? 'Sail freely · Easy' : 'Easy'}" (M124, #318)`,
+        text.startsWith(wide ? 'Sail freely · Easy' : 'Easy') &&
+          !text.includes('Mode') &&
+          spoken.includes('Sail freely · Easy'),
+        `${text} / ${spoken}`,
       );
       await shot(page, `live-${name}-chips`);
       await context.close();
