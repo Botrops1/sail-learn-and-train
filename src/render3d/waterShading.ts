@@ -335,6 +335,20 @@ const FINAL_BODY = /* glsl */ `
       + texture2D(uMirror, at + push * vec2(0.8, 2.2)) * 0.3
       + texture2D(uMirror, at + push * vec2(-0.4, 3.4)) * 0.2;
     float strength = mix(uMirrorLook.x, uMirrorLook.y, smoothstep(0.35, 0.95, flat_)) * (1.0 - foamMask);
+    if (uDay < 0.6) {
+      // On dark water a lamp's image is drawn out into a trembling streak.
+      vec3 streak = vec3(0.0);
+      for (int k = 1; k <= 4; k += 1) {
+        float away = float(k) * 0.25;
+        vec2 reach = vec2(push.x * 0.6, away * ${SCENE.night.streaks.reach.toFixed(3)});
+        vec3 above = texture2D(uMirror, at + reach).rgb;
+        vec3 below = texture2D(uMirror, at + reach * vec2(1.0, -1.0)).rgb;
+        vec3 lamp = above * smoothstep(0.5, 1.4, max(above.r, max(above.g, above.b)))
+          + below * smoothstep(0.5, 1.4, max(below.r, max(below.g, below.b)));
+        streak += lamp * (1.1 - away);
+      }
+      mirror.rgb += streak * ${SCENE.night.streaks.strength.toFixed(2)} * (1.0 - uDay) * (0.6 + 0.4 * sin(mapM.y * 9.0 + mapM.x * 5.0 + slope.x * 40.0));
+    }
     seen = mirror.a * strength;
     outgoingLight = outgoingLight * (1.0 - seen) + mirror.rgb * strength;
   }

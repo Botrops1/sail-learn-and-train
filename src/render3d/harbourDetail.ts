@@ -11,9 +11,11 @@ import {
 } from '../model/marina';
 import { mulberry32 } from '../model/random';
 import { requirePartId } from '../model/registry';
-import { addFacade, addRoofTiles, glowAtNight } from './facade';
+import { addFacade, addRoofTiles, glowAtNight, townNight } from './facade';
+import { buildGlowPoints, type GlowPoint, type GlowPoints } from './glowPoints';
 import { harbourTexture, metreUvs } from './harbourTextures';
 import { plantShapes } from './plantShapes';
+import { buildStrollers, strolls } from './strollers';
 import { SCENE } from './sceneConfig';
 
 export interface HarbourDetail {
@@ -25,8 +27,8 @@ export interface HarbourDetail {
 /**
  * The marina's surroundings in 3D (M73, PHASE10_SPEC 15.5): the rock breakwater with its two
  * lights, the paved land, six low buildings, lamp posts and bollards on the quay and the floats
- * under the pontoon; at High detail also awnings, stone edging, power posts, benches, palms and
- * trees. Built and moved like `marina.ts`: every mesh sits at its absolute map
+ * under the pontoon; at High detail also awnings, stone edging, power posts, benches, palms,
+ * trees and people. Built and moved like `marina.ts`: every mesh sits at its absolute map
  * position (scene x = north, z = east) in a group shifted with the boat each frame, rebuilt when
  * the layout or the traffic changes, and hidden beyond `maxDrawM`.
  */
@@ -76,6 +78,19 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
   /** Drawn at High detail only. */
   const highOnly = new Set<THREE.Object3D>();
   let detailHigh = true;
+  /** The quay's lamps, the power posts and the entrance lights at night, and the light on the paving. */
+  let glow: GlowPoints | null = null;
+  const poolMaterial = new THREE.MeshBasicMaterial({
+    color: SCENE.night.quayLamp.colour,
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+  let pools: THREE.Object3D | null = null;
+  /** The night the lamps were last set for. */
+  let lampsAt = -1;
 
   const add = (mesh: THREE.Object3D, partId: string) => {
     mesh.userData = { partId };
@@ -245,6 +260,12 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     ]);
     addExtra(placed(bench, furnitureMaterial, benches), quayId);
 
+    const people = buildStrollers(strolls(face, m.westEndEastM, m.eastEndEastM), ground);
+    addExtra(people, quayId);
+    // A shadow would stay where each walk begins.
+    people.castShadow = false;
+    people.userData.noMirror = true;
+
     // Palms along the promenade, trees behind the houses.
     const random = mulberry32(74);
     const shapes = plantShapes(true);
@@ -283,6 +304,21 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     }
   };
 
+  /** A round patch of light on the ground: bright in the middle, nothing at its edge. */
+  const poolGeometry = (): THREE.BufferGeometry => {
+    const q = SCENE.night.quayLamp;
+    const rings = 6;
+    const circle = new THREE.RingGeometry(0.001, q.poolM, 28, rings).rotateX(-Math.PI / 2);
+    const position = circle.getAttribute('position');
+    const colours = Array.from({ length: position.count }, (_, i) => {
+      const share = Math.hypot(position.getX(i), position.getZ(i)) / q.poolM;
+      const v = q.poolStrength * (1 - share) * (1 - share);
+      return [v, v, v];
+    });
+    circle.setAttribute('color', new THREE.Float32BufferAttribute(colours.flat(), 3));
+    return circle;
+  };
+
   const rebuild = (geometry: MarinaGeometry, key: string) => {
     builtFor = key;
     highOnly.clear();
@@ -292,6 +328,7 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
         if (node instanceof THREE.Mesh) node.geometry.dispose();
       });
     }
+    const lamps: GlowPoint[] = [];
     bounds = marinaBounds(geometry);
     const b = m.breakwater;
     const top = h.breakwater.topAboveM;
@@ -371,6 +408,11 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
       );
       band.position.set(position[1], top + l.towerM + l.topM / 2, position[0]);
       add(band, lightId);
+      lamps.push({
+        at: [position[1], top + l.towerM + l.topM / 2, position[0]],
+        colour,
+        sizeM: SCENE.night.harbourLight.glowM,
+      });
     }
 
     // The paved land behind the quay.
@@ -427,10 +469,17 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
       const l = h.lamp;
       const posts: THREE.Matrix4[] = [];
       const heads: THREE.Matrix4[] = [];
+      const lit: THREE.Matrix4[] = [];
       for (let east = b.westM + l.everyM / 2; east <= m.eastEndEastM; east += l.everyM) {
         const north = m.quayFaceNorthM + l.insetM;
         posts.push(at(north, m.quayHeightM + l.postM / 2, east));
         heads.push(at(north, m.quayHeightM + l.postM + l.headM / 2, east));
+        lamps.push({
+          at: [north, m.quayHeightM + l.postM + l.headM / 2, east],
+          colour: SCENE.night.quayLamp.colour,
+          sizeM: SCENE.night.quayLamp.glowM,
+        });
+        lit.push(at(north, m.quayHeightM + 0.03, east));
       }
       add(
         placed(
@@ -451,6 +500,8 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
         quayId,
       );
       add(placed(new THREE.SphereGeometry(l.headM / 2, 14, 10), lampHeadMaterial, heads), quayId);
+      pools = add(placed(poolGeometry(), poolMaterial, lit), quayId);
+      (pools.userData as { noPick?: boolean }).noPick = true;
       const k = h.bollard;
       const bollards = geometry.rings.map(([east]) =>
         at(m.quayFaceNorthM + k.insetM, m.quayHeightM + k.heightM / 2, east),
@@ -492,6 +543,18 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     }
 
     buildFurniture(geometry);
+    const p = h.furniture.pedestal;
+    geometry.rings.forEach(([east], i) => {
+      if (i % p.everyBerths !== 1) return;
+      lamps.push({
+        at: [m.quayFaceNorthM + p.insetM, m.quayHeightM + 1.1, east],
+        colour: SCENE.night.pedestal.colour,
+        sizeM: SCENE.night.pedestal.glowM,
+      });
+    });
+    glow = buildGlowPoints(lamps);
+    glow.object.userData = { partId: quayId, noPick: true, glows: true };
+    layoutGroup.add(glow.object);
 
     meshes = [];
     layoutGroup.traverse((node) => {
@@ -501,7 +564,12 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
   };
 
   const applyVisibility = () => {
+    const dark = townNight.value > 0.02;
     for (const mesh of meshes) mesh.visible = shown && (detailHigh || !highOnly.has(mesh));
+    if (pools) pools.visible = shown && dark;
+    glow?.setPower(shown ? townNight.value : 0);
+    poolMaterial.opacity = townNight.value;
+    lampsAt = townNight.value;
   };
 
   return {
@@ -515,7 +583,7 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
       const { boat } = state;
       object.position.set(-boat.northM, 0, -boat.eastM);
       const near = distanceToRect(bounds, boat.eastM, boat.northM) <= h.maxDrawM;
-      if (rebuilt || near !== shown || high !== detailHigh) {
+      if (rebuilt || near !== shown || high !== detailHigh || townNight.value !== lampsAt) {
         shown = near;
         detailHigh = high;
         applyVisibility();

@@ -318,6 +318,7 @@ Not in this milestone: walking (M112), a crew, weight in the heel, other looks, 
 3. **The hair's crown is left out with the cap's alternatives**: only the hair and beard balls that the cap leaves visible are built, so the `rnd` scatter of the balls is unchanged from the mockup's (the crown is built after them).
 4. **A tap on his body wins over a fitting's tap area.** Where the two overlap (for example a rope bin beside the wheel), a tap on his body opens his card; 7.6's "the nearer wins" holds between everything else. His invisible tap area is ignored while he is hidden (the Helm view), so it never takes a tap there.
 5. **The profile check also compares each point's `sided` flag**, because it decides the point names (`_s`, `_p`) the code looks up; test 14 covers it. The scene frees the figure's bone texture when the boat is rebuilt.
+6. **2026-12-22 (owner, in chat): more detail.** The figure keeps the mockup's look and joints; 7.6's part list, colours "value for value" and one roughness no longer hold (shoulders, half-closed hands, pockets, cap badge, cloth shading; the blue a little lighter). At the wheel he stands 5 cm nearer and leans a little, so both hands are on the rim. The limits of rule 8 are unchanged.
 
 ## 8. M112: The captain walks
 

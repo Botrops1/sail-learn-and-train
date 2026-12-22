@@ -1205,6 +1205,17 @@
       "radiusM": 0.014,
       "sinkM": 0.002
     },
+    "navLights": {
+      "source": "assumption (night look): the usual places on a cruising yacht of this size: red and green on the bow rail, white on the stern, a white light part-way up the mast for motoring and one on the masthead at anchor",
+      "sideX": 6.05,
+      "sideHalfApartM": 0.2,
+      "sideAboveDeckM": 0.6,
+      "sternX": -8.5,
+      "sternOutM": 1.5,
+      "sternAboveDeckM": 0.62,
+      "mastheadShare": 0.6,
+      "anchorAboveMastM": 0.12
+    },
     "flag": {
       "source": "assumption (look pass): a flag with the boat's own emblem (no country) on a short staff on the starboard rope box; it hangs in a light wind and streams from about 10 knots",
       "footX": -8.3,
@@ -1678,6 +1689,11 @@
       ["sideDeckRoof", "sideDeckMast"], ["sideDeckMast", "coachroofSide"], ["coachroofSide", "mast"],
       ["sideDeckMast", "sideDeckFwd"], ["sideDeckFwd", "foredeckSide"], ["foredeckSide", "bow"]
     ],
+    "crewSeats": {
+      "source": "assumption: on the cushions of modelDetail.cockpitFurniture, clear of the table",
+      "hips": [[-5.45, 1.54, 1.0], [-4.4, 1.54, -1.0]],
+      "walkFrom": "binTop"
+    },
     "stationSpots": { "port": "winch_p", "starboard": "winch_s", "helm": "helm", "mast": "mast", "bow": "bow" }
   },
   "physics": {

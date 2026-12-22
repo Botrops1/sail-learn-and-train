@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { AppState, Store } from '../app/store';
+import { crewAboard } from '../model/crew';
 import { highlightIds } from '../model/panelEntries';
 import { travellerPicture } from '../model/pictures';
 import { handlePose } from '../model/handlePose';
 import { panelReadings } from '../model/helmPanel';
 import { runningRopes, winchWraps } from '../model/realistic';
 import { smoothstep } from '../model/angles';
-import { isDinghy } from '../model/boat';
+import { hasFeature, isDinghy } from '../model/boat';
 import type { RigState } from '../model/sim';
 import { capsizeBoomYawDeg } from '../model/dinghy';
 import {
@@ -34,6 +35,7 @@ import { buildBoat } from './boat';
 import { daylighting } from './daylight';
 import { cloudTexture, rippleNormalMap } from './environment';
 import { buildAnchorChain } from './anchorChain';
+import { navLightsShown } from '../model/navLights';
 import { buildBay } from './bay';
 import { buildBayPlants } from './bayPlants';
 import { townNight } from './facade';
@@ -44,6 +46,7 @@ import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
 import { buildLandObjects } from './landObjects';
 import { buildMooringLines } from './mooringLines';
+import { buildCrew, type CrewModel } from './people/crew';
 import { buildMarks } from './marks';
 import { buildSeamarks } from './seamarks';
 import { buildHorizonLand } from './horizonLand';
@@ -56,7 +59,10 @@ import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
 import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
 import { createWaterMirror } from './waterMirror';
-import { shimmerTime } from './boat/shading';
+import { cabinLight, sailAir, shimmerTime } from './boat/shading';
+import { buildGulls } from './gulls';
+import { motionTime } from './motionTime';
+import { buildSpray } from './spray';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
 import { buildWake } from './wake';
@@ -241,12 +247,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (madeUp) world.group.add(bay.object);
   const bayPlants = buildBayPlants();
   if (madeUp) world.group.add(bayPlants.object);
+  // The crew (High): built when first seen, and carried by the boat of the day.
+  let crew: CrewModel | undefined;
   const mooringLines = buildMooringLines();
   world.group.add(mooringLines.object);
   const anchorChain = buildAnchorChain(detail);
   world.group.add(anchorChain.object);
   const wake = buildWake();
   scene.add(holder, levelHolder, world.group, wake.object, streaks.object);
+  // Movement for the look alone; left out for someone who asked their device for less motion.
+  const lively = fullPicture && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spray = lively ? buildSpray() : undefined;
+  const gulls = lively ? buildGulls() : undefined;
+  for (const moving of [spray, gulls]) if (moving) scene.add(moving.object);
 
   // What the sea mirrors at High detail. The real area's land has too many triangles to draw twice.
   mirror.setSources([
@@ -689,6 +702,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     }
     if (state.settings.detail !== detail) {
       detail = state.settings.detail;
+      crew?.object.removeFromParent();
       holder.remove(boatModel.root);
       dispose(boatModel.root);
       boatModel.dispose();
@@ -1022,6 +1036,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       // his easing to it gets no frame time while paused, or he would still settle (issue #308).
       boatModel.setCaptain(placement, captainHidden, state.rig.timeS, state.paused ? 0 : captainDt);
       captainLast = { placement, hidden: captainHidden };
+      if (fullPicture && detail === 'high' && hasFeature('winches')) {
+        crew ??= buildCrew();
+        if (crew.object.parent !== boatModel.root) boatModel.root.add(crew.object);
+        crew.update(
+          crewAboard(
+            state.settings.ropesMode,
+            state.exercise === null ? null : state.exercise.options.crew,
+          ),
+          mooringLines.crewWalk(),
+          state.rig.timeS,
+          state.paused ? 0 : captainDt,
+        );
+      }
       dangerZone.update(state.rig);
       // The sails and the streaks feel the apparent wind (PHASE2_SPEC 6.6).
       // They move with the simulation clock, so they stand still while paused (issue #32).
@@ -1041,6 +1068,11 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         state.rig.timeS * SCENE.shimmer.driftMPerS,
         10 * SCENE.shimmer.tileM,
       );
+      if (lively) {
+        motionTime.value = state.rig.timeS;
+        const { fromKn, fullKn } = SCENE.motion.flutter;
+        sailAir.value.set(state.rig.timeS, smoothstep(fromKn, fullKn, state.rig.wind.awsKn));
+      }
       levelHolder.position.y = boatState.waves.heaveM;
       levelHolder.rotation.set(0, 0, boatState.waves.pitchDeg * DEG);
       // M62/M63: the helm panels: instruments hide when the camera is far, the lever and joysticks
@@ -1083,6 +1115,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
       horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
       townNight.value = light.night;
+      const linesOn = state.lines.lines.length;
+      const atRest = linesOn > 0 || ['bottom', 'set'].includes(state.anchor.phase);
+      const { cabin } = SCENE.night;
+      boatModel.setNightLights(
+        navLightsShown({
+          sunElevationDeg: elevationDeg,
+          engineRunning: state.engine.running,
+          anchorPhase: state.anchor.phase,
+          linesOn,
+        }),
+        panelEye.toArray() as Vec3,
+      );
+      cabinLight.value = light.night * (atRest ? cabin.atRest : cabin.underWay);
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
@@ -1105,7 +1150,11 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       wake.update(state, state.rig.timeS, water.heightAt);
       // At night the wake and the wind streaks are dimmed (they ignore the light).
       const dim = 1 - SCENE.daylight.nightLineDim * light.night;
-      (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(dim);
+      (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(
+        dim * (1 - SCENE.night.wakeDim * light.night),
+      );
+      spray?.update(state, holder, water.heightAt, dim);
+      gulls?.update(state.rig.timeS, boatState.headingDeg, light.night);
       (streaks.object.material as THREE.LineBasicMaterial).color
         .set(SCENE.wind.color)
         .multiplyScalar(dim);

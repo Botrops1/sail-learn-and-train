@@ -47,10 +47,15 @@ export function createWaterMirror(): WaterMirror {
 
   /** Ropes and small fittings are lost between the ripples: only larger meshes are mirrored. */
   const largeEnough = (mesh: THREE.Mesh) => {
-    if (mesh instanceof THREE.InstancedMesh || mesh instanceof THREE.SkinnedMesh) return true;
+    // People are lost between the ripples too, and they have many small faces.
+    if (mesh instanceof THREE.SkinnedMesh || mesh.userData.noMirror === true) return false;
+    if (mesh instanceof THREE.InstancedMesh) return true;
     const { partId = '' } = mesh.userData as { partId?: string };
     if (partId.startsWith('sail_')) return true;
     if (partId.startsWith('rope_')) return false;
+    // Fittings on the deck stand behind the hull's side as the water sees them; the sprayhood is
+    // taller and the fenders hang outside.
+    if (partId.startsWith('fit_') && !/sprayhood|fender/.test(partId)) return false;
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
     return (mesh.geometry.boundingBox?.getSize(box).length() ?? 0) > SCENE.waterMirror.minSizeM;
   };
@@ -60,7 +65,10 @@ export function createWaterMirror(): WaterMirror {
         const data = object.userData as { mirrorSeen?: boolean };
         if (data.mirrorSeen) return;
         data.mirrorSeen = true;
-        if (object instanceof THREE.Mesh && largeEnough(object)) object.layers.enable(MIRROR_LAYER);
+        const glows = (object.userData as { glows?: boolean }).glows === true;
+        if (glows || (object instanceof THREE.Mesh && largeEnough(object))) {
+          object.layers.enable(MIRROR_LAYER);
+        }
       });
     }
   };

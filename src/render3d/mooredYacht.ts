@@ -271,5 +271,12 @@ export function mooredYachtGeometry(
   const merged = mergeGeometries(parts);
   for (const part of parts) part.dispose();
   if (!merged) throw new Error('the yacht parts do not merge');
+  // 1 on the cabin's windows: some of them are lit at night (`marina.ts`).
+  const colours = merged.getAttribute('color');
+  const window = new THREE.Color(y.windowColour).toArray().map(Math.fround);
+  const panes = Array.from({ length: colours.count }, (_, i) =>
+    window.every((value, k) => colours.getComponent(i, k) === value) ? 1 : 0,
+  );
+  merged.setAttribute('pane', new THREE.Float32BufferAttribute(panes, 1));
   return merged;
 }

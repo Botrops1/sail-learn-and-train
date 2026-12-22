@@ -246,6 +246,94 @@ export const SCENE = {
     /** How far the ripples push the picture about, a share of the screen. */
     breakUp: 0.09,
   },
+  /** Lights at night (`glowPoints.ts`, `boat/navLamps.ts`, `harbourDetail.ts`). */
+  night: {
+    navLights: { red: '#ff2a1c', green: '#1dff6a', white: '#fff3d6', glowM: 1.6 },
+    /** Light behind the cabin's windows: full at rest (tied up or at anchor), low under way, so the crew can see out. */
+    cabin: { colour: '#ffc58a', atRest: 1.5, underWay: 0.35 },
+    quayLamp: { colour: '#ffc27a', glowM: 3.4, poolM: 6.5, poolStrength: 0.5 },
+    pedestal: { colour: '#8fd0ff', glowM: 0.9 },
+    harbourLight: { glowM: 6 },
+    /** The wake is this much darker still at night: nothing lights it. */
+    wakeDim: 0.65,
+    /** Bright lamps are drawn out into streaks on dark water: how far (a share of the screen) and how strong. */
+    streaks: { reach: 0.045, strength: 0.5 },
+    /** This share of the moored yachts has someone aboard with the light on. */
+    yachtsLit: 0.45,
+  },
+  /** What moves for the look alone, on the simulation clock (`spray.ts`, `gulls.ts`, `strollers.ts`, `motionTime.ts`). */
+  motion: {
+    /** Water thrown up at the bow: drops from `fromKn`, most when the bow falls at `fullPlungeMps`. */
+    spray: {
+      colour: '#ffffff',
+      maxDrops: 1400,
+      fromKn: 4,
+      fullKn: 8,
+      steadyPerS: 320,
+      plungePerS: 2600,
+      fullPlungeMps: 0.8,
+      lifeS: 0.85,
+      upMps: 3.9,
+      outMps: 2.1,
+      /** Drops start up to this far aft of the stem, metres. */
+      alongM: 2.6,
+      dropM: 0.05,
+      puffM: 0.75,
+      puffShare: 0.35,
+    },
+    /** The sails' cloth in the wind on board: folds that run along the leech, metres and per second. */
+    flutter: {
+      fromKn: 5,
+      fullKn: 20,
+      moveM: 0.035,
+      light: 0.09,
+      reachM: 0.9,
+      waveM: 1.7,
+      perS: 5.5,
+    },
+    gulls: {
+      count: 7,
+      wingspanM: 2.3,
+      radiusM: [11, 30],
+      heightM: [6, 17],
+      offCentreM: 9,
+      riseM: 1.6,
+      speedMps: 8,
+      bankDeg: 24,
+      beatsPerS: 2.6,
+      white: '#f7f8f6',
+      grey: '#c3cad1',
+      tip: '#2b2f36',
+      beak: '#e8a13a',
+    },
+    /** People on the quay (High): lanes are metres from the quay's face, clear of lamps, benches and palms. */
+    strollers: {
+      walkers: 16,
+      pairs: 5,
+      lanesM: [5, 6.4, 9.8, 14, 15.6],
+      pairLaneM: 14.6,
+      walkM: [18, 60],
+      speedMps: [0.8, 1.4],
+      strideM: 1.35,
+      swing: 0.5,
+      skin: '#c98f6c',
+      hair: '#3a2a20',
+      shoes: '#3b3430',
+      shirts: [
+        '#e4573d',
+        '#f2f0e8',
+        '#3f8fb0',
+        '#f0b942',
+        '#5b9a5f',
+        '#d98aa0',
+        '#27466f',
+        '#f7d9b0',
+      ],
+      trousers: ['#2e3a4f', '#c9b48d', '#5a6472', '#8b4f3c', '#e6e0d2'],
+    },
+    /** Trees: how far a crown moves, a share of the height, and how fast. */
+    sway: { share: 0.018, perS: 1.3 },
+  },
   /** High detail: the finish of the whole picture (`finish.ts`). */
   finish: {
     /** Brightness (1 = white) where the glow starts and where it is full. */
@@ -945,26 +1033,92 @@ export const SCENE = {
     colours: {
       skin: 0xc98f6c,
       skinShade: 0x93614a,
-      jacket: 0x1b2946,
-      jacketLight: 0x273a60,
-      trousers: 0x272b34,
+      jacket: 0x1c2f54,
+      jacketLight: 0x284070,
+      /** The ribbed hem; the lifejacket (the crew's). */
+      trim: 0x16233f,
+      vest: 0xe4572e,
+      trousers: 0x2c313d,
       shoe: 0x35261c,
       sole: 0xe6e0d0,
       gold: 0xd2ab4c,
       zip: 0x8d96a6,
       hair: 0x121110,
       capWhite: 0xf1efe8,
-      capBand: 0x1b2946,
+      capBand: 0x16233f,
       visor: 0x0e0f13,
     },
     body: { ankleY: 0.08, shin: 0.4, thigh: 0.45, neckUp: 0.545, headUp: 0.155 },
     head: { a: 0.078, b: 0.112, c: 0.098 },
+    /** The half-closed hand: what it holds runs through this point below the elbow (m), at this slope (rad). */
+    hands: { gripY: -0.335, gripZ: -0.002, slope: 0.6 },
+    /**
+     * Soft shade where parts of the body are close to each other, painted into the colours: each
+     * ball (bone, middle, radius, metres, at rest) shades the parts of the other bones near it.
+     */
+    shade: {
+      strength: 0.85,
+      least: 0.42,
+      balls: [
+        ['neck', 0, 1.64, 0.02, 0.105],
+        ['torso', 0, 1.33, 0, 0.13],
+        ['torso', 0, 1.2, 0, 0.13],
+        ['torso', 0, 1.02, 0, 0.13],
+        ['torso', 0, 0.9, 0, 0.12],
+        ['hip_l', 0.09, 0.72, 0, 0.075],
+        ['hip_r', -0.09, 0.72, 0, 0.075],
+        ['knee_l', 0.09, 0.35, 0, 0.06],
+        ['knee_r', -0.09, 0.35, 0, 0.06],
+      ],
+    },
+    /** The cloth at High: folds (depth m, how many per m along and round) and a light edge against the sky. */
+    cloth: { foldM: 0.006, foldsPerM: [22, 9], edge: 0.35, edgeColour: '#9fc4ff', seam: 0.35 },
     /** He is hidden in the Helm view when his feet are this close (m) to the eye, horizontally. */
     hideNearEyeM: 0.9,
     /** The joints ease to a new pose by 1 − exp(−smoothingPerS · dt). */
     smoothingPerS: 10,
     /** How fast the body turns to a new facing, degrees per second. */
     turnDegPerS: 360,
+    /** The crew (High): what each wears; colours not named are the captain's. */
+    crew: {
+      looks: [
+        {
+          shorts: true,
+          shortSleeves: true,
+          hat: 'cap',
+          colours: {
+            skin: 0xb97a54,
+            jacket: 0xe9e6dc,
+            jacketLight: 0xd6d2c4,
+            trim: 0xc9c4b4,
+            trousers: 0x5d6b7d,
+            hair: 0x3a2417,
+            capWhite: 0xd9483b,
+            capBand: 0xa83228,
+            shoe: 0xdfe4e8,
+          },
+        },
+        {
+          hat: 'sunhat',
+          ponytail: true,
+          colours: {
+            skin: 0xe0ac86,
+            jacket: 0x3f9c98,
+            jacketLight: 0x2f7f7c,
+            trim: 0x2f7f7c,
+            trousers: 0xd9cdb4,
+            hair: 0x8a4b22,
+            capWhite: 0xe7cf9b,
+            capBand: 0x2c5f78,
+            shoe: 0x5a4636,
+          },
+        },
+      ],
+      /** Their share of the captain's segments: there are two of them, in the most crowded pictures too. */
+      segments: 0.7,
+      /** Walking back from the bow after a job there, m/s. */
+      walkBackMps: 1.2,
+    },
     /** The tap area round him: radius and height of the invisible cylinder, metres. */
     pick: { radiusM: 0.2, heightM: 1.8, segments: 8 },
   },

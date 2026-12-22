@@ -22,7 +22,7 @@ export interface DeckPoint {
 }
 
 export type FigurePose =
-  'stand' | 'steer' | 'work' | 'walk' | 'sit' | 'hike' | 'swim' | 'standBoard';
+  'stand' | 'steer' | 'work' | 'walk' | 'sit' | 'sitEasy' | 'hike' | 'swim' | 'standBoard';
 
 export interface CaptainInput {
   ropesMode: RopesMode;

@@ -12,6 +12,7 @@ import {
 import { requirePartId } from '../model/registry';
 import { harbourTexture, metreUvs } from './harbourTextures';
 import { cylinderBetween, mooredYachtGeometry, type YachtPaint } from './mooredYacht';
+import { townNight } from './facade';
 import { SCENE } from './sceneConfig';
 
 export interface Marina {
@@ -19,6 +20,35 @@ export interface Marina {
   object: THREE.Group;
   /** Moves the group to the boat, rebuilds the yachts when the layout or traffic changed, hides the marina when far. */
   update(state: AppState): void;
+}
+
+/** At night some of the moored yachts have a light on behind the cabin's windows. */
+function lightSomeCabins(material: THREE.MeshStandardMaterial): void {
+  const n = SCENE.night;
+  const lamp = { value: new THREE.Color(n.cabin.colour).multiplyScalar(n.cabin.atRest) };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uTownNight: townNight, uCabinLamp: lamp });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float pane;\nvarying float vLit;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vLit = 0.0;
+#ifdef USE_INSTANCING
+vLit = pane * step(fract(sin(dot(floor(instanceMatrix[3].xz * 2.0), vec2(12.9898, 78.233))) * 437.585), ${n.yachtsLit.toFixed(2)});
+#endif`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uTownNight;\nuniform vec3 uCabinLamp;\nvarying float vLit;',
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uCabinLamp * vLit * uTownNight;',
+      );
+  };
+  material.customProgramCacheKey = () => 'moored-yacht';
 }
 
 /**
@@ -64,6 +94,7 @@ export function buildMarina(areaData: AreaData = area): Marina {
     roughness: 0.4,
     side: THREE.DoubleSide,
   });
+  lightSomeCabins(yachtMaterial);
 
   const m = marinaOf(areaData);
   let bounds: Rect = marinaBounds(marinaGeometry('medium', 'half', areaData));
@@ -140,6 +171,9 @@ export function buildMarina(areaData: AreaData = area): Marina {
       });
       rings.instanceMatrix.needsUpdate = true;
       add(rings, ringId, layoutGroup);
+      // A few centimetres high: their shadow and mirror image are never seen.
+      rings.castShadow = false;
+      rings.userData.noMirror = true;
     }
 
     // The arrow over our berth: a cone pointing down on a shaft, floating over the quay.

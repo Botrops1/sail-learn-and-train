@@ -21,6 +21,8 @@ export interface MooringLines {
   /** Added to the world group, like the marina: its position follows the boat so meshes sit at map positions. */
   object: THREE.Group;
   update(state: AppState, view?: RopeView): void;
+  /** The crew member taking the lazy line forward: which side (+1 starboard) and how far (0 … 1). */
+  crewWalk(): { side: 1 | -1; share: number } | null;
 }
 
 /** The registry id of each line's rope. */
@@ -178,8 +180,10 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
   let boundsFor = '';
   let bounds = marinaBounds(marinaGeometry('medium', 'half', areaData));
 
+  let taking: { side: 1 | -1; share: number } | null = null;
   return {
     object,
+    crewWalk: () => taking,
     update(state, view) {
       const { layout, traffic } = state.harbour;
       const key = `${layout}/${traffic}`;
@@ -217,6 +221,7 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
 
       const walk = near ? lazyWalk(state.lines, boatState, geometry) : null;
       walking.mesh.visible = walk !== null;
+      taking = walk && { side: walk.to.endsWith('port') ? -1 : 1, share: walk.progress };
       if (walk) {
         const m = marinaOf(areaData);
         const a = cleatPoint(walk.from);
