@@ -56,7 +56,10 @@ import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
 import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
 import { createWaterMirror } from './waterMirror';
-import { shimmerTime } from './boat/shading';
+import { sailAir, shimmerTime } from './boat/shading';
+import { buildGulls } from './gulls';
+import { motionTime } from './motionTime';
+import { buildSpray } from './spray';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
 import { buildWake } from './wake';
@@ -247,6 +250,11 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(anchorChain.object);
   const wake = buildWake();
   scene.add(holder, levelHolder, world.group, wake.object, streaks.object);
+  // Movement for the look alone; left out for someone who asked their device for less motion.
+  const lively = fullPicture && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spray = lively ? buildSpray() : undefined;
+  const gulls = lively ? buildGulls() : undefined;
+  for (const moving of [spray, gulls]) if (moving) scene.add(moving.object);
 
   // What the sea mirrors at High detail. The real area's land has too many triangles to draw twice.
   mirror.setSources([
@@ -1041,6 +1049,11 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         state.rig.timeS * SCENE.shimmer.driftMPerS,
         10 * SCENE.shimmer.tileM,
       );
+      if (lively) {
+        motionTime.value = state.rig.timeS;
+        const { fromKn, fullKn } = SCENE.motion.flutter;
+        sailAir.value.set(state.rig.timeS, smoothstep(fromKn, fullKn, state.rig.wind.awsKn));
+      }
       levelHolder.position.y = boatState.waves.heaveM;
       levelHolder.rotation.set(0, 0, boatState.waves.pitchDeg * DEG);
       // M62/M63: the helm panels: instruments hide when the camera is far, the lever and joysticks
@@ -1106,6 +1119,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       // At night the wake and the wind streaks are dimmed (they ignore the light).
       const dim = 1 - SCENE.daylight.nightLineDim * light.night;
       (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(dim);
+      spray?.update(state, holder, water.heightAt, dim);
+      gulls?.update(state.rig.timeS, boatState.headingDeg, light.night);
       (streaks.object.material as THREE.LineBasicMaterial).color
         .set(SCENE.wind.color)
         .multiplyScalar(dim);

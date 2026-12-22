@@ -117,6 +117,10 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `scene.ts`, `sceneConfig.ts` | Renderer, lights (the sun's from the clock), per-frame update; colours, sizes, camera framing, frame-rate keys (`SCENE.performance`). |
 | `cameraRig.ts`, `cameraPresets.ts` | Camera control and the presets (Side, Top, Bow, Helm; on the dinghy the Sailor view from the drawn hip). Frames the boat in the area left by the sheet, chips and step stack (eased when only those change); the spotlight's close-up and way back; helm views; the hand camera (zoom to the pointer, slide, stop above the water, stay out of the hull, turn round a double-tapped point). |
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
+| `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
+| `gulls.ts` | A few gulls circling the boat by day; the shader beats their wings. Not tappable. |
+| `strollers.ts` | High detail only: people walking and talking on the marina's quay, one instanced mesh whose shader walks them along free lanes (`strolls`). |
+| `motionTime.ts` | The simulation-clock time that moves the scenery, and the sway of trees (`addSway`). The scene leaves all of it out on a computer without a graphics chip and for people who ask their device for less motion. |
 | `environment.ts`, `world.ts`, `wake.ts`, `wind.ts` | The cloud and ripple textures, the world group (steps the water along the map), the wake's ribbon of foam, wind streaks. |
 | `waterSurface.ts` | The water: wave mesh with its grid lines, flat outer water to the horizon, the tap plane; vertex colours (wind darkening, gust patch) and where the crests are white; `heightAt`. |
 | `waterShading.ts` | How the water is painted (a patch on three.js's materials): ripples, lighter crests, sky sheen, sun glints, foam in crisp patches (white crests, a collar round the hull, the bow wave's arms), the wake's foam; the foam texture and the map of distances from the hull. |
@@ -156,7 +160,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `boat/livery.ts` | High detail only: the closed bathing platform with its ladder and the boat's name on the stern, the steel strip along the topsides, the flag that streams with the wind on board, and the shape of the bow's short sprit. |
 | `boat/helmPedestal.ts`, `boat/panelFaces.ts` | The column, pod, guard rail and instrument faces at each wheel (canvas textures redrawn only when readings change, only when near), the lever and joysticks; `panelFaces.ts` draws the compass, wind, tachometer and keypad faces. |
 | `boat/materials.ts`, `boat/textures.ts` | Materials and procedural textures. |
-| `boat/shading.ts` | What the boat's materials add to three.js's lighting: painted hull (anti-fouling, boot stripe, stripe under the deck edge), sailcloth (coloured leech, emblem, sunlight coming through), darkening in corners. |
+| `boat/shading.ts` | What the boat's materials add to three.js's lighting: painted hull (anti-fouling, boot stripe, stripe under the deck edge), sailcloth (coloured leech, emblem, sunlight coming through, folds of light and a small flutter along the free edge in the wind on board, `sailAir`), darkening in corners. |
 | `boat/deckShade.ts` | The soft darkening in corners at both details: a blurred height map of the deck, made once per boat, that the shading compares each point with. |
 
 ## `src/audio/` (sound made by the app; reads state, never changes it)

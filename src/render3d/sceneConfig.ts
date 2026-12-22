@@ -246,6 +246,79 @@ export const SCENE = {
     /** How far the ripples push the picture about, a share of the screen. */
     breakUp: 0.09,
   },
+  /** What moves for the look alone, on the simulation clock (`spray.ts`, `gulls.ts`, `strollers.ts`, `motionTime.ts`). */
+  motion: {
+    /** Water thrown up at the bow: drops from `fromKn`, most when the bow falls at `fullPlungeMps`. */
+    spray: {
+      colour: '#ffffff',
+      maxDrops: 1400,
+      fromKn: 4,
+      fullKn: 8,
+      steadyPerS: 320,
+      plungePerS: 2600,
+      fullPlungeMps: 0.8,
+      lifeS: 0.85,
+      upMps: 3.9,
+      outMps: 2.1,
+      /** Drops start up to this far aft of the stem, metres. */
+      alongM: 2.6,
+      dropM: 0.05,
+      puffM: 0.6,
+      puffShare: 0.35,
+    },
+    /** The sails' cloth in the wind on board: folds that run along the leech, metres and per second. */
+    flutter: {
+      fromKn: 5,
+      fullKn: 20,
+      moveM: 0.035,
+      light: 0.09,
+      reachM: 0.9,
+      waveM: 1.7,
+      perS: 5.5,
+    },
+    gulls: {
+      count: 7,
+      wingspanM: 2.3,
+      radiusM: [11, 30],
+      heightM: [6, 17],
+      offCentreM: 9,
+      riseM: 1.6,
+      speedMps: 8,
+      bankDeg: 24,
+      beatsPerS: 2.6,
+      white: '#f7f8f6',
+      grey: '#c3cad1',
+      tip: '#2b2f36',
+      beak: '#e8a13a',
+    },
+    /** People on the quay (High): lanes are metres from the quay's face, clear of lamps, benches and palms. */
+    strollers: {
+      walkers: 16,
+      pairs: 5,
+      lanesM: [5, 6.4, 9.8, 14, 15.6],
+      pairLaneM: 14.6,
+      walkM: [18, 60],
+      speedMps: [0.8, 1.4],
+      strideM: 1.35,
+      swing: 0.5,
+      skin: '#c98f6c',
+      hair: '#3a2a20',
+      shoes: '#3b3430',
+      shirts: [
+        '#e4573d',
+        '#f2f0e8',
+        '#3f8fb0',
+        '#f0b942',
+        '#5b9a5f',
+        '#d98aa0',
+        '#27466f',
+        '#f7d9b0',
+      ],
+      trousers: ['#2e3a4f', '#c9b48d', '#5a6472', '#8b4f3c', '#e6e0d2'],
+    },
+    /** Trees: how far a crown moves, a share of the height, and how fast. */
+    sway: { share: 0.018, perS: 1.3 },
+  },
   /** High detail: the finish of the whole picture (`finish.ts`). */
   finish: {
     /** Brightness (1 = white) where the glow starts and where it is full. */

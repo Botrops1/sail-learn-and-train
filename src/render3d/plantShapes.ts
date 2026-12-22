@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { addSway } from './motionTime';
 import { SCENE } from './sceneConfig';
 
 export interface PlantShapes {
@@ -28,6 +29,7 @@ export function plantShapes(fine: boolean): PlantShapes {
     vertexColors: true,
     side: THREE.DoubleSide,
   });
+  addSway(plantMaterial);
   /** A small fixed wobble of a vertex by its position, the same for shared corners (no cracks). */
   const wobble = (x: number, y: number, z: number, k: number) => {
     const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + k * 19.3) * 43758.5453;

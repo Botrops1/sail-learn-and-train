@@ -13,6 +13,9 @@ export type Finish = 'plain' | 'hull' | 'sail';
 /** The time of the light that plays on the topsides, seconds; every boat shares it. */
 export const shimmerTime = { value: 0 };
 
+/** The sails' cloth: the time, seconds, and how hard the wind on board works on it (0 … 1). */
+export const sailAir = { value: new THREE.Vector2(0, 0) };
+
 const VERTEX_HEAD = /* glsl */ `
 #include <common>
 uniform mat4 uBoatInverse;
@@ -20,6 +23,8 @@ varying vec3 vBoatPos;
 varying vec3 vBoatNormal;
 #ifdef SAIL_CLOTH
 attribute vec3 cloth;
+uniform vec2 uSailAir;
+uniform vec4 uFlutter;
 varying vec3 vCloth;
 #endif
 #ifdef HULL_PAINT
@@ -33,6 +38,12 @@ vBoatPos = (uBoatInverse * modelMatrix * vec4(transformed, 1.0)).xyz;
 vBoatNormal = mat3(uBoatInverse) * mat3(modelMatrix) * normal;
 #ifdef SAIL_CLOTH
 vCloth = cloth;
+{
+  // The free edge works a little: least at the corners, nothing away from the leech.
+  float reach = exp(-cloth.x / uFlutter.x) * smoothstep(0.3, 2.5, cloth.y);
+  float fold = sin(cloth.y * uFlutter.y * 0.5 - uSailAir.x * uFlutter.z + cloth.x);
+  transformed += normal * uFlutter.w * uSailAir.y * reach * fold;
+}
 #endif
 #ifdef HULL_PAINT
 vPaint = vec2(transformed.y, uSheer.x + uSheer.y * transformed.x + uSheer.z * transformed.x * transformed.x);
@@ -53,6 +64,9 @@ uniform vec3 uGlow;
 uniform vec3 uAccent;
 uniform vec3 uEmblem;
 uniform vec4 uClothMarks;
+uniform vec2 uSailAir;
+uniform vec4 uFlutter;
+uniform float uFlutterLight;
 varying vec3 vCloth;
 #endif
 #ifdef HULL_PAINT
@@ -153,7 +167,15 @@ const LIGHT_BODY = /* glsl */ `
   // Sunlight that comes through the cloth from its other side.
   float through = max(0.0, dot(-normal, directionalLights[0].direction));
   reflectedLight.indirectDiffuse *= 1.3;
-  reflectedLight.directDiffuse += diffuseColor.rgb * uGlow * directionalLights[0].color * through * RECIPROCAL_PI;
+  // Folds of light that run along the leech, and slow ones that breathe through the whole sail.
+  float reach = exp(-vCloth.x / uFlutter.x) * smoothstep(0.2, 1.5, vCloth.y);
+  float run = vCloth.y * uFlutter.y - uSailAir.x * uFlutter.z;
+  float folds = reach * (sin(run + vCloth.x * 1.5) + 0.5 * sin(run * 1.7 - vCloth.x))
+    + 0.22 * sin(vCloth.y * 0.55 + vCloth.x * 0.8 - uSailAir.x * 0.9);
+  float worked = 1.0 + uFlutterLight * uSailAir.y * folds;
+  reflectedLight.directDiffuse *= worked;
+  reflectedLight.indirectDiffuse *= worked;
+  reflectedLight.directDiffuse += worked * diffuseColor.rgb * uGlow * directionalLights[0].color * through * RECIPROCAL_PI;
 }
 #endif
 `;
@@ -219,7 +241,11 @@ export function addShading(
     });
   }
   if (finish === 'sail') {
+    const f = SCENE.motion.flutter;
     Object.assign(uniforms, {
+      uSailAir: sailAir,
+      uFlutter: { value: new THREE.Vector4(f.reachM, (2 * Math.PI) / f.waveM, f.perS, f.moveM) },
+      uFlutterLight: { value: f.light },
       uGlow: { value: new THREE.Color(b.sailGlow).multiplyScalar(b.sailGlowStrength) },
       uAccent: { value: new THREE.Color(b.accent) },
       uEmblem: { value: new THREE.Color(b.emblem) },

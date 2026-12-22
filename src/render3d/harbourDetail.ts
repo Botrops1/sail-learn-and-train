@@ -14,6 +14,7 @@ import { requirePartId } from '../model/registry';
 import { addFacade, addRoofTiles, glowAtNight } from './facade';
 import { harbourTexture, metreUvs } from './harbourTextures';
 import { plantShapes } from './plantShapes';
+import { buildStrollers, strolls } from './strollers';
 import { SCENE } from './sceneConfig';
 
 export interface HarbourDetail {
@@ -25,8 +26,8 @@ export interface HarbourDetail {
 /**
  * The marina's surroundings in 3D (M73, PHASE10_SPEC 15.5): the rock breakwater with its two
  * lights, the paved land, six low buildings, lamp posts and bollards on the quay and the floats
- * under the pontoon; at High detail also awnings, stone edging, power posts, benches, palms and
- * trees. Built and moved like `marina.ts`: every mesh sits at its absolute map
+ * under the pontoon; at High detail also awnings, stone edging, power posts, benches, palms,
+ * trees and people. Built and moved like `marina.ts`: every mesh sits at its absolute map
  * position (scene x = north, z = east) in a group shifted with the boat each frame, rebuilt when
  * the layout or the traffic changes, and hidden beyond `maxDrawM`.
  */
@@ -244,6 +245,11 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
       [0.05, 0.22, -0.7, 0.42, 0.44, 0.06, s.leg],
     ]);
     addExtra(placed(bench, furnitureMaterial, benches), quayId);
+
+    const people = buildStrollers(strolls(face, m.westEndEastM, m.eastEndEastM), ground);
+    addExtra(people, quayId);
+    // A shadow would stay where each walk begins.
+    people.castShadow = false;
 
     // Palms along the promenade, trees behind the houses.
     const random = mulberry32(74);
