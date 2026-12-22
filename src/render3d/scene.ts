@@ -45,6 +45,7 @@ import { buildMarina } from './marina';
 import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
 import { buildLandObjects } from './landObjects';
+import { buildRealPiers } from './realPiers';
 import { buildMooringLines } from './mooringLines';
 import { buildCrew, type CrewModel } from './people/crew';
 import { buildMarks } from './marks';
@@ -246,6 +247,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(seabed.object);
   const landObjects = buildLandObjects();
   if (!madeUp) world.group.add(landObjects.object);
+  const realPiers = buildRealPiers();
+  if (!madeUp) world.group.add(realPiers.object);
   const seamarks = buildSeamarks();
   if (!madeUp) world.group.add(seamarks.object);
   const bay = buildBay();
@@ -281,7 +284,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     marks.object,
     ...(madeUp
       ? [marina.object, harbourDetail.object, bay.object, bayPlants.object]
-      : [seamarks.object]),
+      : [seamarks.object, realPiers.object]),
   ]);
   let finish: Finish | undefined;
   const sizeExtras = () => {
@@ -300,7 +303,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const picker = createPicker(camera, holder, water.pickTarget, [
     marks.object,
     seabed.object,
-    ...(madeUp ? [] : [landObjects.object, seamarks.object]),
+    ...(madeUp ? [] : [landObjects.object, seamarks.object, realPiers.object]),
     ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
@@ -1201,6 +1204,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
       seabed.update(state);
       if (!madeUp) landObjects.update(state, seabed.realGround());
+      if (!madeUp) realPiers.update(state);
       if (!madeUp) seamarks.update(state, water.heightAt, elevationDeg);
       exerciseTarget.update(state);
       mooringLines.update(state, ropeView);

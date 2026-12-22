@@ -37,6 +37,14 @@
       "sea": "sheltered"
     },
     {
+      "id": "aci",
+      "kind": "marina",
+      "eastM": 370.1,
+      "northM": -60.0,
+      "headingDeg": 262,
+      "sea": "flat"
+    },
+    {
       "id": "channel",
       "kind": "open",
       "eastM": 5007.7,

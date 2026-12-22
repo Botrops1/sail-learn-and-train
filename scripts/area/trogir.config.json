@@ -25,6 +25,14 @@
       "sea": "sheltered"
     },
     {
+      "id": "aci",
+      "kind": "marina",
+      "latitudeDeg": 43.51396,
+      "longitudeDeg": 16.24419,
+      "headingDeg": 262,
+      "sea": "flat"
+    },
+    {
       "id": "channel",
       "kind": "open",
       "latitudeDeg": 43.4337,

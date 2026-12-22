@@ -747,6 +747,8 @@
   "area.credits": "Kartendaten: {credits}.",
   "area.notForNavigation": "Nur zum Üben, nicht zur Navigation: Tiefen und Seezeichen sind ungefähr.",
   "place.trogir.trogir": "Trogir",
+  "place.trogir.aci": "Marina Trogir (ACI)",
+  "place.trogir.aci.status": "Festgemacht gegenüber der Altstadt von Trogir. Leinen los, unter Motor zwischen den Stegen hinaus und links in den Kanal: Die roten Bojen bleiben rechts, die grünen Baken links, bis ins offene Wasser.",
   "place.trogir.channel": "Kanal von Split",
   "place.trogir.saldun": "Bucht Saldun (Čiovo)",
   "place.trogir.necujam": "Bucht Nečujam (Šolta)",

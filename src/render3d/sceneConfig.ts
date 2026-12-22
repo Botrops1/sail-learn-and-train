@@ -438,6 +438,20 @@ export const SCENE = {
   /** M74: the magenta outline an exercise step shows (PHASE10_SPEC 16.5). */
   exerciseTarget: { colour: '#d63cff', opacity: 0.85, lineM: 0.3, aboveM: 0.12 },
   /** The marina (M42, PHASE7_SPEC 8.6): quay, pontoon, rings, our berth's stripe and the moored yachts. */
+  /** The real marina's piers (`realPiers.ts`). */
+  realPiers: {
+    deckColour: '#cfa878',
+    belowM: 0.4,
+    /** The piers start this far up the shore, metres. */
+    rootOnLandM: 4,
+    post: { firstM: 12, everyM: 10.8, insetM: 0.3, heightM: 0.95 },
+    arrowInsetM: 1.2,
+    /** Yachts this near the boat are drawn in full; sorted again when she has moved this far. */
+    fullWithinM: 110,
+    sortAgainM: 15,
+    plainMastM: 17,
+    maxDrawM: 1600,
+  },
   harbour: {
     quayColour: '#d3c9b6',
     pontoonColour: '#c39a6b',

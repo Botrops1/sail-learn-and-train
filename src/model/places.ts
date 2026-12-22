@@ -3,13 +3,14 @@ import { isSeaSetting, type SeaSetting } from './waves';
 import { boat, type BoatData } from './boat';
 import { distanceToRect, marinaBounds, marinaGeometry, type MarinaGeometry } from './marina';
 import type { HarbourState } from './harbour';
+import { berthStart, realHarbour } from './realHarbour';
 
 /**
  * Places the boat can be put in (M42, M45, PHASE7_SPEC 8.3, 11.3; by area, PHASE_REAL_AREA_SPEC
  * 4.2): each area lists its places, each with a kind that says how it behaves. Pure.
  */
 export type PlaceId = string;
-/** How a place behaves: open water, the made-up marina's layout, a bay. */
+/** How a place behaves: open water, a marina with our berth in it, a bay. */
 export type PlaceKind = 'open' | 'marina' | 'bay';
 
 /** The area's place ids, in file order. */
@@ -31,6 +32,12 @@ export function defaultPlace(a: AreaData = area): PlaceId {
   return a.places[0]?.id ?? 'open';
 }
 
+/** The Waves setting the place sets, or null. */
+function placeSea(id: PlaceId, areaData: AreaData): SeaSetting | null {
+  const sea = areaData.places.find((place) => place.id === id)?.sea;
+  return sea !== undefined && isSeaSetting(sea) ? sea : null;
+}
+
 export interface PlaceStart {
   eastM: number;
   northM: number;
@@ -41,6 +48,12 @@ export interface PlaceStart {
 
 /** Where the boat starts in the place of `h`, and the sea the place sets. */
 export function placeStart(h: HarbourState, areaData: AreaData = area): PlaceStart {
+  const real = placeKind(h.place, areaData) === 'marina' ? realHarbour(h.traffic, areaData) : null;
+  if (real) {
+    // The real marina: in our berth, tied up (the lines come from `mooredLines`).
+    const gapM = areaData.real?.harbour?.berths.sternGapM ?? 0;
+    return { ...berthStart(real, gapM), sea: placeSea(h.place, areaData) };
+  }
   const marina = areaData.marina;
   if (marina && placeKind(h.place, areaData) === 'marina') {
     const { fairway } = marinaGeometry(h.layout, h.traffic, areaData);

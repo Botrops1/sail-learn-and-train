@@ -1,4 +1,4 @@
-import { areaKey, setChosenArea } from '../app/areaStore';
+import { areaKey, setChosenArea, startPlaceKey } from '../app/areaStore';
 import type { AppState, Store } from '../app/store';
 import { MARINA_LAYOUT_IDS, TRAFFIC_IDS } from '../model/marina';
 import { AREA_IDS, area, isAreaId, isRealArea, type AreaId } from '../model/area';
@@ -23,7 +23,10 @@ function startOnArea(store: Store, id: AreaId): void {
   const { language } = store.getState().settings;
   const boatKey = boatId === HANSE_508.meta.id ? '' : `&boat=${boatId}`;
   const langKey = language === 'en' ? '' : `&lang=${language}`;
-  window.location.assign(`${window.location.pathname}?v=1${areaKey(id)}${boatKey}${langKey}`);
+  const placeKey = boatId === HANSE_508.meta.id ? startPlaceKey(id) : '';
+  window.location.assign(
+    `${window.location.pathname}?v=1${areaKey(id)}${placeKey}${boatKey}${langKey}`,
+  );
 }
 
 /**
@@ -145,13 +148,19 @@ export function createPlacePanel(store: Store): HTMLElement[] {
     layouts.sync(layout);
     traffic.sync(level);
     const kind = placeKind(place);
-    layouts.row.hidden = kind !== 'marina';
+    // The real marina's piers are what they are: only the made-up one has a layout to choose.
+    layouts.row.hidden = kind !== 'marina' || isRealArea();
     traffic.row.hidden = kind !== 'marina';
     arrow.hidden = kind !== 'marina';
     arrowBox.checked = state.harbour.berthArrow;
-    // The status lines describe the made-up places; the real area's places have none (M125).
-    status.hidden = isRealArea();
-    status.textContent = isRealArea() ? '' : t(`place.status.${kind}`);
+    // The status lines describe the made-up places; of the real ones only the marina has one.
+    const real = isRealArea();
+    status.hidden = real && kind !== 'marina';
+    status.textContent = !real
+      ? t(`place.status.${kind}`)
+      : kind === 'marina'
+        ? t('place.trogir.aci.status')
+        : '';
   };
   store.subscribe(sync);
   sync(store.getState());

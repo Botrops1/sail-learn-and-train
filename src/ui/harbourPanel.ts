@@ -1,7 +1,6 @@
 import type { AppState, Store } from '../app/store';
 import { area } from '../model/area';
 import { fenderHintShown, fendersInHintShown, type HarbourState } from '../model/harbour';
-import { marinaGeometry } from '../model/marina';
 import {
   BAY_LINE_CODES,
   canTake,
@@ -10,7 +9,9 @@ import {
   lineTension,
   type LineCode,
   type LinesInputs,
+  mooringOf,
 } from '../model/mooringLines';
+import { placeKind } from '../model/places';
 import { el } from './dom';
 import { setText } from './stepper';
 import { t, type StringKey } from './i18n';
@@ -113,7 +114,7 @@ function linesInputs(state: AppState): LinesInputs {
     lines: state.lines,
     boat: state.boat,
     harbour: state.harbour,
-    geometry: marinaGeometry(state.harbour.layout, state.harbour.traffic),
+    geometry: mooringOf(state.harbour),
     engine: state.engine,
     area,
   };
@@ -238,7 +239,7 @@ function createLinesBlock(store: Store): HTMLElement {
     ) {
       return;
     }
-    const marina = state.harbour.place === 'marina';
+    const marina = placeKind(state.harbour.place) === 'marina';
     const bay = state.harbour.place === 'bay';
     for (const row of marinaRows) row.hidden = !marina;
     for (const row of bayRows) row.hidden = !bay;

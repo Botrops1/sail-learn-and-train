@@ -3,7 +3,8 @@ import { boat as hanse508, type BoatData } from './boat';
 import { pointToMap } from './lowSpeed';
 import { marinaGeometry, type MarinaLayoutId, type TrafficId } from './marina';
 import type { BoatState } from './motion';
-import { defaultPlace, type PlaceId } from './places';
+import { defaultPlace, placeKind, type PlaceId } from './places';
+import { realHarbour } from './realHarbour';
 
 /**
  * Harbour gear and place (M33, PHASE6_SPEC 4.2; M42, PHASE7_SPEC 8.3): the fenders, and where the
@@ -55,8 +56,12 @@ export function fendersInHintShown(
   areaData: AreaData = adriatic,
 ): boolean {
   const { harbour, boat } = state;
-  if (harbour.place !== 'marina' || harbour.fendersOut || boat.speedMps >= -0.1) return false;
-  const { west, east } = marinaGeometry(harbour.layout, harbour.traffic, areaData).ourRings;
+  if (placeKind(harbour.place, areaData) !== 'marina') return false;
+  if (harbour.fendersOut || boat.speedMps >= -0.1) return false;
+  const { west, east } = (
+    realHarbour(harbour.traffic, areaData) ??
+    marinaGeometry(harbour.layout, harbour.traffic, areaData)
+  ).ourRings;
   const [sternEast, sternNorth] = pointToMap(boat, data.hull.transomX, 0);
   const distanceM = Math.hypot(
     sternEast - (west[0] + east[0]) / 2,
