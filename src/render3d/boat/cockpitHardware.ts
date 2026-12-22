@@ -192,14 +192,19 @@ function buildRopeBins(materials: BoatMaterials, detail: Detail): THREE.Object3D
         boat.modelDetail.edgeRadius.ropeBinM,
         detail,
       );
-      const mouth = boxAt(
-        [box.frontX + 0.002, (entry.bottomY + entry.topY) / 2, (entry.innerZ + entry.outerZ) / 2],
-        [0.004, entry.topY - entry.bottomY, Math.abs(entry.outerZ - entry.innerZ)],
-      );
+      const mouthOf = (e: typeof entry) =>
+        boxAt(
+          [box.frontX + 0.002, (e.bottomY + e.topY) / 2, (e.innerZ + e.outerZ) / 2],
+          [0.004, e.topY - e.bottomY, Math.abs(e.outerZ - e.innerZ)],
+        );
+      // On the JIB ROLL line's side its lane has an entry of its own.
+      const mouths = [mouthOf(entry)];
+      if (Math.sign(boat.cockpitHardware.jibRollClutch.z) === side)
+        mouths.push(mouthOf(ropeBinEntry(side, boat, 'outboard')));
       const hit: Vec3 = [box.centre.x, box.topY, box.centre.z];
       return [
         smallPartMesh(ropeBins.id, [block], materials.gelcoat, [hit]),
-        smallPartMesh(ropeBins.id, [mouth], materials.dark, [hit]),
+        smallPartMesh(ropeBins.id, mouths, materials.dark, [hit]),
       ];
     })
     .flat();

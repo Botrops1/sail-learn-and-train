@@ -231,7 +231,7 @@ New block `visual.ropeBend`, after `visual.ropeMaxSagM`:
 
 `radiusM` and `whipLengthM` are **tunable**; `arcPoints` and `maxShareOfSegment` are not (the point counts in 3.5 and the tests depend on them).
 
-> **Changed 2026-12-22 (owner, in chat: the lines did not look smooth):** `arcPoints` is 6 (1,716 points in Easy mode, 2,334 with the winches), a tube has 8 sides at High, a tube's ring stands halfway between the directions of the two pieces it joins (a long run next to a bend used to pinch it), and the stripe bands and the braid became one plait texture with dark strands (`SCENE.ropes.plait`).
+> **Changed 2026-12-22 (owner, in chat: the lines did not look smooth):** `arcPoints` is 6 (1,848 points in Easy mode, 2,460 with the winches, with the tails' S from issue #136), a tube has 8 sides at High, a tube's ring stands halfway between the directions of the two pieces it joins (a long run next to a bend used to pinch it), and the stripe bands and the braid became one plait texture with dark strands (`SCENE.ropes.plait`).
 
 ### 6.3 Model
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { boat } from '../../model/boat';
 import type { Detail } from '../../model/settings';
-import { onWinchDrum, type RopeDrawing } from '../../model/ropePaths';
+import { onTail, onWinchDrum, type RopeDrawing } from '../../model/ropePaths';
 import { smoothDrawings, transportFrames, type DrawnStrand } from '../../model/ropeSmooth';
 import type { Vec3 } from '../../model/vec3';
 import { SCENE } from '../sceneConfig';
@@ -47,12 +47,14 @@ export interface RopeView {
 
 /**
  * Tube radius at a point: the data's radius (the thinner `drumRenderRadius` on a winch drum,
- * M34), or more if that would be too thin on screen.
+ * M34; the slimmer `tailRenderRadius` between the clutches and the rope box), or more if that would be too thin on screen.
  */
 function radiusAt(p: Vec3, view: RopeView | undefined): number {
   const radius = onWinchDrum(p)
     ? boat.modelDetail.winchRope.drumRenderRadius
-    : boat.visual.ropeRenderRadius;
+    : onTail(p)
+      ? boat.modelDetail.ropeBin.tailRenderRadius
+      : boat.visual.ropeRenderRadius;
   return screenRadius(radius, p, view);
 }
 

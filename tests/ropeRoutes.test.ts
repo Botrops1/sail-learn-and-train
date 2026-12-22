@@ -189,12 +189,32 @@ describe('M3b: rope routes', () => {
         boat.modelDetail.winch.diameter / 2 + RADIUS,
       );
     }
+    // It passes the winch on its outboard side (owner, issue #136).
+    for (const p of points.filter((q) => Math.abs(q[0] - w.x) < 0.1)) {
+      expect(p[2]).toBeLessThan(w.z);
+    }
     // Ends in the port rope tail box, below its rim.
     const box = boat.cockpitHardware.ropeBins.boxes.find((b) => b.side === 'port');
     const last = points[points.length - 1] as Vec3;
     expect(Math.abs(last[0] - (box?.x ?? 0))).toBeLessThan(boat.modelDetail.ropeBin.length / 2);
     expect(Math.abs(last[2] - (box?.z ?? 0))).toBeLessThan(boat.modelDetail.ropeBin.width / 2);
     expect(last[1]).toBeLessThan(boat.deck.cockpit.coamingTopY);
+  });
+
+  it('issue #136: the tails of a clutch bank never cross between their clutches and the rope box', () => {
+    for (const bank of boat.cockpitHardware.clutchBanks) {
+      const exitX = bank.x - boat.modelDetail.clutchBank.length / 2;
+      const tails = drawings({})
+        .flatMap((r) => r.strands)
+        .filter((s) => s.tailEnd && s.points.some((p) => Math.abs(p[0] - exitX) < 1e-6))
+        .map((s) => s.points.filter((p) => p[0] <= exitX + 1e-6))
+        .filter((points) => Math.sign(points[0]?.[2] ?? 0) === Math.sign(bank.z));
+      expect(tails.length).toBeGreaterThanOrEqual(4);
+      tails.sort((a, b) => (a[0]?.[2] ?? 0) - (b[0]?.[2] ?? 0));
+      for (let i = 1; i < tails.length; i += 1) {
+        tails[i]?.forEach((p, k) => expect(p[2]).toBeGreaterThan(tails[i - 1]?.[k]?.[2] ?? 0));
+      }
+    }
   });
 
   it('the mainsheet tails come forward from their deck blocks to the mast foot, then aft in the channels', () => {

@@ -42,21 +42,25 @@ export function ropeBinBox(side: 1 | -1, data: BoatData = boat): RopeBinBox {
   };
 }
 
-/** The lane's z beside the winch on its inboard side: lane 0 is closest to the drum. */
-export function tailLaneZ(side: 1 | -1, lane: number, data: BoatData = boat): number {
+/** A tail's lane past the winch: inboard of it, 0 closest to the drum, or the one outboard of it. */
+export type TailLane = number | 'outboard';
+
+/** The lane's z beside the winch. */
+export function tailLaneZ(side: 1 | -1, lane: TailLane, data: BoatData = boat): number {
   const winch = data.cockpitHardware.winches.find(
     (w) => Math.sign(w.z) === side && (!('present' in w) || w.present !== false),
   );
   if (!winch) throw new Error('No winch on this side in hanse508.json.');
   const size = data.modelDetail.ropeBin;
-  return (
-    winch.z -
-    side *
-      (data.modelDetail.winch.diameter / 2 +
-        data.visual.ropeRenderRadius +
-        size.passClearance +
-        lane * size.laneSpacing)
-  );
+  const past = data.modelDetail.winch.diameter / 2 + size.tailRenderRadius + size.passClearance;
+  if (lane === 'outboard') return winch.z + side * past;
+  return winch.z - side * (past + lane * size.laneSpacing);
+}
+
+/** The x where a tail has reached its lane, just ahead of the winch's middle. */
+export function tailSweepEndX(side: 1 | -1, data: BoatData = boat): number {
+  const winch = data.cockpitHardware.winches.find((w) => Math.sign(w.z) === side);
+  return (winch?.x ?? 0) + data.modelDetail.ropeBin.sweepEndAheadOfWinchM;
 }
 
 /** The deck at the bottom of the gap, where a line runs to the box's entry. */
@@ -92,19 +96,22 @@ export function inHandCoil(side: 1 | -1, data: BoatData = boat): Vec3[] {
 /**
  * The dark entry in the box's front face where the lines go in: the span of the lanes (lane 0
  * beside the drum to the last clutch's lane) plus a margin, as signed z, and its bottom and top
- * height (just above the deck at the foot of the gap).
+ * height (just above the deck at the foot of the gap). `outboard`: the JIB ROLL line's own entry.
  */
 export function ropeBinEntry(
   side: 1 | -1,
   data: BoatData = boat,
+  lanesOf: 'inboard' | 'outboard' = 'inboard',
 ): { innerZ: number; outerZ: number; bottomY: number; topY: number } {
   const box = ropeBinBox(side, data);
   const { entry } = data.modelDetail.ropeBin;
   const lanes = Math.max(...data.cockpitHardware.clutchBanks.map((bank) => bank.clutches.length));
   const bottomY = gapFloorY(box.frontX, data);
+  const [inner, outer]: [TailLane, TailLane] =
+    lanesOf === 'outboard' ? ['outboard', 'outboard'] : [lanes, 0];
   return {
-    innerZ: tailLaneZ(side, lanes, data) - side * entry.margin,
-    outerZ: tailLaneZ(side, 0, data) + side * entry.margin,
+    innerZ: tailLaneZ(side, inner, data) - side * entry.margin,
+    outerZ: tailLaneZ(side, outer, data) + side * entry.margin,
     bottomY,
     topY: bottomY + entry.height,
   };

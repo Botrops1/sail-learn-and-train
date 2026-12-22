@@ -218,9 +218,9 @@ describe('smoothDrawings', () => {
   const drawn = smoothDrawings(easy);
   const strands = drawn.flatMap((rope) => rope.strands);
 
-  it('in Easy mode: 22 strands, 1716 points, 11 whipped tails ending in a rope box', () => {
+  it('in Easy mode: 22 strands, 1848 points, 11 whipped tails ending in a rope box', () => {
     expect(strands).toHaveLength(22);
-    expect(strands.reduce((sum, s) => sum + s.points.length, 0)).toBe(1716);
+    expect(strands.reduce((sum, s) => sum + s.points.length, 0)).toBe(1848);
     expect(strands.filter((s) => s.whipFrom !== null)).toHaveLength(11);
     const raw = easy.flatMap((rope) => rope.strands);
     raw.forEach((strand, index) => {
@@ -261,11 +261,11 @@ describe('smoothDrawings', () => {
     });
   });
 
-  it('with ropes on the winches: 2,334 finite points', () => {
+  it('with ropes on the winches: 2,460 finite points', () => {
     const points = smoothDrawings(realistic).flatMap((rope) =>
       rope.strands.flatMap((s) => s.points),
     );
-    expect(points).toHaveLength(2334);
+    expect(points).toHaveLength(2460);
     expect(points.every((p) => p.every(Number.isFinite))).toBe(true);
   });
 

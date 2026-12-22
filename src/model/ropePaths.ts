@@ -12,7 +12,14 @@ import {
   sprayhoodClearY,
   type Side,
 } from './deckVolumes';
-import { gapFloorY, inHandCoil, ropeBinBox, tailLaneZ } from './ropeBin';
+import {
+  gapFloorY,
+  inHandCoil,
+  ropeBinBox,
+  tailLaneZ,
+  tailSweepEndX,
+  type TailLane,
+} from './ropeBin';
 import { mainFurlLengths } from './mainFurl';
 import { availableSheetLength, deckBlocks, mainsheetBlocks, mainsheetPaidOut } from './mainsheet';
 import {
@@ -170,24 +177,51 @@ function clutchPoint(bankId: BankId, slot: number, data: BoatData): Vec3 {
 
 /**
  * A rope's tail from where it leaves its clutch into the rope tail box behind the winch on its
- * side (M5, owner, PR #19; M34, owner, PR #81): aft along the coaming, past the winch drum on
- * its inboard side in its own lane, down into the gap between the coaming's end and the box,
+ * side (M5, owner, PR #19; M34, owner, PR #81; issue #136): in a gentle S to its own lane, past
+ * the winch drum, down into the gap between the coaming's end and the box,
  * along the deck and into the box through the entry in its front face. `lane` 0 is closest to
  * the drum.
  */
-export function tailToBin(side: 1 | -1, lane: number, from: Vec3, data: BoatData = boat): Vec3[] {
+export function tailToBin(side: 1 | -1, lane: TailLane, from: Vec3, data: BoatData = boat): Vec3[] {
   const box = ropeBinBox(side, data);
   const size = data.modelDetail.ropeBin;
-  const radius = data.visual.ropeRenderRadius;
+  const radius = size.tailRenderRadius;
   const top = box.topY + radius;
   const laneZ = tailLaneZ(side, lane, data);
   const floor = gapFloorY(box.bodyEndX, data) + radius;
   return [
-    [from[0] - size.turnX, top, laneZ],
+    ...sweepToLane(side, laneZ, top, from, data),
     [box.bodyEndX, top, laneZ],
     [box.bodyEndX - radius - 0.005, floor, laneZ],
     [box.frontX - size.entry.depthM, floor, laneZ],
   ];
+}
+
+/** The S from a clutch to a lane past the winch: `SWEEP_POINTS` points after `from`, at height `y`. */
+function sweepToLane(side: 1 | -1, laneZ: number, y: number, from: Vec3, data: BoatData): Vec3[] {
+  const endX = tailSweepEndX(side, data);
+  return Array.from({ length: SWEEP_POINTS }, (_, i): Vec3 => {
+    const t = (i + 1) / SWEEP_POINTS;
+    const s = t * t * (3 - 2 * t);
+    return [from[0] + (endX - from[0]) * t, y, from[2] + (laneZ - from[2]) * s];
+  });
+}
+
+const SWEEP_POINTS = 3;
+
+/**
+ * True for a point of a tail on its way from its clutch into the rope box, where a rope is drawn
+ * slimmer (`tailRenderRadius`) so the tails lie side by side.
+ */
+export function onTail(p: Vec3, data: BoatData = boat): boolean {
+  const bank = data.cockpitHardware.clutchBanks[0];
+  const exitX = (bank?.x ?? 0) - data.modelDetail.clutchBank.length / 2;
+  if (p[0] > exitX + 1e-6) return false;
+  const { innerZ, outerZ, topY, frontX } = ropeBinBox(p[2] < 0 ? -1 : 1, data);
+  const z = Math.abs(p[2]);
+  if (z < Math.abs(innerZ) || z > Math.abs(outerZ)) return false;
+  // Over the coaming and the gap up to the clutches' height; in the box, but not on top of it.
+  return p[1] <= (p[0] > frontX ? topY + data.modelDetail.clutchBank.height : topY);
 }
 
 /** Where a rope leaves its clutch towards the winch: the aft face of the bank. */
@@ -370,10 +404,14 @@ export function ropeDrawings(
     const wrap = winches?.find((w) => w.ropeId === rope && (w.tail ?? undefined) === tail);
     const exit = clutchExitPoint(spec.bank as BankId, spec.slot, data);
     const side = spec.bank === 'clutch_bank_a' ? 1 : -1;
+    // The clutch nearest the winch's middle line gets the lane nearest the drum, so no two cross.
+    const slots =
+      data.cockpitHardware.clutchBanks.find((b) => b.id === spec.bank)?.clutches.length ?? 0;
+    const tailLane = side === 1 ? slots + 1 - spec.slot : spec.slot;
     return [
       ...points,
       exit,
-      ...(wrap ? winchWrapPoints(wrap, exit, data) : tailToBin(side, spec.slot, exit, data)),
+      ...(wrap ? winchWrapPoints(wrap, exit, data) : tailToBin(side, tailLane, exit, data)),
     ];
   };
   const exitOf = (rope: RopeId) => {
@@ -701,8 +739,12 @@ export function winchWrapPoints(wrap: WinchWrap, from: Vec3, data: BoatData = bo
   const lying = box.topY + data.visual.ropeRenderRadius;
   const turns = Math.min(Math.abs(wrap.turns), data.realisticMode.capstan.maxTurns);
   if (turns === 0) {
+    // On the side of the winch it comes from.
+    const outboard = Math.abs(from[2]) > Math.abs(winch.z) + r;
+    const laneZ = tailLaneZ(side, outboard ? 'outboard' : 0, data);
     return [
-      [from[0] - data.modelDetail.ropeBin.turnX, lying, tailLaneZ(side, 0, data)],
+      ...sweepToLane(side, laneZ, lying, from, data),
+      [box.bodyEndX, lying, laneZ],
       ...inHandCoil(side, data),
     ];
   }
@@ -903,8 +945,11 @@ function jibRollPastClutch(winches: readonly WinchWrap[] | undefined, data: Boat
   ];
   const end = path[path.length - 1] as Vec3;
   const wrap = winches?.find((w) => w.ropeId === roll.ropeId);
-  // Lane 0, next to the drum: the bank's own tails (slots 1–5) lie further inboard.
-  return [...path, ...(wrap ? winchWrapPoints(wrap, end, data) : tailToBin(-1, 0, end, data))];
+  // Outboard of the drum (issue #136); the bank's own tails lie inboard of it.
+  return [
+    ...path,
+    ...(wrap ? winchWrapPoints(wrap, end, data) : tailToBin(-1, 'outboard', end, data)),
+  ];
 }
 
 /**
