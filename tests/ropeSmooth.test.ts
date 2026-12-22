@@ -18,6 +18,8 @@ import { cross, distance, dot, length, sub, type Vec3 } from '../src/model/vec3'
  */
 const R = 0.045;
 const K = 4;
+/** Points per corner of the ropes as drawn. */
+const DRAWN_K = boat.visual.ropeBend.arcPoints;
 const SHARE = 0.45;
 
 const rig = initialRig(defaultControls());
@@ -216,9 +218,9 @@ describe('smoothDrawings', () => {
   const drawn = smoothDrawings(easy);
   const strands = drawn.flatMap((rope) => rope.strands);
 
-  it('in Easy mode: 22 strands, 1166 points, 11 whipped tails ending in a rope box', () => {
+  it('in Easy mode: 22 strands, 1848 points, 11 whipped tails ending in a rope box', () => {
     expect(strands).toHaveLength(22);
-    expect(strands.reduce((sum, s) => sum + s.points.length, 0)).toBe(1166);
+    expect(strands.reduce((sum, s) => sum + s.points.length, 0)).toBe(1848);
     expect(strands.filter((s) => s.whipFrom !== null)).toHaveLength(11);
     const raw = easy.flatMap((rope) => rope.strands);
     raw.forEach((strand, index) => {
@@ -242,7 +244,7 @@ describe('smoothDrawings', () => {
       for (let i = 1; i < strand.points.length - 1; i += 1) {
         const near = Math.min(
           ...rounded
-            .slice(1 + (i - 1) * K, 1 + i * K)
+            .slice(1 + (i - 1) * DRAWN_K, 1 + i * DRAWN_K)
             .map((p) => distance(p, strand.points[i] as Vec3)),
         );
         expect(near, `strand ${index} point ${i}`).toBeLessThanOrEqual(
@@ -259,11 +261,11 @@ describe('smoothDrawings', () => {
     });
   });
 
-  it('with ropes on the winches: 1,578 finite points', () => {
+  it('with ropes on the winches: 2,460 finite points', () => {
     const points = smoothDrawings(realistic).flatMap((rope) =>
       rope.strands.flatMap((s) => s.points),
     );
-    expect(points).toHaveLength(1578);
+    expect(points).toHaveLength(2460);
     expect(points.every((p) => p.every(Number.isFinite))).toBe(true);
   });
 

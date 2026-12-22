@@ -15,6 +15,7 @@ import {
 import type { Vec3 } from '../model/vec3';
 import { asThin, partMesh, type PartUserData } from './boat/parts';
 import { screenRadius, type RopeView } from './boat/ropes';
+import { ropeColourTexture } from './boat/textures';
 import { SCENE } from './sceneConfig';
 
 export interface MooringLines {
@@ -34,7 +35,9 @@ const ROPE_IDS: Record<LineCode, string> = {
   sl: 'rope_shore_line',
 };
 
+/** Sides of a tube, and its points per ring: the last repeats the first, for the texture. */
 const RADIAL = 6;
+const RING = RADIAL + 1;
 
 /** The waiting lazy line: 4 segments down the quay face and 8 along the bottom. */
 const WAITING_FACE_SEGMENTS = 4;
@@ -54,23 +57,26 @@ export function createTube(
   color: string | number = SCENE.ropes.colors.mooring,
 ): Tube {
   const geometry = new THREE.BufferGeometry();
-  const vertices = pointCount * RADIAL;
+  const vertices = pointCount * RING;
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
   const indices: number[] = [];
   for (let i = 0; i < pointCount - 1; i += 1) {
     for (let j = 0; j < RADIAL; j += 1) {
-      const a = i * RADIAL + j;
-      const b = i * RADIAL + ((j + 1) % RADIAL);
-      indices.push(a, b, a + RADIAL, b, b + RADIAL, a + RADIAL);
+      const a = i * RING + j;
+      const b = a + 1;
+      indices.push(a, b, a + RING, b, b + RING, a + RING);
     }
   }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vertices * 2), 2));
   geometry.setIndex(indices);
   const material = new THREE.MeshLambertMaterial({
     color,
     transparent: opacity < 1,
     opacity,
     depthWrite: opacity >= 1,
+    // The same plait as the yacht's own ropes; the anchor chain is not a rope.
+    ...(partId.startsWith('rope_') ? { map: ropeColourTexture() } : {}),
   });
   const mesh = asThin(partMesh(partId, [geometry], material)) as THREE.Mesh<THREE.BufferGeometry>;
   mesh.renderOrder = 2;
@@ -95,11 +101,14 @@ export function writeTube(
 ): void {
   const positions = tube.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
   const normals = tube.mesh.geometry.getAttribute('normal') as THREE.BufferAttribute;
+  const uvs = tube.mesh.geometry.getAttribute('uv') as THREE.BufferAttribute;
   const last = points.length - 1;
+  let along = 0;
   for (let i = 0; i <= last; i += 1) {
     const p = points[i] as Vec3;
     const a = points[Math.max(0, i - 1)] as Vec3;
     const b = points[Math.min(last, i + 1)] as Vec3;
+    if (i > 0) along += Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]);
     axis.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
     // Any vector not parallel to the axis gives a frame round it.
     side.crossVectors(axis, Math.abs(axis.y) > 0.9 ? ACROSS : UP).normalize();
@@ -109,18 +118,20 @@ export function writeTube(
       [p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]],
       view,
     );
-    for (let j = 0; j < RADIAL; j += 1) {
-      const angle = (j / RADIAL) * Math.PI * 2;
+    for (let j = 0; j < RING; j += 1) {
+      const angle = ((j % RADIAL) / RADIAL) * Math.PI * 2;
       const nx = side.x * Math.cos(angle) + up.x * Math.sin(angle);
       const ny = side.y * Math.cos(angle) + up.y * Math.sin(angle);
       const nz = side.z * Math.cos(angle) + up.z * Math.sin(angle);
-      const index = i * RADIAL + j;
+      const index = i * RING + j;
       positions.setXYZ(index, p[0] + nx * radius, p[1] + ny * radius, p[2] + nz * radius);
       normals.setXYZ(index, nx, ny, nz);
+      uvs.setXY(index, along / SCENE.ropes.stripePeriodM, j / RADIAL);
     }
   }
   positions.needsUpdate = true;
   normals.needsUpdate = true;
+  uvs.needsUpdate = true;
   tube.mesh.geometry.boundingSphere = null;
   tube.mesh.geometry.boundingBox = null;
 }

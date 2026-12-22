@@ -808,18 +808,27 @@ export const SCENE = {
      * is used.
      */
     minScreenWidthPx: 2.5,
-    /** M60: sides of a rope tube at High and at Low. */
-    radialSegmentsHigh: 12,
+    /** Sides of a rope tube at High and at Low: few, the bends have the points (ropeBend.arcPoints). */
+    radialSegmentsHigh: 8,
     radialSegmentsLow: 6,
     /** M60: the whipping at each rope's tail (multiplied with the rope's colour). */
     whipColour: '#2b2724',
-    /** M60: braided surface at High: one braid repeat along the rope, in metres, and the bump strength. */
-    braid: { periodM: 0.025, aroundRepeats: 2, strength: 2.0, texelsAlong: 32, texelsAround: 16 },
-    /** Length of one stripe pattern along the rope, metres; it slides as the rope moves. */
+    /** Length of one repeat of the plait along the rope, metres; it slides as the rope moves. */
     stripePeriodM: 0.3,
-    stripeTexels: 8,
-    stripeDarkTexels: 3,
-    stripeDarkness: 0.55,
+    /**
+     * The plait: strands per repeat along and round the rope (`along` a multiple of `around`, both
+     * even, so it joins up), how many of the `around` strands are dark and how dark, the shade
+     * between strands, and the relief (High).
+     */
+    plait: {
+      along: 20,
+      around: 10,
+      marked: 3,
+      markedShade: 0.38,
+      shade: 0.26,
+      strength: 3.2,
+      texels: [512, 128] as [number, number],
+    },
   },
   helmPanel: {
     /** M62: the panel's instruments are hidden when the camera is farther than this from the pod, metres. */
@@ -873,6 +882,10 @@ export const SCENE = {
     opacity: 1,
     /** How strong the ribbon is right at the transom, a share of its full strength. */
     startShare: 0.15,
+    /** Over this length (m) the foam's pattern eats into both ends of the ribbon, so it has no straight end. */
+    endM: 2.2,
+    /** The end at the boat is this many times shorter. */
+    nearEnd: 3,
     /** Full strength at this speed; nothing is drawn below `minKn`. */
     fullOpacityKn: 8,
     minKn: 0.3,
@@ -1012,8 +1025,6 @@ export const SCENE = {
     mapSizeLow: 1024,
     /** Half-size of the square the shadow covers around the boat, metres (boat and mast). */
     halfExtent: 15,
-    /** Softness: PCF filter radius in shadow-map texels. */
-    radius: 2,
     bias: -0.0012,
     normalBias: 0.05,
     normalBiasLow: 0.09,

@@ -20,6 +20,8 @@ import { buildBoat } from '../src/render3d/boat';
 
 const RADIUS = boat.visual.ropeRenderRadius;
 const DRUM_ROPE = boat.modelDetail.winchRope.drumRenderRadius;
+/** The tails are drawn slimmer from their clutch to the rope box (issue #136). */
+const TAIL_ROPE = boat.modelDetail.ropeBin.tailRenderRadius;
 const DRUM = boat.modelDetail.winch.diameter / 2;
 const rig = initialRig(defaultControls());
 
@@ -156,7 +158,7 @@ describe('M5: Realistic mode in 3D, the rope on a winch is wrapped on that winch
           for (const w of [PORT, STARBOARD]) {
             if (p[1] > w.y + boat.modelDetail.winch.height || p[1] < w.y) continue;
             expect(Math.hypot(p[0] - w.x, p[2] - w.z), drawing.id).toBeGreaterThan(
-              DRUM * 1.2 + RADIUS,
+              DRUM * 1.2 + TAIL_ROPE,
             );
           }
         }
@@ -269,7 +271,7 @@ describe('M5: Realistic mode in 3D, the rope on a winch is wrapped on that winch
                 p[0] <= cockpit.frontX &&
                 p[0] >= cockpit.aftX;
               if (onCoaming) {
-                expect(p[1] - RADIUS, name).toBeGreaterThanOrEqual(cockpit.coamingTopY - 1e-6);
+                expect(p[1] - TAIL_ROPE, name).toBeGreaterThanOrEqual(cockpit.coamingTopY - 1e-6);
               }
             }
           }

@@ -265,7 +265,10 @@ float hullFoam(vec2 p, vec2 web) {
   if (q.x > 0.0 && q.x < 1.0 && q.y < 1.0) {
     float d = texture2D(uHullMap, q).r;
     float reach = uHullLength * mix(0.012, 0.022 + 0.045 * along, uSpeed);
-    amount = (1.0 - smoothstep(-0.1, reach, d)) * step(-0.25, d) * mix(0.6, 0.85, uSpeed);
+    // Inside the outline it thins out too: aft, where she rises out of the water, that edge shows.
+    // It breaks up on its way aft.
+    amount = (1.0 - smoothstep(-0.1, reach, d)) * smoothstep(-0.45, 0.0, d)
+      * mix(0.6, 0.85, uSpeed) * (1.0 - 0.28 * along);
   }
   // The two arms of the bow wave.
   float reachAft = uHullLength * (0.5 + 1.1 * uSpeed);
@@ -395,13 +398,16 @@ export function addWakeShading(material: THREE.Material): void {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute vec2 mapM;\nattribute float side;\nvarying vec2 vMapM;\nvarying float vSide;',
+        '#include <common>\nattribute vec2 mapM;\nattribute float side;\nattribute float toEnd;\nvarying vec2 vMapM;\nvarying float vSide;\nvarying float vToEnd;',
       )
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMapM = mapM;\nvSide = side;');
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvMapM = mapM;\nvSide = side;\nvToEnd = toEnd;',
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uFoam;\nuniform vec3 uBubbles;\nvarying vec2 vMapM;\nvarying float vSide;',
+        '#include <common>\nuniform sampler2D uFoam;\nuniform vec3 uBubbles;\nvarying vec2 vMapM;\nvarying float vSide;\nvarying float vToEnd;',
       )
       .replace(
         '#include <color_fragment>',
@@ -414,6 +420,8 @@ export function addWakeShading(material: THREE.Material): void {
   // The outline is bitten into by the pattern, so the ribbon has no straight edge.
   float across = abs(vSide) + (broad - 0.5) * 0.35 + (0.5 - web.x) * 0.25;
   float within = 1.0 - smoothstep(0.62, 0.95, across);
+  float end = vToEnd / ${SCENE.wake.endM.toFixed(2)} + (broad - 0.5) * 0.7 + (web.x - 0.5) * 0.5;
+  within *= smoothstep(0.15, 0.8, end) * smoothstep(0.0, 0.12, vToEnd);
   // Thick at the transom and along both edges, thin in the middle and as it ages.
   float edge = smoothstep(0.35, 0.65, across);
   float amount = diffuseColor.a * (0.58 + 0.27 * edge) * within;

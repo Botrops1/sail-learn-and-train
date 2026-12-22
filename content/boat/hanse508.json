@@ -763,16 +763,16 @@
       "leadToWinch": {
         "sideDeck": [
           [-3.7, -2.05],
-          [-6.2, -2.05]
+          [-5.85, -2.05]
         ],
         "overCoaming": [
-          [-6.55, 1.61, -1.8],
-          [-6.95, 1.61, -1.74],
-          [-7.07, 1.61, -1.5]
+          [-6.15, 1.53, -1.98],
+          [-6.42, 1.6, -1.86],
+          [-6.72, 1.605, -1.79]
         ],
         "winch": "winch_primary_port",
         "source": "owner (M3b: the furling line continues past the JIB ROLL clutch aft to the port winch; PR #19: with nothing on the winch, its end goes into the rope tail box behind it) + assumption (path)",
-        "note": "After the clutch: aft along the port side deck ([x, z] pairs, on the deck), over the coaming outboard of clutch bank B ([x, y, z]), to the port winch from forward on its inboard side. Put on the winch (Realistic mode) it wraps the drum; otherwise it runs past the drum into the port rope tail box (cockpitHardware.ropeBins). Until M5 it was always drawn with two turns into the self-tailer."
+        "note": "After the clutch: aft along the port side deck ([x, z] pairs, on the deck), over the coaming outboard of clutch bank B ([x, y, z]), to the port winch from forward. Put on the winch (Realistic mode) it wraps the drum; otherwise it runs past the drum on its outboard side (owner, issue #136) into the port rope tail box (cockpitHardware.ropeBins). Until M5 it was always drawn with two turns into the self-tailer."
       }
     },
     "winchLeads": {
@@ -1263,9 +1263,10 @@
       "length": 0.85,
       "width": 0.55,
       "gap": 0.3,
-      "passClearance": 0.04,
-      "laneSpacing": 0.016,
-      "turnX": 0.08,
+      "tailRenderRadius": 0.0105,
+      "passClearance": 0.03,
+      "laneSpacing": 0.0215,
+      "sweepEndAheadOfWinchM": 0.08,
       "entry": { "height": 0.07, "margin": 0.02, "depthM": 0.2 },
       "inHandCoil": {
         "turns": 2,
@@ -1274,7 +1275,7 @@
         "pointsPerTurn": 16
       }
     },
-    "ropeBinNote": "M5 (owner, PR #19), redrawn in M34 (owner, PR #81): the rope tail box behind each winch is a solid block as wide as the coaming (width) from the deck up to the coaming top, from `gap` behind the coaming's end to the transom (length fore and aft). The coaming ends 4.4 cm behind the winch's base. Each tail runs aft from its clutch, turnX behind the clutch's aft face it turns to its lane beside the winch drum (passClearance outside the drum, lanes laneSpacing apart going inboard), drops into the gap and runs along the deck into the box through a dark entry on its front face. Held in the hand (no turns on the winch) the rope crosses the gap and ends in a flat coil on top of the box (inHandCoil). Drawing only.",
+    "ropeBinNote": "M5 (owner, PR #19), redrawn in M34 (owner, PR #81): the rope tail box behind each winch is a solid block as wide as the coaming (width) from the deck up to the coaming top, from `gap` behind the coaming's end to the transom (length fore and aft). The coaming ends 4.4 cm behind the winch's base. Each tail leaves its clutch in a gentle S to its lane beside the winch drum (reached sweepEndAheadOfWinchM ahead of the winch's middle; passClearance outside the drum, lanes laneSpacing apart going inboard, in the clutches' order so no two cross), drawn tailRenderRadius thick from the clutch on, so the ropes lie side by side; the JIB ROLL line has a lane of its own on the winch's outboard side and its own entry (issue #136). It drops into the gap and runs along the deck into the box through a dark entry on its front face. Held in the hand (no turns on the winch) the rope crosses the gap and ends in a flat coil on top of the box (inHandCoil). Drawing only.",
     "winchRope": {
       "wrapBottomAboveBase": 0.06,
       "wrapTopAboveBase": 0.17,
@@ -1461,7 +1462,7 @@
     "ropeBend": {
       "$comment": "M60 (Phase 9): how ropes are drawn round their corners, for the picture only (rope paths and lengths do not change). Every corner of a rope's drawn line becomes an arc of radiusM (the turning blocks' sheave radius, modelDetail.mastBaseTurningBlocks.blockDiameter / 2), drawn with arcPoints points; on a short segment the arc is made smaller so it uses at most maxShareOfSegment of each segment next to it. Each rope's tail (the end in the rope box, on the box, or in a coil) is whipped: the last whipLengthM is drawn in the whipping colour.",
       "radiusM": 0.045,
-      "arcPoints": 4,
+      "arcPoints": 6,
       "maxShareOfSegment": 0.45,
       "whipLengthM": 0.03,
       "whipEdgeM": 0.001

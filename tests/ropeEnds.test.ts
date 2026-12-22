@@ -109,7 +109,7 @@ describe('M34: the rope tail box (owner, PR #81)', () => {
         expect(inBoxPlan(last, side), name).toBe(true);
         expect(last[1], name).toBeLessThan(box.topY);
         // The way in: along the floor of the gap, through the entry on the front face.
-        const [, , dive, inside] = points as [Vec3, Vec3, Vec3, Vec3];
+        const [dive, inside] = points.slice(-2) as [Vec3, Vec3];
         expect(dive[0], name).toBeGreaterThan(box.frontX);
         expect(dive[0], name).toBeLessThan(box.bodyEndX);
         expect(inside[0], name).toBeLessThan(box.frontX);
