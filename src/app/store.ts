@@ -33,7 +33,6 @@ import {
 import {
   DEFAULT_CAMERA,
   DEFAULT_HELM_VIEW,
-  defaultLabels,
   withRopesMode,
   DEFAULT_SETTINGS,
   type CameraPreset,
@@ -823,7 +822,7 @@ function reduceExercise(state: AppState, command: ExerciseCommand): AppState {
     if (command.ropes === state.settings.ropesMode) return state;
     return withTimeRule({
       ...state,
-      settings: withRopesMode(state.settings, command.ropes, state.appMode),
+      settings: withRopesMode(state.settings, command.ropes),
     });
   }
   if ('back' in command) {
@@ -854,20 +853,20 @@ function reduceAction(state: AppState, action: Action): AppState {
     case 'setRopesMode':
       return withTimeRule({
         ...state,
-        settings: withRopesMode(state.settings, action.mode, state.appMode),
+        settings: withRopesMode(state.settings, action.mode),
         // Out of Learn and Exercises mode, the mode is the ropes mode (PHASE5_SPEC 3.1, PHASE7_SPEC 4.4).
         appMode: keepsRopesMode(state.appMode) ? state.appMode : action.mode,
       });
     case 'setAppMode': {
       if (action.mode === state.appMode) return state;
-      // M80: leaving or entering Exercises sets the labels to that mode's default (a manual choice is overwritten).
+      // M80 (owner): entering Exercises hides the labels in 3D.
       const labelsFollow = (next: AppState): AppState =>
-        state.appMode === 'exercise' || action.mode === 'exercise'
+        action.mode === 'exercise'
           ? {
               ...next,
               settings: {
                 ...next.settings,
-                labels: defaultLabels(next.settings.ropesMode, action.mode),
+                labels: DEFAULT_SETTINGS.labels,
               },
             }
           : next;

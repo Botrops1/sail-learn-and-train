@@ -54,6 +54,7 @@ import { createCameraRig } from './cameraRig';
 import { helmPose } from './cameraPresets';
 import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
+import { drawnByProcessor, wantsExtras } from './graphicsPower';
 import { createWaterMirror } from './waterMirror';
 import { shimmerTime } from './boat/shading';
 import { SCENE } from './sceneConfig';
@@ -215,6 +216,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const dangerZone = buildDangerZone();
   holder.add(dangerZone.object);
   const ripples = rippleNormalMap();
+  // Without a graphics chip the sea's mirror and the finish would halve the frame rate.
+  const extras = !drawnByProcessor(renderer) || wantsExtras(window.location.search);
   const mirror = createWaterMirror();
   const water = buildWaterSurface(ripples, mirror.uniforms);
   const streaks = buildWindStreaks();
@@ -639,8 +642,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     // The reflections (High only) are made in `render`, when stale or when the sky has turned.
     scene.environment = high ? (reflections?.texture ?? null) : null;
     reflectionsStale = true;
-    mirror.setEnabled(high);
-    if (high) finish ??= createFinish();
+    mirror.setEnabled(high && extras);
+    if (high && extras) finish ??= createFinish();
     else {
       finish?.dispose();
       finish = undefined;

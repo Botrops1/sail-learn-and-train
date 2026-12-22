@@ -178,7 +178,7 @@ export const SCENE = {
     color: '#0d86a8',
     /** Low detail (no reflections): a lighter, flat colour. */
     lowColor: '#1690b2',
-    opacity: 0.8,
+    opacity: 0.7,
     lowOpacity: 0.72,
     roughness: 0.12,
     /** Ripples: three crossing layers of a tiling normal map (`waterShading.ts`), drifting slowly. */
@@ -242,7 +242,7 @@ export const SCENE = {
     /** What hangs less than this below the still water is mirrored too, so no gap shows in a wave. */
     keepBelowM: 0.12,
     /** How strong the mirror is seen straight down and at a flat angle (0 … 1). */
-    strength: [0.3, 0.8],
+    strength: [0.2, 0.75],
     /** How far the ripples push the picture about, a share of the screen. */
     breakUp: 0.09,
   },

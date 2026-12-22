@@ -68,7 +68,7 @@ export function foamTexture(): THREE.DataTexture {
   foam.magFilter = THREE.LinearFilter;
   foam.minFilter = THREE.LinearMipmapLinearFilter;
   foam.generateMipmaps = true;
-  foam.anisotropy = 4;
+  foam.anisotropy = 2;
   foam.colorSpace = THREE.NoColorSpace;
   foam.needsUpdate = true;
   return foam;
@@ -231,14 +231,25 @@ vec2 rippleSlope(vec2 m) {
   vec2 d = uDrift / ${WATER_PERIOD_M.toFixed(1)};
   vec2 a = texture2D(uRipples, p * 4.0 + d * 4.0).xy - 0.5;
   vec2 b = texture2D(uRipples, vec2(p.y, -p.x) * 7.0 - d * 7.0).yx - 0.5;
+  #ifdef STANDARD
   vec2 c = texture2D(uRipples, p * 17.0 + d.yx * 17.0).xy - 0.5;
-  return (a * 0.75 + vec2(b.x, -b.y) * 0.85 + c * 0.75);
+  return a * 0.75 + vec2(b.x, -b.y) * 0.85 + c * 0.75;
+  #else
+  // Low detail: two layers, a little stronger.
+  return a * 0.95 + vec2(b.x, -b.y) * 1.1;
+  #endif
 }
 
 /** Crisp foam: how much of it there is (0 … 1) decides how much of the web shows. */
 float crisp(float amount, vec2 web) {
   float v = amount * 1.3 - (1.0 - web.x) * 0.5 - (1.0 - web.y) * 0.5;
   return smoothstep(0.0, 0.34, v) * step(0.001, amount) * 0.94;
+}
+
+/** Where the hull's own foam can be: from a little ahead of the bow to the end of the bow wave. */
+bool nearHull(vec2 p) {
+  float aft = uHullBox.w - p.x;
+  return aft > -4.0 && aft < uHullLength * 1.7 && abs(p.y) < 5.0 + aft * 0.4;
 }
 
 /** Foam round the hull and along the bow wave, in the boat's own frame. */
@@ -269,16 +280,21 @@ vec2 slope = rippleSlope(mapM) * uRipple / (1.0 + vAway * 0.012);
 float foamMask = 0.0;
 {
   vec2 foamUv = (mapM + slope * 0.6) / ${WATER_PERIOD_M.toFixed(1)};
-  vec2 web = texture2D(uFoam, foamUv * 6.0 + uDrift / ${WATER_PERIOD_M.toFixed(1)}).rg;
-  // Two sizes of web laid over each other, bent by the ripples, so no cells can be counted.
-  vec2 fine = texture2D(uFoam, foamUv * 11.0 + slope * 0.05).rg;
-  vec2 finer = texture2D(uFoam, foamUv.yx * 23.0 - slope * 0.04).rg;
-  fine = vec2(fine.r * 0.6 + finer.r * 0.5, 0.5 * (web.g + finer.g));
   // Broad patches of slightly lighter and darker water, and light in the crests.
   float patchy = texture2D(uFoam, foamUv).g - 0.5;
   diffuseColor.rgb *= 1.0 + 0.16 * patchy;
   diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45));
-  foamMask = max(crisp(vWhitecap * 0.74, vec2(fine.r, 0.2 + 0.8 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine));
+  // The foam's pattern is read only where there can be foam: most of the sea has none.
+  if (vWhitecap > 0.001 || nearHull(vSceneM)) {
+    vec2 fine = texture2D(uFoam, foamUv * 11.0 + slope * 0.05).rg;
+    #ifdef STANDARD
+    // Two sizes of web laid over each other, bent by the ripples, so no cells can be counted.
+    vec2 web = texture2D(uFoam, foamUv * 6.0 + uDrift / ${WATER_PERIOD_M.toFixed(1)}).rg;
+    vec2 finer = texture2D(uFoam, foamUv.yx * 23.0 - slope * 0.04).rg;
+    fine = vec2(fine.r * 0.6 + finer.r * 0.5, 0.5 * (web.g + finer.g));
+    #endif
+    foamMask = max(crisp(vWhitecap * 0.74, vec2(fine.r, 0.2 + 0.8 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine));
+  }
   diffuseColor.rgb = mix(diffuseColor.rgb, uFoamColour * mix(0.3, 1.0, uDay), foamMask);
 }
 `;

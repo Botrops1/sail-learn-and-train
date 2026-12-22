@@ -360,7 +360,7 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
   // stands in the right column; with Learn open, tapping another part opens its article there.
   {
     const fold = viewports.find((v) => v.name === FOLDABLE);
-    const { context, page } = await openPage(fold, 'm123 right column', '?wd=60&ws=12&ms=40', {
+    const { context, page } = await openPage(fold, 'm123 right column', '?wd=60&ws=12&ms=40&lb=1', {
       testClock: true,
     });
     await page.waitForTimeout(800);

@@ -10,6 +10,7 @@ import { depthAt } from '../src/model/seabed';
 import { bayOf } from '../src/model/area';
 import { buildBayPlants } from '../src/render3d/bayPlants';
 import { cloudTexture } from '../src/render3d/environment';
+import { isSoftwareRenderer, wantsExtras } from '../src/render3d/graphicsPower';
 import { plantShapes } from '../src/render3d/plantShapes';
 import { harbourTexture, metreUvs } from '../src/render3d/harbourTextures';
 import { mooredYachtGeometry } from '../src/render3d/mooredYacht';
@@ -172,5 +173,18 @@ describe('the shores', () => {
     }
     expect(below).toBe(0);
     expect(cloudy).toBeGreaterThan(1000);
+  });
+});
+
+describe('the extras without a graphics chip', () => {
+  it('knows a processor-drawn picture from a graphics chip, and fx=1 asks for the extras', () => {
+    expect(
+      isSoftwareRenderer('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)'),
+    ).toBe(true);
+    expect(isSoftwareRenderer('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
+    expect(isSoftwareRenderer('Adreno (TM) 750')).toBe(false);
+    expect(isSoftwareRenderer('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11)')).toBe(false);
+    expect(wantsExtras('?detail=high&fx=1')).toBe(true);
+    expect(wantsExtras('?detail=high')).toBe(false);
   });
 });

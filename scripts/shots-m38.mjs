@@ -241,11 +241,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
 
   // The settings card (issue #93; M52), at 1,440 px.
   {
-    const { context, page } = await openPage(
-      desktop,
-      'm38 settings card',
-      `${BOAT}&held=1&fd=1&lb=1`,
-    );
+    const { context, page } = await openPage(desktop, 'm38 settings card', `${BOAT}&held=1&fd=1`);
     await openSettings(page);
     const wanted = [
       '[data-testid="language-open"]',
@@ -295,7 +291,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await page.locator('label[for="labels-toggle"]').click();
     await page.waitForTimeout(300);
     let link = await search(page);
-    check('Labels in 3D off: the link says lb=0', link.includes('lb=0'), link);
+    check('Labels in 3D on: the link says lb=1', link.includes('lb=1'), link);
     // Share keeps its status line.
     await page.getByTestId('share-button').click();
     await page.waitForTimeout(300);
@@ -327,7 +323,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     const itemsLeft = await page.getByTestId('alert-item').count();
     check(
       'Reset puts the settings back and the Attention history is empty',
-      !link.includes('lb=0') && itemsLeft === 0 && !(await visible(page, 'alert-badge')),
+      !link.includes('lb=1') && itemsLeft === 0 && !(await visible(page, 'alert-badge')),
       `${link} items ${itemsLeft}`,
     );
     // Closing the card.
