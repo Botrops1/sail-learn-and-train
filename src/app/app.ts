@@ -37,6 +37,7 @@ import { createModePicker } from '../ui/modePicker';
 import type { ChipCard } from '../ui/chipCard';
 import { createSheet } from '../ui/sheet';
 import { createAlertCentre } from '../ui/alertCentre';
+import { createConsoleChip } from '../ui/consoleChip';
 import { createSoundChip } from '../ui/soundChip';
 import { createSoundEngine } from '../audio/engine';
 import { createCapsizeCard } from '../ui/capsizePanel';
@@ -284,7 +285,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const demo = createExerciseDemo(store);
   createExerciseBar(layout.view, store, layout, sheet, panel, () => reframe(), demo);
   // After the step bar, so its key listener runs first and keeps ← → and the number keys in a run.
-  createKeyboard(store, keyHelp);
+  createKeyboard(store, keyHelp, () => consoleView.setShown(!consoleView.shown()));
   // CSS hides what would load a scene (and end the run) while an exercise exists.
   const markExercise = () => {
     document.documentElement.toggleAttribute('data-exercise', store.getState().exercise !== null);
@@ -442,6 +443,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   createAlertCentre(topChips, chipRow, layout.view, store, layout, panel.showLearnEntry);
   // The speaker chip (M87): a computer only (CSS hides it on a phone), before the gear.
   if (sound.supported) createSoundChip(chipRow);
+  createConsoleChip(chipRow, consoleView);
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
   welcome = createWelcome(store, layout, sheet, scene !== undefined, () =>

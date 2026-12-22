@@ -84,6 +84,10 @@ export interface ConsoleView {
   /** The harbour block (M122): unfolded or folded; not stored, folded at every page load. */
   setHarbourOpen(open: boolean): void;
   harbourOpen(): boolean;
+  /** The band in sight or hidden, for a view of the yacht in the whole window; not stored. */
+  setShown(on: boolean): void;
+  shown(): boolean;
+  onShownChange(fn: () => void): void;
   /** Called after every fold or unfold. */
   onHarbourChange(fn: () => void): void;
 }
@@ -275,6 +279,18 @@ export function createConsole(
     });
   }
 
+  // The band can be put away. The attribute on <html> takes its height out of every inset (CSS);
+  // the camera is framed again because the band's size changes.
+  let isShown = true;
+  const shownListeners: (() => void)[] = [];
+  const setShown = (on: boolean) => {
+    if (isShown === on) return;
+    isShown = on;
+    document.documentElement.toggleAttribute('data-console-off', !on);
+    fit();
+    for (const fn of shownListeners) fn();
+  };
+
   const apply = () => {
     syncFold(store.getState());
     const onConsole = layout.viewport().mode === 'console';
@@ -314,6 +330,8 @@ export function createConsole(
     const key = `${run.id}|${run.step}|${state.settings.ropesMode}`;
     if (run.status === 'running' && key !== revealed) {
       revealed = key;
+      // A new step needs its controls.
+      if (targets.length > 0 && run.demo === null) setShown(true);
       if (!harbourSlot.hidden && targets.some((target) => HARBOUR_TARGET.test(target))) {
         setHarbourOpen(true);
       }
@@ -357,7 +375,10 @@ export function createConsole(
   return {
     root,
     slot: (id) => slots.get(id) as HTMLElement,
-    top: () => band.getBoundingClientRect().top,
+    top: () => (isShown ? band.getBoundingClientRect().top : Infinity),
+    setShown,
+    shown: () => isShown,
+    onShownChange: (fn) => shownListeners.push(fn),
     setHarbourOpen,
     harbourOpen: () => harbourIsOpen,
     onHarbourChange: (fn) => harbourListeners.push(fn),

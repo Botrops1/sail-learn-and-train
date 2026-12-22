@@ -33,6 +33,11 @@ describe('keyAction (M101: keys on a computer)', () => {
     expect(press('KeyF')).toEqual({ type: 'setControls', values: { ctl_jib_sheet: 35 } });
   });
 
+  it('C puts the controls away or back on a computer, not on a phone', () => {
+    expect(keyAction('KeyC', 'c', false, s0, true)).toBe('console');
+    expect(keyAction('KeyC', 'c', false, s0, false)).toBeNull();
+  });
+
   it('does nothing at the end of a sheet’s range', () => {
     const trimmed = reduce(s0, { type: 'setControls', values: { ctl_mainsheet: 0 } });
     expect(press('KeyW', trimmed)).toBeNull();

@@ -149,7 +149,9 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
 
   // Wind presets are relative to the bow.
   {
-    const { context, page } = await openPage(phone, 'm6 preset', '?wd=90&ws=12&hdg=40');
+    const { context, page } = await openPage(phone, 'm6 preset', '?wd=90&ws=12&hdg=40', {
+      testClock: true,
+    });
     await showSection(page, 'conditions');
     await page.getByRole('button', { name: '45° starboard' }).click();
     await page.waitForTimeout(600);
