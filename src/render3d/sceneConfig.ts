@@ -46,14 +46,16 @@ export const SCENE = {
     /** Inside the 1000 m far plane (`camera.far`) and the water's reach: the water is a 2000 m square centred on the boat (`water.size`), the orbit camera stays within 140 m of her (`maxDistance`), so water lies at least 1000 − 140 = 860 m from the camera in every direction. */
     far: {
       radiusM: 840,
-      dayColour: '#5d7f9e',
+      dayColour: '#5b8590',
       haze: 0.36,
       /** How strongly the ridges are lit, how much bare rock, how rough with trees, villages or not (0 … 1). */
-      relief: 0.5,
-      rock: 0.2,
+      relief: 0.68,
+      rock: 0.75,
+      /** Where up the slope the bare rock begins (0 at the sea, 1 at the outline). */
+      rockFrom: 0.4,
       trees: 0.35,
       houses: 0,
-      ridgesPerDeg: 0.35,
+      ridgesPerDeg: 0.75,
     }, // dayColour, haze tunable
     near: {
       radiusM: 800,
@@ -61,9 +63,10 @@ export const SCENE = {
       haze: 0.16,
       relief: 1,
       rock: 0.5,
+      rockFrom: 0.75,
       trees: 1,
       houses: 1,
-      ridgesPerDeg: 0.6,
+      ridgesPerDeg: 0.8,
     }, // dayColour, haze tunable
     rockColour: '#b5ad93',
     wallColour: '#f3ead8',

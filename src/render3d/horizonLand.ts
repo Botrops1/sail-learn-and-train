@@ -142,16 +142,23 @@ float relief(vec2 p) {
   // The outline is a line of tree tops and rocks, not a cut edge.
   float bumps = landNoise(vec2(bearing * 5.0, 1.0)) * 0.6 + landNoise(vec2(bearing * 13.0, 7.0)) * 0.4;
   if (vTop > 0.02 && up > vTop - ${number(settings.trees)} * 0.13 * bumps) discard;
-  vec2 p = vec2(bearing * ${number(settings.ridgesPerDeg)} + 0.7 * landNoise(vec2(bearing * 0.4, v * 1.6)), v * 1.5);
+  // Ridges as wide as they are high, leaning this way and that, never straight down.
+  vec2 p = vec2(bearing, up * 1.35) * ${number(settings.ridgesPerDeg)};
+  p += 0.9 * vec2(landNoise(p * 0.7 + 3.0), landNoise(p * 0.7 + 29.0)) - 0.45;
+  p.x += up * ${number(settings.ridgesPerDeg)} * 1.1 * (landNoise(vec2(bearing * 0.16, 41.0)) - 0.5);
   float here = relief(p);
   // The light comes from the side: a slope is bright on one flank and dark on the other.
-  float flank = relief(p + vec2(0.09, 0.05)) - relief(p - vec2(0.09, 0.05));
-  float lit = clamp(flank * 1.7, -1.0, 1.0);
+  float flank = relief(p + vec2(0.07, 0.05)) - relief(p - vec2(0.07, 0.05));
+  float lit = clamp(flank * 2.2, -1.0, 1.0);
   float fine = landNoise(vec2(bearing * 9.0, up * 11.0));
   float scrub = landNoise(vec2(bearing * 2.3, up * 3.1));
   vec3 ground = diffuseColor.rgb;
-  float bare = smoothstep(0.42, 0.8, here * 0.75 + 0.35 * v + 0.35 * (scrub - 0.5)) * ${number(settings.rock)};
-ground = mix(ground, mix(uRock, uHorizon, ${number(settings.haze)}), bare * (1.0 - uNight));
+  // Green below, bare rock towards the top, broken by gullies; the cliffs lie in layers.
+  float high = smoothstep(${number(settings.rockFrom)}, ${number(settings.rockFrom)} + 0.4, v + 0.5 * (here - 0.5) + 0.25 * (scrub - 0.5));
+  float bare = max(high, smoothstep(0.62, 0.85, here)) * ${number(settings.rock)};
+  float layers = landNoise(vec2(bearing * 0.8, up * 7.0 + 1.5 * landNoise(vec2(bearing * 0.7, 5.0))));
+  ground *= 1.0 + 0.16 * bare * (layers - 0.5);
+  ground = mix(ground, mix(uRock, uHorizon, ${number(settings.haze)}), bare * (1.0 - uNight));
   ground *= 1.0 + ${number(settings.relief)} * (0.34 * lit + 0.16 * (here - 0.5));
   ground *= 1.0 + 0.3 * ${number(settings.trees)} * (fine - 0.5) * (1.0 - smoothstep(0.05, 0.12, pixel));
   // The air between: paler towards the water.
