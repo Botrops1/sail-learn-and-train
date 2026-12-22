@@ -1718,6 +1718,10 @@
       "heaveLagS": 0.5,
       "pitchLagS": 0.5,
       "rollLagS": 0.5,
+      "surgeFollow": 0.7,
+      "surgeNote": "assumption: the slope of the wave under her pulls her forward down its face and holds her back up it, as gravity does on a hill, at this share (the water itself moves with the wave and takes some of it)",
+      "slam": { "fromMps": 0.9, "fullMps": 2, "bowX": 6.2, "speedLoss": 0.05, "againS": 1.5 },
+      "slamNote": "assumption: when the bow comes down onto the water ahead faster than fromMps she slams and loses up to speedLoss of her speed at fullMps (Wikipedia, Slamming: the bow rises from the water and lands on it); at most one slam in againS seconds",
       "lagNote": "assumption: the hull's inertia as a 0.5 s first-order lag behind the water; true to size (owner: not exaggerated)"
     },
     "waveFeedback": {

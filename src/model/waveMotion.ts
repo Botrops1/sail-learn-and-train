@@ -18,7 +18,12 @@ export interface WaveMotion {
   pitchRateDegS: number;
   rollDeg: number;
   rollRateDegS: number;
+  /** The last slam: how hard (0 … 1) and how many seconds ago. */
+  slam: { strength: number; agoS: number };
 }
+
+/** No slam yet. */
+const NO_SLAM = { strength: 0, agoS: 1000 };
 
 export function initialWaveMotion(data: BoatData = boat): WaveMotion {
   return {
@@ -29,6 +34,7 @@ export function initialWaveMotion(data: BoatData = boat): WaveMotion {
     pitchRateDegS: 0,
     rollDeg: 0,
     rollRateDegS: 0,
+    slam: NO_SLAM,
   };
 }
 
@@ -65,6 +71,43 @@ export function waveTargets(
   return { heaveM, pitchDeg, rollDeg };
 }
 
+/** The waves' pull along her course, m/s² (+ = forward): the slope she lies on. */
+export function surgeMps2(wm: WaveMotion, data: BoatData = boat): number {
+  const g = data.physics.constants.gravityMps2;
+  return -data.physics.waveResponse.surgeFollow * g * Math.sin(wm.pitchDeg * DEG);
+}
+
+/** Whether the bow lands on the water in this substep, and how hard; otherwise the last slam, older. */
+function slamNow(
+  wm: WaveMotion,
+  trains: readonly WaveTrain[],
+  phases: readonly number[],
+  headingDeg: number,
+  speedMps: number,
+  now: { heaveM: number; pitchDeg: number },
+  h: number,
+  data: BoatData,
+): WaveMotion['slam'] {
+  const s = data.physics.waveResponse.slam;
+  const agoS = Math.min(NO_SLAM.agoS, wm.slam.agoS + h);
+  const last = agoS === wm.slam.agoS ? wm.slam : { ...wm.slam, agoS };
+  if (trains.length === 0 || agoS < s.againS || speedMps <= 0.5) return last;
+  // The bow over the water ahead of her: now, and a substep ago.
+  const gap = (motion: { heaveM: number; pitchDeg: number }, at: readonly number[]) =>
+    motion.heaveM +
+    s.bowX * Math.sin(motion.pitchDeg * DEG) -
+    elevation(trains, at, ...boatToMap(s.bowX, 0, headingDeg));
+  const after = gap(now, phases);
+  const before = gap(wm, wm.phases);
+  if (!(before > 0 && after <= 0)) return last;
+  const closingMps = (before - after) / h;
+  if (closingMps < s.fromMps) return last;
+  return {
+    strength: Math.min(1, (closingMps - s.fromMps) / (s.fullMps - s.fromMps)),
+    agoS: 0,
+  };
+}
+
 /**
  * Advances the wave motion by `h` seconds (one substep). The phases advance by the encounter
  * frequency: `k·(d·v) − ω`, with the boat's map velocity `v`, so the waves stay fixed on the map
@@ -85,7 +128,8 @@ export function stepWaveMotion(
     wm.rollDeg === 0 &&
     wm.heaveRateMps === 0 &&
     wm.pitchRateDegS === 0 &&
-    wm.rollRateDegS === 0;
+    wm.rollRateDegS === 0 &&
+    wm.slam.agoS >= NO_SLAM.agoS;
   if (trains.length === 0 && settled) return wm;
 
   let phases = wm.phases;
@@ -114,6 +158,7 @@ export function stepWaveMotion(
     pitchRateDegS: (pitchDeg - wm.pitchDeg) / h,
     rollDeg,
     rollRateDegS: (rollDeg - wm.rollDeg) / h,
+    slam: slamNow(wm, trains, phases, headingDeg, speedMps, { heaveM, pitchDeg }, h, data),
   };
 }
 

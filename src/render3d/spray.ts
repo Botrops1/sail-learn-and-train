@@ -135,13 +135,17 @@ export function buildSpray(): Spray {
       }
       const sailing = state.boat.mode === 'sailing';
       const forward = state.boat.speedMps;
-      owed = sailing ? owed + sprayRate(mpsToKn(forward), plunge) * dt : 0;
+      // A slam throws up a burst of its own.
+      const { slam } = state.boat.waves;
+      const burst = slam.agoS < s.slamS ? slam.strength : 0;
+      const rate = sprayRate(mpsToKn(forward), plunge) + s.slamPerS * burst;
+      owed = sailing ? owed + rate * dt : 0;
       while (owed >= 1) {
         owed -= 1;
         const side = random() < 0.5 ? -1 : 1;
         const aft = random() * random() * s.alongM;
         // Mist only comes off a real splash.
-        const splash = smoothstep(0, s.fullPlungeMps, plunge);
+        const splash = Math.max(smoothstep(0, s.fullPlungeMps, plunge), burst);
         const puff = random() < s.puffShare * splash;
         const power = 0.6 + 0.4 * splash;
         // Just outside the planking where it meets the water.

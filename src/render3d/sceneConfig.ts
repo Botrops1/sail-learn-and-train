@@ -324,6 +324,9 @@ export const SCENE = {
       steadyPerS: 320,
       plungePerS: 2600,
       fullPlungeMps: 0.8,
+      /** After a slam: this many drops a second more at full strength, for this long. */
+      slamPerS: 900,
+      slamS: 0.3,
       lifeS: 0.85,
       upMps: 3.9,
       outMps: 2.1,
