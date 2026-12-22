@@ -216,6 +216,8 @@ export function buildRealShore(data: RealHarbourData): THREE.Object3D[] {
   trees.computeBoundingSphere();
   add(trees, requirePartId('env_land_plants'));
   trees.userData.noMirror = true;
+  // Shadows are only drawn round the boat: these would never be seen.
+  trees.castShadow = false;
 
   const wall = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   for (const m of data.landmarks) {
