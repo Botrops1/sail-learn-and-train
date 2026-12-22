@@ -264,6 +264,7 @@ export function buildHarbourDetail(areaData: AreaData = area): HarbourDetail {
     addExtra(people, quayId);
     // A shadow would stay where each walk begins.
     people.castShadow = false;
+    people.userData.noMirror = true;
 
     // Palms along the promenade, trees behind the houses.
     const random = mulberry32(74);

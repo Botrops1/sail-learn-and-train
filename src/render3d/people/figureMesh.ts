@@ -2,13 +2,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Detail } from '../../model/settings';
 import { SCENE } from '../sceneConfig';
+import { dressCrew, type FigureLook } from './figureLooks';
+import { clothShading, glossOf, softShade, type Ball } from './figureShading';
 
 /**
  * The captain: the owner's mockup (docs/mockups/sailor-draft.html) ported to one skinned mesh
  * with vertex colours (PHASE_PEOPLE_SPEC 7.6). The mockup's group tree is built first, at rest
  * and with the figure's root at the origin; each joint group becomes a bone and every part is
  * baked into one geometry, weighted fully to the nearest joint above it. He is 1.75 m tall
- * without his cap, stands on y = 0 and faces +z (the mockup's frame; `captain.ts` turns him).
+ * without his cap, stands on y = 0 and faces +z (the mockup's frame; `figure.ts` turns him). The
+ * crew share his body and joints and are dressed by `figureLooks.ts`.
  */
 
 export const BONE_NAMES = [
@@ -37,20 +40,18 @@ export interface FigureMesh {
   bones: Record<BoneName, THREE.Bone>;
 }
 
-interface Section {
+export interface Section {
   y: number;
   rx: number;
   rz: number;
   x?: number;
   z?: number;
 }
-interface Ball {
-  pos: THREE.Vector3;
-  r: number;
-}
-type Vec3Tuple = [number, number, number];
+export type Vec3Tuple = [number, number, number];
 
+const X_AXIS = new THREE.Vector3(1, 0, 0);
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
+const HANDS = SCENE.people.hands;
 
 function rng(seed: number): () => number {
   let s = seed;
@@ -75,15 +76,17 @@ function secAt(secs: readonly Section[], y: number, key: 'rx' | 'rz' | 'z'): num
   return 0;
 }
 
-export function buildFigureMesh(detail: Detail): FigureMesh {
+export function buildFigureMesh(detail: Detail, wear: FigureLook): FigureMesh {
   const low = detail === 'low';
-  const C = SCENE.people.colours;
+  const C = { ...SCENE.people.colours, ...wear.colours };
+  const { captain } = wear;
   const D = SCENE.people.body;
   const HD = SCENE.people.head;
   const hipY = D.ankleY + D.shin + D.thigh;
 
-  /** Half the segments, rounded up, but not below `min` (Low detail, 7.6 rule 7). */
-  const seg = (n: number, min: number) => (low ? Math.max(min, Math.ceil(n / 2)) : n);
+  /** At Low half the segments, rounded up, but not below `min` (7.6 rule 7); the crew have fewer than the captain. */
+  const share = low ? 0.5 : captain ? 1 : SCENE.people.crew.segments;
+  const seg = (n: number, min: number) => (share < 1 ? Math.max(min, Math.ceil(n * share)) : n);
   const sphere = (r: number, w: number, h: number) =>
     new THREE.SphereGeometry(r, seg(w, 6), seg(h, 3));
   const cylinder = (
@@ -219,13 +222,15 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
 
   /* ---------- torso: the jacket body, one smooth shape ---------- */
   const TS: Section[] = [
-    { y: -0.1, rx: 0.182, rz: 0.125 },
-    { y: 0.02, rx: 0.17, rz: 0.116 },
-    { y: 0.14, rx: 0.15, rz: 0.108 },
+    { y: -0.105, rx: 0.176, rz: 0.12 },
+    { y: -0.1, rx: 0.184, rz: 0.127 },
+    { y: 0.02, rx: 0.176, rz: 0.12 },
+    { y: 0.14, rx: 0.152, rz: 0.108 },
     { y: 0.28, rx: 0.172, rz: 0.122, z: 0.004 },
-    { y: 0.4, rx: 0.18, rz: 0.12 },
-    { y: 0.46, rx: 0.182, rz: 0.104 },
-    { y: 0.505, rx: 0.14, rz: 0.088 },
+    { y: 0.4, rx: 0.186, rz: 0.12 },
+    { y: 0.45, rx: 0.188, rz: 0.108 },
+    { y: 0.487, rx: 0.168, rz: 0.094 },
+    { y: 0.515, rx: 0.125, rz: 0.082 },
     { y: 0.55, rx: 0.07, rz: 0.062 },
   ];
   /** Front surface of the torso at sideways x and height y. */
@@ -237,25 +242,26 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
   };
 
   /* ---------- legs: hip, knee, ankle on each side (+x is his left) ---------- */
+  const shin = wear.shorts ? C.skin : C.trousers;
   for (const side of [1, -1] as const) {
     const s = side === 1 ? 'l' : 'r';
     const hip = pivot(figure, [side * 0.09, hipY, 0], `hip_${s}`);
-    add(hip, sphere(0.084, 12, 8), C.trousers);
+    add(hip, sphere(0.076, 12, 8), C.trousers);
     add(
       hip,
       loft(
         [
           { y: -0.45, rx: 0.062, rz: 0.066 },
           { y: -0.3, rx: 0.072, rz: 0.078 },
-          { y: -0.12, rx: 0.084, rz: 0.088 },
-          { y: 0, rx: 0.084, rz: 0.084 },
+          { y: -0.12, rx: 0.082, rz: 0.088 },
+          { y: 0, rx: 0.074, rz: 0.08 },
         ],
         14,
       ),
       C.trousers,
     );
     const knee = pivot(hip, [0, -D.thigh, 0], `knee_${s}`);
-    add(knee, sphere(0.062, 12, 8), C.trousers);
+    add(knee, sphere(0.062, 12, 8), shin);
     add(
       knee,
       loft(
@@ -268,7 +274,7 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
         14,
         { bottom: true },
       ),
-      C.trousers,
+      shin,
     );
     const ankle = pivot(knee, [0, -D.shin, 0], `ankle_${s}`);
     add(ankle, sphere(1, 12, 8), C.shoe, [0, -0.04, 0.05], [0, 0, 0], [0.05, 0.045, 0.13]); // leather deck shoe
@@ -290,13 +296,13 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
   add(torso, loft(TS, 22, { top: true, bottom: true }), C.jacket);
 
   // epaulettes with four gold bars: a captain
-  for (const side of [1, -1] as const) {
-    const ep = pivot(torso, [side * 0.14, 0.488, 0]);
-    ep.rotation.z = -side * 0.28;
-    add(ep, new THREE.BoxGeometry(0.1, 0.01, 0.052), C.jacketLight);
+  for (const side of captain ? ([1, -1] as const) : []) {
+    const ep = pivot(torso, [side * 0.143, 0.523, 0]);
+    ep.rotation.z = -side * 0.2;
+    add(ep, new THREE.BoxGeometry(0.1, 0.01, 0.056), C.capBand);
     for (let i = 0; i < 4; i += 1) {
-      add(ep, new THREE.BoxGeometry(0.006, 0.012, 0.054), C.gold, [
-        side * (-0.034 + i * 0.016),
+      add(ep, new THREE.BoxGeometry(0.009, 0.014, 0.058), C.gold, [
+        side * (-0.022 + i * 0.018),
         0.001,
         0,
       ]);
@@ -317,28 +323,54 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
     C.skin,
   );
 
-  // jacket details: zip, pocket flaps and a stand-up collar
-  for (let i = 0; i < 18; i += 1) {
-    const y = -0.09 + i * 0.03;
+  // jacket details: a zip on its strip of cloth, pockets, a ribbed hem and a stand-up collar
+  const strip = (width: number, thick: number, colour: number, rows: number) => {
+    const y0 = -0.095;
+    const y1 = 0.5;
+    const step = (y1 - y0) / rows;
+    for (let i = 0; i < rows; i += 1) {
+      const from = y0 + i * step;
+      const za = surfZ(0, from);
+      const zb = surfZ(0, from + step);
+      add(
+        torso,
+        new THREE.BoxGeometry(width, Math.hypot(step, zb - za) + 0.002, thick),
+        colour,
+        [0, from + step / 2, (za + zb) / 2 + thick / 2 - 0.001],
+        [Math.atan2(zb - za, step), 0, 0],
+      );
+    }
+  };
+  strip(0.034, 0.005, C.jacketLight, low ? 6 : 12);
+  strip(0.008, 0.009, C.zip, low ? 6 : 12);
+  add(torso, new THREE.BoxGeometry(0.009, 0.03, 0.006), C.zip, [0, 0.462, surfZ(0, 0.47) + 0.012]);
+  const patch = (x: number, y: number, w: number, h: number, colour: number, out: number) =>
     add(
       torso,
-      new THREE.BoxGeometry(0.01, 0.034, 0.004),
-      C.zip,
-      [0, y + 0.015, surfZ(0, y + 0.015) + 0.001],
-      [-0.02, 0, 0],
+      new THREE.BoxGeometry(w, h, 0.008),
+      colour,
+      [x, y, surfZ(x, y) + out],
+      [0, Math.atan2(surfZ(x - 0.02, y) - surfZ(x + 0.02, y), 0.04), 0],
     );
-  }
   for (const side of [1, -1] as const) {
-    const x = side * 0.085;
-    const y = 0.04;
-    add(
-      torso,
-      new THREE.BoxGeometry(0.075, 0.026, 0.008),
-      C.jacketLight,
-      [x, y, surfZ(x, y) + 0.003],
-      [0, side * 0.5, 0],
-    );
+    patch(side * 0.088, 0.045, 0.078, 0.028, C.jacketLight, 0.002);
+    patch(side * 0.088, 0.034, 0.012, 0.012, C.gold, 0.005); // the flap's button
   }
+  patch(0.085, 0.33, 0.066, 0.02, C.jacketLight, 0.001); // chest pocket
+  if (captain) patch(-0.085, 0.345, 0.05, 0.014, C.gold, 0.001); // the name bar
+  add(
+    torso,
+    loft(
+      [
+        { y: -0.112, rx: 0.18, rz: 0.124 },
+        { y: -0.108, rx: 0.187, rz: 0.13 },
+        { y: -0.078, rx: 0.184, rz: 0.128 },
+        { y: -0.074, rx: 0.176, rz: 0.12 },
+      ],
+      22,
+    ),
+    C.trim,
+  );
   add(
     torso,
     loft(
@@ -355,9 +387,25 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
   /* ---------- arms: shoulder and elbow on each side, sleeves with gold cuff stripes ---------- */
   const UP: Section[] = [
     { y: -0.3, rx: 0.043, rz: 0.045 },
-    { y: -0.15, rx: 0.048, rz: 0.05 },
-    { y: -0.02, rx: 0.052, rz: 0.053 },
-    { y: 0.0, rx: 0.05, rz: 0.05 },
+    { y: -0.15, rx: 0.049, rz: 0.051 },
+    { y: -0.04, rx: 0.056, rz: 0.057 },
+    { y: 0.0, rx: 0.056, rz: 0.057 },
+  ];
+  const SLEEVE: Section[] = [
+    { y: -0.2, rx: 0.05, rz: 0.052 },
+    { y: -0.204, rx: 0.058, rz: 0.06 },
+    { y: -0.12, rx: 0.056, rz: 0.058 },
+    { y: 0.0, rx: 0.056, rz: 0.057 },
+  ];
+  const BARE_UP: Section[] = [
+    { y: -0.3, rx: 0.038, rz: 0.04 },
+    { y: -0.12, rx: 0.046, rz: 0.048 },
+  ];
+  const BARE_FORE: Section[] = [
+    { y: -0.29, rx: 0.024, rz: 0.02 },
+    { y: -0.24, rx: 0.026, rz: 0.024 },
+    { y: -0.09, rx: 0.039, rz: 0.042 },
+    { y: 0.0, rx: 0.038, rz: 0.04 },
   ];
   const FORE: Section[] = [
     { y: -0.27, rx: 0.037, rz: 0.039 },
@@ -367,13 +415,17 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
   ];
   for (const side of [1, -1] as const) {
     const s = side === 1 ? 'l' : 'r';
+    const sleeve = wear.shortSleeves ? C.skin : C.jacket;
     const sh = pivot(torso, [side * 0.188, 0.462, 0], `shoulder_${s}`);
-    add(sh, sphere(0.05, 14, 10), C.jacket);
-    add(sh, loft(UP, 14), C.jacket);
+    add(sh, sphere(1, 14, 10), C.jacket, [-side * 0.006, 0, 0], [0, 0, 0], [0.06, 0.056, 0.06]);
+    if (wear.shortSleeves) {
+      add(sh, loft(BARE_UP, 14), C.skin);
+      add(sh, loft(SLEEVE, 14), C.jacket);
+    } else add(sh, loft(UP, 14), C.jacket);
     const el = pivot(sh, [0, -0.3, 0], `elbow_${s}`);
-    add(el, sphere(0.046, 12, 8), C.jacket);
-    add(el, loft(FORE, 14, { bottom: true }), C.jacket);
-    for (const y of [-0.215, -0.235]) {
+    add(el, sphere(wear.shortSleeves ? 0.039 : 0.046, 12, 8), sleeve);
+    add(el, loft(wear.shortSleeves ? BARE_FORE : FORE, 14, { bottom: true }), sleeve);
+    for (const y of captain ? [-0.215, -0.235] : []) {
       const r = secAt(FORE, y, 'rx') + 0.001;
       add(
         el,
@@ -384,16 +436,31 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
         [1, secAt(FORE, y, 'rz') / secAt(FORE, y, 'rx'), 1],
       );
     }
-    // the hand: a flat mitten and a thumb, no fingers
-    add(el, sphere(1, 12, 10), C.skin, [0, -0.332, 0.002], [0, 0, 0], [0.036, 0.08, 0.02]);
+    // the hand: half closed, so it holds a rope or the wheel's rim and hangs loose at rest. The
+    // fingers curl about the hand's own x axis, turned to the slope of the rim where it holds it.
+    const hand = pivot(el, [0, HANDS.gripY, HANDS.gripZ]);
+    hand.rotation.y = side * HANDS.slope;
+    add(el, sphere(1, 10, 8), C.skin, [0, -0.282, 0.004], [0, 0, 0], [0.026, 0.034, 0.02]); // wrist
+    add(hand, sphere(1, 10, 8), C.skin, [0, 0.024, 0.026], [-0.28, 0, 0], [0.037, 0.043, 0.0155]); // back
+    const curl = new THREE.Matrix4().makeBasis(Z_AXIS, new THREE.Vector3(0, -1, 0), X_AXIS);
+    [1, 1.06, 1.02, 0.88].forEach((size, i) => {
+      const finger = new THREE.TorusGeometry(
+        0.033 * size,
+        0.0098,
+        seg(6, 3),
+        seg(7, 3),
+        3.5,
+      ).applyMatrix4(curl);
+      add(hand, finger, C.skin, [-side * (0.0285 - i * 0.019), 0, 0]);
+    });
     add(
-      el,
+      hand,
       sphere(1, 8, 6),
       C.skin,
-      [side * 0.005, -0.31, 0.026],
-      [0.3, 0, 0],
-      [0.012, 0.036, 0.013],
-    );
+      [-side * 0.034, 0.012, -0.014],
+      [0.75, 0, side * 0.35],
+      [0.0125, 0.034, 0.0125],
+    ); // thumb
   }
 
   /* ---------- head ---------- */
@@ -440,112 +507,135 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
     head.add(holder);
   }
 
-  // hair and beard: black curls made of many small round balls
-  const balls: Ball[] = [];
-  const ball = (alpha: number, e: number, r: number, out = 0.4) => {
-    const d = dirOf(alpha, e);
-    balls.push({ pos: headPoint(d).addScaledVector(headNormal(d), r * out), r });
-  };
-  const mouthDir = new THREE.Vector3(0.12, -0.42, 0.9).normalize();
-  const mouth = headPoint(mouthDir);
-  let rowNo = 0;
-  /** Balls along a ring at height e from angle a0 to a1: equal gaps, one size, the next ring shifted half a gap. */
-  const ring = (e: number, a0: number, a1: number, step: number, r: number, out: number) => {
-    const rho = Math.max(Math.sqrt(1 - e * e), 0.25);
-    const n = Math.max(1, Math.round((a1 - a0) / (step / (0.09 * rho))));
-    const da = (a1 - a0) / n;
-    const shift = 0.25 + 0.5 * (rowNo % 2);
-    for (let k = 0; k < n; k += 1) {
-      const a = a0 + (k + shift) * da;
-      if (headPoint(dirOf(a, e)).distanceTo(mouth) < 0.026) continue; // the beard leaves a gap at the mouth
-      ball(a, e, r, out);
+  if (captain) {
+    // hair and beard: black curls made of many small round balls
+    const balls: Ball[] = [];
+    const ball = (alpha: number, e: number, r: number, out = 0.4) => {
+      const d = dirOf(alpha, e);
+      balls.push({ pos: headPoint(d).addScaledVector(headNormal(d), r * out), r });
+    };
+    const mouthDir = new THREE.Vector3(0.12, -0.42, 0.9).normalize();
+    const mouth = headPoint(mouthDir);
+    let rowNo = 0;
+    /** Balls along a ring at height e from angle a0 to a1: equal gaps, one size, the next ring shifted half a gap. */
+    const ring = (e: number, a0: number, a1: number, step: number, r: number, out: number) => {
+      const rho = Math.max(Math.sqrt(1 - e * e), 0.25);
+      const n = Math.max(1, Math.round((a1 - a0) / (step / (0.09 * rho))));
+      const da = (a1 - a0) / n;
+      const shift = 0.25 + 0.5 * (rowNo % 2);
+      for (let k = 0; k < n; k += 1) {
+        const a = a0 + (k + shift) * da;
+        if (headPoint(dirOf(a, e)).distanceTo(mouth) < 0.026) continue; // the beard leaves a gap at the mouth
+        ball(a, e, r, out);
+      }
+    };
+    const row = (e: number, amin: number, amax: number, step: number, r: number, out: number) => {
+      ring(e, amin, amax, step, r, out);
+      ring(e, -amax, -amin, step, r, out);
+      rowNo += 1;
+    };
+    // beard: jaw, chin, moustache, sideburns
+    for (const e of [-0.96, -0.8, -0.64, -0.48, -0.34]) row(e, 0, 1.95, 0.031, 0.02, 0.4);
+    row(-0.2, 0.12, 1.6, 0.031, 0.02, 0.4);
+    row(-0.06, 1.1, 1.6, 0.031, 0.02, 0.4);
+    for (let k = 0; k < 3; k += 1) {
+      // the beard hangs below the chin
+      const n = [5, 3, 1][k] ?? 1;
+      for (let i = 0; i < n; i += 1) {
+        const x = n === 1 ? 0 : (i / (n - 1) - 0.5) * 0.07 * (1 - k * 0.35);
+        balls.push({
+          pos: new THREE.Vector3(x, -HD.b - 0.004 - k * 0.02, 0.03 + k * 0.006),
+          r: 0.02 - k * 0.003,
+        });
+      }
     }
-  };
-  const row = (e: number, amin: number, amax: number, step: number, r: number, out: number) => {
-    ring(e, amin, amax, step, r, out);
-    ring(e, -amax, -amin, step, r, out);
-    rowNo += 1;
-  };
-  // beard: jaw, chin, moustache, sideburns
-  for (const e of [-0.96, -0.8, -0.64, -0.48, -0.34]) row(e, 0, 1.95, 0.031, 0.02, 0.4);
-  row(-0.2, 0.12, 1.6, 0.031, 0.02, 0.4);
-  row(-0.06, 1.1, 1.6, 0.031, 0.02, 0.4);
-  for (let k = 0; k < 3; k += 1) {
-    // the beard hangs below the chin
-    const n = [5, 3, 1][k] ?? 1;
-    for (let i = 0; i < n; i += 1) {
-      const x = n === 1 ? 0 : (i / (n - 1) - 0.5) * 0.07 * (1 - k * 0.35);
-      balls.push({
-        pos: new THREE.Vector3(x, -HD.b - 0.004 - k * 0.02, 0.03 + k * 0.006),
-        r: 0.02 - k * 0.003,
+    // hair: sides and back (the cap hides the crown, which is left out)
+    for (const e of [0.46, 0.28, 0.1, -0.08]) row(e, 1.0, Math.PI + 0.01, 0.031, 0.02, 0.45);
+
+    const ballGeo = low ? new THREE.OctahedronGeometry(1, 0) : new THREE.SphereGeometry(1, 6, 4);
+    const hairBalls = new THREE.InstancedMesh(ballGeo, new THREE.MeshBasicMaterial(), balls.length);
+    {
+      const o = new THREE.Object3D();
+      balls.forEach((b, i) => {
+        o.position.copy(b.pos);
+        o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
+        o.scale.setScalar(b.r);
+        o.updateMatrix();
+        hairBalls.setMatrixAt(i, o.matrix);
       });
     }
-  }
-  // hair: sides and back (the cap hides the crown, which is left out)
-  for (const e of [0.46, 0.28, 0.1, -0.08]) row(e, 1.0, Math.PI + 0.01, 0.031, 0.02, 0.45);
+    hairBalls.userData.colour = C.hair;
+    head.add(hairBalls);
 
-  const ballGeo = low ? new THREE.OctahedronGeometry(1, 0) : new THREE.SphereGeometry(1, 7, 5);
-  const hairBalls = new THREE.InstancedMesh(ballGeo, new THREE.MeshBasicMaterial(), balls.length);
-  {
-    const o = new THREE.Object3D();
-    balls.forEach((b, i) => {
-      o.position.copy(b.pos);
-      o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
-      o.scale.setScalar(b.r);
-      o.updateMatrix();
-      hairBalls.setMatrixAt(i, o.matrix);
-    });
-  }
-  hairBalls.userData.colour = C.hair;
-  head.add(hairBalls);
-
-  // captain's cap: white crown, dark blue band with a thin gold line, black peak
-  const cap = pivot(head, [0, 0.016, -0.004]);
-  cap.rotation.set(-0.05, 0, 0.04);
-  add(
-    cap,
-    loft(
-      [
-        { y: 0.055, rx: 0.085, rz: 0.104 },
-        { y: 0.095, rx: 0.088, rz: 0.107 },
-      ],
-      24,
-    ),
-    C.capBand,
-  );
-  add(
-    cap,
-    loft(
-      [
-        { y: 0.095, rx: 0.088, rz: 0.107 },
-        { y: 0.116, rx: 0.114, rz: 0.134 },
-        { y: 0.136, rx: 0.12, rz: 0.14 },
-        { y: 0.15, rx: 0.114, rz: 0.134 },
-        { y: 0.158, rx: 0.1, rz: 0.118 },
-      ],
-      24,
-      { top: true },
-    ),
-    C.capWhite,
-  );
-  add(
-    cap,
-    torus(1, 0.04, 4, 24),
-    C.gold,
-    [0, 0.093, 0],
-    [Math.PI / 2, 0, 0],
-    [0.0885, 0.1075, 0.09],
-  ); // thin gold line on the band
-  const visor = pivot(cap, [0, 0.062, 0.085]);
-  visor.rotation.x = 0.14;
-  add(
-    visor,
-    cylinder(1, 1, 0.006, 24, false, -Math.PI / 2, Math.PI),
-    C.visor,
-    [0, 0, 0],
-    [0, 0, 0],
-    [0.09, 1, 0.09],
-  );
+    // captain's cap: white crown, dark blue band with a thin gold line, black peak
+    const cap = pivot(head, [0, 0.016, -0.004]);
+    cap.rotation.set(-0.05, 0, 0.04);
+    add(
+      cap,
+      loft(
+        [
+          { y: 0.055, rx: 0.085, rz: 0.104 },
+          { y: 0.095, rx: 0.088, rz: 0.107 },
+        ],
+        24,
+      ),
+      C.capBand,
+    );
+    add(
+      cap,
+      loft(
+        [
+          { y: 0.095, rx: 0.088, rz: 0.107 },
+          { y: 0.116, rx: 0.114, rz: 0.134 },
+          { y: 0.136, rx: 0.12, rz: 0.14 },
+          { y: 0.15, rx: 0.114, rz: 0.134 },
+          { y: 0.158, rx: 0.1, rz: 0.118 },
+        ],
+        24,
+        { top: true },
+      ),
+      C.capWhite,
+    );
+    add(
+      cap,
+      torus(1, 0.04, 4, 24),
+      C.gold,
+      [0, 0.093, 0],
+      [Math.PI / 2, 0, 0],
+      [0.0885, 0.1075, 0.09],
+    ); // thin gold line on the band
+    add(
+      cap,
+      torus(1, 0.03, 4, 24),
+      C.capBand,
+      [0, 0.137, 0],
+      [Math.PI / 2, 0, 0],
+      [0.119, 0.139, 0.12],
+    ); // piping round the crown
+    // the badge: a gold wreath round a dark shield, and the gold cord with its two buttons
+    add(cap, sphere(1, 10, 6), C.gold, [0, 0.098, 0.108], [-0.35, 0, 0], [0.022, 0.017, 0.006]);
+    add(cap, sphere(1, 8, 6), C.capBand, [0, 0.099, 0.112], [-0.35, 0, 0], [0.012, 0.01, 0.005]);
+    add(cap, sphere(1, 6, 4), C.gold, [0, 0.12, 0.126], [0, 0, 0], [0.007, 0.007, 0.005]);
+    for (const s of [1, -1]) add(cap, sphere(0.006, 6, 4), C.gold, [s * 0.083, 0.064, 0.032]);
+    add(
+      cap,
+      new THREE.TorusGeometry(1, 0.036, seg(4, 3), seg(16, 6), 2.4).rotateZ((Math.PI - 2.4) / 2),
+      C.gold,
+      [0, 0.067, 0],
+      [Math.PI / 2, 0, 0],
+      [0.0885, 0.1085, 0.1],
+    );
+    const visor = pivot(cap, [0, 0.062, 0.085]);
+    visor.rotation.x = 0.14;
+    add(
+      visor,
+      cylinder(1, 1, 0.007, 24, false, -Math.PI / 2, Math.PI),
+      C.visor,
+      [0, 0, 0],
+      [0, 0, 0],
+      [0.09, 1, 0.09],
+    );
+  } else dressCrew({ head, torso, add, sphere, loft, seg, headPoint, surfZ, colours: C, wear });
 
   /* ---------- bones: one per joint group, at its rest transform ---------- */
   figure.updateMatrixWorld(true);
@@ -581,6 +671,11 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
   }
 
   /* ---------- one geometry: every part, in figure space, weighted to its bone ---------- */
+  const shadeBalls = SCENE.people.shade.balls.map(([bone, x, y, z, r]) => ({
+    bone: BONE_NAMES.indexOf(bone),
+    pos: new THREE.Vector3(x, y, z),
+    r,
+  }));
   const parts: THREE.BufferGeometry[] = [];
   const colour = new THREE.Color();
   const boneIndex = new Map<string, number>(BONE_NAMES.map((n, i) => [n, i]));
@@ -593,14 +688,19 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
     colour.set(mesh.userData.colour as number);
     const bone = boneIndex.get(jointAbove(mesh) ?? 'root') ?? 0;
     const rgb = new Float32Array(n * 3);
+    const gloss = new Float32Array(n * 3);
+    const look = glossOf(mesh.userData.colour as number, C);
     const skinIndex = new Uint16Array(n * 4);
     const skinWeight = new Float32Array(n * 4);
     for (let i = 0; i < n; i += 1) {
-      rgb.set([colour.r, colour.g, colour.b], i * 3);
+      const lit = softShade(plain, i, bone, shadeBalls);
+      rgb.set([colour.r * lit, colour.g * lit, colour.b * lit], i * 3);
+      gloss.set(look, i * 3);
       skinIndex[i * 4] = bone;
       skinWeight[i * 4] = 1;
     }
     plain.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    if (!low) plain.setAttribute('gloss', new THREE.BufferAttribute(gloss, 3));
     plain.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndex, 4));
     plain.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
     parts.push(plain);
@@ -629,8 +729,8 @@ export function buildFigureMesh(detail: Detail): FigureMesh {
         metalness: 0,
         side: THREE.DoubleSide,
       });
+  if (!low) clothShading(material);
   const mesh = new THREE.SkinnedMesh(geometry, material);
-  mesh.name = 'captain_body';
   mesh.add(bones.root);
   mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(BONE_NAMES.map((n) => bones[n])));

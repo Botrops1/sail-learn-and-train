@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import type { AppState, Store } from '../app/store';
+import { crewAboard } from '../model/crew';
 import { highlightIds } from '../model/panelEntries';
 import { travellerPicture } from '../model/pictures';
 import { handlePose } from '../model/handlePose';
 import { panelReadings } from '../model/helmPanel';
 import { runningRopes, winchWraps } from '../model/realistic';
 import { smoothstep } from '../model/angles';
-import { isDinghy } from '../model/boat';
+import { hasFeature, isDinghy } from '../model/boat';
 import type { RigState } from '../model/sim';
 import { capsizeBoomYawDeg } from '../model/dinghy';
 import {
@@ -45,6 +46,7 @@ import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
 import { buildLandObjects } from './landObjects';
 import { buildMooringLines } from './mooringLines';
+import { buildCrew, type CrewModel } from './people/crew';
 import { buildMarks } from './marks';
 import { buildSeamarks } from './seamarks';
 import { buildHorizonLand } from './horizonLand';
@@ -245,6 +247,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (madeUp) world.group.add(bay.object);
   const bayPlants = buildBayPlants();
   if (madeUp) world.group.add(bayPlants.object);
+  // The crew (High): built when first seen, and carried by the boat of the day.
+  let crew: CrewModel | undefined;
   const mooringLines = buildMooringLines();
   world.group.add(mooringLines.object);
   const anchorChain = buildAnchorChain(detail);
@@ -698,6 +702,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     }
     if (state.settings.detail !== detail) {
       detail = state.settings.detail;
+      crew?.object.removeFromParent();
       holder.remove(boatModel.root);
       dispose(boatModel.root);
       boatModel.dispose();
@@ -1031,6 +1036,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       // his easing to it gets no frame time while paused, or he would still settle (issue #308).
       boatModel.setCaptain(placement, captainHidden, state.rig.timeS, state.paused ? 0 : captainDt);
       captainLast = { placement, hidden: captainHidden };
+      if (fullPicture && detail === 'high' && hasFeature('winches')) {
+        crew ??= buildCrew();
+        if (crew.object.parent !== boatModel.root) boatModel.root.add(crew.object);
+        crew.update(
+          crewAboard(
+            state.settings.ropesMode,
+            state.exercise === null ? null : state.exercise.options.crew,
+          ),
+          mooringLines.crewWalk(),
+          state.rig.timeS,
+          state.paused ? 0 : captainDt,
+        );
+      }
       dangerZone.update(state.rig);
       // The sails and the streaks feel the apparent wind (PHASE2_SPEC 6.6).
       // They move with the simulation clock, so they stand still while paused (issue #32).

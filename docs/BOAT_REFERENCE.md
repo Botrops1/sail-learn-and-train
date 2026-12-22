@@ -360,7 +360,7 @@ Pictures of things this boat does not carry, drawn on the boat only while Learn'
 
 ### People on board (M111)
 
-The captain's spots and walkways (`people` in `content/boat/hanse508.json`) are **assumptions**, measured from the deck numbers of this file and kept clear of the wheels, pedestals, rope boxes, shroud feet, stanchions and hatches (tests check it). He is the owner's mockup figure, 1.75 m tall without his cap; his proportions are picture numbers (`SCENE.people` in `src/render3d/sceneConfig.ts`).
+The captain's spots and walkways (`people` in `content/boat/hanse508.json`) are **assumptions**, measured from the deck numbers of this file and kept clear of the wheels, pedestals, rope boxes, shroud feet, stanchions and hatches (tests check it). He is the owner's mockup figure, 1.75 m tall without his cap; his proportions are picture numbers (`SCENE.people` in `src/render3d/sceneConfig.ts`). The crew's two seats (`people.crewSeats`) are **assumptions** too: on the cockpit cushions, clear of the table and the sprayhood.
 
 | Assumption | Value used | Status |
 |---|---|---|

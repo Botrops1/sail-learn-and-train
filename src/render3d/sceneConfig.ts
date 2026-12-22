@@ -1033,26 +1033,92 @@ export const SCENE = {
     colours: {
       skin: 0xc98f6c,
       skinShade: 0x93614a,
-      jacket: 0x1b2946,
-      jacketLight: 0x273a60,
-      trousers: 0x272b34,
+      jacket: 0x1c2f54,
+      jacketLight: 0x284070,
+      /** The ribbed hem; the lifejacket (the crew's). */
+      trim: 0x16233f,
+      vest: 0xe4572e,
+      trousers: 0x2c313d,
       shoe: 0x35261c,
       sole: 0xe6e0d0,
       gold: 0xd2ab4c,
       zip: 0x8d96a6,
       hair: 0x121110,
       capWhite: 0xf1efe8,
-      capBand: 0x1b2946,
+      capBand: 0x16233f,
       visor: 0x0e0f13,
     },
     body: { ankleY: 0.08, shin: 0.4, thigh: 0.45, neckUp: 0.545, headUp: 0.155 },
     head: { a: 0.078, b: 0.112, c: 0.098 },
+    /** The half-closed hand: what it holds runs through this point below the elbow (m), at this slope (rad). */
+    hands: { gripY: -0.335, gripZ: -0.002, slope: 0.6 },
+    /**
+     * Soft shade where parts of the body are close to each other, painted into the colours: each
+     * ball (bone, middle, radius, metres, at rest) shades the parts of the other bones near it.
+     */
+    shade: {
+      strength: 0.85,
+      least: 0.42,
+      balls: [
+        ['neck', 0, 1.64, 0.02, 0.105],
+        ['torso', 0, 1.33, 0, 0.13],
+        ['torso', 0, 1.2, 0, 0.13],
+        ['torso', 0, 1.02, 0, 0.13],
+        ['torso', 0, 0.9, 0, 0.12],
+        ['hip_l', 0.09, 0.72, 0, 0.075],
+        ['hip_r', -0.09, 0.72, 0, 0.075],
+        ['knee_l', 0.09, 0.35, 0, 0.06],
+        ['knee_r', -0.09, 0.35, 0, 0.06],
+      ],
+    },
+    /** The cloth at High: folds (depth m, how many per m along and round) and a light edge against the sky. */
+    cloth: { foldM: 0.006, foldsPerM: [22, 9], edge: 0.35, edgeColour: '#9fc4ff', seam: 0.35 },
     /** He is hidden in the Helm view when his feet are this close (m) to the eye, horizontally. */
     hideNearEyeM: 0.9,
     /** The joints ease to a new pose by 1 − exp(−smoothingPerS · dt). */
     smoothingPerS: 10,
     /** How fast the body turns to a new facing, degrees per second. */
     turnDegPerS: 360,
+    /** The crew (High): what each wears; colours not named are the captain's. */
+    crew: {
+      looks: [
+        {
+          shorts: true,
+          shortSleeves: true,
+          hat: 'cap',
+          colours: {
+            skin: 0xb97a54,
+            jacket: 0xe9e6dc,
+            jacketLight: 0xd6d2c4,
+            trim: 0xc9c4b4,
+            trousers: 0x5d6b7d,
+            hair: 0x3a2417,
+            capWhite: 0xd9483b,
+            capBand: 0xa83228,
+            shoe: 0xdfe4e8,
+          },
+        },
+        {
+          hat: 'sunhat',
+          ponytail: true,
+          colours: {
+            skin: 0xe0ac86,
+            jacket: 0x3f9c98,
+            jacketLight: 0x2f7f7c,
+            trim: 0x2f7f7c,
+            trousers: 0xd9cdb4,
+            hair: 0x8a4b22,
+            capWhite: 0xe7cf9b,
+            capBand: 0x2c5f78,
+            shoe: 0x5a4636,
+          },
+        },
+      ],
+      /** Their share of the captain's segments: there are two of them, in the most crowded pictures too. */
+      segments: 0.7,
+      /** Walking back from the bow after a job there, m/s. */
+      walkBackMps: 1.2,
+    },
     /** The tap area round him: radius and height of the invisible cylinder, metres. */
     pick: { radiusM: 0.2, heightM: 1.8, segments: 8 },
   },

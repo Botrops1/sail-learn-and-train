@@ -171,6 +171,9 @@ export function buildMarina(areaData: AreaData = area): Marina {
       });
       rings.instanceMatrix.needsUpdate = true;
       add(rings, ringId, layoutGroup);
+      // A few centimetres high: their shadow and mirror image are never seen.
+      rings.castShadow = false;
+      rings.userData.noMirror = true;
     }
 
     // The arrow over our berth: a cone pointing down on a shaft, floating over the quay.

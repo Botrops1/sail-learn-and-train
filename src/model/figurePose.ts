@@ -3,12 +3,14 @@ import type { FigurePose } from './people';
 
 /**
  * The captain's poses (PHASE_PEOPLE_SPEC 7.3): the joint angles at time `t`, from the owner's
- * mockup (docs/mockups/sailor-draft.html). Angles in radians, `rootY` in metres. The walk's
+ * mockup (docs/mockups/sailor-draft.html). Angles in radians, `rootY` and `rootZ` in metres. The walk's
  * phase comes from the distance walked, so the feet do not slide. Pure: no three.js.
  */
 
 export interface JointAngles {
   rootY: number;
+  /** Metres the whole figure stands nearer to what is in front of it. */
+  rootZ: number;
   torsoX: number;
   torsoY: number;
   torsoZ: number;
@@ -36,6 +38,7 @@ export interface JointAngles {
 /** The mockup's REST, value for value. */
 export const REST_JOINTS: JointAngles = {
   rootY: 0,
+  rootZ: 0,
   torsoX: 0,
   torsoY: 0,
   torsoZ: 0,
@@ -128,17 +131,21 @@ function work(t: number): Partial<JointAngles> {
   };
 }
 
-/** Both hands on the wheel's rim, a slow look about, a little breathing. */
+/**
+ * Both hands on the wheel's rim (a test ties them to `wheelDiameter` and `wheelHubY`), a slow look
+ * about, a little breathing.
+ */
 function steer(t: number): Partial<JointAngles> {
   return {
     lSx: -1.0,
     rSx: -1.0,
-    lEx: -0.5,
-    rEx: -0.5,
-    lSz: 0.12,
-    rSz: -0.12,
-    torsoX: 0.03,
-    headX: -0.05,
+    lEx: -0.675,
+    rEx: -0.675,
+    lSz: 0.19,
+    rSz: -0.19,
+    rootZ: 0.05,
+    torsoX: 0.08,
+    headX: -0.1,
     headY: Math.sin(t * 0.4) * 0.15,
     brow: Math.max(0, Math.sin(t * 1.1)) * 0.4,
     rootY: Math.sin(t * 1.6) * 0.002,
@@ -169,6 +176,29 @@ function sit(t: number, hike: boolean): Partial<JointAngles> {
     headX: 0.05,
     headY: -0.6 + Math.sin(t * 0.5) * 0.05,
     brow: Math.max(0, Math.sin(t * 1.1)) * 0.3,
+  };
+}
+
+/** The crew on a cockpit seat: hands on the thighs, leaning back a little, looking ahead and about. */
+function sitEasy(t: number): Partial<JointAngles> {
+  const breath = Math.sin(t * 1.4);
+  return {
+    lHx: -1.5,
+    rHx: -1.5,
+    lKx: 1.42,
+    rKx: 1.55,
+    lSx: -0.02,
+    rSx: -0.12,
+    lEx: -1.34,
+    rEx: -1.24,
+    lSz: 0.07,
+    rSz: -0.07,
+    lEz: -0.32,
+    rEz: 0.3,
+    torsoX: -0.08 + breath * 0.006,
+    torsoY: Math.sin(t * 0.31) * 0.05,
+    headX: 0.06 + Math.sin(t * 0.53) * 0.05,
+    headY: -0.5 + Math.sin(t * 0.37) * 0.45,
   };
 }
 
@@ -252,6 +282,8 @@ export function figureJoints(
       return { ...REST_JOINTS, ...sit(t, false) };
     case 'hike':
       return { ...REST_JOINTS, ...sit(t, true) };
+    case 'sitEasy':
+      return { ...REST_JOINTS, ...sitEasy(t) };
     case 'swim':
       return { ...REST_JOINTS, ...swim(t) };
     case 'standBoard':

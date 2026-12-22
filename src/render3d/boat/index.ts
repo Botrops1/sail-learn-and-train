@@ -339,7 +339,7 @@ export function buildBoat(
   captain.object.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     object.castShadow = object instanceof THREE.SkinnedMesh;
-    object.receiveShadow = false;
+    object.receiveShadow = object.castShadow && detail === 'high';
   });
   root.add(captain.object);
   return {

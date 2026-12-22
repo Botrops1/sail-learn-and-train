@@ -37,7 +37,7 @@ export function strollerGeometry(): THREE.BufferGeometry {
     parts.push(flat);
   };
   const rod = (top: number, bottom: number, height: number, y: number, z: number) =>
-    new THREE.CylinderGeometry(top, bottom, height, 7).translate(0, y, z);
+    new THREE.CylinderGeometry(top, bottom, height, 6).translate(0, y, z);
   for (const side of [1, -1]) {
     part(rod(0.05, 0.036, 0.46, 0.27, side * 0.052), '#ffffff', 'trousers', 0.5, side);
     part(
