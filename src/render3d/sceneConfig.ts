@@ -177,6 +177,8 @@ export const SCENE = {
     },
     rain: {
       drops: 1500,
+      /** Low detail: a busy marina leaves room for this many. */
+      dropsLow: 600,
       boxM: [26, 16, 26] as [number, number, number],
       lengthM: 0.42,
       widthM: 0.0035,

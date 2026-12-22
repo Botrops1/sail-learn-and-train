@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DEG } from '../model/angles';
 import { requirePartId } from '../model/registry';
+import type { Detail } from '../model/settings';
 import { SCENE } from './sceneConfig';
 
 /**
@@ -9,6 +10,7 @@ import { SCENE } from './sceneConfig';
  */
 export interface Rain {
   object: THREE.Mesh;
+  setDetail(detail: Detail): void;
   /** `amount` 0 … 1; the apparent wind (from `awaDeg`, + = starboard; m/s); `dt` seconds of simulation time. */
   update(
     camera: THREE.Camera,
@@ -94,6 +96,9 @@ export function buildRain(): Rain {
   const box = uniforms.uBox.value;
   return {
     object,
+    setDetail(detail) {
+      geometry.instanceCount = detail === 'high' ? c.drops : c.dropsLow;
+    },
     update(_camera, amount, awaDeg, windMps, dt, light) {
       object.visible = amount > 0.02;
       if (!object.visible) return;

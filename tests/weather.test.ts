@@ -74,6 +74,11 @@ describe('the weather', () => {
     rain.update(camera, 1, 40, 5, 0.1, white);
     expect(rain.object.visible).toBe(true);
     expect(rain.object.userData.noPick).toBe(true);
+    const drops = rain.object.geometry as THREE.InstancedBufferGeometry;
+    rain.setDetail('high');
+    const high = drops.instanceCount;
+    rain.setDetail('low');
+    expect(drops.instanceCount).toBeLessThan(high / 2);
     const material = rain.object.material as THREE.ShaderMaterial;
     const fall = material.uniforms.uFall?.value as THREE.Vector3;
     // The wind comes from ahead on starboard: the drops fly aft and to port as they fall.

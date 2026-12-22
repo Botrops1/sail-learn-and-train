@@ -1144,6 +1144,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       fog.near = SCENE.fogNear + (w.fogNear - SCENE.fogNear) * air.rain;
       fog.far = SCENE.fogFar + (w.fogFar - SCENE.fogFar) * air.rain;
       rainLight.copy(colours.horizon).lerp(whiteRain, 0.45);
+      rain.setDetail(detail);
       rain.update(
         camera,
         air.rain,
