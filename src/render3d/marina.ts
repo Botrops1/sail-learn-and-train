@@ -99,6 +99,25 @@ export function buildMarina(areaData: AreaData = area): Marina {
   let arrowMeshes: THREE.Object3D[] = [];
   let arrowOn = true;
 
+  const yachtGroup = new THREE.Group();
+  let from: { eastM: number; northM: number } | null = null;
+  const placeYachts = (geometry: MarinaGeometry) => {
+    for (const child of [...yachtGroup.children]) {
+      yachtGroup.remove(child);
+      if (child instanceof THREE.InstancedMesh) {
+        child.geometry.dispose();
+        child.dispose();
+      }
+    }
+    for (const mesh of moored.yachts(geometry.yachts, from)) {
+      const beside = mesh.userData.beside === true;
+      add(mesh, yachtId, yachtGroup);
+      // Only the shadows of the ones beside us fall where anyone sees them.
+      mesh.castShadow = beside;
+      mesh.visible = shown;
+    }
+  };
+
   const rebuild = (geometry: MarinaGeometry, key: string) => {
     builtFor = key;
     for (const child of [...layoutGroup.children]) {
@@ -175,16 +194,13 @@ export function buildMarina(areaData: AreaData = area): Marina {
     );
     add(stripe, quayId, layoutGroup);
 
-    for (const mesh of moored.yachts(geometry.yachts)) {
-      add(mesh, yachtId, layoutGroup);
-      // Her shadow would only fall on the water beside her: not worth drawing every yacht twice.
-      mesh.castShadow = false;
-    }
+    layoutGroup.add(yachtGroup);
+    placeYachts(geometry);
     const lines = moored.bowLines(geometry.yachts);
     if (lines) add(lines, lazyLineId, layoutGroup);
     meshes = [];
     layoutGroup.traverse((node) => {
-      if (node !== layoutGroup) meshes.push(node);
+      if (node !== layoutGroup && node.parent !== yachtGroup) meshes.push(node);
     });
     for (const mesh of meshes) mesh.visible = shown;
     showArrow();
@@ -200,14 +216,23 @@ export function buildMarina(areaData: AreaData = area): Marina {
     update(state) {
       const { layout, traffic } = state.harbour;
       const key = `${layout}/${traffic}`;
-      if (key !== builtFor) rebuild(marinaGeometry(layout, traffic, areaData), key);
       const { boat } = state;
+      const isNear = distanceToRect(bounds, boat.eastM, boat.northM) <= h.closeYacht.withinM;
+      const high = state.settings.detail === 'high' && isNear;
+      const { againM } = h.closeYacht;
+      const moved = high
+        ? !from || Math.hypot(boat.eastM - from.eastM, boat.northM - from.northM) > againM
+        : from !== null;
+      if (moved) from = high ? { eastM: boat.eastM, northM: boat.northM } : null;
+      if (key !== builtFor) rebuild(marinaGeometry(layout, traffic, areaData), key);
+      else if (moved) placeYachts(marinaGeometry(layout, traffic, areaData));
       object.position.set(-boat.northM, 0, -boat.eastM);
       const near = distanceToRect(bounds, boat.eastM, boat.northM) <= h.maxDrawM;
       const arrow = state.harbour.place === 'marina' && state.harbour.berthArrow;
       if (near !== shown) {
         shown = near;
         for (const mesh of meshes) mesh.visible = near;
+        for (const mesh of yachtGroup.children) mesh.visible = near;
         showArrow();
       }
       if (arrow !== arrowOn) {

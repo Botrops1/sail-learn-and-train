@@ -240,6 +240,7 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
     eastM: number,
     northM: number,
     fullWithinM: number,
+    high: boolean,
   ) => {
     clearYachts();
     const full: MooredYacht[] = [];
@@ -249,9 +250,10 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
       if (d <= fullWithinM) full.push(yacht);
       else if (d <= h.maxDrawM) far.push(yacht);
     }
-    for (const mesh of moored.yachts(full)) {
+    for (const mesh of moored.yachts(full, high ? { eastM, northM } : null)) {
+      const beside = mesh.userData.beside === true;
       add(mesh, ids.yacht, yachts);
-      mesh.castShadow = false;
+      mesh.castShadow = beside;
     }
     const lines = moored.bowLines(full);
     if (lines) {
@@ -296,13 +298,15 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
       object.position.set(-northM, 0, -eastM);
       const near = Math.hypot(eastM - harbour.ourBerth.eastM, northM - harbour.ourBerth.northM);
       const on = near <= c.maxDrawM;
-      const moved = !(Math.hypot(eastM - at.eastM, northM - at.northM) < c.sortAgainM);
-      const fullWithinM = state.settings.detail === 'high' ? c.fullWithinM : c.fullWithinLowM;
+      const high = state.settings.detail === 'high';
+      const againM = high ? h.closeYacht.againM : c.sortAgainM;
+      const moved = !(Math.hypot(eastM - at.eastM, northM - at.northM) < againM);
+      const fullWithinM = high ? c.fullWithinM : c.fullWithinLowM;
       if (on && (harbour !== builtFor || moved || fullWithinM !== within)) {
         within = fullWithinM;
         builtFor = harbour;
         at = { eastM, northM };
-        placeYachts(harbour, eastM, northM, fullWithinM);
+        placeYachts(harbour, eastM, northM, fullWithinM, high);
       }
       if (on !== shown) {
         shown = on;

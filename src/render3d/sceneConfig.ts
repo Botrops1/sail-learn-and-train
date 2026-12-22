@@ -549,10 +549,11 @@ export const SCENE = {
       boomShare: 0.35,
       boomAboveM: 2.2,
       jibRadiusM: 0.1,
-      deckColour: '#e6e1d4',
       cabinColour: '#faf8f2',
       woodColour: '#bd9364',
       windowColour: '#24323f',
+      /** Clear plastic and instruments: dark too, but never lit from inside. */
+      windowColour2: '#2d3b47',
       rigColour: '#aeb6bd',
       wireRadiusM: 0.018,
       /** The outline: points added between the model's corners, bulged outwards by this share of the beam. */
@@ -574,7 +575,7 @@ export const SCENE = {
       hoodTopM: 1.15,
       /** The covered mainsail on the boom: its radius at the mast and at the end. */
       coverM: [0.1, 0.17] as const,
-      /** Each type of yacht has its own colours. */
+      /** Each yacht has one of these sets of colours. */
       paints: [
         {
           hull: '#fbfaf5',
@@ -582,6 +583,7 @@ export const SCENE = {
           bottom: '#7d3431',
           canvas: '#2a4a7c',
           jib: '#3c5f96',
+          deck: '#dcd8cb',
         },
         {
           hull: '#27425f',
@@ -589,6 +591,7 @@ export const SCENE = {
           bottom: '#8f3a36',
           canvas: '#d9c7a3',
           jib: '#efe9da',
+          deck: '#c39a6a',
         },
         {
           hull: '#fdf9ee',
@@ -596,8 +599,68 @@ export const SCENE = {
           bottom: '#2f4a5c',
           canvas: '#a83f38',
           jib: '#f4f0e6',
+          deck: '#d3d6d4',
+        },
+        {
+          hull: '#fcfbf7',
+          stripe: '#4b5661',
+          bottom: '#2b3a48',
+          canvas: '#8d969c',
+          jib: '#e9e7de',
+          deck: '#c39a6a',
+        },
+        {
+          hull: '#f6f1e3',
+          stripe: '#2f6f63',
+          bottom: '#6f3230',
+          canvas: '#2e7a6c',
+          jib: '#2e7a6c',
+          deck: '#dcd8cb',
+        },
+        {
+          hull: '#8f9ba6',
+          stripe: '#fbfaf5',
+          bottom: '#26313b',
+          canvas: '#2b333d',
+          jib: '#d8dadb',
+          deck: '#cfcfc8',
         },
       ],
+    },
+    /** The yachts near ours at High detail (`closeYacht.ts`): at most `most` within `withinM`; those within `shadowWithinM` cast shadows. */
+    closeYacht: {
+      withinM: 60,
+      most: 22,
+      shadowWithinM: 20,
+      /** Chosen again when our boat has moved this far, metres. */
+      againM: 5,
+      stations: 18,
+      bowRakeM: 0.28,
+      narrowing: 0.16,
+      /** Windows in the hull and in the cabin's side: from … to, a share of the length. */
+      portlights: [
+        [0.36, 0.45],
+        [0.52, 0.61],
+      ] as const,
+      cabinWindows: [
+        [0.0625, 0.3125],
+        [0.375, 0.6875],
+      ] as const,
+      wellFrom: 0.045,
+      wellHalf: 0.29,
+      wellDeepM: 0.62,
+      wheelM: 0.38,
+      cabinTo: 0.78,
+      cabinHalf: 0.33,
+      posts: [0.16, 0.28, 0.4, 0.52, 0.64, 0.75, 0.85] as const,
+      fenders: [0.24, 0.42, 0.6] as const,
+      mastM: [0.09, 0.055] as const,
+      spreaders: [0.36, 0.67] as const,
+      biminiFromM: 12.5,
+      radarFromM: 13,
+      seamColour: '#6b5138',
+      metalColour: '#7f8890',
+      fenderColour: '#f1efe8',
     },
     /** M74 (owner, PR 157): each moored yacht's bow line runs from her bow `runM` ahead and `runM` down (45°), one instanced mesh. */
     bowLine: { runM: 8, radiusM: 0.025, colour: '#d8d2c0' },

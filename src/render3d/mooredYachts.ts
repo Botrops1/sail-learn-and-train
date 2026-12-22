@@ -1,17 +1,42 @@
 import * as THREE from 'three';
 import type { MooredYacht } from '../model/marina';
 import { townNight } from './facade';
-import { cylinderBetween, mooredYachtGeometry, type YachtPaint } from './mooredYacht';
+import { closeYachtGeometry } from './closeYacht';
+import { cylinderBetween, mooredYachtGeometry, ROLE_PAINT } from './mooredYacht';
 import { SCENE } from './sceneConfig';
 
-/** At night some of the moored yachts have a light on behind the cabin's windows. */
-function lightSomeCabins(material: THREE.MeshStandardMaterial): void {
+/**
+ * Each yacht's own colours (`paint`: which set), and at night a light behind the windows of some.
+ */
+function paintAndLight(material: THREE.MeshStandardMaterial): void {
   const n = SCENE.night;
   const lamp = { value: new THREE.Color(n.cabin.colour).multiplyScalar(n.cabin.atRest) };
+  const { paints } = SCENE.harbour.yacht;
+  const roles = Object.keys(ROLE_PAINT) as (keyof typeof ROLE_PAINT)[];
+  const palette = paints.flatMap((paint) => roles.map((role) => new THREE.Color(paint[role])));
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uTownNight: townNight, uCabinLamp: lamp });
+    Object.assign(shader.uniforms, {
+      uTownNight: townNight,
+      uCabinLamp: lamp,
+      uPalette: { value: palette },
+    });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float pane;\nvarying float vLit;')
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float pane;
+attribute float role;
+attribute float shade;
+attribute float paint;
+uniform vec3 uPalette[${palette.length}];
+varying float vLit;`,
+      )
+      .replace(
+        '#include <color_vertex>',
+        `#include <color_vertex>
+if (role > 0.5) vColor.rgb = uPalette[int(paint + 0.5) * ${roles.length} + int(role + 0.5) - 1];
+vColor.rgb *= shade;`,
+      )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -33,6 +58,13 @@ vLit = pane * step(fract(sin(dot(floor(instanceMatrix[3].xz * 2.0), vec2(12.9898
   material.customProgramCacheKey = () => 'moored-yacht';
 }
 
+/** Which set of colours a yacht has: always the same one for the same berth, neighbours mixed. */
+export function paintOf({ id }: MooredYacht): number {
+  let hash = 7;
+  for (const letter of id) hash = (hash * 31 + letter.charCodeAt(0)) % 9973;
+  return (hash * 7) % SCENE.harbour.yacht.paints.length;
+}
+
 /** Puts an instance at a map point, its x towards the compass direction. The scene's x is north and z is east. */
 export function headingMatrix(
   matrix: THREE.Matrix4,
@@ -49,10 +81,15 @@ export function headingMatrix(
 
 /**
  * The yachts moored in a marina (the made-up one and the real one): one instanced mesh per yacht
- * type (length and beam), each type in its own colours, and their bow lines.
+ * type (length and beam), each yacht in one of the sets of colours, and their bow lines. The ones
+ * near our boat are `closeYacht.ts`'s, and those beside her cast shadows (`userData.beside`).
  */
 export function createMooredYachts(): {
-  yachts(list: readonly MooredYacht[]): THREE.InstancedMesh[];
+  /** `from`: our boat, when the yachts near her are to be drawn in full detail. */
+  yachts(
+    list: readonly MooredYacht[],
+    from?: { eastM: number; northM: number } | null,
+  ): THREE.InstancedMesh[];
   /** M74: every yacht's bow line, one mesh: a thin rod from her bow ahead and down at 45° (owner, PR 157). */
   bowLines(list: readonly MooredYacht[]): THREE.InstancedMesh | null;
 } {
@@ -63,7 +100,7 @@ export function createMooredYachts(): {
     roughness: 0.4,
     side: THREE.DoubleSide,
   });
-  lightSomeCabins(yachtMaterial);
+  paintAndLight(yachtMaterial);
   const bowLineMaterial = new THREE.MeshStandardMaterial({
     color: h.bowLine.colour,
     roughness: 0.9,
@@ -74,24 +111,54 @@ export function createMooredYachts(): {
     mesh.computeBoundingSphere();
     return mesh;
   };
+  const shapes = new Map<string, THREE.BufferGeometry>();
+  /** A geometry of its own (each mesh has its own `paint`) round the shared shape. */
+  const shapeOf = (lengthM: number, beamM: number, close: boolean): THREE.BufferGeometry => {
+    const key = `${lengthM}/${beamM}/${close}`;
+    const shape =
+      shapes.get(key) ??
+      (close
+        ? closeYachtGeometry(lengthM, beamM)
+        : mooredYachtGeometry(lengthM, beamM, ROLE_PAINT));
+    shapes.set(key, shape);
+    const own = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(shape.attributes)) {
+      own.setAttribute(name, attribute);
+    }
+    return own;
+  };
   return {
-    yachts(list) {
-      const byType = new Map<string, MooredYacht[]>();
-      for (const yacht of list) {
-        const key = `${yacht.lengthM}/${yacht.beamM}`;
-        byType.set(key, [...(byType.get(key) ?? []), yacht]);
+    yachts(list, from = null) {
+      const c = h.closeYacht;
+      const near = new Map<MooredYacht, number>();
+      if (from) {
+        const away = list.map((yacht) => {
+          const { berth, lengthM } = yacht;
+          const heading = (berth.headingDeg * Math.PI) / 180;
+          const east = berth.centreEastM + (lengthM / 2) * Math.sin(heading) - from.eastM;
+          const north = berth.sternNorthM + (lengthM / 2) * Math.cos(heading) - from.northM;
+          return [yacht, Math.hypot(east, north)] as const;
+        });
+        away.sort((a, b) => a[1] - b[1]);
+        for (const [yacht, m] of away.slice(0, c.most)) if (m <= c.withinM) near.set(yacht, m);
       }
-      const { paints } = h.yacht;
-      return [...byType.values()].map((group, type) => {
-        const first = group[0] as MooredYacht;
+      const groups = new Map<string, MooredYacht[]>();
+      for (const yacht of list) {
+        const m = near.get(yacht);
+        const look = m === undefined ? 'plain' : m <= c.shadowWithinM ? 'beside' : 'close';
+        const key = `${yacht.lengthM}/${yacht.beamM}/${look}`;
+        groups.set(key, [...(groups.get(key) ?? []), yacht]);
+      }
+      return [...groups].map(([key, group]) => {
+        const { lengthM, beamM } = group[0] as MooredYacht;
         const mesh = new THREE.InstancedMesh(
-          mooredYachtGeometry(
-            first.lengthM,
-            first.beamM,
-            paints[type % paints.length] as YachtPaint,
-          ),
+          shapeOf(lengthM, beamM, !key.endsWith('plain')),
           yachtMaterial,
           group.length,
+        );
+        mesh.geometry.setAttribute(
+          'paint',
+          new THREE.InstancedBufferAttribute(Float32Array.from(group.map(paintOf)), 1),
         );
         group.forEach(({ berth }, i) =>
           mesh.setMatrixAt(
@@ -99,6 +166,7 @@ export function createMooredYachts(): {
             headingMatrix(matrix, berth.centreEastM, berth.sternNorthM, berth.headingDeg),
           ),
         );
+        mesh.userData.beside = key.endsWith('beside');
         return finished(mesh);
       });
     },

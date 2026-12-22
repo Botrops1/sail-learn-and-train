@@ -13,7 +13,9 @@ import { cloudTexture } from '../src/render3d/environment';
 import { isSoftwareRenderer, wantsFullPicture } from '../src/render3d/graphicsPower';
 import { plantShapes } from '../src/render3d/plantShapes';
 import { harbourTexture, metreUvs } from '../src/render3d/harbourTextures';
+import { closeYachtGeometry, deckHalfWidth } from '../src/render3d/closeYacht';
 import { mooredYachtGeometry } from '../src/render3d/mooredYacht';
+import { paintOf } from '../src/render3d/mooredYachts';
 import { SCENE } from '../src/render3d/sceneConfig';
 import { foamTexture, waterUniforms } from '../src/render3d/waterShading';
 
@@ -78,6 +80,38 @@ describe('moored yachts and the harbour', () => {
         expect(box.max.z).toBeCloseTo(Math.max(...z), 5);
       }
     }
+  });
+
+  it('a yacht seen from close by is as long and as wide as the one the model collides with', () => {
+    for (const [lengthM, beamM] of [
+      [12, 4],
+      [15.5, 4.8],
+    ] as const) {
+      const half = deckHalfWidth(lengthM, beamM);
+      for (const [x, z] of yachtOutline(lengthM, beamM))
+        expect(half(x)).toBeCloseTo(Math.abs(z), 6);
+      const shape = closeYachtGeometry(lengthM, beamM);
+      const position = shape.getAttribute('position');
+      const role = shape.getAttribute('role');
+      const box = new THREE.Box3();
+      for (let i = 0; i < position.count; i += 1) {
+        expect(Number.isFinite(position.getX(i) + position.getY(i) + position.getZ(i))).toBe(true);
+        // The hull's own paint.
+        if (role.getX(i) === 1)
+          box.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
+      }
+      expect(box.min.x).toBeCloseTo(0, 5);
+      expect(box.max.x).toBeCloseTo(lengthM, 5);
+      expect(box.max.z - box.min.z).toBeCloseTo(beamM, 1);
+      expect(position.count / 3).toBeLessThan(9000);
+    }
+  });
+
+  it('neighbours have different colours, and a yacht keeps hers', () => {
+    const list = marinaGeometry('medium', 'busy').yachts;
+    const paints = list.map(paintOf);
+    expect(new Set(paints).size).toBeGreaterThan(4);
+    expect(list.map(paintOf)).toEqual(paints);
   });
 
   it('stone keeps its size: texture coordinates are metres on every face', () => {
