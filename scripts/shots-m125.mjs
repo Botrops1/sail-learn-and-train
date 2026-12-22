@@ -76,11 +76,17 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(800);
     const link = await waitForLink(page, ['ar=trogir']);
     check('2: the link has ar=trogir after the reload', link.includes('ar=trogir'), link);
-    // The app may still be starting: poll in app time (the test clock).
+    // The app may still be starting. Until its 3D view is there, steps of the test clock take no
+    // real time, so counting steps ran out before a slow machine had loaded the page: the limit is
+    // real time, and the clock moves on in between.
     let reopened = false;
-    for (let i = 0; i < 40 && !reopened; i += 1) {
+    const giveUpAt = Date.now() + 30_000;
+    while (!reopened && Date.now() < giveUpAt) {
       reopened = await page.getByTestId('area-select').isVisible();
-      if (!reopened) await page.waitForTimeout(100);
+      if (!reopened) {
+        await page.waitForTimeout(100);
+        await page.realWaitForTimeout(100);
+      }
     }
     check('2: the Location section is open again after the reload', reopened, String(reopened));
     const start = await waitDepth(page, 3.4, 7);

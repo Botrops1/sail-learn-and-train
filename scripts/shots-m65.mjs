@@ -37,11 +37,16 @@ export async function liveM65Checks({ openPage, viewports, outDir, prefix, probl
   // a level, the camera moved with __sailDebug.setView between the pictures.
   for (const viewport of [phone, desktop]) {
     for (const detail of ['high', 'low']) {
-      const { context, page } = await open(viewport, 'close-ups', `detail=${detail}`);
+      // On the test clock: the app stands still while a picture is taken. Drawing on in real time,
+      // it starved the screenshot of a slow runner until it timed out.
+      const { context, page } = await open(viewport, 'close-ups', `detail=${detail}`, {
+        testClock: true,
+      });
       await page.addStyleTag({ content: '.debug { display: none !important; }' });
       for (const view of CLOSE_UPS) {
         await page.evaluate((v) => window.__sailDebug.setView(v.position, v.target, v.fov), view);
-        await page.waitForTimeout(1500);
+        // Some frames, so the view and what depends on its distance are drawn.
+        await page.waitForTimeout(500);
         await page.screenshot({
           path: path.join(outDir, `${prefix}${view.name}-${detail}-${viewport.name}.png`),
         });
