@@ -53,6 +53,14 @@ export function startAreaId(search: string): AreaId {
   return chosenArea();
 }
 
+/**
+ * The `&pl=` part of a link that opens an area afresh: in the real area the boat starts tied up in
+ * the ACI marina. A link without `pl` still opens at the channel's entrance, as older links do.
+ */
+export function startPlaceKey(id: AreaId): string {
+  return id === 'trogir' ? '&pl=aci' : '';
+}
+
 /** The `&ar=` part of a reload link: nothing for the Adriatic. */
 export function areaKey(id: AreaId): string {
   return id === DEFAULT_AREA_ID ? '' : `&ar=${id}`;

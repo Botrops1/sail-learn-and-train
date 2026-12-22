@@ -11,7 +11,9 @@ import {
   vectorToBoat,
   type ExternalForces,
 } from './lowSpeed';
-import { marinaGeometry, type MarinaGeometry } from './marina';
+import { marinaGeometry } from './marina';
+import { realHarbour, type Mooring } from './realHarbour';
+import { placeKind } from './places';
 import { cleatPlaces } from './mooringFittings';
 import type { BoatState } from './motion';
 
@@ -79,12 +81,20 @@ export interface LinesInputs {
   lines: LinesState;
   boat: BoatState;
   harbour: HarbourState;
-  geometry: MarinaGeometry;
+  geometry: Mooring;
   engine: EngineState;
   /** The buoys and rings of the bay (M45). */
   area: AreaData;
   /** PHASE10_SPEC 17.4: on Hard, the propeller is over a moored yacht's bow line. */
   overBowLine?: boolean;
+}
+
+/** Our berth's rings and weight: the real marina's in the real area, else the made-up one's. */
+export function mooringOf(harbour: HarbourState, areaData: AreaData = area): Mooring {
+  return (
+    realHarbour(harbour.traffic, areaData) ??
+    marinaGeometry(harbour.layout, harbour.traffic, areaData)
+  );
 }
 
 const ROLES = ['bow', 'mid', 'stern'] as const;
@@ -200,7 +210,7 @@ function sternCleat(code: 'sp' | 'ss'): CleatId {
 function ringFor(
   code: 'sp' | 'ss',
   boat: BoatState,
-  geometry: MarinaGeometry,
+  geometry: Mooring,
   data: BoatData,
 ): [number, number] {
   const c = cleatInMap(boat, 'cleat_stern_port', data);
@@ -211,9 +221,10 @@ function ringFor(
   return (code === 'sp') === portIsWest ? west : east;
 }
 
-/** A quay ring as a line's far end: on the quay, `quayHeightM` above the water. */
-function ringEnd(ring: [number, number]): FarEnd {
-  return { eastM: ring[0], northM: ring[1], heightM: marinaOf(area).quayHeightM };
+/** A ring as a line's far end: on the quay (`quayHeightM` above the water) or on a pier. */
+function ringEnd(ring: [number, number], geometry: Mooring): FarEnd {
+  const heightM = geometry.ringHeightM ?? marinaOf(area).quayHeightM;
+  return { eastM: ring[0], northM: ring[1], heightM };
 }
 
 function distanceToFar(boat: BoatState, cleatId: CleatId, far: FarEnd, data: BoatData): number {
@@ -228,7 +239,7 @@ function newSternLine(
   data: BoatData,
 ): { cleatId: CleatId; far: FarEnd; distanceM: number } {
   const cleatId = sternCleat(code);
-  const far = ringEnd(ringFor(code, inputs.boat, inputs.geometry, data));
+  const far = ringEnd(ringFor(code, inputs.boat, inputs.geometry, data), inputs.geometry);
   return { cleatId, far, distanceM: distanceToFar(inputs.boat, cleatId, far, data) };
 }
 
@@ -314,7 +325,7 @@ function maxLength(code: LineCode, data: BoatData): number {
   }
 }
 
-function sinkerEnd(geometry: MarinaGeometry): FarEnd {
+function sinkerEnd(geometry: Mooring): FarEnd {
   const [eastM, northM, heightM] = geometry.ourSinker;
   return { eastM, northM, heightM };
 }
@@ -327,7 +338,7 @@ function sinkerEnd(geometry: MarinaGeometry): FarEnd {
 export function lazyWalk(
   state: LinesState,
   boat: BoatState,
-  geometry: MarinaGeometry,
+  geometry: Mooring,
   data: BoatData = hanse508,
 ): { from: CleatId; to: CleatId; progress: number; ring: [number, number] } | null {
   const crew = state.crew;
@@ -382,7 +393,9 @@ function canTakeInBay(code: 'bl' | 'sl', inputs: LinesInputs, data: BoatData): C
 export function canTake(code: LineCode, inputs: LinesInputs, data: BoatData = hanse508): CanTake {
   if (code === 'bl' || code === 'sl') return canTakeInBay(code, inputs, data);
   const l = data.physics.lines;
-  if (inputs.harbour.place !== 'marina') return { ok: false, reason: 'lines.reason.place' };
+  if (placeKind(inputs.harbour.place, inputs.area) !== 'marina') {
+    return { ok: false, reason: 'lines.reason.place' };
+  }
   if (lineOf(inputs.lines, code) || (code === 'll' && inputs.lines.crew !== null)) {
     return { ok: false, reason: 'lines.reason.busy' };
   }
@@ -586,10 +599,10 @@ export function linesFromLink(
   data: BoatData = hanse508,
   areaData: AreaData = area,
 ): MooringLine[] {
-  // Lines exist only in the Adriatic's marina and bay (the real area's places have none, M125).
-  if (harbour.place !== 'marina' && harbour.place !== 'bay') return [];
-  const marina = harbour.place === 'marina';
-  const geometry = marinaGeometry(harbour.layout, harbour.traffic, areaData);
+  // Lines exist in the marinas and in the made-up bay (the real bays have no rings or buoys, M125).
+  const marina = placeKind(harbour.place, areaData) === 'marina';
+  if (!marina && harbour.place !== 'bay') return [];
+  const geometry = mooringOf(harbour, areaData);
   const inputs: LinesInputs = {
     lines: NO_LINES,
     boat,
@@ -625,4 +638,23 @@ export function linesFromLink(
     made.push({ code, cleatId, far, lengthM, farIndex });
   }
   return withLines(NO_LINES, made).lines.slice();
+}
+
+/** The three lines of a boat lying tied up in our berth of a marina, each just long enough where she lies. */
+export function mooredLines(
+  boat: BoatState,
+  harbour: HarbourState,
+  data: BoatData = hanse508,
+  areaData: AreaData = area,
+): { code: LineCode; lengthM: number }[] {
+  const geometry = mooringOf(harbour, areaData);
+  const far = sinkerEnd(geometry);
+  const lazyM = distanceToFar(boat, bowCleatFor(boat, far, data), far, data);
+  return [
+    ...(['sp', 'ss'] as const).map((code) => {
+      const end = ringEnd(ringFor(code, boat, geometry, data), geometry);
+      return { code, lengthM: distanceToFar(boat, sternCleat(code), end, data) };
+    }),
+    { code: 'll', lengthM: lazyM },
+  ];
 }

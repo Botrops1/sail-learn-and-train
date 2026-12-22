@@ -754,6 +754,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | area.credits | Map data: {credits}. | Kartendaten: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Nur zum Üben, nicht zur Navigation: Tiefen und Seezeichen sind ungefähr. |
 | place.trogir.trogir | Trogir | Trogir |
+| place.trogir.aci | Trogir marina (ACI) | Marina Trogir (ACI) |
+| place.trogir.aci.status | Tied up opposite Trogir's old town. Let go of the lines, motor out between the piers and turn left into the channel: the red buoys stay on your right, the green beacons on your left, all the way to open water. | Festgemacht gegenüber der Altstadt von Trogir. Leinen los, unter Motor zwischen den Stegen hinaus und links in den Kanal: Die roten Bojen bleiben rechts, die grünen Baken links, bis ins offene Wasser. |
 | place.trogir.channel | Split channel | Kanal von Split |
 | place.trogir.saldun | Saldun bay (Čiovo) | Bucht Saldun (Čiovo) |
 | place.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |

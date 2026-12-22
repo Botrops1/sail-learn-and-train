@@ -747,6 +747,8 @@
   "area.credits": "Map data: {credits}.",
   "area.notForNavigation": "For training only, not for navigation: the depths and marks are approximate.",
   "place.trogir.trogir": "Trogir",
+  "place.trogir.aci": "Trogir marina (ACI)",
+  "place.trogir.aci.status": "Tied up opposite Trogir's old town. Let go of the lines, motor out between the piers and turn left into the channel: the red buoys stay on your right, the green beacons on your left, all the way to open water.",
   "place.trogir.channel": "Split channel",
   "place.trogir.saldun": "Saldun bay (Čiovo)",
   "place.trogir.necujam": "Nečujam bay (Šolta)",

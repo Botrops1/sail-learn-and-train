@@ -75,6 +75,8 @@ export interface CameraRig {
    * eye stays, the head turns) or jumps to the new pose.
    */
   setHelmView(view: HelmView, animate: boolean): void;
+  /** The free camera's own start is the view from the pier (the real marina), not the side view. */
+  setBerthView(on: boolean): void;
   /**
    * M115: where the dinghy sailor's pelvis is as drawn and his side (−1…1); the Sailor view's eye follows it. While the
    * preset is Helm the camera moves with it (a glide under way is redirected).
@@ -324,7 +326,12 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
         top -= fromTop;
         inset = Math.max(0, inset - (shortBy - fromTop));
       }
-      options = { ...presetOptions, helm: options.helm, sailor: options.sailor };
+      options = {
+        ...presetOptions,
+        helm: options.helm,
+        sailor: options.sailor,
+        berth: options.berth,
+      };
       if (!applied || width !== viewport.width || height !== viewport.height) {
         ease = undefined;
         applyViewport(width, height, inset, top, right);
@@ -429,6 +436,9 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
       dragListeners.push(listener);
     },
     pose: currentPose,
+    setBerthView(on) {
+      options = { ...options, berth: on };
+    },
     setHelmView(view, animate) {
       options = { ...options, helm: view };
       if (currentPreset !== 'helm') return;

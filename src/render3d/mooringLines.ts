@@ -9,9 +9,11 @@ import {
   LINE_CODES,
   lazyWalk,
   lineTension,
+  mooringOf,
   type LineCode,
   type MooringLine,
 } from '../model/mooringLines';
+import { realHarbour } from '../model/realHarbour';
 import type { Vec3 } from '../model/vec3';
 import { asThin, partMesh, type PartUserData } from './boat/parts';
 import { screenRadius, type RopeView } from './boat/ropes';
@@ -198,16 +200,20 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
     update(state, view) {
       const { layout, traffic } = state.harbour;
       const key = `${layout}/${traffic}`;
-      const geometry = marinaGeometry(layout, traffic, areaData);
+      const geometry = mooringOf(state.harbour, areaData);
+      const real = realHarbour(traffic, areaData);
       if (key !== boundsFor) {
         boundsFor = key;
-        bounds = marinaBounds(geometry);
+        bounds = marinaBounds(marinaGeometry(layout, traffic, areaData));
       }
       const { boat: boatState } = state;
       object.position.set(-boatState.northM, 0, -boatState.eastM);
       const offset: Vec3 = [object.position.x, 0, object.position.z];
-      const near =
-        distanceToRect(bounds, boatState.eastM, boatState.northM) <= SCENE.harbour.maxDrawM;
+      const toBerthM = real
+        ? Math.hypot(boatState.eastM - real.ourBerth.eastM, boatState.northM - real.ourBerth.northM)
+        : distanceToRect(bounds, boatState.eastM, boatState.northM);
+      const near = toBerthM <= SCENE.harbour.maxDrawM;
+      const ringHeightM = geometry.ringHeightM ?? marinaOf(areaData).quayHeightM;
 
       const onCodes = new Set<LineCode>();
       for (const line of state.lines.lines) {
@@ -234,7 +240,6 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
       walking.mesh.visible = walk !== null;
       taking = walk && { side: walk.to.endsWith('port') ? -1 : 1, share: walk.progress };
       if (walk) {
-        const m = marinaOf(areaData);
         const a = cleatPoint(walk.from);
         const b = cleatPoint(walk.to);
         const hand: Vec3 = [
@@ -243,7 +248,7 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
           a[2] + (b[2] - a[2]) * walk.progress,
         ];
         const [handEast, handNorth] = pointToMap(boatState, hand[0], hand[2]);
-        const start = world(walk.ring[0], walk.ring[1], m.quayHeightM);
+        const start = world(walk.ring[0], walk.ring[1], ringHeightM);
         const end = world(handEast, handNorth, hand[1]);
         const path: Vec3[] = [];
         for (let i = 0; i <= h.segments; i += 1) {
@@ -266,10 +271,12 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
       const showWaiting = near && !onCodes.has('ll');
       waiting.mesh.visible = showWaiting;
       if (showWaiting) {
-        const m = marinaOf(areaData);
         const [sinkerEast, sinkerNorth, sinkerHeight] = geometry.ourSinker;
-        const edge = world(sinkerEast, m.quayFaceNorthM, m.quayHeightM);
-        const foot = world(sinkerEast, m.quayFaceNorthM, -m.depthM);
+        // From the quay's edge in the middle of our berth, between our two rings.
+        const { west, east } = geometry.ourRings;
+        const [edgeEast, edgeNorth] = [(west[0] + east[0]) / 2, (west[1] + east[1]) / 2];
+        const edge = world(edgeEast, edgeNorth, ringHeightM);
+        const foot = world(edgeEast, edgeNorth, sinkerHeight);
         const weight = world(sinkerEast, sinkerNorth, sinkerHeight);
         const path: Vec3[] = [];
         const along = (a: Vec3, b: Vec3, count: number, skipFirst: boolean) => {

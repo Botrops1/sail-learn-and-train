@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AppState } from '../app/store';
 import { area, type AreaData } from '../model/area';
 import { gridGround, LAND, landObjectsNear, type PlacedThing } from '../model/landObjects';
+import { quayDistance } from '../model/realHarbour';
 import { requirePartId } from '../model/registry';
 import type { RealGround } from './seabed';
 import { addFacade, addRoofTiles, hipRoofGeometry } from './facade';
@@ -26,7 +27,16 @@ export interface LandObjectsView {
 export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
   const object = new THREE.Group();
   object.name = 'landObjects';
-  const land = areaData.real?.land;
+  const harbour = areaData.real?.harbour;
+  // The landmarks have shapes of their own (`realShore.ts`): the map's plain boxes give way.
+  const allLand = areaData.real?.land;
+  const land = allLand && {
+    ...allLand,
+    buildings: allLand.buildings.filter(
+      ([e = 0, n = 0]) =>
+        !harbour?.landmarks.some((m) => Math.hypot(e - m.eastM, n - m.northM) < m.clearM),
+    ),
+  };
   const c = SCENE.landObjects;
   const material = new THREE.MeshStandardMaterial({
     roughness: 1,
@@ -129,7 +139,12 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       gridGround(ground.rect, ground.stepM, ground.columns, ground.heights),
       areaData.real?.coast,
     );
-    const { buildings, trees, cypresses, pines, bushes, stones } = objects;
+    const { buildings, trees, cypresses, pines } = objects;
+    // No loose stones or bushes on a quay.
+    const offQuay = (t: PlacedThing) =>
+      !harbour || quayDistance(harbour, t.eastM, t.northM) > SCENE.realShore.clearM;
+    const bushes = objects.bushes.filter(offQuay);
+    const stones = objects.stones.filter(offQuay);
     // Buildings: the long side along (cos a east, sin a north), i.e. local (x = sin a, z = cos a).
     const turn = (b: (typeof buildings)[number]) => {
       quaternion.setFromAxisAngle(up, (b.angleDeg * Math.PI) / 180 - Math.PI / 2);

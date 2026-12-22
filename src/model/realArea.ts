@@ -1,3 +1,4 @@
+import type { RealHarbourData } from './realHarbour';
 import type { AreaData } from './area';
 import type { RealLandData } from './landObjects';
 import { rockMound } from './seabed';
@@ -53,6 +54,8 @@ export interface RealAreaData {
   seamarks: RealSeamark[];
   /** The land objects (section 7b), from their own file, put here by `main.ts`. */
   land?: RealLandData;
+  /** The piers and the yachts at them (`realHarbour.ts`): put in when the app loads the area. */
+  harbour?: RealHarbourData;
 }
 
 /** The rules of the real area's model (assumptions in BOAT_REFERENCE section 5). */

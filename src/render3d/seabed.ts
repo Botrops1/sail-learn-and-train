@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
+import { quayDistance } from '../model/realHarbour';
 import { area, type AreaData, isRealArea, marinaOf } from '../model/area';
 import { distanceToRect, type Rect } from '../model/marina';
 import { requirePartId } from '../model/registry';
@@ -94,8 +95,11 @@ export function buildSeabed(
     object.add(basinPlane);
   }
 
+  const q = SCENE.realShore.ground;
+  const harbour = areaData.real?.harbour;
   const colours = {
     sand: new THREE.Color(c.sandColour),
+    paved: new THREE.Color(q.pavedColour),
     mud: new THREE.Color(c.mudColour),
     weed: new THREE.Color(c.weedColour),
     rock: new THREE.Color(c.rockColour),
@@ -139,14 +143,23 @@ export function buildSeabed(
       const north = terrainRect.south + row * step;
       for (let col = 0; col < columns; col += 1) {
         const east = terrainRect.west + col * step;
-        const depth = depthAt(east, north, areaData);
+        let depth = depthAt(east, north, areaData);
         const index = row * columns + col;
+        // Behind a stone quay the ground is level with it and paved, not a beach.
+        const fromQuay = depth <= 0 && harbour ? quayDistance(harbour, east, north) : Infinity;
+        const paved = fromQuay < q.pavedM;
+        if (paved && harbour) {
+          const { heightM, inlandM } = harbour.quays;
+          const top = heightM - q.belowTopM + q.rise * Math.max(0, fromQuay - inlandM);
+          depth = Math.max(depth, -top);
+        }
         heights[index] = -depth;
         positions.set([north, -depth, east], index * 3);
         let colour: THREE.Color;
         if (depth <= 0) colour = -depth > c.highLandM ? colours.highLand : colours.land;
         else colour = colours[seabedAt(east, north, areaData)];
         if (depth <= 0 && -depth < c.beachM) colour = colours.beach;
+        if (paved) colour = colours.paved;
         const v = 1 + c.patch * patchiness(east / c.patchM, north / c.patchM);
         // Seen through the water, pale sand turns turquoise and then blue.
         const [r, g, b] = SCENE.bay.throughWater.map((left) => Math.pow(left, Math.max(0, depth)));
