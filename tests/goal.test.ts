@@ -103,6 +103,20 @@ describe('stepGoal', () => {
     expect(goalOf(s).done).toBe(false);
   });
 
+  it('through the store: the wind turned by 40° draws the line again after about half a minute', () => {
+    for (const query of ['?wd=0&ws=12&hdg=50', '?mode=realistic&wd=0&ws=12&hdg=50']) {
+      let s = setSea(open(query));
+      s = reduce(s, { type: 'setControls', values: { ctl_wind_dir: 40 } });
+      let plannedAt = 0;
+      for (let i = 1; i <= 600 && plannedAt === 0; i += 1) {
+        s = reduce(s, { type: 'step', dt: 0.1 });
+        if (goalOf(s).replans > 0) plannedAt = i / 10;
+      }
+      expect(plannedAt, query).toBeGreaterThan(6);
+      expect(plannedAt, query).toBeLessThan(35);
+    }
+  });
+
   it('paused: the same object', () => {
     const s = reduce(setSea(open()), { type: 'setPaused', paused: true });
     expect(reduce(s, { type: 'step', dt: 0.1 }).goal).toBe(s.goal);
