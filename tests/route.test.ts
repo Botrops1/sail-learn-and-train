@@ -74,6 +74,17 @@ describe('route: the legs', () => {
     ]);
   });
 
+  it('a goal almost on the 50° line: no leg of 0 m from the goal to itself', () => {
+    // PR 359 review: wind from 320°, the bay's anchor place.
+    const to: Point = [-1565, 10];
+    const legs = legsBetween([0, 0], to, 320, 0);
+    expect(legs[legs.length - 1]?.to).toEqual(to);
+    legs.forEach((l, i) => {
+      const from = i === 0 ? ([0, 0] as Point) : (legs[i - 1] as Leg).to;
+      expect(distance(from, l.to), `leg ${i + 1}`).toBeGreaterThan(1);
+    });
+  });
+
   it('across the wind: one straight leg', () => {
     expectLegs(legsBetween([0, 0], [1000, 0], 0, 0), 'reach', [[1000, 0]]);
   });

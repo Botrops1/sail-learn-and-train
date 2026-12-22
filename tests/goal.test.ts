@@ -76,10 +76,8 @@ describe('setGoal', () => {
   it('a change of place keeps the goal and plans from the new place', () => {
     const s = reduce(setSea(open()), { type: 'goToPlace', place: 'bay' });
     expect(goalOf(s).target.id).toBe('sea');
-    expect(goalOf(s).legs[0]?.from ?? [s.boat.eastM, s.boat.northM]).toEqual([
-      s.boat.eastM,
-      s.boat.northM,
-    ]);
+    expect(goalOf(s).legs.length).toBeGreaterThan(0);
+    expect(goalOf(s).legs[0]?.from).toEqual([s.boat.eastM, s.boat.northM]);
   });
 
   it('Reset, Learn mode, Exercises mode and loading an exercise clear it', () => {

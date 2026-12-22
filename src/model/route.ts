@@ -131,6 +131,7 @@ export function legsBetween(
         let ok = true;
         for (let i = 0; i < k && ok; i += 1) {
           for (const side of [f, -f]) {
+            if (at === to) break; // moved onto the goal: no leg from the goal to itself
             const length = (side > 0 ? s : p) / k;
             if (length < 5) continue;
             let q = goPoint(at, side > 0 ? hs : hp, length);
