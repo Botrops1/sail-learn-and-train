@@ -12,7 +12,6 @@ import { compassDeg, knToMps, mpsToKn, wrap180, wrap360 } from '../model/angles'
 import type { AutopilotState } from '../model/autopilot';
 import { controlSpec, normalizeWindFrom, type ControlId, type Controls } from '../model/controls';
 import { clockParam, defaultClockUtcMs, parseClockParam } from '../model/clock';
-import { settledJibUnfurled } from '../model/jib';
 import {
   HANSE_508,
   boat as boatInUse,
@@ -1061,19 +1060,16 @@ export function realisticParams(state: RealisticState): [string, string][] {
   return result;
 }
 
-/** Below this (as a fraction) the furl a link restores is the same as without `jr`. */
-const JR_TOLERANCE = 0.005;
-
 /**
- * The jib's furl for `jr`, as a whole percentage, or null when a link without it opens the same:
- * where the jib settles from now, compared with where it settles from fully out.
+ * The jib out its sheet was taken up on, for `jr`: a whole percentage, or null when a link without
+ * it opens the same (the jib never reefed, or its sheet released).
  */
 export function jibReachedParam(state: AppState): number | null {
-  const { ctl_jib_sheet: sheet, ctl_jib_furl: furl } = state.controls;
-  const settled = settledJibUnfurled(sheet, furl, state.rig.jibSolution.unfurled);
-  const fresh = settledJibUnfurled(sheet, furl, 1);
-  const percent = Math.round(settled * 100);
-  return fresh - settled > JR_TOLERANCE && percent < Math.round(fresh * 100) ? percent : null;
+  const { sheetedFor, sheetReleased } = state.rig.jibSolution;
+  const pct = Math.round(sheetedFor * 100);
+  if (sheetReleased || pct >= 100) return null;
+  // Rounding must not put it below "Jib out": that would be ignored.
+  return Math.min(100, Math.max(pct, Math.ceil(state.controls.ctl_jib_furl ?? 0)));
 }
 
 /** Writes the state as a readable query string (with the leading `?`). */

@@ -127,6 +127,17 @@ export function availableJibSheet(easedPct: number, data: BoatData = boat): numb
 }
 
 /**
+ * ℓ_avail for a jib that was partly rolled and sheeted again: `sheetedFor` is the unfurled
+ * fraction the sheet was last taken up on (1 = never rolled). The crew takes the clew where it is
+ * now, so a setting gives the smaller jib the angle it gives the full one.
+ */
+export function jibSheetFor(easedPct: number, sheetedFor: number, data: BoatData = boat): number {
+  const full = availableJibSheet(easedPct, data);
+  if (sheetedFor >= 1) return full;
+  return jibSheetSpan(maxPhiForSheet(full, 1, data), sheetedFor, data);
+}
+
+/**
  * Fully eased (`sheet.releasedAtPct`, 100 %), the sheet counts as released for furling: it runs
  * out as far as the furl needs (owner decision after M3), so the jib can be rolled away.
  */
@@ -208,7 +219,8 @@ export function unfurledAfterSheetHaul(
  * Jib out (0..1) once the ropes have arrived at the controls, starting from `reached`, the
  * fraction it has now (the same rule as in solveJib). A link without history starts fully out
  * (`reached` = 1): there, a furl the sheet does not allow is blocked. A jib already furled
- * further (sheet released, then hauled) stays furled: the sheet fights the furling line.
+ * further (sheet released, then hauled) stays furled: `reached` is then what the sheet was taken
+ * up on.
  */
 export function settledJibUnfurled(
   sheetPct: number,
@@ -219,7 +231,7 @@ export function settledJibUnfurled(
   const asked = Math.min(1, Math.max(0, unfurledPct / 100));
   const reachable = jibSheetReleased(sheetPct, data)
     ? 0
-    : minUnfurledFor(availableJibSheet(sheetPct, data), data);
+    : minUnfurledFor(jibSheetFor(sheetPct, reached, data), data);
   return Math.max(asked, Math.min(reachable, reached));
 }
 
@@ -294,6 +306,8 @@ export interface JibMemory {
    * with the sheet released back out of its furl: the sheet fights the furling line instead.
    */
   unfurled: number;
+  /** The unfurled fraction the sheet was last taken up on (`jibSheetFor`); missing = fully out. */
+  sheetedFor?: number;
 }
 
 export interface JibSolution {
@@ -306,6 +320,8 @@ export interface JibSolution {
   freeHeadingDeg: number;
   /** Unfurled fraction actually reached (0..1): the sheet may hold the clew out (PT-13). */
   unfurled: number;
+  /** The unfurled fraction the sheet is trimmed for: less than 1 once a jib is reefed. */
+  sheetedFor: number;
   /** The furl asked for is further than the sheet allows: "Ease the jib sheet fully …". */
   furlBlocked: boolean;
   /** Sheet fully eased (`releasedAtPct`): it runs out as far as the furl needs. */
@@ -347,25 +363,41 @@ export function decideJibSide(
   return leewardSide(windFromDeg, data) ?? current;
 }
 
+/** A sheet hauled shorter than the clew of a rolled-away jib needs. */
+function outOfReachWhenFull(sheetPct: number, unfurled: number, data: BoatData): boolean {
+  return (
+    jibSheetSpan(0, unfurled, data) >
+    availableJibSheet(sheetPct, data) + data.visual.solver.tautToleranceM
+  );
+}
+
 export function solveJib(input: JibInput, memory: JibMemory, data: BoatData = boat): JibSolution {
   const { solver } = data.visual;
 
   // Furling needs sheet: the clew moves forward, away from the car (PT-13). Below the release
   // point the furl stops where the sheet is too short. A jib already furled further (with the
   // sheet released) stays furled when the sheet is hauled: the furling line holds it, and the
-  // sheet pulls against it (fighting). Released, the sheet runs out as far as the furl needs.
+  // sheet trims the smaller jib. Rolled away completely there is no sail to trim: the sheet pulls
+  // against the furling line (fighting). Released, the sheet runs out as far as the furl needs.
   const asked = Math.min(1, Math.max(0, input.unfurledPct / 100));
   const released = input.sheetReleased;
-  const sailing = availableJibSheet(input.sheetPct, data);
+  let sheetedFor = memory.sheetedFor ?? 1;
+  // Released, the sheet is as long as on the full jib, and then as long as the furl needs.
+  let sailing = jibSheetFor(input.sheetPct, released ? 1 : sheetedFor, data);
   const reachable = released ? 0 : minUnfurledFor(sailing, data);
   const unfurled = Math.max(asked, Math.min(reachable, memory.unfurled));
+  const furled = unfurled * 100 < solver.furledBelowPct;
+  const outOfReach = jibSheetSpan(0, unfurled, data) > sailing + solver.tautToleranceM;
+  if (released || unfurled > sheetedFor || (outOfReach && !furled)) {
+    sheetedFor = unfurled;
+    // Letting go moves nothing by itself: a released jib keeps the angle it has.
+    if (!released) sailing = jibSheetFor(input.sheetPct, sheetedFor, data);
+  }
   const furlBlocked = asked < unfurled - 1e-9;
   // Compared as lengths, with the same tolerance as the main sheet, so the chip clears as soon
   // as the jib is (visibly) out far enough for the sheet.
-  const sheetFights =
-    !released && jibSheetSpan(0, unfurled, data) > sailing + solver.tautToleranceM;
+  const sheetFights = !released && furled && outOfReachWhenFull(input.sheetPct, unfurled, data);
   const releasedFurling = released && unfurled < 1;
-  const furled = unfurled * 100 < solver.furledBelowPct;
   const windy = input.windSpeedKn >= solver.minWindKn && !furled;
 
   const side = windy
@@ -426,6 +458,7 @@ export function solveJib(input: JibInput, memory: JibMemory, data: BoatData = bo
     headingDeg: side * heading,
     freeHeadingDeg: side * freeHeading,
     unfurled,
+    sheetedFor,
     furlBlocked,
     sheetReleased: released,
     furled,
