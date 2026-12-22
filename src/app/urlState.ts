@@ -26,7 +26,6 @@ import { isLanguage } from '../model/languages';
 import { isRegisteredPartId } from '../model/registry';
 import {
   DEFAULT_SETTINGS,
-  defaultLabels,
   isCameraPreset,
   isDetail,
   isRopesMode,
@@ -302,14 +301,7 @@ export function parseUrlState(
       ...(debug !== undefined ? { debug } : {}),
       detail,
       ...(language !== undefined ? { language } : {}),
-      // No `lb`: the labels follow the ropes mode's default (off in Realistic).
-      ...(labels !== undefined
-        ? { labels }
-        : appMode === 'exercise'
-          ? { labels: false }
-          : ropesMode !== undefined
-            ? { labels: defaultLabels(ropesMode) }
-            : {}),
+      ...(labels !== undefined ? { labels } : {}),
       ...(miniMap !== undefined ? { miniMap } : {}),
       ...(ropesMode !== undefined ? { ropesMode } : {}),
       ...(timeScale !== undefined && isTimeScale(timeScale) ? { timeScale } : {}),
@@ -485,7 +477,6 @@ function parseExercise(
     return withScriptedWind(
       {
         ...wpState,
-        settings: rest.has('lb') ? wpState.settings : { ...wpState.settings, labels: false },
         appMode: 'exercise',
         paused: true,
         exercise: newRun(def.id, Number(exw), options),
@@ -508,8 +499,6 @@ function parseExercise(
   return withScriptedWind(
     {
       ...state,
-      // M80 (owner): no `lb` in an exercise link means the 3D names are off.
-      settings: merged.has('lb') ? state.settings : { ...state.settings, labels: false },
       appMode: 'exercise',
       paused: true,
       exercise: newRun(def.id, 0, options),
@@ -557,7 +546,7 @@ export function exerciseStartLink(
   if (state.settings.language !== DEFAULT_SETTINGS.language) {
     params.set('lang', state.settings.language);
   }
-  if (state.settings.labels !== defaultLabels(state.settings.ropesMode, 'exercise')) {
+  if (state.settings.labels !== DEFAULT_SETTINGS.labels) {
     params.set('lb', state.settings.labels ? '1' : '0');
   }
   if (state.settings.miniMap !== DEFAULT_SETTINGS.miniMap) params.set('mm', '0');
@@ -1127,7 +1116,7 @@ export function serializeUrlState(state: AppState): string {
     params.set('lang', state.settings.language);
   }
   // Settings that are rarely changed are only written when they differ from the default.
-  if (state.settings.labels !== defaultLabels(state.settings.ropesMode, state.appMode)) {
+  if (state.settings.labels !== DEFAULT_SETTINGS.labels) {
     params.set('lb', state.settings.labels ? '1' : '0');
   }
   if (state.settings.miniMap !== DEFAULT_SETTINGS.miniMap) {

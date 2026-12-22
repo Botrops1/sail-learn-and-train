@@ -82,7 +82,7 @@ If something here looks necessary to finish a milestone, stop and ask in the PR 
    - **Ropes** (default): the clutch-bank view and the control strip (see 7).
    - **Wind**: the wind dial and speed slider, plus the five wind presets (see 6.3).
    - **View**: camera presets, toggles (show labels in 3D, rope colour legend, debug overlay), step size (1 % / 5 %), Share link, Reset all.
-     - **Labels in 3D** (M5, on by default (owner, PR #19), `lb=0` in the link turns them off): the registry name of each part and rope over the 3D view, just above a point on it (`visual.labels3d` in the data file: the list, its order and each label's point). Where two labels would overlap on the screen, the one higher in the list shows; the selected part's label always shows, highlighted; no label covers the view's own buttons or the info card. Zooming in makes room for more. Tapping a label selects its part. The labels are a visual aid only: screen readers skip them (the same names are in the panel).
+     - **Labels in 3D** (M5; off by default since PR 344 (owner), `lb=1` in the link turns them on): the registry name of each part and rope over the 3D view, just above a point on it (`visual.labels3d` in the data file: the list, its order and each label's point). Where two labels would overlap on the screen, the one higher in the list shows; the selected part's label always shows, highlighted; no label covers the view's own buttons or the info card. Zooming in makes room for more. Tapping a label selects its part. The labels are a visual aid only: screen readers skip them (the same names are in the panel).
 3. **Footer line** inside the panel: build version (short commit hash + build date) and a link to the GitHub repo.
 
 ## 6. 3D scene
@@ -131,7 +131,7 @@ Build everything from primitives and simple extrusions using `hanse508.json`. Lo
 - Procedural only: no model files, no image textures. Teak, non-slip deck and sail seams are generated textures; the sky is a generated gradient with clouds, used as the background and (blurred) for reflections.
 - **Detail: High / Low** (View tab, URL `detail=high|low`). Without the parameter, screens whose shorter side is under 600 CSS px (phones) start on Low, others on High.
   - High: physically based materials reflecting the sky, soft sun shadows, finer round shapes, pixel ratio up to 2.
-  - Low: simple (Lambert) materials with the same colours and textures, no shadows or reflections, pixel ratio up to 1.5.
+  - Low: simple (Lambert) materials with the same colours and textures, no reflections, sun shadows with a smaller map and fewer casters (since the look pass; before, none), pixel ratio up to 1.5.
 - The debug overlay shows the detail level, draw calls and triangles.
 - Control lines: out of the mast (or off the furling drum) almost vertically (75–80°) to one turning block per line at the mast foot, then flat aft in a covered channel on each side, under the sprayhood's side edge and along the coaming to the clutches (route points in `rig.lineLead`). The JIB ROLL line continues past its clutch to the port winch and ends in its self-tailer (M5, owner: now past the winch into the rope tail box behind it, see 6.1).
 - No rope passes through the coachroof or the sprayhood: a slack mainsheet part that would sag into the sprayhood lies on it.
@@ -392,7 +392,7 @@ content/        data (JSON) imported at build time
 - Add `v=1` for future migrations.
 - Added in M4a: `rd` (wheel, degrees, + = starboard, always written); `jr` (jib out as reached, %, only when it is less than the controls alone give: the jib sheet was hauled against a jib furled with the sheet released; a link without it would show the furl blocked instead; values below `jf` are ignored); `lg=0` (legend hidden) and `mode` (Ropes-tab mode) only when they differ from the default. `detail` is M3b's render detail.
 - Added in M4b (Realistic mode, 7.2.2), only when they differ from the start: `st` the station (`starboard`, `helm`; Port is the default); `co` the open clutches by key, bank key + slot (`a` = bank A starboard, `b` = bank B port, `r` = JIB ROLL; e.g. `co=a5,b3` = Genoa sheet and Main outhaul open); `wp` (port winch) and `wsb` (starboard winch) the rope on it as `<clutch key>.<turns>.<t|h>` (turns −5 … 5, negative = wrapped anticlockwise; `t` = tail in the self-tailer, `h` = in the hand), e.g. `wsb=a5.3.t`. Running ropes and Pause are not stored. A clutch or winch value that cannot be (a halyard clutch, a rope on the other side's winch, more than 5 turns) is ignored.
-- Added in M5: `lb=0` labels in 3D off (they are on by default; written only when off).
+- Added in M5: `lb` labels in 3D (off by default since PR 344; written only when on, `lb=1`).
 - Added in M4c, only when they differ from the start: `st=mast`; `hd` the winch handle: `c` carried by the user, `<station>.s` lying at a station, `<station>.w` in the socket there (e.g. `hd=mast.w`; it starts as `port.s`); `gb=in` the gearbox switch (it starts on `out`). Cranking is not stored. A socket where there is none (`helm.w`) is ignored.
 - The Share button in the View tab copies the full link (the address bar has the same); if the browser does not allow copying, the link is shown selected to copy by hand. Reset all needs a second tap within 4 s; it sets controls, camera, selection and settings back to the defaults (the debug overlay and the Detail level stay as they are: they suit the device) and the rig moves back visibly.
 
@@ -402,7 +402,7 @@ Shows FPS, layout mode, viewport size and aspect, device pixel ratio, θ/ψ/φ, 
 
 ## 10. Quality and performance
 
-- Target ≥ 50 fps on a mid-range phone, never below 30 during interaction. Cap device pixel ratio at 2. Real-time shadows only at Detail: High (M3b, owner request; phones start on Low). Keep draw calls low (merge static meshes).
+- Target ≥ 50 fps on a mid-range phone, never below 30 during interaction. Cap device pixel ratio at 2. Real-time shadows at both details since the look pass (M3b had them at High only; `SCENE.shadows.atLow` turns them off at Low). Keep draw calls low (merge static meshes).
 - First load under 1.5 MB compressed, excluding three.js; fine to be a bit over if justified.
 - No console errors. TypeScript `strict`. ESLint clean.
 - Accessibility: every control has an accessible name and keyboard access. Colour is never the only signal.

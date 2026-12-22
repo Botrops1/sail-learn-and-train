@@ -6,11 +6,20 @@ import {
   sprayhoodHalfWidth,
   sprayhoodTopY,
 } from '../../model/deckVolumes';
+import { sheerAt } from '../../model/hullShape';
 import type { Detail } from '../../model/settings';
 import { stanchionBases } from '../../model/smallFittings';
 import type { Vec3 } from '../../model/vec3';
 import type { BoatMaterials } from './materials';
-import { asThin, cylinderBetween, partMesh, pushQuad, triangles, type PickSegment } from './parts';
+import {
+  asThin,
+  cylinderBetween,
+  partMesh,
+  pushQuad,
+  triangles,
+  v3,
+  type PickSegment,
+} from './parts';
 
 /** Sprayhood, line channels and lifelines (PHASE1_SPEC 6.1; M3b shapes in deckVolumes.ts). */
 export function buildDeckGear(materials: BoatMaterials, detail: Detail = 'high'): THREE.Object3D[] {
@@ -37,23 +46,25 @@ function buildSprayhood(materials: BoatMaterials, detail: Detail): THREE.Object3
     const s = -1 + (2 * j) / acrossSteps;
     return [x, sprayhoodTopY(x, s), s * sprayhoodHalfWidth(x)];
   };
+  // One vertex per grid point, shared by the fabric and the windows, so the cloth is smooth.
+  const positions: number[] = [];
   const fabric: number[] = [];
   const glass: number[] = [];
+  for (let i = 0; i <= alongSteps; i += 1) {
+    for (let j = 0; j <= acrossSteps; j += 1) positions.push(...point(i, j));
+  }
   const windowEnd = hood.frontX - hood.windscreenLength * 0.92;
   for (let i = 0; i < alongSteps; i += 1) {
     for (let j = 0; j < acrossSteps; j += 1) {
-      const p00 = point(i, j);
-      const midX = (p00[0] + point(i + 1, j)[0]) / 2;
+      const midX = (point(i, j)[0] + point(i + 1, j)[0]) / 2;
       const midS = Math.abs(-1 + (2 * (j + 0.5)) / acrossSteps);
+      const side = hood.sideWindow;
       const isWindow =
-        midX < hood.frontX - 0.06 && midX > windowEnd && midS < hood.windowHalfWidthFraction;
-      pushQuad(
-        isWindow ? glass : fabric,
-        p00,
-        point(i + 1, j),
-        point(i + 1, j + 1),
-        point(i, j + 1),
-      );
+        (midX < hood.frontX - 0.06 && midX > windowEnd && midS < hood.windowHalfWidthFraction) ||
+        (midX < side.fwdX && midX > side.aftX && midS > side.fromShare && midS < side.toShare);
+      const a = i * (acrossSteps + 1) + j;
+      const b = a + acrossSteps + 1;
+      (isWindow ? glass : fabric).push(a, b, b + 1, a, b + 1, a + 1);
     }
   }
   const aftArch: Vec3[] = Array.from({ length: acrossSteps + 1 }, (_, j) => point(alongSteps, j));
@@ -68,8 +79,13 @@ function buildSprayhood(materials: BoatMaterials, detail: Detail): THREE.Object3
     [aftArch[0] as Vec3, aftArch[acrossSteps / 2] as Vec3],
     [aftArch[acrossSteps / 2] as Vec3, aftArch[acrossSteps] as Vec3],
   ];
-  const hoodMesh = partMesh('fit_sprayhood', [triangles(fabric)], materials.fabric, crown);
-  const windows = partMesh('fit_sprayhood', [triangles(glass)], materials.glass);
+  const hoodMesh = partMesh(
+    'fit_sprayhood',
+    [triangles(positions, fabric)],
+    materials.fabric,
+    crown,
+  );
+  const windows = partMesh('fit_sprayhood', [triangles(positions, glass)], materials.glass);
   windows.renderOrder = 1;
   return [hoodMesh, windows, partMesh('fit_sprayhood', frameGeometries, materials.fitting)];
 }
@@ -209,8 +225,66 @@ function buildLifelines(materials: BoatMaterials, detail: Detail): THREE.Object3
       }
     });
   }
+  posts.push(...rails(sides, detail));
   return [
     asThin(partMesh('part_lifelines', posts, materials.fitting, segments)),
     asThin(partMesh('part_lifelines', wires, materials.dark)),
   ];
+}
+
+/**
+ * The bow rail (two bent tubes a side that end on the foredeck beside the stem) and the stern
+ * rails (round each corner to a foot on the rope box), from the first and the last stanchion.
+ */
+function rails(sides: readonly (readonly Vec3[])[], detail: Detail): THREE.BufferGeometry[] {
+  const l = boat.modelDetail.lifelines;
+  const r = boat.modelDetail.rails;
+  const [along, round] = detail === 'high' ? [12, 6] : [8, 5];
+  const tube = (points: Vec3[]) =>
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(points.map(v3), false, 'catmullrom', 0.35),
+      along,
+      r.tubeRadiusM,
+      round,
+    );
+  const result: THREE.BufferGeometry[] = [];
+  for (const bases of sides) {
+    const ordered = [...bases].sort((a, b) => a[0] - b[0]);
+    const aft = ordered[0];
+    const fwd = ordered[ordered.length - 1];
+    if (!aft || !fwd) continue;
+    const side = Math.sign(fwd[2]) || 1;
+    const bowY = sheerAt(r.bow.footX);
+    for (const height of [l.height, l.lowerWireHeight]) {
+      const middleX = (fwd[0] + r.bow.tipX) / 2;
+      const points: Vec3[] = [
+        [fwd[0], fwd[1] + height, fwd[2]],
+        [middleX, sheerAt(middleX) + height, side * ((Math.abs(fwd[2]) + r.bow.tipZ) / 2 + 0.02)],
+        height === l.height
+          ? [r.bow.tipX, bowY + height, side * r.bow.tipZ]
+          : [r.bow.footX, bowY + height, side * (r.bow.tipZ + r.bow.footZ) * 0.55],
+      ];
+      // The upper tube bends down to the deck; the lower one ends on its leg.
+      if (height === l.height) {
+        points.push(
+          [r.bow.footX, bowY + height * 0.55, side * (r.bow.tipZ + r.bow.footZ) * 0.55],
+          [r.bow.footX, bowY, side * r.bow.footZ],
+        );
+      }
+      result.push(tube(points));
+    }
+    const deckY = boat.deck.cockpit.coamingTopY;
+    const railY = aft[1] + l.height;
+    result.push(
+      tube([
+        [aft[0], railY, aft[2]],
+        [r.stern.cornerX + 0.08, railY, aft[2] - side * 0.02],
+        [r.stern.cornerX, railY, aft[2] - side * 0.12],
+        [r.stern.cornerX, railY, side * (r.stern.innerZ + 0.1)],
+        [r.stern.cornerX, railY - 0.1, side * r.stern.innerZ],
+        [r.stern.cornerX, deckY, side * r.stern.innerZ],
+      ]),
+    );
+  }
+  return result;
 }

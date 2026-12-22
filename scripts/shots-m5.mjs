@@ -8,11 +8,11 @@ import { closeSettings, openSettings, setSheet, showSection } from './ui.mjs';
 
 /** Screenshots at every size. */
 export const M5_SCENES = [
-  { name: 'labels-side-port', query: '?wd=60&ws=12&cam=side-port' },
-  { name: 'labels-off-side-port', query: '?wd=60&ws=12&cam=side-port&lb=0' },
+  { name: 'labels-side-port', query: '?wd=60&ws=12&cam=side-port&lb=1' },
+  { name: 'labels-off-side-port', query: '?wd=60&ws=12&cam=side-port' },
   { name: 'rope-boxes-top', query: '?wd=90&ws=12&cam=top&sel=fit_rope_bin' },
-  { name: 'labels-top-mainsheet', query: '?wd=90&ws=12&ms=50&cam=top&sel=rope_mainsheet' },
-  { name: 'labels-helm', query: '?wd=60&ws=12&cam=helm' },
+  { name: 'labels-top-mainsheet', query: '?wd=90&ws=12&ms=50&cam=top&sel=rope_mainsheet&lb=1' },
+  { name: 'labels-helm', query: '?wd=60&ws=12&cam=helm&lb=1' },
   { name: 'spi-halyard-selected', query: '?wd=60&ws=12&cam=side-port&sel=rope_spi_halyard' },
   { name: 'main-halyard-selected-top', query: '?wd=60&ws=12&cam=top&sel=rope_main_halyard' },
   {
@@ -61,9 +61,9 @@ export async function liveM5Checks({
   const waitUrl = (page, test) =>
     page.waitForFunction(test, undefined, { timeout: 3000 }).catch(() => undefined);
 
-  // Labels in 3D: on by default (owner, PR #19), a tap on a label selects its part, off from the View tab.
+  // Labels in 3D: off by default (owner, PR 344); on, a tap on a label selects its part; off again in Settings.
   for (const viewport of [phone, desktop]) {
-    const { context, page } = await openPage(viewport, `labels ${viewport.name}`, '?wd=60');
+    const { context, page } = await openPage(viewport, `labels ${viewport.name}`, '?wd=60&lb=1');
     await page.waitForTimeout(1500);
     const shown = await page.locator('.label3d.label3d-shown').count();
     check(`labels shown (${viewport.name})`, shown >= 6, `${shown} labels`);
@@ -86,11 +86,11 @@ export async function liveM5Checks({
     await openSettings(page);
     await page.getByText('Labels in 3D', { exact: true }).click();
     await closeSettings(page);
-    await waitUrl(page, () => window.location.search.includes('lb=0'));
+    await waitUrl(page, () => !window.location.search.includes('lb=1'));
     const hidden = await page.locator('[data-testid="labels3d"]').isHidden();
     check(
       `labels off (${viewport.name})`,
-      hidden && (await search(page)).includes('lb=0'),
+      hidden && !(await search(page)).includes('lb=1'),
       await search(page),
     );
     await context.close();

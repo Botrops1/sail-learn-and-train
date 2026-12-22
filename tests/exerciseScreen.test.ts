@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, reduce } from '../src/app/store';
 import { exerciseStartLink, parseUrlState, serializeUrlState } from '../src/app/urlState';
-import { defaultLabels } from '../src/model/settings';
 
 const START = '?m=exercise&ex=points-of-sail';
 
 describe('M80 labels default in Exercises', () => {
-  it('defaultLabels follows the mode', () => {
-    expect(defaultLabels('easy', 'exercise')).toBe(false);
-    expect(defaultLabels('easy', 'easy')).toBe(true);
-    expect(defaultLabels('realistic', 'learn')).toBe(false);
-  });
-
   it('an exercise start link without lb opens with labels off, with lb=1 on', () => {
     expect(parseUrlState(START).settings.labels).toBe(false);
     expect(parseUrlState(`${START}&lb=1`).settings.labels).toBe(true);
@@ -47,14 +40,13 @@ describe('M80 labels default in Exercises', () => {
     );
   });
 
-  it('setAppMode turns the labels with the mode', () => {
-    const easy = initialState();
-    expect(easy.settings.labels).toBe(true);
+  it('entering Exercises hides the labels; leaving it keeps the choice', () => {
+    const easy = initialState({ settings: { labels: true } });
     const inExercise = reduce(easy, { type: 'setAppMode', mode: 'exercise' });
     expect(inExercise.settings.labels).toBe(false);
     const manual = reduce(inExercise, { type: 'setLabels', labels: true });
     expect(reduce(manual, { type: 'setAppMode', mode: 'easy' }).settings.labels).toBe(true);
-    expect(reduce(inExercise, { type: 'setAppMode', mode: 'easy' }).settings.labels).toBe(true);
+    expect(reduce(inExercise, { type: 'setAppMode', mode: 'easy' }).settings.labels).toBe(false);
     // Between other modes nothing is touched.
     const learn = reduce(easy, { type: 'setAppMode', mode: 'learn' });
     const off = reduce(learn, { type: 'setLabels', labels: false });

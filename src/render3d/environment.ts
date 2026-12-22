@@ -7,53 +7,73 @@ import { SCENE } from './sceneConfig';
  * by the sky dome; the water gets a tiling ripple normal map.
  */
 
-/** Smooth value noise on a grid that wraps every `period` cells (tileable). */
-function valueNoise(random: () => number, period: number): (x: number, y: number) => number {
-  const grid = Array.from({ length: period * period }, () => random());
-  const at = (i: number, j: number) =>
-    grid[(((j % period) + period) % period) * period + (((i % period) + period) % period)] ?? 0;
-  const fade = (t: number) => t * t * (3 - 2 * t);
-  return (x, y) => {
-    const i = Math.floor(x);
-    const j = Math.floor(y);
-    const u = fade(x - i);
-    const v = fade(y - j);
-    const a = at(i, j) + (at(i + 1, j) - at(i, j)) * u;
-    const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
-    return a + (b - a) * v;
-  };
-}
-
 /**
- * The cloud patches (M18): an equirectangular RGBA texture, white, whose alpha is the cloud
- * amount (0 below the horizon). The sky dome (`skyDome.ts`) colours and places it.
+ * The clouds (M18; puffy since the look pass): an equirectangular RGBA texture. Alpha is the cloud
+ * amount (0 below the horizon), red how brightly it is lit (white tops, shaded flat bases). Each
+ * cloud is a heap of round puffs on a level base; far ones lie low and small. The sky dome
+ * (`skyDome.ts`) colours and places it.
  */
 export function cloudTexture(): THREE.DataTexture {
-  const { width, height } = SCENE.sky;
+  const { width, height, clouds } = SCENE.sky;
   const random = seededRandom(2018);
-  const octaves = [8, 16, 32].map((period, k) => ({
-    period,
-    amplitude: 1 / (k + 1),
-    noise: valueNoise(random, period),
-  }));
-  const weight = octaves.reduce((sum, o) => sum + o.amplitude, 0);
-  const data = new Uint8Array(width * height * 4);
-  data.fill(255);
-  for (let y = 0; y < height; y += 1) {
-    // Row 0 is the bottom of the texture (straight down), the last row straight up.
-    const elevation = ((y + 0.5) / height - 0.5) * Math.PI;
-    const v = elevation / (Math.PI / 2);
-    for (let x = 0; x < width; x += 1) {
-      let alpha = 0;
-      if (elevation > 0) {
-        const u = (x + 0.5) / width;
-        let n = 0;
-        // Stretched along the horizon, so clouds near it look flatter.
-        for (const o of octaves) n += o.amplitude * o.noise(u * o.period, v * o.period * 0.5);
-        alpha = THREE.MathUtils.smoothstep(n / weight, 0.5, 0.72);
+  const alpha = new Float32Array(width * height);
+  const light = new Float32Array(width * height);
+  /** The puffs' light is a mean that leans strongly to the nearest one: round forms, no creases. */
+  const weight = new Float32Array(width * height);
+  const perRad = width / (2 * Math.PI);
+  for (let n = 0; n < clouds.count; n += 1) {
+    // Low clouds are far away: smaller and flatter; a few big ones stand higher up.
+    const high = Math.pow(random(), 1.8);
+    const baseEl = clouds.lowestRad + high * clouds.spreadRad;
+    const size = clouds.sizeRad * (0.35 + 0.9 * high) * (0.7 + 0.6 * random());
+    const azimuth = ((n + 0.7 * random()) / clouds.count) * 2 * Math.PI;
+    const puffs = 7 + Math.floor(random() * 8);
+    const cosEl = Math.cos(baseEl);
+    for (let k = 0; k < puffs; k += 1) {
+      // Along the base −1 … 1; the heap is highest near its middle.
+      const along = -1 + (2 * (k + 0.2 + 0.6 * random())) / puffs;
+      const heap = Math.sqrt(Math.max(0, 1 - along * along));
+      const radius = size * (0.16 + 0.3 * heap * (0.6 + 0.4 * random()));
+      const el = baseEl + radius * 0.35 + size * 0.42 * heap * random();
+      const az = azimuth + (along * size) / cosEl;
+      const cx = az * perRad;
+      const cy = (el / Math.PI + 0.5) * height;
+      const ry = radius * perRad;
+      const rx = ry / cosEl;
+      const baseY = (baseEl / Math.PI + 0.5) * height;
+      const depth = random() * 0.35;
+      for (let y = Math.max(Math.ceil(height / 2), Math.floor(cy - ry)); y <= cy + ry; y += 1) {
+        if (y >= height) break;
+        for (let x = Math.floor(cx - rx); x <= cx + rx; x += 1) {
+          const dx = (x + 0.5 - cx) / rx;
+          const dy = (y + 0.5 - cy) / ry;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= 1) continue;
+          const stand = Math.sqrt(1 - d2);
+          // A level, soft base.
+          const base = THREE.MathUtils.smoothstep(y - baseY, -0.5, Math.max(2, ry * 0.35));
+          const amount = THREE.MathUtils.smoothstep(stand, 0.05, 0.75) * base;
+          const i = y * width + (((x % width) + width) % width);
+          alpha[i] = 1 - (1 - (alpha[i] ?? 0)) * (1 - amount);
+          if (amount > 0) {
+            const lit = 0.6 + 0.34 * dy + 0.14 * stand + 0.16 * Math.min(1, (y - baseY) / (3 * ry));
+            const w = amount * amount * Math.exp(7 * (stand + depth));
+            light[i] = (light[i] ?? 0) + Math.min(1, lit) * w;
+            weight[i] = (weight[i] ?? 0) + w;
+          }
+        }
       }
-      data[(y * width + x) * 4 + 3] = Math.round(alpha * 255);
     }
+  }
+  const data = new Uint8Array(width * height * 4);
+  for (let i = 0; i < width * height; i += 1) {
+    const value = Math.round(
+      255 * Math.min(1, Math.max(0, (light[i] ?? 0) / Math.max(weight[i] ?? 0, 1e-6))),
+    );
+    data[i * 4] = value;
+    data[i * 4 + 1] = value;
+    data[i * 4 + 2] = value;
+    data[i * 4 + 3] = Math.round(255 * (alpha[i] ?? 0));
   }
   const texture = new THREE.DataTexture(data, width, height);
   texture.colorSpace = THREE.NoColorSpace;

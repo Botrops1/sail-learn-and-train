@@ -243,7 +243,7 @@ describe('URL state (PHASE1_SPEC 9.2)', () => {
   it('PR 152: labels in 3D are off by default in Realistic ropes and follow the link', () => {
     expect(parseUrlState('?mode=realistic').settings.labels).toBe(false);
     expect(parseUrlState('?mode=realistic&lb=1').settings.labels).toBe(true);
-    expect(parseUrlState('?mode=easy').settings.labels).toBe(true);
+    expect(parseUrlState('?mode=easy').settings.labels).toBe(false);
     const realistic = parseUrlState('?mode=realistic');
     expect(serializeUrlState(realistic)).not.toContain('lb=');
     const shown = { ...realistic, settings: { ...realistic.settings, labels: true } };
@@ -251,16 +251,16 @@ describe('URL state (PHASE1_SPEC 9.2)', () => {
     expect(parseUrlState(serializeUrlState(shown)).settings.labels).toBe(true);
   });
 
-  it('M5: labels in 3D (lb) are on by default (owner, PR #19) and written only when off', () => {
-    expect(parseUrlState('').settings.labels).toBe(true);
+  it('labels in 3D (lb) are off by default (owner, PR 344) and written only when on', () => {
+    expect(parseUrlState('').settings.labels).toBe(false);
     expect(parseUrlState('?lb=1').settings.labels).toBe(true);
     expect(parseUrlState('?lb=0').settings.labels).toBe(false);
-    expect(parseUrlState('?lb=yes').settings.labels).toBe(true);
-    const off = initialState({ settings: { labels: false }, boat: AT_6_8_KN, sea: 'coastal' });
-    expect(serializeUrlState(off)).toBe(
-      `?v=1&${DEFAULT_CONTROLS_QUERY}&cam=side-port&step=5&detail=high&lb=0&${DEFAULT_BOAT_QUERY}`,
+    expect(parseUrlState('?lb=yes').settings.labels).toBe(false);
+    const on = initialState({ settings: { labels: true }, boat: AT_6_8_KN, sea: 'coastal' });
+    expect(serializeUrlState(on)).toBe(
+      `?v=1&${DEFAULT_CONTROLS_QUERY}&cam=side-port&step=5&detail=high&lb=1&${DEFAULT_BOAT_QUERY}`,
     );
-    expect(parseUrlState(serializeUrlState(off))).toEqual(off);
+    expect(parseUrlState(serializeUrlState(on))).toEqual(on);
     expect(serializeUrlState(initialState())).not.toContain('lb=');
   });
 });
@@ -527,8 +527,8 @@ describe('M17: the clock (clk, clock)', () => {
     const off = parseUrlState('?mm=0', 'low');
     expect(off.settings.miniMap).toBe(false);
     expect(serializeUrlState(off)).toContain('&detail=low&mm=0');
-    const both = parseUrlState('?mm=0&lb=0', 'low');
-    expect(serializeUrlState(both)).toContain('&detail=low&lb=0&mm=0');
+    const both = parseUrlState('?mm=0&lb=1', 'low');
+    expect(serializeUrlState(both)).toContain('&detail=low&lb=1&mm=0');
     const on = parseUrlState('?', 'low');
     expect(on.settings.miniMap).toBe(true);
     expect(serializeUrlState(on)).not.toContain('mm=');

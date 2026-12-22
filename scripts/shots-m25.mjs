@@ -216,8 +216,8 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('debug-overlay').isVisible(),
       'overlay hidden',
     );
-    await page.locator('#labels-toggle').uncheck();
-    await linkHas('Labels off → lb=0', page, ['lb=0']);
+    await page.locator('#labels-toggle').check();
+    await linkHas('Labels on → lb=1', page, ['lb=1']);
     await context.close();
 
     const selected = await openPage(foldable, 'm25 settings escape', '?wd=60&ws=12&sel=part_boom');

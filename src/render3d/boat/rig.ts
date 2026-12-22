@@ -215,6 +215,20 @@ function buildBoom(materials: BoatMaterials, segments: number): THREE.Group {
       ],
     ),
   );
+  // Dark end fittings, a little wider than the boom.
+  const cap = boat.modelDetail.boomEndCap;
+  pivot.add(
+    partMesh(
+      'part_boom',
+      [cap.lengthM / 2, boom.length - cap.lengthM / 2].map((x) =>
+        new THREE.CylinderGeometry(0.5, 0.5, cap.lengthM, segments, 1)
+          .scale(section.height * cap.widthShare, 1, section.width * cap.widthShare)
+          .rotateZ(Math.PI / 2)
+          .translate(-x, 0, 0),
+      ),
+      materials.dark,
+    ),
+  );
   const spacing = boat.modelDetail.mainsheetBoomBlockSpacing;
   const blocks: Vec3[] = mainsheetBlocks().offsets.map((k) => [
     -mainsheet.boomDistance + k * spacing,

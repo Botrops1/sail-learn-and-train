@@ -30,11 +30,13 @@ import { PANEL_AT_REST, type PanelReadings } from '../../model/helmPanel';
 import type { Vec3 } from '../../model/vec3';
 import { buildThrusters } from './thrusters';
 import { buildHull } from './hull';
+import { createDeckShade } from './deckShade';
 import { createMaterials } from './materials';
 import { buildMooringFittings } from './mooringFittings';
 import { buildRig } from './rig';
 import { buildRopes, type RopeStats, type RopeView } from './ropes';
 import { buildSmallFittings } from './smallFittings';
+import { buildLivery } from './livery';
 import { buildSailMesh } from './sailMesh';
 import { buildTelltales } from './telltales';
 import { buildWinchHandle } from './winchHandle';
@@ -42,9 +44,31 @@ import { buildPictures } from '../pictures';
 import type { PictureId } from '../../model/pictures';
 import type { HandlePose } from '../../model/handlePose';
 import { blanketFactor, NO_DAMAGE, type SailDamage } from '../../model/trim';
+import { SCENE } from '../sceneConfig';
 
 /** A fully rigged gennaker: what the meshes are built for (the parts it does not draw are hidden). */
 const RIGGED: GennakerSetup = { stage: 4, side: 1, crossS: 0, crossFromDeg: 0 };
+
+/** At Low detail only these parts cast the sun's shadow, and of them only the thicker pieces (`castsAtLow`). */
+const LOW_CASTERS: ReadonlySet<string> = new Set([
+  'part_hull',
+  'part_coachroof',
+  'part_cockpit',
+  'part_mast',
+  'part_boom',
+  'fit_sprayhood',
+  'sail_main',
+  'sail_jib',
+]);
+
+/** Flat floors and thin trims cost a draw call each and add nothing to the shadow of the shape they sit on. */
+function castsAtLow(mesh: THREE.Mesh, id: string): boolean {
+  if (!LOW_CASTERS.has(id)) return false;
+  if (id.startsWith('sail_')) return true;
+  mesh.geometry.computeBoundingBox();
+  const size = mesh.geometry.boundingBox?.getSize(new THREE.Vector3());
+  return !!size && Math.min(size.x, size.y, size.z) >= SCENE.shadows.minThicknessLow;
+}
 
 /** What the viewer asks to see besides the boat as the rig solves it (M109, M110). */
 export interface BoatView {
@@ -107,6 +131,10 @@ export interface BoatModel {
   setCaptain(placement: CaptainPlacement, hidden: boolean, t: number, dt: number): void;
   /** M116: the captain (the dinghy's sailor) moves into `frame` (a group that is not rolled, for a capsize) or, with null, back onto the boat. */
   setCaptainFrame(frame: THREE.Object3D | null): void;
+  /** Once a frame, after the boat has been placed: the soft shade in its corners moves with it. */
+  followShade(): void;
+  /** Frees what the meshes do not hold themselves. */
+  dispose(): void;
 }
 
 /**
@@ -120,7 +148,8 @@ export function buildBoat(
   rig: RigState = initialRig(controls),
   detail: Detail = 'high',
 ): BoatModel {
-  const materials = createMaterials(detail);
+  const shade = createDeckShade(boat.dinghy?.cockpit.floorY ?? boat.deck.cockpit.soleY);
+  const materials = createMaterials(detail, shade);
   const root = new THREE.Group();
   root.name = 'boat';
   const dinghy = isDinghy() ? buildDinghyParts(materials) : null;
@@ -155,6 +184,9 @@ export function buildBoat(
     : { objects: [], update: () => undefined };
   const windex = buildWindex(materials);
   const telltales = buildTelltales(materials);
+  const livery = hasFeature('cabin')
+    ? buildLivery(materials, detail)
+    : { objects: [], update: () => undefined };
   const fenders = hasFeature('harbour')
     ? buildFenders(materials, detail)
     : { objects: [], setOut: () => undefined };
@@ -200,6 +232,7 @@ export function buildBoat(
     ...gennakerParts.objects,
     ...pictures.objects,
     windex.pivot,
+    ...livery.objects,
     ...telltales.objects,
   );
 
@@ -263,6 +296,7 @@ export function buildBoat(
     }
     pictures.update(view.picture, next.wind.awaDeg, view.travellerCarPct ?? 0);
     windex.update(next.wind.awaDeg);
+    livery.update(next.wind.awaDeg, next.wind.awsKn, next.timeS);
     // Wheel and rudder (PHASE1_SPEC 6.1, 4): + = rudder's back edge to starboard (a turn
     // around y), wheels turned clockwise as seen from behind them (a turn around x).
     rudderPivot.rotation.y = (next.applied.rudder * Math.PI) / 180;
@@ -282,12 +316,15 @@ export function buildBoat(
     if (partId === 'fit_anchor') anchorMeshes.push(object);
     if (partId === 'fit_mainsheet_deck_blocks') deckBlockMeshes.push(object);
   });
-  // Sun shadows (drawn at high detail only): everything casts; thin ropes and see-through
-  // windows do not catch shadows.
+  shade.bake(root);
+  // Sun shadows: everything casts at High; at Low only the big shapes do (fewer drawn meshes, for
+  // phones). Thin ropes and see-through windows do not catch shadows.
   root.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     const id = (object.userData as { partId?: string }).partId ?? '';
-    object.castShadow = !object.material.transparent || id.startsWith('sail_');
+    object.castShadow =
+      (!object.material.transparent || id.startsWith('sail_')) &&
+      (detail === 'high' || castsAtLow(object, id));
     object.receiveShadow = !id.startsWith('rope_') && !object.material.transparent;
   });
   // The captain joins after the shadow pass above, which would give his tap area shadows. On the
@@ -318,6 +355,8 @@ export function buildBoat(
       const parent = frame ?? root;
       if (captain.object.parent !== parent) parent.add(captain.object);
     },
+    followShade: () => shade.follow(root),
+    dispose: shade.dispose,
     setAnchorStowed: (stowed) => {
       for (const mesh of anchorMeshes) mesh.visible = stowed;
     },

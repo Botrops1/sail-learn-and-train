@@ -61,7 +61,7 @@ function hatches(materials: BoatMaterials, data: BoatData): THREE.Object3D[] {
   const hits: Vec3[] = [];
   for (const hatch of hatchBoxes(data)) {
     for (const bar of hatch.frame) {
-      frames.push(roundedBoxAt(bar.centre, bar.size, SCENE.smallFittings.hatchEdgeM, 'high'));
+      frames.push(roundedBoxAt(bar.centre, bar.size, SCENE.smallFittings.hatchEdgeM, 'high', 2));
     }
     const lid = new THREE.BoxGeometry(...hatch.lid.size);
     lid.translate(...hatch.lid.centre);
@@ -86,6 +86,23 @@ function portlights(materials: BoatMaterials, data: BoatData): THREE.Object3D {
   for (const light of data.deckFittings.portlights.list) {
     for (const side of [1, -1] as const) {
       const [top, bottom] = portlightGrid(light, side, data);
+      // Rounded ends: each column draws in towards the middle of the window's height.
+      const round = data.deckFittings.portlights.heightM / 2;
+      for (let k = 0; k <= columns; k += 1) {
+        const a = top[k] as Vec3;
+        const b = bottom[k] as Vec3;
+        const fromEnd = Math.min(round, light.lengthM / 2 - Math.abs(a[0] - light.x));
+        const open = Math.sqrt(Math.max(0, 1 - Math.pow(1 - fromEnd / round, 2)));
+        const drawn = (p: Vec3, q: Vec3): Vec3 => {
+          const share = (1 + open) / 2;
+          return [
+            p[0] * share + q[0] * (1 - share),
+            p[1] * share + q[1] * (1 - share),
+            p[2] * share + q[2] * (1 - share),
+          ];
+        };
+        [top[k], bottom[k]] = [drawn(a, b), drawn(b, a)];
+      }
       for (let k = 0; k < columns; k += 1) {
         const t0 = top[k] as Vec3;
         const t1 = top[k + 1] as Vec3;
@@ -105,7 +122,7 @@ function portlights(materials: BoatMaterials, data: BoatData): THREE.Object3D {
       hits.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
     }
   }
-  return smallPartMesh('fit_portlight', [triangles(positions)], materials.glass, hits);
+  return smallPartMesh('fit_portlight', [triangles(positions)], materials.window, hits);
 }
 
 /** A radial gradient from a typed array (no canvas, so it builds in Node): alpha falls linearly to 0 at the edge circle. */

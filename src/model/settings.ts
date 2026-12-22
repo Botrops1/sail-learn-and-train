@@ -92,8 +92,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   debug: false,
   detail: 'high',
   ropesMode: 'easy',
-  /** On by default (owner, PR #19). */
-  labels: true,
+  /** Off by default in every mode (owner, PR 344; on in Easy before, PR #19). */
+  labels: false,
   timeScale: 1,
   timeBar: true,
   clock: true,
@@ -115,27 +115,16 @@ export function isStepSize(value: number): value is StepSize {
 }
 
 /**
- * Whether the names over the parts show by default in a ropes mode (owner, PR 152): on in Easy,
- * off in Realistic, where the 3D view is full of real hardware. A link or a setting can differ.
- * M80: off in Exercises mode (`appMode` is the app's mode id as a string: `src/model` does not import app code).
+ * The settings after the ropes mode changed. Entering Realistic hides the labels (owner, PR 152:
+ * its 3D view is full of real hardware); otherwise a choice made in Settings stays.
  */
-export function defaultLabels(ropes: RopesMode, appMode: string = 'easy'): boolean {
-  // M80 (owner): the 3D names are off in Exercises mode, whatever the ropes mode.
-  if (appMode === 'exercise') return false;
-  return ropes !== 'realistic';
-}
-
-/**
- * The settings after the ropes mode changed: the labels follow the new mode's default, so
- * entering Realistic hides them (owner, PR 152). The same mode changes nothing.
- */
-export function withRopesMode(
-  settings: Settings,
-  ropes: RopesMode,
-  appMode: string = 'easy',
-): Settings {
+export function withRopesMode(settings: Settings, ropes: RopesMode): Settings {
   if (ropes === settings.ropesMode) return settings;
-  return { ...settings, ropesMode: ropes, labels: defaultLabels(ropes, appMode) };
+  return {
+    ...settings,
+    ropesMode: ropes,
+    labels: ropes === 'realistic' ? DEFAULT_SETTINGS.labels : settings.labels,
+  };
 }
 
 export function isRopesMode(value: string): value is RopesMode {

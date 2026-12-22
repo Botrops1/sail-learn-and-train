@@ -78,8 +78,8 @@ describe('store', () => {
     expect(store.getState().settings.ropesMode).toBe('easy');
   });
 
-  it('PR 152: the labels in 3D follow the ropes mode: Realistic hides them, Easy shows them', () => {
-    const store = createStore(initialState());
+  it('PR 152: entering Realistic hides the labels in 3D; a choice made there stays', () => {
+    const store = createStore(initialState({ settings: { labels: true } }));
     store.dispatch({ type: 'setRopesMode', mode: 'realistic' });
     expect(store.getState().settings.labels).toBe(false);
     store.dispatch({ type: 'setLabels', labels: true });
@@ -89,12 +89,12 @@ describe('store', () => {
     expect(store.getState().settings.labels).toBe(true);
   });
 
-  it('M5: setLabels turns the labels in 3D off and on; Reset turns them on again', () => {
+  it('M5: setLabels turns the labels in 3D on; Reset turns them off again', () => {
     const store = createStore(initialState());
-    store.dispatch({ type: 'setLabels', labels: false });
-    expect(store.getState().settings).toEqual({ ...initialState().settings, labels: false });
+    store.dispatch({ type: 'setLabels', labels: true });
+    expect(store.getState().settings).toEqual({ ...initialState().settings, labels: true });
     store.dispatch({ type: 'reset' });
-    expect(store.getState().settings.labels).toBe(true);
+    expect(store.getState().settings.labels).toBe(false);
   });
 
   it('reset brings controls, camera, selection and settings back to the defaults (debug and detail stay)', () => {

@@ -914,10 +914,7 @@ async function liveGeneralChecks() {
   const c = 'ms=30&js=30&vg=50&tl=100&mf=100&jf=100&rd=0&wd=60&ws=12';
   await setCamera(page, 'top');
   // The phone-sized screen starts at low detail (M3b).
-  await expectUrl(
-    'Top button',
-    `?v=1&${c}&cam=top&step=5&detail=low&lb=0&mm=0&held=1&sea=flat&clock=0`,
-  );
+  await expectUrl('Top button', `?v=1&${c}&cam=top&step=5&detail=low&mm=0&held=1&sea=flat&clock=0`);
   const canvas = await page.locator('canvas.scene-canvas').boundingBox();
   const cx = canvas.x + canvas.width / 2;
   const cy = canvas.y + canvas.height / 3;
@@ -925,7 +922,7 @@ async function liveGeneralChecks() {
   await page.mouse.down();
   for (let i = 1; i <= 10; i += 1) await page.mouse.move(cx + i * 15, cy + i * 4);
   await page.mouse.up();
-  await expectUrl('drag', `?v=1&${c}&cam=free&step=5&detail=low&lb=0&mm=0&held=1&sea=flat&clock=0`);
+  await expectUrl('drag', `?v=1&${c}&cam=free&step=5&detail=low&mm=0&held=1&sea=flat&clock=0`);
   // The camera is set before the settings open (the card covers part of the view).
   await setCamera(page, 'side-starboard');
   await openSettings(page);
@@ -933,13 +930,13 @@ async function liveGeneralChecks() {
   await page.getByText('Debug overlay', { exact: true }).click();
   await expectUrl(
     'View tab',
-    `?v=1&${c}&cam=side-starboard&step=1&detail=low&lb=0&mm=0&held=1&sea=flat&clock=0&debug=1`,
+    `?v=1&${c}&cam=side-starboard&step=1&detail=low&mm=0&held=1&sea=flat&clock=0&debug=1`,
   );
   // Detail: High rebuilds the boat with shadows and reflections; the overlay says so.
   await page.getByText('High', { exact: true }).click();
   await expectUrl(
     'Detail high',
-    `?v=1&${c}&cam=side-starboard&step=1&detail=high&lb=0&mm=0&held=1&sea=flat&clock=0&debug=1`,
+    `?v=1&${c}&cam=side-starboard&step=1&detail=high&mm=0&held=1&sea=flat&clock=0&debug=1`,
   );
   await page.waitForTimeout(1500);
   const overlay = await page.getByTestId('debug-overlay').innerText();
@@ -952,7 +949,7 @@ async function liveGeneralChecks() {
   await page.getByText('Low', { exact: true }).click();
   await expectUrl(
     'Detail low',
-    `?v=1&${c}&cam=side-starboard&step=1&detail=low&lb=0&mm=0&held=1&sea=flat&clock=0&debug=1`,
+    `?v=1&${c}&cam=side-starboard&step=1&detail=low&mm=0&held=1&sea=flat&clock=0&debug=1`,
   );
   await closeSettings(page);
   await context.close();

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { SailGrid } from '../../model/sailShape';
 import type { Vec3 } from '../../model/vec3';
+import { SCENE } from '../sceneConfig';
 import type { BoatMaterials } from './materials';
 import { partMesh, type PartUserData, type PickSegment } from './parts';
 
@@ -39,9 +40,17 @@ export function buildSailMesh(
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  // What the cloth's marks are placed by (shading.ts): metres from the leech along the row, metres
+  // above the foot, and metres above the emblem's height.
+  const cloth = new Float32Array((rows + 1) * (columns + 1) * 3);
+  geometry.setAttribute('cloth', new THREE.BufferAttribute(cloth, 3));
   geometry.setIndex(indices);
 
-  const mesh = partMesh(partId, [geometry], materials.sail);
+  const mesh = partMesh(
+    partId,
+    [geometry],
+    partId === 'sail_jib' ? materials.sailJib : materials.sailMain,
+  );
   // Draw sails after the opaque boat so the see-through edge blends correctly.
   mesh.renderOrder = 1;
 
@@ -53,6 +62,21 @@ export function buildSailMesh(
       uvs[k * 2] = (k % (columns + 1)) / columns;
       uvs[k * 2 + 1] = p[1];
     });
+    const footY = at(points, 0, columns)[1];
+    const emblemY =
+      footY + (at(points, rows, columns)[1] - footY) * SCENE.boat.emblem3d.heightShare;
+    for (let i = 0; i <= rows; i += 1) {
+      let fromLeech = 0;
+      for (let j = columns; j >= 0; j -= 1) {
+        const p = at(points, i, j);
+        if (j < columns) {
+          const q = at(points, i, j + 1);
+          fromLeech += Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        }
+        cloth.set([fromLeech, p[1] - footY, p[1] - emblemY], (i * (columns + 1) + j) * 3);
+      }
+    }
+    geometry.getAttribute('cloth').needsUpdate = true;
     geometry.getAttribute('position').needsUpdate = true;
     geometry.getAttribute('uv').needsUpdate = true;
     geometry.computeVertexNormals();

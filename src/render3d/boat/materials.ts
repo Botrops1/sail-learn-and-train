@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { boat } from '../../model/boat';
 import type { Detail } from '../../model/settings';
+import { sheerAt } from '../../model/hullShape';
 import { SCENE } from '../sceneConfig';
+import { createDeckShade, type DeckShade } from './deckShade';
+import { addShading, type Finish } from './shading';
 import { nonSlipTexture, sailSeamTexture, teakTexture } from './textures';
 
 /**
@@ -41,8 +44,15 @@ export interface BoatMaterials {
   /** M61: the wheel a rope runs on inside a block. */
   sheave: THREE.Material;
   fabric: THREE.Material;
+  /** The seats' cushions. */
+  cushion: THREE.Material;
+  /** Dark, shiny windows in the hull and the cabin's side. */
+  window: THREE.Material;
   glass: THREE.Material;
+  /** Sailcloth without marks (the gennaker's bag and sock), the mainsail's and the jib's. */
   sail: THREE.Material;
+  sailMain: THREE.Material;
+  sailJib: THREE.Material;
   /** Telltale ribbons on the port (red) and starboard (green) face of a sail, and a torn sail's tear (M9). */
   telltalePort: THREE.Material;
   telltaleStarboard: THREE.Material;
@@ -77,13 +87,49 @@ function tiled(texture: THREE.Texture, u: number, v: number): THREE.Texture {
   return copy;
 }
 
-export function createMaterials(detail: Detail = 'high'): BoatMaterials {
+/** The deck edge's height as a + b·x + c·x² (least squares over the hull's length). */
+function sheerCurve(): [number, number, number] {
+  const { stemX, transomX } = boat.hull;
+  const steps = 24;
+  // Normal equations of the fit, solved by elimination.
+  const rows = [0, 1, 2].map(() => [0, 0, 0, 0]);
+  for (let i = 0; i <= steps; i += 1) {
+    const x = transomX + ((stemX - transomX) * i) / steps;
+    const powers = [1, x, x * x];
+    rows.forEach((row, j) => {
+      const p = powers[j] ?? 0;
+      powers.forEach((q, k) => (row[k] = (row[k] ?? 0) + p * q));
+      row[3] = (row[3] ?? 0) + p * sheerAt(x);
+    });
+  }
+  for (let j = 0; j < 3; j += 1) {
+    const pivot = rows[j] as number[];
+    const d = pivot[j] || 1;
+    for (let k = j; k < 4; k += 1) pivot[k] = (pivot[k] ?? 0) / d;
+    rows.forEach((row, i) => {
+      if (i === j) return;
+      const f = row[j] ?? 0;
+      for (let k = j; k < 4; k += 1) row[k] = (row[k] ?? 0) - f * (pivot[k] ?? 0);
+    });
+  }
+  return rows.map((row) => row[3] ?? 0) as [number, number, number];
+}
+
+export function createMaterials(
+  detail: Detail = 'high',
+  shade: DeckShade = createDeckShade(boat.dinghy?.cockpit.floorY ?? boat.deck.cockpit.soleY),
+): BoatMaterials {
   const c = SCENE.boat;
   const tex = SCENE.textures;
   const high = detail === 'high';
   // Double-sided: hull, deck and sails are open surfaces; three.js flips the normal for back
   // faces, so lighting stays right whichever side is seen.
-  const make = (look: Look): THREE.Material => {
+  const make = (look: Look, finish: Finish = 'plain', options = {}): THREE.Material => {
+    const material = plain(look);
+    addShading(material, shade, finish, options);
+    return material;
+  };
+  const plain = (look: Look): THREE.Material => {
     const common = {
       color: look.color,
       side: THREE.DoubleSide,
@@ -107,8 +153,18 @@ export function createMaterials(detail: Detail = 'high'): BoatMaterials {
       : new THREE.MeshStandardMaterial(standard);
   };
 
-  const hull = make({ color: c.hull, roughness: 0.3, clearcoat: 1 });
-  addWaterlineBands(hull);
+  const hull = make({ color: c.hull, roughness: 0.35, clearcoat: 1 }, 'hull', {
+    paint: { sheer: sheerCurve() },
+  });
+  const cloth: Look = {
+    color: c.sail,
+    roughness: 0.85,
+    map: tiled(sailSeamTexture(), 1, boat.modelDetail.sailPanelHeightM),
+    transparent: true,
+    opacity: c.sailOpacity,
+  };
+  const e = c.emblem3d;
+  const foot = boat.sails.main.footLength;
   const nonSlip = tiled(nonSlipTexture(), tex.nonSlip.tileM, tex.nonSlip.tileM);
   return {
     hull,
@@ -129,13 +185,15 @@ export function createMaterials(detail: Detail = 'high'): BoatMaterials {
     spar: make({ color: c.spar, roughness: 0.32, metalness: 0.75 }),
     spreader: make({ color: c.spreader, roughness: 0.4, metalness: 0.5 }),
     wire: make({ color: c.wire, roughness: 0.3, metalness: 0.9 }),
-    fitting: make({ color: c.fitting, roughness: 0.18, metalness: 1 }),
-    chrome: make({ color: c.chrome, roughness: 0.08, metalness: 1 }),
+    fitting: make({ color: c.fitting, roughness: 0.22, metalness: 0.72 }),
+    chrome: make({ color: c.chrome, roughness: 0.1, metalness: 0.85 }),
     leather: make({ color: c.leather, roughness: 0.85 }),
     gearboxPlate: make({ color: c.gearboxPlate, roughness: 0.5 }),
     block: make({ color: c.block, roughness: 0.5 }),
     sheave: make({ color: c.sheave, roughness: 0.55 }),
     fabric: make({ color: c.fabric, roughness: 0.9 }),
+    cushion: make({ color: c.cushion, roughness: 0.95 }),
+    window: make({ color: c.window, roughness: 0.12, clearcoat: 1 }),
     glass: make({
       color: c.glass,
       roughness: 0.05,
@@ -143,12 +201,17 @@ export function createMaterials(detail: Detail = 'high'): BoatMaterials {
       opacity: c.glassOpacity,
       depthWrite: false,
     }),
-    sail: make({
-      color: c.sail,
-      roughness: 0.85,
-      map: tiled(sailSeamTexture(), 1, boat.modelDetail.sailPanelHeightM),
-      transparent: true,
-      opacity: c.sailOpacity,
+    sail: make(cloth, 'sail'),
+    sailMain: make(cloth, 'sail', {
+      marks: {
+        stripM: 0,
+        strip: 0,
+        emblemFromLeechM: foot * (1 - e.heightShare) * e.fromLeechShare,
+        emblemRadiusM: Math.min(e.radiusM, foot * 0.16),
+      },
+    }),
+    sailJib: make(cloth, 'sail', {
+      marks: { stripM: c.jibStripM, strip: 1, emblemFromLeechM: 0, emblemRadiusM: 0 },
     }),
     telltalePort: make({ color: SCENE.telltales.portColor, roughness: 0.9 }),
     telltaleStarboard: make({ color: SCENE.telltales.starboardColor, roughness: 0.9 }),
@@ -164,42 +227,4 @@ export function createMaterials(detail: Detail = 'high'): BoatMaterials {
       depthWrite: false,
     }),
   };
-}
-
-/**
- * Anti-fouling below the waterline and a thin boot stripe just above it, drawn by height in
- * the shader (sharp edges whatever the hull's triangles). The boat's frame is the scene's,
- * so the object's y is the height above the waterline.
- */
-function addWaterlineBands(material: THREE.Material): void {
-  const w = SCENE.boat.waterline;
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.antifoulColor = { value: new THREE.Color(w.antifouling) };
-    shader.uniforms.stripeColor = { value: new THREE.Color(w.stripe) };
-    shader.uniforms.antifoulTop = { value: w.antifoulingTopY };
-    shader.uniforms.stripeTop = { value: w.stripeTopY };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vBoatY;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBoatY = transformed.y;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying float vBoatY;
-uniform vec3 antifoulColor;
-uniform vec3 stripeColor;
-uniform float antifoulTop;
-uniform float stripeTop;`,
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-float edge = fwidth(vBoatY) + 1e-4;
-float aboveAntifoul = smoothstep(antifoulTop - edge, antifoulTop + edge, vBoatY);
-float belowStripeTop = 1.0 - smoothstep(stripeTop - edge, stripeTop + edge, vBoatY);
-diffuseColor.rgb = mix(antifoulColor, diffuseColor.rgb, aboveAntifoul);
-diffuseColor.rgb = mix(diffuseColor.rgb, stripeColor, aboveAntifoul * belowStripeTop);`,
-      );
-  };
-  material.customProgramCacheKey = () => 'hull-waterline-bands';
 }

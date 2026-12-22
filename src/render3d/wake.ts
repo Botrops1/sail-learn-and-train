@@ -5,6 +5,7 @@ import { boatToMap, mapToBoat } from '../model/mapFrame';
 import type { BoatState } from '../model/motion';
 import { requirePartId } from '../model/registry';
 import { SCENE } from './sceneConfig';
+import { addWakeShading, WATER_PERIOD_M } from './waterShading';
 
 const DEG = Math.PI / 180;
 
@@ -39,6 +40,12 @@ export function buildWake(): Wake {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  // Where the foam's pattern is taken from: the map position (so it lies still on the water) and
+  // the place across the ribbon.
+  const mapM = new Float32Array(vertexCount * 2);
+  const across = new Float32Array(vertexCount);
+  geometry.setAttribute('mapM', new THREE.BufferAttribute(mapM, 2));
+  geometry.setAttribute('side', new THREE.BufferAttribute(across, 1));
   const index: number[] = [];
   for (let i = 0; i < w.maxPoints; i += 1) {
     const a = i * 2;
@@ -52,6 +59,7 @@ export function buildWake(): Wake {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  addWakeShading(material);
   const object = new THREE.Mesh(geometry, material);
   object.userData.partId = requirePartId('env_wake');
   object.frustumCulled = false;
@@ -95,6 +103,9 @@ export function buildWake(): Wake {
       const local = chain.map((p) =>
         mapToBoat(p.eastM - state.eastM, p.northM - state.northM, state.headingDeg),
       );
+      // Whole periods are taken off, so the numbers stay small and the pattern does not jump.
+      const eastBase = Math.round(state.eastM / WATER_PERIOD_M) * WATER_PERIOD_M;
+      const northBase = Math.round(state.northM / WATER_PERIOD_M) * WATER_PERIOD_M;
       chain.forEach((p, i) => {
         const age = Math.max(0, timeS - p.timeS);
         const before = local[Math.max(0, i - 1)] ?? [0, 0];
@@ -107,7 +118,9 @@ export function buildWake(): Wake {
         dz /= len;
         // Perpendicular to the track, in the plane.
         const half = w.baseHalfWidthM + w.widthPerS * age;
-        const alpha = strength * Math.max(0, 1 - age / w.lifeS) * w.opacity;
+        // It starts thin, so there is no straight front edge at the transom.
+        const alpha =
+          (i === 0 ? w.startShare : 1) * strength * Math.max(0, 1 - age / w.lifeS) * w.opacity;
         for (const [side, offset] of [
           [-1, 0],
           [1, 1],
@@ -119,6 +132,8 @@ export function buildWake(): Wake {
           const [dEast, dNorth] = boatToMap(x, z, state.headingDeg);
           positions.set([x, w.y + heightAt(dEast, dNorth), z], v * 3);
           colors.set([1, 1, 1, alpha], v * 4);
+          mapM.set([state.eastM - eastBase + dEast, state.northM - northBase + dNorth], v * 2);
+          across[v] = side;
         }
       });
       // Collapse the unused tail of the strip.
@@ -130,6 +145,8 @@ export function buildWake(): Wake {
       }
       geometry.getAttribute('position').needsUpdate = true;
       geometry.getAttribute('color').needsUpdate = true;
+      geometry.getAttribute('mapM').needsUpdate = true;
+      geometry.getAttribute('side').needsUpdate = true;
       object.visible = true;
     },
   };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState } from '../app/store';
-import { smoothstep } from '../model/angles';
+import { mpsToKn, smoothstep } from '../model/angles';
 import { boat } from '../model/boat';
 import { modulo } from '../model/mapFrame';
 import { requirePartId } from '../model/registry';
@@ -16,6 +16,8 @@ import {
   type GustProfile,
 } from '../model/windOnWater';
 import { SCENE } from './sceneConfig';
+import type { WaterMirror } from './waterMirror';
+import { addWaterShading, WATER_PERIOD_M, waterUniforms } from './waterShading';
 
 export interface WaterSurface {
   /** Added to the world group (moved by `world.update`). */
@@ -33,6 +35,8 @@ export interface WaterSurface {
     shift: { x: number; z: number; centreEastM: number; centreNorthM: number },
     trains: readonly WaveTrain[],
     night: number,
+    /** The sky's colour at the horizon, mirrored by the water at Low detail. */
+    sky: THREE.Color,
   ): void;
   /**
    * The drawn surface height at a map offset from the boat: elevation × the inner mesh's fade at
@@ -53,20 +57,21 @@ export interface WaterSurface {
  * darker water in more wind, a dark patch where a gust is about to arrive (and a light one for a
  * lull), and white crests on the inner mesh (PHASE3_SPEC 8.4).
  */
-export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
+export function buildWaterSurface(
+  ripples: THREE.Texture,
+  mirror?: WaterMirror['uniforms'],
+  rippled = true,
+): WaterSurface {
   const w = SCENE.water;
   const partId = requirePartId('env_water');
   const group = new THREE.Group();
   group.userData.partId = partId;
-  ripples.repeat.set(1, 1);
 
   const high = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
     roughness: w.roughness,
     metalness: 0,
-    normalMap: ripples,
-    normalScale: new THREE.Vector2(w.rippleStrength, w.rippleStrength),
     transparent: true,
     opacity: w.opacity,
     depthWrite: false,
@@ -78,6 +83,12 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     opacity: w.lowOpacity,
     depthWrite: false,
   });
+  const paint = waterUniforms(ripples, mirror);
+  // Without a graphics chip (`rippled` false) the sea keeps its foam and loses its ripples.
+  for (const material of [high, low]) {
+    if (!rippled) material.defines = { ...material.defines, PLAIN_SEA: '' };
+    addWaterShading(material, paint);
+  }
   const gridMaterial = new THREE.LineBasicMaterial({
     color: SCENE.grid.color,
     transparent: true,
@@ -96,6 +107,8 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
   let innerPositions = new Float32Array(0);
   let innerNormals = new Float32Array(0);
   let innerColours = new Float32Array(0);
+  /** How much white horse each vertex carries (0 … 1); the shader breaks it into foam. */
+  let innerFoam = new Float32Array(0);
   let outerPositions = new Float32Array(0);
   let outerColours = new Float32Array(0);
   let innerGeometry = new THREE.BufferGeometry();
@@ -134,9 +147,7 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
   const windyColour = new THREE.Color(w.windyColor);
   const gustColour = new THREE.Color(w.gustColor);
   const lullColour = new THREE.Color(w.lullColor);
-  const whitecapColour = new THREE.Color(w.whitecapColor);
   const nightWaterColour = new THREE.Color(SCENE.daylight.nightWater);
-  const crestColour = new THREE.Color();
   const nightTint = new THREE.Color();
   const gustNow = new THREE.Color();
   const lullNow = new THREE.Color();
@@ -150,7 +161,7 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     innerPositions = new Float32Array(count * 3);
     innerNormals = new Float32Array(count * 3);
     innerColours = new Float32Array(count * 3);
-    const uvs = new Float32Array(count * 2);
+    innerFoam = new Float32Array(count);
     for (let iz = 0; iz < perSide; iz += 1) {
       for (let ix = 0; ix < perSide; ix += 1) {
         const i = iz * perSide + ix;
@@ -158,7 +169,6 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
         const z = -half + iz * cell;
         innerPositions.set([x, 0, z], i * 3);
         innerNormals.set([0, 1, 0], i * 3);
-        uvs.set([x / w.rippleTileM, -z / w.rippleTileM], i * 2);
       }
     }
     const triangles: number[] = [];
@@ -181,7 +191,9 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     const next = new THREE.BufferGeometry();
     next.setAttribute('position', position);
     next.setAttribute('normal', normal);
-    next.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    const foam = new THREE.BufferAttribute(innerFoam, 1);
+    foam.setUsage(THREE.DynamicDrawUsage);
+    next.setAttribute('whitecap', foam);
     const colour = new THREE.BufferAttribute(innerColours, 3);
     colour.setUsage(THREE.DynamicDrawUsage);
     next.setAttribute('color', colour);
@@ -210,7 +222,6 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     outerPositions = new Float32Array(perSideOuter * perSideOuter * 3);
     outerColours = new Float32Array(perSideOuter * perSideOuter * 3);
     const normals = new Float32Array(perSideOuter * perSideOuter * 3);
-    const uvs = new Float32Array(perSideOuter * perSideOuter * 2);
     for (let ix = 0; ix < perSideOuter; ix += 1) {
       for (let iz = 0; iz < perSideOuter; iz += 1) {
         const i = ix * perSideOuter + iz;
@@ -218,7 +229,6 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
         const z = origin + iz * cellM;
         outerPositions.set([x, 0, z], i * 3);
         normals[i * 3 + 1] = 1;
-        uvs.set([x / w.rippleTileM, -z / w.rippleTileM], i * 2);
       }
     }
     const triangles: number[] = [];
@@ -234,7 +244,10 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(outerPositions, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geometry.setAttribute(
+      'whitecap',
+      new THREE.BufferAttribute(new Float32Array(perSideOuter * perSideOuter), 1),
+    );
     const colour = new THREE.BufferAttribute(outerColours, 3);
     colour.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('color', colour);
@@ -268,7 +281,7 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
       buildInner();
       buildOuter();
     },
-    update(state, shift, trains, night) {
+    update(state, shift, trains, night, sky) {
       lastShift = shift;
       lastTrains = trains;
       lastPhases = state.boat.waves.phases;
@@ -277,14 +290,25 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
         w.rippleScaleMax,
         Math.max(w.rippleScaleMin, state.wind.twsKn / w.rippleReferenceKn),
       );
-      high.normalScale.set(w.rippleStrength * scale, w.rippleStrength * scale);
+      paint.uRipple.value = w.rippleStrength * scale;
       // The ripples drift with the simulation clock (they stand still while paused, issue #32).
-      // The plane's u runs north, its v runs west. Offsets wrap: keep them small for precision.
-      const drift = (w.rippleDriftMPerS * state.rig.timeS) / w.rippleTileM;
-      ripples.offset.set(
-        modulo(drift + shift.centreNorthM / w.rippleTileM, 1),
-        modulo(drift * 0.6 - shift.centreEastM / w.rippleTileM, 1),
+      // Offsets wrap at the pattern's period: small numbers keep the shader precise.
+      const drift = modulo(w.rippleDriftMPerS * state.rig.timeS, WATER_PERIOD_M);
+      paint.uDrift.value.set(drift, modulo(drift * 2, WATER_PERIOD_M));
+      paint.uMapOffset.value.set(
+        modulo(shift.centreNorthM, WATER_PERIOD_M),
+        modulo(shift.centreEastM, WATER_PERIOD_M),
       );
+      paint.uSpeed.value =
+        state.boat.mode === 'sailing'
+          ? smoothstep(
+              SCENE.waterFoam.fromKn,
+              SCENE.waterFoam.toKn,
+              Math.abs(mpsToKn(state.boat.speedMps)),
+            )
+          : 0;
+      paint.uDay.value = 1 - night;
+      paint.uSky.value.copy(sky);
 
       // Colours (M16): darker in more wind, a dark patch where a gust will arrive, white crests.
       const windKn = state.wind.twsKn;
@@ -309,9 +333,6 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
         .lerp(nightTint.copy(windyColour).lerp(nightWaterColour, night), darkness);
       gustNow.copy(gustColour).lerp(nightWaterColour, night);
       lullNow.copy(lullColour).lerp(nightWaterColour, night);
-      crestColour
-        .copy(whitecapColour)
-        .lerp(nightWaterColour, SCENE.daylight.nightWhitecapDim * night);
       const windDir = state.controls.ctl_wind_dir;
       const coverage = trains.length > 0 ? whitecapCoverage(windKn) : 0;
       const amplitudeSum = trains.reduce((sum, train) => sum + train.amplitudeM, 0);
@@ -402,17 +423,18 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
               innerNormals[i + 2] = nz / length;
             }
             tint(east, north);
+            let foam = 0;
             if (heights) {
               // Foam only in scattered patches fixed on the map, not along whole crest lines.
               const crest = f * whitecapAmount(eta, amplitudeSum, coverage);
               if (crest > 0) {
-                const white =
+                foam =
                   w.whitecapMax *
                   crest *
                   whitecapPatch(boatEast + east, boatNorth + north, patchSizeM);
-                if (white > 0) colour.lerp(crestColour, white);
               }
             }
+            innerFoam[i / 3] = foam;
             innerColours[i] = colour.r;
             innerColours[i + 1] = colour.g;
             innerColours[i + 2] = colour.b;
@@ -423,6 +445,7 @@ export function buildWaterSurface(ripples: THREE.Texture): WaterSurface {
           inner.geometry.getAttribute('normal').needsUpdate = true;
         }
         inner.geometry.getAttribute('color').needsUpdate = true;
+        inner.geometry.getAttribute('whitecap').needsUpdate = true;
       }
       coloursStale = false;
     },

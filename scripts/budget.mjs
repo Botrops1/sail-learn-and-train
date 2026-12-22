@@ -3,7 +3,9 @@
 // It runs on every PR from M60 on (group `budget` in scripts/shots.mjs).
 
 export const BUDGET = {
-  high: { calls: 300, triangles: 270000 }, // M120: 260000 before the taller band (8.12); 250000 before M119 (7.16)
+  // The look pass draws the yacht and the harbour a second time for the sea's mirror (High only).
+  // Before it: 300 calls, 270000 triangles.
+  high: { calls: 420, triangles: 410000 },
   low: { calls: 150, triangles: 120000 },
 };
 
@@ -19,7 +21,7 @@ export async function checkBudget({ openPage, problems }) {
   for (const detail of ['high', 'low']) {
     for (const cam of CAMS) {
       for (const [extra, ropes] of ROPES) {
-        const query = `?debug=1&held=1&sea=flat&clock=0&mm=0&cam=${cam}&detail=${detail}${extra}`;
+        const query = `?debug=1&held=1&sea=flat&clock=0&mm=0&fx=1&cam=${cam}&detail=${detail}${extra}`;
         const { context, page } = await openPage(viewport, `budget ${detail} ${cam}`, query);
         await page.waitForTimeout(2500);
         const { calls, triangles } = await page.evaluate(() => window.__sailDebug.stats());
@@ -40,7 +42,7 @@ export async function checkBudget({ openPage, problems }) {
   // M73 (PHASE10_SPEC 15.5): the busy tight marina, the most crowded picture, Easy ropes only.
   for (const detail of ['high', 'low']) {
     for (const cam of ['helm', 'side-port']) {
-      const query = `?debug=1&held=1&sea=flat&clock=0&mm=0&cam=${cam}&detail=${detail}&pl=marina&ml=tight&tr=busy`;
+      const query = `?debug=1&held=1&sea=flat&clock=0&mm=0&fx=1&cam=${cam}&detail=${detail}&pl=marina&ml=tight&tr=busy`;
       const { context, page } = await openPage(viewport, `budget ${detail} ${cam} marina`, query);
       await page.waitForTimeout(2500);
       const { calls, triangles } = await page.evaluate(() => window.__sailDebug.stats());
