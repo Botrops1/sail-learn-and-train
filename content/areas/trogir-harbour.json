@@ -249,6 +249,75 @@
   "pierHeightM": 0.6,
   "heightNote": "assumption: a floating pontoon's deck above the water; the breakwater's top.",
   "breakwaterHeightM": 1.2,
+  "quays": {
+    "$comment": "Stone quays along the stored coast (the land is on the left): the ACI marina's shore and the old town, which is quayed all round. Height and width: assumptions.",
+    "heightM": 1.1,
+    "inlandM": 7,
+    "lines": [
+      [
+        [874, -47.5],
+        [682.1, -97.7],
+        [686.1, -112.1],
+        [678.5, -108.8],
+        [668.7, -122.6],
+        [546.3, -132.6],
+        [204.8, -184.2],
+        [203.3, -175.5],
+        [119.9, -186.6],
+        [-154.8, -270.5]
+      ],
+      [
+        [968.9, 395.2],
+        [953.8, 400.4],
+        [880.9, 385.4],
+        [801.6, 385.6],
+        [798.1, 380.2],
+        [786, 386],
+        [775.2, 369.2],
+        [767.2, 370.9],
+        [570.1, 211],
+        [513.1, 177],
+        [531.4, 123.3],
+        [569.7, 58.2],
+        [600.3, 50.5],
+        [807.6, 104.6],
+        [879.1, 113.7],
+        [995.1, 161.3],
+        [994.2, 189.3],
+        [1016, 217.4],
+        [1048.1, 236.4],
+        [968.9, 395.2]
+      ]
+    ]
+  },
+  "landmarks": [
+    {
+      "kind": "castle",
+      "name": "Kamerlengo",
+      "eastM": 624,
+      "northM": 86,
+      "angleDeg": 17,
+      "lengthM": 38,
+      "widthM": 36,
+      "heightM": 12,
+      "towerM": 25,
+      "clearM": 24,
+      "source": "https://en.wikipedia.org/wiki/Kamerlengo_Castle (43.5152 N 16.2474 E, a keep at one corner); size and angle: the map's building; heights: assumption"
+    },
+    {
+      "kind": "belltower",
+      "name": "Cathedral of St. Lawrence",
+      "eastM": 947,
+      "northM": 289,
+      "angleDeg": -7,
+      "lengthM": 8,
+      "widthM": 8,
+      "heightM": 36,
+      "towerM": 47,
+      "clearM": 0,
+      "source": "https://en.wikipedia.org/wiki/Trogir_Cathedral (43.517083 N 16.25139 E, tower 47 m)"
+    }
+  ],
   "berths": {
     "$comment": "assumption: yachts lie stern-to on both sides of a pier, bow out, with a lazy line.",
     "widthM": 5.4,

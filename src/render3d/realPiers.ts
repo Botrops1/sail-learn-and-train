@@ -9,6 +9,7 @@ import { requirePartId } from '../model/registry';
 import { harbourTexture, metreUvs } from './harbourTextures';
 import { cylinderBetween, painted } from './mooredYacht';
 import { createMooredYachts, headingMatrix } from './mooredYachts';
+import { buildRealShore } from './realShore';
 import { SCENE } from './sceneConfig';
 
 /**
@@ -120,7 +121,8 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
   const piers = new THREE.Group();
   const yachts = new THREE.Group();
   const arrow = new THREE.Group();
-  object.add(piers, yachts, arrow);
+  const shore = new THREE.Group();
+  object.add(piers, yachts, arrow, shore);
 
   const buildPiers = (harbour: RealHarbour) => {
     const kinds: [THREE.Material, string, (p: PierPart) => boolean][] = [
@@ -233,13 +235,18 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
   };
 
   /** The yachts round the boat in full, the rest plain; again when she has moved on or the traffic changed. */
-  const placeYachts = (harbour: RealHarbour, eastM: number, northM: number) => {
+  const placeYachts = (
+    harbour: RealHarbour,
+    eastM: number,
+    northM: number,
+    fullWithinM: number,
+  ) => {
     clearYachts();
     const full: MooredYacht[] = [];
     const far: MooredYacht[] = [];
     for (const yacht of harbour.yachts) {
       const d = Math.hypot(yacht.berth.centreEastM - eastM, yacht.berth.sternNorthM - northM);
-      if (d <= c.fullWithinM) full.push(yacht);
+      if (d <= fullWithinM) full.push(yacht);
       else if (d <= h.maxDrawM) far.push(yacht);
     }
     for (const mesh of moored.yachts(full)) {
@@ -270,6 +277,7 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
 
   let builtFor: RealHarbour | null = null;
   let at = { eastM: NaN, northM: NaN };
+  let within = 0;
   let piersBuilt = false;
   const show = (on: boolean) => object.traverse((node) => (node.visible = on));
   let shown = true;
@@ -281,22 +289,31 @@ export function buildRealPiers(areaData: AreaData = area): RealPiers {
       if (!piersBuilt) {
         piersBuilt = true;
         buildPiers(harbour);
+        const data = areaData.real?.harbour;
+        if (data) shore.add(...buildRealShore(data));
       }
       const { eastM, northM } = state.boat;
       object.position.set(-northM, 0, -eastM);
       const near = Math.hypot(eastM - harbour.ourBerth.eastM, northM - harbour.ourBerth.northM);
       const on = near <= c.maxDrawM;
       const moved = !(Math.hypot(eastM - at.eastM, northM - at.northM) < c.sortAgainM);
-      if (on && (harbour !== builtFor || moved)) {
+      const fullWithinM = state.settings.detail === 'high' ? c.fullWithinM : c.fullWithinLowM;
+      if (on && (harbour !== builtFor || moved || fullWithinM !== within)) {
+        within = fullWithinM;
         builtFor = harbour;
         at = { eastM, northM };
-        placeYachts(harbour, eastM, northM);
+        placeYachts(harbour, eastM, northM, fullWithinM);
       }
       if (on !== shown) {
         shown = on;
         show(on);
       }
-      const arrowOn = on && state.harbour.place === 'aci' && state.harbour.berthArrow;
+      // The arrow shows the way back: not while she lies there.
+      const arrowOn =
+        on &&
+        state.harbour.place === 'aci' &&
+        state.harbour.berthArrow &&
+        state.lines.lines.length === 0;
       for (const part of arrow.children) part.visible = arrowOn;
     },
   };

@@ -22,11 +22,31 @@ export interface PierData {
   points: [number, number][];
 }
 
+/** A building everyone knows, drawn in its own shape in place of the map's plain one. */
+export interface Landmark {
+  kind: 'castle' | 'belltower';
+  name: string;
+  eastM: number;
+  northM: number;
+  /** Of its long side, degrees from east towards north, as the map's buildings. */
+  angleDeg: number;
+  lengthM: number;
+  widthM: number;
+  /** The walls, and the highest point. */
+  heightM: number;
+  towerM: number;
+  /** The map's buildings this near its middle are left out, metres. */
+  clearM: number;
+}
+
 export interface RealHarbourData {
   source: string;
   piers: PierData[];
   pierHeightM: number;
   breakwaterHeightM: number;
+  /** Stone quays along the coast, the land on the left of each line. */
+  quays: { heightM: number; inlandM: number; lines: [number, number][][] };
+  landmarks: Landmark[];
   berths: { widthM: number; fromRootM: number; fromEndM: number; sternGapM: number };
   yachts: { lengthM: number; beamM: number }[];
   taken: Record<TrafficId, number>;
@@ -217,6 +237,27 @@ function build(data: RealHarbourData, traffic: TrafficId): RealHarbour {
       })),
     ],
   };
+}
+
+/** Distance from a map point to the nearest quay's edge, metres. */
+export function quayDistance(data: RealHarbourData, eastM: number, northM: number): number {
+  let nearest = Infinity;
+  for (const line of data.quays.lines) {
+    for (let i = 0; i + 1 < line.length; i += 1) {
+      const [ae, an] = line[i] as [number, number];
+      const [be, bn] = line[i + 1] as [number, number];
+      const l2 = (be - ae) ** 2 + (bn - an) ** 2;
+      const t = Math.max(
+        0,
+        Math.min(1, ((eastM - ae) * (be - ae) + (northM - an) * (bn - an)) / l2),
+      );
+      nearest = Math.min(
+        nearest,
+        Math.hypot(eastM - ae - t * (be - ae), northM - an - t * (bn - an)),
+      );
+    }
+  }
+  return nearest;
 }
 
 function counterClockwise(polygon: [number, number][]): [number, number][] {

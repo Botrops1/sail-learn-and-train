@@ -336,7 +336,8 @@ export function parseUrlState(
   const lines = linesFromLink(parseLines(params), state.boat, state.harbour);
   const anchor = start ? parseAnchor(params, state.boat) : ANCHOR_STOWED;
   // A link to the real marina without a position: tied up in our berth.
-  const berthed = params.get('pe') === null && params.get('pn') === null ? tiedUp(state) : state;
+  const tied = params.get('pe') === null && params.get('pn') === null ? tiedUp(state) : state;
+  const berthed = tied === state || !preset ? tied : { ...tied, camera: state.camera };
   const attached =
     berthed !== state
       ? berthed

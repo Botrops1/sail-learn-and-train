@@ -24,6 +24,8 @@ export interface PresetOptions {
    * points right, like docs/reference/hanse508-plan.svg (side-by-side layout).
    */
   topBowUp?: boolean;
+  /** Tied up in the real marina: the free camera starts on the pier, over our stern. */
+  berth?: boolean;
   /** M64: the Helm camera's wheel and direction. */
   helm?: HelmView;
   /**
@@ -138,6 +140,19 @@ export function presetPose(
       return sailorPose(options.sailor ?? { hip: seat.hip, side: 1 }, data);
     }
     return helmPose(options.helm ?? DEFAULT_HELM_VIEW, data);
+  }
+  if (preset === 'free' && options.berth) {
+    // The hull and the deck fill the view; the mast may leave it at the top.
+    const { azimuthDeg, elevationDeg, topM } = cam.berthView;
+    const hull = framingBox(data, true);
+    const deck = { min: hull.min, max: [hull.max[0], topM, hull.max[2]] as Vec3 };
+    const middle: Vec3 = scale(add(deck.min, deck.max), 0.5);
+    const away = viewDirection(azimuthDeg, elevationDeg);
+    return {
+      position: add(middle, scale(away, fitDistance(deck, middle, away, lens))),
+      target: middle,
+      fovDeg: cam.verticalFovDeg,
+    };
   }
   const box = framingBox(data, preset === 'top');
   const target: Vec3 = scale(add(box.min, box.max), 0.5);

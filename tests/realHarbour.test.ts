@@ -95,12 +95,6 @@ describe('the real marina at Trogir', () => {
       const after = store.getState();
       expect(Math.hypot(after.boat.eastM - eastM, after.boat.northM - northM)).toBeLessThan(2);
       expect(Math.abs(wrap180(after.boat.headingDeg - headingDeg))).toBeLessThan(6);
-        ws,
-        after.boat.eastM - eastM,
-        after.boat.northM - northM,
-        after.boat.headingDeg - headingDeg,
-        JSON.stringify(after.contact.reports),
-      );
     }
   });
 
@@ -144,7 +138,11 @@ describe('the real marina at Trogir', () => {
         values: { ctl_rudder: Math.max(-35, Math.min(35, off * 1.2)) },
       });
     });
-    const end = store.getState();
+    const { eastM, northM } = store.getState().boat;
+    expect(realDepthAt(eastM, northM, trogir)).toBeGreaterThan(10);
+    // Nothing was bumped on the way (the fenders left out are torn off at speed).
+    const bumps = store.getState().contact.reports.filter((r) => r.obstacleId !== 'fender');
+    expect(bumps).toEqual([]);
     expect(next).toBe(route.length);
   });
 });

@@ -683,6 +683,8 @@ export function tiedUp(state: AppState): AppState {
   const lines = linesFromLink(mooredLines(state.boat, state.harbour), state.boat, state.harbour);
   return {
     ...state,
+    // The view from the pier: from the side the neighbours would hide her.
+    camera: { ...state.camera, preset: 'free' },
     harbour: { ...state.harbour, fendersOut: true },
     lines: { ...NO_LINES, lines },
   };

@@ -44,6 +44,7 @@ import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
 import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
+import { placeKind } from '../model/places';
 import { buildLandObjects } from './landObjects';
 import { buildRealPiers } from './realPiers';
 import { buildMooringLines } from './mooringLines';
@@ -297,6 +298,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const rig = createCameraRig(renderer.domElement);
   const camera = rig.camera;
   rig.setHelmView(store.getState().camera.helm, false);
+  rig.setBerthView(!madeUp && placeKind(store.getState().harbour.place) === 'marina');
   rig.goTo(store.getState().camera.preset, false);
   rig.onUserMove(() => store.dispatch({ type: 'setCameraPreset', preset: 'free' }));
 
@@ -692,6 +694,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
 
   store.subscribe((state, previous) => {
     const preset = state.camera.preset;
+    if (state.harbour.place !== previous.harbour.place) {
+      rig.setBerthView(!madeUp && placeKind(state.harbour.place) === 'marina');
+    }
     // M64: a new Helm view. Coming to Helm from another preset: stored first, the preset's own glide runs;
     // a change that also leaves Helm (reset, load, back): only stored; otherwise it turns on the spot.
     if (state.camera.helm !== previous.camera.helm) {
