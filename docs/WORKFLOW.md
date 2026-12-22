@@ -100,7 +100,7 @@ Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOA
 
 #### M130: A goal and the dotted line
 
-- [ ] Against the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — a yellow dotted zigzag on the water. Open the Mode tab: Sail to says how far it is and how many turns.
+- [ ] Against the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — yellow dots on the water ahead of the bow: turn the view with a finger to look past her bow, or see the whole zigzag on the mini-map. Open the Mode tab: Sail to says how far it is and how many turns.
 - [ ] With the wind from the side: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=90&ws=12&hdg=10&go=sea — one straight dotted line to the flag.
 - [ ] Choose from the list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50 — Mode tab, Sail to: tap Out at sea, south-east. The flag and the line appear; Stop sailing there takes them away.
 - [ ] Choose on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&cam=map — tap Zoom out three times, Sail here…, then the water: the goal stands there. Slide the map with one finger; Back to the boat brings her back.

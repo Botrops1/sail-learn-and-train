@@ -40,6 +40,8 @@ export function buildGoalWay(): GoalWayView {
   dots.userData.partId = requirePartId('env_goal_way');
   // The instances move every frame: no culling by a stale bounding sphere.
   dots.frustumCulled = false;
+  // After the see-through water and its grid lines, which would otherwise be drawn over them.
+  dots.renderOrder = 2;
   dots.visible = false;
 
   const [flagWidthM, flagHeightM] = c.flagM;

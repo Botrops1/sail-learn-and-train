@@ -135,6 +135,7 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
       link,
     );
     await slideMap(page, { x: boat.x - 60, y: boat.y + 90 }, 80, -50);
+    await page.waitForTimeout(100);
     const slid = await boatAt(page);
     const back = page.getByTestId('map-recentre');
     check(
@@ -145,7 +146,10 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
       JSON.stringify({ boat, slid }),
     );
     await shot(page, 'slid');
+    // A tap right after a slide is no click for the browser: its gestures run on real time.
+    await page.realWaitForTimeout(400);
     await back.tap();
+    await back.waitFor({ state: 'hidden' });
     const home = await boatAt(page);
     check(
       'Back to the boat brings her back and goes away',
@@ -158,6 +162,7 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
   }
   {
     const { context, page } = await openPage(phone, 'm130 land', '?pl=bay&cam=map&debug=1');
+    await setSheet(page, 'peek');
     await zoomOut(page, 3);
     await page.getByTestId('map-goal-pick').tap();
     const boat = await boatAt(page);
