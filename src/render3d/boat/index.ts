@@ -43,11 +43,12 @@ import { buildPictures } from '../pictures';
 import type { PictureId } from '../../model/pictures';
 import type { HandlePose } from '../../model/handlePose';
 import { blanketFactor, NO_DAMAGE, type SailDamage } from '../../model/trim';
+import { SCENE } from '../sceneConfig';
 
 /** A fully rigged gennaker: what the meshes are built for (the parts it does not draw are hidden). */
 const RIGGED: GennakerSetup = { stage: 4, side: 1, crossS: 0, crossFromDeg: 0 };
 
-/** At Low detail only these parts cast the sun's shadow. */
+/** At Low detail only these parts cast the sun's shadow, and of them only the thicker pieces (`castsAtLow`). */
 const LOW_CASTERS: ReadonlySet<string> = new Set([
   'part_hull',
   'part_coachroof',
@@ -55,10 +56,18 @@ const LOW_CASTERS: ReadonlySet<string> = new Set([
   'part_mast',
   'part_boom',
   'fit_sprayhood',
-  'fit_rope_bin',
   'sail_main',
   'sail_jib',
 ]);
+
+/** Flat floors and thin trims cost a draw call each and add nothing to the shadow of the shape they sit on. */
+function castsAtLow(mesh: THREE.Mesh, id: string): boolean {
+  if (!LOW_CASTERS.has(id)) return false;
+  if (id.startsWith('sail_')) return true;
+  mesh.geometry.computeBoundingBox();
+  const size = mesh.geometry.boundingBox?.getSize(new THREE.Vector3());
+  return !!size && Math.min(size.x, size.y, size.z) >= SCENE.shadows.minThicknessLow;
+}
 
 /** What the viewer asks to see besides the boat as the rig solves it (M109, M110). */
 export interface BoatView {
@@ -309,7 +318,7 @@ export function buildBoat(
     const id = (object.userData as { partId?: string }).partId ?? '';
     object.castShadow =
       (!object.material.transparent || id.startsWith('sail_')) &&
-      (detail === 'high' || LOW_CASTERS.has(id));
+      (detail === 'high' || castsAtLow(object, id));
     object.receiveShadow = !id.startsWith('rope_') && !object.material.transparent;
   });
   // The captain joins after the shadow pass above, which would give his tap area shadows. On the

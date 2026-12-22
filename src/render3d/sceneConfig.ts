@@ -832,6 +832,8 @@ export const SCENE = {
     bias: -0.0012,
     normalBias: 0.05,
     normalBiasLow: 0.09,
+    /** Low detail: pieces thinner than this (metres) cast no shadow of their own. */
+    minThicknessLow: 0.1,
     /** Distance of the shadow camera from the boat along the sun direction, metres. */
     distance: 45,
   },

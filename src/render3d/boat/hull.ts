@@ -41,6 +41,7 @@ export function buildHull(materials: BoatMaterials, detail: Detail = 'high'): TH
       partMesh('part_stern', [endCap(boat.hull.transomX, -1)], materials.hull),
     ];
   }
+  const furniture = cockpitFurniture(materials, detail);
   return [
     partMesh('part_hull', [hullShell(stations), endCap(boat.hull.stemX, +1)], materials.hull),
     partMesh(
@@ -58,8 +59,8 @@ export function buildHull(materials: BoatMaterials, detail: Detail = 'high'): TH
     partMesh('part_deck', [toerail(stations)], materials.gelcoat),
     ...coachroof(materials),
     coachroofWindows(materials),
-    ...cockpit(materials, detail),
-    ...cockpitFurniture(materials, detail),
+    ...cockpit(materials, detail, furniture.moulded),
+    ...furniture.meshes,
     companionway(materials),
     bowFitting(materials),
   ];
@@ -341,8 +342,14 @@ function coachroofWindows(materials: BoatMaterials): THREE.Object3D {
 /** Small furniture has one bevel step: enough to catch the light, few triangles. */
 const SOFT_EDGE = 1;
 
-/** Benches with cushions along both sides of the cockpit, the table between them and the step under the companionway. */
-function cockpitFurniture(materials: BoatMaterials, detail: Detail): THREE.Object3D[] {
+/**
+ * Benches with cushions along both sides of the cockpit, the table between them and the step under
+ * the companionway. `moulded` (the white parts) joins the cockpit's own white mesh: one draw less.
+ */
+function cockpitFurniture(
+  materials: BoatMaterials,
+  detail: Detail,
+): { moulded: THREE.BufferGeometry[]; meshes: THREE.Object3D[] } {
   const c = boat.deck.cockpit;
   const f = boat.modelDetail.cockpitFurniture;
   const { bench, cushion, backrest, table, step } = f;
@@ -444,12 +451,14 @@ function cockpitFurniture(materials: BoatMaterials, detail: Detail): THREE.Objec
       [step.depthM - 0.04, 0.012, 2 * step.halfWidthM - 0.06],
     ),
   );
-  return [
-    partMesh('part_cockpit', moulded, materials.gelcoat),
-    partMesh('part_cockpit', seats, materials.cushion),
-    partMesh('part_cockpit', backs, materials.fabric),
-    partMesh('part_cockpit', wood, materials.teak),
-  ];
+  return {
+    moulded,
+    meshes: [
+      partMesh('part_cockpit', seats, materials.cushion),
+      partMesh('part_cockpit', backs, materials.fabric),
+      partMesh('part_cockpit', wood, materials.teak),
+    ],
+  };
 }
 
 /**
@@ -457,7 +466,11 @@ function cockpitFurniture(materials: BoatMaterials, detail: Detail): THREE.Objec
  * is flat back to the transom (M34, owner on PR #81); the coamings end behind the winches, and
  * the rope tail boxes (`cockpitHardware.ts`) stand behind them.
  */
-function cockpit(materials: BoatMaterials, detail: Detail): THREE.Object3D[] {
+function cockpit(
+  materials: BoatMaterials,
+  detail: Detail,
+  moulded: THREE.BufferGeometry[],
+): THREE.Object3D[] {
   const c = boat.deck.cockpit;
   const w = c.wellHalfWidth;
   const positions: number[] = [];
@@ -521,7 +534,7 @@ function cockpit(materials: BoatMaterials, detail: Detail): THREE.Object3D[] {
   });
   return [
     partMesh('part_cockpit', [sole], materials.teak),
-    partMesh('part_cockpit', [well, ...coamings], materials.gelcoat),
+    partMesh('part_cockpit', [well, ...coamings, ...moulded], materials.gelcoat),
   ];
 }
 
