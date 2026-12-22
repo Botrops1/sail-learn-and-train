@@ -323,6 +323,15 @@ describe('URL state: the jib sheet hauled against a partly furled jib (M3 → M4
     expect(serializeUrlState(parseUrlState('?js=0&jf=0'))).not.toContain('jr=');
   });
 
+  it('while a reefed jib rolls out again the link never says jr=100', () => {
+    const store = createStore(hauledAgainstFurl());
+    store.dispatch({ type: 'setControls', values: { ctl_jib_furl: 100 } });
+    for (let i = 0; i < 30; i += 1) {
+      store.dispatch({ type: 'step', dt: 0.1 });
+      expect(jibReachedParam(store.getState())).toBeNull();
+    }
+  });
+
   it('a jr below "Jib out" or out of range is ignored', () => {
     const blocked = parseUrlState('?js=30&jf=40');
     expect(parseUrlState('?js=30&jf=40&jr=20').rig).toEqual(blocked.rig);

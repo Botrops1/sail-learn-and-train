@@ -1071,10 +1071,9 @@ export function realisticParams(state: RealisticState): [string, string][] {
  */
 export function jibReachedParam(state: AppState): number | null {
   const { sheetedFor, sheetReleased } = state.rig.jibSolution;
-  const pct = Math.round(sheetedFor * 100);
-  if (sheetReleased || pct >= 100) return null;
-  // Rounding must not put it below "Jib out": that would be ignored.
-  return Math.min(100, Math.max(pct, Math.ceil(state.controls.ctl_jib_furl ?? 0)));
+  // Never below "Jib out": it would be ignored, and a jib still rolling out ends up there.
+  const pct = Math.max(Math.round(sheetedFor * 100), Math.ceil(state.controls.ctl_jib_furl ?? 0));
+  return sheetReleased || pct >= 100 ? null : pct;
 }
 
 /** Writes the state as a readable query string (with the leading `?`). */
