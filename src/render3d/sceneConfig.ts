@@ -46,14 +46,16 @@ export const SCENE = {
     /** Inside the 1000 m far plane (`camera.far`) and the water's reach: the water is a 2000 m square centred on the boat (`water.size`), the orbit camera stays within 140 m of her (`maxDistance`), so water lies at least 1000 − 140 = 860 m from the camera in every direction. */
     far: {
       radiusM: 840,
-      dayColour: '#5d7f9e',
+      dayColour: '#5b8590',
       haze: 0.36,
       /** How strongly the ridges are lit, how much bare rock, how rough with trees, villages or not (0 … 1). */
-      relief: 0.5,
-      rock: 0.2,
+      relief: 0.68,
+      rock: 0.75,
+      /** Where up the slope the bare rock begins (0 at the sea, 1 at the outline). */
+      rockFrom: 0.4,
       trees: 0.35,
       houses: 0,
-      ridgesPerDeg: 0.35,
+      ridgesPerDeg: 0.75,
     }, // dayColour, haze tunable
     near: {
       radiusM: 800,
@@ -61,9 +63,10 @@ export const SCENE = {
       haze: 0.16,
       relief: 1,
       rock: 0.5,
+      rockFrom: 0.75,
       trees: 1,
       houses: 1,
-      ridgesPerDeg: 0.6,
+      ridgesPerDeg: 0.8,
     }, // dayColour, haze tunable
     rockColour: '#b5ad93',
     wallColour: '#f3ead8',
@@ -296,6 +299,12 @@ export const SCENE = {
       { lengthM: 10, offsetDeg: 41, share: 0.035 },
     ],
     maxSteepness: 0.16,
+    /** White horses come between these significant heights, metres; their patches are stretched across and along the wind. */
+    breaksM: [0.2, 0.55],
+    whitecapStretch: [2.4, 0.9],
+    /** Waves run in groups: how much taller and lower than the mean, and a group's width in wave lengths. */
+    groups: 0.55,
+    groupWidth: 4.5,
     /** How much sharper crests are than troughs (1: a real steep wave; more for the cartoon). */
     sharpness: 2.2,
     /** No short waves within this distance of the boat's middle; full from the second, metres. */
@@ -476,8 +485,34 @@ export const SCENE = {
     },
     /** The ground behind a quay: paved this far, a little below its top, then rising slowly (m per m). */
     ground: { pavedM: 45, belowTopM: 0.12, rise: 0.06, pavedColour: '#cdbfa4' },
+    /** The paving: slabs (long, wide), a darker band every so often, how far the promenade goes before gardens begin, metres. */
+    paving: {
+      slabM: [1.5, 0.75],
+      bandM: 9,
+      promenadeM: 19,
+      colour: '#d8d4c9',
+      bandColour: '#aea692',
+    },
     /** No loose stones or bushes this near a quay's edge, metres. */
-    clearM: 11,
+    clearM: 19,
+  },
+  /** What stands on the real town's waterfront (`promenade.ts`, High detail): distances from the quay's edge and along it, metres. */
+  promenade: {
+    leastPieceM: 40,
+    houseClearM: 1.4,
+    bollards: { inlandM: 0.7, everyM: 9 },
+    lamps: { inlandM: 3, everyM: 27, heightM: 4.1 },
+    benches: { inlandM: 5.8, everyM: 19 },
+    planters: { inlandM: 10, everyM: 11 },
+    cafe: { inlandM: [12.2, 15.6], everyM: 3.5, lengthM: [14, 30], gapM: [12, 34] },
+    walkerEveryM: 14,
+    ironColour: '#39434a',
+    stoneColour: '#d9d0bd',
+    woodColour: '#a9784a',
+    leafColour: '#4d7a3c',
+    chairColour: '#dfe3e0',
+    blossoms: ['#e87fa2', '#f6e9ea', '#d9577f'],
+    parasols: ['#f6efdf', '#3f7fae', '#c8483c', '#f1e2b4', '#3f8f7a'],
   },
   /** The real marina's piers (`realPiers.ts`). */
   realPiers: {
@@ -549,10 +584,11 @@ export const SCENE = {
       boomShare: 0.35,
       boomAboveM: 2.2,
       jibRadiusM: 0.1,
-      deckColour: '#e6e1d4',
       cabinColour: '#faf8f2',
       woodColour: '#bd9364',
       windowColour: '#24323f',
+      /** Clear plastic and instruments: dark too, but never lit from inside. */
+      windowColour2: '#2d3b47',
       rigColour: '#aeb6bd',
       wireRadiusM: 0.018,
       /** The outline: points added between the model's corners, bulged outwards by this share of the beam. */
@@ -574,7 +610,7 @@ export const SCENE = {
       hoodTopM: 1.15,
       /** The covered mainsail on the boom: its radius at the mast and at the end. */
       coverM: [0.1, 0.17] as const,
-      /** Each type of yacht has its own colours. */
+      /** Each yacht has one of these sets of colours. */
       paints: [
         {
           hull: '#fbfaf5',
@@ -582,6 +618,7 @@ export const SCENE = {
           bottom: '#7d3431',
           canvas: '#2a4a7c',
           jib: '#3c5f96',
+          deck: '#dcd8cb',
         },
         {
           hull: '#27425f',
@@ -589,6 +626,7 @@ export const SCENE = {
           bottom: '#8f3a36',
           canvas: '#d9c7a3',
           jib: '#efe9da',
+          deck: '#c39a6a',
         },
         {
           hull: '#fdf9ee',
@@ -596,8 +634,68 @@ export const SCENE = {
           bottom: '#2f4a5c',
           canvas: '#a83f38',
           jib: '#f4f0e6',
+          deck: '#d3d6d4',
+        },
+        {
+          hull: '#fcfbf7',
+          stripe: '#4b5661',
+          bottom: '#2b3a48',
+          canvas: '#8d969c',
+          jib: '#e9e7de',
+          deck: '#c39a6a',
+        },
+        {
+          hull: '#f6f1e3',
+          stripe: '#2f6f63',
+          bottom: '#6f3230',
+          canvas: '#2e7a6c',
+          jib: '#2e7a6c',
+          deck: '#dcd8cb',
+        },
+        {
+          hull: '#8f9ba6',
+          stripe: '#fbfaf5',
+          bottom: '#26313b',
+          canvas: '#2b333d',
+          jib: '#d8dadb',
+          deck: '#cfcfc8',
         },
       ],
+    },
+    /** The yachts near ours at High detail (`closeYacht.ts`): at most `most` within `withinM`; those within `shadowWithinM` cast shadows. */
+    closeYacht: {
+      withinM: 60,
+      most: 22,
+      shadowWithinM: 20,
+      /** Chosen again when our boat has moved this far, metres. */
+      againM: 5,
+      stations: 18,
+      bowRakeM: 0.28,
+      narrowing: 0.16,
+      /** Windows in the hull and in the cabin's side: from … to, a share of the length. */
+      portlights: [
+        [0.36, 0.45],
+        [0.52, 0.61],
+      ] as const,
+      cabinWindows: [
+        [0.0625, 0.3125],
+        [0.375, 0.6875],
+      ] as const,
+      wellFrom: 0.045,
+      wellHalf: 0.29,
+      wellDeepM: 0.62,
+      wheelM: 0.38,
+      cabinTo: 0.78,
+      cabinHalf: 0.33,
+      posts: [0.16, 0.28, 0.4, 0.52, 0.64, 0.75, 0.85] as const,
+      fenders: [0.24, 0.42, 0.6] as const,
+      mastM: [0.09, 0.055] as const,
+      spreaders: [0.36, 0.67] as const,
+      biminiFromM: 12.5,
+      radarFromM: 13,
+      seamColour: '#6b5138',
+      metalColour: '#7f8890',
+      fenderColour: '#f1efe8',
     },
     /** M74 (owner, PR 157): each moored yacht's bow line runs from her bow `runM` ahead and `runM` down (45°), one instanced mesh. */
     bowLine: { runM: 8, radiusM: 0.025, colour: '#d8d2c0' },
@@ -644,7 +742,20 @@ export const SCENE = {
   /** The anchor chain on the seabed (M46, PHASE7_SPEC 12.6): a dark grey tube of `chainRadiusM` through `points` points. */
   anchor: { chainColour: '#3b4046', chainRadiusM: 0.03, points: 24 },
   /** The real area's land and bottom round the boat (M126, PHASE_REAL_AREA_SPEC 7.2). */
-  realTerrain: { sizeM: 2000, stepM: { high: 10, low: 20 }, recentreM: 250, highLandM: 60 },
+  realTerrain: {
+    sizeM: 2000,
+    stepM: { high: 10, low: 20 },
+    recentreM: 250,
+    highLandM: 60,
+    /** The unpaved ground (`wildGround.ts`); bare rock along the water up to these heights, metres. */
+    wild: {
+      grass: '#7d8c4c',
+      dry: '#b5a468',
+      scrub: '#556a37',
+      rock: '#d3cab6',
+      rockShoreM: [1.1, 2.4],
+    },
+  },
   /** The real area's sea marks (PHASE_REAL_AREA_SPEC 9.3, IALA region A); sizes tunable. */
   seamarks: {
     colours: {
@@ -687,6 +798,10 @@ export const SCENE = {
     shutters: ['#3f7359', '#4a6f8f', '#7a5238', '#5f7f4b', '#8c9aa0'],
     lamp: '#ffb85c',
     tileM: [0.42, 0.34],
+    /** The door stands this far above the wall's lowest edge (which is in the ground), metres. */
+    doorFootM: 0.55,
+    /** A block of cut stone, long and high, metres. */
+    blockM: [1.15, 0.55],
   },
   /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
   landObjects: {
@@ -698,6 +813,11 @@ export const SCENE = {
     bigWall: '#e6dac6',
     flatRoof: '#b9b4aa',
     roof: '#ad664f',
+    balconyColour: '#d8d2c4',
+    railColour: '#3b4248',
+    /** Chimneys and balconies (High): the share of the small houses that have them. */
+    chimneyShare: 0.8,
+    balconyShare: 0.55,
     /** A small building's roof: its ridge height as a share of the building's width. */
     roofPitch: 0.35,
     trunk: '#6b5440',
@@ -706,6 +826,7 @@ export const SCENE = {
     cypress: '#2c4a26',
     palm: '#5f8f3e',
     bush: '#738a40',
+    scrub: ['#4d6a35', '#5a7340', '#3f5a30', '#6d7c46', '#7f8450'],
     stone: '#a8a296',
     /** A plant's or stone's width as a share of its height, by shape. */
     crownWidth: 0.9,
@@ -1062,6 +1183,18 @@ export const SCENE = {
     /** Helm preset looks down and a little towards the wheel's own side (to port at the port wheel), so wheel, winch and clutch bank show. */
     helmLookDownDeg: 20,
     helmYawToPortDeg: 12,
+    /**
+     * On a wide screen (the free part this much wider than high) the Helm view has its head up:
+     * the sea ahead, the sails above, the wheel at the foot. A narrow one needs the look down.
+     */
+    helmWide: {
+      fromAspect: 1.5,
+      eyeHeight: 2,
+      behindWheel: 1.5,
+      lookDownDeg: 6,
+      yawInboardDeg: 5,
+      verticalFovDeg: 60,
+    },
     /** Distance of the helm view's orbit centre in front of the eye, metres. */
     helmTargetDistance: 5,
     /** Wider lens for the helm view, so the cockpit fits on a portrait phone. */

@@ -442,18 +442,22 @@ describe('Phase 7, M42: the marina in 3D', () => {
   it('22. the group follows the boat, and the meshes hide when the marina is far', () => {
     const far = initialState({ harbour: { ...DEFAULT_HARBOUR, place: 'marina' } });
     marina.update(far);
-    const meshes: THREE.Object3D[] = [];
-    marina.object.traverse((node) => {
-      if (node instanceof THREE.Mesh) meshes.push(node);
-    });
-    expect(meshes.length).toBeGreaterThan(0);
+    // Asked again each time: the yachts near ours are other meshes than the far ones.
+    const drawn = () => {
+      const meshes: THREE.Object3D[] = [];
+      marina.object.traverse((node) => {
+        if (node instanceof THREE.Mesh) meshes.push(node);
+      });
+      return meshes;
+    };
+    expect(drawn().length).toBeGreaterThan(0);
     // The boat is at (0, 0), 1,433 m from the pontoon: further than the draw range.
-    expect(meshes.every((mesh) => !mesh.visible)).toBe(true);
+    expect(drawn().every((mesh) => !mesh.visible)).toBe(true);
     const near = reduce(far, { type: 'goToPlace', place: 'marina' });
     marina.update(near);
     expect(marina.object.position.x).toBeCloseTo(-near.boat.northM, 6);
     expect(marina.object.position.z).toBeCloseTo(-near.boat.eastM, 6);
-    expect(meshes.every((mesh) => mesh.visible)).toBe(true);
+    expect(drawn().every((mesh) => mesh.visible)).toBe(true);
   });
 });
 

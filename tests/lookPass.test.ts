@@ -13,7 +13,13 @@ import { cloudTexture } from '../src/render3d/environment';
 import { isSoftwareRenderer, wantsFullPicture } from '../src/render3d/graphicsPower';
 import { plantShapes } from '../src/render3d/plantShapes';
 import { harbourTexture, metreUvs } from '../src/render3d/harbourTextures';
+import { closeYachtGeometry, deckHalfWidth } from '../src/render3d/closeYacht';
 import { mooredYachtGeometry } from '../src/render3d/mooredYacht';
+import { paintOf } from '../src/render3d/mooredYachts';
+import harbourFile from '../content/areas/trogir-harbour.json';
+import landFile from '../content/areas/trogir-land.json';
+import { quayDistance, type RealHarbourData } from '../src/model/realHarbour';
+import { promenadePlan } from '../src/render3d/promenade';
 import { SCENE } from '../src/render3d/sceneConfig';
 import { foamTexture, waterUniforms } from '../src/render3d/waterShading';
 
@@ -78,6 +84,59 @@ describe('moored yachts and the harbour', () => {
         expect(box.max.z).toBeCloseTo(Math.max(...z), 5);
       }
     }
+  });
+
+  it('a yacht seen from close by is as long and as wide as the one the model collides with', () => {
+    for (const [lengthM, beamM] of [
+      [12, 4],
+      [15.5, 4.8],
+    ] as const) {
+      const half = deckHalfWidth(lengthM, beamM);
+      for (const [x, z] of yachtOutline(lengthM, beamM))
+        expect(half(x)).toBeCloseTo(Math.abs(z), 6);
+      const shape = closeYachtGeometry(lengthM, beamM);
+      const position = shape.getAttribute('position');
+      const role = shape.getAttribute('role');
+      const box = new THREE.Box3();
+      for (let i = 0; i < position.count; i += 1) {
+        expect(Number.isFinite(position.getX(i) + position.getY(i) + position.getZ(i))).toBe(true);
+        // The hull's own paint.
+        if (role.getX(i) === 1)
+          box.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
+      }
+      expect(box.min.x).toBeCloseTo(0, 5);
+      expect(box.max.x).toBeCloseTo(lengthM, 5);
+      expect(box.max.z - box.min.z).toBeCloseTo(beamM, 1);
+      expect(position.count / 3).toBeLessThan(9000);
+    }
+  });
+
+  it('neighbours have different colours, and a yacht keeps hers', () => {
+    const list = marinaGeometry('medium', 'busy').yachts;
+    const paints = list.map(paintOf);
+    expect(new Set(paints).size).toBeGreaterThan(4);
+    expect(list.map(paintOf)).toEqual(paints);
+  });
+
+  it("the waterfront's things stand on the quay's land side, outside the houses and the castle", () => {
+    const data = harbourFile as unknown as RealHarbourData;
+    const { buildings } = landFile as unknown as { buildings: number[][] };
+    const plan = promenadePlan(data, buildings);
+    const things = [plan.bollards, plan.lamps, plan.benches, plan.planters, plan.tables];
+    for (const list of things) expect(list.length).toBeGreaterThan(5);
+    for (const thing of things.flat()) {
+      const away = quayDistance(data, thing.eastM, thing.northM);
+      expect(away).toBeGreaterThan(0.3);
+      expect(away).toBeLessThan(17);
+      for (const m of data.landmarks) {
+        expect(Math.hypot(thing.eastM - m.eastM, thing.northM - m.northM)).toBeGreaterThan(
+          m.widthM / 2,
+        );
+      }
+    }
+    expect(plan.walks.length).toBeGreaterThan(5);
+    // The same every time.
+    expect(promenadePlan(data, buildings)).toEqual(plan);
   });
 
   it('stone keeps its size: texture coordinates are metres on every face', () => {

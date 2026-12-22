@@ -66,8 +66,18 @@ function tapered(
   return quads([...sides, b]);
 }
 
-/** Colours of one type of moored yacht. */
-export type YachtPaint = (typeof SCENE.harbour.yacht.paints)[number];
+/** Colours of one moored yacht. */
+export type YachtPaint = Record<keyof (typeof SCENE.harbour.yacht.paints)[number], string>;
+
+/** Stand-in colours for the parts each yacht paints her own way: the shader puts the yacht's in. */
+export const ROLE_PAINT = {
+  hull: '#400000',
+  stripe: '#004000',
+  bottom: '#000040',
+  canvas: '#404000',
+  jib: '#004040',
+  deck: '#400040',
+} satisfies YachtPaint;
 
 /**
  * One moored yacht in her own frame (x from the stern to the bow, y up, z to starboard), one
@@ -136,7 +146,7 @@ export function mooredYachtGeometry(
   const deckShape = new THREE.Shape(outline.map((p) => new THREE.Vector2(p.x, -p.y)));
   const deck = new THREE.ShapeGeometry(deckShape);
   deck.rotateX(-Math.PI / 2).translate(0, deckY, 0);
-  parts.push(painted(deck, y.deckColour));
+  parts.push(painted(deck, paint.deck));
 
   // The cabin with a long dark window on each side and one in front.
   const foot = { from: y.cabinFrom * L, to: y.cabinTo * L, half: (y.cabinWidth * B) / 2, y: deckY };
@@ -268,6 +278,12 @@ export function mooredYachtGeometry(
       painted(cylinderBetween(tip, v(mastX, mastTop - 0.3, 0), y.wireRadiusM, 3), y.rigColour),
     );
   }
+  return finishYacht(parts);
+}
+
+/** The parts as one mesh, with what the shader needs: windows, painted parts and baked shade. */
+export function finishYacht(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const y = SCENE.harbour.yacht;
   const merged = mergeGeometries(parts);
   for (const part of parts) part.dispose();
   if (!merged) throw new Error('the yacht parts do not merge');
@@ -278,5 +294,22 @@ export function mooredYachtGeometry(
     window.every((value, k) => colours.getComponent(i, k) === value) ? 1 : 0,
   );
   merged.setAttribute('pane', new THREE.Float32BufferAttribute(panes, 1));
+  // 1 … 6 on what differs from yacht to yacht (`ROLE_PAINT`); 0 on the rest.
+  const roles = Object.values(ROLE_PAINT).map((hex) =>
+    new THREE.Color(hex).toArray().map(Math.fround),
+  );
+  const role = Array.from(
+    { length: colours.count },
+    (_, i) =>
+      1 + roles.findIndex((rgb) => rgb.every((value, k) => colours.getComponent(i, k) === value)),
+  );
+  merged.setAttribute('role', new THREE.Float32BufferAttribute(role, 1));
+  merged.setAttribute(
+    'shade',
+    new THREE.Float32BufferAttribute(
+      role.map(() => 1),
+      1,
+    ),
+  );
   return merged;
 }

@@ -5,7 +5,8 @@
 export const BUDGET = {
   // The look pass draws the yacht and the harbour a second time for the sea's mirror (High only).
   // Before it: 300 calls, 270000 triangles.
-  high: { calls: 420, triangles: 410000 },
+  // Then 410000 triangles, until the marina's neighbours got full detail (desktop first, owner 2026-12-22).
+  high: { calls: 420, triangles: 500000 },
   low: { calls: 150, triangles: 120000 },
 };
 

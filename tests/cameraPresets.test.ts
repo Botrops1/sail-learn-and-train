@@ -281,6 +281,30 @@ describe('M64: the Helm camera (PHASE9_SPEC 10.7)', () => {
     expect(presetPose('helm', PHONE)).toEqual(pose);
   });
 
+  it('on a wide screen Ahead has the head up: the horizon and the bow in view, the wheel at the foot', () => {
+    const wide = { verticalFovDeg: 40, aspect: 2.4 };
+    for (const [wheel, side] of [
+      ['port', -1],
+      ['starboard', 1],
+    ] as const) {
+      const pose = presetPose('helm', wide, { helm: { wheel, look: 'ahead' } });
+      const forward = normalize(sub(pose.target, pose.position));
+      const down = (Math.asin(-forward[1]) * 180) / Math.PI;
+      // The horizon is level with the eye: well inside the upper half of the picture.
+      expect(down).toBeGreaterThan(0);
+      expect(down).toBeLessThan(pose.fovDeg / 4);
+      expect(Math.sign(pose.position[2])).toBe(side);
+      // Over the wheel's top, which is still in the picture.
+      const hub = boat.cockpitHardware.helms[0]?.x ?? 0;
+      const top = boat.cockpitHardware.wheelHubY + 0.45;
+      const toWheel = Math.atan2(pose.position[1] - top, hub - pose.position[0]) * (180 / Math.PI);
+      expect(toWheel).toBeGreaterThan(0);
+      expect(toWheel).toBeLessThan(down + pose.fovDeg / 2);
+    }
+    // A narrow screen keeps the look down.
+    expect(presetPose('helm', PHONE)).toEqual(helmPose({ wheel: 'port', look: 'ahead' }));
+  });
+
   it('2: starboard Ahead is the mirror image', () => {
     const pose = helmPose({ wheel: 'starboard', look: 'ahead' });
     near(pose.position, [-8.2, 2.65, 0.88]);

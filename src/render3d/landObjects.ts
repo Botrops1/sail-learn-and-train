@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { AppState } from '../app/store';
 import { area, type AreaData } from '../model/area';
 import { gridGround, LAND, landObjectsNear, type PlacedThing } from '../model/landObjects';
@@ -6,6 +7,7 @@ import { quayDistance } from '../model/realHarbour';
 import { requirePartId } from '../model/registry';
 import type { RealGround } from './seabed';
 import { addFacade, addRoofTiles, hipRoofGeometry } from './facade';
+import { painted } from './mooredYacht';
 import { plantShapes } from './plantShapes';
 import { SCENE } from './sceneConfig';
 
@@ -16,6 +18,21 @@ export interface LandObjectsView {
   update(state: AppState, ground: RealGround | null): void;
   /** How many of each were drawn; null in the made-up area or before the first build. */
   counts(): { buildings: number; trees: number; bushes: number; stones: number } | null;
+}
+
+/** A low thicket, one unit across and high: two lumps, dark at the foot. Drawn by the thousand, so very plain. */
+function scrubClump(): THREE.BufferGeometry {
+  const lump = (r: number, x: number, z: number, high: number) => {
+    const g = new THREE.IcosahedronGeometry(r, 0).scale(1, high, 1).rotateY(x * 9);
+    return g.translate(x, r * high * 0.62, z);
+  };
+  const merged = mergeGeometries([lump(0.36, -0.12, 0.06, 1.3), lump(0.26, 0.24, -0.1, 1.15)]);
+  const p = merged.getAttribute('position');
+  const light = Float32Array.from({ length: p.count * 3 }, (_, i) => {
+    return 0.5 + 0.7 * Math.min(1, Math.max(0, p.getY(Math.floor(i / 3)) / 0.7));
+  });
+  merged.setAttribute('color', new THREE.BufferAttribute(light, 3));
+  return merged;
 }
 
 /**
@@ -60,6 +77,32 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
     bush: bushShape,
     stone: stoneShape,
   } = plantShapes(true);
+
+  const scrubShape = scrubClump();
+  const halfTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+  const part = (w: number, h: number, d: number, x: number, y: number, z: number) =>
+    new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const chimney = mergeGeometries([
+    part(0.55, 1.7, 0.7, 0, 0.5, 0),
+    part(0.75, 0.12, 0.9, 0, 1.38, 0),
+    part(0.4, 0.3, 0.5, 0, 1.55, 0),
+  ]);
+  /** A slab with a dark railing, sticking out of the wall towards +z. */
+  const balcony = mergeGeometries([
+    painted(part(3.2, 0.16, 1.15, 0, 0, 0.57), c.balconyColour),
+    painted(part(3.2, 0.07, 0.07, 0, 1, 1.1), c.railColour),
+    painted(part(0.07, 0.07, 1.1, -1.56, 1, 0.55), c.railColour),
+    painted(part(0.07, 0.07, 1.1, 1.56, 1, 0.55), c.railColour),
+    ...[-1.56, -1.04, -0.52, 0, 0.52, 1.04, 1.56].map((x) =>
+      painted(part(0.05, 0.95, 0.05, x, 0.5, 1.1), c.railColour),
+    ),
+  ]);
+  const balconyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  const scrubMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 1,
+    flatShading: true,
+  });
 
   const ids = {
     building: requirePartId('env_land_building'),
@@ -138,6 +181,7 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       ground.detail === 'high' ? LAND.cellM.high : LAND.cellM.low,
       gridGround(ground.rect, ground.stepM, ground.columns, ground.heights),
       areaData.real?.coast,
+      ground.detail === 'high',
     );
     const { buildings, trees, cypresses, pines } = objects;
     // No loose stones or bushes on a quay.
@@ -145,6 +189,7 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       !harbour || quayDistance(harbour, t.eastM, t.northM) > SCENE.realShore.clearM;
     const bushes = objects.bushes.filter(offQuay);
     const stones = objects.stones.filter(offQuay);
+    const scrub = objects.scrub.filter(offQuay);
     // Buildings: the long side along (cos a east, sin a north), i.e. local (x = sin a, z = cos a).
     const turn = (b: (typeof buildings)[number]) => {
       quaternion.setFromAxisAngle(up, (b.angleDeg * Math.PI) / 180 - Math.PI / 2);
@@ -185,6 +230,56 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
       },
       tileMaterial,
     );
+    if (ground.detail === 'high') {
+      const local = new THREE.Vector3();
+      /** Puts a thing on a house: x along it, z across, y above the foot of the roof. */
+      const onHouse = (
+        b: (typeof small)[number],
+        x: number,
+        y: number,
+        z: number,
+        half: boolean,
+      ) => {
+        turn(b);
+        local.set(x, 0, z).applyQuaternion(quaternion);
+        position.set(b.northM + local.x, b.topM + y, b.eastM + local.z);
+        if (half) quaternion.multiply(halfTurn);
+        matrix.compose(position, quaternion, scale.set(1, 1, 1));
+      };
+      const pick = (b: (typeof small)[number], k: number) => {
+        const v = Math.sin(b.eastM * 12.9 + b.northM * 78.2 + k * 37.7) * 43758.5;
+        return v - Math.floor(v);
+      };
+      const smoking = small.filter((b) => pick(b, 1) < c.chimneyShare);
+      instanced(
+        chimney,
+        smoking.length,
+        ids.building,
+        (i, _m, col) => {
+          const b = smoking[i];
+          if (!b) return;
+          const side = pick(b, 2) < 0.5 ? -1 : 1;
+          const up = b.widthM * c.roofPitch;
+          onHouse(b, side * b.lengthM * 0.24, up * 0.45, b.widthM * 0.14, false);
+          col.set(c.walls[Math.floor(pick(b, 3) * c.walls.length)] ?? c.wall);
+        },
+        material,
+      );
+      const withBalcony = small.filter((b) => b.topM - b.baseM > 5 && pick(b, 4) < c.balconyShare);
+      instanced(
+        balcony,
+        withBalcony.length,
+        ids.building,
+        (i, _m, col) => {
+          const b = withBalcony[i];
+          if (!b) return;
+          const side = pick(b, 5) < 0.5 ? -1 : 1;
+          onHouse(b, 0, -2.75, (side * b.widthM) / 2, side < 0);
+          col.set('#ffffff');
+        },
+        balconyMaterial,
+      );
+    }
     instanced(box, big.length, ids.building, (i, m, col) => {
       const b = big[i];
       if (!b) return;
@@ -216,6 +311,20 @@ export function buildLandObjects(areaData: AreaData = area): LandObjectsView {
     plant(pines, pine, c.pineWidth);
     plant(cypresses, cypressShape, c.cypressWidth / 0.23);
     plant(bushes, bushShape, 1.2);
+    instanced(
+      scrubShape,
+      scrub.length,
+      ids.plants,
+      (i, m, col) => {
+        const t = scrub[i];
+        if (!t) return;
+        at(t, -0.2, t.sizeM * stretch(t.variant, 3.7) * 1.5, t.sizeM * 0.62, t.sizeM * 1.25, m);
+        // Holm oak, juniper, heather, dry broom: a few greens mixed at random.
+        const pick = c.scrub[Math.floor(((t.variant * 13.7) % 1) * c.scrub.length)];
+        col.set(pick ?? c.bush);
+      },
+      scrubMaterial,
+    );
     instanced(
       stoneShape,
       stones.length,

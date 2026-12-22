@@ -123,6 +123,9 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
 | `realPiers.ts`, `realShore.ts`, `mooredYachts.ts` | The real marina's piers, posts, berth mark and yachts (plain shapes far from the boat); stone quays, palms, the castle and the bell tower; the moored yachts and bow lines both marinas share. |
 | `seaChop.ts` | How waves are drawn: sharper crests, short waves on top of a big sea (picture only; none round the hull). |
+| `wildGround.ts` | The real coast's ground, painted by the pixel: dry grass, scrub, pale rock on slopes and along the water; stone slabs and gardens behind the town's quays. |
+| `promenade.ts` | What stands on the real town's waterfront (High detail): bollards, lamps, benches, oleanders, café tables under parasols, people walking. |
+| `closeYacht.ts` | A neighbour's yacht seen from close by (High detail): cockpit, wheels, cabin, sprayhood, guard rails, full rig. |
 | `rain.ts`, `weatherLook.ts` | Rain streaks round the camera, slanting with the wind on board; what each sky looks like (cover, rain, fair-weather clouds), eased in, and the sky's colours under a grey cover. |
 | `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
 | `glowPoints.ts` | Lamps as soft glows in one drawn piece (the boat's lights, the quay's lamps, the harbour lights); a far one keeps a least size on the screen. |

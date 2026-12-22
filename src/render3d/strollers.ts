@@ -91,6 +91,8 @@ export interface Stroll {
   offsetM: number;
   facing: number;
   heightM: number;
+  /** The turn about the vertical of a walk that does not go east. */
+  turn?: number;
 }
 
 /** Who is out on the quay: walkers on the free lanes between its edge and the houses, and some who stand and talk. */
@@ -191,7 +193,7 @@ transformed.x += (back ? 2.0 * walk.x - lap : lap) / walk.w;`,
     colour.set(c.shirts[i % c.shirts.length] ?? '#ffffff').toArray(shirt, i * 3);
     colour.set(c.trousers[(i * 3) % c.trousers.length] ?? '#333333').toArray(trousers, i * 3);
     // Local +x (the way they walk) is east: the world's z.
-    const turn = s.speedMps > 0 ? -Math.PI / 2 : s.facing;
+    const turn = s.speedMps > 0 ? (s.turn ?? -Math.PI / 2) : s.facing;
     mesh.setMatrixAt(
       i,
       new THREE.Matrix4().compose(

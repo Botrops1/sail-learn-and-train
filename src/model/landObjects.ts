@@ -54,6 +54,8 @@ export interface LandObjects {
   pines: PlacedThing[];
   bushes: PlacedThing[];
   stones: PlacedThing[];
+  /** Low scrub, drawn at High detail only. */
+  scrub: PlacedThing[];
 }
 
 type Odds = { tree: number; bush: number; stone: number };
@@ -73,6 +75,20 @@ export const LAND = {
     rock: { tree: 0.03, bush: 0.12, stone: 0.5 },
     open: { tree: 0.06, bush: 0.16, stone: 0.08 },
   } satisfies Record<LandKind | 'open', Odds>,
+  /** The low dark scrub of the coast (maquis) between everything else, High detail only: its cell, how far, the chance in a cell by land kind, heights. */
+  scrub: {
+    cellM: 6.5,
+    reachM: 620,
+    odds: { wood: 0.7, scrub: 0.85, orchard: 0.12, rock: 0.35, open: 0.5 } satisfies Record<
+      LandKind | 'open',
+      number
+    >,
+    /** It thins out to nothing in clearings this wide, m. */
+    clearingM: 55,
+    /** None this close to a house, m. */
+    houseClearM: 7,
+    sizeM: [1.2, 3.4],
+  },
   /** The share of the scattered trees that are cypresses, and that are umbrella pines. */
   cypressShare: 0.15,
   pineShare: 0.35,
@@ -229,6 +245,7 @@ export function landObjectsNear(
   cellM: number,
   ground: (eastM: number, northM: number) => number,
   coast: readonly (readonly number[])[] = [],
+  scrub = false,
 ): LandObjects {
   const out: LandObjects = {
     buildings: [],
@@ -237,6 +254,7 @@ export function landObjectsNear(
     pines: [],
     bushes: [],
     stones: [],
+    scrub: [],
   };
   const reach = LAND.reachM;
   const near = (e: number, n: number) => Math.hypot(e - centre.eastM, n - centre.northM) <= reach;
@@ -275,7 +293,7 @@ export function landObjectsNear(
       topM: g + height,
       big: length * width >= LAND.bigAreaM2 || height >= LAND.bigHeightM,
     });
-    const r = Math.hypot(hl, hw) + LAND.buildingClearM;
+    const r = Math.hypot(hl, hw) + (scrub ? LAND.scrub.houseClearM : LAND.buildingClearM);
     for (let i = Math.floor((e - r) / hashM); i <= Math.floor((e + r) / hashM); i += 1) {
       for (let j = Math.floor((n - r) / hashM); j <= Math.floor((n + r) / hashM); j += 1) {
         const key = `${i},${j}`;
@@ -285,13 +303,13 @@ export function landObjectsNear(
       }
     }
   }
-  const clear = (e: number, n: number) => {
+  const clear = (e: number, n: number, byM: number = LAND.buildingClearM) => {
     for (const b of hash.get(`${Math.floor(e / hashM)},${Math.floor(n / hashM)}`) ?? []) {
       const de = e - b.e;
       const dn = n - b.n;
       const u = Math.abs(de * b.ux + dn * b.uy);
       const v = Math.abs(-de * b.uy + dn * b.ux);
-      if (u <= b.hl + LAND.buildingClearM && v <= b.hw + LAND.buildingClearM) return false;
+      if (u <= b.hl + byM && v <= b.hw + byM) return false;
     }
     return true;
   };
@@ -346,6 +364,32 @@ export function landObjectsNear(
         out.bushes.push({ ...thing, sizeM: between(LAND.bushM, size) });
       } else {
         out.stones.push({ ...thing, sizeM: between(LAND.stoneM, size) });
+      }
+    }
+  }
+  if (scrub) {
+    const s = LAND.scrub;
+    const si = Math.floor((centre.eastM - s.reachM) / s.cellM);
+    const sj = Math.floor((centre.northM - s.reachM) / s.cellM);
+    const across = Math.ceil((2 * s.reachM) / s.cellM) + 1;
+    for (let j = sj; j < sj + across; j += 1) {
+      for (let i = si; i < si + across; i += 1) {
+        const random = mulberry32(cellSeed(i + 7919, j - 104729));
+        const e = (i + random()) * s.cellM;
+        const n = (j + random()) * s.cellM;
+        const pick = random();
+        const size = random();
+        const variant = random();
+        if (Math.hypot(e - centre.eastM, n - centre.northM) > s.reachM) continue;
+        const kind = kindAt(Math.floor(e / cellM), Math.floor(n / cellM));
+        // Thickets and clearings, not an even sprinkle.
+        const w = (2 * Math.PI) / (2 * s.clearingM);
+        const thick =
+          0.62 + 0.5 * Math.sin(e * w + 1.7 * Math.sin(n * w * 0.6)) * Math.cos(n * w * 0.9 + 1.1);
+        if (pick >= s.odds[kind] * thick) continue;
+        const g = ground(e, n);
+        if (g < LAND.minGroundM + 0.4 || !clear(e, n, s.houseClearM)) continue;
+        out.scrub.push({ eastM: e, northM: n, baseM: g, sizeM: between(s.sizeM, size), variant });
       }
     }
   }

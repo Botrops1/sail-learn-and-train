@@ -139,7 +139,8 @@ export function presetPose(
       const seat = sailorPlacement(data.dinghy?.crew.defaultSit ?? 'in', 1, data);
       return sailorPose(options.sailor ?? { hip: seat.hip, side: 1 }, data);
     }
-    return helmPose(options.helm ?? DEFAULT_HELM_VIEW, data);
+    const wide = lens.aspect >= cam.helmWide.fromAspect;
+    return helmPose(options.helm ?? DEFAULT_HELM_VIEW, data, wide);
   }
   if (preset === 'free' && options.berth) {
     // The hull and the deck fill the view; the mast may leave it at the top.
@@ -208,21 +209,22 @@ export function sailorPose(sailor: { hip: Vec3; side: number }, data: BoatData =
 /**
  * Standing eye height behind a wheel (M64: either one), looking forward and down and a little
  * towards the wheel's own side, with a wider lens (Ahead); or at the panel on the pedestal
- * (Panel); or at the winch of that side (Ropes). The eye stays where it is for all three.
+ * (Panel); or at the winch of that side (Ropes). The eye stays where it is for all three. `wide`:
+ * a wide screen, where Ahead looks at the sea and the sails (`helmWide`).
  */
-export function helmPose(view: HelmView, data: BoatData = boat): CameraPose {
+export function helmPose(view: HelmView, data: BoatData = boat, wide = false): CameraPose {
   const cam = SCENE.camera;
   const helms = data.cockpitHardware.helms;
   const helm = helms.find((h) => h.id === `helm_${view.wheel}`) ?? helms[0];
   if (!helm) throw new Error('the boat data has no helm');
   const side = helm.z >= 0 ? 1 : -1;
   const eye: Vec3 = [
-    helm.x - cam.helmBehindWheel,
-    data.deck.cockpit.soleY + cam.helmEyeHeight,
+    helm.x - (wide ? cam.helmWide.behindWheel : cam.helmBehindWheel),
+    data.deck.cockpit.soleY + (wide ? cam.helmWide.eyeHeight : cam.helmEyeHeight),
     helm.z,
   ];
-  const down = cam.helmLookDownDeg * DEG;
-  const yaw = cam.helmYawToPortDeg * DEG;
+  const down = (wide ? cam.helmWide.lookDownDeg : cam.helmLookDownDeg) * DEG;
+  const yaw = (wide ? -cam.helmWide.yawInboardDeg : cam.helmYawToPortDeg) * DEG;
   const look: Vec3 = [
     Math.cos(down) * Math.cos(yaw),
     -Math.sin(down),
@@ -250,7 +252,11 @@ export function helmPose(view: HelmView, data: BoatData = boat): CameraPose {
       fovDeg: cam.helmRopesFovDeg,
     };
   }
-  return { position: eye, target: ahead, fovDeg: cam.helmVerticalFovDeg };
+  return {
+    position: eye,
+    target: ahead,
+    fovDeg: wide ? cam.helmWide.verticalFovDeg : cam.helmVerticalFovDeg,
+  };
 }
 
 /**
