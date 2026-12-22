@@ -1,4 +1,5 @@
 import { shownTarget } from '../app/exerciseRun';
+import { goalAllowed, goalProblem, wayAhead, wayShown } from '../app/goal';
 import type { AppState, Store } from '../app/store';
 import { DEG, compassDeg, wrap180 } from '../model/angles';
 import { rollerPoint } from '../model/anchor';
@@ -6,7 +7,7 @@ import { boat, hasFeature } from '../model/boat';
 import { area, marinaOf } from '../model/area';
 import { jibClew } from '../model/jib';
 import { pointToMap } from '../model/lowSpeed';
-import { mapToBoat } from '../model/mapFrame';
+import { boatToMap, mapToBoat } from '../model/mapFrame';
 import {
   distanceToRect,
   insidePolygon,
@@ -24,6 +25,7 @@ import { markPartId } from '../model/seamarks';
 import type { CameraPreset } from '../model/settings';
 import type { TrackPoint } from '../model/track';
 import { el } from './dom';
+import { goalName } from './goalPanel';
 import { t, type StringKey } from './i18n';
 import { setText } from './stepper';
 
@@ -31,14 +33,14 @@ import { setText } from './stepper';
  * The bird's-eye map (PHASE2_SPEC 7.4): `cam=map` shows it instead of the 3D scene. Flat open
  * water, the boat in the middle, her track, the no-go zone, the points of sail round her, the
  * true wind and the apparent wind. A canvas drawn from the store at most 30 times a second.
- * The maths (`mapToScreen`, `scaleBar`, `mapLayout`, `pickMap`) is pure and exported for tests.
+ * The maths (`mapToScreen`, `screenToMap`, `scaleBar`, `mapLayout`, `pickMap`) is pure and exported for tests.
  */
 
 /**
  * Zoom levels, metres per CSS pixel. The map opens on the closest one (0.1 m/px: the boat is
  * about 155 px long); decided in the M7 PR, the spec had 0.5 … 8 and a default of 1.
  */
-export const ZOOM_LEVELS = [0.1, 0.2, 0.5, 1, 2, 4, 8] as const;
+export const ZOOM_LEVELS = [0.1, 0.2, 0.5, 1, 2, 4, 8, 16, 32, 64] as const;
 export const DEFAULT_ZOOM_INDEX = 0;
 
 /** Presentation sizes (CSS px unless noted): they belong to this UI, not to the boat file. */
@@ -81,7 +83,16 @@ const MAP = {
   /** Grid lines closer together than this are left out. */
   gridMinPx: 8,
   scaleBarTargetPx: 80,
-  scaleBarMetres: [5, 10, 20, 50, 100, 200, 500, 1000],
+  scaleBarMetres: [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
+  /** Above this many metres per pixel the land is filled as shapes, not as depth cells. */
+  depthCellsToMetresPerPx: 8,
+  /** One finger or the mouse has to move this far before it slides the map (M130). */
+  slideFromPx: 8,
+  /** The goal (M130): its circle, a tap's reach, the name's distance below it, and a hint's time. */
+  goalRadiusPx: 6,
+  goalHitPx: 14,
+  goalNameBelowPx: 16,
+  goalProblemMs: 4000,
   windFieldColumns: 3,
   windFieldRows: 3,
   windFieldDriftPxPerKnS: 2,
@@ -153,11 +164,15 @@ const COLOURS = {
   yacht: '#ffffff',
   yachtEdge: '#8a8f94',
   ourBerth: '#f2c94c',
+  /** The goal and the dotted way to it (M130; SCENE.goal's colour). */
+  goal: '#ffd400',
+  goalDone: '#2e9e5b',
+  goalEdge: 'rgb(23 34 43 / 0.6)',
 } as const;
 
 /** The map as drawn: which map point is in the middle, what points up, and the canvas size. */
 export interface MapViewport {
-  /** Map position (metres) at the centre of the canvas: the boat. */
+  /** Map position (metres) at the centre of the canvas: the boat, or away from her once the map was slid. */
   centreEastM: number;
   centreNorthM: number;
   /** The compass bearing that points up the screen: 0 = north up, the heading = boat up. */
@@ -165,9 +180,12 @@ export interface MapViewport {
   metresPerPx: number;
   widthPx: number;
   heightPx: number;
-  /** Where the boat is on the canvas (CSS px): a little below the middle, see MAP.centreDownPx. */
+  /** Where that point is on the canvas (CSS px): a little below the middle, see MAP.centreDownPx. */
   centreXPx: number;
   centreYPx: number;
+  /** Where the boat is on the canvas (CSS px): the same point unless the map was slid (M130). */
+  boatXPx: number;
+  boatYPx: number;
 }
 
 export interface ScreenPoint {
@@ -199,7 +217,27 @@ export function mapToScreen(eastM: number, northM: number, view: MapViewport): S
   };
 }
 
-/** The scale bar: the length in metres (of 50/100/200/500/1000) nearest to 80 px, and its px. */
+/** The map position (metres east, north) at a place on the canvas: the inverse of `mapToScreen`. */
+export function screenToMap(x: number, y: number, view: MapViewport): [number, number] {
+  const [east, north] = boatToMap(
+    (view.centreYPx - y) * view.metresPerPx,
+    (x - view.centreXPx) * view.metresPerPx,
+    view.upDeg,
+  );
+  return [view.centreEastM + east, view.centreNorthM + north];
+}
+
+/** True while the boat is on the canvas: only then her labels are kept inside its sides. */
+function boatOnCanvas(view: MapViewport): boolean {
+  return (
+    view.boatXPx >= 0 &&
+    view.boatXPx <= view.widthPx &&
+    view.boatYPx >= 0 &&
+    view.boatYPx <= view.heightPx
+  );
+}
+
+/** The scale bar: the length in metres (of `MAP.scaleBarMetres`) nearest to 80 px, and its px. */
 export function scaleBar(metresPerPx: number): { metres: number; px: number } {
   let best: number = MAP.scaleBarMetres[0];
   for (const metres of MAP.scaleBarMetres) {
@@ -243,7 +281,7 @@ export function ringRadii(
  * bow points up) and to the sides of the canvas.
  */
 export function ringRoom(view: MapViewport): number {
-  return Math.min(view.centreYPx - MAP.labelTopPx, view.centreXPx - MAP.labelSidePx);
+  return Math.min(view.boatYPx - MAP.labelTopPx, view.boatXPx - MAP.labelSidePx);
 }
 
 /** How far the hull's outline is from the boat's middle along a screen direction, in px. */
@@ -308,8 +346,8 @@ export function pointLabels(
     const bold = item.id === current;
     const w = width(text, bold);
     const direction = bearingToScreen(item.bearing, view);
-    const cx = view.centreXPx;
-    const cy = view.centreYPx;
+    const cx = view.boatXPx;
+    const cy = view.boatYPx;
     let label: MapLabel | undefined;
     for (let push = 0; push <= MAP.labelPushMax; push += 1) {
       const radius = labelRadius + push * MAP.labelPushPx;
@@ -318,8 +356,10 @@ export function pointLabels(
         id: item.id,
         termId: item.termId,
         text,
-        // Kept inside the canvas sides.
-        x: Math.max(margin, Math.min(view.widthPx - margin, cx + direction.x * radius)),
+        // Kept inside the canvas sides while the boat is.
+        x: boatOnCanvas(view)
+          ? Math.max(margin, Math.min(view.widthPx - margin, cx + direction.x * radius))
+          : cx + direction.x * radius,
         y: cy + direction.y * radius,
         bold,
       };
@@ -362,7 +402,7 @@ export interface PlacedText {
 
 /** Places the boat, the apparent wind arrow and the point-of-sail labels for a state. */
 export function mapLayout(state: AppState, view: MapViewport, width: TextWidth): MapLayout {
-  const centre = { x: view.centreXPx, y: view.centreYPx };
+  const centre = { x: view.boatXPx, y: view.boatYPx };
   const { pxPerM, enlarged } = boatScale(view.metresPerPx);
   const heading = state.boat.headingDeg;
   const forward = bearingToScreen(heading, view);
@@ -394,10 +434,12 @@ export function mapLayout(state: AppState, view: MapViewport, width: TextWidth):
   const apparentLabel: PlacedText = {
     text: apparentText,
     // Kept inside the canvas sides, like the point-of-sail labels.
-    x: Math.max(
-      apparentMargin,
-      Math.min(view.widthPx - apparentMargin, apparentTail.x + towards.x * (reach + 4)),
-    ),
+    x: boatOnCanvas(view)
+      ? Math.max(
+          apparentMargin,
+          Math.min(view.widthPx - apparentMargin, apparentTail.x + towards.x * (reach + 4)),
+        )
+      : apparentTail.x + towards.x * (reach + 4),
     y: apparentTail.y + towards.y * (reach + 4),
     bold: true,
   };
@@ -486,6 +528,11 @@ export function pickMap(
   const across = dx * layout.starboard.x + dy * layout.starboard.y;
   if ((along / halfLength) ** 2 + (across / halfBeam) ** 2 <= 1) {
     return requirePartId('part_hull');
+  }
+  // The goal (M130).
+  if (state.goal !== null) {
+    const goal = mapToScreen(state.goal.target.eastM, state.goal.target.northM, view);
+    if (Math.hypot(x - goal.x, y - goal.y) <= MAP.goalHitPx) return requirePartId('env_goal');
   }
   // A practice buoy (M16): a tap within a fingertip of its centre.
   for (const buoy of buoyPoints(state, view)) {
@@ -579,6 +626,8 @@ export interface MapView {
    * was the first view (a link with `cam=map`).
    */
   before(): CameraPreset | undefined;
+  /** Starts picking a goal: the next tap on open water sets it (M130). */
+  pickGoal(): void;
 }
 
 /**
@@ -598,6 +647,9 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   // Buttons and boxes over the map (hidden with it by the stylesheet).
   let zoomIndex = DEFAULT_ZOOM_INDEX;
   let boatUp = false;
+  /** How far the map was slid from the boat, metres (M130): zero again each time it opens. */
+  let offset: [number, number] = [0, 0];
+  let picking = false;
   const zoomIn = el(
     'button',
     {
@@ -673,18 +725,44 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     },
     [windIcon, windText],
   );
-  host.append(canvas, windBox, orient, scale, hint, zoomIn, zoomOut);
+  const pick = el(
+    'button',
+    {
+      type: 'button',
+      class: 'map-pick',
+      'data-testid': 'map-goal-pick',
+      'aria-pressed': 'false',
+    },
+    [t('map.goal.pick')],
+  );
+  const recentre = el(
+    'button',
+    { type: 'button', class: 'map-recentre', 'data-testid': 'map-recentre' },
+    [t('map.recentre')],
+  );
+  recentre.hidden = true;
+  hint.setAttribute('aria-live', 'polite');
+  host.append(canvas, windBox, orient, scale, hint, zoomIn, zoomOut, pick, recentre);
 
-  const viewport = (state: AppState): MapViewport => ({
-    centreEastM: state.boat.eastM,
-    centreNorthM: state.boat.northM,
-    upDeg: boatUp ? state.boat.headingDeg : 0,
-    metresPerPx: ZOOM_LEVELS[zoomIndex] ?? 1,
-    widthPx: canvas.clientWidth,
-    heightPx: canvas.clientHeight,
-    centreXPx: canvas.clientWidth / 2,
-    centreYPx: canvas.clientHeight / 2 + MAP.centreDownPx,
-  });
+  const viewport = (state: AppState): MapViewport => {
+    const centreXPx = canvas.clientWidth / 2;
+    const centreYPx = canvas.clientHeight / 2 + MAP.centreDownPx;
+    const view: MapViewport = {
+      centreEastM: state.boat.eastM + offset[0],
+      centreNorthM: state.boat.northM + offset[1],
+      upDeg: boatUp ? state.boat.headingDeg : 0,
+      metresPerPx: ZOOM_LEVELS[zoomIndex] ?? 1,
+      widthPx: canvas.clientWidth,
+      heightPx: canvas.clientHeight,
+      centreXPx,
+      centreYPx,
+      boatXPx: centreXPx,
+      boatYPx: centreYPx,
+    };
+    if (offset[0] === 0 && offset[1] === 0) return view;
+    const boatAt = mapToScreen(state.boat.eastM, state.boat.northM, view);
+    return { ...view, boatXPx: boatAt.x, boatYPx: boatAt.y };
+  };
 
   // Text widths for label placement and tapping, measured once per text.
   const widths = new Map<string, number>();
@@ -733,9 +811,97 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   windBox.addEventListener('click', () =>
     store.dispatch({ type: 'select', partId: requirePartId('env_wind') }),
   );
+
+  // Picking a goal (M130, PHASE_GOAL_SPEC 6.5): the hint says what to tap, or why a tap did not do.
+  let hintTimer: number | undefined;
+  /** `hold`: the text stays while picking; `fade`: the map's own hint; `off`: gone until it opens again. */
+  const setHint = (key: StringKey, mode: 'hold' | 'fade' | 'off') => {
+    window.clearTimeout(hintTimer);
+    hintTimer = undefined;
+    setText(hint, t(key));
+    hint.dataset.hint = mode;
+  };
+  const setPicking = (on: boolean) => {
+    if (on === picking) return;
+    picking = on;
+    pick.setAttribute('aria-pressed', String(on));
+    canvas.toggleAttribute('data-picking', on);
+    if (on) setHint('map.goal.hint', 'hold');
+    else setHint('map.hint', 'off');
+  };
+  pick.addEventListener('click', () => setPicking(!picking));
+  const syncPick = (state: AppState) => {
+    pick.hidden = !goalAllowed(state);
+    if (pick.hidden) setPicking(false);
+  };
+  const pickAt = (state: AppState, x: number, y: number) => {
+    const point = screenToMap(x, y, viewport(state));
+    const [eastM, northM] = point.map((metres) => Math.round(metres * 10) / 10) as [number, number];
+    const problem = goalProblem(state, eastM, northM);
+    if (problem === null) {
+      store.dispatch({ type: 'setGoal', target: { eastM, northM } });
+      setPicking(false);
+      drawNow();
+      return;
+    }
+    setHint(problem === 'land' ? 'map.goal.land' : 'map.goal.near', 'hold');
+    hintTimer = window.setTimeout(() => {
+      if (picking) setHint('map.goal.hint', 'hold');
+    }, MAP.goalProblemMs);
+  };
+
+  // Sliding the map with one finger or the mouse (M130). A slide is not a tap.
+  const setOffset = (next: [number, number]) => {
+    offset = next;
+    recentre.hidden = next[0] === 0 && next[1] === 0;
+  };
+  recentre.addEventListener('click', () => {
+    setOffset([0, 0]);
+    drawNow();
+  });
+  let slide: { id: number; x: number; y: number; moving: boolean } | null = null;
+  let slid = false;
+  const pointers = new Set<number>();
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.isPrimary) pointers.clear();
+    pointers.add(event.pointerId);
+    if (pointers.size > 1) {
+      // Two fingers are neither a slide nor a tap.
+      slide = null;
+      slid = true;
+      return;
+    }
+    slid = false;
+    slide = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (slide === null || event.pointerId !== slide.id) return;
+    const { x, y } = slide;
+    if (!slide.moving && Math.hypot(event.clientX - x, event.clientY - y) < MAP.slideFromPx) return;
+    slid = true;
+    const view = viewport(store.getState());
+    const from = screenToMap(x, y, view);
+    const to = screenToMap(event.clientX, event.clientY, view);
+    slide = { id: slide.id, x: event.clientX, y: event.clientY, moving: true };
+    setOffset([offset[0] + from[0] - to[0], offset[1] + from[1] - to[1]]);
+  });
+  const endSlide = (event: PointerEvent) => {
+    pointers.delete(event.pointerId);
+    if (slide?.id === event.pointerId) slide = null;
+  };
+  canvas.addEventListener('pointerup', endSlide);
+  canvas.addEventListener('pointercancel', endSlide);
+
   canvas.addEventListener('click', (event) => {
+    if (slid) return;
     const rect = canvas.getBoundingClientRect();
     const state = store.getState();
+    if (picking) {
+      pickAt(state, event.clientX - rect.left, event.clientY - rect.top);
+      return;
+    }
     store.dispatch({
       type: 'select',
       partId: pickMap(
@@ -764,12 +930,18 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   const sync = () => {
     host.toggleAttribute('data-map', shown());
     if (shown()) drawNow();
+    else setPicking(false);
   };
   // The view the map was opened from (any path: mini-map, camera chip, a link loaded by `load`).
   let before: CameraPreset | undefined;
   store.subscribe((state, previous) => {
+    if (state.appMode !== previous.appMode || state.exercise !== previous.exercise) syncPick(state);
     if (state.camera.preset === previous.camera.preset) return;
-    if (state.camera.preset === 'map') before = previous.camera.preset;
+    if (state.camera.preset === 'map') {
+      before = previous.camera.preset;
+      setOffset([0, 0]);
+      setHint('map.hint', 'fade');
+    }
     sync();
   });
   syncButtons();
@@ -827,7 +999,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
         centre: () => {
           const state = store.getState();
           const view = viewport(state);
-          return { x: view.centreXPx, y: view.centreYPx };
+          return { x: view.boatXPx, y: view.boatYPx };
         },
         currentPointOfSail: () => pointOfSail(store.getState().rig.wind.twaDeg).id,
         /** Where a map point (metres east, north of the start) is on the canvas, CSS px (M42). */
@@ -835,12 +1007,22 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
           const state = store.getState();
           return mapToScreen(eastM, northM, viewport(state));
         },
+        /** How long one redraw takes now, ms (M130). */
+        drawMs: () => {
+          const start = performance.now();
+          drawNow();
+          return performance.now() - start;
+        },
       },
     });
   }
+  syncPick(store.getState());
   sync();
   return {
     shown,
+    pickGoal: () => {
+      if (shown() && !pick.hidden) setPicking(true);
+    },
     before: () => before,
     update(nowMs) {
       if (!shown() || nowMs - lastDrawMs < 1000 / MAP.maxFps) return;
@@ -942,6 +1124,7 @@ function drawMap(
   if (area.real) step('seamarks', () => drawSeamarks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
+  step('goal', () => drawGoal(ctx, state, view, false));
   step('track', () => drawTrack(ctx, state.track, state, view));
   step('anchor', () => drawAnchor(ctx, state, view));
   const layout = mapLayout(state, view, width);
@@ -1128,6 +1311,104 @@ export function drawExerciseTarget(
     ctx.closePath();
   }
   ctx.stroke();
+  ctx.restore();
+}
+
+/** The part of a → b inside a box `margin` wider than the canvas, as shares of it; null when none is. */
+function insideCanvas(
+  a: ScreenPoint,
+  b: ScreenPoint,
+  view: MapViewport,
+  margin: number,
+): [number, number] | null {
+  let from = 0;
+  let to = 1;
+  for (const [start, delta, size] of [
+    [a.x, b.x - a.x, view.widthPx],
+    [a.y, b.y - a.y, view.heightPx],
+  ] as const) {
+    if (delta === 0) {
+      if (start < -margin || start > size + margin) return null;
+      continue;
+    }
+    const p = (-margin - start) / delta;
+    const q = (size + margin - start) / delta;
+    from = Math.max(from, Math.min(p, q));
+    to = Math.min(to, Math.max(p, q));
+  }
+  return from < to ? [from, to] : null;
+}
+
+/**
+ * The goal (M130, PHASE_GOAL_SPEC 6.5): the way still to sail as round dots that stand still on
+ * the map (only the part on the canvas is drawn), and the goal as a filled circle with its name.
+ * On the mini-map a goal outside it is a triangle on the rim, in its direction.
+ */
+function drawGoal(
+  ctx: CanvasRenderingContext2D,
+  state: AppState,
+  view: MapViewport,
+  mini: boolean,
+): void {
+  const { goal } = state;
+  if (goal === null) return;
+  ctx.save();
+  if (wayShown(state)) {
+    const [width, gap] = mini ? [3, 5] : [4, 7];
+    ctx.lineCap = 'round';
+    ctx.setLineDash([0, gap]);
+    const points = wayAhead(state);
+    const legs = goal.legs.slice(goal.leg);
+    for (const [lineWidth, colour] of [
+      [width + 2, COLOURS.goalEdge],
+      [width, COLOURS.goal],
+    ] as const) {
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = colour;
+      legs.forEach((leg, i) => {
+        const [fromE, fromN] = points[i] ?? leg.from;
+        const start = mapToScreen(leg.from[0], leg.from[1], view);
+        const a = mapToScreen(fromE, fromN, view);
+        const b = mapToScreen(leg.to[0], leg.to[1], view);
+        const part = insideCanvas(a, b, view, 10);
+        if (part === null) return;
+        const at = (k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+        const p = at(part[0]);
+        const q = at(part[1]);
+        ctx.lineDashOffset = Math.hypot(p.x - start.x, p.y - start.y) % gap;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.stroke();
+      });
+    }
+    ctx.setLineDash([]);
+  }
+  const g = mapToScreen(goal.target.eastM, goal.target.northM, view);
+  ctx.fillStyle = goal.done ? COLOURS.goalDone : COLOURS.goal;
+  ctx.strokeStyle = COLOURS.goalEdge;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const half = view.widthPx / 2;
+  const reach = Math.max(Math.abs(g.x - half), Math.abs(g.y - half));
+  if (mini && reach > half) {
+    const { lengthPx, insidePx } = MINI_MAP.goalRim;
+    const k = (half - insidePx) / reach;
+    const tip = { x: half + (g.x - half) * k, y: half + (g.y - half) * k };
+    const long = Math.hypot(g.x - half, g.y - half);
+    const dir = { x: (g.x - half) / long, y: (g.y - half) / long };
+    const base = { x: tip.x - dir.x * lengthPx, y: tip.y - dir.y * lengthPx };
+    ctx.moveTo(tip.x, tip.y);
+    ctx.lineTo(base.x - dir.y * lengthPx * 0.5, base.y + dir.x * lengthPx * 0.5);
+    ctx.lineTo(base.x + dir.y * lengthPx * 0.5, base.y - dir.x * lengthPx * 0.5);
+    ctx.closePath();
+  } else {
+    ctx.arc(g.x, g.y, mini ? MINI_MAP.goalRadiusPx : MAP.goalRadiusPx, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+  ctx.fill();
+  if (!mini) haloText(ctx, goalName(goal.target), g.x, g.y + MAP.goalNameBelowPx, { bold: true });
   ctx.restore();
 }
 
@@ -1326,6 +1607,11 @@ function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boole
     }
     ctx.closePath();
   }
+  // Zoomed far out there are no depth cells: the land is filled here.
+  if (view.metresPerPx > MAP.depthCellsToMetresPerPx) {
+    ctx.fillStyle = COLOURS.land;
+    ctx.fill('evenodd');
+  }
   ctx.stroke();
   ctx.restore();
   if (!mini) lastCoastRings = traced;
@@ -1382,6 +1668,19 @@ export function drawSeabed(
       view.centreNorthM - reach <= r.north,
   );
   if (!near) return;
+  if (view.metresPerPx > MAP.depthCellsToMetresPerPx) {
+    // Zoomed far out: the made-up bay's land as one shape (the real coast is filled in `drawCoast`).
+    if (area.bay) {
+      ctx.fillStyle = COLOURS.land;
+      tracePath(
+        ctx,
+        area.bay.coast.map(([east, north]) => mapToScreen(east, north, view)),
+      );
+      ctx.fill();
+    }
+    drawBaySymbols(ctx, view, mini);
+    return;
+  }
   const scale = ctx.getTransform().a || 1;
   const key = [
     view.centreEastM,
@@ -2165,6 +2464,9 @@ export const MINI_MAP = {
   windArrow: { x: 14, y: 14, lengthPx: 18, headPx: 6, lineWidth: 2 },
   /** The "N" at the top right: centre offset from the top-right corner, font size. */
   north: { fromRightPx: 10, fromTopPx: 10, fontPx: 11 },
+  /** The goal (M130): its circle, and the triangle on the rim when it lies outside. */
+  goalRadiusPx: 4,
+  goalRim: { lengthPx: 10, insidePx: 4 },
   /** The points of sail as a ring round the boat (PHASE_FEEDBACK_SPEC 9.3); all tunable, CSS px. */
   pointRose: {
     /** Ring radius as a share of the canvas size. */
@@ -2197,6 +2499,8 @@ export function miniMapViewport(state: AppState, sizePx: number): MapViewport {
     heightPx: sizePx,
     centreXPx: sizePx / 2,
     centreYPx: sizePx / 2,
+    boatXPx: sizePx / 2,
+    boatYPx: sizePx / 2,
   };
 }
 
@@ -2292,6 +2596,7 @@ export function drawMiniMap(
   drawSeamarks(ctx, view, true);
   drawHarbour(ctx, state, view, true);
   drawExerciseTarget(ctx, state, view);
+  drawGoal(ctx, state, view, true);
   drawTrack(ctx, state.track, state, view);
   drawAnchor(ctx, state, view, true);
   drawBuoys(ctx, state, view, { letters: false });

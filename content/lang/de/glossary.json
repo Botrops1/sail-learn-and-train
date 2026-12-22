@@ -1891,6 +1891,24 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_goal": {
+      "name": "Zielflagge",
+      "alternatives": [],
+      "short": "Der Ort, zu dem Sie segeln wollen.",
+      "what": "Auf dem echten Wasser gibt es sie nicht: So zeigt die App Ihr Ziel. Sie wird grün, wenn Sie da sind.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
+    "env_goal_way": {
+      "name": "Der Weg zum Ziel",
+      "alternatives": [],
+      "short": "Eine gepunktete Linie auf dem Wasser: ein Weg, den eine Yacht wirklich segeln kann.",
+      "what": "Eine Yacht kann nicht direkt in den Wind segeln, deshalb ist die Linie zum Wind hin ein Zickzack: jeder Teil etwa 50° zum Wind. Auch genau vor dem Wind knickt sie ein wenig ab, damit der Baum nicht aus Versehen herüberschwingt. Sie wird neu gezeichnet, wenn der Wind dreht oder Sie sie verlassen.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
     "env_harbour_building": {
       "name": "Hafengebäude",
       "alternatives": [],

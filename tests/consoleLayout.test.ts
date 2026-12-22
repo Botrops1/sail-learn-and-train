@@ -4,7 +4,15 @@ import { MENU_ORDER } from '../src/ui/consoleMenu';
 import { WHEEL_DEG_PER_RUDDER_DEG, rudderAfterDrag } from '../src/ui/consoleWheel';
 import { SECTION_IDS, consolePlace, type DrawerId } from '../src/ui/modes';
 
-const DRAWERS: DrawerId[] = ['exercises', 'learn', 'sails', 'conditions', 'place', 'status'];
+const DRAWERS: DrawerId[] = [
+  'exercises',
+  'goal',
+  'learn',
+  'sails',
+  'conditions',
+  'place',
+  'status',
+];
 
 describe('M119: where the sections are on the console (PHASE_CONSOLE_SPEC 7.4)', () => {
   it('every section has a place defined for both ropes modes', () => {
@@ -40,7 +48,7 @@ describe('M119: where the sections are on the console (PHASE_CONSOLE_SPEC 7.4)',
 describe('M122: the menu (PHASE_CONSOLE_SPEC 10.6)', () => {
   it('every drawer except Conditions has a menu item, in the menu order', () => {
     expect([...MENU_ORDER].sort()).toEqual(DRAWERS.filter((id) => id !== 'conditions').sort());
-    expect(MENU_ORDER).toEqual(['exercises', 'learn', 'sails', 'place', 'status']);
+    expect(MENU_ORDER).toEqual(['exercises', 'goal', 'learn', 'sails', 'place', 'status']);
   });
 });
 

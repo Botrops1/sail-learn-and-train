@@ -65,6 +65,7 @@ import type { BoatState } from '../model/motion';
 import { defaultPlace, isPlace, placeKind, placeStart, type PlaceStart } from '../model/places';
 import { area, DEFAULT_AREA_ID, isRealArea } from '../model/area';
 import { depthAt } from '../model/seabed';
+import { areaGoals, waterOk } from '../model/route';
 import { isTimeLapseScale, isTimeScale, timeLapseAvailable } from '../model/timeScale';
 import { defaultSeaSetting, isSeaSetting } from '../model/waves';
 import { isSkySetting } from '../model/weather';
@@ -78,6 +79,7 @@ import {
   type WindModeId,
   type WindModeState,
 } from '../model/windModes';
+import type { GoalState, GoalTarget } from './goal';
 import { initialState, refreshWind, tiedUp, type AppState } from './store';
 
 /** URL schema version (PHASE1_SPEC 9.2). Bump when a parameter changes meaning. */
@@ -135,6 +137,8 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
   'hw',
   'hl',
   'jr',
+  'go',
+  'wy',
 ];
 
 /**
@@ -275,6 +279,14 @@ export function parseUrlState(
       ? 'learn'
       : undefined;
 
+  // `wy=0|1` (M130): the dotted way off or on in the link's ropes mode.
+  const wy = params.get('wy');
+  const showWay =
+    wy === '0' || wy === '1'
+      ? { ...DEFAULT_SETTINGS.showWay, [ropesMode ?? DEFAULT_SETTINGS.ropesMode]: wy === '1' }
+      : undefined;
+  const goal = parseGoal(params);
+
   const realistic = parseRealistic(params);
   const windMode = parseWindMode(params);
   const txParam = params.get('tx');
@@ -308,6 +320,7 @@ export function parseUrlState(
       ...(labels !== undefined ? { labels } : {}),
       ...(miniMap !== undefined ? { miniMap } : {}),
       ...(sky !== undefined ? { sky } : {}),
+      ...(showWay !== undefined ? { showWay } : {}),
       ...(ropesMode !== undefined ? { ropesMode } : {}),
       ...(timeScale !== undefined && isTimeScale(timeScale) ? { timeScale } : {}),
       ...(timeBar !== undefined ? { timeBar } : {}),
@@ -329,6 +342,7 @@ export function parseUrlState(
     picture: parsePicture(params),
     travellerCarPct: parseTravellerCar(params),
     dinghy: parseDinghy(params),
+    ...(goal ? { goal } : {}),
   });
   // The lines need the boat as she lies (the far ends are our berth's), so they come last (M44),
   // and so does the anchor, whose chain must reach from her bow (M46).
@@ -488,6 +502,7 @@ function parseExercise(
     return withScriptedWind(
       {
         ...wpState,
+        goal: null,
         appMode: 'exercise',
         paused: true,
         exercise: newRun(def.id, Number(exw), options),
@@ -510,6 +525,7 @@ function parseExercise(
   return withScriptedWind(
     {
       ...state,
+      goal: null,
       appMode: 'exercise',
       paused: true,
       exercise: newRun(def.id, 0, options),
@@ -596,6 +612,41 @@ export function waypointLink(state: AppState, wp: ExerciseWaypoint): string {
   if (run?.options.crew === 'crew') params.set('exc', '1');
   if (run && run.options.level !== 'easy') params.set('exl', run.options.level);
   return `?${params.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
+}
+
+/**
+ * `go` (M130, PHASE_GOAL_SPEC 4.3): a goal of the area by id, or a point `east,north` in open water.
+ * An unknown id, land and a point off the map are ignored.
+ */
+function parseGoal(params: URLSearchParams): GoalTarget | undefined {
+  const go = params.get('go');
+  if (go === null) return undefined;
+  const listed = areaGoals().find((goal) => goal.id === go);
+  if (listed) {
+    return { id: listed.id, kind: listed.kind, eastM: listed.eastM, northM: listed.northM };
+  }
+  const [east, north, ...rest] = go.split(',');
+  if (east === undefined || north === undefined || rest.length > 0) return undefined;
+  if (!POSITION_M.test(east) || !POSITION_M.test(north)) return undefined;
+  const eastM = Number(east);
+  const northM = Number(north);
+  return waterOk(eastM, northM, boat.captain.tightClearM)
+    ? { id: null, kind: 'point', eastM, northM }
+    : undefined;
+}
+
+/** `go` while a goal is set, and `wy` when the way is not at this ropes mode's default. */
+function goalParams(goal: GoalState | null, settings: AppState['settings']): [string, string][] {
+  const result: [string, string][] = [];
+  if (goal !== null) {
+    const { id, eastM, northM } = goal.target;
+    result.push(['go', id ?? `${metresWritten(eastM)},${metresWritten(northM)}`]);
+  }
+  const { ropesMode, showWay } = settings;
+  if (showWay[ropesMode] !== DEFAULT_SETTINGS.showWay[ropesMode]) {
+    result.push(['wy', showWay[ropesMode] ? '1' : '0']);
+  }
+  return result;
 }
 
 /**
@@ -1146,6 +1197,7 @@ export function serializeUrlState(state: AppState): string {
   if (state.picture !== null) params.set('pic', state.picture);
   if (state.picture === 'traveller' && state.travellerCarPct !== 0)
     params.set('tv', String(state.travellerCarPct));
+  for (const [name, value] of goalParams(state.goal, state.settings)) params.set(name, value);
   if (state.settings.debug) params.set('debug', '1');
   for (const [name, value] of dinghyParams(state)) params.set(name, value);
   // The dinghy has none of these things (M113): its link never carries their keys.

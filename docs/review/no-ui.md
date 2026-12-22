@@ -63,6 +63,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | console.label | Boat controls | Båtkontroller |
 | menu.label | Menu | Meny |
 | menu.exercises | Exercises | Øvelser |
+| menu.goal | Sail to | Seil til |
 | menu.learn | Learn | Lær |
 | lines.port | Port lines | Babord-liner |
 | lines.starboard | Starboard lines | Styrbord-liner |
@@ -528,6 +529,32 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | instrument.fromStarboard |  from starboard |  fra styrbord |
 | instrument.fromPort |  from port |  fra babord |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Trykk på den røde kilen, den blå pilen eller et navn for å lære hva det er. |
+| goal.label | Sail to | Seil til |
+| goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Velg hvor du vil seile. Den prikkede linjen på vannet viser en vei en seilbåt virkelig kan seile. |
+| goal.adriatic.sea | Out at sea, north | Ute på sjøen, nord |
+| goal.adriatic.offshore | Out at sea, south-east | Ute på sjøen, sørøst |
+| goal.adriatic.bay-anchor | The bay: anchor | Bukta: anker |
+| goal.adriatic.bay-buoy | The bay: mooring buoy | Bukta: fortøyningsbøye |
+| goal.trogir.saldun | Saldun bay (Čiovo) | Saldun-bukta (Čiovo) |
+| goal.trogir.necujam | Nečujam bay (Šolta) | Nečujam-bukta (Šolta) |
+| goal.trogir.channel | Split channel | Splitkanalen |
+| goal.trogir.split | Off Split | Utenfor Split |
+| goal.tapped | Your point | Ditt punkt |
+| goal.distance.nm | {nm} nm | {nm} nm |
+| goal.distance.m | {m} m | {m} m |
+| goal.onMap | Choose on the map | Velg på kartet |
+| goal.showWay | Show the way | Vis veien |
+| goal.stop | Stop sailing there | Slutt å seile dit |
+| goal.status.none | No goal yet. | Ikke noe mål ennå. |
+| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Det er land i veien. Den prikkede linjen kan ikke gå rundt det ennå: seil dit du kan se målet, eller velg et annet. |
+| goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: {distance} igjen. Svinger gjennom vinden på veien: {turns}. |
+| goal.status.straight | {name}: {distance} to go. | {name}: {distance} igjen. |
+| goal.status.done | You are there: {name}. | Du er framme: {name}. |
+| map.goal.pick | Sail here… | Seil hit… |
+| map.goal.hint | Tap the water where you want to go. | Trykk på vannet der du vil hen. |
+| map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | For nær land, en stein eller kanten av kartet. Trykk på åpent vann. |
+| map.goal.near | You are already there. Tap further away. | Du er allerede der. Trykk lenger unna. |
+| map.recentre | Back to the boat | Tilbake til båten |
 | wind.modes.label | Wind changes | Vindendringer |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Skiven og hastigheten setter middelvinden. En modus legger et mønster oppå. |
 | wind.mode.steady | Steady | Jevn |

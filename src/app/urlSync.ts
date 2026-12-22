@@ -82,6 +82,7 @@ export function startUrlSync(store: Store): void {
       state.harbour.traffic === previous.harbour.traffic &&
       state.harbour.berthArrow === previous.harbour.berthArrow &&
       state.lines.lines === previous.lines.lines &&
+      state.goal?.target === previous.goal?.target &&
       sameAnchorLink(state, previous) &&
       state.rig.jibSolution.unfurled === previous.rig.jibSolution.unfurled &&
       sameClockLink(state, previous) &&

@@ -135,6 +135,15 @@ import {
   type WaveTrain,
 } from '../model/waves';
 import type { SkySetting } from '../model/weather';
+import { areaGoals } from '../model/route';
+import {
+  goalAllowed,
+  goalProblem,
+  newGoal,
+  stepGoal,
+  type GoalState,
+  type GoalTarget,
+} from './goal';
 import { rigMotion } from '../model/waveMotion';
 import {
   capsizeCommand,
@@ -234,6 +243,8 @@ export interface AppState {
   mapEdge: MapEdgeState;
   /** M113: where the sailor sits, the centreboard and the outhaul of the Training dinghy; never read on the Hanse. */
   dinghy: DinghyState;
+  /** M130: the place she sails to and the way there, or null. In the link as `go` (the goal only). */
+  goal: GoalState | null;
 }
 
 /** Engine commands (PHASE2_SPEC 12.3): start, stop, or the lever (−100 … 100, whole numbers). */
@@ -294,6 +305,14 @@ export type Action =
   | { type: 'setTraffic'; traffic: TrafficId }
   /** M42: the arrow over our berth in the marina on or off. */
   | { type: 'setBerthArrow'; on: boolean }
+  /**
+   * M130: a goal to sail to, by its id in the area's list or as a point; null clears it. Ignored
+   * with an exercise, on the dinghy, outside Sail freely, too close to land and where she is
+   * already. In Held still she sails first.
+   */
+  | { type: 'setGoal'; target: { id: string } | { eastM: number; northM: number } | null }
+  /** M130: the dotted way to the goal on or off, for the ropes mode in use. */
+  | { type: 'setShowWay'; on: boolean }
   /** M43: empties the damage report. */
   | { type: 'clearDamageReport' }
   /** M44: a command on one mooring line (take it, tighten, ease, let go). */
@@ -368,6 +387,8 @@ export interface InitialOverrides {
   dinghy?: DinghyState;
   /** From an exercise link (M66): the run, in setup. */
   exercise?: ExerciseRun | null;
+  /** From a shared link (M130): the goal; the way is planned from where she opens. */
+  goal?: GoalTarget;
   /** From a shared link (M105): the gennaker's rigging step and side. Without it: stowed. */
   gennaker?: GennakerSetup;
   /** From a shared link (M109): the picture shown on the boat. Without it: none. */
@@ -594,7 +615,7 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
     patterned ? wind : undefined,
     overrides.gennaker,
   );
-  return withTimeRule({
+  const state = withTimeRule({
     controls,
     // A link opens with the rig already settled for the apparent wind: no swing on load.
     rig,
@@ -645,7 +666,11 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
           sailorSide: nextSailorSide(rig.solution.side),
         }
       : (overrides.dinghy ?? initialDinghy()),
+    goal: null,
   });
+  return overrides.goal && goalAllowed(state)
+    ? { ...state, goal: newGoal(state, overrides.goal) }
+    : state;
 }
 
 /** M116: the controls that do nothing while the dinghy is over. */
@@ -729,7 +754,9 @@ function inPlace(state: AppState, placed: HarbourState): AppState {
     },
     autopilot: { mode: 'off', targetDeg: start.headingDeg, integralDeg: 0 },
   });
-  return tiedUp(placedState);
+  // The goal stays; the way starts at the new place (PHASE_GOAL_SPEC 4.2).
+  const goal = state.goal === null ? null : newGoal(placedState, state.goal.target);
+  return tiedUp({ ...placedState, goal });
 }
 
 /** What the line commands and the crew task need (M44). The marina is the only place with lines. */
@@ -773,6 +800,15 @@ function reduceUnlogged(state: AppState, action: Action): AppState {
   // The coach reads the state of this frame (PHASE10_SPEC 4.2).
   if (action.type === 'step' && next.exercise?.status === 'running') {
     next = stepExercise(state, next);
+  }
+  if (
+    action.type === 'step' &&
+    next.goal !== null &&
+    next.exercise === null &&
+    next.boat.mode === 'sailing'
+  ) {
+    const goal = stepGoal(state, next);
+    if (goal !== next.goal) next = { ...next, goal };
   }
   return next;
 }
@@ -866,6 +902,27 @@ function reduceExercise(state: AppState, command: ExerciseCommand): AppState {
   return state;
 }
 
+/** Sets, changes or clears the goal (PHASE_GOAL_SPEC 4.2). */
+function reduceGoal(
+  state: AppState,
+  wanted: Extract<Action, { type: 'setGoal' }>['target'],
+): AppState {
+  if (wanted === null) return state.goal === null ? state : { ...state, goal: null };
+  if (!goalAllowed(state)) return state;
+  let target: GoalTarget;
+  if ('id' in wanted) {
+    const found = areaGoals().find((goal) => goal.id === wanted.id);
+    if (!found) return state;
+    target = { id: found.id, kind: found.kind, eastM: found.eastM, northM: found.northM };
+  } else {
+    if (!Number.isFinite(wanted.eastM) || !Number.isFinite(wanted.northM)) return state;
+    target = { id: null, kind: 'point', eastM: wanted.eastM, northM: wanted.northM };
+  }
+  if (goalProblem(state, target.eastM, target.northM) !== null) return state;
+  const sailing = reduceAction(state, { type: 'setBoatMode', mode: 'sailing' });
+  return { ...sailing, goal: newGoal(sailing, target) };
+}
+
 function reduceAction(state: AppState, action: Action): AppState {
   if (state.exercise !== null && LOCKED_DURING_EXERCISE.has(action.type)) return state;
   switch (action.type) {
@@ -901,7 +958,7 @@ function reduceAction(state: AppState, action: Action): AppState {
           : next;
       // Learn and Exercises keep the ropes mode as it is; any other mode ends a run.
       if (keepsRopesMode(action.mode)) {
-        return labelsFollow({ ...state, appMode: action.mode, exercise: null });
+        return labelsFollow({ ...state, appMode: action.mode, exercise: null, goal: null });
       }
       return labelsFollow(
         withTimeRule({
@@ -1244,6 +1301,17 @@ function reduceAction(state: AppState, action: Action): AppState {
       return action.on === state.harbour.berthArrow
         ? state
         : { ...state, harbour: { ...state.harbour, berthArrow: action.on } };
+    case 'setGoal':
+      return reduceGoal(state, action.target);
+    case 'setShowWay': {
+      const { ropesMode, showWay } = state.settings;
+      return action.on === showWay[ropesMode]
+        ? state
+        : {
+            ...state,
+            settings: { ...state.settings, showWay: { ...showWay, [ropesMode]: action.on } },
+          };
+    }
     case 'clearDamageReport':
       return state.contact.reports.length === 0
         ? state
@@ -1328,6 +1396,8 @@ function reduceAction(state: AppState, action: Action): AppState {
       // A link never changes the language of the page that is open (M23: changing it reloads).
       return {
         ...action.state,
+        // An exercise, or Learn mode a scene opens in, has no goal (PHASE_GOAL_SPEC 4.2).
+        goal: goalAllowed(action.state) ? action.state.goal : null,
         settings: { ...action.state.settings, language: state.settings.language },
       };
     case 'step': {

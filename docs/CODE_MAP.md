@@ -8,7 +8,7 @@ Where things are, so a session can go straight to the right file instead of sear
 
 The 3D view fills the page; over it sit the chip row, the mini-map, the time widget and the info card. The panel is a sheet with five tabs on a phone (`ui/sheet.ts`, `ui/panelTabs.ts`), replaced on a computer or tablet by the console, a band of blocks with a menu and a drawer (`ui/console.ts`, `ui/panel.ts`); its content is a list of sections ordered and opened by the mode (`ui/modes.ts`). UI code only dispatches actions; it never changes state directly. `src/style.css` holds all the styles. `app/urlSync.ts` writes the state into the address bar.
 
-Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `reset`, `load` (from a link), `setCameraPreset`, `setDetail`, `setLabels`, `setDebug`, `setStep`, `setPaused`, `setRopesMode`, `realistic` (Realistic-mode gestures), `setBoatMode`, `autopilot`, `engine`, `setWindMode`, `newWindPattern`, `setWindSize`, `setClock`, `setClockShown`, `setTimeBar`, `setTimeScale`, `setSeaSetting`, `setMiniMap`, `setFenders`, `thruster`, `line`, `clearPropeller`, `windlass`, `silenceAnchorAlarm`, `goToPlace`, `setMarinaLayout`, `setTraffic`, `repairSails`, `dinghy`, `demo`.
+Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `reset`, `load`, `setCameraPreset`, `setDetail`, `setLabels`, `setDebug`, `setStep`, `setPaused`, `setRopesMode`, `realistic`, `setBoatMode`, `autopilot`, `engine`, `setWindMode`, `newWindPattern`, `setWindSize`, `setClock`, `setClockShown`, `setTimeBar`, `setTimeScale`, `setSeaSetting`, `setMiniMap`, `setFenders`, `thruster`, `line`, `clearPropeller`, `windlass`, `silenceAnchorAlarm`, `goToPlace`, `setMarinaLayout`, `setTraffic`, `setGoal`, `setShowWay`, `repairSails`, `dinghy`, `demo`.
 
 ## `content/` (data, no code)
 
@@ -25,6 +25,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `areas/adriatic.json` | A sailing area: position, time zone, fetch per Waves setting, practice buoys, default clock, local winds, places (each with its kind), marina and bay. Loaded by id (`model/area.ts`). |
 | `areas/trogir.json` | The real area round Trogir and Split, written by `npm run area:build -- trogir` (never by hand): places, and in `real` the coast rings, depth grids, rocks, sea marks and map credits. |
 | `areas/trogir-land.json` | The real area's land objects, written by `npm run area:land -- trogir` (never by hand): building boxes, woods, scrub, orchards and bare rock as rings, and single trees, from OpenStreetMap. Loaded beside `trogir.json` by `main.ts`. |
+| `areas/goals.json` | The goals offered in Sail to for each area (id, kind, position, place) and the way out of each marina. Read through `model/route.ts`; the names are `goal.<area>.<id>` in `ui.json`. |
 
 ## `src/app/` (state and wiring)
 
@@ -37,6 +38,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `activity.ts` | What you are doing (pure): `Activity` (Learn, Sail freely, Exercise), its mode for a ropes mode, `sailingInPlace` (Sail freely at the marina or in the bay) and the activities a boat offers. |
 | `appMode.ts` | `AppMode` (`learn`, `easy`, `realistic`, `exercise`) and `modesForBoat`, the modes a boat offers. |
 | `exerciseRun.ts` | The coach, pure: `ExerciseRun`, `newRun`, `startRun`, `stepExercise` (a step's check and hold), mistakes from alerts and held conditions, waypoints and `restoreWaypoint`, the action log, run events (tack, gybe, gusts), crew and level options, the demo and a step's speed-up. |
+| `goal.ts` | The goal, pure: `GoalState`, `newGoal`, `replan`, `stepGoal` (next leg, off the plan, there), `goalAllowed`, `goalProblem`, and what the line and the texts read (`wayAhead`, `wayShown`, `turnsLeft`). |
 | `exerciseBar.ts` | The step bar's pure part: which control rows a step shows (`barRowsFor`), which row an action works (`barRowOf`), the gennaker rows, the dinghy's rows (sit, centreboard, capsize steps), Realistic-ropes rows and stations. |
 | `consoleTargets.ts` | What an exercise step outlines on the console (pure): the step's bar rows, Realistic rope rows turned into their clutches or winch leads, and the sails strip and wind compass for the trim and wind-angle checks. |
 | `exerciseProgress.ts` | The ticks, best times and watched marks of the exercises on this device (`localStorage`). |
@@ -67,6 +69,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `contact.ts` | Contact as numbers: the hull's contact points, spring-damper `contactForces` (the push of one point, `pushOut` and `pushIn`, shared with the real coast), severity, one damage report per new contact (merged within 3 s), fenders torn off at speed. |
 | `mooringLines.ts` | Mooring lines as numbers: springs that pull only when stretched, line commands (take, tighten, ease, let go), the crew task, a line round the propeller, the bay's bow and shore lines. |
 | `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay and marina, or the real area through `realArea.ts`), ground forces on a keel that is too deep, a hidden rock's mound, the bay's shore as obstacles. |
+| `route.ts` | The way to a goal as geometry: bearings and points, open water (`waterOk`, `clearWay`), the zigzag legs for a wind (`legsBetween`), and the area's goals and marina exits. |
 | `realCoast.ts` | Contact with the real area's coast: hull points on land pushed out along the nearest coast edge, coast vertices inside the hull pushed away (`coastContactForces`). |
 | `mapEdge.ts` | The edge of the real map: how far the boat is inside the sail box, `keepOnMap` (holds her 0.5 m inside and stops her moving out) and the near notice's re-arming. |
 | `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge), the charted rocks near a point and the depth near the shore and over rocks; `REAL` holds its rules; also the horizon profile seen from a point. |
@@ -152,6 +155,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `plantShapes.ts` | The low-poly plants and stones of every shore: broad tree, umbrella pine, cypress, palm, bush, stone. |
 | `bayPlants.ts` | High detail only: the woods, stones and the hamlet on the made-up bay's shores (decoration, not tappable). |
 | `exerciseTarget.ts` | The magenta outline of the current step's target, hidden when no step shows one. |
+| `goalWay.ts` | The dotted way to the goal (instanced dots that stand still on the map, thinned out with distance) and the goal's flag in a ring, green once there; both tappable. |
 | `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys; in the real area the terrain is a 2 km square that follows the boat. |
 | `landObjects.ts` | The real area's buildings (tile or flat roofs), trees, cypresses, bushes and stones as instanced low-poly meshes on the terrain, rebuilt whenever the terrain is (`seabed.realGround()`). |
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
@@ -226,6 +230,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list) and the one `keydown` listener; the key list dialog. |
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
+| `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Stop; `goalName`, `goalDistance` and `goalStatus`. |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |
 | `alertCentre.ts` | The alert history list with tag chips and filter, the Attention button and the history card. |
@@ -241,7 +246,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `stepCard.ts` | The one card over the 3D view while an exercise runs: Now you, Step done, mistake, stopped, done, the running step with its fold, the hold ring, the live target rows; on the console it is the right column (from the top down to the chip row; an open drawer stands under it) with ▶ Show me and Stop watching beside the step, and Enter for Show me. |
 | `exerciseDemo.ts` | The pilot of Watch and Show me (a closure, never in `AppState`); `app.ts` calls `frame()` before each part of a frame; lets go of held buttons when a demo ends. |
 | `exercisePanel.ts`, `exerciseDebrief.ts` | The Exercises section: the list (groups, place lines, Watched marks), the setup card (crew, level, start time, Watch it or Do it myself), the step, mistake, failed and done cards, waypoints; `exerciseDebrief.ts` draws the debrief. |
-| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing: buoys, the marina, breakwater and buildings, the seabed, the real area's coast line, its edge (dashed), rocks, rings, gust bands, the point-of-sail ring and the anchor sign; taps name what they hit; `__sailMap` for the checks. |
+| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing: buoys, the marina, breakwater and buildings, the seabed, the real area's coast line, its edge (dashed), rocks, rings, gust bands, the point-of-sail ring, the anchor sign, the goal and the way to it; one finger slides it, Sail here… picks a goal; taps name what they hit; `__sailMap` for the checks. |
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |

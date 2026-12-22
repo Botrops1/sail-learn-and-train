@@ -21,6 +21,7 @@ import {
   consolePlace,
   layoutKindOf,
   sectionAvailable,
+  sharesTab,
   type BlockId,
   type LayoutKind,
   type SectionId,
@@ -28,6 +29,7 @@ import {
 import type { ChipCard } from './chipCard';
 import { createPanelTabs, type PanelTab } from './panelTabs';
 import { createExercisePanel } from './exercisePanel';
+import { createGoalPanel } from './goalPanel';
 import { createDinghyPanel } from './dinghyPanel';
 import { createEnginePanel } from './enginePanel';
 import { createHarbourPanel } from './harbourPanel';
@@ -96,6 +98,8 @@ export function createPanel(
   /** What opens again after a reload: Settings (a new language) or Location (a new area). */
   reopen: 'settings' | 'place' | null,
   consoleParts: { console: ConsoleView; menu: ConsoleMenu },
+  /** Sail to, Choose on the map: opens the map and starts picking (M130). */
+  onPickOnMap: () => void,
 ): Panel {
   const body = el('div', { class: 'panel-body panel-scroll' });
   const tabs = createPanelTabs(store);
@@ -116,6 +120,7 @@ export function createPanel(
 
   const built: Record<SectionId, { content: HTMLElement[]; explain: boolean }> = {
     mode: { content: [modePicker], explain: false },
+    goal: { content: createGoalPanel(store, onPickOnMap), explain: false },
     exercises: {
       content: createExercisePanel(store, { showSection }, () => layoutKind, sheet),
       explain: true,
@@ -268,7 +273,8 @@ export function createPanel(
     for (const other of SECTION_IDS) {
       const view = sections.get(other);
       if (other !== id && view && view.element.parentElement === section.element.parentElement) {
-        view.setOpen(false);
+        // Sail to stays open under the mode picker, and the other way round (M130).
+        view.setOpen(sharesTab(id, other));
       }
     }
   }
@@ -279,7 +285,9 @@ export function createPanel(
     const open = SECTION_IDS.filter((id) => sections.get(id)?.isOpen()).sort(
       (a, b) => (openedAt.get(b) ?? 0) - (openedAt.get(a) ?? 0),
     );
-    for (const id of open.slice(1)) sections.get(id)?.setOpen(false);
+    for (const id of open.slice(1)) {
+      if (!sharesTab(id, open[0] as SectionId)) sections.get(id)?.setOpen(false);
+    }
   }
 
   /**

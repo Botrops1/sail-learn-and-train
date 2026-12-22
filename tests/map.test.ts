@@ -19,6 +19,7 @@ import {
   pickMap,
   pointLabels,
   scaleBar,
+  screenToMap,
   type MapViewport,
   type TextWidth,
 } from '../src/ui/mapView';
@@ -37,6 +38,9 @@ function viewport(overrides: Partial<MapViewport> = {}): MapViewport {
     heightPx: 420,
     centreXPx: 180,
     centreYPx: 210,
+    // The boat is in the middle, wherever a test puts it.
+    boatXPx: overrides.centreXPx ?? 180,
+    boatYPx: overrides.centreYPx ?? 210,
     ...overrides,
   };
 }
@@ -180,10 +184,43 @@ describe('M7 map maths (PHASE2_SPEC 7.7)', () => {
     }
   });
 
+  it('screenToMap is the inverse of mapToScreen, also slid and turned (M130)', () => {
+    for (const upDeg of [0, 37, 200]) {
+      const view = viewport({ upDeg, centreEastM: -430, centreNorthM: 95, metresPerPx: 2 });
+      const p = mapToScreen(120, -310, view);
+      const [east, north] = screenToMap(p.x, p.y, view);
+      expect(east).toBeCloseTo(120, 6);
+      expect(north).toBeCloseTo(-310, 6);
+    }
+  });
+
+  it('a slid map keeps the wind arrow and the labels at the boat (M130)', () => {
+    const state = initialState({ boat: { ...SAILING, headingDeg: 50 } });
+    const middle = mapLayout(state, viewport(), width);
+    const view = viewport({ centreEastM: 90, centreNorthM: -40 });
+    const boatAt = mapToScreen(0, 0, view);
+    const slid = mapLayout(state, { ...view, boatXPx: boatAt.x, boatYPx: boatAt.y }, width);
+    expect(slid.centre).toEqual({ x: 90, y: 170 });
+    expect(slid.apparentHead.x).toBeCloseTo(middle.apparentHead.x - 90, 6);
+    expect(slid.apparentHead.y).toBeCloseTo(middle.apparentHead.y - 40, 6);
+    // Far off the canvas her labels go with her: none is left at the edge.
+    const away = viewport({ boatXPx: -900 });
+    for (const label of mapLayout(state, away, width).labels) expect(label.x).toBeLessThan(0);
+  });
+
+  it('a tap within 14 px of the goal picks it (M130)', () => {
+    const state = initialState({
+      boat: SAILING,
+      goal: { id: null, kind: 'point', eastM: 120, northM: 150 },
+    });
+    expect(pickMap(state, viewport(), width, 180 + 120 + 10, 210 - 150)).toBe('env_goal');
+    expect(pickMap(state, viewport(), width, 180 + 120 + 20, 210 - 150)).not.toBe('env_goal');
+  });
+
   it('zoom changes the metres per pixel', () => {
     const view = viewport({ metresPerPx: 4 });
     expect(mapToScreen(400, 0, view).x).toBeCloseTo(280, 9);
-    expect(ZOOM_LEVELS).toEqual([0.1, 0.2, 0.5, 1, 2, 4, 8]);
+    expect(ZOOM_LEVELS).toEqual([0.1, 0.2, 0.5, 1, 2, 4, 8, 16, 32, 64]);
     // The map opens on the closest one.
     expect(ZOOM_LEVELS[DEFAULT_ZOOM_INDEX]).toBe(0.1);
   });
@@ -197,6 +234,7 @@ describe('M7 map maths (PHASE2_SPEC 7.7)', () => {
   it('the scale bar is the length nearest to 80 px', () => {
     expect(scaleBar(1)).toEqual({ metres: 100, px: 100 });
     expect(scaleBar(0.5)).toEqual({ metres: 50, px: 100 });
+    expect(scaleBar(64)).toEqual({ metres: 5000, px: 78.125 });
     expect(scaleBar(2)).toEqual({ metres: 200, px: 100 });
     expect(scaleBar(4)).toEqual({ metres: 200, px: 50 });
     expect(scaleBar(8).metres).toBe(500);

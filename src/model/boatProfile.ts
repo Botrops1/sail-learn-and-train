@@ -139,6 +139,7 @@ export const ADDED_KEYS: readonly string[] = [
   'deckFittings.portlights',
   'people',
   'features',
+  'captain',
 ];
 
 /**

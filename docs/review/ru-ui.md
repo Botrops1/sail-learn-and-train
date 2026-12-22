@@ -63,6 +63,7 @@
 | console.label | Boat controls | Управление яхтой |
 | menu.label | Menu | Меню |
 | menu.exercises | Exercises | Упражнения |
+| menu.goal | Sail to | Идти к цели |
 | menu.learn | Learn | Учёба |
 | lines.port | Port lines | Снасти левого борта |
 | lines.starboard | Starboard lines | Снасти правого борта |
@@ -528,6 +529,32 @@
 | instrument.fromStarboard |  from starboard |  с правого борта |
 | instrument.fromPort |  from port |  с левого борта |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Нажмите на красный клин, синюю стрелку или название, чтобы узнать, что это. |
+| goal.label | Sail to | Идти к цели |
+| goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Выберите, куда идти. Пунктир на воде показывает путь, которым яхта действительно может пройти под парусами. |
+| goal.adriatic.sea | Out at sea, north | В море, на севере |
+| goal.adriatic.offshore | Out at sea, south-east | В море, на юго-востоке |
+| goal.adriatic.bay-anchor | The bay: anchor | Бухта: якорь |
+| goal.adriatic.bay-buoy | The bay: mooring buoy | Бухта: швартовная бочка |
+| goal.trogir.saldun | Saldun bay (Čiovo) | Бухта Салдун (Чиово) |
+| goal.trogir.necujam | Nečujam bay (Šolta) | Бухта Нечуям (Шолта) |
+| goal.trogir.channel | Split channel | Сплитский канал |
+| goal.trogir.split | Off Split | У Сплита |
+| goal.tapped | Your point | Ваша точка |
+| goal.distance.nm | {nm} nm | {nm} мор. мили |
+| goal.distance.m | {m} m | {m} м |
+| goal.onMap | Choose on the map | Выбрать на карте |
+| goal.showWay | Show the way | Показывать путь |
+| goal.stop | Stop sailing there | Больше не идти туда |
+| goal.status.none | No goal yet. | Цели пока нет. |
+| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | На пути суша. Пунктир пока не умеет её обходить: дойдите до места, откуда цель видна, или выберите другую. |
+| goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: осталось {distance}. Поворотов через ветер по пути: {turns}. |
+| goal.status.straight | {name}: {distance} to go. | {name}: осталось {distance}. |
+| goal.status.done | You are there: {name}. | Вы на месте: {name}. |
+| map.goal.pick | Sail here… | Идти сюда… |
+| map.goal.hint | Tap the water where you want to go. | Нажмите на воду там, куда хотите прийти. |
+| map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Слишком близко к берегу, камню или краю карты. Нажмите на открытую воду. |
+| map.goal.near | You are already there. Tap further away. | Вы уже там. Нажмите дальше от яхты. |
+| map.recentre | Back to the boat | Назад к яхте |
 | wind.modes.label | Wind changes | Изменения ветра |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Круг и скорость задают средний ветер. Режим добавляет к нему узор. |
 | wind.mode.steady | Steady | Ровный |

@@ -2216,6 +2216,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |
 
+### Der Weg zum Ziel (`env_goal_way`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | The way to the goal | Der Weg zum Ziel |
+| Andere Namen | — | — |
+| Kurz | A dotted line on the water: a way a yacht can really sail. | Eine gepunktete Linie auf dem Wasser: ein Weg, den eine Yacht wirklich segeln kann. |
+| Was es tut / was es bedeutet | A yacht cannot sail straight into the wind, so towards the wind the line is a zigzag: each part about 50° off the wind. Straight downwind it also bends a little, so that the boom does not swing across by accident. It is drawn again when the wind turns or you leave it. | Eine Yacht kann nicht direkt in den Wind segeln, deshalb ist die Linie zum Wind hin ein Zickzack: jeder Teil etwa 50° zum Wind. Auch genau vor dem Wind knickt sie ein wenig ab, damit der Baum nicht aus Versehen herüberschwingt. Sie wird neu gezeichnet, wenn der Wind dreht oder Sie sie verlassen. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | — | — |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
 ### Fall (`term_halyard`)
 
 | Feld | English | Deutsch |
@@ -2628,6 +2643,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Auf diesem Boot | High topsides, a 20 m mast and the furled main inside it: in 15 kn on the beam she drifts sideways at about 0.6 kn; with the wind 45° on the bow, the bow falls off about 30° in 30 s. | Hohes Freibord, ein 20 m hoher Mast und das eingerollte Großsegel darin: Bei 15 kn querab versetzt das Boot mit etwa 0,6 kn seitlich; steht der Wind 45° zum Bug, fällt der Bug in 30 s etwa 30° ab. |
 | Typische Fehler | Stopping in the fairway to wait: the bow blows off and she drifts onto the moored boats. → Keep a little way on, or hold her with the engine and the thrusters. | Im Fahrwasser anhalten, um zu warten: Der Bug weht ab, und das Boot treibt auf die festgemachten Boote. → Halten Sie etwas Fahrt im Boot oder halten Sie es mit Motor und Strahlrudern. |
 | „Zeigen“ | Sails rolled away, wind 15 kn from 45° on the starboard bow, standing still: the bow blows off to port. | Segel weggerollt, 15 kn Wind 45° auf dem Steuerbordbug, stillstehend: Der Bug weht nach Backbord ab. |
+| Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
+| Textstatus | — | Entwurf |
+| Prüfung (ok / wie richtig) |  |  |
+
+### Zielflagge (`env_goal`)
+
+| Feld | English | Deutsch |
+|---|---|---|
+| Name | Goal flag | Zielflagge |
+| Andere Namen | — | — |
+| Kurz | The place you chose to sail to. | Der Ort, zu dem Sie segeln wollen. |
+| Was es tut / was es bedeutet | Not on the real water: it is the app's way of showing your goal. It turns green when you are there. | Auf dem echten Wasser gibt es sie nicht: So zeigt die App Ihr Ziel. Sie wird grün, wenn Sie da sind. |
+| Auf diesem Boot | — | — |
+| Typische Fehler | — | — |
+| „Zeigen“ | — | — |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |

@@ -784,6 +784,79 @@ html[data-layout='stacked']
   display: none;
 }
 
+/*
+ * M130: the Mode tab holds two open sections, the mode picker and Sail to under it. They keep
+ * their own height and the panel scrolls as one page; neither folds.
+ */
+html[data-layout='stacked'] .panel-body[data-tab='mode'] > .panel-section[data-open='true'] {
+  flex: none;
+  min-height: 0;
+}
+
+html[data-layout='stacked'] .panel-body[data-tab='mode'] > .panel-section > .section-body {
+  min-height: 0;
+  overflow-y: visible;
+}
+
+html[data-layout='stacked'] [data-section='goal'] .section-toggle {
+  pointer-events: none;
+}
+
+html[data-layout='stacked'] [data-section='goal'] .section-chevron {
+  display: none;
+}
+
+/* Sail to (M130): one full-width button per goal, the name at the left, the distance at the right. */
+.goal-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch);
+  margin: 0 0 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.goal-choice[hidden] {
+  display: none;
+}
+
+.goal-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.goal-choice:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.goal-distance {
+  flex: none;
+  font-size: var(--font-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-action {
+  justify-content: center;
+  color: var(--accent);
+}
+
+.goal-status {
+  margin: 6px 0;
+}
+
 /* At its lowest height only the handle (and from M27 the quick row) shows. */
 html[data-layout='stacked'] .sheet[data-sheet='peek'] .panel-body {
   visibility: hidden;
@@ -3343,6 +3416,8 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .map-orient-group,
 .map-scale,
 .map-hint,
+.map-pick,
+.map-recentre,
 .map-zoom {
   display: none;
 }
@@ -3360,7 +3435,12 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   width: 100%;
   /* A canvas does not stretch between top and bottom; its box ends at the sheet's top. */
   height: calc(100% - var(--view-bottom-inset, 0px));
-  touch-action: manipulation;
+  /* One finger slides the map (M130). */
+  touch-action: none;
+}
+
+.view[data-map] .map-canvas[data-picking] {
+  cursor: crosshair;
 }
 
 .view[data-map] .map-wind-box {
@@ -3531,6 +3611,48 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   animation: map-hint-fade 9s ease-in forwards;
 }
 
+/* M130: while a goal is picked the hint stays; after that it is gone until the map opens again. */
+.view[data-map] .map-hint[data-hint='hold'] {
+  animation: none;
+}
+
+.view[data-map] .map-hint[data-hint='off'] {
+  display: none;
+}
+
+.view[data-map] :is(.map-pick, .map-recentre):not([hidden]) {
+  position: absolute;
+  left: 50%;
+  display: block;
+  min-height: var(--touch);
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+/* Under the wind box and the North up / Boat up buttons, which fill the row on a phone. */
+.view[data-map] .map-pick {
+  top: calc(var(--view-top-h, 64px) + 62px);
+}
+
+.view[data-map] .map-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.view[data-map] .map-recentre {
+  bottom: calc(var(--view-bottom-inset, 0px) + var(--exercise-stack-h, 0px) + 130px);
+}
+
 @keyframes map-hint-fade {
   0%,
   75% {
@@ -3543,6 +3665,8 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .map-wind-box:focus-visible,
+.map-pick:focus-visible,
+.map-recentre:focus-visible,
 .map-orient:focus-visible,
 .map-zoom:focus-visible {
   outline: 3px solid var(--focus);

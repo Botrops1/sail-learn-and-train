@@ -102,8 +102,8 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(300);
     const afterClose = await drawerNow(page);
     check(
-      'the menu: four items in order (M122: Harbour and Conditions left it); Sails, Learn, Escape, Status, close',
-      items.join() === 'menu-learn,menu-sails,menu-place,menu-status' &&
+      'the menu: five items in order (M122: Harbour and Conditions left it; M130: Sail to); Sails, Learn, Escape, Status, close',
+      items.join() === 'menu-goal,menu-learn,menu-sails,menu-place,menu-status' &&
         sails === 'sails' &&
         learn === 'learn' &&
         afterEscape === null &&

@@ -220,6 +220,7 @@ export function createExercisePanel(
     const hidden = SECTION_IDS.filter(
       (id) =>
         id !== 'mode' &&
+        id !== 'goal' &&
         id !== 'exercises' &&
         id !== 'settings' &&
         !(def.sections as readonly string[]).includes(id),

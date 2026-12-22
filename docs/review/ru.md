@@ -2482,6 +2482,21 @@
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |
 
+### Путь к цели (`env_goal_way`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | The way to the goal | Путь к цели |
+| Другие названия | — | — |
+| Коротко | A dotted line on the water: a way a yacht can really sail. | Пунктир на воде: путь, которым яхта действительно может пройти под парусами. |
+| Что делает / что значит | A yacht cannot sail straight into the wind, so towards the wind the line is a zigzag: each part about 50° off the wind. Straight downwind it also bends a little, so that the boom does not swing across by accident. It is drawn again when the wind turns or you leave it. | Яхта не может идти прямо против ветра, поэтому навстречу ветру линия идёт зигзагом: каждый отрезок примерно в 50° от ветра. Прямо по ветру она тоже немного изгибается, чтобы гик случайно не перебросило. Линия рисуется заново, когда ветер меняет направление или вы от неё отходите. |
+| На этой яхте | — | — |
+| Типичные ошибки | — | — |
+| «Покажи» | — | — |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
 ### Свободный шкот (`term_lazy_sheet`)
 
 | Поле | English | Русский |
@@ -2596,6 +2611,21 @@
 | Коротко | A line that hoists a sail. | Конец, которым поднимают парус. |
 | Что делает / что значит | A halyard pulls a sail’s head (its top corner) up the mast or the forestay and holds it there. | Фал тянет фаловый угол паруса (его верхний угол) вверх по мачте или по штагу и удерживает его там. |
 | На этой яхте | The main stays hoisted and rolls into the mast, and the jib rolls round the forestay, so the halyards are hardly ever touched; the gennaker halyard is parked. | Грот остаётся поднятым и закручивается в мачту, а стаксель закручивается на штаг, поэтому фалов почти не касаются; фал геннакера убран. |
+| Типичные ошибки | — | — |
+| «Покажи» | — | — |
+| Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
+| Статус текста | — | черновик |
+| Проверка (ок / как правильно) |  |  |
+
+### Флаг цели (`env_goal`)
+
+| Поле | English | Русский |
+|---|---|---|
+| Название | Goal flag | Флаг цели |
+| Другие названия | — | — |
+| Коротко | The place you chose to sail to. | Место, к которому вы решили идти. |
+| Что делает / что значит | Not on the real water: it is the app's way of showing your goal. It turns green when you are there. | На настоящей воде его нет: так приложение показывает вашу цель. Когда вы на месте, он становится зелёным. |
+| На этой яхте | — | — |
 | Типичные ошибки | — | — |
 | «Покажи» | — | — |
 | Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
