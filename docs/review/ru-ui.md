@@ -570,6 +570,16 @@
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Волны качают яхту: паруса чувствуют качку и дёргаются, волны сзади под углом сбивают нос с курса, а волны спереди замедляют её. |
 | waves.statusFlat | Flat water: no waves. | Гладкая вода: волн нет. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Почти гладко: ветер слишком слабый, чтобы поднять волны. |
+| sky.label | Sky | Небо |
+| sky.auto | Automatic | Авто |
+| sky.clear | Clear | Ясно |
+| sky.cloudy | Cloudy | Облачно |
+| sky.rain | Rain | Дождь |
+| sky.hint | Only the picture changes: the wind and the waves stay as you set them. “Automatic” gives the bura a clear sky and the jugo clouds and rain. | Меняется только картинка: ветер и волны остаются такими, как вы их задали. «Авто» даёт боре ясное небо, а юго — облака и дождь. |
+| sky.nowClear | Now: clear | Сейчас: ясно |
+| sky.nowFair | Now: fair, with a few clouds | Сейчас: малооблачно |
+| sky.nowCloudy | Now: cloudy | Сейчас: облачно |
+| sky.nowRain | Now: rain | Сейчас: дождь |
 | debug.waves | waves | waves |
 | debug.sun | sun | sun |
 | debug.waveMotion | wave motion | wave motion |

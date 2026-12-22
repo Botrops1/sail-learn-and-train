@@ -68,6 +68,7 @@ import { area, DEFAULT_AREA_ID, isRealArea } from '../model/area';
 import { depthAt } from '../model/seabed';
 import { isTimeLapseScale, isTimeScale, timeLapseAvailable } from '../model/timeScale';
 import { defaultSeaSetting, isSeaSetting } from '../model/waves';
+import { isSkySetting } from '../model/weather';
 import {
   initialWindMode,
   isSeed,
@@ -254,6 +255,10 @@ export function parseUrlState(
   if (miniMapParam === '1') miniMap = true;
   else if (miniMapParam === '0') miniMap = false;
 
+  // `sky=clear|cloudy|rain`; without it the sky follows the wind.
+  const skyParam = params.get('sky');
+  const sky = skyParam !== null && isSkySetting(skyParam) ? skyParam : undefined;
+
   let ropesMode: RopesMode | undefined;
   const mode = params.get('mode');
   if (mode !== null && isRopesMode(mode)) ropesMode = mode;
@@ -303,6 +308,7 @@ export function parseUrlState(
       ...(language !== undefined ? { language } : {}),
       ...(labels !== undefined ? { labels } : {}),
       ...(miniMap !== undefined ? { miniMap } : {}),
+      ...(sky !== undefined ? { sky } : {}),
       ...(ropesMode !== undefined ? { ropesMode } : {}),
       ...(timeScale !== undefined && isTimeScale(timeScale) ? { timeScale } : {}),
       ...(timeBar !== undefined ? { timeBar } : {}),
@@ -442,6 +448,7 @@ const VIEWER_KEYS = [
   'lang',
   'lb',
   'mm',
+  'sky',
   'debug',
   'mode',
 ] as const;
@@ -550,6 +557,7 @@ export function exerciseStartLink(
     params.set('lb', state.settings.labels ? '1' : '0');
   }
   if (state.settings.miniMap !== DEFAULT_SETTINGS.miniMap) params.set('mm', '0');
+  if (state.settings.sky !== DEFAULT_SETTINGS.sky) params.set('sky', state.settings.sky);
   if (state.settings.debug) params.set('debug', '1');
   if (options.pauseOnMistake === false) params.set('exp', '0');
   if (options.pauseOnStep) params.set('exs', '1');
@@ -1122,6 +1130,7 @@ export function serializeUrlState(state: AppState): string {
   if (state.settings.miniMap !== DEFAULT_SETTINGS.miniMap) {
     params.set('mm', '0');
   }
+  if (state.settings.sky !== DEFAULT_SETTINGS.sky) params.set('sky', state.settings.sky);
   if (state.settings.ropesMode !== DEFAULT_SETTINGS.ropesMode) {
     params.set('mode', state.settings.ropesMode);
   }

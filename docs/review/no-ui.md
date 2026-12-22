@@ -570,6 +570,16 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Bølger vugger båten: seilene kjenner vuggingen og slår, bølger bakfra på skrå slår baugen av kurs, og bølger forfra bremser den. |
 | waves.statusFlat | Flat water: no waves. | Flatt vann: ingen bølger. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Nesten flatt: vinden er for svak til å lage bølger. |
+| sky.label | Sky | Himmel |
+| sky.auto | Automatic | Automatisk |
+| sky.clear | Clear | Klart |
+| sky.cloudy | Cloudy | Skyet |
+| sky.rain | Rain | Regn |
+| sky.hint | Only the picture changes: the wind and the waves stay as you set them. “Automatic” gives the bura a clear sky and the jugo clouds and rain. | Bare bildet endres: vinden og bølgene blir slik du har stilt dem. «Automatisk» gir bura klar himmel og jugo skyer og regn. |
+| sky.nowClear | Now: clear | Nå: klart |
+| sky.nowFair | Now: fair, with a few clouds | Nå: pent, med noen skyer |
+| sky.nowCloudy | Now: cloudy | Nå: skyet |
+| sky.nowRain | Now: rain | Nå: regn |
 | debug.waves | waves | waves |
 | debug.sun | sun | sun |
 | debug.waveMotion | wave motion | wave motion |

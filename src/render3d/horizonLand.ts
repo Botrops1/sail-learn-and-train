@@ -14,7 +14,14 @@ export interface HorizonLand {
   object: THREE.Group;
   layers: Readonly<Record<HorizonLayer, THREE.Mesh>>;
   /** Every frame, after the camera has moved. `horizon` is the sky's horizon colour (not changed). */
-  update(camera: THREE.Camera, headingDeg: number, horizon: THREE.Color, night: number): void;
+  /** `haze` 0 … 1: how much of the land thick air hides. */
+  update(
+    camera: THREE.Camera,
+    headingDeg: number,
+    horizon: THREE.Color,
+    night: number,
+    haze?: number,
+  ): void;
   /** Replace a layer's heights (degrees of elevation per bearing) and rebuild its strip (M126). */
   setProfile(layer: HorizonLayer, profile: readonly number[]): void;
 }
@@ -49,6 +56,7 @@ function layerGeometry(profile: readonly number[], radiusM: number): THREE.Buffe
 interface SlopeUniforms {
   uHorizon: { value: THREE.Color };
   uNight: { value: number };
+  uHaze: { value: number };
 }
 
 /**
@@ -88,6 +96,7 @@ function addSlopes(
         `#include <common>
 uniform vec3 uHorizon;
 uniform float uNight;
+uniform float uHaze;
 uniform vec3 uRock;
 uniform vec3 uWall;
 uniform vec3 uRoof;
@@ -148,7 +157,7 @@ ground = mix(ground, mix(uRock, uHorizon, ${number(settings.haze)}), bare * (1.0
   // The air between: paler towards the water.
   ground = mix(ground, uHorizon * mix(1.0, ${number(c.nightShade)}, uNight), 0.38 * (1.0 - smoothstep(0.0, 0.75, v)) * (1.0 - 0.6 * ${number(settings.houses)}));
   ${layer === 'near' ? VILLAGES : ''}
-  diffuseColor.rgb = ground;
+  diffuseColor.rgb = mix(ground, uHorizon, uHaze);
 }`,
       );
   };
@@ -192,6 +201,7 @@ export function buildHorizonLand(areaData: AreaData = area, painted = true): Hor
   const shared: SlopeUniforms = {
     uHorizon: { value: new THREE.Color() },
     uNight: { value: 0 },
+    uHaze: { value: 0 },
   };
   const dayColours = {} as Record<HorizonLayer, THREE.Color>;
   for (const layer of HORIZON_LAYERS) {
@@ -223,14 +233,19 @@ export function buildHorizonLand(areaData: AreaData = area, painted = true): Hor
       mesh.geometry.dispose();
       mesh.geometry = layerGeometry(profile, config[layer].radiusM);
     },
-    update(camera, headingDeg, horizon, night) {
+    update(camera, headingDeg, horizon, night, haze = 0) {
+      shared.uHaze.value = haze;
       object.position.set(camera.position.x, 0, camera.position.z);
       object.rotation.y = headingDeg * DEG;
       shared.uHorizon.value.copy(horizon);
       shared.uNight.value = night;
       nightHorizon.copy(horizon).multiplyScalar(config.nightShade);
       for (const layer of HORIZON_LAYERS) {
-        mixed.copy(dayColours[layer]).lerp(horizon, config[layer].haze).lerp(nightHorizon, night);
+        mixed
+          .copy(dayColours[layer])
+          .lerp(horizon, config[layer].haze)
+          .lerp(nightHorizon, night)
+          .lerp(horizon, haze);
         (layers[layer].material as THREE.MeshBasicMaterial).color.copy(mixed);
       }
     },

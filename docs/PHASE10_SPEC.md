@@ -3622,7 +3622,7 @@ The exercise can be finished on a phone; every item of section 29 is ticked in t
 
 - The wind is the same everywhere in the area (no stronger bura under the mountains, no lee behind the headland).
 - The jugo builds in two minutes, not over days, and the waves still come from the Waves setting's fetch, so the jugo's big sea is not shown.
-- No clouds, rain or the bura's cap cloud; the sky only follows the sun.
+- No clouds, rain or the bura's cap cloud; the sky only follows the sun. (Since 2026-12-22 the sky also follows the wind: clear in a bura, clouds and rain in a jugo; still no cap cloud.)
 - In the night at ×240 the boat's swing round the anchor is drawn once a frame (four seconds of app time), so it looks jerky in the squall; the model itself steps in 1.33 s slices.
 - With the Time bar switch off (Settings), a step's speed-up does not apply (the speed part is not available): the maestral's wait then takes about 22 minutes at ×1 and the night 12 hours. The texts say how to speed up; switching the Time bar off is rare.
 - A too-short chain seldom fails the night (30.2).

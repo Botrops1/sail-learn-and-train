@@ -99,20 +99,20 @@ export const SCENE = {
     },
     {
       elevDeg: 0,
-      zenith: '#2c4a7a',
-      horizon: '#f0a070',
-      glow: '#ffb070',
-      cloud: '#e0a090',
+      zenith: '#34457f',
+      horizon: '#f2925f',
+      glow: '#ff9a52',
+      cloud: '#f08f86',
       glowStrength: 1,
       haloStrength: 1,
       stars: 0,
     },
     {
       elevDeg: 6,
-      zenith: '#4a7ab0',
-      horizon: '#f2c9a0',
-      glow: '#ffd9a0',
-      cloud: '#f4e0d0',
+      zenith: '#4a7fbf',
+      horizon: '#f6bf8c',
+      glow: '#ffcf86',
+      cloud: '#ffd3b0',
       glowStrength: 0.9,
       haloStrength: 0.6,
       stars: 0,
@@ -138,6 +138,58 @@ export const SCENE = {
       stars: 0,
     },
   ],
+  /**
+   * The weather (`src/model/weather.ts`): what each sky looks like, and what a grey cover does to
+   * the light, the air and the sea. Presentation only.
+   */
+  weather: {
+    kinds: {
+      clear: { heaps: 0.12, cover: 0, rain: 0 },
+      fair: { heaps: 1, cover: 0, rain: 0 },
+      cloudy: { heaps: 0.6, cover: 0.86, rain: 0 },
+      rain: { heaps: 0.2, cover: 1, rain: 1 },
+    },
+    /** How fast a new sky comes in (time constant, seconds). */
+    changeS: 2.5,
+    /** How fast the grey cover drifts with the wind (cloud-noise units a second). */
+    driftPerS: 0.012,
+    tint: '#dfe8ee',
+    greyShare: 0.92,
+    /** How light the cover is, low and overhead: dry, and in rain. */
+    horizonLight: [0.8, 0.6],
+    zenithLight: [0.34, 0.2],
+    /** Under a full cover: the sun's light left, and the sky's light gained. */
+    sunLeft: 0.1,
+    skyGain: 0.12,
+    /** The fog's near and far distance in full rain, metres, and how much of the land it hides. */
+    fogNear: 60,
+    fogFar: 720,
+    landHaze: 0.35,
+    landHazeRain: 0.4,
+    /** The sea turns this grey under the cover, and this dark in strong wind, between these wind speeds (knots). */
+    sea: {
+      colour: '#1f5262',
+      share: 0.62,
+      stormColour: '#0a3a52',
+      stormFromKn: 14,
+      stormToKn: 30,
+      stormShare: 0.8,
+    },
+    rain: {
+      drops: 1500,
+      /** Low detail: a busy marina leaves room for this many. */
+      dropsLow: 600,
+      boxM: [26, 16, 26] as [number, number, number],
+      lengthM: 0.42,
+      widthM: 0.0035,
+      fallMps: 9,
+      windShare: 0.7,
+      opacity: 0.5,
+      /** Rings on the water: cells of this size, metres, and how long a ring lives, seconds. */
+      ringCellM: 0.7,
+      ringS: 0.9,
+    },
+  },
   /** The reflections of the sky on the boat and the water (High detail only, M18). */
   reflections: {
     /** Regenerated when the sun has turned this much in the boat frame, degrees … */

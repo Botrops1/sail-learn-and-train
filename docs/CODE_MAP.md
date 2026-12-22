@@ -107,6 +107,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `windModes.ts`, `timeScale.ts` | Steady/gusty/shifty/building/dying/scripted wind and the local wind ids; the time scales (with the time-lapse ones), where the speed part shows and where Pause is replaced by "Held still". |
 | `localWinds.ts` | The Adriatic's local winds as functions of the clock (`localWindMean`, `windMean`, `trueWind`, `localHourOf`) and the scripted wind's timetable (`scriptMean`). |
 | `pointsOfSail.ts`, `mapFrame.ts`, `track.ts` | Map helpers: points of sail (and `pointOfSailArcs`, the mini-map's ring of arcs), map frame (`mapToBoat`/`boatToMap`, water shift), the track. |
+| `weather.ts` | The sky setting and the sky that shows: the one chosen, or the wind's own. |
 | `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area in use (`useArea`) and its data. |
 | `clock.ts`, `sun.ts` | The on-board clock (UTC ms, local and summer time, the `clk` link form) and the sun (height, direction, sunrise and sunset). |
 | `windOnWater.ts` | How many white horses a wind makes, the gust profile upwind, and where the practice buoys are relative to the boat. |
@@ -118,6 +119,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `scene.ts`, `sceneConfig.ts` | Renderer, lights (the sun's from the clock), per-frame update; colours, sizes, camera framing, frame-rate keys (`SCENE.performance`). |
 | `cameraRig.ts`, `cameraPresets.ts` | Camera control and the presets (Side, Top, Bow, Helm; on the dinghy the Sailor view from the drawn hip). Frames the boat in the area left by the sheet, chips and step stack (eased when only those change); the spotlight's close-up and way back; helm views; the hand camera (zoom to the pointer, slide, stop above the water, stay out of the hull, turn round a double-tapped point). |
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
+| `rain.ts`, `weatherLook.ts` | Rain streaks round the camera, slanting with the wind on board; what each sky looks like (cover, rain, fair-weather clouds), eased in, and the sky's colours under a grey cover. |
 | `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
 | `glowPoints.ts` | Lamps as soft glows in one drawn piece (the boat's lights, the quay's lamps, the harbour lights); a far one keeps a least size on the screen. |
 | `gulls.ts` | A few gulls circling the boat by day; the shader beats their wings. Not tappable. |
@@ -212,7 +214,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `learnTab.ts` | The Learn section: search box, entries in groups, one entry at a time (names, text, "Show it working", "Feel it" (plays an exercise in Watch mode), "Where is it?", Try it, See also, how sure we are). |
 | `ropesTab.ts`, `ropeControls.ts`, `stepper.ts`, `ropeColours.ts` | The Ropes section (rope list and the selected rope's strip, the Realistic stations), − / + buttons, rope colours and dash patterns. |
 | `realisticPanel.ts`, `stationDrawing.ts`, `mastDrawing.ts`, `handleDrawing.ts` | Realistic mode: the four stations (Port, Starboard, Mast, Bow), gestures, winch handle and strain bar, the walking line under the station buttons, the Helm station's body and the windlass remote. |
-| `windPanel.ts`, `windModePanel.ts`, `wavesPanel.ts`, `windIndicator.ts`, `windInstrument.ts` | The Conditions section (wind dial, speed, wind modes with the local winds row, waves, presets), the alert stack over the 3D view, the wind instrument dial. |
+| `windPanel.ts`, `windModePanel.ts`, `wavesPanel.ts`, `skyPanel.ts`, `windIndicator.ts`, `windInstrument.ts` | The Conditions section (wind dial, speed, wind modes with the local winds row, waves, sky, presets), the alert stack over the 3D view, the wind instrument dial. |
 | `thrusterPanel.ts` | The Thrusters block under the engine lever and the joystick itself (also in the quick row and at the Helm station); hidden when the boat has none; A / D and J / L keys in Harbour. |
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list) and the one `keydown` listener; the key list dialog. |
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |

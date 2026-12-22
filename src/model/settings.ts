@@ -1,3 +1,5 @@
+import type { SkySetting } from './weather';
+
 /**
  * App settings and camera state that live in the store and the URL.
  * Pure data: no DOM, no three.js (PHASE1_SPEC 9.1).
@@ -67,6 +69,8 @@ export interface Settings {
   clock: boolean;
   /** The mini-map in the corner of the 3D view while Sailing (Settings, M28). In the link as `mm=0` when off. */
   miniMap: boolean;
+  /** The sky (Conditions, Sky): fair, clear, cloudy or rain, or what the wind brings. In the link as `sky`. */
+  sky: SkySetting;
   /**
    * The language of the whole app (a folder of content/lang; M23, PHASE4_SPEC 4.1). Changing it
    * reloads the page. In the link as `lang` when not 'en'.
@@ -98,6 +102,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   timeBar: true,
   clock: true,
   miniMap: true,
+  sky: 'auto',
   language: 'en',
 };
 export const DEFAULT_HELM_VIEW: Readonly<HelmView> = { wheel: 'port', look: 'ahead' };

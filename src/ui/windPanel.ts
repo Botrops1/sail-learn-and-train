@@ -5,6 +5,7 @@ import { beaufort, WIND_PRESETS, windSide } from '../model/wind';
 import { isClockWind } from '../model/windModes';
 import { el } from './dom';
 import { t } from './i18n';
+import { createSkyPanel } from './skyPanel';
 import { setText, stepButton } from './stepper';
 import { createWavesPanel } from './wavesPanel';
 import { createWindInstrument } from './windInstrument';
@@ -384,6 +385,7 @@ export function createWindPanel(store: Store): HTMLElement[] {
     speedField,
     ...createWindModePanel(store),
     createWavesPanel(store),
+    createSkyPanel(store),
     presetField,
   ];
 }

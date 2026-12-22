@@ -130,6 +130,7 @@ import {
   type SeaState,
   type WaveTrain,
 } from '../model/waves';
+import type { SkySetting } from '../model/weather';
 import { rigMotion } from '../model/waveMotion';
 import {
   capsizeCommand,
@@ -307,6 +308,8 @@ export type Action =
   | { type: 'setClockShown'; shown: boolean }
   /** The Settings switch for the mini-map over the 3D view (M28). */
   | { type: 'setMiniMap'; miniMap: boolean }
+  /** Conditions, Sky: the picture only. */
+  | { type: 'setSky'; sky: SkySetting }
   /** New sails: the flogging damage goes back to 0 (M9). */
   | { type: 'repairSails' }
   /** M105: one rigging step of the gennaker, rig it fully, or stow it. */
@@ -1091,6 +1094,10 @@ function reduceAction(state: AppState, action: Action): AppState {
       return state.settings.miniMap === action.miniMap
         ? state
         : { ...state, settings: { ...state.settings, miniMap: action.miniMap } };
+    case 'setSky':
+      return state.settings.sky === action.sky
+        ? state
+        : { ...state, settings: { ...state.settings, sky: action.sky } };
     case 'newWindPattern': {
       if (state.windMode.mode === 'steady') return state;
       const seed = isSeed(action.seed) ? action.seed : state.windMode.seed;
