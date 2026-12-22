@@ -44,7 +44,8 @@ export function portlightGrid(
   const top: Vec3[] = [];
   const bottom: Vec3[] = [];
   for (let k = 0; k <= p.columns; k += 1) {
-    const x = light.x - light.lengthM / 2 + (light.lengthM * k) / p.columns;
+    // Closer together near the ends, where the window is rounded.
+    const x = light.x - (light.lengthM / 2) * Math.cos((Math.PI * k) / p.columns);
     const yT = sheerAt(x, data) - p.belowSheerM;
     const yB = yT - p.heightM;
     top.push([x, yT, side * (hullHalfWidthAt(x, yT, data) + p.proudM)]);

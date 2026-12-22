@@ -1,7 +1,16 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { marinaGeometry, yachtOutline } from '../src/model/marina';
+import { buildLivery } from '../src/render3d/boat/livery';
+import { createMaterials } from '../src/render3d/boat/materials';
 import { blurred, rasterise } from '../src/render3d/boat/deckShade';
+import { initialState, reduce } from '../src/app/store';
+import { boat } from '../src/model/boat';
+import { depthAt } from '../src/model/seabed';
+import { bayOf } from '../src/model/area';
+import { buildBayPlants } from '../src/render3d/bayPlants';
+import { cloudTexture } from '../src/render3d/environment';
+import { plantShapes } from '../src/render3d/plantShapes';
 import { harbourTexture, metreUvs } from '../src/render3d/harbourTextures';
 import { mooredYachtGeometry } from '../src/render3d/mooredYacht';
 import { SCENE } from '../src/render3d/sceneConfig';
@@ -75,5 +84,93 @@ describe('moored yachts and the harbour', () => {
     const us = Array.from({ length: uv.count }, (_, i) => uv.getX(i));
     expect(Math.max(...us) - Math.min(...us)).toBeCloseTo(30, 5);
     expect(harbourTexture('stone')).toBe(harbourTexture('stone'));
+  });
+});
+
+describe('the finished stern and the flag', () => {
+  const materials = createMaterials('high');
+
+  it('is drawn at High detail only', () => {
+    expect(buildLivery(materials, 'low').objects).toHaveLength(0);
+    expect(buildLivery(materials, 'high').objects.length).toBeGreaterThan(3);
+  });
+
+  it('the flag streams away from the wind and hangs in a calm', () => {
+    const livery = buildLivery(materials, 'high');
+    const flag = livery.objects.find((o) => o.name === 'flag') as THREE.Mesh;
+    const centre = () => {
+      flag.geometry.computeBoundingBox();
+      return flag.geometry.boundingBox?.getCenter(new THREE.Vector3()) ?? new THREE.Vector3();
+    };
+    const { footX, z } = boat.modelDetail.flag;
+    livery.update(90, 20, 0); // from starboard (+z): the cloth lies to port of the staff
+    expect(centre().z).toBeLessThan(z - 0.2);
+    livery.update(-90, 20, 0);
+    expect(centre().z).toBeGreaterThan(z + 0.2);
+    livery.update(0, 20, 0);
+    expect(centre().x).toBeLessThan(footX - 0.3);
+    const streaming = centre().y;
+    livery.update(0, 0, 0);
+    expect(centre().y).toBeLessThan(streaming - 0.1);
+  });
+});
+
+describe('the shores', () => {
+  it('every plant is 1 high or a little less and stands on the ground', () => {
+    const { material, ...shapes } = plantShapes(false);
+    expect(material.vertexColors).toBe(true);
+    for (const shape of Object.values(shapes) as THREE.BufferGeometry[]) {
+      shape.computeBoundingBox();
+      const box = shape.boundingBox as THREE.Box3;
+      expect(box.min.y).toBeGreaterThan(-0.2);
+      expect(box.min.y).toBeLessThan(0.2);
+      expect(box.max.y).toBeGreaterThan(0.8);
+      expect(box.max.y).toBeLessThan(1.25);
+    }
+  });
+
+  it("the bay's plants and houses stand on land, clear of the shore rings, and a tap goes through", () => {
+    const plants = buildBayPlants();
+    const there = reduce(initialState({}), { type: 'goToPlace', place: 'bay' });
+    plants.update({ ...there, settings: { ...there.settings, detail: 'low' } });
+    expect(plants.object.visible).toBe(false);
+    expect(plants.object.children).toHaveLength(0);
+    plants.update({ ...there, settings: { ...there.settings, detail: 'high' } });
+    expect(plants.object.visible).toBe(true);
+    const matrix = new THREE.Matrix4();
+    const at = new THREE.Vector3();
+    let count = 0;
+    for (const mesh of plants.object.children as THREE.InstancedMesh[]) {
+      expect(mesh.userData.noPick).toBe(true);
+      for (let i = 0; i < mesh.count; i += 1) {
+        mesh.getMatrixAt(i, matrix);
+        at.setFromMatrixPosition(matrix);
+        expect(depthAt(at.z, at.x)).toBeLessThan(0);
+        for (const [east, north] of bayOf().rings) {
+          expect(Math.hypot(at.z - east, at.x - north)).toBeGreaterThan(4);
+        }
+        count += 1;
+      }
+    }
+    expect(count).toBeGreaterThan(1000);
+  });
+
+  it('clouds stand above the horizon and are lit from above', () => {
+    const { data, width, height } = cloudTexture().image as {
+      data: Uint8Array;
+      width: number;
+      height: number;
+    };
+    let below = 0;
+    let cloudy = 0;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const alpha = data[(y * width + x) * 4 + 3] ?? 0;
+        if (y < height / 2) below = Math.max(below, alpha);
+        else if (alpha > 200) cloudy += 1;
+      }
+    }
+    expect(below).toBe(0);
+    expect(cloudy).toBeGreaterThan(1000);
   });
 });

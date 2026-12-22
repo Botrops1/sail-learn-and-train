@@ -15,6 +15,7 @@ import {
 import { halfBeamAt, sectionPoint, sheerAt } from '../../model/hullShape';
 import { ropeBinBox } from '../../model/ropeBin';
 import type { Vec3 } from '../../model/vec3';
+import { spritGeometry } from './livery';
 import type { BoatMaterials } from './materials';
 import { boxAt, partMesh, pushQuad, roundedBoxAt, triangles } from './parts';
 
@@ -209,12 +210,29 @@ function deck(stations: number[], part: 'foredeck' | 'sideDecks'): THREE.BufferG
  */
 function toerail(stations: number[]): THREE.BufferGeometry {
   const { fwdX, aftX } = boat.deckFittings.toerail;
-  const xs = [...new Set([aftX, ...stations.filter((x) => x > aftX && x < fwdX), fwdX])].sort(
-    (a, b) => a - b,
-  );
+  const { taperM: runIn } = boat.modelDetail.toerailEnds;
+  const xs = [
+    ...new Set([
+      aftX,
+      aftX + runIn,
+      ...stations.filter((x) => x > aftX && x < fwdX),
+      fwdX - runIn,
+      fwdX,
+    ]),
+  ].sort((a, b) => a - b);
   const positions: number[] = [];
   for (const side of [1, -1]) {
-    const ring = (x: number): Vec3[] => toerailSection(x).map(([y, z]): Vec3 => [x, y, side * z]);
+    const { taperM } = boat.modelDetail.toerailEnds;
+    const ring = (x: number): Vec3[] => {
+      // Both ends run down into the deck instead of stopping short.
+      const rise = Math.min(1, Math.min(fwdX - x, x - aftX) / taperM);
+      const deckY = sheerAt(x);
+      return toerailSection(x).map(([y, z]): Vec3 => [
+        x,
+        y > deckY ? deckY + (y - deckY) * Math.max(0, rise) : y,
+        side * z,
+      ]);
+    };
     // Quads wind counter-clockwise seen from outside on the starboard side; reversed for port.
     const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) =>
       side > 0 ? pushQuad(positions, a, b, c, d) : pushQuad(positions, d, c, b, a);
@@ -252,15 +270,55 @@ function coachroof(materials: BoatMaterials): THREE.Object3D[] {
   ];
   const bottom = outline(r.frontX);
   const top = outline(r.topFrontX);
+  // The sides run up to a rounded edge that turns into the roof.
+  const edge = boat.modelDetail.roofEdgeRadiusM;
+  const wide = [...top];
+  const shoulder = (inset: number): [number, number][] =>
+    wide.map(([x, z], i) => {
+      const [ax, az] = wide[Math.max(0, i - 1)] ?? [x, z];
+      const [bx, bz] = wide[Math.min(wide.length - 1, i + 1)] ?? [x, z];
+      const length = Math.hypot(bx - ax, bz - az) || 1;
+      // Into the roof, at right angles to the outline; the aft end keeps its x.
+      const inX = -(bz - az) / length;
+      const inZ = (bx - ax) / length;
+      const atEnd = i === 0 || i === wide.length - 1;
+      return [atEnd ? x : x + inX * inset, z + inZ * inset];
+    });
   const sides: number[] = [];
+  const share = (r.topY - edge - baseY) / (r.topY - baseY);
+  const low = bottom.map(([x, z], i): [number, number] => {
+    const [tx, tz] = wide[i] ?? [x, z];
+    return [x + (tx - x) * share, z + (tz - z) * share];
+  });
   for (let i = 0; i < bottom.length; i += 1) {
     const next = (i + 1) % bottom.length;
     const [bx0, bz0] = bottom[i] ?? [0, 0];
     const [bx1, bz1] = bottom[next] ?? [0, 0];
-    const [tx0, tz0] = top[i] ?? [0, 0];
-    const [tx1, tz1] = top[next] ?? [0, 0];
-    pushQuad(sides, [bx0, baseY, bz0], [bx1, baseY, bz1], [tx1, r.topY, tz1], [tx0, r.topY, tz0]);
+    const [tx0, tz0] = low[i] ?? [0, 0];
+    const [tx1, tz1] = low[next] ?? [0, 0];
+    const y = r.topY - edge;
+    pushQuad(sides, [bx0, baseY, bz0], [bx1, baseY, bz1], [tx1, y, tz1], [tx0, y, tz0]);
   }
+  const ROUND = 4;
+  const rounded: number[] = [];
+  const roundedIndex: number[] = [];
+  for (let k = 0; k <= ROUND; k += 1) {
+    const a = ((k / ROUND) * Math.PI) / 2;
+    const ring = shoulder(edge * (1 - Math.cos(a)));
+    ring.forEach(([x, z], i) => {
+      const [lx, lz] = low[i] ?? [x, z];
+      const [wx, wz] = wide[i] ?? [x, z];
+      // The first ring is the top of the sides; the others lean in from the full outline.
+      const lean = 1 - k / ROUND;
+      rounded.push(x + (lx - wx) * lean, r.topY - edge * (1 - Math.sin(a)), z + (lz - wz) * lean);
+      if (k === ROUND || i === ring.length - 1) return;
+      const p = k * ring.length + i;
+      const q = p + ring.length;
+      roundedIndex.push(p, p + 1, q + 1, p, q + 1, q);
+    });
+  }
+  const inner = shoulder(edge);
+  top.splice(0, top.length, ...inner);
   // Roof top: the outline is no longer convex, so a strip of quads between each mirrored pair of
   // points (port at i, starboard at the mirror index), aft to front.
   const roof: number[] = [];
@@ -288,7 +346,11 @@ function coachroof(materials: BoatMaterials): THREE.Object3D[] {
   );
   return [
     partMesh('part_coachroof', [triangles(roof), triangles(lipTop)], materials.deck),
-    partMesh('part_coachroof', [triangles(sides), lipBody], materials.gelcoat),
+    partMesh(
+      'part_coachroof',
+      [triangles(sides), triangles(rounded, roundedIndex), lipBody],
+      materials.gelcoat,
+    ),
   ];
 }
 
@@ -564,12 +626,10 @@ function bowFitting(materials: BoatMaterials): THREE.Object3D {
   const { stemX, bowFittingTipX, bowFittingHalfWidth } = boat.hull;
   const height = boat.modelDetail.bowFittingHeight;
   const top = sheerAt(stemX) + height / 2;
-  const length = bowFittingTipX - stemX + OVERLAP;
-  const centre: Vec3 = [bowFittingTipX - length / 2, top - height / 2, 0];
   return partMesh(
     'part_bow',
-    [boxAt(centre, [length, height, 2 * bowFittingHalfWidth])],
-    materials.fitting,
+    [spritGeometry(stemX - 2 * OVERLAP, bowFittingTipX, bowFittingHalfWidth, top, height)],
+    materials.gelcoat,
     [
       [
         [stemX, top, 0],

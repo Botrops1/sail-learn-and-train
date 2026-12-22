@@ -18,8 +18,8 @@ export function cloudTexture(): THREE.DataTexture {
   const random = seededRandom(2018);
   const alpha = new Float32Array(width * height);
   const light = new Float32Array(width * height);
-  /** How far the nearest puff so far stands out of the sky, per pixel (the front one is drawn). */
-  const front = new Float32Array(width * height).fill(-1);
+  /** The puffs' light is a mean that leans strongly to the nearest one: round forms, no creases. */
+  const weight = new Float32Array(width * height);
   const perRad = width / (2 * Math.PI);
   for (let n = 0; n < clouds.count; n += 1) {
     // Low clouds are far away: smaller and flatter; a few big ones stand higher up.
@@ -55,11 +55,11 @@ export function cloudTexture(): THREE.DataTexture {
           const amount = THREE.MathUtils.smoothstep(stand, 0.05, 0.75) * base;
           const i = y * width + (((x % width) + width) % width);
           alpha[i] = 1 - (1 - (alpha[i] ?? 0)) * (1 - amount);
-          if (amount > 0.02 && stand + depth > (front[i] ?? -1)) {
+          if (amount > 0) {
             const lit = 0.6 + 0.34 * dy + 0.14 * stand + 0.16 * Math.min(1, (y - baseY) / (3 * ry));
-            const blend = front[i] === -1 ? 1 : THREE.MathUtils.smoothstep(amount, 0, 0.6);
-            light[i] = (light[i] ?? 0) * (1 - blend) + Math.min(1, lit) * blend;
-            front[i] = stand + depth;
+            const w = amount * amount * Math.exp(7 * (stand + depth));
+            light[i] = (light[i] ?? 0) + Math.min(1, lit) * w;
+            weight[i] = (weight[i] ?? 0) + w;
           }
         }
       }
@@ -67,7 +67,9 @@ export function cloudTexture(): THREE.DataTexture {
   }
   const data = new Uint8Array(width * height * 4);
   for (let i = 0; i < width * height; i += 1) {
-    const value = Math.round(255 * Math.min(1, Math.max(0, light[i] ?? 0)));
+    const value = Math.round(
+      255 * Math.min(1, Math.max(0, (light[i] ?? 0) / Math.max(weight[i] ?? 0, 1e-6))),
+    );
     data[i * 4] = value;
     data[i * 4 + 1] = value;
     data[i * 4 + 2] = value;

@@ -58,8 +58,10 @@ function buildSprayhood(materials: BoatMaterials, detail: Detail): THREE.Object3
     for (let j = 0; j < acrossSteps; j += 1) {
       const midX = (point(i, j)[0] + point(i + 1, j)[0]) / 2;
       const midS = Math.abs(-1 + (2 * (j + 0.5)) / acrossSteps);
+      const side = hood.sideWindow;
       const isWindow =
-        midX < hood.frontX - 0.06 && midX > windowEnd && midS < hood.windowHalfWidthFraction;
+        (midX < hood.frontX - 0.06 && midX > windowEnd && midS < hood.windowHalfWidthFraction) ||
+        (midX < side.fwdX && midX > side.aftX && midS > side.fromShare && midS < side.toShare);
       const a = i * (acrossSteps + 1) + j;
       const b = a + acrossSteps + 1;
       (isWindow ? glass : fabric).push(a, b, b + 1, a, b + 1, a + 1);

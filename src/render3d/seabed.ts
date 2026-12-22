@@ -148,7 +148,12 @@ export function buildSeabed(
         else colour = colours[seabedAt(east, north, areaData)];
         if (depth <= 0 && -depth < c.beachM) colour = colours.beach;
         const v = 1 + c.patch * patchiness(east / c.patchM, north / c.patchM);
-        colourData.set([colour.r * v, colour.g * v, colour.b * v], index * 3);
+        // Seen through the water, pale sand turns turquoise and then blue.
+        const [r, g, b] = SCENE.bay.throughWater.map((left) => Math.pow(left, Math.max(0, depth)));
+        colourData.set(
+          [colour.r * v * (r ?? 1), colour.g * v * (g ?? 1), colour.b * v * (b ?? 1)],
+          index * 3,
+        );
       }
     }
     const landIndex: number[] = [];

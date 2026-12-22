@@ -120,13 +120,18 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `environment.ts`, `world.ts`, `wake.ts`, `wind.ts` | The cloud and ripple textures, the world group (steps the water along the map), the wake's ribbon of foam, wind streaks. |
 | `waterSurface.ts` | The water: wave mesh with its grid lines, flat outer water to the horizon, the tap plane; vertex colours (wind darkening, gust patch) and where the crests are white; `heightAt`. |
 | `waterShading.ts` | How the water is painted (a patch on three.js's materials): ripples, lighter crests, sky sheen, sun glints, foam in crisp patches (white crests, a collar round the hull, the bow wave's arms), the wake's foam; the foam texture and the map of distances from the hull. |
+| `waterMirror.ts` | High detail only: what the sea mirrors, a second picture of the yacht, the marks and the harbour from a camera under the water, half size, read by `waterShading.ts`. |
+| `finish.ts` | High detail only: the last pass over the picture (smooth edges, a soft glow round bright spots, a little contrast and a darker rim, tone mapping). |
 | `daylight.ts` | The sun's light from the clock: its direction in the boat frame and at its true height for the sky, and how strong the sun, the sky light and the night are. |
 | `skyDome.ts`, `skyColours.ts` | The sky as a shader on a sphere round the camera (gradient, clouds, sun, stars) and the sky colours for a sun height; also rendered into a small cube map for High detail's reflections. |
-| `horizonLand.ts` | The distant land: two rings of hills round the horizon, fixed to the compass, following the camera so it is never reached; the real area's far ring takes its profile from the map data. |
+| `horizonLand.ts` | The distant land: two rings of hills round the horizon, fixed to the compass, following the camera so it is never reached; ridges, scrub, rock and villages (lit at night) are painted on by the shader; the real area's far ring takes its profile from the map data. |
 | `people/figureMesh.ts`, `people/captain.ts` | The captain as one skinned mesh with vertex colours, and his model: placed and posed each frame (the dinghy sailor by his hip, leaning outboard), with an invisible tap area. |
 | `mooredYacht.ts`, `harbourTextures.ts` | One moored yacht as a single vertex-coloured geometry (hull on the model's outline, cabin, sprayhood, rig, covered sail) in one of three paints; the stone, paving and plank textures and texture coordinates in metres. |
 | `marina.ts` | The marina in 3D (quay, wall, pontoon, rings, our berth's stripe and arrow, moored yachts as instanced meshes), built at map positions in the world group and moved with the boat. |
-| `harbourDetail.ts` | The marina's surroundings: the rock breakwater, entrance lights, paved land, buildings, lamp posts, bollards and the pontoon's floats. |
+| `harbourDetail.ts` | The marina's surroundings: the rock breakwater, entrance lights, paved land, buildings, lamp posts, bollards and the pontoon's floats; at High detail also awnings, stone edging, power posts, benches, palms and trees. |
+| `facade.ts` | Windows with shutters and roof tiles painted on instanced houses by the shader, the hipped roof's shape, lamps and windows that glow at night (`townNight`, set by the scene). |
+| `plantShapes.ts` | The low-poly plants and stones of every shore: broad tree, umbrella pine, cypress, palm, bush, stone. |
+| `bayPlants.ts` | High detail only: the woods, stones and the hamlet on the made-up bay's shores (decoration, not tappable). |
 | `exerciseTarget.ts` | The magenta outline of the current step's target, hidden when no step shows one. |
 | `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys; in the real area the terrain is a 2 km square that follows the boat. |
 | `landObjects.ts` | The real area's buildings (tile or flat roofs), trees, cypresses, bushes and stones as instanced low-poly meshes on the terrain, rebuilt whenever the terrain is (`seabed.realGround()`). |
@@ -147,6 +152,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `boat/sailMesh.ts`, `boat/ropes.ts`, `boat/telltales.ts` | Sails, ropes (capped ends, smooth tubes, whipped tails, braid normal map), telltales and the tear mark; `BoatModel.ropeStats()` reads what was drawn. |
 | `boat/winchHandle.ts` | The one winch handle, placed from `handlePose`, hidden when carried or in Easy ropes. |
 | `boat/smallFittings.ts` | High detail only: shroud feet, deck hatches, hull windows and soft contact patches (not pickable). |
+| `boat/livery.ts` | High detail only: the closed bathing platform with its ladder and the boat's name on the stern, the steel strip along the topsides, the flag that streams with the wind on board, and the shape of the bow's short sprit. |
 | `boat/helmPedestal.ts`, `boat/panelFaces.ts` | The column, pod, guard rail and instrument faces at each wheel (canvas textures redrawn only when readings change, only when near), the lever and joysticks; `panelFaces.ts` draws the compass, wind, tachometer and keypad faces. |
 | `boat/materials.ts`, `boat/textures.ts` | Materials and procedural textures. |
 | `boat/shading.ts` | What the boat's materials add to three.js's lighting: painted hull (anti-fouling, boot stripe, stripe under the deck edge), sailcloth (coloured leech, emblem, sunlight coming through), darkening in corners. |

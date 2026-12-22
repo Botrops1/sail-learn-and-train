@@ -36,6 +36,7 @@ import { buildMooringFittings } from './mooringFittings';
 import { buildRig } from './rig';
 import { buildRopes, type RopeStats, type RopeView } from './ropes';
 import { buildSmallFittings } from './smallFittings';
+import { buildLivery } from './livery';
 import { buildSailMesh } from './sailMesh';
 import { buildTelltales } from './telltales';
 import { buildWinchHandle } from './winchHandle';
@@ -183,6 +184,9 @@ export function buildBoat(
     : { objects: [], update: () => undefined };
   const windex = buildWindex(materials);
   const telltales = buildTelltales(materials);
+  const livery = hasFeature('cabin')
+    ? buildLivery(materials, detail)
+    : { objects: [], update: () => undefined };
   const fenders = hasFeature('harbour')
     ? buildFenders(materials, detail)
     : { objects: [], setOut: () => undefined };
@@ -228,6 +232,7 @@ export function buildBoat(
     ...gennakerParts.objects,
     ...pictures.objects,
     windex.pivot,
+    ...livery.objects,
     ...telltales.objects,
   );
 
@@ -291,6 +296,7 @@ export function buildBoat(
     }
     pictures.update(view.picture, next.wind.awaDeg, view.travellerCarPct ?? 0);
     windex.update(next.wind.awaDeg);
+    livery.update(next.wind.awaDeg, next.wind.awsKn, next.timeS);
     // Wheel and rudder (PHASE1_SPEC 6.1, 4): + = rudder's back edge to starboard (a turn
     // around y), wheels turned clockwise as seen from behind them (a turn around x).
     rudderPivot.rotation.y = (next.applied.rudder * Math.PI) / 180;

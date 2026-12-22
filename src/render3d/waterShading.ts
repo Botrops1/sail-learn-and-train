@@ -232,7 +232,7 @@ vec2 rippleSlope(vec2 m) {
   vec2 a = texture2D(uRipples, p * 4.0 + d * 4.0).xy - 0.5;
   vec2 b = texture2D(uRipples, vec2(p.y, -p.x) * 7.0 - d * 7.0).yx - 0.5;
   vec2 c = texture2D(uRipples, p * 17.0 + d.yx * 17.0).xy - 0.5;
-  return (a * 1.1 + vec2(b.x, -b.y) * 0.9 + c * 0.55);
+  return (a * 0.75 + vec2(b.x, -b.y) * 0.85 + c * 0.75);
 }
 
 /** Crisp foam: how much of it there is (0 … 1) decides how much of the web shows. */
@@ -276,9 +276,9 @@ float foamMask = 0.0;
   fine = vec2(fine.r * 0.6 + finer.r * 0.5, 0.5 * (web.g + finer.g));
   // Broad patches of slightly lighter and darker water, and light in the crests.
   float patchy = texture2D(uFoam, foamUv).g - 0.5;
-  diffuseColor.rgb *= 1.0 + 0.28 * patchy;
+  diffuseColor.rgb *= 1.0 + 0.16 * patchy;
   diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45));
-  foamMask = max(crisp(vWhitecap * 0.86, vec2(fine.r, 0.35 + 0.65 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine));
+  foamMask = max(crisp(vWhitecap * 0.74, vec2(fine.r, 0.2 + 0.8 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine));
   diffuseColor.rgb = mix(diffuseColor.rgb, uFoamColour * mix(0.3, 1.0, uDay), foamMask);
 }
 `;
@@ -350,7 +350,10 @@ export function addWaterShading(material: THREE.Material, uniforms: WaterUniform
  * vertex alpha how much foam there is, `side` −1 … 1 across the ribbon.
  */
 export function addWakeShading(material: THREE.Material): void {
-  const uniforms = { uFoam: { value: foamTexture() } };
+  const uniforms = {
+    uFoam: { value: foamTexture() },
+    uBubbles: { value: new THREE.Color(SCENE.waterFoam.bubbles) },
+  };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -362,7 +365,7 @@ export function addWakeShading(material: THREE.Material): void {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uFoam;\nvarying vec2 vMapM;\nvarying float vSide;',
+        '#include <common>\nuniform sampler2D uFoam;\nuniform vec3 uBubbles;\nvarying vec2 vMapM;\nvarying float vSide;',
       )
       .replace(
         '#include <color_fragment>',
@@ -377,9 +380,12 @@ export function addWakeShading(material: THREE.Material): void {
   float within = 1.0 - smoothstep(0.62, 0.95, across);
   // Thick at the transom and along both edges, thin in the middle and as it ages.
   float edge = smoothstep(0.35, 0.65, across);
-  float amount = diffuseColor.a * (0.6 + 0.45 * edge) * within;
+  float amount = diffuseColor.a * (0.58 + 0.27 * edge) * within;
   float v = amount * 1.35 - (1.0 - web.x) * 0.55 - (1.0 - broad) * 0.45;
-  diffuseColor.a = max(smoothstep(0.0, 0.36, v) * 0.9, amount * 0.16);
+  // Between the foam the water is full of bubbles: pale turquoise.
+  float white = smoothstep(0.0, 0.3, v);
+  diffuseColor.rgb *= mix(uBubbles, vec3(1.0), white);
+  diffuseColor.a = max(white * 0.9, amount * 0.42);
 }`,
       );
   };

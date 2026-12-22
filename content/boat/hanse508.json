@@ -1156,6 +1156,7 @@
       "windscreenLength": 0.6,
       "archExponent": 2.6,
       "windowHalfWidthFraction": 0.72,
+      "sideWindow": { "fwdX": -3.88, "aftX": -4.32, "fromShare": 0.72, "toShare": 0.93 },
       "frameTubeRadius": 0.014
     },
     "sprayhoodNote": "M3b: fabric hood over the companionway and the front of the cockpit, just aft of the mainsheet deck blocks (photo mainsheet-german.jpg: the deck blocks sit just in front of the hood's front edge). Its side edges rest on the covered line channels (rig.lineLead.channel), so the lines run under them; its front edge is at coachroof height; the back is open. Arched across, the front sloping up over windscreenLength to its crown, crownAboveCoachroof above the coachroof top. Estimated from photos (side-deck-jib-roll.jpg, mainsheet-german.jpg).",
@@ -1187,6 +1188,36 @@
       },
       "step": { "depthM": 0.28, "halfWidthM": 0.45, "topY": 1.3 }
     },
+    "sternPlatform": {
+      "source": "assumption (look pass): the usual fold-down bathing platform of this kind of yacht, drawn closed; it stands flat on the stern so the ball fender and the quay distances stay as they are; the ladder is to starboard, the name to port",
+      "halfWidthM": 1.12,
+      "bottomY": 0.46,
+      "topY": 0.95,
+      "proudM": 0.016,
+      "edgeM": 0.012,
+      "treadM": 0.08,
+      "ladder": { "z": 0.62, "widthM": 0.3, "bottomY": 0.52, "topY": 0.9, "tubeRadiusM": 0.011, "rungs": { "count": 4 } },
+      "name": { "toPortM": 0.42, "y": 0.7, "widthM": 1.0 }
+    },
+    "rubbingStrip": {
+      "source": "assumption (look pass): a half-round steel strip along the topsides, just under the deck edge",
+      "belowSheerM": 0.055,
+      "radiusM": 0.014,
+      "sinkM": 0.002
+    },
+    "flag": {
+      "source": "assumption (look pass): a flag with the boat's own emblem (no country) on a short staff on the starboard rope box; it hangs in a light wind and streams from about 10 knots",
+      "footX": -8.3,
+      "z": 1.62,
+      "staffM": 1.45,
+      "leanM": 0.25,
+      "staffRadiusM": 0.013,
+      "lengthM": 0.85,
+      "heightM": 0.52,
+      "waveM": 0.07
+    },
+    "roofEdgeRadiusM": 0.06,
+    "toerailEnds": { "source": "assumption (look pass): the rail runs down into the deck at both ends", "taperM": 0.35 },
     "rails": {
       "source": "assumption (look pass): a stainless rail at the bow (open in front, clear of the jib's furler) and one round each stern corner, joined to the lifelines",
       "tubeRadiusM": 0.014,
@@ -1348,15 +1379,17 @@
       ]
     },
     "portlights": {
-      "source": "assumption (M65, Phase 9): long tinted hull windows below the deck edge, the same on both sides",
-      "belowSheerM": 0.28,
-      "heightM": 0.11,
-      "proudM": 0.004,
-      "columns": 8,
+      "source": "assumption (M65, Phase 9; larger and in a longer row since the look pass): long tinted hull windows below the deck edge, the same on both sides",
+      "belowSheerM": 0.3,
+      "heightM": 0.19,
+      "proudM": 0.006,
+      "columns": 14,
       "list": [
-        { "x": 1.7, "lengthM": 0.5 },
-        { "x": 0.4, "lengthM": 1.2 },
-        { "x": -1.2, "lengthM": 0.6 }
+        { "x": 2.9, "lengthM": 0.6 },
+        { "x": 1.35, "lengthM": 1.5 },
+        { "x": -0.45, "lengthM": 1.5 },
+        { "x": -2.5, "lengthM": 0.6 },
+        { "x": -4.6, "lengthM": 0.9 }
       ]
     }
   },

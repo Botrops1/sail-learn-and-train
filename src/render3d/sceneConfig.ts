@@ -44,8 +44,30 @@ export const SCENE = {
     /** Degrees between outline points (must divide 360). */
     stepDeg: 1,
     /** Inside the 1000 m far plane (`camera.far`) and the water's reach: the water is a 2000 m square centred on the boat (`water.size`), the orbit camera stays within 140 m of her (`maxDistance`), so water lies at least 1000 − 140 = 860 m from the camera in every direction. */
-    far: { radiusM: 840, dayColour: '#5d7f9e', haze: 0.42, slopes: 0.16 }, // dayColour, haze tunable
-    near: { radiusM: 800, dayColour: '#4f7a4a', haze: 0.22, slopes: 0.34 }, // dayColour, haze tunable
+    far: {
+      radiusM: 840,
+      dayColour: '#5d7f9e',
+      haze: 0.36,
+      /** How strongly the ridges are lit, how much bare rock, how rough with trees, villages or not (0 … 1). */
+      relief: 0.5,
+      rock: 0.2,
+      trees: 0.35,
+      houses: 0,
+      ridgesPerDeg: 0.35,
+    }, // dayColour, haze tunable
+    near: {
+      radiusM: 800,
+      dayColour: '#4d7446',
+      haze: 0.16,
+      relief: 1,
+      rock: 0.5,
+      trees: 1,
+      houses: 1,
+      ridgesPerDeg: 0.6,
+    }, // dayColour, haze tunable
+    rockColour: '#b5ad93',
+    wallColour: '#f3ead8',
+    roofColour: '#c0664b',
     /** At full night the land is this fraction of the horizon colour: a dark shape just visible against the sky. Tunable. */
     nightShade: 0.6,
   },
@@ -201,6 +223,8 @@ export const SCENE = {
     colour: '#ffffff',
     /** The light, green-blue water in the top of a wave. */
     crestColour: '#4cc3c9',
+    /** The wake's water between the foam, full of bubbles. */
+    bubbles: '#8fdbe2',
     /** The bow wave builds up between these two speeds, knots. */
     fromKn: 0.5,
     toKn: 7,
@@ -289,7 +313,7 @@ export const SCENE = {
     quayBelowM: 1.0,
     pontoonBelowM: 0.3,
     /** M73 (PHASE10_SPEC 15.5): the breakwater, the lights, the land, the buildings and the quay furniture. */
-    breakwater: { colour: '#b0a898', topAboveM: 2.5, belowM: 3, shade: 0.08 },
+    breakwater: { colour: '#e4dccb', topAboveM: 2.5, belowM: 3, shade: 0.08 },
     light: {
       towerRadiusM: 0.6,
       towerM: 4,
@@ -303,16 +327,20 @@ export const SCENE = {
     building: {
       /** The houses' walls take these in turn: the painted fronts of an Adriatic town. */
       walls: ['#f3e3c3', '#f0c9a4', '#f5efe2', '#e9b98f', '#dfe3d6', '#f2d58c'],
-      roof: '#c4583c',
+      roof: '#b0654c',
+      awnings: ['#d9694f', '#3f7f8c', '#e9b44c', '#f0ebe0'],
+      awningM: { everyM: 4.2, widthM: 3, depthM: 1.6, topM: 2.7, dropM: 0.5 },
       roofM: 2.2,
-      windowColour: '#4a4f55',
-      floorM: 3,
-      windowEveryM: 3,
-      windowWidthM: 1.2,
-      windowHeightM: 1.0,
-      windowSillM: 1.0,
     },
     lamp: { everyM: 20, insetM: 8, postM: 4.5, postRadiusM: 0.08, headM: 0.4, colour: '#3a3f44' },
+    /** High detail: stone edging, power posts, benches, palms before the houses and trees behind them. */
+    furniture: {
+      coping: { widthM: 0.45, proudM: 0.035, colour: '#e9e2d3' },
+      pedestal: { everyBerths: 2, insetM: 2.2, colour: '#f1f3f4', cap: '#2f6f9f' },
+      bench: { everyM: 20, insetM: 11.5, colour: '#a9713f', leg: '#3a3f44' },
+      palms: { everyM: 13, insetM: 18.2, heightM: 6.2 },
+      trees: { count: 70, fromM: 40, sizeM: [5, 9.5] },
+    },
     bollard: { radiusM: 0.15, heightM: 0.5, insetM: 1.2, colour: '#2b2b2b' },
     float: { everyM: 4, lengthM: 1.2, widthM: 0.5, belowM: 0.5, outM: 0.2, colour: '#4a4f55' },
     yacht: {
@@ -452,18 +480,35 @@ export const SCENE = {
     /** A buoy's waterline: the body starts this far below the water, m. */
     floatDepthM: 0.15,
   },
+  /** Windows, shutters and roof tiles painted on the houses (`facade.ts`), metres. */
+  facade: {
+    eavesM: 0.75,
+    storeyM: 2.9,
+    windowEveryM: 3.1,
+    windowM: [0.95, 1.35],
+    windowMiddleM: 0.75,
+    glass: '#2b3d4c',
+    shutters: ['#3f7359', '#4a6f8f', '#7a5238', '#5f7f4b', '#8c9aa0'],
+    lamp: '#ffb85c',
+    tileM: [0.42, 0.34],
+  },
   /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
   landObjects: {
     wall: '#f3e6cc',
+    /** The small houses take one of these each: stone, cream, ochre, rose. */
+    walls: ['#f1e6d0', '#e8d9bd', '#f3dcae', '#eec9a6', '#e6bfa3', '#d9d0bf', '#f4eee0'],
+    /** The roof stands out over the walls, metres. */
+    eavesM: 0.35,
     bigWall: '#e6dac6',
     flatRoof: '#b9b4aa',
-    roof: '#b5523b',
+    roof: '#ad664f',
     /** A small building's roof: its ridge height as a share of the building's width. */
     roofPitch: 0.35,
     trunk: '#6b5440',
     crown: '#4f7a34',
     pine: '#3f6630',
     cypress: '#2c4a26',
+    palm: '#5f8f3e',
     bush: '#738a40',
     stone: '#a8a296',
     /** A plant's or stone's width as a share of its height, by shape. */
@@ -484,15 +529,17 @@ export const SCENE = {
     sandColour: '#ecd9a6',
     weedColour: '#4f7a4a',
     rockColour: '#8a7f70',
-    landColour: '#7f9c4e',
+    landColour: '#8a9a5b',
     /** Land up to this height is beach, metres; the greens and the rock vary by up to `patch` over about `patchM`. */
     beachM: 1.1,
-    beachColour: '#e8d5a4',
+    beachColour: '#e2d6b8',
     patch: 0.28,
     patchM: 55,
     /** Land higher than this above the water is rock-grey. */
     highLandM: 6,
-    highLandColour: '#a7a184',
+    highLandColour: '#9da073',
+    /** Water takes the red out of the bottom's colour first: what is left per metre of depth (r, g, b). */
+    throughWater: [0.62, 0.95, 0.965],
     mudColour: '#6b5b45',
     /** The ring: a post as high as `bay.ringHeightM` with a torus on top. */
     ringColour: '#2b2b2b',
@@ -505,6 +552,17 @@ export const SCENE = {
     buoyFloatY: 0.1,
     buoyRingRadiusM: 0.1,
     buoyRingTubeM: 0.02,
+    /** High detail: trees, bushes and a hamlet on the shores (`bayPlants.ts`); sizes in metres. */
+    plants: {
+      count: 1150,
+      bushes: 520,
+      stones: 260,
+      depthM: 130,
+      clearM: 9,
+      treeM: [4.5, 9],
+      houses: 34,
+      houseM: [9, 7, 5.5],
+    },
     /** Beyond this distance from the boat a part of the bay is not drawn or tappable, metres (the camera's far plane). */
     maxDrawM: 1000,
   },
@@ -513,7 +571,7 @@ export const SCENE = {
     color: '#ffffff',
     opacity: 0.18,
     /** High detail: fainter, the ripples show the water surface. */
-    opacityHigh: 0.07,
+    opacityHigh: 0.045,
   },
   /**
    * Colours of the boat (M3b: from the reference photos). Neutral, so the teaching colours of
@@ -556,8 +614,12 @@ export const SCENE = {
     accent: '#2f4f86',
     emblem: '#f2a33a',
     /** Sunlight that comes through the sailcloth from behind: its colour and its strength. */
-    sailGlow: '#fff0d8',
-    sailGlowStrength: 0.75,
+    /** The name on the stern (the owner's to choose). */
+    name: { text: 'Aurora', font: 'Georgia, "Times New Roman", serif' },
+    /** The flag hangs below the first wind on board and streams from the second, knots. */
+    flag: { hangsKn: 2, fullKn: 10 },
+    sailGlow: '#ffe8c6',
+    sailGlowStrength: 1.05,
     /** The strip along the jib's leech and the emblem on the mainsail, metres. */
     jibStripM: 0.14,
     emblem3d: { heightShare: 0.5, fromLeechShare: 0.5, radiusM: 0.75 },
@@ -840,7 +902,7 @@ export const SCENE = {
     groundColor: '#8cc3d4',
     hemisphereIntensity: 1.7,
     /** High detail: the sky's reflections light the boat too, so the sky light is weaker. */
-    hemisphereIntensityHigh: 0.85,
+    hemisphereIntensityHigh: 1.05,
     environmentIntensity: 0.62,
     sunIntensity: 2.6,
     sunIntensityHigh: 3.3,

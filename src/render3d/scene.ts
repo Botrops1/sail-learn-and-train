@@ -35,6 +35,8 @@ import { daylighting } from './daylight';
 import { cloudTexture, rippleNormalMap } from './environment';
 import { buildAnchorChain } from './anchorChain';
 import { buildBay } from './bay';
+import { buildBayPlants } from './bayPlants';
+import { townNight } from './facade';
 import { buildHarbourDetail } from './harbourDetail';
 import { buildExerciseTarget } from './exerciseTarget';
 import { buildMarina } from './marina';
@@ -233,6 +235,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (!madeUp) world.group.add(seamarks.object);
   const bay = buildBay();
   if (madeUp) world.group.add(bay.object);
+  const bayPlants = buildBayPlants();
+  if (madeUp) world.group.add(bayPlants.object);
   const mooringLines = buildMooringLines();
   world.group.add(mooringLines.object);
   const anchorChain = buildAnchorChain(detail);
@@ -245,7 +249,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     holder,
     levelHolder,
     marks.object,
-    ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : [seamarks.object]),
+    ...(madeUp
+      ? [marina.object, harbourDetail.object, bay.object, bayPlants.object]
+      : [seamarks.object]),
   ]);
   let finish: Finish | undefined;
   const sizeExtras = () => {
@@ -1072,6 +1078,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         }
       }
       horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
+      townNight.value = light.night;
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
@@ -1083,6 +1090,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         marina.update(state);
         harbourDetail.update(state);
         bay.update(state, water.heightAt);
+        bayPlants.update(state);
       }
       seabed.update(state);
       if (!madeUp) landObjects.update(state, seabed.realGround());

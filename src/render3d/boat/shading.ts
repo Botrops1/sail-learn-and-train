@@ -102,6 +102,11 @@ const COLOUR_BODY = /* glsl */ `
   // The doubled cloth along the leech and the sun strip's colour on it.
   float tape = 1.0 - smoothstep(uClothMarks.x - edge, uClothMarks.x + edge, vCloth.x);
   diffuseColor.rgb = mix(diffuseColor.rgb, uAccent, tape * uClothMarks.w);
+  // The doubled cloth at the clew, in two layers that spread from the corner.
+  float corner = length(vCloth.xy * vec2(1.0, 0.8));
+  float ce = fwidth(corner) + 1e-4;
+  float layers = (1.0 - smoothstep(0.75 - ce, 0.75 + ce, corner)) + (1.0 - smoothstep(1.35 - ce, 1.35 + ce, corner));
+  diffuseColor.rgb *= 1.0 - 0.05 * layers * uClothMarks.w - 0.05 * layers * step(0.01, uClothMarks.z);
   // The emblem: a disc with two waves through it.
   vec2 q = vec2(vCloth.x - uClothMarks.y, vCloth.z);
   float r = length(q);
@@ -138,6 +143,7 @@ const LIGHT_BODY = /* glsl */ `
   float a = texture2D(uNet, at + vec2(t, 0.3 * t)).r;
   float b = texture2D(uNet, at.yx * vec2(1.3, 0.8) + vec2(0.4 * t, -t)).r;
   float net = pow(max(0.0, 1.0 - 3.5 * abs(a - b)), 5.0);
+  reflectedLight.indirectDiffuse *= 1.3;
   reflectedLight.indirectDiffuse += diffuseColor.rgb * uShimmerColour * directionalLights[0].color
     * low * (uShimmer.y + uShimmer.x * net) * RECIPROCAL_PI;
 }
