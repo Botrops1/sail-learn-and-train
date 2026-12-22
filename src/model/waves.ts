@@ -1,12 +1,19 @@
 import { DEG, knToMps, lagTowards, wrap180 } from './angles';
 import { area, type AreaData } from './area';
 import { boat, type BoatData } from './boat';
+import { mapFetchKm } from './fetch';
 
 /**
  * Wind waves (PHASE3_SPEC 6.3): three wave trains sized by the wind and the fetch, and the
  * surface height they make at a point near the boat. Pure.
  */
-export type SeaSetting = 'flat' | 'sheltered' | 'coastal' | 'open';
+export type SeaSetting = 'auto' | 'flat' | 'sheltered' | 'coastal' | 'open';
+
+/** The settings to choose from: `auto` needs the real map to measure the fetch on. */
+export function seaSettings(data: BoatData = boat, areaData: AreaData = area): SeaSetting[] {
+  const fixed = data.waves.settings as readonly SeaSetting[];
+  return areaData.real ? ['auto', ...fixed] : [...fixed];
+}
 
 export interface SeaState {
   setting: SeaSetting;
@@ -14,6 +21,8 @@ export interface SeaState {
   windKn: number;
   /** Where the waves come from: the true wind direction, lagged the same way; signed, (−180, 180]. */
   dirDeg: number;
+  /** On `auto`: the fetch where the boat is, km, lagged by `waves.fetchLagS`. */
+  autoFetchKm?: number;
 }
 
 export interface SeaSize {
@@ -36,7 +45,7 @@ export interface WaveTrain {
 }
 
 export function isSeaSetting(value: string, data: BoatData = boat): value is SeaSetting {
-  return (data.waves.settings as readonly string[]).includes(value);
+  return (seaSettings(data) as readonly string[]).includes(value);
 }
 
 /** `waves.defaultSetting` as a SeaSetting (the JSON value is a plain string; falls back to 'coastal'). */
@@ -47,7 +56,12 @@ export function defaultSeaSetting(data: BoatData = boat): SeaSetting {
 
 /** The area's fetch for a setting, km (`flat` → 0). */
 export function fetchKm(setting: SeaSetting, areaData: AreaData = area): number {
-  return areaData.sea.fetchKm[setting] ?? 0;
+  return setting === 'auto' ? 0 : (areaData.sea.fetchKm[setting] ?? 0);
+}
+
+/** The fetch that makes this sea, km: the one measured on the map, or the setting's own. */
+export function seaFetchKm(sea: SeaState, areaData: AreaData = area): number {
+  return sea.setting === 'auto' ? (sea.autoFetchKm ?? 0) : fetchKm(sea.setting, areaData);
 }
 
 /** Wavelength of a deep-water wave of period `periodS`, metres. */
@@ -87,7 +101,7 @@ export function waveTrains(
   areaData: AreaData = area,
 ): WaveTrain[] {
   const g = data.physics.constants.gravityMps2;
-  const { heightM: hs, periodS: tp } = seaSize(sea.windKn, fetchKm(sea.setting, areaData), data);
+  const { heightM: hs, periodS: tp } = seaSize(sea.windKn, seaFetchKm(sea, areaData), data);
   if (hs < data.waves.minHeightM) return [];
   const rows = data.waves.trains;
   const norm = 2 * Math.SQRT2 * Math.sqrt(rows.reduce((sum, r) => sum + r.weight * r.weight, 0));
@@ -113,8 +127,19 @@ export function significantHeightM(trains: readonly WaveTrain[]): number {
   return 2 * Math.SQRT2 * Math.sqrt(trains.reduce((sum, t) => sum + t.amplitudeM ** 2, 0));
 }
 
-export function initialSea(setting: SeaSetting, wind: { dirDeg: number; twsKn: number }): SeaState {
-  return { setting, windKn: wind.twsKn, dirDeg: wrap180(wind.dirDeg) };
+/** `at`: where the boat is, for `auto`. */
+export function initialSea(
+  setting: SeaSetting,
+  wind: { dirDeg: number; twsKn: number },
+  at?: { eastM: number; northM: number },
+): SeaState {
+  const dirDeg = wrap180(wind.dirDeg);
+  return {
+    setting,
+    windKn: wind.twsKn,
+    dirDeg,
+    ...(setting === 'auto' && at ? { autoFetchKm: mapFetchKm(at.eastM, at.northM, dirDeg) } : {}),
+  };
 }
 
 /**
@@ -126,19 +151,38 @@ export function stepSea(
   wind: { dirDeg: number; twsKn: number },
   dt: number,
   data: BoatData = boat,
+  at?: { eastM: number; northM: number },
 ): SeaState {
   if (dt === 0) return sea;
   const tau = data.waves.buildTimeS;
+  const fetchNow =
+    sea.setting === 'auto' && at ? mapFetchKm(at.eastM, at.northM, sea.dirDeg) : undefined;
   return {
     setting: sea.setting,
+    ...(fetchNow === undefined
+      ? {}
+      : {
+          autoFetchKm: lagTowards(sea.autoFetchKm ?? fetchNow, fetchNow, dt, data.waves.fetchLagS),
+        }),
     windKn: lagTowards(sea.windKn, wind.twsKn, dt, tau),
     dirDeg: wrap180(sea.dirDeg + wrap180(wind.dirDeg - sea.dirDeg) * (1 - Math.exp(-dt / tau))),
   };
 }
 
 /** The new setting at once; the wind and direction are kept (a different place, same wind). */
-export function setSeaSetting(sea: SeaState, setting: SeaSetting): SeaState {
-  return sea.setting === setting ? sea : { ...sea, setting };
+export function setSeaSetting(
+  sea: SeaState,
+  setting: SeaSetting,
+  at?: { eastM: number; northM: number },
+): SeaState {
+  if (sea.setting === setting) return sea;
+  const { windKn, dirDeg } = sea;
+  return {
+    setting,
+    windKn,
+    dirDeg,
+    ...(setting === 'auto' && at ? { autoFetchKm: mapFetchKm(at.eastM, at.northM, dirDeg) } : {}),
+  };
 }
 
 /** Surface height at a map offset (ΔE, ΔN) from the boat, with the trains' phases at the boat. */

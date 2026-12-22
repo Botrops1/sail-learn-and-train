@@ -1718,6 +1718,10 @@
       "heaveLagS": 0.5,
       "pitchLagS": 0.5,
       "rollLagS": 0.5,
+      "surgeFollow": 0.7,
+      "surgeNote": "assumption: the slope of the wave under her pulls her forward down its face and holds her back up it, as gravity does on a hill, at this share (the water itself moves with the wave and takes some of it)",
+      "slam": { "fromMps": 0.9, "fullMps": 2, "bowX": 6.2, "speedLoss": 0.05, "againS": 1.5 },
+      "slamNote": "assumption: when the bow comes down onto the water ahead faster than fromMps she slams and loses up to speedLoss of her speed at fullMps (Wikipedia, Slamming: the bow rises from the water and lands on it); at most one slam in againS seconds",
       "lagNote": "assumption: the hull's inertia as a 0.5 s first-order lag behind the water; true to size (owner: not exaggerated)"
     },
     "waveFeedback": {
@@ -2158,6 +2162,8 @@
     "minPeriodS": 1,
     "minHeightM": 0.02,
     "buildTimeS": 180,
+    "fetchLagS": 20,
+    "fetchNote": "assumption: with Automatic waves the fetch is measured on the real map where the boat is; it eases in over about 20 s so that the sea does not jump when a headland opens or closes.",
     "buildNote": "assumption: the waves follow the wind with a 3-minute time constant, so a gust (about 10 s) hardly changes them and a building wind (10 min) grows them visibly. Real waves take hours to reach their full size (Wikipedia, Wind wave); shortened for teaching (owner, Phase 3 plan).",
     "trains": [
       { "periodFactor": 1, "dirOffsetDeg": 0, "weight": 1, "phaseRad": 0 },

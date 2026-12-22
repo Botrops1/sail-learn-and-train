@@ -570,6 +570,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Bølger vugger båten: seilene kjenner vuggingen og slår, bølger bakfra på skrå slår baugen av kurs, og bølger forfra bremser den. |
 | waves.statusFlat | Flat water: no waves. | Flatt vann: ingen bølger. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Nesten flatt: vinden er for svak til å lage bølger. |
+| waves.auto | Automatic | Automatisk |
+| waves.statusTiny | Hardly any waves. | Nesten ingen bølger. |
+| waves.fetch | The wind reaches you over {km} km of open water. | Vinden når deg over {km} km åpent vann. |
 | sky.label | Sky | Himmel |
 | sky.auto | Automatic | Automatisk |
 | sky.clear | Clear | Klart |

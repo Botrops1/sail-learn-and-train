@@ -34,7 +34,7 @@
       "eastM": 0,
       "northM": 0,
       "headingDeg": 90,
-      "sea": "sheltered"
+      "sea": "auto"
     },
     {
       "id": "aci",
@@ -42,14 +42,15 @@
       "eastM": 370.1,
       "northM": -47.8,
       "headingDeg": 262,
-      "sea": "flat"
+      "sea": "auto"
     },
     {
       "id": "channel",
       "kind": "open",
       "eastM": 5007.7,
       "northM": -8984.6,
-      "headingDeg": 0
+      "headingDeg": 0,
+      "sea": "auto"
     },
     {
       "id": "saldun",
@@ -57,7 +58,7 @@
       "eastM": 550,
       "northM": -2024.9,
       "headingDeg": 180,
-      "sea": "sheltered"
+      "sea": "auto"
     },
     {
       "id": "necujam",
@@ -65,7 +66,7 @@
       "eastM": 6301.1,
       "northM": -14109.5,
       "headingDeg": 180,
-      "sea": "sheltered"
+      "sea": "auto"
     }
   ],
   "clock": {

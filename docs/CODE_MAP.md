@@ -109,6 +109,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `pointsOfSail.ts`, `mapFrame.ts`, `track.ts` | Map helpers: points of sail (and `pointOfSailArcs`, the mini-map's ring of arcs), map frame (`mapToBoat`/`boatToMap`, water shift), the track. |
 | `realHarbour.ts` | The real marina at Trogir: the piers from `content/areas/trogir-harbour.json`, the yachts and our berth laid along them by rule, what the hull can bump into, the rings and weight for the lines, the quays and landmarks. |
 | `weather.ts` | The sky setting and the sky that shows: the one chosen, or the wind's own. |
+| `fetch.ts` | How far the wind blows over open water before it reaches the boat, measured on the real map (Automatic waves). |
 | `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area in use (`useArea`) and its data. |
 | `clock.ts`, `sun.ts` | The on-board clock (UTC ms, local and summer time, the `clk` link form) and the sun (height, direction, sunrise and sunset). |
 | `windOnWater.ts` | How many white horses a wind makes, the gust profile upwind, and where the practice buoys are relative to the boat. |
@@ -121,6 +122,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `cameraRig.ts`, `cameraPresets.ts` | Camera control and the presets (Side, Top, Bow, Helm; on the dinghy the Sailor view from the drawn hip). Frames the boat in the area left by the sheet, chips and step stack (eased when only those change); the spotlight's close-up and way back; helm views; the hand camera (zoom to the pointer, slide, stop above the water, stay out of the hull, turn round a double-tapped point). |
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
 | `realPiers.ts`, `realShore.ts`, `mooredYachts.ts` | The real marina's piers, posts, berth mark and yachts (plain shapes far from the boat); stone quays, palms, the castle and the bell tower; the moored yachts and bow lines both marinas share. |
+| `seaChop.ts` | How waves are drawn: sharper crests, short waves on top of a big sea (picture only; none round the hull). |
 | `rain.ts`, `weatherLook.ts` | Rain streaks round the camera, slanting with the wind on board; what each sky looks like (cover, rain, fair-weather clouds), eased in, and the sky's colours under a grey cover. |
 | `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
 | `glowPoints.ts` | Lamps as soft glows in one drawn piece (the boat's lights, the quay's lamps, the harbour lights); a far one keeps a least size on the screen. |

@@ -285,6 +285,25 @@ export const SCENE = {
     mapMarginM: 3,
     glint: 1.1,
   },
+  /** Big waves in the picture (`seaChop.ts`). */
+  seaChop: {
+    /** Short waves come in between these significant heights, metres. */
+    fromM: 0.7,
+    fullM: 2,
+    trains: [
+      { lengthM: 24, offsetDeg: 18, share: 0.09 },
+      { lengthM: 15, offsetDeg: -27, share: 0.06 },
+      { lengthM: 10, offsetDeg: 41, share: 0.035 },
+    ],
+    maxSteepness: 0.16,
+    /** How much sharper crests are than troughs (1: a real steep wave; more for the cartoon). */
+    sharpness: 2.2,
+    /** No short waves within this distance of the boat's middle; full from the second, metres. */
+    clearM: [8, 26],
+    /** The mirror image breaks up between these heights, and foam streaks lie along the wind between these speeds. */
+    roughM: [0.3, 2],
+    streaksKn: [19, 30],
+  },
   /** High detail: the yacht and the harbour mirrored in the sea (`waterMirror.ts`). */
   waterMirror: {
     /** Size of the mirror's picture, a share of the screen's. */
@@ -324,6 +343,9 @@ export const SCENE = {
       steadyPerS: 320,
       plungePerS: 2600,
       fullPlungeMps: 0.8,
+      /** After a slam: this many drops a second more at full strength, for this long. */
+      slamPerS: 900,
+      slamS: 0.3,
       lifeS: 0.85,
       upMps: 3.9,
       outMps: 2.1,

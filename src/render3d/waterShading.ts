@@ -139,6 +139,10 @@ export interface WaterUniforms {
   uGrey: { value: number };
   /** How dark a strong wind makes the sea (0 … 1). */
   uStorm: { value: number };
+  /** How rough the sea is (0 … 1): it breaks up what it mirrors. */
+  uRough: { value: number };
+  /** Foam streaks: where the wind comes from (north, east) and how many (0 … 1). */
+  uStreaks: { value: THREE.Vector3 };
   /** Rain on the water (0 … 1) and its clock, seconds. */
   uRain: { value: THREE.Vector2 };
 }
@@ -166,6 +170,8 @@ export function waterUniforms(
     uStormSea: { value: new THREE.Color(SCENE.weather.sea.stormColour) },
     uGreySea: { value: new THREE.Color(SCENE.weather.sea.colour) },
     uRain: { value: new THREE.Vector2() },
+    uRough: { value: 0 },
+    uStreaks: { value: new THREE.Vector3(1, 0, 0) },
     uCrest: { value: new THREE.Color(w.crestColour) },
     uFoamColour: { value: new THREE.Color(w.colour) },
     uGlint: { value: w.glint },
@@ -232,6 +238,8 @@ uniform vec3 uGreySea;
 uniform float uStorm;
 uniform vec3 uStormSea;
 uniform vec2 uRain;
+uniform float uRough;
+uniform vec3 uStreaks;
 uniform vec3 uCrest;
 uniform vec3 uFoamColour;
 uniform float uGlint;
@@ -335,6 +343,20 @@ float foamMask = 0.0;
   diffuseColor.rgb = mix(diffuseColor.rgb, uStormSea * mix(0.12, 1.0, uDay), uStorm);
   diffuseColor.rgb = mix(diffuseColor.rgb, uGreySea * mix(0.12, 1.0, uDay), uGrey);
   diffuseColor.rgb = mix(diffuseColor.rgb, uCrest * mix(0.12, 1.0, uDay), clamp(vRise * 0.55 + slope.x * 0.35, 0.0, 0.45) * (1.0 - 0.65 * max(uGrey, uStorm)));
+  // Troughs are darker than crests: big waves read as big.
+  diffuseColor.rgb *= 1.0 + clamp(vRise * 0.16, -0.3, 0.16);
+  #ifndef PLAIN_SEA
+  // Foam drawn out into long streaks along a strong wind.
+  if (uStreaks.z > 0.01) {
+    vec2 along = vec2(dot(mapM, uStreaks.xy), dot(mapM, vec2(-uStreaks.y, uStreaks.x)));
+    // Thin lines, in groups with clear water between them; close by they would look like tracks.
+    float lines = texture2D(uFoam, along * vec2(0.012, 0.47) + slope * 0.03).g;
+    float groups = texture2D(uFoam, along * vec2(0.0035, 0.043) + 0.37).g;
+    float lace = texture2D(uFoam, mapM * 0.31 + slope * 0.05).r;
+    foamMask = smoothstep(0.6, 0.78, lines) * smoothstep(0.42, 0.62, groups) * (0.15 + 0.85 * lace)
+      * 0.5 * uStreaks.z * smoothstep(38.0, 75.0, vAway) * (1.0 - smoothstep(110.0, 260.0, vAway));
+  }
+  #endif
   // The foam's pattern is read only where there can be foam: most of the sea has none.
   if (vWhitecap > 0.001 || nearHull(vSceneM)) {
     vec2 fine = texture2D(uFoam, foamUv * 11.0 + slope * 0.05).rg;
@@ -344,7 +366,7 @@ float foamMask = 0.0;
     vec2 finer = texture2D(uFoam, foamUv.yx * 23.0 - slope * 0.04).rg;
     fine = vec2(fine.r * 0.6 + finer.r * 0.5, 0.5 * (web.g + finer.g));
     #endif
-    foamMask = max(crisp(vWhitecap * 0.74, vec2(fine.r, 0.2 + 0.8 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine));
+    foamMask = max(foamMask, max(crisp(vWhitecap * 0.74, vec2(fine.r, 0.2 + 0.8 * fine.g)), hullFoam(vSceneM + slope * 0.12, fine)));
   }
   diffuseColor.rgb = mix(diffuseColor.rgb, uFoamColour * mix(0.3, 1.0, uDay), foamMask);
 }
@@ -379,11 +401,11 @@ const FINAL_BODY = /* glsl */ `
   if (uMirrorOn > 0.5) {
     // The mirrored yacht and shore, broken by the ripples; drawn out downwards, as on real water.
     vec2 at = vMirrorAt.xy / vMirrorAt.w;
-    vec2 push = slope * uMirrorLook.z / (1.0 + vAway * 0.02);
+    vec2 push = slope * uMirrorLook.z * (1.0 + 2.5 * uRough) / (1.0 + vAway * 0.02);
     vec4 mirror = texture2D(uMirror, at + push * vec2(0.5, 1.0)) * 0.5
       + texture2D(uMirror, at + push * vec2(0.8, 2.2)) * 0.3
       + texture2D(uMirror, at + push * vec2(-0.4, 3.4)) * 0.2;
-    float strength = mix(uMirrorLook.x, uMirrorLook.y, smoothstep(0.35, 0.95, flat_)) * (1.0 - foamMask);
+    float strength = mix(uMirrorLook.x, uMirrorLook.y, smoothstep(0.35, 0.95, flat_)) * (1.0 - foamMask) * (1.0 - 0.6 * uRough);
     if (uDay < 0.6) {
       // On dark water a lamp's image is drawn out into a trembling streak.
       vec3 streak = vec3(0.0);

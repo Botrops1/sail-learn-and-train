@@ -570,6 +570,9 @@
 | waves.effects | Waves rock the boat: the sails feel the rocking and flick, waves from behind at an angle knock the bow off course, and waves from ahead slow her down. | Волны качают яхту: паруса чувствуют качку и дёргаются, волны сзади под углом сбивают нос с курса, а волны спереди замедляют её. |
 | waves.statusFlat | Flat water: no waves. | Гладкая вода: волн нет. |
 | waves.statusCalm | Almost flat: the wind is too light to make waves. | Почти гладко: ветер слишком слабый, чтобы поднять волны. |
+| waves.auto | Automatic | Авто |
+| waves.statusTiny | Hardly any waves. | Волн почти нет. |
+| waves.fetch | The wind reaches you over {km} km of open water. | Ветер идёт к вам над открытой водой: {km} км. |
 | sky.label | Sky | Небо |
 | sky.auto | Automatic | Авто |
 | sky.clear | Clear | Ясно |
