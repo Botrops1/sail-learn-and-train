@@ -772,6 +772,10 @@ export const SCENE = {
     shutters: ['#3f7359', '#4a6f8f', '#7a5238', '#5f7f4b', '#8c9aa0'],
     lamp: '#ffb85c',
     tileM: [0.42, 0.34],
+    /** The door stands this far above the wall's lowest edge (which is in the ground), metres. */
+    doorFootM: 0.55,
+    /** A block of cut stone, long and high, metres. */
+    blockM: [1.15, 0.55],
   },
   /** The real area's land objects (PHASE_REAL_AREA_SPEC 7b.4): colours and shapes; where they stand is `model/landObjects.ts`. */
   landObjects: {
@@ -783,6 +787,11 @@ export const SCENE = {
     bigWall: '#e6dac6',
     flatRoof: '#b9b4aa',
     roof: '#ad664f',
+    balconyColour: '#d8d2c4',
+    railColour: '#3b4248',
+    /** Chimneys and balconies (High): the share of the small houses that have them. */
+    chimneyShare: 0.8,
+    balconyShare: 0.55,
     /** A small building's roof: its ridge height as a share of the building's width. */
     roofPitch: 0.35,
     trunk: '#6b5440',

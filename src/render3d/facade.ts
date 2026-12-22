@@ -114,6 +114,13 @@ if (abs(vSide) > 0.5) {
     : inBox(p, pane + 0.02, e);
   float slats = 0.82 + 0.18 * step(0.5, fract(p.y * 9.0)) * (1.0 - smoothstep(0.02, 0.06, e));
   withWindow = mix(withWindow, shutter * slats, leaf * here);
+  // A front door in the middle of the long walls, under a small light-coloured lintel.
+  vec2 atDoor = vec2(along - (floor(columns * 0.5) + 0.5) * cell, vWall.w - ${f.doorFootM.toFixed(2)} - vWall.y);
+  float hasDoor = step(abs(vSide), 1.5) * step(vSide * (house - 0.5), 0.0);
+  float around = inBox(atDoor - vec2(0.0, 1.15), vec2(0.68, 1.27), e) * hasDoor;
+  float door = inBox(atDoor - vec2(0.0, 1.05), vec2(0.5, 1.05), e) * hasDoor;
+  withWindow = mix(withWindow, vec3(0.78, 0.75, 0.68), around);
+  withWindow = mix(withWindow, shutter * 0.75, door);
   // Far away a window is less than a pixel: only its average is left.
   diffuseColor.rgb = mix(withWindow, wall * 0.84, far_);
   townLight = uLamp * uTownNight * glass * open * step(0.55, townHash(vec3(h * 91.0, house * 37.0, row))) * (1.0 - far_ * 0.6);
@@ -125,6 +132,49 @@ if (abs(vSide) > 0.5) {
       );
   };
   material.customProgramCacheKey = () => `facade-${topY}`;
+}
+
+/** Cut stone on walls and towers of any shape: rows of blocks, each its own shade, weathered below. */
+export function addMasonry(material: THREE.MeshStandardMaterial): void {
+  const [long, high] = SCENE.facade.blockM;
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vStone;\nvarying vec3 vFacing;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvStone = position;\nvFacing = normal;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec3 vStone;\nvarying vec3 vFacing;\n${HASH}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+{
+  vec3 facing = abs(vFacing);
+  vec2 at = facing.y > 0.7 ? vStone.xz : vec2(facing.x > facing.z ? vStone.z : vStone.x, vStone.y);
+  float row = floor(at.y / ${high.toFixed(2)});
+  float shift = townHash(vec3(row, 3.0, 7.0));
+  vec2 block = vec2(at.x / ${long.toFixed(2)} + shift, at.y / ${high.toFixed(2)});
+  vec2 width = fwidth(block);
+  float seen = 1.0 - smoothstep(0.25, 0.8, max(width.x, width.y));
+  float one = townHash(vec3(floor(block), 11.0));
+  vec2 joint = smoothstep(vec2(0.0), vec2(0.05, 0.09) + width, fract(block)) * smoothstep(vec2(0.0), vec2(0.05, 0.09) + width, 1.0 - fract(block));
+  float shade = (0.84 + 0.3 * one) * mix(0.7, 1.0, joint.x * joint.y);
+  diffuseColor.rgb *= mix(0.95, shade, seen);
+  // Rain and salt: long pale and dark stains down the wall, darker at the foot.
+  float stain = townHash(vec3(floor(at.x * 0.9), 2.0, 5.0)) * 0.6 + townHash(vec3(floor(at.x * 2.3), 8.0, 1.0)) * 0.4;
+  diffuseColor.rgb *= 0.93 + 0.14 * stain;
+  diffuseColor.rgb *= mix(vec3(0.72, 0.72, 0.68), vec3(1.0), smoothstep(0.0, 5.0, vStone.y));
+}`,
+      );
+  };
+  material.customProgramCacheKey = () => 'masonry';
 }
 
 /** Rows of tiles on a pitched roof drawn as instances: channels down the slope, courses across it. */

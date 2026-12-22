@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Landmark, RealHarbourData } from '../model/realHarbour';
 import { requirePartId } from '../model/registry';
+import { addMasonry } from './facade';
 import { harbourTexture } from './harbourTextures';
 import { painted } from './mooredYacht';
 import { plantShapes } from './plantShapes';
@@ -220,6 +221,7 @@ export function buildRealShore(data: RealHarbourData): THREE.Object3D[] {
   trees.castShadow = false;
 
   const wall = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  addMasonry(wall);
   for (const m of data.landmarks) {
     const mesh = add(
       new THREE.Mesh(m.kind === 'castle' ? castle(m) : bellTower(m), wall),
