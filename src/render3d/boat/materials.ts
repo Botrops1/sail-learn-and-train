@@ -193,7 +193,7 @@ export function createMaterials(
     sheave: make({ color: c.sheave, roughness: 0.55 }),
     fabric: make({ color: c.fabric, roughness: 0.9 }),
     cushion: make({ color: c.cushion, roughness: 0.95 }),
-    window: make({ color: c.window, roughness: 0.12, clearcoat: 1 }),
+    window: make({ color: c.window, roughness: 0.12, clearcoat: 1 }, 'window'),
     glass: make({
       color: c.glass,
       roughness: 0.05,

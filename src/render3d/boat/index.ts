@@ -27,6 +27,7 @@ import { buildFenders } from './fenders';
 import { buildGennaker } from './gennaker';
 import { buildHelmPedestals, type PanelStats } from './helmPedestal';
 import { PANEL_AT_REST, type PanelReadings } from '../../model/helmPanel';
+import type { NavLight } from '../../model/navLights';
 import type { Vec3 } from '../../model/vec3';
 import { buildThrusters } from './thrusters';
 import { buildHull } from './hull';
@@ -37,6 +38,7 @@ import { buildRig } from './rig';
 import { buildRopes, type RopeStats, type RopeView } from './ropes';
 import { buildSmallFittings } from './smallFittings';
 import { buildLivery } from './livery';
+import { buildNavLamps } from './navLamps';
 import { buildSailMesh } from './sailMesh';
 import { buildTelltales } from './telltales';
 import { buildWinchHandle } from './winchHandle';
@@ -115,6 +117,8 @@ export interface BoatModel {
   ropeStats(): RopeStats;
   /** M33: hangs the fenders over the side (true) or puts them back in the locker (false). */
   setFendersOut(out: boolean): void;
+  /** At night: which navigation lights are on, seen from `eye` (boat frame). */
+  setNightLights(shown: readonly NavLight[], eye: Vec3): void;
   /** M41: shows the water jets of the thrusters that run. */
   setThrusters(t: ThrusterState): void;
   /** M46: shows the anchor in the bow roller (true) or hides it while the anchor is down (false). */
@@ -187,6 +191,7 @@ export function buildBoat(
   const livery = hasFeature('cabin')
     ? buildLivery(materials, detail)
     : { objects: [], update: () => undefined };
+  const navLamps = hasFeature('cabin') ? buildNavLamps() : null;
   const fenders = hasFeature('harbour')
     ? buildFenders(materials, detail)
     : { objects: [], setOut: () => undefined };
@@ -233,6 +238,7 @@ export function buildBoat(
     ...pictures.objects,
     windex.pivot,
     ...livery.objects,
+    ...(navLamps ? [navLamps.object] : []),
     ...telltales.objects,
   );
 
@@ -345,6 +351,7 @@ export function buildBoat(
     ropeDrawings: () => drawings,
     ropeStats: () => ropes.stats(),
     setFendersOut: fenders.setOut,
+    setNightLights: (shown, eye) => navLamps?.update(shown, eye),
     setThrusters: thrusters.setState,
     setHandle: handle.set,
     updatePanel: pedestals.update,

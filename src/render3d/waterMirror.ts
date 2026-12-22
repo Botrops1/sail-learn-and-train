@@ -60,7 +60,10 @@ export function createWaterMirror(): WaterMirror {
         const data = object.userData as { mirrorSeen?: boolean };
         if (data.mirrorSeen) return;
         data.mirrorSeen = true;
-        if (object instanceof THREE.Mesh && largeEnough(object)) object.layers.enable(MIRROR_LAYER);
+        const glows = (object.userData as { glows?: boolean }).glows === true;
+        if (glows || (object instanceof THREE.Mesh && largeEnough(object))) {
+          object.layers.enable(MIRROR_LAYER);
+        }
       });
     }
   };

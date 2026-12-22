@@ -34,6 +34,7 @@ import { buildBoat } from './boat';
 import { daylighting } from './daylight';
 import { cloudTexture, rippleNormalMap } from './environment';
 import { buildAnchorChain } from './anchorChain';
+import { navLightsShown } from '../model/navLights';
 import { buildBay } from './bay';
 import { buildBayPlants } from './bayPlants';
 import { townNight } from './facade';
@@ -56,7 +57,7 @@ import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
 import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
 import { createWaterMirror } from './waterMirror';
-import { sailAir, shimmerTime } from './boat/shading';
+import { cabinLight, sailAir, shimmerTime } from './boat/shading';
 import { buildGulls } from './gulls';
 import { motionTime } from './motionTime';
 import { buildSpray } from './spray';
@@ -1096,6 +1097,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
       horizonLand.update(camera, boatState.headingDeg, colours.horizon, light.night);
       townNight.value = light.night;
+      const linesOn = state.lines.lines.length;
+      const atRest = linesOn > 0 || ['bottom', 'set'].includes(state.anchor.phase);
+      const { cabin } = SCENE.night;
+      boatModel.setNightLights(
+        navLightsShown({
+          sunElevationDeg: elevationDeg,
+          engineRunning: state.engine.running,
+          anchorPhase: state.anchor.phase,
+          linesOn,
+        }),
+        panelEye.toArray() as Vec3,
+      );
+      cabinLight.value = light.night * (atRest ? cabin.atRest : cabin.underWay);
       drawnHeadingDeg = boatState.headingDeg;
       (scene.fog as THREE.Fog).color.copy(colours.horizon);
       lastSkyDirection.copy(light.skyDirection);
@@ -1118,7 +1132,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       wake.update(state, state.rig.timeS, water.heightAt);
       // At night the wake and the wind streaks are dimmed (they ignore the light).
       const dim = 1 - SCENE.daylight.nightLineDim * light.night;
-      (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(dim);
+      (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(
+        dim * (1 - SCENE.night.wakeDim * light.night),
+      );
       spray?.update(state, holder, water.heightAt, dim);
       gulls?.update(state.rig.timeS, boatState.headingDeg, light.night);
       (streaks.object.material as THREE.LineBasicMaterial).color

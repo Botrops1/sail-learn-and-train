@@ -246,6 +246,21 @@ export const SCENE = {
     /** How far the ripples push the picture about, a share of the screen. */
     breakUp: 0.09,
   },
+  /** Lights at night (`glowPoints.ts`, `boat/navLamps.ts`, `harbourDetail.ts`). */
+  night: {
+    navLights: { red: '#ff2a1c', green: '#1dff6a', white: '#fff3d6', glowM: 1.6 },
+    /** Light behind the cabin's windows: full at rest (tied up or at anchor), low under way, so the crew can see out. */
+    cabin: { colour: '#ffc58a', atRest: 1.5, underWay: 0.35 },
+    quayLamp: { colour: '#ffc27a', glowM: 3.4, poolM: 6.5, poolStrength: 0.5 },
+    pedestal: { colour: '#8fd0ff', glowM: 0.9 },
+    harbourLight: { glowM: 6 },
+    /** The wake is this much darker still at night: nothing lights it. */
+    wakeDim: 0.65,
+    /** Bright lamps are drawn out into streaks on dark water: how far (a share of the screen) and how strong. */
+    streaks: { reach: 0.045, strength: 0.5 },
+    /** This share of the moored yachts has someone aboard with the light on. */
+    yachtsLit: 0.45,
+  },
   /** What moves for the look alone, on the simulation clock (`spray.ts`, `gulls.ts`, `strollers.ts`, `motionTime.ts`). */
   motion: {
     /** Water thrown up at the bow: drops from `fromKn`, most when the bow falls at `fullPlungeMps`. */

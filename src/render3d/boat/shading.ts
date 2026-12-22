@@ -8,7 +8,10 @@ import type { DeckShade } from './deckShade';
  * share the chunks used here): the soft shade in the corners (`deckShade.ts`), the paint on the
  * hull by height (`hull`) and the sails' cloth with the sun shining through it (`sail`).
  */
-export type Finish = 'plain' | 'hull' | 'sail';
+export type Finish = 'plain' | 'hull' | 'sail' | 'window';
+
+/** The light behind the boat's own windows (0: dark). The scene sets it once a frame. */
+export const cabinLight = { value: 0 };
 
 /** The time of the light that plays on the topsides, seconds; every boat shares it. */
 export const shimmerTime = { value: 0 };
@@ -52,6 +55,10 @@ vPaint = vec2(transformed.y, uSheer.x + uSheer.y * transformed.x + uSheer.z * tr
 
 const FRAGMENT_HEAD = /* glsl */ `
 #include <common>
+#ifdef LIT_WINDOW
+uniform float uCabinLight;
+uniform vec3 uCabinColour;
+#endif
 uniform sampler2D uShadeMap;
 uniform vec4 uShadeBox;
 uniform float uShadeFloor;
@@ -259,8 +266,18 @@ export function addShading(
       },
     });
   }
-  const defines =
-    finish === 'hull' ? '#define HULL_PAINT\n' : finish === 'sail' ? '#define SAIL_CLOTH\n' : '';
+  if (finish === 'window') {
+    Object.assign(uniforms, {
+      uCabinLight: cabinLight,
+      uCabinColour: { value: new THREE.Color(SCENE.night.cabin.colour) },
+    });
+  }
+  const defines = {
+    plain: '',
+    hull: '#define HULL_PAINT\n',
+    sail: '#define SAIL_CLOTH\n',
+    window: '#define LIT_WINDOW\n',
+  }[finish];
   const vertexHead =
     finish === 'hull'
       ? VERTEX_HEAD.replace('varying vec2 vPaint;', 'varying vec2 vPaint;\nuniform vec3 uSheer;')
@@ -273,6 +290,10 @@ export function addShading(
     shader.fragmentShader = (defines + shader.fragmentShader)
       .replace('#include <common>', FRAGMENT_HEAD)
       .replace('#include <color_fragment>', COLOUR_BODY)
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n#ifdef LIT_WINDOW\ntotalEmissiveRadiance += uCabinColour * uCabinLight;\n#endif',
+      )
       .replace('#include <aomap_fragment>', LIGHT_BODY);
   };
   material.customProgramCacheKey = () => `boat-${finish}`;

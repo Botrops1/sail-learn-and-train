@@ -73,6 +73,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `seamarks.ts` | The real area's sea marks as numbers: when a light is on in its rhythm (`lightOn`), when lights are lit, the Learn entry a mark opens and the marks near a point. |
 | `landObjects.ts` | The real area's land objects as numbers: buildings standing on the drawn terrain, and trees, cypresses, bushes and stones scattered one per cell by the map's land kind, seeded by place (`landObjectsNear`, `gridGround`, `LAND`). |
 | `anchor.ts` | The anchor and windlass as numbers: `AnchorState`, the chain's pull and curve, holding by bottom and scope, windlass motion, dragging and the alarm. |
+| `navLights.ts` | Which navigation lights the boat shows (night, sail or engine, at anchor, tied up) and from which bearings each is seen. |
 | `marina.ts`, `places.ts` | The marina as numbers (quay, pontoon, berths, rings, moored yachts, breakwater, buildings, bow lines) and its obstacles for contact; the places of the area in use, their kinds, and where the boat starts in each. |
 | `harbour.ts` | `HarbourState`: fenders out or in, place, marina layout and traffic, fenders lost, and the hints for fenders and fenders-in. |
 | `controls.ts`, `settings.ts`, `steering.ts`, `wind.ts` | Control targets, settings, wheel/rudder, test-wind helpers. |
@@ -118,6 +119,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `cameraRig.ts`, `cameraPresets.ts` | Camera control and the presets (Side, Top, Bow, Helm; on the dinghy the Sailor view from the drawn hip). Frames the boat in the area left by the sheet, chips and step stack (eased when only those change); the spotlight's close-up and way back; helm views; the hand camera (zoom to the pointer, slide, stop above the water, stay out of the hull, turn round a double-tapped point). |
 | `picking.ts` | Tap-to-identify hit testing; double-tap detection and the surface point a tap's ray hits. |
 | `spray.ts` | Water thrown up at the bow (drops and mist as points), more with speed and most when the bow falls into a wave (`sprayRate`). |
+| `glowPoints.ts` | Lamps as soft glows in one drawn piece (the boat's lights, the quay's lamps, the harbour lights); a far one keeps a least size on the screen. |
 | `gulls.ts` | A few gulls circling the boat by day; the shader beats their wings. Not tappable. |
 | `strollers.ts` | High detail only: people walking and talking on the marina's quay, one instanced mesh whose shader walks them along free lanes (`strolls`). |
 | `motionTime.ts` | The simulation-clock time that moves the scenery, and the sway of trees (`addSway`). The scene leaves all of it out on a computer without a graphics chip and for people who ask their device for less motion. |
@@ -158,6 +160,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `boat/winchHandle.ts` | The one winch handle, placed from `handlePose`, hidden when carried or in Easy ropes. |
 | `boat/smallFittings.ts` | High detail only: shroud feet, deck hatches, hull windows and soft contact patches (not pickable). |
 | `boat/livery.ts` | High detail only: the closed bathing platform with its ladder and the boat's name on the stern, the steel strip along the topsides, the flag that streams with the wind on board, and the shape of the bow's short sprit. |
+| `boat/navLamps.ts` | The boat's navigation lights as glows, each seen only from inside its own arc (`model/navLights.ts`). |
 | `boat/helmPedestal.ts`, `boat/panelFaces.ts` | The column, pod, guard rail and instrument faces at each wheel (canvas textures redrawn only when readings change, only when near), the lever and joysticks; `panelFaces.ts` draws the compass, wind, tachometer and keypad faces. |
 | `boat/materials.ts`, `boat/textures.ts` | Materials and procedural textures. |
 | `boat/shading.ts` | What the boat's materials add to three.js's lighting: painted hull (anti-fouling, boot stripe, stripe under the deck edge), sailcloth (coloured leech, emblem, sunlight coming through, folds of light and a small flutter along the free edge in the wind on board, `sailAir`), darkening in corners. |
