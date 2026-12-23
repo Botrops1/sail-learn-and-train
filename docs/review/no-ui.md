@@ -531,6 +531,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | instrument.fromStarboard |  from starboard |  fra styrbord |
 | instrument.fromPort |  from port |  fra babord |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Trykk på den røde kilen, den blå pilen eller et navn for å lære hva det er. |
+| map.hintChart | Scroll, or use two fingers, to zoom. Tap the water to see how deep it is there. | Rull eller bruk to fingre for å zoome. Trykk på vannet for å se hvor dypt det er der. |
 | goal.label | Sail to | Seil til |
 | goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Velg hvor du vil seile. Den prikkede linjen på vannet viser en vei en seilbåt virkelig kan seile. |
 | goal.adriatic.sea | Out at sea, north | Ute på sjøen, nord |
@@ -684,6 +685,11 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | For nær land, en stein eller kanten av kartet. Trykk på åpent vann. |
 | map.goal.near | You are already there. Tap further away. | Du er allerede der. Trykk lenger unna. |
 | map.recentre | Back to the boat | Tilbake til båten |
+| map.spot.depth | {metres} m deep | {metres} m dypt |
+| map.spot.shallow | Too shallow for her: {metres} m | For grunt for båten: {metres} m |
+| map.spot.land | Land | Land |
+| map.spot.where | {distance} away, bearing {compass}° | {distance} unna, peiling {compass}° |
+| map.spot.go | Sail here | Seil hit |
 | wind.modes.label | Wind changes | Vindendringer |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Skiven og hastigheten setter middelvinden. En modus legger et mønster oppå. |
 | wind.mode.steady | Steady | Jevn |
@@ -920,6 +926,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | place.trogir.necujam | Nečujam bay (Šolta) | Nečujam-bukta (Šolta) |
 | quote.label | “{text}” | «{text}» |
 | map.scale | {metres} m | {metres} m |
+| map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Innstillinger |
 | settings.title | Settings | Innstillinger |
 | settings.close | Close | Lukk |

@@ -143,6 +143,20 @@ export function gridAt(g: RealGrid, eastM: number, northM: number, origin: Origi
   return top * (1 - fr) + bottom * fr;
 }
 
+/** The grid's box in map metres. */
+export function gridBox(
+  g: RealGrid,
+  origin: Origin,
+): { west: number; east: number; south: number; north: number } {
+  const perLon = EARTH_M_PER_DEG * Math.cos((origin.latitudeDeg * Math.PI) / 180);
+  return {
+    west: (g.west - origin.longitudeDeg) * perLon,
+    east: (g.east - origin.longitudeDeg) * perLon,
+    south: (g.south - origin.latitudeDeg) * EARTH_M_PER_DEG,
+    north: (g.north - origin.latitudeDeg) * EARTH_M_PER_DEG,
+  };
+}
+
 /** True when the map point lies inside the grid's box. */
 export function inGrid(g: RealGrid, eastM: number, northM: number, origin: Origin): boolean {
   const [lat, lon] = toLatLon(eastM, northM, origin);

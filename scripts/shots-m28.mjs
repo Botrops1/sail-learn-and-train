@@ -13,8 +13,8 @@ import {
 } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
-/** The water colour of the map (COLOURS.water in mapView.ts), as RGB. */
-const WATER = [217, 235, 246];
+/** The water colour of the map (40 m deep: CHART.water in mapChart.ts), as RGB. */
+const WATER = [130, 189, 219];
 
 export const M28_SCENES = [
   // At ×16 three seconds are 48 s of sailing, so the track is longer than the drawn boat.

@@ -3,6 +3,7 @@ import { pointOfSail } from '../model/pointsOfSail';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
 import type { LayoutShell } from './layout';
+import { wheelFactor } from './mapGeometry';
 import { MINI_MAP, drawMiniMap } from './mapView';
 import type { Sheet } from './sheet';
 
@@ -44,6 +45,7 @@ export function createMiniMap(
   let shown = false;
   let lastDrawMs = -Infinity;
   let dpr = 1;
+  let metresPerPx: number = MINI_MAP.metresPerPx;
   /** The width the canvas was last sized for, CSS px (the canvas is square). */
   let sizedFor = 0;
 
@@ -108,6 +110,18 @@ export function createMiniMap(
     view.querySelector<HTMLElement>('[data-testid="map-close"]')?.focus();
   });
 
+  // The wheel over it zooms it; it stays round the boat.
+  button.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      const { closest, widest } = MINI_MAP.zoom;
+      metresPerPx = Math.max(closest, Math.min(widest, metresPerPx * wheelFactor(event)));
+      lastDrawMs = -Infinity;
+    },
+    { passive: false },
+  );
+
   // The words are never drawn here; `mapLayout` only needs a width.
   const width = (text: string) => text.length * 7;
 
@@ -121,7 +135,7 @@ export function createMiniMap(
       lastDrawMs = nowMs;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       const state = store.getState();
-      drawMiniMap(context, state, sizedFor, width);
+      drawMiniMap(context, state, sizedFor, width, metresPerPx);
       // The browser checks read the attribute; a screen reader hears the point of sail.
       const id = pointOfSail(state.rig.wind.twaDeg).id;
       if (button.dataset.pointOfSail !== id) {

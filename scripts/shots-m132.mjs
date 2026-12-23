@@ -17,7 +17,7 @@ export const M132_SCENES = [
     query: `${ACI}&go=necujam&cam=map`,
     viewports,
     ciSize: FOLD,
-    click: Array(8).fill('map-zoom-out'),
+    click: Array(4).fill('map-zoom-out'),
   },
 ];
 

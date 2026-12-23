@@ -166,6 +166,67 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
+  // Zooming with the wheel and with two fingers, and the bubble at a tapped spot.
+  {
+    const { context, page } = await openPage(fold, 'm130 zoom', `${UPWIND}&cam=map&debug=1`);
+    await zoomOut(page, 3);
+    const at = (e, n) => page.evaluate(([x, y]) => window.__sailMap.toScreen(x, y), [e, n]);
+    const scale = () => page.evaluate(() => window.__sailMap.metresPerPx());
+    const boat = await boatAt(page);
+    // Astern of her, clear of the wind's wedge: Back to the boat appears there with the first step.
+    const spot = { x: boat.x - 60, y: boat.y + 170 };
+    await page.mouse.move(spot.x, spot.y);
+    const place = [boat.x - spot.x, boat.y - spot.y];
+    for (let i = 0; i < 3; i += 1) await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(200);
+    const wide = await scale();
+    const kept = await at(-place[0], place[1]);
+    check(
+      'the wheel zooms out and keeps the place under the pointer',
+      wide > 1.4 && Math.hypot(kept.x - spot.x, kept.y - spot.y) < 12,
+      `${wide.toFixed(2)} m/px, ${JSON.stringify({ spot, kept })}`,
+    );
+    // Left of that button: open water, clear of every card.
+    const water = { x: boat.x - 160, y: spot.y };
+    const client = await page.context().newCDPSession(page);
+    const pinch = (type, apart) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          apart === null
+            ? []
+            : [
+                { x: water.x - apart, y: water.y, id: 1 },
+                { x: water.x + apart, y: water.y, id: 2 },
+              ],
+      });
+    await pinch('touchStart', 40);
+    for (const apart of [55, 70, 80]) await pinch('touchMove', apart);
+    await pinch('touchEnd', null);
+    await page.waitForTimeout(200);
+    const close = await scale();
+    const bubble = page.getByTestId('map-spot');
+    check(
+      'two fingers apart zoom in and are no tap',
+      Math.abs(close / wide - 0.5) < 0.05 && !(await bubble.isVisible()),
+      `${wide.toFixed(2)} to ${close.toFixed(2)} m/px`,
+    );
+    // A tap right after a gesture is no click for the browser: its gestures run on real time.
+    await page.realWaitForTimeout(400);
+    await page.touchscreen.tap(water.x, water.y);
+    await bubble.waitFor({ state: 'visible' });
+    const words = await bubble.innerText();
+    await shot(page, 'spot');
+    await page.getByTestId('map-spot-go').tap();
+    const link = await waitForLink(page, ['go=']);
+    check(
+      'a tap on the water tells the depth, and its button sails there',
+      words.startsWith('40 m deep') && link.includes('go=') && !(await bubble.isVisible()),
+      `${words.replaceAll('\n', ' | ')} ${link}`,
+    );
+    await context.close();
+  }
+
   // The computer: the menu opens the drawer, with the area's own goals.
   {
     const query = '?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun';
