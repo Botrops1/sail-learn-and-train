@@ -1186,6 +1186,9 @@
 | harbour.fenders.status.in | Fenders in the locker. | Кранцы в рундуке. |
 | harbour.fenders.status.out | Fenders over the side: {count}. | Кранцев за бортом: {count}. |
 | harbour.fenders.status.lost | Lost while sailing: {count}. | Потеряно на ходу: {count}. |
+| harbour.parts | The boat from above: choose a line or the anchor | Яхта сверху: выберите конец или якорь |
+| harbour.next | next step | следующий шаг |
+| harbour.help | About the harbour gear | О швартовном снаряжении |
 | place.label | Place | Место |
 | place.open | Open water | Открытая вода |
 | place.marina | Marina | Марина |
@@ -1262,6 +1265,18 @@
 | mooring.anchorShore | Anchor ahead, shore line astern: she cannot swing. Keep the shore line tight enough that the stern stays clear of the rocks. | Якорь впереди, береговой швартов сзади: лодку не разворачивает. Держите береговой швартов натянутым так, чтобы корма не касалась камней. |
 | lines.fouled | A line is caught in the propeller. The engine has stopped. | Конец намотался на винт. Двигатель заглох. |
 | lines.clearProp | Clear the propeller (a diver frees it) | Освободить винт (водолаз снимает конец) |
+| lines.short.sp | Port | Левый |
+| lines.short.ss | Starboard | Правый |
+| lines.short.ll | Lazy | Муринг |
+| lines.short.bl | Buoy | Бочка |
+| lines.short.sl | Shore | Берег |
+| lines.gauge.slack | slack | слабина |
+| lines.gauge.holding | holding | держит |
+| lines.gauge.tight | tight | втугую |
+| lines.gauge.label | Pull on the line | Натяжение конца |
+| lines.to.quay | {m} m to the quay | {m} м до причала |
+| lines.to.buoy | {m} m to the buoy | {m} м до бочки |
+| lines.to.shore | {m} m to the shore | {m} м до берега |
 | side.port.gen | port | левого |
 | side.starboard.gen | starboard | правого |
 | thrusters.label | Thrusters | Подруливающие устройства |
@@ -1310,6 +1325,8 @@
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Вытравите ещё {m} м (по правилам нужно {need} м). |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Якорная тревога: якорь ползёт. |
 | anchor.silence | OK | ОК |
+| anchor.enoughAt | enough at {m} m | хватит с {m} м |
+| anchor.tooDeep | too deep here | здесь слишком глубоко |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Постановка на якорь: встаньте носом к ветру, остановитесь, травите цепь, пока лодку сносит назад, до отметки «достаточно» (длина цепи к глубине: не меньше 4 глубин с высотой ролика или 3 длин корпуса, что больше), затем дайте малый назад (на треть) на несколько секунд, чтобы якорь зарылся. Песок и ил держат хорошо, трава и камень плохо. |
 | exercise.bar.aria | Controls for this step | Управление на этом шаге |
 | exercise.bar.label | This step | Этот шаг |

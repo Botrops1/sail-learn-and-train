@@ -1,7 +1,8 @@
 // M122 (Harbour gear and conditions, PHASE_CONSOLE_SPEC section 10): scenes and live checks for
 // scripts/shots.mjs, group m121 (GROUP_ALIASES), on the test clock, in English. Widths are read
 // after a real 300 ms wait (the CSS transition runs in real time).
-import { holdWindlass, waitForLink } from './ui.mjs';
+import { auditPage } from './a11y-audit.mjs';
+import { holdWindlass, lineAction, pickGear, waitForLink } from './ui.mjs';
 
 const E = '?wd=60&ws=12&ms=40&js=40&held=1&sea=flat&ap=off&step=5';
 const MARINA = '?pl=marina&wd=60&ws=8';
@@ -31,9 +32,9 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
   const settle = (page) => page.realWaitForTimeout(300);
 
   /**
-   * Every control of the harbour gear (the "?" buttons of the title bar aside) shown whole inside
-   * its content with no scrolling, each at least 44 px tall (owner, after M122). Returns the
-   * controls that are not, or the scroll, as a list for the report; empty when all is well.
+   * Every control the harbour card shows is whole inside it with no scrolling, each at least 44 px
+   * tall (owner, after M122; PHASE_CONSOLE_SPEC 15). Returns the controls that are not, or the
+   * scroll, as a list for the report; empty when all is well.
    */
   const hidden = (page) =>
     page.evaluate(() => {
@@ -44,7 +45,7 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
       if (content.scrollHeight > content.clientHeight + 1)
         out.push(`scrolls ${content.scrollHeight}`);
       for (const node of content.querySelectorAll('button, label.segment')) {
-        if (!node.getClientRects().length || node.classList.contains('section-explain')) continue;
+        if (!node.getClientRects().length) continue;
         const n = node.getBoundingClientRect();
         const name = node.dataset.testid ?? node.textContent.trim();
         if (
@@ -58,83 +59,118 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
       }
       return out;
     });
-  const allShown = async (page, what) => {
-    const out = await hidden(page);
+  /** Chooses each part on the drawing in turn: its controls all show. */
+  const allShown = async (page, what, parts) => {
+    const out = [];
+    for (const part of parts) {
+      await pickGear(page, part);
+      await page.waitForTimeout(50);
+      out.push(...(await hidden(page)).map((text) => `${part}: ${text}`));
+    }
     check(what, out.length === 0, out.join(', ') || 'all shown');
   };
+  const MARINA_PARTS = ['sp', 'ss', 'll', 'anchor'];
 
-  // 1. Wide console: folded 46 px, unfolded 640 px; under 2,040 px Wheel and Engine fold to strips
-  //    (owner, after M122); folded again.
-  {
-    const { context, page } = await openPage(desktop, 'm122 wide', MARINA, { testClock: true });
+  // 1 to 3. Unfolded, the wheel, the engine and the thrusters stay; the sail ropes are strips, and
+  //    the band keeps its height; a tap on a strip folds the card (PHASE_CONSOLE_SPEC 15). A wide
+  //    console, a low window, a narrow console and the foldable.
+  for (const [label, size, ropes] of [
+    ['wide', null, ['port', 'starboard']],
+    ['low window', { width: 1366, height: 650 }, ['port', 'starboard']],
+    ['narrow 1100', { width: 1100, height: 800 }, ['port']],
+    ['foldable', undefined, ['port']],
+  ]) {
+    const { context, page } = await openPage(
+      size === undefined ? foldable : desktop,
+      `m122 ${label}`,
+      MARINA,
+      { testClock: true },
+    );
+    if (size) await page.setViewportSize(size);
     await page.waitForTimeout(800);
     const toggle = tid(page, 'harbour-toggle');
-    check(
-      'folded at the start',
-      (await toggle.getAttribute('aria-expanded')) === 'false' && (await toggle.isVisible()),
-      'toggle',
-    );
     const folded = await block(page, 'harbour');
-    check('folded block is 46 px', Math.abs(folded.width - 46) < 1.5, `${folded.width}`);
+    const before = await block(page, 'port');
+    const low = await box(page, '.console-band');
+    check(
+      `${label}: folded at the start, 46 px`,
+      (await toggle.getAttribute('aria-expanded')) === 'false' && Math.abs(folded.width - 46) < 1.5,
+      `${folded.width}`,
+    );
     await toggle.click();
     await settle(page);
     const open = await block(page, 'harbour');
-    const wheel = await block(page, 'wheel');
-    check('unfolded block is 640 px', Math.abs(open.width - 640) < 1.5, `${open.width}`);
-    await allShown(page, 'marina: every harbour control shows without scrolling');
-    check(
-      'Wheel and Engine fold to strips',
-      Math.abs(wheel.width - 46) < 1.5 && (await tid(page, 'engine-fold').isVisible()),
-      `${wheel.width}`,
-    );
-    await tid(page, 'wheel-fold').click();
-    await settle(page);
-    const again = await block(page, 'harbour');
-    check(
-      'a tap on the Wheel strip folds the harbour gear',
-      Math.abs(again.width - 46) < 1.5 && (await toggle.getAttribute('aria-expanded')) === 'false',
-      `${again.width}`,
-    );
-    await context.close();
-  }
-
-  // 2 and 3. Narrow console (1,100 px and the foldable): the harbour gear unfolds inside the band
-  //    and takes it; the line card, Wheel and Engine become strips; a tap on one folds it again.
-  for (const [label, size] of [
-    ['narrow 1100', { width: 1100, height: 800 }],
-    ['foldable', null],
-  ]) {
-    const { context, page } = await openPage(size ? desktop : foldable, `m122 ${label}`, MARINA, {
-      testClock: true,
-    });
-    if (size) await page.setViewportSize(size);
-    await page.waitForTimeout(800);
-    const before = await block(page, 'port');
-    await tid(page, 'harbour-toggle').click();
-    await settle(page);
-    const open = await block(page, 'harbour');
     const band = await box(page, '.console-band');
-    const port = await block(page, 'port');
     check(
-      `${label}: unfolded inside the band and wider than 500 px`,
-      open.width > 500 && open.bottom <= band.bottom + 1 && open.top >= band.top - 1,
-      `${open.width} wide, top ${open.top}, band ${band.top}-${band.bottom}`,
+      `${label}: unfolded inside the band, which keeps its height`,
+      open.width > 350 &&
+        open.bottom <= band.bottom + 1 &&
+        open.top >= band.top - 1 &&
+        Math.abs(band.height - low.height) < 1.5,
+      `${open.width} wide, band ${low.height} -> ${band.height}`,
     );
+    const wheel = await box(page, '.wheel-drawing');
+    const lever = await tid(page, 'console-block-engine').locator('.joystick-track').count();
     check(
-      `${label}: the line card is a strip`,
-      Math.abs(port.width - 46) < 1.5 && (await tid(page, 'port-fold').isVisible()),
-      `${port.width}`,
+      `${label}: the wheel, the engine and the thrusters stay`,
+      wheel !== null &&
+        wheel.width > 90 &&
+        lever === 2 &&
+        !(await tid(page, 'wheel-fold').isVisible()) &&
+        !(await tid(page, 'engine-fold').isVisible()),
+      `wheel ${wheel?.width}, ${lever} thrusters`,
     );
-    await allShown(page, `${label}: every harbour control shows without scrolling`);
+    for (const side of ropes) {
+      const strip = await block(page, side);
+      check(
+        `${label}: the ${side} ropes are a strip`,
+        Math.abs(strip.width - 46) < 1.5 && (await tid(page, `${side}-fold`).isVisible()),
+        `${strip.width}`,
+      );
+    }
+    await allShown(page, `${label}: every harbour control shows without scrolling`, MARINA_PARTS);
+    problems.push(...(await auditPage(page, `m122 ${label}`)));
     await tid(page, 'port-fold').click();
     await settle(page);
     const after = await block(page, 'port');
     check(
       `${label}: a tap on the strip folds the harbour gear`,
       Math.abs(after.width - before.width) < 1.5 &&
-        (await tid(page, 'harbour-toggle').getAttribute('aria-expanded')) === 'false',
+        (await toggle.getAttribute('aria-expanded')) === 'false',
       `${before.width} -> ${after.width}`,
     );
+    await context.close();
+  }
+
+  // 3b. Parking with the glow (PHASE_CONSOLE_SPEC 15.3): the fenders, both stern lines, the lazy line;
+  //    each is done with the button that glows, and what is let go does not glow again.
+  {
+    const query = '?pl=marina&m=harbour&pe=2.8&pn=1490.4&hdg=180&bs=0&ws=0&fd=0';
+    const { context, page } = await openPage(desktop, 'm122 glow', query, { testClock: true });
+    await page.waitForTimeout(800);
+    await tid(page, 'harbour-toggle').click();
+    await settle(page);
+    const glow = () =>
+      page.evaluate(() => document.getElementById('console-harbour-content')?.dataset.glow ?? '-');
+    const steps = [await glow()];
+    await page.locator('.console [data-testid="fenders"] .segments').click();
+    await page.waitForTimeout(100);
+    steps.push(await glow());
+    for (const code of ['sp', 'ss', 'll']) {
+      await tid(page, `line-${code}-take`).click();
+      await page.waitForTimeout(100);
+      steps.push(await glow());
+    }
+    check(
+      'the fenders glow, then the stern lines, then the lazy line',
+      steps.join('|') === 'fenders|sp ss|ss|ll|',
+      steps.join('|'),
+    );
+    await lineAction(page, 'sp', 'letGo');
+    await page.waitForTimeout(100);
+    check('a line let go does not glow again', (await glow()) === '', await glow());
+    await tid(page, 'harbour-help').click();
+    check('the "?" explains the gear', await tid(page, 'harbour-help-pop').isVisible(), 'popup');
     await context.close();
   }
 
@@ -150,13 +186,17 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(800);
     await tid(page, 'harbour-toggle').click();
     await settle(page);
-    await allShown(page, 'Realistic bay: every harbour control shows without scrolling');
+    await allShown(page, 'Realistic bay: every harbour control shows without scrolling', [
+      'bl',
+      'sl',
+      'anchor',
+    ]);
     await holdWindlass(page, 'down', 2000, '');
     await page.waitForTimeout(300);
     const text = (await tid(page, 'chain-counter').textContent()) ?? '';
     const metres = Number.parseFloat(text.replace(',', '.'));
     check('chain goes out in Realistic', metres > 0, text.trim());
-    await allShown(page, 'Realistic bay, chain out: every harbour control still shows');
+    await allShown(page, 'Realistic bay, chain out: every harbour control still shows', ['anchor']);
     await context.close();
   }
 

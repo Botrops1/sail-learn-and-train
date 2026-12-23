@@ -6037,27 +6037,20 @@ html[data-layout='console'][data-console-size='dinghy'] {
   --console-h: 248px;
 }
 
-html[data-layout='console'][data-console-size='harbour'] {
-  --console-h: 276px;
-}
-
 html[data-layout='console'][data-console-size='real'] {
   --console-h: 256px;
 }
 
 /* The tabs, the clutches and the tools under each other need the taller band (9.4a). */
 @media (min-height: 720px) {
-  html[data-layout='console'][data-console='narrow']:is(
-      [data-console-size='harbour'],
-      [data-console-size='real']
-    ) {
+  html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
     --console-h: 312px;
   }
 }
 
 /* A large monitor: the lines stand two across, so the plain band is lower still. */
 @media (min-width: 1840px) and (min-height: 720px) {
-  html[data-layout='console'][data-console-size='easy'] {
+  html[data-layout='console']:is([data-console-size='easy'], [data-console-size='harbour']) {
     --console-h: 204px;
     --console-wheel-w: 410px;
     --console-engine-w: 380px;
@@ -6075,12 +6068,11 @@ html[data-layout='console'][data-console-size='real'] {
     --console-engine-w: 372px;
   }
 
-  html[data-layout='console'][data-console='wide'][data-console-size='easy'] {
+  html[data-layout='console'][data-console='wide']:is(
+      [data-console-size='easy'],
+      [data-console-size='harbour']
+    ) {
     --console-h: 210px;
-  }
-
-  html[data-layout='console'][data-console-size='harbour'] {
-    --console-h: 272px;
   }
 
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
@@ -6119,10 +6111,6 @@ html[data-layout='console'][data-console-size='real'] {
 @media (max-height: 719px) {
   html[data-layout='console'] {
     --mini-map-size: 106px;
-  }
-
-  html[data-layout='console'][data-console-size='harbour'] {
-    --mini-map-size: 84px;
   }
 }
 
@@ -6864,11 +6852,15 @@ html[data-console='narrow'] .autopilot-foot {
 
 /* A large monitor: Tack beside the turn buttons, so two rows do. */
 @media (min-width: 1840px) and (min-height: 720px) {
-  html[data-console-size='easy'] .console-wheel .autopilot-turns {
+  html:is([data-console-size='easy'], [data-console-size='harbour'])
+    .console-wheel
+    .autopilot-turns {
     flex-wrap: nowrap;
   }
 
-  html[data-console-size='easy'] .console-wheel .autopilot-tack {
+  html:is([data-console-size='easy'], [data-console-size='harbour'])
+    .console-wheel
+    .autopilot-tack {
     flex: 1.4 1 44px;
   }
 }
@@ -8008,12 +8000,6 @@ html[data-console='narrow']
   --console-harbour-w: 46px; /* a 44 px tap target inside the block's 1 px edges */
 }
 
-html[data-console='wide'] .console-band[data-harbour='open'] {
-  --console-harbour-w: 640px;
-  --console-wheel-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
-  --console-engine-w: clamp(250px, calc((100vw - 730px) / 2), 340px);
-}
-
 .console-block[data-block='harbour'] {
   padding: 0;
 }
@@ -8048,235 +8034,1123 @@ html[data-console='wide'] .console-band[data-harbour='open'] {
   outline-offset: -3px;
 }
 
-/* Unfolded in the band: the button is a 44 px title bar along the top. */
+/* ---- The harbour card (PHASE_CONSOLE_SPEC 15) -------------------------------------------------
+   Unfolded: the boat from above, and beside it the controls of the one part that is chosen. The
+   button that folds it is a × in the corner. */
 .console-block[data-block='harbour'][data-open='true'] > .harbour-toggle {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
   flex: none;
+  width: 44px;
   height: 44px;
-  border-bottom: 1px solid var(--console-edge);
+  border-radius: 0 var(--console-radius) 0 10px;
+  font-size: 24px;
+  font-weight: 500;
   writing-mode: horizontal-tb;
 }
 
+.console-block[data-block='harbour'][data-open='true'] .harbour-toggle-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .harbour-content {
+  container: harbour / inline-size;
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  padding: 8px 10px 10px;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
-.harbour-content[hidden] {
+.harbour-content[hidden],
+.harbour-content .section-head,
+.harbour-content .explain,
+.anchor-label,
+.pull-gauge,
+.line-reach,
+.chain-gauge {
   display: none;
 }
 
-.harbour-content .panel-section {
-  flex: none;
+/* The drawing. */
+.harbour-drawing {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 10px;
+  width: min(328px, calc(100% - 168px));
 }
 
-/* Owner, after M122: every control visible without scrolling. Fenders and the anchor share the
-   left column, the mooring lines take the rest as tiles two across; the sections' own boxes step
-   aside (`display: contents`) so their parts sit in this grid. Buttons keep the 44 px minimum. */
-.anchor-label {
+.gear-view {
+  position: absolute;
+  inset: 0;
+  margin: auto 0;
+  max-height: 100%;
+}
+
+.gear-view-across {
+  aspect-ratio: 328 / 168;
+}
+
+.gear-view-upright {
+  display: none;
+  height: 100%;
+  max-height: 224px;
+  aspect-ratio: 204 / 222;
+}
+
+@container harbour (max-width: 459px) {
+  .harbour-drawing {
+    left: 6px;
+    width: 206px;
+  }
+
+  .gear-view-across {
+    display: none;
+  }
+
+  .gear-view-upright {
+    display: block;
+  }
+}
+
+.gear-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gear-picture [hidden],
+.gear-name[hidden] {
   display: none;
 }
 
-.console-band[data-harbour='open'] .harbour-content {
+.gear-quay rect {
+  fill: #857c69;
+}
+
+.gear-quay path {
+  fill: none;
+  stroke: #c4b99f;
+  stroke-width: 3;
+}
+
+.gear-shore {
+  fill: #7d7c56;
+}
+
+.gear-line,
+.gear-anchor,
+.gear-fenders {
+  cursor: pointer;
+}
+
+.gear-line path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gear-line .gear-hit {
+  stroke: transparent;
+  stroke-width: 34;
+}
+
+.gear-halo {
+  stroke: transparent;
+  stroke-width: 13;
+}
+
+circle.gear-halo {
+  fill: transparent;
+  stroke: none;
+}
+
+.gear-rope {
+  stroke: #7f97ab;
+  stroke-width: 2.5;
+}
+
+.gear-line:is([data-look='off'], [data-look='moving']) .gear-rope {
+  stroke-dasharray: 4 6;
+}
+
+.gear-line[data-look='moving'] .gear-rope {
+  stroke: var(--console-accent);
+  stroke-width: 3.5;
+  animation: gear-moving 0.8s linear infinite;
+}
+
+.gear-line[data-look='slack'] .gear-rope {
+  stroke: #b9c9d6;
+  stroke-width: 3.5;
+}
+
+.gear-line[data-look='holding'] .gear-rope {
+  stroke: var(--console-ok);
+  stroke-width: 4.5;
+}
+
+.gear-line[data-look='tight'] .gear-rope {
+  stroke: var(--console-warn);
+  stroke-width: 4.5;
+}
+
+.gear-ring {
+  fill: #ffd089;
+  stroke: #0b1f31;
+}
+
+.gear-buoy {
+  fill: #f0f3f5;
+  stroke: #d9822b;
+  stroke-width: 3;
+}
+
+.gear-deck {
+  fill: #e9eef2;
+  stroke: #0b1f31;
+  stroke-width: 1.5;
+}
+
+.gear-cockpit {
+  fill: #c69a62;
+}
+
+.gear-cabin {
+  fill: #c9d4dd;
+}
+
+.gear-wheel {
+  fill: none;
+  stroke: #14283c;
+  stroke-width: 2;
+}
+
+.gear-mast {
+  fill: #14283c;
+}
+
+.gear-fenders rect {
+  fill: #f4f7fa;
+  stroke: #0b1f31;
+}
+
+.gear-fenders[data-out='false'] rect {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.gear-anchor-shape {
+  fill: none;
+  stroke: var(--console-muted);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.gear-chain {
+  stroke: #b9c9d6;
+  stroke-dasharray: 3 3;
+  stroke-width: 3;
+}
+
+.gear-anchor[data-phase='stowed'] .gear-chain {
+  display: none;
+}
+
+.gear-anchor[data-phase='set'] .gear-anchor-shape {
+  stroke: var(--console-ok);
+}
+
+.gear-anchor:is([data-phase='hanging'], [data-phase='bottom']) .gear-anchor-shape {
+  stroke: var(--console-text);
+}
+
+/* Chosen: blue. The next step: orange, and it breathes. */
+.gear-line[data-chosen='true'] .gear-halo {
+  stroke: rgb(79 179 232 / 0.4);
+}
+
+.gear-anchor[data-chosen='true'] .gear-halo {
+  fill: rgb(79 179 232 / 0.28);
+}
+
+.gear-line[data-glow='true'] .gear-halo {
+  stroke: var(--console-need);
+  stroke-width: 15;
+  stroke-opacity: 0.5;
+  animation: gear-glow 1.8s ease-in-out infinite;
+}
+
+.gear-anchor[data-glow='true'] .gear-halo {
+  fill: var(--console-need);
+  fill-opacity: 0.45;
+  animation: gear-glow 1.8s ease-in-out infinite;
+}
+
+.gear-line[data-glow='true'][data-look='off'] .gear-rope {
+  stroke: #ffe0b8;
+  stroke-width: 3.5;
+}
+
+.gear-fenders[data-glow='true'] rect {
+  fill: var(--console-need);
+  stroke: #0b1f31;
+  animation: gear-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes gear-glow {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes gear-moving {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+/* The names: a pill inside a finger-sized button. */
+.gear-name {
+  position: absolute;
   display: grid;
-  grid-template-columns: minmax(168px, 0.36fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  gap: 6px 12px;
-  align-content: start;
-  padding: 4px 10px 6px;
+  place-items: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--console-text);
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
 }
 
-.console-band[data-harbour='open']
-  :is([data-section='harbour'], [data-section='harbour'] > .section-body) {
+.gear-name-word {
+  padding: 2px 9px 3px;
+  border-radius: 11px;
+  background: #0b1f31;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.gear-name:hover .gear-name-word {
+  background: #1f3e59;
+}
+
+.gear-name[aria-pressed='true'] .gear-name-word {
+  background: var(--console-accent);
+  color: #0b1f31;
+}
+
+.gear-name[data-glow='true'] .gear-name-word {
+  background: #ffb15c;
+  color: #10263a;
+}
+
+.gear-name[data-glow='true'][aria-pressed='true'] .gear-name-word {
+  box-shadow:
+    0 0 0 2px #12273b,
+    0 0 0 4px var(--console-accent);
+}
+
+.gear-name:focus-visible {
+  outline: none;
+}
+
+.gear-name:focus-visible .gear-name-word {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.harbour-content > .help-button {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: calc(10px + min(328px, 100% - 168px) * 0.5 - 22px);
+  width: 44px;
+}
+
+/* The fenders: a switch under the boat. Both radio labels lie on it, the other choice on top, so a
+   tap anywhere turns it over. */
+.harbour-content .fenders-block {
+  position: absolute;
+  bottom: 0;
+  left: calc(10px + min(328px, 100% - 168px) * 0.56);
+  transform: translateX(-50%);
+}
+
+.harbour-content .fenders-block > .hint {
+  display: none;
+}
+
+.harbour-content [data-testid='fenders'] {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.harbour-content [data-testid='fenders'] > legend {
+  float: left;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: var(--console-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.console-slot .harbour-content [data-testid='fenders'] .segments {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 44px;
+  margin: 0;
+}
+
+.harbour-content [data-testid='fenders'] .segments::before {
+  position: absolute;
+  inset: 10px 0;
+  border-radius: 12px;
+  background: rgb(150 190 220 / 0.28);
+  content: '';
+  transition: background 120ms;
+}
+
+.harbour-content [data-testid='fenders'] .segments::after {
+  position: absolute;
+  top: 13px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: '';
+  transition: transform 120ms;
+}
+
+.harbour-content [data-testid='fenders'] .segments:has([value='out']:checked)::before {
+  background: var(--console-accent);
+}
+
+.harbour-content [data-testid='fenders'] .segments:has([value='out']:checked)::after {
+  transform: translateX(24px);
+}
+
+.console-slot .harbour-content [data-testid='fenders'] .segment {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: transparent;
+}
+
+.harbour-content [data-testid='fenders'] .segment:has(:checked) {
+  z-index: 0;
+}
+
+.harbour-content[data-glow~='fenders'] [data-testid='fenders'] .segments::before {
+  animation: gear-ring 1.8s ease-in-out infinite;
+}
+
+@keyframes gear-ring {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgb(255 177 92 / 0.9),
+      0 0 14px 5px rgb(255 177 92 / 0.6);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(255 177 92 / 0.45),
+      0 0 6px 2px rgb(255 177 92 / 0.25);
+  }
+}
+
+@container harbour (max-width: 459px) {
+  .harbour-content > .help-button {
+    left: 0;
+  }
+
+  .harbour-content .fenders-block {
+    top: 84px;
+    bottom: auto;
+    left: 176px;
+  }
+
+  .harbour-content [data-testid='fenders'] {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .harbour-content [data-testid='fenders'] > legend {
+    order: 1;
+    margin-top: -8px;
+    line-height: 16px;
+  }
+}
+
+/* The chosen part's controls: the right column. */
+.harbour-content :is(.panel-section, .section-body) {
   display: contents;
 }
 
-.console-band[data-harbour='open'] .harbour-content .fenders-block {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] {
-  grid-area: 2 / 1;
-  min-width: 0;
-}
-
-.console-band[data-harbour='open'] .harbour-content .mooring-lines {
+.harbour-content :is(.mooring-lines, [data-section='anchor'] > .section-body) {
+  position: absolute;
+  inset: 6px 12px 8px auto;
   display: flex;
-  grid-area: 1 / 2 / 3 / 3;
   flex-direction: column;
-  min-width: 0;
-}
-
-/* The small captions of the groups: Fenders, Anchor, Mooring lines. */
-.console-band[data-harbour='open']
-  .harbour-content
-  :is([data-testid='fenders'] > legend, .lines-title, .anchor-label) {
-  margin: 0 0 4px;
+  width: calc(100% - 12px - 24px - min(328px, 100% - 168px));
+  max-width: 300px;
   padding: 0;
-  color: var(--console-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  overflow: hidden auto;
 }
 
-.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] {
-  margin: 0;
+@container harbour (max-width: 459px) {
+  .harbour-content :is(.mooring-lines, [data-section='anchor'] > .section-body) {
+    right: 10px;
+    width: calc(100% - 232px);
+  }
 }
 
-.console-band[data-harbour='open'] .harbour-content [data-testid='fenders'] .segments {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.console-band[data-harbour='open'] .harbour-content .hint {
-  margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-.console-band[data-harbour='open']
-  .harbour-content
-  [data-testid='fenders-status'][data-lost='false'] {
+.harbour-content:not([data-chosen='anchor']) [data-section='anchor'] > .section-body,
+.harbour-content[data-chosen='anchor']:not([data-fouled='true']) .mooring-lines,
+.harbour-content[data-fouled='true'] [data-section='anchor'] > .section-body,
+.harbour-content[data-fouled='true'] .mooring-rows,
+.harbour-content :is(.lines-title, [data-testid='lines-place']),
+.harbour-content .line-row {
   display: none;
 }
 
-.console-band[data-harbour='open'] .harbour-content [data-section='anchor'] > .section-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  align-items: baseline;
-  padding: 0;
-}
-
-.console-band[data-harbour='open']
-  .harbour-content
-  [data-section='anchor']
-  > .section-body
-  > :not(.anchor-label, .chain-counter) {
-  grid-column: 1 / -1;
-}
-
-.console-band[data-harbour='open'] .harbour-content .anchor-label {
-  display: block;
-  grid-area: 1 / 1;
-}
-
-.console-band[data-harbour='open'] .harbour-content .chain-counter {
-  grid-area: 1 / 2;
-  margin: 0 0 4px;
-  font-size: 14px;
-}
-
-.console-band[data-harbour='open'] .harbour-content .windlass-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 0;
-}
-
-.console-band[data-harbour='open'] .harbour-content :is(.windlass-button, .line-row .segment) {
-  min-height: var(--touch);
-  padding: 2px 6px;
-  font-size: 13px;
-  line-height: 1.15;
-}
-
-.console-band[data-harbour='open'] .harbour-content .anchor-check {
-  margin: 2px 0 0;
-  font-size: 12px;
-}
-
-.console-band[data-harbour='open'] .harbour-content .lines-title {
-  order: -2;
-}
-
-.console-band[data-harbour='open']
-  .harbour-content
-  :is([data-testid='prop-fouled'], [data-testid='prop-clear']) {
-  order: -1;
-  margin: 0 0 6px;
-}
-
-.console-band[data-harbour='open'] .harbour-content .mooring-rows {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-  gap: 6px 10px;
-  align-items: start;
-}
-
-.console-band[data-harbour='open'] .harbour-content .line-row {
-  min-width: 0;
-  margin: 0;
-}
-
-.console-band[data-harbour='open'] .harbour-content .line-head {
+.harbour-content[data-chosen='sp'] [data-testid='line-sp'],
+.harbour-content[data-chosen='ss'] [data-testid='line-ss'],
+.harbour-content[data-chosen='ll'] [data-testid='line-ll'],
+.harbour-content[data-chosen='bl'] [data-testid='line-bl'],
+.harbour-content[data-chosen='sl'] [data-testid='line-sl'] {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+}
+
+.harbour-content .mooring-rows {
+  display: contents;
+}
+
+.harbour-content .line-row {
+  flex: 1;
+  flex-direction: column;
   gap: 6px;
-  margin: 0 0 4px;
-}
-
-.console-band[data-harbour='open'] .harbour-content .line-name {
   margin: 0;
-  font-size: 13px;
 }
 
-.console-band[data-harbour='open'] .harbour-content .line-head .hint {
+.harbour-content .hint {
+  margin: 0;
+  color: var(--console-muted);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+/* The name keeps clear of the × in the corner. */
+.harbour-content :is(.line-name, .anchor-label) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding-right: 32px;
+  color: var(--console-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.harbour-content .line-head {
+  display: block;
   flex: none;
   margin: 0;
 }
 
-.console-band[data-harbour='open'] .harbour-content .line-row .segments {
-  flex-wrap: nowrap;
-  gap: 6px;
+/* Tied and not tied are seen on the drawing and the gauges; the crew's walk is told. */
+.harbour-content .line-row:not([data-line='moving']) .line-head > .hint,
+.harbour-content [data-testid='anchor-scope'],
+.harbour-content [data-testid='anchor-check'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-.console-band[data-harbour='open'] .harbour-content .line-row .segment {
-  flex: 1 1 0;
+.harbour-content .line-row[data-line='tied'] .pull-gauge {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: 34px;
+  margin-top: 4px;
+}
+
+.pull-zone {
+  flex: 0 1 auto;
   min-width: 0;
 }
 
-/* The reason a line cannot be taken yet: two lines at most. */
-.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.pull-zone::before {
+  display: block;
+  height: 10px;
+  border-radius: 3px;
+  background: #5b7388;
+  content: '';
 }
 
-.console-band[data-harbour='open'] .harbour-content [data-testid$='-reason'][hidden] {
+.pull-zone[data-zone='holding']::before {
+  background: #2f8f66;
+}
+
+.pull-zone[data-zone='tight']::before {
+  background: #b7791a;
+}
+
+.pull-word {
+  display: block;
+  padding-top: 6px;
+  color: var(--console-muted);
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.pull-zone[data-zone='holding'] .pull-word {
+  text-align: center;
+}
+
+.pull-zone[data-zone='tight'] .pull-word {
+  float: right;
+}
+
+.pull-gauge[data-zone='slack'] [data-zone='slack'] .pull-word,
+.pull-gauge[data-zone='holding'] [data-zone='holding'] .pull-word,
+.pull-gauge[data-zone='tight'] [data-zone='tight'] .pull-word {
+  color: var(--console-text);
+  font-weight: 700;
+}
+
+.pull-needle {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1.5px #12273b;
+  transition: left 200ms linear;
+}
+
+.harbour-content .line-row[data-line='off'] .line-reach {
+  display: block;
+  flex: none;
+}
+
+.reach-words {
+  margin: 0 0 5px;
+  color: var(--console-text);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.reach-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0b1f31;
+}
+
+.reach-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #7f97ab;
+}
+
+.line-reach[data-near='true'] .reach-words {
+  color: #7fd9ae;
+}
+
+.line-reach[data-near='true'] .reach-fill {
+  background: var(--console-ok);
+}
+
+/* Ease and Tighten side by side with their signs, Let go under them; taking a line is one wide
+   button that glows when it is the next step. */
+.console-slot .harbour-content .line-row .segments {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+}
+
+.console-slot .harbour-content .line-row .segment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px 4px;
+  border-color: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 15px;
+}
+
+.console-slot .harbour-content .line-row .segment[hidden] {
   display: none;
 }
 
-html[data-console='wide'] .console-band[data-harbour='open'] {
-  grid-template-columns:
-    [port] minmax(120px, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
-    [starboard] minmax(120px, 1fr) [harbour] var(--console-harbour-w);
+.console-slot .harbour-content .line-row .segment:disabled {
+  opacity: 0.55;
 }
 
-/* Narrow console (owner, after M122): the unfolded harbour gear takes the band; the line card,
-   Wheel and Engine become strips (a tap on one folds the harbour gear again). */
-html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band[data-harbour='open'] {
-  grid-template-columns: [port] 46px [wheel] 46px [engine] 46px [starboard] 0 [harbour] minmax(
-      0,
-      1fr
-    );
+.console-slot .harbour-content .segment[data-testid$='-take'] {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  font-size: 14px;
 }
 
-/* Wide console under 2,040 px at the helm: Wheel and Engine fold, the two sides share the rest. */
-.console[data-squeezed='true']:not([data-station]):not([data-boat='dinghy']) .console-band {
+.console-slot .harbour-content .segment[data-testid$='-take']:not(:disabled) {
+  border: 1px solid var(--console-accent);
+  background: rgb(79 179 232 / 0.18);
+}
+
+.console-slot .harbour-content[data-next='true'] .segment[data-testid$='-take']:not(:disabled) {
+  border-color: transparent;
+  background: #ffb15c;
+  color: #10263a;
+  animation: gear-ring 1.8s ease-in-out infinite;
+}
+
+/* Room for the glow inside the column's edge. */
+.harbour-content .line-row[data-line='off'] {
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.harbour-content .segment[data-testid$='-ease'] {
+  order: -1;
+}
+
+.harbour-content .segment[data-testid$='-ease']::before {
+  font-size: 18px;
+  content: '−' / '';
+}
+
+.harbour-content .segment[data-testid$='-tighten']::before {
+  font-size: 18px;
+  content: '+' / '';
+}
+
+.console-slot .harbour-content .segment[data-testid$='-letGo'] {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  border: 1px solid rgb(150 190 220 / 0.4);
+  background: none;
+}
+
+.harbour-content [data-testid$='-reason'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.harbour-content [data-testid$='-reason'][hidden] {
+  display: none;
+}
+
+/* Tied: hand tight is told by the grey button; the low card has no line for the words. */
+.harbour-content .line-row[data-line='tied'] [data-testid$='-reason'] {
+  display: none;
+}
+
+.harbour-content [data-testid='prop-fouled'] {
+  padding: 40px 0 8px;
+  color: var(--console-warn);
+}
+
+.console-slot .harbour-content [data-testid='prop-clear'] {
+  min-height: 50px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #ffb15c;
+  color: #10263a;
+  font-size: 13px;
+}
+
+/* The anchor: an upright lever, held to act, and the chain's gauge. */
+.harbour-content[data-chosen='anchor'] [data-section='anchor'] > .section-body {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0 12px;
+}
+
+.harbour-content[data-fouled='true'][data-chosen='anchor'] [data-section='anchor'] > .section-body {
+  display: none;
+}
+
+.harbour-content .anchor-label,
+.harbour-content [data-testid='anchor-status'] {
+  grid-column: 1 / -1;
+}
+
+.harbour-content .anchor-label {
+  grid-row: 1;
+  min-height: 34px;
+}
+
+.harbour-content [data-testid='anchor-status'] {
+  grid-row: 2;
+  margin-bottom: 6px;
+}
+
+.harbour-content .windlass-buttons {
+  position: relative;
+  display: flex;
+  grid-row: 3;
+  grid-column: 1;
+  flex-direction: column-reverse;
+  gap: 0;
+  max-height: 168px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background: rgb(150 190 220 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(150 190 220 / 0.35);
+}
+
+.harbour-content .windlass-buttons::after {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--console-accent);
+  content: '';
+  pointer-events: none;
+  transition: transform 100ms ease-out;
+}
+
+.harbour-content .windlass-buttons:has([data-testid='windlass-up'][aria-pressed='true'])::after {
+  transform: translateY(-14px);
+}
+
+.harbour-content .windlass-buttons:has([data-testid='windlass-down'][aria-pressed='true'])::after {
+  transform: translateY(14px);
+}
+
+.console-slot .harbour-content .windlass-button {
+  display: flex;
+  flex: 1 1 50%;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 46px;
+  padding: 6px 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--console-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 15px;
+  text-align: center;
+  touch-action: none;
+}
+
+.console-slot .harbour-content .windlass-button[data-testid='windlass-down'] {
+  align-items: flex-end;
+  padding: 14px 6px 6px;
+}
+
+.console-slot .harbour-content .windlass-button[aria-pressed='true'] {
+  background: rgb(79 179 232 / 0.35);
+}
+
+.harbour-content[data-lower='true'] .windlass-button[data-testid='windlass-down'] {
+  background: rgb(255 177 92 / 0.55);
+  animation: gear-lever 1.8s ease-in-out infinite;
+}
+
+@keyframes gear-lever {
+  50% {
+    background: rgb(255 177 92 / 0.2);
+  }
+}
+
+.harbour-content .chain-gauge {
+  position: relative;
+  display: block;
+  grid-row: 3;
+  grid-column: 2;
+  max-height: 168px;
+}
+
+.chain-scale {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  border-radius: 6px;
+  background: #0b1f31;
+}
+
+.chain-enough {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 6px;
+  background: #2f8f66;
+}
+
+.chain-out {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  left: 3px;
+  border-radius: 3px;
+  background: #dfe8ef;
+}
+
+.chain-needle {
+  position: absolute;
+  left: 14px;
+  width: 0;
+  height: 0;
+  margin-top: -6px;
+  border: 6px solid transparent;
+  border-right: 9px solid #ffffff;
+  border-left: 0;
+}
+
+.harbour-content .chain-counter {
+  z-index: 1;
+  grid-row: 3;
+  grid-column: 2;
+  align-self: start;
+  margin: 0;
+  padding-left: 28px;
+  color: var(--console-text);
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 22px;
+}
+
+.chain-words {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 28px;
+  margin: 0;
+  color: #ffcf96;
+  font-size: 13px;
+  line-height: 15px;
+}
+
+.chain-gauge[data-enough='true'] .chain-words {
+  color: #7fd9ae;
+}
+
+.harbour-content .anchor-alarm-row {
+  z-index: 2;
+  grid-row: 1 / 3;
+  grid-column: 1 / -1;
+  margin: 38px 0 6px;
+  background: #15293d;
+}
+
+.harbour-content .anchor-alarm-row[hidden] {
+  display: none;
+}
+
+.harbour-content .anchor-alarm-row .segment {
+  min-width: 48px;
+  min-height: 44px;
+}
+
+/* A narrow column: the metres stand in the title's row, and what is enough under the lever. */
+@container harbour (max-width: 559px) {
+  .harbour-content[data-chosen='anchor'] [data-section='anchor'] > .section-body {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .harbour-content .chain-counter {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: center;
+    padding: 0 32px 0 0;
+    font-size: 16px;
+    text-align: right;
+  }
+
+  .harbour-content .chain-gauge {
+    display: contents;
+  }
+
+  .chain-scale {
+    position: relative;
+    grid-row: 3;
+    grid-column: 2;
+    max-height: 168px;
+  }
+
+  .chain-words {
+    position: static;
+    grid-row: 4;
+    grid-column: 1 / -1;
+    padding-top: 4px;
+  }
+}
+
+/* A narrow column has room for one word under the gauge, and for long names on three lines. */
+@container harbour (max-width: 559px) {
+  .harbour-content :is(.mooring-lines, [data-section='anchor'] > .section-body) {
+    top: 4px;
+    bottom: 4px;
+  }
+
+  .harbour-content .line-row {
+    gap: 4px;
+  }
+
+  .harbour-content .line-name {
+    font-size: 13px;
+    line-height: 15px;
+  }
+
+  .harbour-content .line-row[data-line='tied'] .pull-gauge {
+    margin-top: 5px;
+  }
+
+  .pull-word {
+    visibility: hidden;
+  }
+
+  .pull-gauge[data-zone='slack'] [data-zone='slack'] .pull-word,
+  .pull-gauge[data-zone='holding'] [data-zone='holding'] .pull-word,
+  .pull-gauge[data-zone='tight'] [data-zone='tight'] .pull-word {
+    visibility: visible;
+  }
+
+  .console-slot
+    .harbour-content
+    .line-row
+    .segment:is([data-testid$='-ease'], [data-testid$='-tighten']) {
+    min-height: 44px;
+    padding: 0;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* The lowest bands: a large monitor's, where the name has one line, and a low window's. */
+@media (min-width: 1840px) and (min-height: 720px) {
+  .harbour-content :is(.mooring-lines, [data-section='anchor'] > .section-body) {
+    top: 4px;
+    bottom: 4px;
+  }
+
+  .harbour-content .line-row {
+    gap: 5px;
+  }
+
+  .harbour-content :is(.line-name, .anchor-label) {
+    min-height: 26px;
+  }
+}
+
+@media (max-height: 719px) {
+  .harbour-content .windlass-buttons::after {
+    top: calc(50% - 6px);
+    left: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* It opens at once: widening, the card would pass through its narrow form. */
+.console-band[data-harbour='open'] {
+  transition: none;
+}
+
+/* The band's columns while it is open: the sail ropes are strips, the wheel and the engine stay. */
+html[data-console='wide'] .console[data-squeezed='true'] .console-band {
   grid-template-columns:
-    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
-    [harbour] var(--console-harbour-w);
+    [port] 46px [wheel] minmax(var(--console-wheel-w), 1fr)
+    [engine] minmax(var(--console-engine-w), 1fr) [starboard] 46px [harbour] minmax(0, 640px);
+}
+
+html[data-console='wide'] .console[data-squeezed='false'] .console-band[data-harbour='open'] {
+  grid-template-columns:
+    [port] minmax(200px, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-w)
+    [starboard] minmax(200px, 1fr) [harbour] 590px;
+}
+
+/* A narrow console: she is steered by hand here, so the wheel lends the card its autopilot's room. */
+html[data-console='narrow']
+  .console[data-squeezed='true']:not([data-boat='dinghy'])
+  .console-band[data-harbour='open'] {
+  grid-template-columns:
+    [port] 46px [wheel] 126px [engine] var(--console-engine-w) [starboard] 0
+    [harbour] minmax(0, 1fr);
+}
+
+html[data-console='narrow'] .console[data-squeezed='true'] .wheel-side {
+  display: none;
+}
+
+html[data-console='narrow'] .console[data-squeezed='true'] .wheel-main:not(:has(.tiller-grip)) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+}
+
+html[data-console='narrow'] .console[data-squeezed='true'] .wheel-note {
+  text-align: center;
+}
+
+html[data-console='narrow'] .console[data-squeezed='true'] .wheel-main .key-cap {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-picture *,
+  .harbour-content *,
+  .harbour-content *::before {
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -484,8 +484,7 @@ export function createPanel(
         section.element.scrollIntoView?.({ block: 'nearest' });
       } else if (spot && 'block' in spot && spot.block === 'harbour') {
         // M122: a link to the harbour gear or the anchor unfolds the block.
-        consoleView.setHarbourOpen(true);
-        section.element.scrollIntoView?.({ block: 'nearest' });
+        consoleView.setHarbourOpen(true, id === 'anchor' ? 'anchor' : undefined);
       } else if (spot) {
         // Another block of the band: the harbour gear folds, so the block is not a strip.
         consoleView.setHarbourOpen(false);

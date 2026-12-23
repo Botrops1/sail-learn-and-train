@@ -1,9 +1,9 @@
+import { chainDepthM } from '../app/harbourGuide';
 import type { AppState, Store } from '../app/store';
 import { rollerPoint, scopeNeededM, type WindlassMotion } from '../model/anchor';
-import { pointToMap } from '../model/lowSpeed';
-import { depthAt } from '../model/seabed';
 import { el } from './dom';
 import { t } from './i18n';
+import { createChainGauge } from './harbourGauges';
 import { setText } from './stepper';
 
 /**
@@ -34,17 +34,6 @@ export function anchorStatusText(state: AppState): string {
   if (anchor.dragging) text.push(t('anchor.dragging'));
   if (anchor.cutOut) text.push(t('anchor.cutOut'));
   return text.join(' ');
-}
-
-/** The depth the scope check uses: at the anchor on the bottom, under the roller otherwise. */
-function checkedDepthM(state: AppState): number {
-  const { anchor } = state;
-  if (anchor.phase === 'bottom' || anchor.phase === 'set') {
-    return depthAt(anchor.eastM, anchor.northM);
-  }
-  const roller = rollerPoint();
-  const [east, north] = pointToMap(state.boat, roller.x, roller.z);
-  return depthAt(east, north);
 }
 
 /** The arrow keys that work either windlass button (M59). */
@@ -156,6 +145,8 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
   silence.addEventListener('click', () => store.dispatch({ type: 'silenceAnchorAlarm' }));
   const alarmRow = el('div', { class: 'anchor-alarm-row' }, [alarm, silence]);
   const hint = el('p', { class: 'hint explain' }, [t('anchor.hint')]);
+  // The console's harbour card only (PHASE_CONSOLE_SPEC 15).
+  const gauge = createChainGauge();
 
   let last: AppState | undefined;
   const sync = (state: AppState) => {
@@ -173,13 +164,14 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
       setText(counter, t('anchor.counter', { m: Math.round(anchor.chainOutM) }));
     }
     if (compact) return;
+    if (moved || wind || boatMoved) gauge.set(state);
     if (!moved && !wind && !(boatMoved && anchor.phase === 'hanging')) return;
     setText(status, anchorStatusText(state));
     const down1 = anchor.phase !== 'stowed';
     scope.hidden = !down1;
     check.hidden = !down1;
     if (down1) {
-      const depth = checkedDepthM(state);
+      const depth = chainDepthM(state);
       const eff = depth + rollerPoint().y;
       setText(
         scope,
@@ -210,5 +202,5 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
   const label = el('span', { class: 'anchor-label' }, [t('anchor.label')]);
   return compact
     ? [buttons, counter]
-    : [label, buttons, counter, status, scope, check, alarmRow, hint];
+    : [label, buttons, counter, gauge.element, status, scope, check, alarmRow, hint];
 }

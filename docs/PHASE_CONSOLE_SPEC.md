@@ -997,15 +997,29 @@ The owner: "Visuals of control panel and make it fit the screen better". Drawing
 
 | Window | `easy` | `real` | `harbour` | before |
 |---|---|---|---|---|
-| wide, from 1,840 px and 720 px high | 204 | 256 | 276 | 296 |
-| wide | 240 | 256 | 276 | 296 |
-| wide, under 720 px high | 210 | 226 | 272 | 256 |
-| narrow | 256 | 312 | 312 | 320 |
-| narrow, under 720 px high | 248 | 260 | 272 | 256 |
+| wide, from 1,840 px and 720 px high | 204 | 256 | 204 | 296 |
+| wide | 240 | 256 | 240 | 296 |
+| wide, under 720 px high | 210 | 226 | 210 | 256 |
+| narrow | 256 | 312 | 256 | 320 |
+| narrow, under 720 px high | 248 | 260 | 248 | 256 |
 
    The dinghy has 248 everywhere. The view is framed again when the height changes, as for a resized window.
-2. **Low windows** (and the clutches at any height): a block's title stands on its side at its left edge. Under 800 px of height the mini-map is smaller (120 px, 106 px under 720 px, 84 px there with the harbour gear unfolded, 92 px on a narrow console with the clutches), so that every item of the menu above it shows.
+2. **Low windows** (and the clutches at any height): a block's title stands on its side at its left edge. Under 800 px of height the mini-map is smaller (120 px, 106 px under 720 px, 92 px there on a narrow console with the clutches), so that every item of the menu above it shows.
 3. **A line's row** has no box: a tick in the rope's own colour (as in the 3D view), the name, the value, a bar, and two quiet buttons of at least 44 px with their key beside the sign. From 1,840 px the lines stand two across.
 4. **Wheel and engine**: no box round the autopilot, the chosen mode is filled, larger readings. The thrusters' line shows while one works (a screen reader still gets it), the autopilot's line where there is room; while the autopilot steers, the note that says so stands under its buttons.
 5. **Realistic, no clutch chosen yet**: beside the clutches stand this side's lines (name, value, open or closed); a tap chooses one. The clutch drawing keeps its size although the band is lower.
 6. **One look**: the instrument card, Attention, the time widget, the chips and the map's buttons are dark on the console. Cards and drawers stay light, because they are for reading; the phone is unchanged.
+
+## 15. The harbour card: the boat from above (owner in chat, 2026-12-23)
+
+The owner: "The harbour gear is taking too much space and is not easy to use, there are no native indicators, all buttons are the same, not like thrusters or steering wheel", and of three drawn options: "Option A is good with glowing". Console only; the phone's sections and the sailing model do not change. Where this section differs from 10.2, 10.3, 10.8a items 2 to 5 and 14.1, this section holds.
+
+1. **What stays open.** The unfolded harbour gear folds the sail ropes to strips (under 2,300 px wide; `HARBOUR_FOLD_BELOW_PX`), not the wheel and the engine: she is parked with those and the thrusters. The band keeps its height. On a narrow console the wheel's block shows the wheel alone (126 px): the autopilot's buttons come back when the card folds. A tap on a strip, or the × in the card's corner, folds the card. It opens without a transition (widening, it would pass through its narrow form).
+2. **The drawing** (`harbourDrawing.ts`): the hull with its fenders, and what the place has: in the marina the quay, two stern lines and the lazy line; in the bay the shore line and the buoy; at sea the anchor alone. A line is dashed grey while it is off, moving while the crew brings it, and solid once tied: pale when slack, green when it holds, amber when tight. The names on it are the buttons (44 px) that choose a part; a tap on the drawn part does the same. It lies across the card, and stands upright, bow up, where the card is narrower than 460 px. Blue is chosen, orange is the next step.
+3. **The next step glows** (`src/app/harbourGuide.ts`, pure, `nextGear`). In an exercise: what its step needs. On the way to a goal: what the captain asks for and nothing else, so the two never disagree. Otherwise: a dragging anchor, or one with less chain than PT-31 asks for (not while the chain comes in); in the marina the fenders within 4 boat lengths of the berth, then the stern lines that can be thrown now, then the lazy line; in the bay the buoy in reach; at sea fenders that still hang out. A line the learner let go does not glow again until the boat has been out of its reach. The first glowing part is chosen, until the learner chooses one; nothing moves under a finger on the card.
+4. **The controls of the chosen part** are the sections' own (test ids unchanged), one at a time beside the drawing:
+   - a line that is off: how far its end is from the quay, the buoy or the shore, a bar that is full when it can be taken, the button, and the reason when it cannot;
+   - a tied line: a pull gauge (`pullGauge`): slack under 5 % of what two crew pull by hand (`crewPullN`), holding up to it, tight from there on, where Tighten does nothing; Ease and Tighten side by side, Let go outlined under them;
+   - the anchor: an upright lever, held to act like the thrusters, and the chain on a scale of all she carries, green from the length PT-31 asks for; "too deep here" where that is more than she has;
+   - the fenders: a switch under the drawing, always there.
+5. **The "?"** opens the explaining texts of the place in the help window of the line card. The scope in figures and the exact pull stay for a screen reader.

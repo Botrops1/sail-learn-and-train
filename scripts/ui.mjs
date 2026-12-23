@@ -75,6 +75,7 @@ export async function showSection(page, id) {
     if ('block' in place && place.block === 'harbour') {
       const toggle = page.getByTestId('harbour-toggle');
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+      if (id === 'anchor') await pickGear(page, 'anchor');
     }
     // Another block of the band: the harbour gear folds (unfolded, it folds the other blocks to strips).
     if (!('drawer' in place) && !('block' in place && place.block === 'harbour')) {
@@ -506,9 +507,19 @@ export async function choosePlace(page, place) {
   await page.getByTestId(`place-${place}`).click();
 }
 
+/**
+ * On the console the harbour card shows the controls of one part at a time (PHASE_CONSOLE_SPEC 15):
+ * chooses a line's code or 'anchor' on its drawing. Nothing to do on a phone.
+ */
+export async function pickGear(page, part) {
+  if (!(await isConsole(page))) return;
+  await page.locator(`.gear-name[data-gear="${part}"]`).locator('visible=true').click();
+}
+
 /** M44, M45: taps a line action: code ('sp' | 'ss' | 'll' | 'bl' | 'sl'), action ('take' | 'tighten' | 'ease' | 'letGo'); the Harbour gear section is opened first. */
 export async function lineAction(page, code, action) {
   await showSection(page, 'harbour');
+  await pickGear(page, code);
   await page.getByTestId(`line-${code}-${action}`).click();
 }
 

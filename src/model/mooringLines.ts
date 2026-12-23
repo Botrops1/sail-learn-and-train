@@ -366,6 +366,29 @@ function reachM(code: 'sp' | 'ss' | 'll', inputs: LinesInputs, data: BoatData): 
   return code === 'll' ? Math.min(gap('sp'), gap('ss')) : gap(code);
 }
 
+/**
+ * How far a line's end is from what it goes to (the quay ring, the buoy, the shore ring) and from how
+ * near it can be taken, metres; null where the place has no such line.
+ */
+export function takeGapM(
+  code: LineCode,
+  inputs: LinesInputs,
+  data: BoatData = hanse508,
+): { distanceM: number; reachM: number } | null {
+  const l = data.physics.lines;
+  if (code === 'bl' || code === 'sl') {
+    if (inputs.harbour.place !== 'bay') return null;
+    const found =
+      code === 'bl'
+        ? nearestBuoy(inputs.boat, inputs.area, data)
+        : nearestRing(inputs.boat, inputs.area, data);
+    const near = code === 'bl' ? l.buoyReachM : l.shoreReachM;
+    return found && { distanceM: found.distanceM, reachM: near };
+  }
+  if (placeKind(inputs.harbour.place, inputs.area) !== 'marina') return null;
+  return { distanceM: reachM(code, inputs, data), reachM: l.throwReachM };
+}
+
 type CanTake = { ok: true } | { ok: false; reason: string; params?: Record<string, number> };
 
 /** The bay's lines (M45, PHASE7_SPEC 11.3): the bow line to a buoy and the shore line to a ring. */
