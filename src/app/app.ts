@@ -35,6 +35,7 @@ import { createKeyboard } from '../ui/keyboard';
 import { createSettingsContent, createSettingsMenu, takeOpenAfterReload } from '../ui/settingsMenu';
 import { createModePicker } from '../ui/modePicker';
 import type { ChipCard } from '../ui/chipCard';
+import { createCaptainBubble } from '../ui/captainBubble';
 import { createSheet } from '../ui/sheet';
 import { createAlertCentre } from '../ui/alertCentre';
 import { createConsoleChip } from '../ui/consoleChip';
@@ -256,6 +257,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
 
   // Under the view's own buttons and cards.
   const labels: Labels3d | undefined = scene ? createLabels3d(layout.view, store) : undefined;
+  // M131: the captain's advice; without the 3D view, and on the map, it stands at the top.
+  const bubble = createCaptainBubble(layout.view, store, consoleView);
   // The bird's-eye map (M7) takes the 3D view's place while the camera is on Map. It needs no
   // WebGL, but without the camera chip there is no way back, so it comes with the 3D view.
   const map = scene ? createMapView(layout.view, store) : undefined;
@@ -534,6 +537,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         miniMap?.hide();
       }
     }
+    bubble.update(now, map?.shown() ? undefined : scene);
     sums.stepMs += stepped - start;
     sums.drawMs += performance.now() - stepped;
     frames += 1;

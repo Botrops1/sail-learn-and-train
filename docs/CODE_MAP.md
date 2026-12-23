@@ -38,6 +38,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `activity.ts` | What you are doing (pure): `Activity` (Learn, Sail freely, Exercise), its mode for a ropes mode, `sailingInPlace` (Sail freely at the marina or in the bay) and the activities a boat offers. |
 | `appMode.ts` | `AppMode` (`learn`, `easy`, `realistic`, `exercise`) and `modesForBoat`, the modes a boat offers. |
 | `exerciseRun.ts` | The coach, pure: `ExerciseRun`, `newRun`, `startRun`, `stepExercise` (a step's check and hold), mistakes from alerts and held conditions, waypoints and `restoreWaypoint`, the action log, run events (tack, gybe, gusts), crew and level options, the demo and a step's speed-up. |
+| `captainAdvice.ts` | What the captain says on the way to the goal, pure: `adviseCaptain` (one instruction as id, data and parameters, by rules in a fixed order), `sheetFor`, `reefFor`. |
 | `goal.ts` | The goal, pure: `GoalState`, `newGoal`, `replan`, `stepGoal` (next leg, off the plan, there), `goalAllowed`, `goalProblem`, and what the line and the texts read (`wayAhead`, `wayShown`, `turnsLeft`). |
 | `exerciseBar.ts` | The step bar's pure part: which control rows a step shows (`barRowsFor`), which row an action works (`barRowOf`), the gennaker rows, the dinghy's rows (sit, centreboard, capsize steps), Realistic-ropes rows and stations. |
 | `consoleTargets.ts` | What an exercise step outlines on the console (pure): the step's bar rows, Realistic rope rows turned into their clutches or winch leads, and the sails strip and wind compass for the trim and wind-angle checks. |
@@ -231,7 +232,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list) and the one `keydown` listener; the key list dialog. |
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
-| `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Stop; `goalName`, `goalDistance` and `goalStatus`. |
+| `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes; and, pure, where it stands (above or beside him, or docked at the top). |
+| `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance` and `goalStatus`. |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |
 | `alertCentre.ts` | The alert history list with tag chips and filter, the Attention button and the history card. |

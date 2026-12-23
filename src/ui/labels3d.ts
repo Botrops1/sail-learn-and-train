@@ -16,9 +16,23 @@ export interface Labels3d {
 const LABEL_GAP_PX = 4;
 /** How often the buttons over the view (wind chip, Pause, chip row, card) are measured, ms. */
 const BLOCKED_REFRESH_MS = 300;
-/** The view's own buttons and cards that labels must not cover. */
-const BLOCKING =
-  '.wind-chip, .time-bar, .alert-centre:not([hidden]), .chip-card:not([hidden]), .view-bottom, .mini-map:not([hidden]), .rig-alerts > :not([hidden]), .info-area .info-card:not([hidden]), .debug:not([hidden])';
+/** The view's own buttons and cards that neither the labels nor the captain's bubble may cover. */
+export const BLOCKING =
+  '.wind-chip, .time-bar, .alert-centre:not([hidden]), .chip-card:not([hidden]), .view-bottom, .mini-map:not([hidden]), .rig-alerts > :not([hidden]), .info-area .info-card:not([hidden])';
+
+/** The boxes of the shown elements of a selector, CSS px from the view's corner. */
+export function measureBoxes(view: HTMLElement, selector: string): ScreenBox[] {
+  const origin = view.getBoundingClientRect();
+  return [...view.querySelectorAll<HTMLElement>(selector)]
+    .map((element) => element.getBoundingClientRect())
+    .filter((rect) => rect.width > 0 && rect.height > 0)
+    .map((rect) => ({
+      x: rect.left - origin.left,
+      y: rect.top - origin.top,
+      width: rect.width,
+      height: rect.height,
+    }));
+}
 
 /**
  * Labels in 3D (M5, PHASE1_SPEC 5.2): the registry name of each part and rope, over the 3D view,
@@ -74,16 +88,10 @@ export function createLabels3d(view: HTMLElement, store: Store): Labels3d {
   const measureBlocked = (now: number) => {
     if (now - blockedAt < BLOCKED_REFRESH_MS) return;
     blockedAt = now;
-    const origin = view.getBoundingClientRect();
-    blocked = [...view.querySelectorAll<HTMLElement>(BLOCKING)]
-      .map((element) => element.getBoundingClientRect())
-      .filter((rect) => rect.width > 0 && rect.height > 0)
-      .map((rect) => ({
-        x: rect.left - origin.left,
-        y: rect.top - origin.top,
-        width: rect.width,
-        height: rect.height,
-      }));
+    blocked = measureBoxes(
+      view,
+      `${BLOCKING}, .debug:not([hidden]), .captain-bubble:not([hidden])`,
+    );
   };
 
   let on = false;

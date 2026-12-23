@@ -1338,3 +1338,14 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](../PHASE_REAL_AREA_SPEC.md
 - [ ] Turn the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — in Conditions turn the wind by about 40°: after about half a minute the line is drawn again.
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the flag, but no dotted line until you tick Show the way.
 - [ ] On a computer: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun — Sail to in the menu opens the list with the Trogir goals.
+
+#### M131: The captain's advice
+
+- [ ] He talks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — a speech bubble beside the captain says what to do and why. Do what he says until he says Good.
+- [ ] Tack: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — follow him at time ×4 to the first Tack: turn the bow through the wind as he says; then he is content again.
+- [ ] Strong wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=22&hdg=0&go=sea — he first asks for less sail: the mainsail, then the jib.
+- [ ] Before a gybe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=180&ws=12&hdg=40&go=sea — after a while he asks for the main sheet in, and only then to turn the stern through the wind.
+- [ ] At the wheel: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=helm — the bubble stands at the top, and covers no button.
+- [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Drag the view round: the bubble follows him.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the same advice without per cent.
+- [ ] Off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&ca=0 — no bubble; Sail to has the switch Advice from the captain.

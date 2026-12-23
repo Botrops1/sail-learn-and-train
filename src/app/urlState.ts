@@ -139,6 +139,7 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
   'jr',
   'go',
   'wy',
+  'ca',
 ];
 
 /**
@@ -285,6 +286,8 @@ export function parseUrlState(
     wy === '0' || wy === '1'
       ? { ...DEFAULT_SETTINGS.showWay, [ropesMode ?? DEFAULT_SETTINGS.ropesMode]: wy === '1' }
       : undefined;
+  // `ca=0` (M131): the captain's advice is off.
+  const captain = params.get('ca') === '0' ? false : undefined;
   const goal = parseGoal(params);
 
   const realistic = parseRealistic(params);
@@ -321,6 +324,7 @@ export function parseUrlState(
       ...(miniMap !== undefined ? { miniMap } : {}),
       ...(sky !== undefined ? { sky } : {}),
       ...(showWay !== undefined ? { showWay } : {}),
+      ...(captain !== undefined ? { captain } : {}),
       ...(ropesMode !== undefined ? { ropesMode } : {}),
       ...(timeScale !== undefined && isTimeScale(timeScale) ? { timeScale } : {}),
       ...(timeBar !== undefined ? { timeBar } : {}),
@@ -635,7 +639,7 @@ function parseGoal(params: URLSearchParams): GoalTarget | undefined {
     : undefined;
 }
 
-/** `go` while a goal is set, and `wy` when the way is not at this ropes mode's default. */
+/** `go` while a goal is set, `wy` when the way is not at this ropes mode's default, `ca=0` without the captain's advice. */
 function goalParams(goal: GoalState | null, settings: AppState['settings']): [string, string][] {
   const result: [string, string][] = [];
   if (goal !== null) {
@@ -646,6 +650,7 @@ function goalParams(goal: GoalState | null, settings: AppState['settings']): [st
   if (showWay[ropesMode] !== DEFAULT_SETTINGS.showWay[ropesMode]) {
     result.push(['wy', showWay[ropesMode] ? '1' : '0']);
   }
+  if (!settings.captain) result.push(['ca', '0']);
   return result;
 }
 
