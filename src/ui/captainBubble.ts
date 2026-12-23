@@ -14,7 +14,8 @@ import { setText } from './stepper';
 /**
  * The captain's speech bubble (PHASE_GOAL_SPEC 7.5): the advice of `goal.advice` in words, beside
  * the captain with its tail to him, or docked at the top of the view when he is out of sight or
- * there is no room. A tap folds it to the instruction alone.
+ * there is no room. A tap folds it to the instruction alone. Where it would lie under a button it
+ * gets narrower, then shows the instruction alone.
  */
 export interface CaptainBubble {
   /** One frame; `scene` undefined: there is no 3D view (or the map shows), so it is docked. */
@@ -29,6 +30,9 @@ const MEASURE_MS = 300;
 const HEAD_MOVED_PX = 6;
 /** Time constant of its move to a new place, seconds. */
 const MOVE_TAU_S = 0.12;
+
+/** The bubble's sizes, tried in this order until one finds a free place (`data-size` in the CSS). */
+const SIZES = ['wide', 'narrow', 'short'] as const;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
 const BUBBLE_BLOCKING = `${BLOCKING}, .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
@@ -104,7 +108,7 @@ export function createCaptainBubble(
   let at: { x: number; y: number } | null = null;
   let lastNow = 0;
   let measuredAt = -Infinity;
-  let room = { key: '', top: 0, bottom: 0, blocked: [] as ScreenBox[], width: 0, height: 0 };
+  let room = { key: '', top: 0, bottom: 0, blocked: [] as ScreenBox[] };
   let placedKey = '';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -117,7 +121,7 @@ export function createCaptainBubble(
   };
   bubble.addEventListener('click', () => setFolded(!folded));
 
-  /** The free height, the blocked rectangles and the bubble's own size. */
+  /** The free height and the blocked rectangles; `key` also changes with the bubble's own text. */
   const measure = () => {
     const origin = view.getBoundingClientRect();
     const edge = (selector: string, side: 'top' | 'bottom') => {
@@ -133,10 +137,31 @@ export function createCaptainBubble(
         : edge('.view-bottom', 'top')) ?? origin.height;
     const bottom = floor - 8;
     const blocked = measureBoxes(view, BUBBLE_BLOCKING);
-    const width = bubble.offsetWidth;
-    const height = bubble.offsetHeight;
-    const key = JSON.stringify([top, bottom, blocked, width, height, origin.width]);
-    room = { key, top, bottom, blocked, width, height };
+    const own = [text.textContent, why.textContent, folded, goalLine.offsetHeight];
+    const key = JSON.stringify([top, bottom, blocked, own, origin.width]);
+    room = { key, top, bottom, blocked };
+  };
+
+  /** The first size that finds a free place, there; the smallest at the top when none does. */
+  const choosePlace = (head: ReturnType<SceneView['captainPoint']>): BubblePlace => {
+    const at = (size: (typeof SIZES)[number]) => {
+      bubble.dataset.size = size;
+      return placeBubble({
+        last,
+        size: { width: bubble.offsetWidth, height: bubble.offsetHeight },
+        view: { width: view.clientWidth, height: view.clientHeight },
+        blocked: room.blocked,
+        top: room.top,
+        bottom: room.bottom,
+        head,
+      });
+    };
+    let found = at(SIZES[0]);
+    for (const size of SIZES.slice(1)) {
+      if (found.fits) break;
+      found = at(size);
+    }
+    return found;
   };
 
   const hide = () => {
@@ -196,15 +221,7 @@ export function createCaptainBubble(
           headAt !== null &&
           Math.hypot(head.x - headAt.x, head.y - headAt.y) >= HEAD_MOVED_PX);
       if (place === null || moved || room.key !== placedKey) {
-        place = placeBubble({
-          last,
-          size: { width: room.width, height: room.height },
-          view: { width: view.clientWidth, height: view.clientHeight },
-          blocked: room.blocked,
-          top: room.top,
-          bottom: room.bottom,
-          head,
-        });
+        place = choosePlace(head);
         last = place.kind;
         headAt = head;
         placedKey = room.key;

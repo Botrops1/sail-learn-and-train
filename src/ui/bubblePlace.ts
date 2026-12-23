@@ -2,7 +2,7 @@ import type { ScreenBox } from '../model/labels3d';
 
 /**
  * Where the captain's bubble stands (PHASE_GOAL_SPEC 7.5), pure: above his head, else beside it,
- * else docked at the top without a tail. The kind chosen last is tried first, so it does not jump.
+ * else docked at the top without a tail (in the middle, else at a side). The kind chosen last is tried first, so it does not jump.
  */
 export type BubbleKind = 'above' | 'left' | 'right' | 'docked';
 export interface BubbleInput {
@@ -26,6 +26,8 @@ export interface BubblePlace {
   /** The side of the bubble its tail is on, and where along that side. */
   tail: 'bottom' | 'left' | 'right' | null;
   tailAt: number;
+  /** False: there is no free place for this size (it then stands at the top all the same). */
+  fits: boolean;
 }
 
 /** From the view's sides, from a blocked rectangle, and from the captain's head, CSS px. */
@@ -64,7 +66,14 @@ export function placeBubble(input: BubbleInput): BubblePlace {
       const x = clamp(head.x - width / 2 + away * (width / 2 - TAIL_FROM_END_PX), EDGE_PX, maxX);
       const tailAt = head.x - x;
       if (tailAt < TAIL_INSET_PX || tailAt > width - TAIL_INSET_PX) return null;
-      return { kind: 'above', x, y: head.y - height - HEAD_GAP_PX, tail: 'bottom', tailAt };
+      return {
+        kind: 'above',
+        x,
+        y: head.y - height - HEAD_GAP_PX,
+        tail: 'bottom',
+        tailAt,
+        fits: true,
+      };
     };
     const beside = (side: 1 | -1): BubblePlace => {
       const y = clamp(head.y - height / 2, top, bottom - height);
@@ -74,6 +83,7 @@ export function placeBubble(input: BubbleInput): BubblePlace {
         y,
         tail: side > 0 ? 'left' : 'right',
         tailAt: clamp(head.y - y, TAIL_INSET_PX, height - TAIL_INSET_PX),
+        fits: true,
       };
     };
     const candidates = [above(), beside(away), beside(away > 0 ? -1 : 1)].filter(
@@ -84,8 +94,12 @@ export function placeBubble(input: BubbleInput): BubblePlace {
     if (found) return found;
   }
 
-  const x = (view.width - width) / 2;
-  let y = top;
-  while (y + height <= bottom && !free(x, y)) y += DOCK_STEP_PX;
-  return { kind: 'docked', x, y: y + height <= bottom ? y : top, tail: null, tailAt: 0 };
+  const docked = { kind: 'docked', tail: null, tailAt: 0 } as const;
+  const middle = (view.width - width) / 2;
+  for (const x of [middle, EDGE_PX, maxX]) {
+    for (let y = top; y + height <= bottom; y += DOCK_STEP_PX) {
+      if (free(x, y)) return { ...docked, x, y, fits: true };
+    }
+  }
+  return { ...docked, x: middle, y: top, fits: false };
 }

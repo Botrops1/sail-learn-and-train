@@ -8102,6 +8102,15 @@ html[data-layout='console'] .captain-bubble {
   width: 300px;
 }
 
+/* Where the full width finds no free place: narrower, then the instruction alone. */
+.view .captain-bubble:is([data-size='narrow'], [data-size='short']) {
+  width: 224px;
+}
+
+.captain-bubble[data-size='short'] :is(.captain-why, .captain-goal) {
+  display: none;
+}
+
 .captain-bubble:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;

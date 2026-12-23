@@ -17,7 +17,14 @@ const box = (x: number, y: number, width: number, height: number) => ({ x, y, wi
 describe('placeBubble', () => {
   it('above his head, leaning away from the sails, the tail at his head', () => {
     // 120 − 130 − 102 is outside the view: clamped to the edge.
-    expect(placeBubble(base)).toEqual({ kind: 'above', x: 8, y: 230, tail: 'bottom', tailAt: 112 });
+    expect(placeBubble(base)).toEqual({
+      kind: 'above',
+      x: 8,
+      y: 230,
+      tail: 'bottom',
+      tailAt: 112,
+      fits: true,
+    });
     const wide = { ...base, view: { width: 1440, height: 900 } };
     const left = placeBubble({ ...wide, head: { x: 600, y: 350, midX: 700 } });
     expect(left).toMatchObject({ kind: 'above', x: 368, tailAt: 232 });
@@ -32,7 +39,7 @@ describe('placeBubble', () => {
       head: { x: 800, y: 180, midX: 700 },
     };
     const right = placeBubble(wide);
-    expect(right).toEqual({ kind: 'right', x: 820, y: 130, tail: 'left', tailAt: 50 });
+    expect(right).toEqual({ kind: 'right', x: 820, y: 130, tail: 'left', tailAt: 50, fits: true });
     const other = placeBubble({ ...wide, blocked: [box(1000, 100, 100, 200)] });
     expect(other).toMatchObject({ kind: 'left', x: 520, tail: 'right' });
   });
@@ -45,11 +52,21 @@ describe('placeBubble', () => {
   });
 
   it('docked at the top, without a tail, when he is out of sight or there is no room', () => {
-    const docked = { kind: 'docked', x: 65, y: 100, tail: null, tailAt: 0 };
+    const docked = { kind: 'docked', x: 65, y: 100, tail: null, tailAt: 0, fits: true };
     expect(placeBubble({ ...base, head: null })).toEqual(docked);
     const under = placeBubble({ ...base, head: null, blocked: [box(300, 90, 82, 60)] });
     expect(under).toEqual({ ...docked, y: 156 });
-    expect(placeBubble({ ...base, head: null, blocked: [box(0, 0, 390, 844)] })).toEqual(docked);
+    expect(placeBubble({ ...base, head: null, blocked: [box(0, 0, 390, 844)] })).toEqual({
+      ...docked,
+      fits: false,
+    });
+  });
+
+  it('docked at a side when the middle is taken all the way down', () => {
+    const column = { ...base, head: null, blocked: [box(300, 90, 82, 420)] };
+    expect(placeBubble(column)).toMatchObject({ kind: 'docked', x: 8, y: 100, fits: true });
+    const left = { ...base, head: null, blocked: [box(8, 90, 100, 420)] };
+    expect(placeBubble(left)).toMatchObject({ kind: 'docked', x: 122, y: 100, fits: true });
   });
 
   it('the tail stays within the bubble', () => {

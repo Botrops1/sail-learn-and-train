@@ -2,7 +2,7 @@
 // the captain, clear of every control, folding, the switch, Realistic, and the drawer. The rules
 // and whole sails by them are unit tests (tests/captainAdvice.test.ts, tests/bubblePlace.test.ts).
 import path from 'node:path';
-import { setMode, setSheet, showSection, waitForLink } from './ui.mjs';
+import { setCamera, setMode, setSheet, showSection, waitForLink } from './ui.mjs';
 
 const UPWIND = '?wd=0&ws=12&hdg=50&go=sea';
 const PHONE = 'phone-390x844';
@@ -20,7 +20,7 @@ const CONTROLS =
   '.time-bar, .view-bottom > *, .mini-map, .info-card, .chip-card, .rig-alerts > *, .helm-views, .instrument-strip, .top-right, .console, .console-menu, .console-drawer, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .sheet';
 
 /** The bubble's box, the head it points at, its tail's tip, and the controls it overlaps. */
-const look = (page) =>
+export const look = (page) =>
   page.evaluate((selector) => {
     const bubble = document.querySelector('[data-testid="captain-bubble"]');
     const box = bubble.getBoundingClientRect();
@@ -108,7 +108,24 @@ export async function liveM131Checks({ openPage, viewports: all, outDir, prefix,
     await page.waitForTimeout(100);
     check('and a tap opens it', await why.isVisible(), await why.innerText());
 
-    // The sheet put away and the Bow view: he is somewhere else on the screen.
+    // At the wheel and on the map he is out of the picture: docked, and still on no button.
+    for (const [preset, wait] of [
+      ['helm', 1500],
+      ['map', 800],
+    ]) {
+      await setCamera(page, preset);
+      await page.waitForTimeout(wait);
+      const docked = await look(page);
+      check(
+        `${preset}: docked, clear of every button`,
+        docked.side === null && docked.covers.length === 0,
+        JSON.stringify(docked),
+      );
+      await shot(page, preset);
+    }
+    await setCamera(page, 'side-port');
+
+    // The sheet put away: there is more room.
     await setSheet(page, 'peek');
     await page.waitForTimeout(1500);
     const peek = await look(page);

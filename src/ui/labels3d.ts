@@ -18,7 +18,7 @@ const LABEL_GAP_PX = 4;
 const BLOCKED_REFRESH_MS = 300;
 /** The view's own buttons and cards that neither the labels nor the captain's bubble may cover. */
 export const BLOCKING =
-  '.wind-chip, .time-bar, .alert-centre:not([hidden]), .chip-card:not([hidden]), .view-bottom, .mini-map:not([hidden]), .rig-alerts > :not([hidden]), .info-area .info-card:not([hidden]), .debug:not([hidden])';
+  '.wind-chip, .time-bar, .alert-centre:not([hidden]), .chip-card:not([hidden]), .view-bottom, .mini-map:not([hidden]), .rig-alerts > :not([hidden]), .info-area .info-card:not([hidden])';
 
 /** The boxes of the shown elements of a selector, CSS px from the view's corner. */
 export function measureBoxes(view: HTMLElement, selector: string): ScreenBox[] {
@@ -88,7 +88,10 @@ export function createLabels3d(view: HTMLElement, store: Store): Labels3d {
   const measureBlocked = (now: number) => {
     if (now - blockedAt < BLOCKED_REFRESH_MS) return;
     blockedAt = now;
-    blocked = measureBoxes(view, `${BLOCKING}, .captain-bubble:not([hidden])`);
+    blocked = measureBoxes(
+      view,
+      `${BLOCKING}, .debug:not([hidden]), .captain-bubble:not([hidden])`,
+    );
   };
 
   let on = false;
