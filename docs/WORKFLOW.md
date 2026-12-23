@@ -96,7 +96,7 @@ The checklists of merged milestones (M0 to M129) are in [`archive/CHECKLISTS.md`
 
 ### Checklists
 
-Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). Check on the phone unless a line says otherwise. `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
+Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). Check on a computer, a tablet held sideways or an unfolded foldable, not on an upright phone (owner, 2026-12-23). `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
 
 #### M130: A goal and the dotted line
 
@@ -116,7 +116,7 @@ Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOA
 - [ ] Strong wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=22&hdg=0&go=sea — he first asks for less sail: the mainsail, then the jib.
 - [ ] Before a gybe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=180&ws=12&hdg=40&go=sea — after a while he asks for the main sheet in, and only then to turn the stern through the wind.
 - [ ] At the wheel: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=helm — the bubble stands at the top, and covers no button.
-- [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Turn the view with a finger: the bubble follows him.
+- [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Drag the view round: the bubble follows him.
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the same advice without per cent.
 - [ ] Off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&ca=0 — no bubble; Sail to has the switch Advice from the captain.
 
