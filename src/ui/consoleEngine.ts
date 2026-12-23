@@ -124,6 +124,9 @@ export function createConsoleEngine(store: Store): HTMLElement {
     setText(rpm, rpmNumber(state.engine.rpm));
     setText(status, gearText(state));
     setText(thrusterStatus, thrusterStatusText(state));
+    // How to use them is in Learn and the buttons' labels; the line shows while one works.
+    const idle = state.thrusters.bow === 0 && state.thrusters.stern === 0;
+    thrusterStatus.classList.toggle('visually-hidden', idle);
     root.dataset.running = String(state.engine.running);
     // The block's title shows a dot and "on" while she runs (CSS reads these).
     const slot = root.closest<HTMLElement>('.console-slot');

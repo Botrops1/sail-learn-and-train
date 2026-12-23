@@ -19,6 +19,12 @@ export const ROPE_DASH: Record<RopeColorKey, string> = {
   gennaker: '6 2 1 2',
 };
 
+/** The rope's colour in the 3D view, as CSS; null for an id that is no rope of this boat. */
+export function ropeCss(ropeId: string): string | null {
+  const key = boat.ropes.list.find((rope) => rope.id === ropeId)?.colorKey;
+  return key && key in SCENE.ropes.colors ? SCENE.ropes.colors[key as RopeColorKey] : null;
+}
+
 export function ropeColorKey(ropeId: string): RopeColorKey {
   const key = boat.ropes.list.find((rope) => rope.id === ropeId)?.colorKey;
   if (!key || !(key in SCENE.ropes.colors)) throw new Error(`No rope colour for ${ropeId}.`);

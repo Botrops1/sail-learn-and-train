@@ -27,15 +27,15 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /**
  * The console's station drawing (PHASE_CONSOLE_SPEC 9.4a): the same station as `stationDrawing.ts`
  * seen from above, but small enough for a console block. Its clutches stand in one row with their
- * names written under the line's colour stripe (14 units, so 12.5 px or more on screen at the
- * smallest height the layout gives it), the winch below with the turns as rings, and the
+ * names over them (14 units, so 12.5 px or more on screen at the smallest height the layout gives
+ * it), the winch below with the turns as rings and its words beside it, and the
  * selected rope's path from its clutch to the drum. Tap a clutch to choose it, tap the chosen one
  * again to open or close it; every other action (turns, self-tailer, the winch button, the handle)
  * is a button of the tools beside the drawing.
  */
 const D = {
   width: 360,
-  height: 244,
+  height: 208,
   margin: 4,
   gap: 4,
   /** Stripe of the rope's colour, then the clutch body under it. */
@@ -47,8 +47,11 @@ const D = {
   font: 14,
   lever: { top: 9, height: 40, knob: 9 },
   tailDrop: 14,
-  bend: 132,
-  winch: { cy: 186, radius: 32, jaw: 9, ringStep: 4, hand: { dx: 44, dy: 22 } },
+  bend: 126,
+  /** Right of the middle: the words left of it need the room ("keine Leine auf der Winsch"). */
+  winch: { cx: 260, cy: 163, radius: 24, jaw: 8, ringStep: 4, hand: { dx: 44, dy: 22 } },
+  /** The winch's name and its turns, right-aligned clear of the most rings (5 turns). */
+  words: { gap: 24, name: -6, turns: 15 },
 } as const;
 
 function svg<K extends keyof SVGElementTagNameMap>(
@@ -115,7 +118,7 @@ export function createCompactStation(
     ...(leadSpec ? [leadSpec] : []),
   ];
 
-  const cx = D.width / 2;
+  const cx = D.winch.cx;
   const cy = D.winch.cy;
   const r = D.winch.radius;
   const clutchBottom = D.clutchTop + D.clutchHeight;
@@ -281,8 +284,8 @@ export function createCompactStation(
   const caption = svg(
     'text',
     {
-      x: cx - r - 10,
-      y: cy + 5,
+      x: cx - r - D.words.gap,
+      y: cy + D.words.name,
       class: 'cc-caption',
       'text-anchor': 'end',
       'font-size': D.font,
@@ -290,10 +293,10 @@ export function createCompactStation(
     [t(station === 'port' ? 'real.winch.port' : 'real.winch.starboard')],
   );
   const turnsText = svg('text', {
-    x: cx,
-    y: D.height - 4,
+    x: cx - r - D.words.gap,
+    y: cy + D.words.turns,
     class: 'real-turns cc-turns',
-    'text-anchor': 'middle',
+    'text-anchor': 'end',
     'font-size': D.font,
   });
   winchGroup.append(ringLayer, drum, jaw, toHand, handKnob, caption, turnsText);

@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { initialState } from '../src/app/store';
 import { DINGHY, HANSE_508, boat, useBoat } from '../src/model/boat';
 import { panelEntries } from '../src/model/panelEntries';
+import { consoleSize } from '../src/ui/console';
 import { linesOfSide, ropeOnSide, sidesOfEntry } from '../src/ui/consoleLines';
+import { ropeCss } from '../src/ui/ropeColours';
 
 const controlIds = (list: { controlId: string | null }[]) => list.map((entry) => entry.controlId);
 const entryOf = (id: string, data = HANSE_508) => {
@@ -73,5 +76,26 @@ describe('console line blocks (M121, 9.6)', () => {
 
   it('owner, after M121: the Hanse winches are electric, so the console hides the hand crank', () => {
     expect(HANSE_508.realisticMode.electricWinch.fitted).toBe(true);
+  });
+});
+
+describe('the band is as low as its content (PHASE_CONSOLE_SPEC 14)', () => {
+  it('plain rows, clutches and the harbour gear each ask for their own height', () => {
+    const easy = initialState();
+    expect(consoleSize(easy, false)).toBe('easy');
+    expect(consoleSize(easy, true)).toBe('harbour');
+    const real = { ...easy, settings: { ...easy.settings, ropesMode: 'realistic' as const } };
+    expect(consoleSize(real, false)).toBe('real');
+    // Learn shows plain rows also with Realistic ropes.
+    expect(consoleSize({ ...real, appMode: 'learn' }, false)).toBe('easy');
+  });
+
+  it('every line has the colour its rope has in the 3D view', () => {
+    for (const side of ['port', 'starboard'] as const) {
+      for (const entry of linesOfSide(side, boat, 4)) {
+        expect(ropeCss(ropeOnSide(entry, side)), entry.key).toMatch(/^#[0-9a-f]{6}$/i);
+      }
+    }
+    expect(ropeCss('part_hull')).toBeNull();
   });
 });

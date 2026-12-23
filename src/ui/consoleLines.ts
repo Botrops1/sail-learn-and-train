@@ -2,11 +2,12 @@ import { capsized, type AppState, type Store } from '../app/store';
 import { boat, hasFeature, type BoatData } from '../model/boat';
 import { controlSpec, SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
-import { leadsShown } from '../model/realistic';
+import { isOpen, leadsShown, shownTailSpecs } from '../model/realistic';
 import { el } from './dom';
 import { part, t, type StringKey } from './i18n';
 import { controlView } from './ropeControls';
 import { createRealisticTools, walkText } from './realisticPanel';
+import { ropeCss } from './ropeColours';
 import { createCompactStation } from './stationCompact';
 import type { StationDrawing } from './stationDrawing';
 import { setText, stepButton } from './stepper';
@@ -269,6 +270,7 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
       'data-target': `control:${id}`,
     },
     [
+      ropeTick(rope),
       name,
       value,
       el('span', { class: 'console-line-steps' }, [less, more]),
@@ -302,6 +304,13 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   return { entry, element, name, value, fill, buttons: [less, more], refresh };
 }
 
+/** The tick in the rope's own colour, the same as in the 3D view. */
+function ropeTick(rope: string): HTMLElement {
+  const tick = el('span', { class: 'rope-tick', 'aria-hidden': 'true' });
+  tick.style.background = ropeCss(rope) ?? 'var(--console-muted)';
+  return tick;
+}
+
 /** One read-only row of the list a side shows while the captain is away (name and value). */
 function createAwayRow(entry: PanelEntry, side: Side) {
   const id = entry.controlId as ControlId;
@@ -309,10 +318,74 @@ function createAwayRow(entry: PanelEntry, side: Side) {
     part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name),
   ]);
   const value = el('span', { class: 'console-away-value' });
-  const element = el('div', { class: 'console-away-row', 'data-control': id }, [name, value]);
+  const element = el('div', { class: 'console-away-row', 'data-control': id }, [
+    ropeTick(ropeOnSide(entry, side)),
+    name,
+    value,
+  ]);
   return {
     element,
     refresh: (state: AppState) => setText(value, `${Math.round(state.controls[id])} %`),
+  };
+}
+
+/**
+ * What stands beside the clutches until one is chosen: every line of this side that is led to a
+ * clutch or the winch, with how far it is out and whether it is held. A tap chooses it.
+ */
+function createOverview(side: Side, choose: (key: string) => void) {
+  const element = el('div', {
+    class: 'station-overview',
+    'data-testid': `station-overview-${side}`,
+  });
+  let stage = -1;
+  let tiles: { refresh(state: AppState): void }[] = [];
+  const build = (state: AppState) => {
+    stage = state.gennaker.stage;
+    const specs = shownTailSpecs(state.gennaker.stage).filter(
+      (spec) => spec.station === side && spec.controlId !== null,
+    );
+    tiles = [];
+    element.replaceChildren(
+      ...specs.map((spec) => {
+        const id = spec.controlId as ControlId;
+        const range = controlSpec(id);
+        const value = el('span', { class: 'overview-value' });
+        const held = el('span', { class: 'overview-held' });
+        const fill = el('span', { class: 'console-line-fill' });
+        const tile = el(
+          'button',
+          { type: 'button', class: 'overview-tile', 'data-line': spec.key },
+          [
+            ropeTick(spec.ropeId),
+            el('span', { class: 'overview-name' }, [part(spec.ropeId)?.name ?? spec.label]),
+            value,
+            held,
+            el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [fill]),
+          ],
+        );
+        tile.addEventListener('click', () => choose(spec.key));
+        tiles.push({
+          refresh: (now) => {
+            const at = now.controls[id];
+            const open = isOpen(now.realistic, spec);
+            setText(value, `${Math.round(at)} %`);
+            setText(held, spec.clutch ? t(open ? 'real.clutch.open' : 'real.clutch.closed') : '');
+            fill.style.width = `${Math.round(((at - range.min) / (range.max - range.min)) * 100)}%`;
+          },
+        });
+        return tile;
+      }),
+    );
+  };
+  return {
+    element,
+    refresh(state: AppState, shown: boolean) {
+      element.hidden = !shown;
+      if (!shown) return;
+      if (state.gennaker.stage !== stage) build(state);
+      for (const tile of tiles) tile.refresh(state);
+    },
   };
 }
 
@@ -399,6 +472,8 @@ export function createConsoleLines(
     tools.hosts[side] = toolsHost;
     if (tools.lastSide === side) toolsHost.append(tools.tools.element);
   }
+  const overview = createOverview(side, (key) => tools?.tools.select(key));
+  if (wanted) toolsHost.append(overview.element);
   let drawing: StationDrawing | null = null;
   let leadsDrawn = leadsShown(store.getState().gennaker.stage);
   const drawIn = () => {
@@ -445,7 +520,11 @@ export function createConsoleLines(
       drawIn();
     }
     if (here) {
-      drawing?.refresh(state, tools ? tools.tools.selected() : null);
+      const chosen = tools ? tools.tools.selected() : null;
+      drawing?.refresh(state, chosen);
+      const none = chosen === null;
+      station.dataset.empty = String(none);
+      overview.refresh(state, none);
       return;
     }
     buildAway(state);

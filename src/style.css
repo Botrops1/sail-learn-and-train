@@ -434,8 +434,8 @@ html[data-layout='console'] .view-bottom .view-chip:is(:not(.mode-chip), [data-s
 }
 
 html[data-layout='console'] .mini-map {
-  width: 160px;
-  height: 160px;
+  width: var(--mini-map-size, 160px);
+  height: var(--mini-map-size, 160px);
 }
 
 .mini-map[hidden] {
@@ -463,7 +463,7 @@ html[data-layout='stacked'] .view[data-mini-map] .view-bottom {
 }
 
 html[data-layout='console'] .view[data-mini-map] .view-bottom {
-  left: calc(8px + 160px + 8px);
+  left: calc(8px + var(--mini-map-size, 160px) + 8px);
 }
 
 /* Chip menus (camera menu M25, mode menu M27). */
@@ -6016,11 +6016,13 @@ html[data-layout='console'] {
   --console-ok: #4cc38a;
   --console-warn: #f0b429;
   --console-radius: 12px;
-  --console-h: 296px;
+  /* As low as what stands in it allows (`data-console-size`, set by `console.ts`). */
+  --console-h: 240px;
+  --console-pad: 8px;
   /* The sails strip stands in the chip row, so the row is the only thing over the band. */
   --console-inset: var(--console-h);
-  --console-wheel-w: 360px;
-  --console-engine-w: 380px;
+  --console-wheel-w: 350px;
+  --console-engine-w: 370px;
   /* The right column over the 3D view: the step card and the drawer (owner, PR #311). */
   --console-right-w: min(33.333vw, 480px);
 }
@@ -6028,11 +6030,70 @@ html[data-layout='console'] {
 html[data-layout='console'][data-console='narrow'] {
   --console-wheel-w: 280px;
   --console-engine-w: 230px;
+  --console-h: 256px;
+}
+
+html[data-layout='console'][data-console-size='dinghy'] {
+  --console-h: 248px;
+}
+
+html[data-layout='console'][data-console-size='harbour'] {
+  --console-h: 276px;
+}
+
+html[data-layout='console'][data-console-size='real'] {
+  --console-h: 256px;
+}
+
+/* The tabs, the clutches and the tools under each other need the taller band (9.4a). */
+@media (min-height: 720px) {
+  html[data-layout='console'][data-console='narrow']:is(
+      [data-console-size='harbour'],
+      [data-console-size='real']
+    ) {
+    --console-h: 312px;
+  }
+}
+
+/* A large monitor: the lines stand two across, so the plain band is lower still. */
+@media (min-width: 1840px) and (min-height: 720px) {
+  html[data-layout='console'][data-console-size='easy'] {
+    --console-h: 204px;
+    --console-wheel-w: 410px;
+    --console-engine-w: 380px;
+  }
 }
 
 @media (max-height: 719px) {
-  html[data-layout='console'] {
-    --console-h: 256px;
+  html[data-layout='console'][data-console-size] {
+    --console-h: 248px;
+    --console-pad: 6px;
+  }
+
+  html[data-layout='console'][data-console='wide'] {
+    --console-wheel-w: 370px;
+    --console-engine-w: 372px;
+  }
+
+  html[data-layout='console'][data-console='wide'][data-console-size='easy'] {
+    --console-h: 210px;
+  }
+
+  html[data-layout='console'][data-console-size='harbour'] {
+    --console-h: 272px;
+  }
+
+  html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
+    --console-h: 260px;
+    --mini-map-size: 92px;
+  }
+
+  html[data-layout='console'][data-console='wide'][data-console-size='real'] {
+    --console-h: 226px;
+  }
+
+  html[data-layout='console'][data-console-size='dinghy'] {
+    --console-h: 248px;
   }
 
   /* A short band has no room for the explaining lines; the buttons say it themselves. */
@@ -6041,29 +6102,27 @@ html[data-layout='console'][data-console='narrow'] {
     display: none;
   }
 
-  /* The dinghy's Balance card: the buttons say where you sit, so its label goes, and the cards
-     sit closer. */
-  .console[data-boat='dinghy'] #section-body-dinghy {
-    gap: 4px 8px;
-  }
-
   /* The wheel is as small as in a narrow block, so the autopilot's note still fits under it. */
   html[data-layout='console'] .wheel-drawing {
     width: 96px;
     height: 96px;
   }
+}
 
-  html[data-layout='console'] .tiller-drawing {
-    width: 144px;
-    height: 108px;
+/* A low window: a smaller mini-map leaves the menu above it the room for all its buttons. */
+@media (max-height: 799px) {
+  html[data-layout='console'] {
+    --mini-map-size: 120px;
+  }
+}
+
+@media (max-height: 719px) {
+  html[data-layout='console'] {
+    --mini-map-size: 106px;
   }
 
-  .console[data-boat='dinghy'] #section-body-dinghy .place-label {
-    display: none;
-  }
-
-  .console[data-boat='dinghy'] #section-body-dinghy .control {
-    padding: 4px 8px;
+  html[data-layout='console'][data-console-size='harbour'] {
+    --mini-map-size: 84px;
   }
 }
 
@@ -6112,7 +6171,7 @@ html[data-console-off] .console {
   grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   height: 100%;
-  padding: 12px;
+  padding: var(--console-pad);
   border-top: 1px solid var(--console-edge);
   background: var(--console-band);
   backdrop-filter: blur(8px);
@@ -6144,11 +6203,11 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 10px;
+  padding: var(--console-pad) 10px;
   overflow: hidden;
   border: 1px solid var(--console-edge);
   border-radius: var(--console-radius);
-  background: var(--console-block);
+  background: linear-gradient(rgb(30 53 76 / 0.94), rgb(18 36 54 / 0.94));
   color: var(--console-text);
 }
 
@@ -6272,8 +6331,54 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   color: var(--console-muted);
   font-size: 13px;
   font-weight: 600;
+  line-height: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* A low window, and the clutches at any height: the title stands on its side at the left, so the
+   controls get its line. The harbour gear's title is its button. */
+@media (max-height: 719px) {
+  html[data-console='wide']
+    .console:not([data-boat='dinghy'])
+    .console-block:not([data-folded='true'], [data-block='harbour']) {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  html[data-console='wide'] .console:not([data-boat='dinghy']) .console-block > .console-title {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    text-align: right;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+}
+
+html[data-console='wide'][data-console-size='real']
+  .console-block:has(> .console-lines):not([data-folded='true']) {
+  flex-direction: row;
+  gap: 6px;
+}
+
+html[data-console='wide'][data-console-size='real']
+  .console-block:has(> .console-lines)
+  > .console-title {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-align: right;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
 
 /* Sections on dark blocks: the light tokens are redefined, so the old controls read well. */
@@ -6464,9 +6569,9 @@ html[data-layout='console'] .key-cap {
   display: inline-block;
   min-width: 18px;
   padding: 0 4px;
-  border: 1px solid var(--console-edge);
+  border: 0;
   border-radius: 4px;
-  background: rgb(150 190 220 / 0.12);
+  background: rgb(150 190 220 / 0.14);
   color: var(--console-muted);
   font: inherit;
   font-size: 13px;
@@ -6492,7 +6597,7 @@ html[data-layout='console'] .joystick-half .key-cap {
 
 .wheel-row {
   display: flex;
-  gap: 10px;
+  gap: 14px;
   align-items: flex-start;
 }
 
@@ -6572,8 +6677,8 @@ html[data-console='narrow'] .wheel-drawing {
 
 .tiller-drawing {
   display: block;
-  width: 192px;
-  height: 144px;
+  width: 144px;
+  height: 108px;
 }
 
 .tiller-hull {
@@ -6612,9 +6717,18 @@ html[data-console='narrow'] .wheel-drawing {
 .console[data-boat='dinghy'] #section-body-dinghy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px 8px;
+  gap: 4px 8px;
   align-content: start;
   overflow: hidden;
+}
+
+/* The buttons say where you sit, so their label goes, and the cards sit close. */
+.console[data-boat='dinghy'] #section-body-dinghy .place-label {
+  display: none;
+}
+
+.console[data-boat='dinghy'] #section-body-dinghy .control {
+  padding: 4px 8px;
 }
 
 .console[data-boat='dinghy'] #section-body-dinghy > :is(.field, .capsize-locked) {
@@ -6639,7 +6753,8 @@ html[data-console='narrow'] .wheel-drawing {
 }
 
 .wheel-angle {
-  font-size: 15px;
+  white-space: nowrap;
+  font-size: 17px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -6685,8 +6800,93 @@ html[data-console='narrow'] .wheel-main:has(.tiller-grip) {
   align-items: center;
 }
 
+/* No box in the box: the buttons stand on the block itself. */
 .console-wheel .autopilot {
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.autopilot-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 18px;
+}
+
+/* A wide block: while the autopilot steers, its note takes the room under the buttons (what it
+   holds is in the instrument card). Under the wheel it would be cut off. */
+html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) {
+  position: relative;
+  gap: 10px;
+  height: 100%;
+}
+
+html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-main {
+  width: 124px;
+}
+
+html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-note {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 134px;
+  max-width: none;
+  line-height: 15px;
+  text-align: left;
+}
+
+@media (min-width: 1840px) {
+  html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-main {
+    width: 144px;
+  }
+
+  html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-note {
+    left: 154px;
+  }
+}
+
+html[data-console='wide'] .console-wheel:has(.wheel-note:not([hidden])) .autopilot-foot {
+  display: none;
+}
+
+/* A low band has no line for the key and the status. */
+@media (max-height: 719px) {
+  .autopilot-foot {
+    display: none;
+  }
+}
+
+html[data-console='narrow'] .autopilot-foot {
+  display: none;
+}
+
+/* A large monitor: Tack beside the turn buttons, so two rows do. */
+@media (min-width: 1840px) and (min-height: 720px) {
+  html[data-console-size='easy'] .console-wheel .autopilot-turns {
+    flex-wrap: nowrap;
+  }
+
+  html[data-console-size='easy'] .console-wheel .autopilot-tack {
+    flex: 1.4 1 44px;
+  }
+}
+
+.console-slot
+  :is(.autopilot .segment, .joystick-track, .harbour-content .segment, .windlass-button) {
+  border-color: transparent;
+  background: rgb(150 190 220 / 0.12);
+}
+
+.console-slot .autopilot .segment:not(:disabled):hover {
+  background: rgb(150 190 220 / 0.22);
+}
+
+.console-slot .autopilot .segment[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--console-accent);
+  color: #0b1f31;
 }
 
 /* The buttons fit the block's width: the three modes in one row, the four turn buttons (value
@@ -6699,6 +6899,12 @@ html[data-console='narrow'] .wheel-main:has(.tiller-grip) {
 
 .console-wheel .autopilot-modes {
   flex-wrap: nowrap;
+}
+
+/* As wide as their words need ("Ожидание"), together the whole row. */
+.console-wheel .autopilot-modes .segment {
+  flex: 1 1 auto;
+  font-size: 13px;
 }
 
 .console-wheel .autopilot .segment {
@@ -6747,14 +6953,16 @@ html[data-console='narrow'] .console-engine .thrusters-status {
 }
 
 .console-wheel .autopilot-status {
-  margin: 2px 0 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--console-muted);
   font-size: 13px;
 }
 
 .autopilot-key {
   display: inline-flex;
-  margin-top: 2px;
 }
 
 /* The Realistic "away from the helm" layer over the block. */
@@ -6916,7 +7124,8 @@ html[data-console='narrow'] .console-engine .thrusters-status {
 }
 
 .engine-tach .engine-rpm {
-  font-size: 20px;
+  font-size: 24px;
+  line-height: 1.15;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -6998,36 +7207,41 @@ html[data-console='wide'] .engine-thrusters {
 }
 
 .console-lines-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 16px;
   max-height: 100%;
-  padding-top: 4px;
   overflow-y: auto;
 }
 
+/* One line: its rope's colour, name and value over a bar, and two quiet buttons. */
 .console-line {
   position: relative;
   display: grid;
-  flex: none;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
   align-items: center;
   min-height: 44px;
-  padding: 0 4px 0 6px;
   overflow: hidden;
-  border: 1px solid var(--console-edge);
   border-radius: 8px;
 }
 
 .console-line.is-selected {
-  border-color: var(--console-accent);
+  background: rgb(79 179 232 / 0.16);
+}
+
+.rope-tick {
+  flex: none;
+  width: 4px;
+  height: 26px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(238 244 248 / 0.25);
 }
 
 .console-line-name {
   min-width: 44px;
   min-height: 44px;
-  padding: 0;
+  padding: 0 0 8px;
   overflow: hidden;
   border: 0;
   background: none;
@@ -7043,8 +7257,10 @@ html[data-console='wide'] .engine-thrusters {
 
 .console-line-value {
   min-width: 44px;
+  padding-bottom: 8px;
   color: var(--console-text);
   font-size: 16px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -7055,58 +7271,101 @@ html[data-console='wide'] .engine-thrusters {
 }
 
 .console-line-step {
-  position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
+  border-color: transparent;
+  background: rgb(150 190 220 / 0.12);
+  font-size: 18px;
   line-height: 1;
 }
 
-/* The key sits in the button's corner, so the line's name keeps its room. */
+.console-line-step:hover:not(:disabled) {
+  background: rgb(150 190 220 / 0.24);
+}
+
+.console-line-step:active:not(:disabled) {
+  background: var(--console-accent);
+  color: #0b1f31;
+}
+
+/* The key stands beside the sign, small and without a box. */
 html[data-layout='console'] .console-line-step .key-cap {
-  position: absolute;
-  top: 1px;
-  right: 2px;
   min-width: 0;
-  padding: 0 3px;
+  padding: 0;
+  background: none;
   font-size: 11px;
   line-height: 14px;
 }
 
 .console-line-bar {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  background: var(--console-edge);
+  right: 104px;
+  bottom: 5px;
+  left: 12px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(150 190 220 / 0.2);
 }
 
 .console-line-fill {
   display: block;
   height: 100%;
+  border-radius: 3px;
   background: var(--console-accent);
 }
 
 /* A narrow block: the value stands under the name, so the name keeps its room. */
 @container (max-width: 330px) {
   .console-line {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   .console-line-name {
-    padding-bottom: 18px;
+    padding-bottom: 22px;
   }
 
   .console-line-value {
     position: absolute;
-    bottom: 6px;
-    left: 6px;
+    bottom: 12px;
+    left: 12px;
     min-width: 0;
+    padding: 0;
     color: var(--console-muted);
     font-size: 13px;
+    line-height: 14px;
+    pointer-events: none;
+  }
+}
+
+/* Room for two across (a large monitor). */
+@container (min-width: 440px) {
+  .console-lines-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .console-line {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .console-line-name {
+    padding-bottom: 22px;
+  }
+
+  .console-line-value {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    min-width: 0;
+    padding: 0;
+    color: var(--console-muted);
+    font-size: 13px;
+    line-height: 14px;
     pointer-events: none;
   }
 }
@@ -7135,11 +7394,15 @@ html[data-layout='console'] .console-line-step .key-cap {
   align-items: center;
   justify-content: space-between;
   min-height: 30px;
-  border-top: 1px solid var(--console-edge);
   font-size: 14px;
 }
 
+.console-away-row .rope-tick {
+  height: 16px;
+}
+
 .console-away-name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7227,8 +7490,8 @@ html[data-console='narrow']
   flex: none;
   align-self: flex-start;
   height: 100%;
-  max-height: 232px;
-  aspect-ratio: 360 / 244;
+  max-height: 222px;
+  aspect-ratio: 360 / 208;
 }
 
 .console-station-stage .station-wrap {
@@ -7251,6 +7514,103 @@ html[data-console='narrow']
   min-width: 0;
   overflow-y: auto;
   container-type: inline-size;
+}
+
+/* Until a clutch is chosen: this side's lines, how far each is out and whether it is held. */
+.console-station[data-empty='true'] .console-station-tools {
+  display: flex;
+  flex-direction: column;
+}
+
+.console-station[data-empty='true'] .console-tools {
+  flex: none;
+}
+
+.station-overview {
+  display: grid;
+  flex: 1 1 0;
+  order: 1;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.station-overview[hidden] {
+  display: none;
+}
+
+.overview-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: center;
+  min-height: 56px;
+  padding: 4px 10px 12px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(150 190 220 / 0.12);
+  color: var(--console-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.overview-tile:hover {
+  background: rgb(150 190 220 / 0.22);
+}
+
+.overview-tile:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.overview-tile .rope-tick {
+  grid-row: 1 / span 2;
+}
+
+/* A low window: three rows of tiles beside the drawing, each still a finger high. */
+@media (max-height: 719px) {
+  .station-overview {
+    gap: 4px;
+  }
+
+  .overview-tile {
+    min-height: 46px;
+    padding: 2px 10px 9px 8px;
+    line-height: 17px;
+  }
+
+  .overview-tile .console-line-bar {
+    bottom: 4px;
+  }
+}
+
+.overview-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-held {
+  grid-column: 2 / -1;
+  color: var(--console-muted);
+  font-size: 13px;
+  line-height: 14px;
+}
+
+.overview-tile .console-line-bar {
+  right: 10px;
+  left: 20px;
 }
 
 /* Room beside the drawing (a wide console): the line's strip and the winch handle stand side by side,
@@ -7391,9 +7751,9 @@ html[data-console='narrow']
   pointer-events: none;
 }
 
-/* Drawn at 16 units so it reaches 13 px or more on screen (the a11y audit). */
+/* A little larger than the names: it changes while you wind. */
 .station-compact .cc-turns {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .station-compact .cc-slot {
@@ -7507,13 +7867,6 @@ html[data-console='narrow'] .console[data-folded='true']:not([data-boat='dinghy'
   grid-template-columns:
     [port] minmax(0, 1fr) [wheel] 46px [engine] 46px
     [starboard] 0 [harbour] var(--console-harbour-w);
-}
-
-/* The tabs need the taller band (9.4a). */
-@media (min-height: 720px) {
-  html[data-layout='console'][data-console='narrow'] {
-    --console-h: 320px;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -8255,4 +8608,98 @@ html[data-layout='console'] .captain-bubble {
   top: calc(var(--tail-at) - 9px);
   right: -9px;
   border-width: 1px 1px 0 0;
+}
+
+/*
+ * One look on the console: what floats over the 3D view is dark like the band and the menu, by
+ * redefining the light tokens. The cards and the drawer, which are for reading, stay light.
+ */
+html[data-layout='console']
+  :is(
+    .instrument-strip,
+    .view-chip,
+    .alert-chip,
+    .time-bar,
+    .map-wind-box,
+    .map-orient-group,
+    .map-scale,
+    .map-hint,
+    .map-pick,
+    .map-recentre,
+    .map-zoom
+  ) {
+  --text: var(--console-text);
+  --muted: var(--console-muted);
+  --line: var(--console-edge);
+  --accent: var(--console-accent);
+  --accent-soft: rgb(79 179 232 / 0.24);
+  border-color: var(--console-edge);
+  background: rgb(18 36 54 / 0.9);
+  color: var(--console-text);
+}
+
+html[data-layout='console']
+  .view[data-map]
+  :is(
+    .map-wind-box,
+    .map-orient-group,
+    .map-scale,
+    .map-hint,
+    .map-pick,
+    .map-recentre,
+    .map-zoom
+  ):not([hidden]) {
+  background: rgb(18 36 54 / 0.9);
+  color: var(--console-text);
+}
+
+html[data-layout='console']
+  :is(.view-chip, .map-zoom, .map-pick, .map-recentre):hover:not(:disabled) {
+  background: rgb(34 60 84 / 0.95);
+}
+
+html[data-layout='console'] :is(.map-orient, .map-pick)[aria-pressed='true'],
+html[data-layout='console'] .strip-auto,
+html[data-layout='console'] .strip-engine {
+  color: #0b1f31;
+}
+
+html[data-layout='console'] .map-orient[aria-pressed='true'],
+html[data-layout='console'] .view[data-map] .map-pick[aria-pressed='true']:not([hidden]) {
+  background: var(--console-accent);
+  color: #0b1f31;
+}
+
+html[data-layout='console'] .strip-depth.is-shallow {
+  color: #ff9aa5;
+}
+
+html[data-layout='console'] .conditions-speed {
+  background: rgb(18 36 54 / 0.85);
+}
+
+html[data-layout='console'] :is(.instrument-strip .instrument-ring, .map-wind-ring) {
+  fill: rgb(150 190 220 / 0.12);
+  stroke: rgb(150 190 220 / 0.5);
+}
+
+html[data-layout='console'] .pause-button:disabled {
+  opacity: 0.6;
+}
+
+html[data-layout='console'] .time-open[aria-expanded='true'] {
+  background: rgb(150 190 220 / 0.18);
+}
+
+/* Attention keeps its colours when something is new. */
+html[data-layout='console'] .alert-chip[data-new='warning'] {
+  border-color: #b85c00;
+  background: #fff3e0;
+  color: #6b3a00;
+}
+
+html[data-layout='console'] .alert-chip[data-new='danger'] {
+  border-color: #c8102e;
+  background: #c8102e;
+  color: #ffffff;
 }
