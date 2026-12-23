@@ -16,6 +16,7 @@ import {
 } from '../scripts/ci-plan.mjs';
 import { M130_SCENES } from '../scripts/shots-m130.mjs';
 import { M131_SCENES } from '../scripts/shots-m131.mjs';
+import { M132_SCENES } from '../scripts/shots-m132.mjs';
 
 const shotsSource = readFileSync('scripts/shots.mjs', 'utf8');
 const times = JSON.parse(readFileSync('.github/ci-times.json', 'utf8')) as Record<string, number>;
@@ -86,7 +87,7 @@ describe('liveGroupNames', () => {
 
 describe('the pictures CI takes (SHOTS_SIZES=phone: one size per scene)', () => {
   it('Sail to a goal is not for a phone: its scenes run at the foldable size, not at phone size', () => {
-    for (const scene of [...M130_SCENES, ...M131_SCENES]) {
+    for (const scene of [...M130_SCENES, ...M131_SCENES, ...M132_SCENES]) {
       expect(scene.ciSize, scene.name).toBe('foldable-820x1000');
       expect(scene.viewports, scene.name).toContain(scene.ciSize);
       expect(scene.viewports.join(), scene.name).not.toContain('phone');
