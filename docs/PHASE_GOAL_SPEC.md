@@ -742,6 +742,15 @@ Scenes (2.1): `goal-aci` `?ar=trogir&pl=aci&go=necujam`, `goal-necujam-map` `?ar
 
 `tests/goal.test.ts`, *land in the way: no way, and she finds one once the line is clear*: a way round is now found, so its first half goes; keep a case of no way at all with a goal on land set by hand. No browser check names `noWay`.
 
+### 8.8a Decided in the M132 PR (recommended; merging accepts it)
+
+- **Never across a spit of land.** The nearest open cell (8.3 step 2) counts only with clear water between it and the point (5 m from land at the start, `tightClearM` at the goal), and in the `tightClearM` search the middle of a step is tested too. As first specified, about 1 in 20 ways between random points near the shore crossed land. In a few narrow creeks he now says there is no way.
+- **No way: she looks again only 200 m further on** (`triedAt`), not every 5 s: a search without a result takes up to 1.3 s and stopped the picture.
+- **In a calm or narrow water the engine comes before `irons` and `fallOff`** (rows 3 and 4 also need `motor` to be false): with the bow in the wind and no wind to speak of, he would have waited for the sails.
+- **`mainAway` with land close to windward** keeps her on her way (`steer: want`) instead of turning her to the wind.
+- **Tied up, he begins with the lines** also while paused: `tiedGoal` words the advice again once the lines are on.
+- **The sails in the real area** are in `tests/captainAdviceReal.test.ts`, so that they run beside the other tests.
+
 ### 8.9 Done when / not in this milestone
 
 Done when 8.6, 8.7 and `npm run check` pass and the checklist works. Not here: step-by-step advice out of the made-up marina (the exercise *Turning in her own length* teaches it), other boats, the buoyed side of a channel (the way keeps clear of land and rocks but does not know port and starboard marks: say so under Known limitations), wind shadow.
