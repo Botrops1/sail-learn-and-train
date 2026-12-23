@@ -1186,6 +1186,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | harbour.fenders.status.in | Fenders in the locker. | Fender im Schapp. |
 | harbour.fenders.status.out | Fenders over the side: {count}. | Fender außenbords: {count}. |
 | harbour.fenders.status.lost | Lost while sailing: {count}. | Beim Segeln verloren: {count}. |
+| harbour.parts | The boat from above: choose a line or the anchor | Das Boot von oben: eine Leine oder den Anker wählen |
+| harbour.next | next step | nächster Schritt |
+| harbour.help | About the harbour gear | Über die Hafenausrüstung |
 | place.label | Place | Ort |
 | place.open | Open water | Offenes Wasser |
 | place.marina | Marina | Marina |
@@ -1262,6 +1265,18 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | mooring.anchorShore | Anchor ahead, shore line astern: she cannot swing. Keep the shore line tight enough that the stern stays clear of the rocks. | Anker voraus, Landleine achtern: Das Boot kann nicht schwojen. Halten Sie die Landleine so stramm, dass das Heck frei von den Felsen bleibt. |
 | lines.fouled | A line is caught in the propeller. The engine has stopped. | Eine Leine ist in den Propeller geraten. Der Motor ist ausgegangen. |
 | lines.clearProp | Clear the propeller (a diver frees it) | Propeller frei machen (ein Taucher befreit ihn) |
+| lines.short.sp | Port | Backbord |
+| lines.short.ss | Starboard | Steuerb. |
+| lines.short.ll | Lazy | Lazy |
+| lines.short.bl | Buoy | Boje |
+| lines.short.sl | Shore | Land |
+| lines.gauge.slack | slack | lose |
+| lines.gauge.holding | holding | hält |
+| lines.gauge.tight | tight | stramm |
+| lines.gauge.label | Pull on the line | Zug auf der Leine |
+| lines.to.quay | {m} m to the quay | {m} m bis zum Kai |
+| lines.to.buoy | {m} m to the buoy | {m} m bis zur Boje |
+| lines.to.shore | {m} m to the shore | {m} m bis zum Ufer |
 | side.port.gen | port | Backbord |
 | side.starboard.gen | starboard | Steuerbord |
 | thrusters.label | Thrusters | Strahlruder |
@@ -1310,6 +1325,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Lassen Sie {m} m mehr aus (die Regeln verlangen {need} m). |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Ankeralarm: Der Anker schleift. |
 | anchor.silence | OK | OK |
+| anchor.enoughAt | enough at {m} m | genug ab {m} m |
+| anchor.tooDeep | too deep here | hier zu tief |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Zum Ankern: In den Wind drehen und stoppen, die Kette auslaufen lassen, während das Boot zurücksetzt, bis die Prüfung „genug“ meldet (Vorlauf: ausgelaufene Kette zur Tiefe; mindestens 4 × die Tiefe plus die Höhe des Beschlags oder 3 Bootslängen, je nachdem, was größer ist), dann einige Sekunden sanft achtern (ein Drittel) geben, damit der Anker sich eingräbt. Sand und Schlick halten gut, Seegras und Fels schlecht. |
 | exercise.bar.aria | Controls for this step | Bedienung für diesen Schritt |
 | exercise.bar.label | This step | Dieser Schritt |

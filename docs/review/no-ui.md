@@ -1186,6 +1186,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | harbour.fenders.status.in | Fenders in the locker. | Fendere i skapet. |
 | harbour.fenders.status.out | Fenders over the side: {count}. | Fendere over siden: {count}. |
 | harbour.fenders.status.lost | Lost while sailing: {count}. | Mistet under seiling: {count}. |
+| harbour.parts | The boat from above: choose a line or the anchor | Båten ovenfra: velg en line eller ankeret |
+| harbour.next | next step | neste steg |
+| harbour.help | About the harbour gear | Om havneutstyret |
 | place.label | Place | Sted |
 | place.open | Open water | Åpent vann |
 | place.marina | Marina | Marina |
@@ -1262,6 +1265,18 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | mooring.anchorShore | Anchor ahead, shore line astern: she cannot swing. Keep the shore line tight enough that the stern stays clear of the rocks. | Anker foran, landfeste akter: båten kan ikke svinge. Hold landfestet stramt nok til at hekken holder seg klar av fjellet. |
 | lines.fouled | A line is caught in the propeller. The engine has stopped. | En line har satt seg fast i propellen. Motoren har stoppet. |
 | lines.clearProp | Clear the propeller (a diver frees it) | Frigjør propellen (en dykker løser den) |
+| lines.short.sp | Port | Babord |
+| lines.short.ss | Starboard | Styrbord |
+| lines.short.ll | Lazy | Lazyline |
+| lines.short.bl | Buoy | Bøye |
+| lines.short.sl | Shore | Land |
+| lines.gauge.slack | slack | slakk |
+| lines.gauge.holding | holding | holder |
+| lines.gauge.tight | tight | stram |
+| lines.gauge.label | Pull on the line | Drag i linen |
+| lines.to.quay | {m} m to the quay | {m} m til kaien |
+| lines.to.buoy | {m} m to the buoy | {m} m til bøyen |
+| lines.to.shore | {m} m to the shore | {m} m til land |
 | side.port.gen | port | babord |
 | side.starboard.gen | starboard | styrbord |
 | thrusters.label | Thrusters | Thrustere |
@@ -1310,6 +1325,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Fire ut {m} m til (reglene krever {need} m). |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Ankeralarm: ankeret dreger. |
 | anchor.silence | OK | OK |
+| anchor.enoughAt | enough at {m} m | nok fra {m} m |
+| anchor.tooDeep | too deep here | for dypt her |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | For å ankre: gå opp mot vinden og stopp, fire ut kjettingen mens båten driver bakover til kontrollen sier nok (kjettingforhold: kjetting ute mot dybden; minst 4 × dybden pluss høyden på rullen, eller 3 båtlengder, det som er mest), gå så forsiktig akterover (en tredjedel) i noen sekunder for å grave ankeret ned. Sand og leire holder godt, tang og fjell dårlig. |
 | exercise.bar.aria | Controls for this step | Kontroller for dette steget |
 | exercise.bar.label | This step | Dette steget |
