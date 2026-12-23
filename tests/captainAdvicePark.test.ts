@@ -27,6 +27,7 @@ describe('parked at anchor by the captain’s advice', () => {
     const r = sailToGoal(`${BAY}&wd=${wd}&ws=${ws}`, 'bay-anchor', { maxS, readS: 1.5 });
     expectParked(r);
     expect(r.state.anchor.phase).toBe('set');
+    expect(r.ids.anchorDown).toBeLessThanOrEqual(2);
     expect(r.state.engine.leverPct).toBe(0);
   });
 
@@ -133,6 +134,9 @@ describe('the parking rules, one by one', () => {
       id: 'anchorDown',
       act: { lever: 0, rudder: 0, windlass: 'down' },
     });
+    const asked = { ...memo, last: 'anchorDown' };
+    expect(say({ memo: asked, boat: { speedMps: 0.22 } }).id).toBe('anchorDown');
+    expect(say({ memo, boat: { speedMps: 0.22 } }).id).toBe('stop');
     const buoy = { go: 'bay-buoy' as const, memo };
     expect(say({ ...buoy, boat: { speedMps: 0.1, swayMps: 0.29 } }).params.how).toBe('wait');
     expect(say({ ...buoy, boat: { speedMps: 0.2 } })).toMatchObject({

@@ -54,7 +54,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
   "parkM": 450, "parkLeaveM": 800, "gates": [[90, 0], [45, 0], [90, 30], [90, -30], [45, 30], [45, -30]], "gateClearM": 50, "maxChainM": 68,
   "park": {
     "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
-    "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 },
+    "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 }, "anchorKeepMps": 0.25,
     "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
     "digLeverPct": -40, "digS": 12, "turnRoomM": 100
   }
@@ -856,6 +856,7 @@ Tests and scenes of M130–M132 that sail to an `anchor` or `buoy` goal by id an
 - **Parking begins only when the way to the gate lies open** (straight, 40 m from land), not 450 m off as the crow flies: behind the bay's headlands he sent her straight across the land. Drifted behind land while the sails are rolled away, she is led round it to the gate (`around`, looked at every 2 s).
 - **Near land she is not turned into the wind** to roll the mainsail away: with less than 100 m of clear water round her (`turnRoomM`) it is rolled away on the way she goes, as in M132. Turning back she had touched the shore.
 - **On the last 8 m he asks for astern sooner** (from 0.28 instead of 0.45 m/s; third column of `approach`): in a calm no wind slows her, and she ran past the buoy again and again.
+- **Once he has asked for the anchor he stays with it** up to 0.25 m/s (`anchorKeepMps`); at one threshold the text jumped between *stop* and *anchorDown*.
 - **Lying at the goal's own place is no reason to cast off.** A link opened with the anchor down there, or on the goal's buoy, goes on parking (a dug-in anchor counts as dug in); `tied` is for any other goal. Choosing a parking goal from less than 50 m away is allowed.
 - **The parking sails** in the made-up bay are in `tests/captainAdvicePark.test.ts`, those in the real bays in `tests/captainAdviceReal.test.ts`.
 

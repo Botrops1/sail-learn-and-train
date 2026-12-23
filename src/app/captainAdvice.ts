@@ -405,7 +405,8 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
   if (g.memo.stop) {
     const twa = wrap180(s.wind.dirDeg - s.boat.headingDeg);
     const moving = kind === 'buoy' ? Math.hypot(v, swayMps) : Math.abs(v);
-    if (moving > P.stopSpeedMps[kind]) {
+    const limit = g.memo.last === 'anchorDown' ? P.anchorKeepMps : P.stopSpeedMps[kind];
+    if (moving > limit) {
       const lever = v > 0.12 ? P.stopLeverPct : v < -0.12 ? P.slowLeverPct : 0;
       const how = lever > 0 ? 'ahead' : lever < 0 ? 'astern' : 'wait';
       const bow = Math.abs(twa) > 4 ? signOf(twa) : 0;
