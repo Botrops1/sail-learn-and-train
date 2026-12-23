@@ -1327,3 +1327,25 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](../PHASE_REAL_AREA_SPEC.md
 - [ ] Edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=19200&pn=-5000&hdg=90&eng=1&lv=100&ws=0 — motoring east off Split: a notice "Near the edge of the map" at once, then within about a minute "Edge of the map: the boat stops here. Turn back.": the boat stops there; turn back and it moves again.
 - [ ] Map edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the map's edge is a dashed red line.
 - [ ] Whole area: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — sail freely from Trogir to the Split channel: land, depth, buoys and the maps all agree. Reply on the PR to sign off the real area.
+
+#### M130: A goal and the dotted line
+
+- [ ] Against the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — yellow dots on the water ahead of the bow: turn the view with a finger to look past her bow, or see the whole zigzag on the mini-map. Open the Mode tab: Sail to says how far it is and how many turns.
+- [ ] With the wind from the side: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=90&ws=12&hdg=10&go=sea — one straight dotted line to the flag.
+- [ ] Choose from the list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50 — Mode tab, Sail to: tap Out at sea, south-east. The flag and the line appear; Stop sailing there takes them away.
+- [ ] Choose on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&cam=map — tap Zoom out three times, Sail here…, then the water: the goal stands there. Slide the map with one finger; Back to the boat brings her back.
+- [ ] Too close to land: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&cam=map — tap Zoom out three times, Sail here…, then the land: it says to tap open water.
+- [ ] Turn the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — in Conditions turn the wind by about 40°: after about half a minute the line is drawn again.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the flag, but no dotted line until you tick Show the way.
+- [ ] On a computer: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun — Sail to in the menu opens the list with the Trogir goals.
+
+#### M131: The captain's advice
+
+- [ ] He talks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — a speech bubble beside the captain says what to do and why. Do what he says until he says Good.
+- [ ] Tack: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — follow him at time ×4 to the first Tack: turn the bow through the wind as he says; then he is content again.
+- [ ] Strong wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=60&ws=22&hdg=0&go=sea — he first asks for less sail: the mainsail, then the jib.
+- [ ] Before a gybe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=180&ws=12&hdg=40&go=sea — after a while he asks for the main sheet in, and only then to turn the stern through the wind.
+- [ ] At the wheel: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=helm — the bubble stands at the top, and covers no button.
+- [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Drag the view round: the bubble follows him.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the same advice without per cent.
+- [ ] Off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&ca=0 — no bubble; Sail to has the switch Advice from the captain.

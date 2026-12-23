@@ -1,28 +1,21 @@
 // M130 (A goal and the dotted line, PHASE_GOAL_SPEC 6.9): the section Sail to, choosing a goal on
 // the map, sliding the map, and the dots and flag in 3D. The way, its steps, the link's rules and
-// the texts are unit tests (tests/route.test.ts, tests/goal.test.ts).
+// the texts are unit tests (tests/route.test.ts, tests/goal.test.ts). Sailing to a goal is for a
+// computer, a tablet held sideways and an unfolded foldable (PHASE_GOAL_SPEC 2): the finger checks
+// run at the foldable's size, and CI takes the pictures there (`ciSize`), not at phone size.
 import path from 'node:path';
-import { setMode, setSheet, showSection, waitForLink } from './ui.mjs';
+import { setMode, showSection, waitForLink } from './ui.mjs';
 
 const UPWIND = '?wd=0&ws=12&hdg=50';
-const PHONE = 'phone-390x844';
+const FOLD = 'foldable-820x1000';
 const WIDE = 'desktop-1440x900';
 
 export const M130_SCENES = [
-  { name: 'goal-upwind', query: `${UPWIND}&go=sea`, viewports: [PHONE, WIDE] },
-  { name: 'goal-map', query: `${UPWIND}&go=sea&cam=map`, viewports: [PHONE, WIDE] },
-  {
-    name: 'goal-trogir-map',
-    query: '?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun&cam=map',
-    viewports: [PHONE],
-  },
-  {
-    name: 'goal-panel',
-    query: `${UPWIND}&go=sea`,
-    section: 'goal',
-    viewports: [PHONE, WIDE],
-  },
-];
+  { name: 'goal-upwind', query: `${UPWIND}&go=sea` },
+  { name: 'goal-map', query: `${UPWIND}&go=sea&cam=map` },
+  { name: 'goal-trogir-map', query: '?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun&cam=map' },
+  { name: 'goal-panel', query: `${UPWIND}&go=sea`, section: 'goal' },
+].map((scene) => ({ ...scene, viewports: [FOLD, WIDE], ciSize: FOLD }));
 
 /** A one-finger slide on the map, as the touch screen sends it. */
 async function slideMap(page, from, dx, dy) {
@@ -47,22 +40,18 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M130 ${what}: ${detail}`);
     console.log(`live M130 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports.find((v) => v.name === PHONE) ?? viewports[0];
+  const fold = viewports.find((v) => v.name === FOLD) ?? viewports[0];
   const wide = viewports.find((v) => v.name === WIDE) ?? viewports[0];
   const shot = (page, name) =>
     page.screenshot({ path: path.join(outDir, `${prefix}live-m130-${name}.png`) });
 
-  // 1, 2 and 5. The list on the Mode tab, the way off and on, Realistic, and stop.
+  // 1, 2 and 5. The list in the drawer, the way off and on, Realistic, and stop.
   {
-    const { context, page } = await openPage(phone, 'm130 list', `${UPWIND}&debug=1`);
+    const { context, page } = await openPage(fold, 'm130 list', `${UPWIND}&debug=1`);
     const status = page.getByTestId('goal-status');
     const drawn = () => page.evaluate(() => window.__sailDebug.goalWay());
-    await page.getByTestId('panel-tab-mode').tap();
-    check(
-      'under the mode picker, open',
-      (await page.getByTestId('controls-choices').isVisible()) && (await status.isVisible()),
-      await status.innerText(),
-    );
+    await page.getByTestId('menu-goal').tap();
+    check('a finger on the menu opens it', await status.isVisible(), await status.innerText());
     await page.getByTestId('goal-sea').scrollIntoViewIfNeeded();
     await page.getByTestId('goal-sea').tap();
     await waitForLink(page, ['go=sea']);
@@ -85,7 +74,7 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
     await waitForLink(page, ['go=sea'], ['wy=']);
     await setMode(page, 'realistic');
     await page.waitForTimeout(300);
-    await page.getByTestId('panel-tab-mode').tap();
+    await showSection(page, 'goal');
     check(
       'Realistic: the goal stays, the way is off until it is ticked',
       !(await page.getByTestId('goal-show-way').isChecked()) &&
@@ -107,14 +96,13 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
 
   // 3 and 4. Choose on the map, and slide it.
   {
-    const { context, page } = await openPage(phone, 'm130 map', `${UPWIND}&debug=1`);
-    await page.getByTestId('panel-tab-mode').tap();
+    const { context, page } = await openPage(fold, 'm130 map', `${UPWIND}&debug=1`);
+    await page.getByTestId('menu-goal').tap();
     await page.getByTestId('goal-map').scrollIntoViewIfNeeded();
     await page.getByTestId('goal-map').tap();
     const pick = page.getByTestId('map-goal-pick');
     const hint = page.getByTestId('map-hint');
     await pick.waitFor({ state: 'visible' });
-    await setSheet(page, 'peek');
     check(
       'Choose on the map opens the map, picking',
       (await pick.getAttribute('aria-pressed')) === 'true' &&
@@ -161,8 +149,7 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm130 land', '?pl=bay&cam=map&debug=1');
-    await setSheet(page, 'peek');
+    const { context, page } = await openPage(fold, 'm130 land', '?pl=bay&cam=map&debug=1');
     await zoomOut(page, 3);
     await page.getByTestId('map-goal-pick').tap();
     const boat = await boatAt(page);

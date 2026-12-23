@@ -13,9 +13,9 @@ const TABLET = { name: 'tablet-1180x820', width: 1180, height: 820 };
 const viewports = [FOLDABLE, WIDE];
 
 export const M131_SCENES = [
-  { name: 'captain-tack', query: UPWIND, viewports },
-  { name: 'captain-helm', query: `${UPWIND}&cam=helm`, viewports },
-  { name: 'captain-map', query: `${UPWIND}&cam=map`, viewports },
+  { name: 'captain-tack', query: UPWIND, viewports, ciSize: FOLDABLE },
+  { name: 'captain-helm', query: `${UPWIND}&cam=helm`, viewports, ciSize: FOLDABLE },
+  { name: 'captain-map', query: `${UPWIND}&cam=map`, viewports, ciSize: FOLDABLE },
 ];
 
 /** The controls the bubble may not touch, by their shown boxes. */
