@@ -362,9 +362,11 @@ export function parseUrlState(
       ? berthed
       : lines.length === 0 && anchor === ANCHOR_STOWED
         ? state
-        : lines.length === 0
-          ? { ...state, anchor }
-          : withTiedGoal({ ...state, anchor, lines: { ...NO_LINES, lines } });
+        : withTiedGoal({
+            ...state,
+            anchor,
+            lines: lines.length === 0 ? state.lines : { ...NO_LINES, lines },
+          });
   // A time-lapse `tx` opened at ×1 above (nothing held her yet): now that the anchor and the lines
   // are attached it applies where `timeLapseAvailable` holds (M95).
   return timeScale !== undefined &&

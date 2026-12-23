@@ -53,6 +53,20 @@ describe('round land by the captain’s advice', () => {
   });
 }, 60_000);
 
+describe('parked at anchor in a real bay by the captain’s advice', () => {
+  it.each([
+    ['saldun', 'pe=300&pn=-1300', 90, 12, 750],
+    ['saldun', 'pe=300&pn=-1300', 0, 3, 900],
+    ['necujam', 'pe=6500&pn=-13000', -45, 20, 950],
+  ])('%s from %s, wind from %i°, %i kn', (goal, place, wd, ws, maxS) => {
+    const link = `?ar=trogir&pl=trogir&${place}&hdg=180&${SAILS_SET}&wd=${wd}&ws=${ws}`;
+    const r = sailToGoal(link, goal, { maxS, readS: 1.5 });
+    expectSafe(r);
+    expect(r.state.goal?.advice?.id).toBe('parked');
+    expect(r.state.harbour.place).toBe(goal);
+  });
+}, 60_000);
+
 describe('out of the Trogir marina by the captain’s advice', () => {
   it('the way: point by point under engine, then round land; a passed point is dropped', () => {
     const s = parseUrlState('?ar=trogir&pl=aci&go=saldun');

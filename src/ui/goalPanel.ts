@@ -31,6 +31,7 @@ export function goalStatus(state: AppState): string {
   if (goal.done) return t('goal.status.done', { name });
   if (goal.legs.length === 0) return t('goal.status.noWay');
   const distance = goalDistance(distanceTo(state, goal.target));
+  if (goal.memo.park) return t('goal.status.park', { name, distance });
   const turns = turnsLeft(goal);
   return turns === 0
     ? t('goal.status.straight', { name, distance })

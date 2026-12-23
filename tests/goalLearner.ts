@@ -20,6 +20,8 @@ export interface SailResult {
   ids: Record<string, number>;
   /** The ids in the order they were given. */
   order: string[];
+  /** The state when each id was first given. */
+  firstAt: Record<string, AppState>;
   maxHeelDeg: number;
   /** Seconds the "too much sail" time ran over 2 s. */
   overpoweredS: number;
@@ -32,7 +34,7 @@ const DT = 0.1;
 /** How fast a hand moves a control, % (or degrees of rudder) per step. */
 const HAND_PER_STEP = 2.5;
 
-/** The engine, its lever, the lines, the fenders and the thrusters, each at once. */
+/** The engine, its lever, the lines, the fenders, the windlass and the thrusters, each at once. */
 function harbourActs(state: AppState, act: AdviceAct): AppState {
   let s = state;
   if (act.engine) s = reduce(s, { type: 'engine', command: act.engine });
@@ -41,6 +43,9 @@ function harbourActs(state: AppState, act: AdviceAct): AppState {
   }
   if (act.letGo) s = reduce(s, { type: 'line', code: act.letGo, command: 'letGo' });
   if (act.fenders !== undefined) s = reduce(s, { type: 'setFenders', out: act.fenders });
+  if (act.take) s = reduce(s, { type: 'line', code: act.take, command: 'take' });
+  if (act.silence) s = reduce(s, { type: 'silenceAnchorAlarm' });
+  s = reduce(s, { type: 'windlass', motion: act.windlass ?? 'off' });
   s = reduce(s, { type: 'thruster', which: 'bow', dir: act.bow ?? 0 });
   return reduce(s, { type: 'thruster', which: 'stern', dir: act.stern ?? 0 });
 }
@@ -56,7 +61,11 @@ export function sailToGoal(
   });
   if (!s.goal) throw new Error(`The goal ${String(target)} was refused`);
   const planM = s.goal.legs.reduce((sum, l) => sum + distance(l.from, l.to), 0);
-  const result = { ids: {} as Record<string, number>, order: [] as string[] };
+  const result = {
+    ids: {} as Record<string, number>,
+    order: [] as string[],
+    firstAt: {} as Record<string, AppState>,
+  };
   let maxHeelDeg = 0;
   let minDepthM = Infinity;
   let overpoweredS = 0;
@@ -73,6 +82,7 @@ export function sailToGoal(
       since = seconds;
       result.ids[id] = (result.ids[id] ?? 0) + 1;
       result.order.push(id);
+      result.firstAt[id] ??= s;
     }
     if (advice && seconds - since >= readS - 1e-9) {
       const { act } = advice;

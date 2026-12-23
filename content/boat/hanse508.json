@@ -2231,8 +2231,8 @@
     "park": {
       "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
       "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 },
-      "approach": [[50, 1.2], [20, 0.7], [8, 0.4], [0, 0.2]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
-      "digLeverPct": -40, "digS": 12
+      "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
+      "digLeverPct": -40, "digS": 12, "turnRoomM": 100
     }
   }
 }
