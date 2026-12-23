@@ -7,6 +7,7 @@ import { atLineStation, realisticLines } from './consoleLines';
 import { el } from './dom';
 import { t } from './i18n';
 import { sailsStatus } from './sailsPanel';
+import { setText } from './stepper';
 import type { LayoutShell } from './layout';
 import type { BlockId } from './modes';
 
@@ -27,6 +28,8 @@ export const BLOCK_IDS: readonly BlockId[] = [
  * the station card needs about 620 px, and the two side blocks of a wider window than this have it.
  */
 export const FOLD_BELOW_PX = 2040;
+/** Under this width the unfolded harbour gear folds the sail ropes to strips (PHASE_CONSOLE_SPEC 15). */
+export const HARBOUR_FOLD_BELOW_PX = 2300;
 
 /**
  * How much room the band needs (`data-console-size` on <html>; the CSS gives each its height): the
@@ -79,6 +82,14 @@ export function markTargets(root: ParentNode, targets: readonly ConsoleTarget[])
   }
 }
 
+/** The word on each block's strip while it is folded. */
+const FOLD_NAMES = {
+  port: 'lines.port',
+  wheel: 'wheel.title',
+  engine: 'engine.title',
+  starboard: 'lines.starboard',
+} as const;
+
 /** The harbour block's targets (11.4: a folded block unfolds for them). */
 const HARBOUR_TARGET = /^(fenders|windlass|line:.+)$/;
 /** The station a clutch or winch target is at, or null. */
@@ -94,14 +105,15 @@ export interface ConsoleView {
   /** The top of the band, for the camera (CSS px, window). The sails strip stands in the chip row. */
   top(): number;
   /** The harbour block (M122): unfolded or folded; not stored, folded at every page load. */
-  setHarbourOpen(open: boolean): void;
+  /** `part`: the anchor's controls first (a link to the Anchor section). */
+  setHarbourOpen(open: boolean, part?: 'anchor'): void;
   harbourOpen(): boolean;
   /** The band in sight or hidden, for a view of the yacht in the whole window; not stored. */
   setShown(on: boolean): void;
   shown(): boolean;
   onShownChange(fn: () => void): void;
   /** Called after every fold or unfold. */
-  onHarbourChange(fn: () => void): void;
+  onHarbourChange(fn: (part?: 'anchor') => void): void;
 }
 
 /**
@@ -220,24 +232,22 @@ export function createConsole(
   // the CSS reads for the column's width; a hidden slot (no harbour on the boat) is `none`.
   const harbourSlot = slots.get('harbour') as HTMLElement;
   let harbourIsOpen = false;
-  const harbourListeners: (() => void)[] = [];
-  const setHarbourOpen = (open: boolean) => {
-    if (harbourIsOpen === open) return;
+  const harbourListeners: ((part?: 'anchor') => void)[] = [];
+  const setHarbourOpen = (open: boolean, part?: 'anchor') => {
+    if (harbourIsOpen === open && !part) return;
     harbourIsOpen = open;
     syncHarbour();
-    for (const fn of harbourListeners) fn();
+    for (const fn of harbourListeners) fn(part);
   };
 
   // Strips. Wheel and Engine fold while the captain is at Port or Starboard in Realistic (9.4a):
   // the room goes to the station card; a tap walks back to the helm. The unfolded harbour gear
-  // also folds the other blocks where they do not fit beside it (owner, after M122): Wheel and
-  // Engine under FOLD_BELOW_PX, and on a narrow console the line card too, so the harbour gear
-  // takes the band. A tap on any strip then folds the harbour gear again.
+  // folds the sail ropes instead (PHASE_CONSOLE_SPEC 15), under HARBOUR_FOLD_BELOW_PX: the wheel, the engine
+  // and the thrusters are what she is parked with. A tap on a strip folds the harbour gear again.
   const folds: { id: BlockId; slot: HTMLElement; button: HTMLButtonElement }[] = [];
-  for (const id of ['port', 'wheel', 'engine'] as const) {
+  for (const id of ['port', 'wheel', 'engine', 'starboard'] as const) {
     const slot = slots.get(id) as HTMLElement;
-    const name =
-      id === 'port' ? t('console.lines') : t(id === 'wheel' ? 'wheel.title' : 'engine.title');
+    const name = t(FOLD_NAMES[id]);
     const button = el(
       'button',
       { type: 'button', class: 'console-fold', 'data-testid': `${id}-fold`, hidden: '' },
@@ -245,7 +255,7 @@ export function createConsole(
     );
     button.addEventListener('click', () => {
       if (harbourIsOpen) setHarbourOpen(false);
-      if (id !== 'port' && atLineStation(store.getState())) {
+      if ((id === 'wheel' || id === 'engine') && atLineStation(store.getState())) {
         store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } });
       }
     });
@@ -261,14 +271,22 @@ export function createConsole(
     const onConsole = viewport.mode === 'console';
     const short = viewport.console === 'narrow' || viewport.width < FOLD_BELOW_PX;
     const atStation = onConsole && here !== null && short;
-    const squeezed = onConsole && harbourIsOpen && !harbourSlot.hidden && short;
-    const folded = atStation || squeezed;
+    const squeezed =
+      onConsole &&
+      harbourIsOpen &&
+      !harbourSlot.hidden &&
+      (viewport.console === 'narrow' || viewport.width < HARBOUR_FOLD_BELOW_PX);
+    const folded = atStation && !squeezed;
+    const narrow = viewport.console === 'narrow';
     root.dataset.folded = String(folded);
     root.dataset.squeezed = String(squeezed);
     if (here) root.dataset.station = here;
     else delete root.dataset.station;
     for (const { id, slot, button } of folds) {
-      const on = id === 'port' ? squeezed && viewport.console === 'narrow' : folded;
+      const ropes = id === 'port' || id === 'starboard';
+      const on = ropes ? squeezed : folded;
+      // On a narrow console one card holds the ropes of both sides.
+      if (id === 'port') setText(button, t(narrow ? 'console.lines' : FOLD_NAMES.port));
       slot.dataset.folded = String(on);
       button.hidden = !on;
       const name = button.textContent ?? '';

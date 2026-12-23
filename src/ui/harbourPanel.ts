@@ -1,5 +1,5 @@
+import { linesInputs } from '../app/harbourGuide';
 import type { AppState, Store } from '../app/store';
-import { area } from '../model/area';
 import { fenderHintShown, fendersInHintShown, type HarbourState } from '../model/harbour';
 import {
   BAY_LINE_CODES,
@@ -7,12 +7,12 @@ import {
   canTighten,
   MARINA_LINE_CODES,
   lineTension,
+  takeGapM,
   type LineCode,
-  type LinesInputs,
-  mooringOf,
 } from '../model/mooringLines';
 import { placeKind } from '../model/places';
 import { el } from './dom';
+import { createPullGauge, createReachBar } from './harbourGauges';
 import { setText } from './stepper';
 import { t, type StringKey } from './i18n';
 
@@ -109,17 +109,6 @@ const LINE_ROPE_IDS: Record<LineCode, string> = {
   sl: 'rope_shore_line',
 };
 
-function linesInputs(state: AppState): LinesInputs {
-  return {
-    lines: state.lines,
-    boat: state.boat,
-    harbour: state.harbour,
-    geometry: mooringOf(state.harbour),
-    engine: state.engine,
-    area,
-  };
-}
-
 /**
  * One mooring line's row (M44, PHASE7_SPEC 10.5): its name and status, and either the button that
  * takes it (with the reason when it cannot be taken) or Tighten, Ease and Let go. `suffix` is
@@ -143,6 +132,11 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
   const tighten = button('tighten', 'lines.tighten', 'tighten');
   const ease = button('ease', 'lines.ease', 'ease');
   const letGo = button('letGo', 'lines.letGo', 'letGo');
+  // The gauges of the console's card (PHASE_CONSOLE_SPEC 15); hidden on the phone (CSS).
+  const pull = createPullGauge(id('pull'));
+  const reach = createReachBar(id('reach'));
+  const reachKey: StringKey =
+    code === 'bl' ? 'lines.to.buoy' : code === 'sl' ? 'lines.to.shore' : 'lines.to.quay';
   const reason = el('p', { class: 'hint', 'data-testid': id('reason') });
   const actions = el('div', { class: 'segments' }, [take, tighten, ease, letGo]);
   const row = el(
@@ -158,6 +152,8 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
         el('h4', { class: 'line-name' }, [t(`lines.name.${code}` as StringKey)]),
         status,
       ]),
+      pull.element,
+      reach.element,
       actions,
       reason,
     ],
@@ -178,6 +174,7 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
     let reasonText = '';
     if (line) {
       const { tensionN } = lineTension(line, state.boat);
+      pull.set(tensionN);
       setText(
         status,
         t('lines.on', { length: line.lengthM.toFixed(1), kN: (tensionN / 1000).toFixed(1) }),
@@ -192,10 +189,19 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
       );
     } else {
       setText(status, t('lines.off'));
+      const gap = takeGapM(code, inputs);
+      if (gap)
+        reach.set(
+          t(reachKey, { m: gap.distanceM.toFixed(gap.distanceM < 10 ? 1 : 0) }),
+          gap.distanceM,
+          gap.reachM,
+        );
       const can = canTake(code, inputs);
       take.disabled = !can.ok;
       if (!can.ok) reasonText = t(can.reason as StringKey, can.params);
     }
+    const now = line ? 'tied' : walking ? 'moving' : 'off';
+    if (row.dataset.line !== now) row.dataset.line = now;
     take.hidden = line !== undefined || walking !== null;
     // While the crew walks the lazy line the only thing to do is let it go.
     for (const node of [tighten, ease]) node.hidden = line === undefined;

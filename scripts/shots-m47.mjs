@@ -21,6 +21,7 @@ export const M47_SCENES = [
     query: MARINA_ANCHOR,
     section: 'harbour',
     click: ['section-explain-harbour'],
+    clickConsole: ['harbour-help'],
     sheet: 'full',
   },
   { name: 'bay-anchor-shore', query: BAY_ANCHOR_SHORE, sheet: 'peek' },

@@ -166,6 +166,7 @@ import {
   showSection,
   showTab,
   viewBottom,
+  isConsole,
 } from './ui.mjs';
 
 const OUT_DIR = process.env.SHOTS_OUT ?? 'shots';
@@ -1004,7 +1005,9 @@ try {
       if (scene.open && (await isStacked(page))) {
         await page.locator(`.rope-strip > :not([hidden]) ${scene.open} summary`).click();
       }
-      for (const id of scene.click ?? []) await page.getByTestId(id).click();
+      // `clickConsole`: the ids where the console has another button for it.
+      const clicks = (await isConsole(page)) ? (scene.clickConsole ?? scene.click) : scene.click;
+      for (const id of clicks ?? []) await page.getByTestId(id).click();
       // `type`: fill an input after the tab and click steps (M21's search box).
       if (scene.type) await page.getByTestId(scene.type.testId).fill(scene.type.text);
       // Since M35 sections start folded: open the one that holds the target (the sheet goes
