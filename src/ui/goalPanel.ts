@@ -43,7 +43,7 @@ function distanceTo(state: AppState, point: { eastM: number; northM: number }): 
 
 /**
  * The section *Sail to* (PHASE_GOAL_SPEC 6.5): the area's goals with their distance, *Choose on
- * the map*, the status line, *Show the way* for the ropes mode in use, and *Stop sailing there*.
+ * the map*, the status line, *Show the way* for the ropes mode in use, *Advice from the captain* and *Stop sailing there*.
  * `onPickOnMap` opens the map and starts picking (`app.ts` knows the map, this panel does not).
  */
 export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElement[] {
@@ -80,6 +80,14 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
     wayBox,
     el('span', {}, [t('goal.showWay')]),
   ]);
+  const captainBox = el('input', { type: 'checkbox', 'data-testid': 'goal-captain' });
+  captainBox.addEventListener('change', () =>
+    store.dispatch({ type: 'setCaptain', on: captainBox.checked }),
+  );
+  const captain = el('label', { class: 'toggle', 'data-testid': 'goal-captain-row' }, [
+    captainBox,
+    el('span', {}, [t('goal.captain')]),
+  ]);
   const stop = el(
     'button',
     { type: 'button', class: 'goal-choice goal-action', 'data-testid': 'goal-stop' },
@@ -106,9 +114,10 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
     }
     setText(status, goalStatus(state));
     wayBox.checked = state.settings.showWay[state.settings.ropesMode];
+    captainBox.checked = state.settings.captain;
     stop.hidden = state.goal === null;
   };
   store.subscribe(sync);
   sync(store.getState());
-  return [hint, ...goals.map((entry) => entry.button), onMap, status, way, stop];
+  return [hint, ...goals.map((entry) => entry.button), onMap, status, way, captain, stop];
 }

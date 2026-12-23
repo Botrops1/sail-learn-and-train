@@ -1350,6 +1350,8 @@ export const SCENE = {
     cloth: { foldM: 0.006, foldsPerM: [22, 9], edge: 0.35, edgeColour: '#9fc4ff', seam: 0.35 },
     /** He is hidden in the Helm view when his feet are this close (m) to the eye, horizontally. */
     hideNearEyeM: 0.9,
+    /** Where his speech bubble points: this far above his feet, a little over his head, metres. */
+    speakHeightM: 1.95,
     /** The joints ease to a new pose by 1 − exp(−smoothingPerS · dt). */
     smoothingPerS: 10,
     /** How fast the body turns to a new facing, degrees per second. */

@@ -1,0 +1,109 @@
+import type { AdviceAct } from '../src/app/captainAdvice';
+import { reduce, type AppState } from '../src/app/store';
+import { parseUrlState } from '../src/app/urlState';
+import { wrap180 } from '../src/model/angles';
+import type { ControlId, Controls } from '../src/model/controls';
+import { distance, type Point } from '../src/model/route';
+import { depthAt } from '../src/model/seabed';
+
+/**
+ * The obedient learner (PHASE_GOAL_SPEC 7.7): does what the captain says, by hand, with a pause to
+ * read each new instruction. Test helper.
+ */
+export interface SailResult {
+  done: boolean;
+  seconds: number;
+  /** Length of the first plan's legs, metres. */
+  planM: number;
+  replans: number;
+  /** How often each id became the advice. */
+  ids: Record<string, number>;
+  /** The ids in the order they were given. */
+  order: string[];
+  maxHeelDeg: number;
+  /** Seconds the "too much sail" time ran over 2 s. */
+  overpoweredS: number;
+  minDepthM: number;
+  bumps: number;
+  state: AppState;
+}
+
+const DT = 0.1;
+/** How fast a hand moves a control, % (or degrees of rudder) per step. */
+const HAND_PER_STEP = 2.5;
+
+export function sailToGoal(
+  link: string,
+  target: string | Point,
+  { maxS, readS = 2 }: { maxS: number; readS?: number },
+): SailResult {
+  let s = reduce(parseUrlState(link), {
+    type: 'setGoal',
+    target: typeof target === 'string' ? { id: target } : { eastM: target[0], northM: target[1] },
+  });
+  if (!s.goal) throw new Error(`The goal ${String(target)} was refused`);
+  const planM = s.goal.legs.reduce((sum, l) => sum + distance(l.from, l.to), 0);
+  const result = { ids: {} as Record<string, number>, order: [] as string[] };
+  let maxHeelDeg = 0;
+  let minDepthM = Infinity;
+  let overpoweredS = 0;
+  let seconds = 0;
+  let id = '';
+  let since = 0;
+  let steer: number | undefined;
+  let rudder: number | undefined;
+  let controls: AdviceAct['controls'] = {};
+  while (s.goal && !s.goal.done && seconds < maxS) {
+    const { advice } = s.goal;
+    if (advice && advice.id !== id) {
+      id = advice.id;
+      since = seconds;
+      result.ids[id] = (result.ids[id] ?? 0) + 1;
+      result.order.push(id);
+    }
+    if (advice && seconds - since >= readS - 1e-9) {
+      const { act } = advice;
+      if (act.steer !== undefined) {
+        steer = act.steer;
+        rudder = undefined;
+      } else if (act.rudder !== undefined) {
+        rudder = act.rudder;
+        steer = undefined;
+      }
+      controls = act.controls ?? {};
+    }
+    const values: Partial<Controls> = {};
+    let wheel = rudder;
+    if (steer !== undefined) {
+      const raw = 1.2 * wrap180(steer - s.boat.headingDeg) - 2.5 * s.boat.yawRateDegS;
+      wheel = Math.round(Math.min(30, Math.max(-30, raw)));
+    }
+    const wanted: Partial<Controls> = {
+      ...controls,
+      ...(wheel === undefined ? {} : { ctl_rudder: wheel }),
+    };
+    for (const [key, to] of Object.entries(wanted) as [ControlId, number][]) {
+      const now = s.controls[key];
+      const next = now + Math.min(HAND_PER_STEP, Math.max(-HAND_PER_STEP, to - now));
+      if (next !== now) values[key] = next;
+    }
+    if (Object.keys(values).length > 0) s = reduce(s, { type: 'setControls', values });
+    s = reduce(s, { type: 'step', dt: DT });
+    seconds += DT;
+    maxHeelDeg = Math.max(maxHeelDeg, Math.abs(s.boat.heelDeg));
+    if (s.boat.overpoweredS > 2) overpoweredS += DT;
+    minDepthM = Math.min(minDepthM, depthAt(s.boat.eastM, s.boat.northM));
+  }
+  return {
+    ...result,
+    done: s.goal?.done ?? false,
+    seconds: Math.round(seconds),
+    planM,
+    replans: s.goal?.replans ?? 0,
+    maxHeelDeg,
+    overpoweredS,
+    minDepthM,
+    bumps: s.contact.reports.filter((r) => r.obstacleId !== 'fender').length,
+    state: s,
+  };
+}

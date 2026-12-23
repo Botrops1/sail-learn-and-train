@@ -546,12 +546,68 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | goal.distance.m | {m} m | {m} m |
 | goal.onMap | Choose on the map | Velg på kartet |
 | goal.showWay | Show the way | Vis veien |
+| goal.captain | Advice from the captain | Råd fra kapteinen |
 | goal.stop | Stop sailing there | Slutt å seile dit |
 | goal.status.none | No goal yet. | Ikke noe mål ennå. |
 | goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Det er land i veien. Den prikkede linjen kan ikke gå rundt det ennå: seil dit du kan se målet, eller velg et annet. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: {distance} igjen. Svinger gjennom vinden på veien: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: {distance} igjen. |
 | goal.status.done | You are there: {name}. | Du er framme: {name}. |
+| captain.label | The captain says | Kapteinen sier |
+| captain.side.port | port (left) | babord (venstre) |
+| captain.side.starboard | starboard (right) | styrbord (høyre) |
+| captain.arrived | You are there. Well done! | Du er framme. Bra jobbet! |
+| captain.arrived.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
+| captain.noWay | I see no way there. | Jeg ser ingen vei dit. |
+| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Det er land imellom. Velg et annet mål, eller seil dit du kan se det. |
+| captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drei rattet mot {side} og hold det der. Fir ut begge skjøtene. |
+| captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Båten har stoppet med baugen i vinden. Mens den driver bakover, dreier roret den bort fra vinden. |
+| captain.fallOff | Pull the sheets in again and let her gain speed. | Hal inn skjøtene igjen og la båten få fart. |
+| captain.fallOff.why | She is out of the wind's eye. The rudder needs speed to work. | Baugen er ute av vindøyet. Roret trenger fart for å virke. |
+| captain.steerLand | Turn {deg}° to {side} now, to {hdg}°. | Sving {deg}° mot {side} nå, til {hdg}°. |
+| captain.steerLand.why | Land or a rock is ahead. | Det er land eller en stein forut. |
+| captain.reefMain | Roll some of the mainsail away. | Rull inn litt av storseilet. |
+| captain.reefMain.why | It blows hard: with less sail she leans less and is easier to steer. | Det blåser hardt: med mindre seil krenger båten mindre og er lettere å styre. |
+| captain.easeJibToRoll | Let the jib sheet right out. | Fir fokkeskjøtet helt ut. |
+| captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Et seil fullt av vind kan ikke rulles inn. |
+| captain.reefJib | Now roll part of the jib away. | Rull nå inn en del av fokken. |
+| captain.reefJib.why | Both sails smaller keeps her in balance. | Når begge seilene er mindre, holder båten seg i balanse. |
+| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Hal inn storskjøtet. Vi skal snart jibbe. |
+| captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Bommen kommer til å svinge over. Med skjøtet inne beveger den seg bare litt. |
+| captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Jibb: sving akterenden gjennom vinden, mot {side}, til {hdg}°. |
+| captain.gybe.why | The goal is on the other side of the wind. | Målet er på den andre siden av vinden. |
+| captain.tack | Tack: turn the bow through the wind, {side}, to {hdg}°. | Stagvending: sving baugen gjennom vinden, mot {side}, til {hdg}°. |
+| captain.tack.why | We zigzag towards the wind. The jib crosses by itself. | Vi seiler i sikksakk mot vinden. Fokken går over av seg selv. |
+| captain.gainSpeed | Turn a little away from the wind first. | Sving litt bort fra vinden først. |
+| captain.gainSpeed.why | Too slow to tack: she would stop halfway. | For sakte til å stagvende: båten ville stoppe halvveis. |
+| captain.steer | Turn {deg}° to {side}, to {hdg}°. | Sving {deg}° mot {side}, til {hdg}°. |
+| captain.steer.why | That is the way along the dotted line. | Det er veien langs den prikkede linjen. |
+| captain.meet | Bring the wheel back to the middle. | Drei rattet tilbake til midten. |
+| captain.meet.why | She keeps turning for a moment. | Båten svinger videre et øyeblikk. |
+| captain.mainOut | Roll the mainsail out. | Rull ut storseilet. |
+| captain.mainOut.why | We need sail to move. | Vi trenger seil for å komme fram. |
+| captain.jibOut | Roll the jib out. | Rull ut fokken. |
+| captain.jibOut.why | Both sails together pull best. | Begge seilene sammen trekker best. |
+| captain.easeMain | Let the main sheet out. | Fir ut storskjøtet. |
+| captain.easeMain.why | The wind comes from further back now. | Vinden kommer lenger bakfra nå. |
+| captain.trimMain | Pull the main sheet in. | Hal inn storskjøtet. |
+| captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Jo nærmere vinden vi seiler, desto flatere skal seilet være. |
+| captain.easeJib | Let the jib sheet out. | Fir ut fokkeskjøtet. |
+| captain.easeJib.why | The jib should just stop flapping, no tighter. | Fokken skal så vidt slutte å slå, ikke strammere. |
+| captain.trimJib | Pull the jib sheet in. | Hal inn fokkeskjøtet. |
+| captain.trimJib.why | A loose jib flaps and does not pull. | En løs fokk slår og trekker ikke. |
+| captain.good | Good. Hold this course. | Bra. Hold denne kursen. |
+| captain.good.tack | Next: tack in about {min} min. | Neste: stagvending om omtrent {min} min. |
+| captain.good.gybe | Next: gybe in about {min} min. | Neste: jibb om omtrent {min} min. |
+| captain.good.turn | Next: a small turn in about {min} min. | Neste: en liten sving om omtrent {min} min. |
+| captain.good.goal | Straight to the goal, about {min} min. | Rett mot målet, omtrent {min} min. |
+| captain.good.soon.tack | We tack in a moment. | Vi stagvender om et øyeblikk. |
+| captain.good.soon.gybe | We gybe in a moment. | Vi jibber om et øyeblikk. |
+| captain.good.soon.turn | A small turn in a moment. | En liten sving om et øyeblikk. |
+| captain.good.soon.goal | Almost there. | Nesten framme. |
+| captain.setOut |  Set it to about {pct} % out. |  Sett det til omtrent {pct} % ute. |
+| captain.setSheet |  Set it to about {pct} %. |  Sett det til omtrent {pct} %. |
+| captain.byAutopilot |  Use the autopilot's buttons. |  Bruk knappene på autopiloten. |
 | map.goal.pick | Sail here… | Seil hit… |
 | map.goal.hint | Tap the water where you want to go. | Trykk på vannet der du vil hen. |
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | For nær land, en stein eller kanten av kartet. Trykk på åpent vann. |

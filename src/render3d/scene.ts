@@ -102,6 +102,11 @@ export interface SceneView {
    * points behind the camera are left out.
    */
   labelPoints(): ScreenPoint[];
+  /**
+   * The captain's head on the canvas now (CSS px), and the mast's x (`midX`); null when he is
+   * hidden, behind the camera or outside the picture, and on the map.
+   */
+  captainPoint(): { x: number; y: number; midX: number } | null;
 }
 
 export interface ScreenPoint {
@@ -391,6 +396,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
           });
           return seen;
         },
+        /** M131: his head on the canvas, for the bubble's tail. */
+        captainPoint: () => captainPoint(),
         /** M111: the captain's last placement and whether he was hidden; null before the first frame. */
         captain: () =>
           captainLast === null
@@ -943,6 +950,25 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   }
 
   let canvasHeight = 1;
+  /** A point of the boat on the canvas, CSS px; null behind the camera. */
+  const onCanvas = (x: number, y: number, z: number): { x: number; y: number } | null => {
+    projected.set(x, y, z).applyMatrix4(holder.matrixWorld).project(camera);
+    if (projected.z > 1 || projected.z < -1) return null;
+    return {
+      x: ((projected.x + 1) / 2) * size.width,
+      y: ((1 - projected.y) / 2) * canvasHeight,
+    };
+  };
+  const captainPoint = () => {
+    if (!captainLast || captainLast.hidden || store.getState().camera.preset === 'map') return null;
+    const [x, y, z] = captainLast.placement.feet;
+    const head = onCanvas(x, y + SCENE.people.speakHeightM, z);
+    if (!head || head.x < 0 || head.x > size.width || head.y < 0 || head.y > canvasHeight) {
+      return null;
+    }
+    const { mast } = boat.rig;
+    return { ...head, midX: (onCanvas(mast.x, mast.footY, 0) ?? head).x };
+  };
   return {
     canvas: renderer.domElement,
     get pixelRatio() {
@@ -1246,6 +1272,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     stats() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
     },
+    captainPoint,
     labelPoints() {
       const rect = { width: size.width, height: canvasHeight };
       const points: ScreenPoint[] = [];

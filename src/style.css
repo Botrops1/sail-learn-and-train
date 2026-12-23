@@ -8075,3 +8075,97 @@ html[data-layout='console'] .step-card-body .exercise-buttons {
   background: rgb(232 17 45 / 0.22);
   color: #ffd6dc;
 }
+
+/* ---- M131: the captain's speech bubble (PHASE_GOAL_SPEC 7.5) ------------------------------------ */
+
+/* Over the 3D view and under every control. `captainBubble.ts` moves it with `transform`. */
+.captain-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: min(260px, calc(100vw - 24px));
+  min-height: var(--touch);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgb(10 20 30 / 0.25);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+html[data-layout='console'] .captain-bubble {
+  width: 300px;
+}
+
+.captain-bubble:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.captain-text,
+.captain-why,
+.captain-goal {
+  display: block;
+}
+
+.captain-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.captain-why,
+.captain-goal {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.captain-goal {
+  font-variant-numeric: tabular-nums;
+}
+
+.captain-bubble[hidden],
+.captain-why[hidden],
+.captain-goal[hidden] {
+  display: none;
+}
+
+/* The tail: a square on its corner, 12 px of it outside the bubble, bordered on its two outer sides. */
+.captain-tail {
+  position: absolute;
+  display: none;
+  width: 17px;
+  height: 17px;
+  border: 0 solid var(--line);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.captain-bubble[data-tail] .captain-tail {
+  display: block;
+}
+
+.captain-bubble[data-tail='bottom'] .captain-tail {
+  bottom: -9px;
+  left: calc(var(--tail-at) - 9px);
+  border-width: 0 1px 1px 0;
+}
+
+.captain-bubble[data-tail='left'] .captain-tail {
+  top: calc(var(--tail-at) - 9px);
+  left: -9px;
+  border-width: 0 0 1px 1px;
+}
+
+.captain-bubble[data-tail='right'] .captain-tail {
+  top: calc(var(--tail-at) - 9px);
+  right: -9px;
+  border-width: 1px 1px 0 0;
+}

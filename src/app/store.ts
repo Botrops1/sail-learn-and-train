@@ -313,6 +313,8 @@ export type Action =
   | { type: 'setGoal'; target: { id: string } | { eastM: number; northM: number } | null }
   /** M130: the dotted way to the goal on or off, for the ropes mode in use. */
   | { type: 'setShowWay'; on: boolean }
+  /** M131: the captain's advice on the way to the goal on or off. */
+  | { type: 'setCaptain'; on: boolean }
   /** M43: empties the damage report. */
   | { type: 'clearDamageReport' }
   /** M44: a command on one mooring line (take it, tighten, ease, let go). */
@@ -1312,6 +1314,10 @@ function reduceAction(state: AppState, action: Action): AppState {
             settings: { ...state.settings, showWay: { ...showWay, [ropesMode]: action.on } },
           };
     }
+    case 'setCaptain':
+      return action.on === state.settings.captain
+        ? state
+        : { ...state, settings: { ...state.settings, captain: action.on } };
     case 'clearDamageReport':
       return state.contact.reports.length === 0
         ? state

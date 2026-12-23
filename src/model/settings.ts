@@ -74,6 +74,8 @@ export interface Settings {
    * `wy` when the link's ropes mode is not at its default. Not remembered on the device.
    */
   showWay: Readonly<Record<RopesMode, boolean>>;
+  /** The captain's advice on the way to a goal (M131). In the link as `ca=0` when off. Not remembered on the device. */
+  captain: boolean;
   /** The sky (Conditions, Sky): fair, clear, cloudy or rain, or what the wind brings. In the link as `sky`. */
   sky: SkySetting;
   /**
@@ -108,6 +110,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   clock: true,
   miniMap: true,
   showWay: { easy: true, realistic: false },
+  captain: true,
   sky: 'auto',
   language: 'en',
 };
