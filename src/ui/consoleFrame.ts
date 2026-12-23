@@ -63,11 +63,11 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
         ? map.getBoundingClientRect().top - box.top - gap
         : box.height - gap;
     // Owner, PR #320: the menu always stands in the left column, under the card and above the
-    // mini-map. Where that room is short its buttons get lower (44 px down to 28 px) rather than
+    // mini-map. Where that room is short its buttons get lower (44 px down to 24 px) rather than
     // the menu moving; below that it scrolls.
     const items = menu.querySelectorAll('.console-menu-item:not([hidden])').length || 1;
     const room = Math.max(0, floor - under);
-    const itemH = Math.max(28, Math.min(44, Math.floor((room - 8) / items)));
+    const itemH = Math.max(24, Math.min(44, Math.floor((room - 8) / items)));
     view.dataset.menuPlace = 'under';
     view.style.setProperty('--menu-top', `${under}px`);
     view.style.setProperty('--menu-left', `${gap}px`);

@@ -18,7 +18,14 @@ export interface MenuItem {
 }
 
 /** The drawers that have a menu item, in the menu's order (PHASE_CONSOLE_SPEC 10.8a, item 7). */
-export const MENU_ORDER: readonly DrawerId[] = ['exercises', 'learn', 'sails', 'place', 'status'];
+export const MENU_ORDER: readonly DrawerId[] = [
+  'exercises',
+  'goal',
+  'learn',
+  'sails',
+  'place',
+  'status',
+];
 
 export interface ConsoleMenu {
   open(id: DrawerId): void;

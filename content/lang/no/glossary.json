@@ -1889,6 +1889,24 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_goal": {
+      "name": "Målflagg",
+      "alternatives": [],
+      "short": "Stedet du valgte å seile til.",
+      "what": "Det finnes ikke på det virkelige vannet: slik viser appen målet ditt. Det blir grønt når du er framme.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
+    "env_goal_way": {
+      "name": "Veien til målet",
+      "alternatives": [],
+      "short": "En prikket linje på vannet: en vei en seilbåt virkelig kan seile.",
+      "what": "En seilbåt kan ikke seile rett mot vinden, så mot vinden går linjen i sikksakk: hver del omtrent 50° fra vinden. Rett med vinden knekker den også litt, så bommen ikke svinger over ved et uhell. Den tegnes på nytt når vinden dreier eller du forlater den.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
     "env_harbour_building": {
       "name": "Havnebygninger",
       "alternatives": [],

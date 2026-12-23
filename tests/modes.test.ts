@@ -17,6 +17,7 @@ import {
   drawerOf,
   drawerSections,
   sectionAvailable,
+  sharesTab,
 } from '../src/ui/modes';
 
 describe('MODE_LAYOUTS (PHASE5_SPEC 4.4, 8.8 test 1)', () => {
@@ -50,11 +51,36 @@ describe('sectionAvailable (8.8 test 2)', () => {
   });
 });
 
+describe('M130: the section Sail to (PHASE_GOAL_SPEC 6.5)', () => {
+  it('stands under the mode picker on the Mode tab and opens with it', () => {
+    for (const mode of APP_MODES) expect(MODE_LAYOUTS[mode].order[1], mode).toBe('goal');
+    expect(sharesTab('mode', 'goal')).toBe(true);
+    expect(sharesTab('sails', 'ropes')).toBe(false);
+    expect(sharesTab('mode', 'learn')).toBe(false);
+  });
+
+  it('shows while sailing freely, on both layouts; not in Learn, Exercises or on the dinghy', () => {
+    const easy = initialState();
+    for (const layout of ['stacked', 'console'] as const) {
+      expect(sectionAvailable('goal', easy, layout)).toBe(true);
+      expect(sectionAvailable('goal', { ...easy, appMode: 'realistic' }, layout)).toBe(true);
+      expect(sectionAvailable('goal', { ...easy, appMode: 'learn' }, layout)).toBe(false);
+      expect(sectionAvailable('goal', { ...easy, appMode: 'exercise' }, layout)).toBe(false);
+    }
+    useBoat(DINGHY.id, DINGHY.name, DINGHY.data);
+    try {
+      expect(sectionAvailable('goal', easy)).toBe(false);
+    } finally {
+      useBoat(HANSE_508.meta.id, HANSE_508.meta.name, HANSE_508);
+    }
+  });
+});
+
 describe('TAB_OF (M51, 9.6)', () => {
-  it('every section has a tab; only mode, conditions, learn and settings are not under controls', () => {
+  it('every section has a tab; only mode, goal, conditions, learn and settings are not under controls', () => {
     for (const id of SECTION_IDS) expect(TAB_OF[id], id).toBeTruthy();
     const apart = SECTION_IDS.filter((id) => TAB_OF[id] !== 'controls');
-    expect([...apart].sort()).toEqual(['conditions', 'learn', 'mode', 'settings']);
+    expect([...apart].sort()).toEqual(['conditions', 'goal', 'learn', 'mode', 'settings']);
   });
 });
 
@@ -175,6 +201,7 @@ describe('Sail freely in a place (M41 Harbour mode, M124, PHASE7_SPEC 7.5)', () 
     expect(layoutOrder(easy)).toEqual(MODE_LAYOUTS.easy.order);
     expect(layoutOrder({ appMode: 'easy', harbour: marina })).toEqual([
       'mode',
+      'goal',
       'engine',
       'helm',
       'harbour',
@@ -204,7 +231,7 @@ describe('Sail freely in a place (M41 Harbour mode, M124, PHASE7_SPEC 7.5)', () 
 
   it('puts the engine (which holds the thrusters) first, then the harbour gear', () => {
     // M53: the Helm section (Realistic ropes only) follows the engine; it is left out here.
-    const order = AT_MARINA.filter((id) => id !== 'mode' && id !== 'helm');
+    const order = AT_MARINA.filter((id) => id !== 'mode' && id !== 'goal' && id !== 'helm');
     expect(order[0]).toBe('engine');
     expect(order[1]).toBe('harbour');
   });
@@ -216,7 +243,9 @@ describe('Sail freely in a place (M41 Harbour mode, M124, PHASE7_SPEC 7.5)', () 
       expect(order.indexOf('anchor'), mode).toBe(order.indexOf('harbour') - 1);
     }
     // M55: the Status section follows the Harbour gear in every mode; it is left out here.
-    const rest = AT_MARINA.filter((id) => id !== 'mode' && id !== 'helm' && id !== 'status');
+    const rest = AT_MARINA.filter(
+      (id) => id !== 'mode' && id !== 'goal' && id !== 'helm' && id !== 'status',
+    );
     expect(rest.slice(0, 4)).toEqual(['engine', 'harbour', 'anchor', 'place']);
   });
 });

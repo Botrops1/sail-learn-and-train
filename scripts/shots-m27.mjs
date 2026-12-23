@@ -19,6 +19,7 @@ const BOAT = '?wd=60&ws=12';
 const SECTION_ORDER = {
   easy: [
     'mode',
+    'goal',
     'ropes',
     'sails',
     'autopilot',
@@ -33,6 +34,7 @@ const SECTION_ORDER = {
   ],
   realistic: [
     'mode',
+    'goal',
     'ropes',
     'helm',
     'sails',
@@ -110,7 +112,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     check(
       'Easy: every section folded (M35)',
       opens.join() ===
-        'mode:false,ropes:false,sails:false,autopilot:false,engine:false,conditions:false,learn:false,place:false,anchor:false,harbour:false,status:false,settings:false',
+        'mode:false,goal:false,ropes:false,sails:false,autopilot:false,engine:false,conditions:false,learn:false,place:false,anchor:false,harbour:false,status:false,settings:false',
       opens.join(),
     );
     const tabs = await page.locator('[role="tab"]').count();

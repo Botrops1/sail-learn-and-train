@@ -15,6 +15,7 @@ import type { PanelTab } from './panelTabs';
  */
 export const SECTION_IDS = [
   'mode',
+  'goal',
   'exercises',
   'ropes',
   'dinghy',
@@ -41,12 +42,14 @@ export interface ModeLayout {
 }
 
 /**
- * M51 (issue #100 item 7): the phone tab each section is shown under. Mode, Conditions, Learn and
- * Settings are alone on their tab; every other section is under Controls. (`mode` first and
+ * M51 (issue #100 item 7): the phone tab each section is shown under. Conditions, Learn and
+ * Settings are alone on their tab, Sail to stands under the mode picker on the Mode tab (M130);
+ * every other section is under Controls. (`mode` first and
  * `settings` last stay in every order; they are shown on a phone only, M52.)
  */
 export const TAB_OF: Readonly<Record<SectionId, PanelTab>> = {
   mode: 'mode',
+  goal: 'mode',
   exercises: 'controls',
   ropes: 'controls',
   dinghy: 'controls',
@@ -63,9 +66,15 @@ export const TAB_OF: Readonly<Record<SectionId, PanelTab>> = {
   settings: 'settings',
 };
 
+/** True for two sections that show open together: they share a tab other than Controls. */
+export function sharesTab(a: SectionId, b: SectionId): boolean {
+  return TAB_OF[a] === TAB_OF[b] && TAB_OF[a] !== 'controls';
+}
+
 /** The title of each section (PHASE5_SPEC 8.4). */
 export const SECTION_TITLES: Record<SectionId, StringKey> = {
   mode: 'mode.label',
+  goal: 'goal.label',
   exercises: 'exercise.label',
   ropes: 'tab.ropes',
   dinghy: 'section.dinghy',
@@ -92,7 +101,7 @@ export function layoutKindOf(viewport: Viewport): LayoutKind {
 /** A block of the console's band (PHASE_CONSOLE_SPEC 7.4). */
 export type BlockId = 'port' | 'wheel' | 'engine' | 'starboard' | 'harbour' | 'sails';
 /** A drawer of the console menu. */
-export type DrawerId = 'exercises' | 'learn' | 'sails' | 'conditions' | 'place' | 'status';
+export type DrawerId = 'exercises' | 'goal' | 'learn' | 'sails' | 'conditions' | 'place' | 'status';
 export type ConsolePlace =
   { block: BlockId } | { drawer: DrawerId } | { replacedBy: BlockId } | null;
 
@@ -120,6 +129,7 @@ export function consolePlace(id: SectionId, _ropes: 'easy' | 'realistic'): Conso
       return { block: 'harbour' };
     case 'conditions':
     case 'exercises':
+    case 'goal':
     case 'learn':
     case 'place':
     case 'status':
@@ -147,6 +157,7 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
   easy: {
     order: [
       'mode',
+      'goal',
       'ropes',
       'dinghy',
       'helm',
@@ -166,6 +177,7 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
   realistic: {
     order: [
       'mode',
+      'goal',
       'ropes',
       'dinghy',
       'helm',
@@ -185,6 +197,7 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
   learn: {
     order: [
       'mode',
+      'goal',
       'learn',
       'ropes',
       'dinghy',
@@ -204,6 +217,7 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
   exercise: {
     order: [
       'mode',
+      'goal',
       'exercises',
       'ropes',
       'dinghy',
@@ -228,6 +242,7 @@ export const MODE_LAYOUTS: Readonly<Record<AppMode, ModeLayout>> = {
  */
 const IN_PLACE_ORDER: readonly SectionId[] = [
   'mode',
+  'goal',
   'engine',
   'helm',
   'harbour',
@@ -266,7 +281,7 @@ export function sectionAvailable(
   const spot = layout === 'console' ? consolePlace(id, state.settings.ropesMode) : null;
   const inBlock = spot !== null && !('drawer' in spot);
   if (state.exercise && !inBlock && id !== 'mode' && id !== 'exercises' && id !== 'settings') {
-    const kept = exerciseDef(state.exercise.id)?.sections;
+    const kept: readonly string[] | undefined = exerciseDef(state.exercise.id)?.sections;
     if (kept && !kept.includes(id)) return false;
   }
   // M113 (PHASE_DINGHY_SPEC 7.5): a section for a thing the boat does not have is not shown. The
@@ -290,6 +305,9 @@ export function sectionAvailable(
       return state.settings.ropesMode === 'realistic' && hasFeature('winches');
     case 'exercises':
       return state.appMode === 'exercise';
+    // M130: a goal is for sailing freely (PHASE_GOAL_SPEC 6.5).
+    case 'goal':
+      return !isDinghy() && (state.appMode === 'easy' || state.appMode === 'realistic');
     case 'mode':
     case 'settings':
       return layout === 'stacked';

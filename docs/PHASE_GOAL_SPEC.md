@@ -419,6 +419,18 @@ Live, on the phone page with touch, from `?wd=0&ws=12&hdg=50` (with `&cam=map` f
 - `src/ui/exercisePanel.ts` lists the sections an exercise hides: leave *Sail to* out of that note, and check its test. `grep -n "map-hint\|map.hint" scripts/shots-m*.mjs`: the hint's text changes only while picking.
 - PR #353 (a button that hides the console) may be merged first: then the drawer must also open with the console hidden; add nothing else for it.
 
+### 6.10a Decided in the M130 PR (recommended; merging accepts it)
+
+- **The view does not turn by itself.** In the Port view on a phone the way lies past the bow, outside the picture: the learner turns the view, or sees it on the mini-map. The checklist line says so.
+- **Phone, Mode tab:** the mode picker and *Sail to* are both open and the tab scrolls as one page; *Sail to* does not fold there (`sharesTab` in `modes.ts`).
+- **On the map** the way disappears when the goal is reached, as in 3D, and the goal turns green. The names and the apparent-wind text are kept inside the sides of the map only while the boat is on it. After a goal is picked the map's hint stays away until the map opens again.
+- **Sail here… on a phone** stands at the right edge under North up / Boat up, not at the top centre: with the sheet at half height it covered the map just ahead of the boat.
+- **`legsBetween` stops at the goal:** a leg moved onto the goal (closer than 8 m) was followed by one of 0 m, which counted as a turn (review of the PR).
+- **Tapping** the flag or a dot in the 3D view opens its entry, as a tap on the goal on the map does.
+- **The dots are drawn after the water** (`renderOrder` 2): the water is see-through and would cover them.
+- **The console menu** has five items while sailing freely; where room is short its buttons go down to 24 px (28 before), so *Status* still shows.
+- **One redraw of the map** at 32 m per pixel on the phone page takes 1 to 2 ms of script, so every ring vertex is drawn.
+
 ### 6.11 Done when / not in this milestone
 
 Done when the checks of 6.8 and 6.9 and `npm run check` pass and the phone checklist works. Not here: advice, the bubble, ways round land, engine, parking.

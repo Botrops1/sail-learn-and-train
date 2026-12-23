@@ -26,7 +26,7 @@ import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
 import { createLayout } from '../ui/layout';
-import { createMapView } from '../ui/mapView';
+import { createMapView, type MapView } from '../ui/mapView';
 import { createMiniMap, type MiniMap } from '../ui/miniMap';
 import { createModeChip } from '../ui/modeChip';
 import { createPanel, type Panel } from '../ui/panel';
@@ -119,7 +119,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The console (a band of blocks along the bottom) and the menu with its one drawer: built once
   // on every layout, shown on the console layout only (`panel.ts` fills them).
   // The sails strip opens a Learn entry or the Sails drawer; `panel` exists a little later.
-  const late: { panel?: Panel; menu?: ConsoleMenu } = {};
+  const late: { panel?: Panel; menu?: ConsoleMenu; map?: MapView } = {};
   /**
    * A sail or line name tapped on the console (owner, PR #311): during an exercise run it opens
    * nothing (the step card keeps the right column and the run goes on); in Exercise mode between
@@ -166,6 +166,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   createConsoleHarbour(store, consoleView);
   const menuLabels: Record<DrawerId, StringKey> = {
     exercises: 'menu.exercises',
+    goal: 'menu.goal',
     learn: 'menu.learn',
     sails: 'menu.sails',
     conditions: 'menu.conditions',
@@ -212,6 +213,13 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     { mode: modeCard, settings: settingsCard },
     reopenId === 'settings' || reopenId === 'place' ? reopenId : null,
     { console: consoleView, menu },
+    // The map is built further down; without the 3D view there is none and the tap does nothing.
+    () => {
+      if (!late.map) return;
+      store.dispatch({ type: 'setCameraPreset', preset: 'map' });
+      if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
+      late.map.pickGoal();
+    },
   );
   late.panel = panel;
   // The step card and the exercise bar stand where the drawer does, so starting an exercise closes
@@ -251,6 +259,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The bird's-eye map (M7) takes the 3D view's place while the camera is on Map. It needs no
   // WebGL, but without the camera chip there is no way back, so it comes with the 3D view.
   const map = scene ? createMapView(layout.view, store) : undefined;
+  if (map) late.map = map;
   // The mini-map (M28) sits over the 3D view while Sailing; it needs the 3D view and the sheet.
   const miniMap: MiniMap | undefined = scene
     ? createMiniMap(layout.view, store, layout, sheet)

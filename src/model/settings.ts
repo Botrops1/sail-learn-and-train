@@ -69,6 +69,11 @@ export interface Settings {
   clock: boolean;
   /** The mini-map in the corner of the 3D view while Sailing (Settings, M28). In the link as `mm=0` when off. */
   miniMap: boolean;
+  /**
+   * The dotted way to the goal, on or off for each ropes mode (PHASE_GOAL_SPEC 4.1). In the link as
+   * `wy` when the link's ropes mode is not at its default. Not remembered on the device.
+   */
+  showWay: Readonly<Record<RopesMode, boolean>>;
   /** The sky (Conditions, Sky): fair, clear, cloudy or rain, or what the wind brings. In the link as `sky`. */
   sky: SkySetting;
   /**
@@ -102,6 +107,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   timeBar: true,
   clock: true,
   miniMap: true,
+  showWay: { easy: true, realistic: false },
   sky: 'auto',
   language: 'en',
 };

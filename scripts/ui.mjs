@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 /** M51: the phone tab each section is under: a copy of `TAB_OF` in src/ui/modes.ts (keep them in step). */
 const TAB_OF_JS = {
   mode: 'mode',
+  goal: 'mode',
   exercises: 'controls',
   ropes: 'controls',
   dinghy: 'controls',

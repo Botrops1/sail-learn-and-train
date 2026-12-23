@@ -2392,6 +2392,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |
 
+### Målflagg (`env_goal`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | Goal flag | Målflagg |
+| Andre navn | — | — |
+| Kort | The place you chose to sail to. | Stedet du valgte å seile til. |
+| Hva det gjør / hva det betyr | Not on the real water: it is the app's way of showing your goal. It turns green when you are there. | Det finnes ikke på det virkelige vannet: slik viser appen målet ditt. Det blir grønt når du er framme. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | — | — |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
 ### Preventer (`term_preventer`)
 
 | Felt | English | Norsk |
@@ -2583,6 +2598,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | På denne båten | — | — |
 | Typiske feil | — | — |
 | «Vis meg» | The vang is eased all the way: the top of the mainsail twists open. Pull the vang on (Lines section) and the twist closes. | Kickeren er fiet helt ut: toppen av storseilet vrir seg åpen. Hal kickeren («Tau»-seksjonen) og tvisten lukker seg. |
+| Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
+| Tekststatus | — | utkast |
+| Sjekk (ok / slik er det riktig) |  |  |
+
+### Veien til målet (`env_goal_way`)
+
+| Felt | English | Norsk |
+|---|---|---|
+| Navn | The way to the goal | Veien til målet |
+| Andre navn | — | — |
+| Kort | A dotted line on the water: a way a yacht can really sail. | En prikket linje på vannet: en vei en seilbåt virkelig kan seile. |
+| Hva det gjør / hva det betyr | A yacht cannot sail straight into the wind, so towards the wind the line is a zigzag: each part about 50° off the wind. Straight downwind it also bends a little, so that the boom does not swing across by accident. It is drawn again when the wind turns or you leave it. | En seilbåt kan ikke seile rett mot vinden, så mot vinden går linjen i sikksakk: hver del omtrent 50° fra vinden. Rett med vinden knekker den også litt, så bommen ikke svinger over ved et uhell. Den tegnes på nytt når vinden dreier eller du forlater den. |
+| På denne båten | — | — |
+| Typiske feil | — | — |
+| «Vis meg» | — | — |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |

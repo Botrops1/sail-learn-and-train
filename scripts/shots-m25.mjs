@@ -184,7 +184,8 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
     const viewBox = await page.locator('canvas.scene-canvas').boundingBox();
     const hit = await page.evaluate(
       ([x, y]) => document.elementFromPoint(x, y)?.className ?? '',
-      [viewBox.x + 20, viewBox.y + viewBox.height / 3],
+      // Right of the menu, which reaches down to here at the left edge (M130).
+      [viewBox.x + viewBox.width / 4, viewBox.y + viewBox.height / 3],
     );
     check('the 3D view is not covered or inert', String(hit).includes('scene-canvas'), String(hit));
     await shot(page, 'live-phone-m25-settings');

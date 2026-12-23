@@ -55,7 +55,12 @@ export async function liveM57Checks({ openPage, viewports, outDir, prefix, probl
     problems.push(...(await auditPage(page, 'm57 desktop boat field')));
     await field.scrollIntoViewIfNeeded();
     await shot(page, 'live-desktop');
-    await field.screenshot({ path: path.join(outDir, `${prefix}live-desktop-field.png`) });
+    // A cut-out of the page: `field.screenshot()` waits for frames, which a slow CI machine draws
+    // too seldom (it timed out there twice on PR 359).
+    await page.screenshot({
+      path: path.join(outDir, `${prefix}live-desktop-field.png`),
+      clip: await field.boundingBox(),
+    });
     await context.close();
   }
 

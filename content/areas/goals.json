@@ -1,0 +1,21 @@
+{
+  "$comment": "Goals offered in the list (PHASE_GOAL_SPEC 3.2). Metres east and north of the area's origin. kind: point = arrive; anchor = drop the anchor there; buoy = pick up a mooring buoy. place: the place whose rules apply there. exits: the way out of a marina, in order.",
+  "adriatic": {
+    "goals": [
+      { "id": "sea", "kind": "point", "eastM": 300, "northM": 1100 },
+      { "id": "offshore", "kind": "point", "eastM": 1500, "northM": -1200 },
+      { "id": "bay-anchor", "kind": "anchor", "eastM": -1565, "northM": 10, "place": "bay" },
+      { "id": "bay-buoy", "kind": "buoy", "eastM": -1450, "northM": 0, "place": "bay" }
+    ],
+    "exits": { "marina": [[-300, 1380]] }
+  },
+  "trogir": {
+    "goals": [
+      { "id": "saldun", "kind": "anchor", "eastM": 550, "northM": -2025, "place": "saldun" },
+      { "id": "necujam", "kind": "anchor", "eastM": 6576, "northM": -13859, "place": "necujam" },
+      { "id": "channel", "kind": "point", "eastM": 5007.7, "northM": -8984.6 },
+      { "id": "split", "kind": "point", "eastM": 14500, "northM": -3500 }
+    ],
+    "exits": { "aci": [[372, -115], [364, -60], [300, -42], [100, -45], [-150, -60], [-420, -140]] }
+  }
+}

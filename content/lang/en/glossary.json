@@ -1915,6 +1915,24 @@
       "mistakes": [],
       "textStatus": "draft"
     },
+    "env_goal": {
+      "name": "Goal flag",
+      "alternatives": [],
+      "short": "The place you chose to sail to.",
+      "what": "Not on the real water: it is the app's way of showing your goal. It turns green when you are there.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
+    "env_goal_way": {
+      "name": "The way to the goal",
+      "alternatives": [],
+      "short": "A dotted line on the water: a way a yacht can really sail.",
+      "what": "A yacht cannot sail straight into the wind, so towards the wind the line is a zigzag: each part about 50° off the wind. Straight downwind it also bends a little, so that the boom does not swing across by accident. It is drawn again when the wind turns or you leave it.",
+      "onThisBoat": "—",
+      "mistakes": [],
+      "textStatus": "draft"
+    },
     "env_harbour_building": {
       "name": "Harbour buildings",
       "alternatives": [],

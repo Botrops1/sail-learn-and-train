@@ -468,6 +468,27 @@ export const SCENE = {
   },
   /** M74: the magenta outline an exercise step shows (PHASE10_SPEC 16.5). */
   exerciseTarget: { colour: '#d63cff', opacity: 0.85, lineM: 0.3, aboveM: 0.12 },
+  /** M130: the dotted way to the goal and its flag (PHASE_GOAL_SPEC 6.6). */
+  goal: {
+    colour: '#ffd400',
+    opacity: 0.9,
+    dotRadiusM: 0.45,
+    /** A far dot grows: metres of radius per metre from the boat. */
+    dotPerM: 0.004,
+    spacingM: 6,
+    /** From this distance on every second dot is left out, from twice it three of four, and so on. */
+    spacingFromM: 100,
+    maxDots: 400,
+    toM: 1000,
+    aboveM: 0.15,
+    flagToM: 3000,
+    poleM: 7,
+    flagM: [2.4, 1.5],
+    ringM: 5,
+    ringTubeM: 0.15,
+    poleRadiusM: 0.08,
+    doneColour: '#2e9e5b',
+  },
   /** The marina (M42, PHASE7_SPEC 8.6): quay, pontoon, rings, our berth's stripe and the moored yachts. */
   /** The real marina's and the old town's shore (`realShore.ts`). */
   realShore: {

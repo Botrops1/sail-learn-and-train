@@ -65,6 +65,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | console.show | Show the controls (key C) | Bedienfeld einblenden (Taste C) |
 | menu.label | Menu | Menü |
 | menu.exercises | Exercises | Übungen |
+| menu.goal | Sail to | Segeln nach |
 | menu.learn | Learn | Lernen |
 | lines.port | Port lines | Backbord-Leinen |
 | lines.starboard | Starboard lines | Steuerbord-Leinen |
@@ -530,6 +531,32 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | instrument.fromStarboard |  from starboard |  von Steuerbord |
 | instrument.fromPort |  from port |  von Backbord |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Tippen Sie auf den roten Sektor, den blauen Pfeil oder einen Namen, um zu lernen, was das ist. |
+| goal.label | Sail to | Segeln nach |
+| goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Wählen Sie, wohin Sie segeln. Die gepunktete Linie auf dem Wasser zeigt einen Weg, den eine Yacht wirklich segeln kann. |
+| goal.adriatic.sea | Out at sea, north | Auf See, Norden |
+| goal.adriatic.offshore | Out at sea, south-east | Auf See, Südosten |
+| goal.adriatic.bay-anchor | The bay: anchor | Die Bucht: Anker |
+| goal.adriatic.bay-buoy | The bay: mooring buoy | Die Bucht: Festmacheboje |
+| goal.trogir.saldun | Saldun bay (Čiovo) | Bucht Saldun (Čiovo) |
+| goal.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |
+| goal.trogir.channel | Split channel | Kanal von Split |
+| goal.trogir.split | Off Split | Vor Split |
+| goal.tapped | Your point | Ihr Punkt |
+| goal.distance.nm | {nm} nm | {nm} sm |
+| goal.distance.m | {m} m | {m} m |
+| goal.onMap | Choose on the map | Auf der Karte wählen |
+| goal.showWay | Show the way | Den Weg zeigen |
+| goal.stop | Stop sailing there | Nicht mehr dorthin segeln |
+| goal.status.none | No goal yet. | Noch kein Ziel. |
+| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Land ist im Weg. Die gepunktete Linie kann noch nicht darum herum führen: Segeln Sie dorthin, wo Sie das Ziel sehen können, oder wählen Sie ein anderes. |
+| goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: noch {distance}. Drehungen durch den Wind auf dem Weg: {turns}. |
+| goal.status.straight | {name}: {distance} to go. | {name}: noch {distance}. |
+| goal.status.done | You are there: {name}. | Sie sind da: {name}. |
+| map.goal.pick | Sail here… | Hierhin segeln… |
+| map.goal.hint | Tap the water where you want to go. | Tippen Sie auf das Wasser, wohin Sie wollen. |
+| map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Zu nah an Land, einem Felsen oder dem Kartenrand. Tippen Sie auf offenes Wasser. |
+| map.goal.near | You are already there. Tap further away. | Sie sind schon dort. Tippen Sie weiter weg. |
+| map.recentre | Back to the boat | Zurück zum Boot |
 | wind.modes.label | Wind changes | Windänderungen |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Kompass und Geschwindigkeit stellen den mittleren Wind ein. Ein Modus legt ein Muster darüber. |
 | wind.mode.steady | Steady | Konstant |

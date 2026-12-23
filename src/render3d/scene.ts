@@ -41,6 +41,7 @@ import { buildBayPlants } from './bayPlants';
 import { townNight } from './facade';
 import { buildHarbourDetail } from './harbourDetail';
 import { buildExerciseTarget } from './exerciseTarget';
+import { buildGoalWay } from './goalWay';
 import { buildMarina } from './marina';
 import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
 import { buildSeabed } from './seabed';
@@ -242,6 +243,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (madeUp) world.group.add(marina.object);
   const exerciseTarget = buildExerciseTarget();
   world.group.add(exerciseTarget.object);
+  const goalWay = buildGoalWay();
+  world.group.add(goalWay.object);
   const harbourDetail = buildHarbourDetail();
   if (madeUp) world.group.add(harbourDetail.object);
   const seabed = buildSeabed(undefined, detail);
@@ -309,6 +312,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     ...(madeUp ? [marina.object, harbourDetail.object, bay.object] : []),
     mooringLines.object,
     anchorChain.object,
+    goalWay.object,
   ]);
   // M99 (review of the PR): the info card a tap opens sits over the lower part of the 3D view on a phone,
   // so for the double-tap window after a tap it lets taps through to the 3D view (style.css, data-tap-through).
@@ -368,6 +372,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   if (store.getState().settings.debug) {
     Object.assign(window, {
       __sailDebug: {
+        /** M130: how many dots of the way are drawn, and whether the goal's flag is. */
+        goalWay: () => goalWay.shown(),
         /** M128: how many sea marks are built now. */
         seamarkCount: () => seamarks.count(),
         /** M128: how many sea-mark lights are showing now. */
@@ -1212,6 +1218,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       if (!madeUp) realPiers.update(state);
       if (!madeUp) seamarks.update(state, water.heightAt, elevationDeg);
       exerciseTarget.update(state);
+      goalWay.update(state, water.heightAt);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);
       wake.update(state, state.rig.timeS, water.heightAt);
