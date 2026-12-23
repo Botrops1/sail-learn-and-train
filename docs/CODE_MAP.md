@@ -39,7 +39,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `appMode.ts` | `AppMode` (`learn`, `easy`, `realistic`, `exercise`) and `modesForBoat`, the modes a boat offers. |
 | `exerciseRun.ts` | The coach, pure: `ExerciseRun`, `newRun`, `startRun`, `stepExercise` (a step's check and hold), mistakes from alerts and held conditions, waypoints and `restoreWaypoint`, the action log, run events (tack, gybe, gusts), crew and level options, the demo and a step's speed-up. |
 | `captainAdvice.ts` | What the captain says on the way to the goal, pure: `adviseCaptain` (one instruction as id, data and parameters, by rules in a fixed order), `sheetFor`, `reefFor`. |
-| `goal.ts` | The goal, pure: `GoalState`, `newGoal`, `replan`, `stepGoal` (next leg, off the plan, there), `goalAllowed`, `goalProblem`, and what the line and the texts read (`wayAhead`, `wayShown`, `turnsLeft`). |
+| `goal.ts` | The goal, pure: `GoalState`, `newGoal`, `replan`, `stepGoal` (out of a marina, calm, next leg, off the plan, there), `tiedGoal`, `goalAllowed`, `goalProblem`, and what the line and the texts read (`wayAhead`, `wayShown`, `turnsLeft`). |
 | `exerciseBar.ts` | The step bar's pure part: which control rows a step shows (`barRowsFor`), which row an action works (`barRowOf`), the gennaker rows, the dinghy's rows (sit, centreboard, capsize steps), Realistic-ropes rows and stations. |
 | `consoleTargets.ts` | What an exercise step outlines on the console (pure): the step's bar rows, Realistic rope rows turned into their clutches or winch leads, and the sails strip and wind compass for the trim and wind-angle checks. |
 | `exerciseProgress.ts` | The ticks, best times and watched marks of the exercises on this device (`localStorage`). |
@@ -70,7 +70,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `contact.ts` | Contact as numbers: the hull's contact points, spring-damper `contactForces` (the push of one point, `pushOut` and `pushIn`, shared with the real coast), severity, one damage report per new contact (merged within 3 s), fenders torn off at speed. |
 | `mooringLines.ts` | Mooring lines as numbers: springs that pull only when stretched, line commands (take, tighten, ease, let go), the crew task, a line round the propeller, the bay's bow and shore lines. |
 | `seabed.ts` | Water depth and bottom kind at a map point (the made-up bay and marina, or the real area through `realArea.ts`), ground forces on a keel that is too deep, a hidden rock's mound, the bay's shore as obstacles. |
-| `route.ts` | The way to a goal as geometry: bearings and points, open water (`waterOk`, `clearWay`), the zigzag legs for a wind (`legsBetween`), and the area's goals and marina exits. |
+| `route.ts` | The way to a goal as geometry: bearings and points, open water (`waterOk`, `clearWay`), the way round land (`around`, a search over 50 m cells), the zigzag legs for a wind (`legsBetween`), and the area's goals and marina exits. |
 | `realCoast.ts` | Contact with the real area's coast: hull points on land pushed out along the nearest coast edge, coast vertices inside the hull pushed away (`coastContactForces`). |
 | `mapEdge.ts` | The edge of the real map: how far the boat is inside the sail box, `keepOnMap` (holds her 0.5 m inside and stops her moving out) and the near notice's re-arming. |
 | `realArea.ts` | A real area's data: the depth grids, the coast index (land or water, the nearest coast edge), the charted rocks near a point and the depth near the shore and over rocks; `REAL` holds its rules; also the horizon profile seen from a point. |
@@ -233,7 +233,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
 | `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes; and, pure, where it stands (above or beside him, or docked at the top). |
-| `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance` and `goalStatus`. |
+| `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance`, `goalStatus`, and `createPlanner` (shows the planning text before the search). |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |
 | `alertCentre.ts` | The alert history list with tag chips and filter, the Attention button and the history card. |

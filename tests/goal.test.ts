@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { goalProblem, stepGoal, turnsLeft, wayAhead, type GoalState } from '../src/app/goal';
+import {
+  goalProblem,
+  newGoal,
+  stepGoal,
+  turnsLeft,
+  wayAhead,
+  type GoalState,
+} from '../src/app/goal';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { exerciseStartLink, parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat } from '../src/model/boat';
@@ -170,16 +177,47 @@ describe('stepGoal', () => {
     expect(moved(s, [0, 0]).goal).toBe(s.goal);
   });
 
-  it('land in the way: no way, and she finds one once the line is clear', () => {
-    // From open water straight through the marina to the far side of it.
-    let s = reduce(open(), { type: 'setGoal', target: { eastM: 0, northM: 1000 } });
-    s = { ...s, boat: { ...s.boat, eastM: 0, northM: 1800 } };
-    s = { ...s, goal: { ...goalOf(s), way: [], legs: [], leg: 0 } };
-    for (let i = 0; i < 60; i += 1) s = moved(s, [0, 1800]);
+  it('land in the way: she goes round it', () => {
+    const s = moved(setSea(open()), [0, 0]);
+    const round = reduce(
+      { ...s, boat: { ...s.boat, eastM: -200, northM: 1300 } },
+      { type: 'setGoal', target: { eastM: -1565, northM: 10 } },
+    );
+    expect(goalOf(round).way.length).toBeGreaterThan(1);
+    expect(goalOf(round).legs[goalOf(round).legs.length - 1]?.to).toEqual([-1565, 10]);
+  });
+
+  it('no way at all: she looks again only 200 m further on', () => {
+    // On land, set by hand: `setGoal` refuses it.
+    let s = setSea(open());
+    const target = { id: null, kind: 'point' as const, eastM: 0, northM: 1470 };
+    s = { ...s, goal: newGoal(s, target) };
     expect(goalOf(s).legs).toHaveLength(0);
+    expect(goalOf(s).advice?.id).toBe('noWay');
     expect(wayAhead(s)).toEqual([]);
-    for (let i = 0; i < 60; i += 1) s = moved(s, [0, 0]);
+    s = { ...s, goal: { ...goalOf(s), target: { ...target, northM: 1000 } } };
+    for (let i = 0; i < 60; i += 1) s = moved(s, [0, 100]);
+    expect(goalOf(s).legs).toHaveLength(0);
+    s = moved(s, [0, 210]);
     expect(goalOf(s).legs.length).toBeGreaterThan(0);
+  });
+
+  it('a calm: one leg under engine to each corner, and sails again above 5 kn', () => {
+    const calm = setSea(open('?wd=0&ws=3&hdg=50'));
+    expect(goalOf(calm).memo.calm).toBe(true);
+    expect(goalOf(calm).legs.map((l) => l.kind)).toEqual(['motor']);
+    const blow = (s: AppState, twsKn: number, seconds: number): AppState => {
+      let next = s;
+      for (let i = 0; i < seconds; i += 1) {
+        next = moved({ ...next, wind: { ...next.wind, twsKn } }, [0, 0], 1);
+      }
+      return next;
+    };
+    expect(goalOf(blow(calm, 4.8, 200)).memo.calm).toBe(true);
+    const wind = blow(calm, 8, 60);
+    expect(goalOf(wind).memo.calm).toBe(false);
+    expect(goalOf(wind).legs.every((l) => l.kind === 'beat')).toBe(true);
+    expect(goalOf(blow(wind, 4.2, 200)).memo.calm).toBe(false);
   });
 
   it('the way ahead begins at her foot on the leg and ends at the goal', () => {
@@ -210,7 +248,7 @@ describe('the status line', () => {
       'Out at sea, north: 0.6 nm to go.',
     );
     expect(goalStatus({ ...beat, goal: { ...goalOf(beat), legs: [] } })).toContain(
-      'Land is in the way',
+      'No way there by water',
     );
     expect(goalStatus({ ...beat, goal: { ...goalOf(beat), done: true } })).toBe(
       'You are there: Out at sea, north.',

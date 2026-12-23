@@ -549,7 +549,8 @@
 | goal.captain | Advice from the captain | Советы капитана |
 | goal.stop | Stop sailing there | Больше не идти туда |
 | goal.status.none | No goal yet. | Цели пока нет. |
-| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | На пути суша. Пунктир пока не умеет её обходить: дойдите до места, откуда цель видна, или выберите другую. |
+| goal.status.planning | Looking for a way… | Ищу путь… |
+| goal.status.noWay | No way there by water. | По воде туда не пройти. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: осталось {distance}. Поворотов через ветер по пути: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: осталось {distance}. |
 | goal.status.done | You are there: {name}. | Вы на месте: {name}. |
@@ -559,7 +560,28 @@
 | captain.arrived | You are there. Well done! | Вы на месте. Отлично! |
 | captain.arrived.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
 | captain.noWay | I see no way there. | Я не вижу туда пути. |
-| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Между нами и целью суша. Выберите другую цель или дойдите до места, откуда она видна. |
+| captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Вода туда не доходит, или там слишком узко. Выберите другую цель. |
+| captain.leaveMarina | Motor out of the marina first, to the west. | Сначала выйдите из марины под двигателем, на запад. |
+| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Оттуда я смогу показать путь. Носовое и кормовое подруливающие разворачивают яхту на месте. |
+| captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | На винт намотался конец. Сначала освободите винт (Швартовное снаряжение). |
+| captain.clearPropeller.why | The engine cannot run with a line round the propeller. | С концом на винте двигатель работать не может. |
+| captain.engineOn | Start the engine. | Запустите двигатель. |
+| captain.engineOn.why.marina | In a marina we always move under engine. | В марине мы всегда ходим под двигателем. |
+| captain.engineOn.why.calm | Too little wind to sail. | Слишком слабый ветер, чтобы идти под парусами. |
+| captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | Здесь слишком узко, чтобы лавировать под парусами. |
+| captain.engineOn.why.park | We park under engine: she can stop and go astern. | К стоянке подходим под двигателем: так яхта может остановиться и дать задний ход. |
+| captain.letGoLazy | Let go of the lazy line. | Отдайте муринг. |
+| captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Он держит нос и не должен попасть на винт. |
+| captain.letGoPort | Let go of the port (left) stern line. | Отдайте левый кормовой швартов. |
+| captain.letGoPort.why | The starboard line still holds the stern for a moment. | Правый швартов ещё немного удержит корму. |
+| captain.letGoStarboard | Let go of the starboard (right) stern line. | Отдайте правый кормовой швартов. |
+| captain.letGoStarboard.why | Then nothing holds her any more. | Тогда яхту больше ничто не держит. |
+| captain.fendersIn | Bring the fenders in. | Уберите кранцы. |
+| captain.fendersIn.why | Outside the harbour they only drag in the water. | За пределами гавани они только волочатся по воде. |
+| captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Разверните яхту {side}: носовое подруливающее {side}, кормовое в другую сторону, малый вперёд. |
+| captain.turnOnSpot.why | There is no room for a wide turn. | Для широкого разворота нет места. |
+| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.motorOut.why | Follow the dotted line between the piers. | Идите вдоль пунктира между пирсами. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Поверните штурвал {side} и держите. Потравите оба шкота. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Яхта остановилась носом к ветру. Пока её сносит назад, руль отворачивает её от ветра. |
 | captain.fallOff | Pull the sheets in again and let her gain speed. | Снова выберите шкоты и дайте яхте набрать ход. |
@@ -572,6 +594,15 @@
 | captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Парус, полный ветра, закрутить нельзя. |
 | captain.reefJib | Now roll part of the jib away. | Теперь закрутите часть стакселя. |
 | captain.reefJib.why | Both sails smaller keeps her in balance. | Когда уменьшены оба паруса, яхта остаётся в равновесии. |
+| captain.jibAway | Roll the jib away. | Скрутите стаксель полностью. |
+| captain.jibAway.why | Under engine the sails only flap. | Под двигателем паруса только полощут. |
+| captain.headUp | Turn the bow towards the wind, {side}, to {hdg}°. | Поверните нос к ветру, {side}, на курс {hdg}°. |
+| captain.headUp.why.furl | With no wind in it the mainsail rolls away easily. | Когда в гроте нет ветра, он легко скручивается. |
+| captain.headUp.why.set | With the wind from ahead the mainsail comes out easily. | Когда ветер спереди, грот легко раскручивается. |
+| captain.mainAway | Roll the mainsail away. | Скрутите грот полностью. |
+| captain.mainAway.why | Under engine the sails only flap. | Под двигателем паруса только полощут. |
+| captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.motorOn.why | Follow the dotted line. | Идите вдоль пунктира. |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Выберите гика-шкот. Скоро поворот фордевинд. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Гик перейдёт на другой борт. С выбранным шкотом он сдвинется совсем немного. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Поворот фордевинд: проведите корму через ветер, {side}, на курс {hdg}°. |
@@ -596,6 +627,10 @@
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Стаксель должен только перестать полоскать, не туже. |
 | captain.trimJib | Pull the jib sheet in. | Выберите стаксель-шкот. |
 | captain.trimJib.why | A loose jib flaps and does not pull. | Свободный стаксель полощет и не тянет. |
+| captain.leverZero | Lever to the middle. | Поставьте рукоятку в среднее положение. |
+| captain.leverZero.why | The sails pull now. | Теперь тянут паруса. |
+| captain.engineOff | Stop the engine. | Остановите двигатель. |
+| captain.engineOff.why | Listen: only wind and water. | Слышите? Только ветер и вода. |
 | captain.good | Good. Hold this course. | Хорошо. Держите этот курс. |
 | captain.good.tack | Next: tack in about {min} min. | Дальше: поворот оверштаг примерно через {min} мин. |
 | captain.good.gybe | Next: gybe in about {min} min. | Дальше: поворот фордевинд примерно через {min} мин. |

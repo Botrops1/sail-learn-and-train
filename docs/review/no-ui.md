@@ -549,7 +549,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | goal.captain | Advice from the captain | Råd fra kapteinen |
 | goal.stop | Stop sailing there | Slutt å seile dit |
 | goal.status.none | No goal yet. | Ikke noe mål ennå. |
-| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Det er land i veien. Den prikkede linjen kan ikke gå rundt det ennå: seil dit du kan se målet, eller velg et annet. |
+| goal.status.planning | Looking for a way… | Leter etter en vei … |
+| goal.status.noWay | No way there by water. | Ingen vei dit på vannet. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: {distance} igjen. Svinger gjennom vinden på veien: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: {distance} igjen. |
 | goal.status.done | You are there: {name}. | Du er framme: {name}. |
@@ -559,7 +560,28 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.arrived | You are there. Well done! | Du er framme. Bra jobbet! |
 | captain.arrived.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
 | captain.noWay | I see no way there. | Jeg ser ingen vei dit. |
-| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Det er land imellom. Velg et annet mål, eller seil dit du kan se det. |
+| captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Vannet når ikke dit, eller det er for trangt. Velg et annet mål. |
+| captain.leaveMarina | Motor out of the marina first, to the west. | Kjør først ut av marinaen for motor, mot vest. |
+| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Derfra kan jeg vise deg veien. Baug- og hekkpropellen dreier båten på stedet. |
+| captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | En line er viklet rundt propellen. Fjern den først (Havneutstyr). |
+| captain.clearPropeller.why | The engine cannot run with a line round the propeller. | Motoren kan ikke gå med et tau rundt propellen. |
+| captain.engineOn | Start the engine. | Start motoren. |
+| captain.engineOn.why.marina | In a marina we always move under engine. | I en marina går vi alltid for motor. |
+| captain.engineOn.why.calm | Too little wind to sail. | For lite vind til å seile. |
+| captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | For trangt her til å krysse for seil. |
+| captain.engineOn.why.park | We park under engine: she can stop and go astern. | Vi legger til for motor: da kan båten stoppe og rygge. |
+| captain.letGoLazy | Let go of the lazy line. | Slipp lazylinen. |
+| captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Den holder baugen og må være klar av propellen. |
+| captain.letGoPort | Let go of the port (left) stern line. | Slipp hekkfortøyningen på babord (venstre) side. |
+| captain.letGoPort.why | The starboard line still holds the stern for a moment. | Fortøyningen på styrbord side holder hekken et øyeblikk til. |
+| captain.letGoStarboard | Let go of the starboard (right) stern line. | Slipp hekkfortøyningen på styrbord (høyre) side. |
+| captain.letGoStarboard.why | Then nothing holds her any more. | Da er det ingenting som holder båten lenger. |
+| captain.fendersIn | Bring the fenders in. | Ta inn fenderne. |
+| captain.fendersIn.why | Outside the harbour they only drag in the water. | Utenfor havnen sleper de bare i vannet. |
+| captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Drei båten mot {side}: baugpropellen mot {side}, hekkpropellen motsatt vei, litt forover. |
+| captain.turnOnSpot.why | There is no room for a wide turn. | Det er ikke plass til en vid sving. |
+| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.motorOut.why | Follow the dotted line between the piers. | Følg den prikkede linjen mellom bryggene. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drei rattet mot {side} og hold det der. Fir ut begge skjøtene. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Båten har stoppet med baugen i vinden. Mens den driver bakover, dreier roret den bort fra vinden. |
 | captain.fallOff | Pull the sheets in again and let her gain speed. | Hal inn skjøtene igjen og la båten få fart. |
@@ -572,6 +594,15 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Et seil fullt av vind kan ikke rulles inn. |
 | captain.reefJib | Now roll part of the jib away. | Rull nå inn en del av fokken. |
 | captain.reefJib.why | Both sails smaller keeps her in balance. | Når begge seilene er mindre, holder båten seg i balanse. |
+| captain.jibAway | Roll the jib away. | Rull fokken helt inn. |
+| captain.jibAway.why | Under engine the sails only flap. | For motor bare blafrer seilene. |
+| captain.headUp | Turn the bow towards the wind, {side}, to {hdg}°. | Drei baugen mot vinden, mot {side}, til {hdg}°. |
+| captain.headUp.why.furl | With no wind in it the mainsail rolls away easily. | Uten vind i seilet er storseilet lett å rulle inn. |
+| captain.headUp.why.set | With the wind from ahead the mainsail comes out easily. | Med vinden forfra er storseilet lett å rulle ut. |
+| captain.mainAway | Roll the mainsail away. | Rull storseilet helt inn. |
+| captain.mainAway.why | Under engine the sails only flap. | For motor bare blafrer seilene. |
+| captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Forover med spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.motorOn.why | Follow the dotted line. | Følg den prikkede linjen. |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Hal inn storskjøtet. Vi skal snart jibbe. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Bommen kommer til å svinge over. Med skjøtet inne beveger den seg bare litt. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Jibb: sving akterenden gjennom vinden, mot {side}, til {hdg}°. |
@@ -596,6 +627,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Fokken skal så vidt slutte å slå, ikke strammere. |
 | captain.trimJib | Pull the jib sheet in. | Hal inn fokkeskjøtet. |
 | captain.trimJib.why | A loose jib flaps and does not pull. | En løs fokk slår og trekker ikke. |
+| captain.leverZero | Lever to the middle. | Sett spaken i midten. |
+| captain.leverZero.why | The sails pull now. | Nå trekker seilene. |
+| captain.engineOff | Stop the engine. | Stopp motoren. |
+| captain.engineOff.why | Listen: only wind and water. | Hør: bare vind og vann. |
 | captain.good | Good. Hold this course. | Bra. Hold denne kursen. |
 | captain.good.tack | Next: tack in about {min} min. | Neste: stagvending om omtrent {min} min. |
 | captain.good.gybe | Next: gybe in about {min} min. | Neste: jibb om omtrent {min} min. |

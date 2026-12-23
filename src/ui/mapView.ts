@@ -25,7 +25,7 @@ import { markPartId } from '../model/seamarks';
 import type { CameraPreset } from '../model/settings';
 import type { TrackPoint } from '../model/track';
 import { el } from './dom';
-import { goalName } from './goalPanel';
+import { createPlanner, goalName } from './goalPanel';
 import { t, type StringKey } from './i18n';
 import { setText } from './stepper';
 
@@ -821,8 +821,10 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     setText(hint, t(key));
     hint.dataset.hint = mode;
   };
+  const planner = createPlanner();
   const setPicking = (on: boolean) => {
     if (on === picking) return;
+    if (!on) planner.cancel();
     picking = on;
     pick.setAttribute('aria-pressed', String(on));
     canvas.toggleAttribute('data-picking', on);
@@ -839,11 +841,15 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     const [eastM, northM] = point.map((metres) => Math.round(metres * 10) / 10) as [number, number];
     const problem = goalProblem(state, eastM, northM);
     if (problem === null) {
-      store.dispatch({ type: 'setGoal', target: { eastM, northM } });
-      setPicking(false);
-      drawNow();
+      setHint('goal.status.planning', 'hold');
+      planner.plan(() => {
+        store.dispatch({ type: 'setGoal', target: { eastM, northM } });
+        setPicking(false);
+        drawNow();
+      });
       return;
     }
+    planner.cancel();
     setHint(problem === 'land' ? 'map.goal.land' : 'map.goal.near', 'hold');
     hintTimer = window.setTimeout(() => {
       if (picking) setHint('map.goal.hint', 'hold');

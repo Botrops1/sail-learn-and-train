@@ -42,12 +42,44 @@ function distanceTo(state: AppState, point: { eastM: number; northM: number }): 
 }
 
 /**
+ * Puts off the search for a way, which can stop the page for a moment, until the text that says so
+ * is on the screen: two frames. `plan` replaces what is still waiting, `cancel` drops it.
+ */
+export function createPlanner(): {
+  waiting(): boolean;
+  plan(work: () => void): void;
+  cancel(): void;
+} {
+  let work: (() => void) | null = null;
+  return {
+    waiting: () => work !== null,
+    plan(next) {
+      const started = work !== null;
+      work = next;
+      if (started) return;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const now = work;
+          work = null;
+          now?.();
+        }),
+      );
+    },
+    cancel() {
+      if (work !== null) work = () => {};
+    },
+  };
+}
+
+/**
  * The section *Sail to* (PHASE_GOAL_SPEC 6.5): the area's goals with their distance, *Choose on
  * the map*, the status line, *Show the way* for the ropes mode in use, *Advice from the captain* and *Stop sailing there*.
  * `onPickOnMap` opens the map and starts picking (`app.ts` knows the map, this panel does not).
  */
 export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElement[] {
   const hint = el('p', { class: 'hint' }, [t('goal.hint')]);
+  const status = el('p', { class: 'goal-status', 'data-testid': 'goal-status' });
+  const planner = createPlanner();
   const goals = areaGoals().map((goal) => {
     const distance = el('span', { class: 'goal-distance' });
     const button = el(
@@ -60,9 +92,13 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
       },
       [el('span', { class: 'goal-name' }, [goalName(goal)]), distance],
     );
-    button.addEventListener('click', () =>
-      store.dispatch({ type: 'setGoal', target: { id: goal.id } }),
-    );
+    button.addEventListener('click', () => {
+      planner.plan(() => {
+        store.dispatch({ type: 'setGoal', target: { id: goal.id } });
+        sync(store.getState());
+      });
+      setText(status, t('goal.status.planning'));
+    });
     return { goal, button, distance };
   });
   const onMap = el(
@@ -71,7 +107,6 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
     [t('goal.onMap')],
   );
   onMap.addEventListener('click', onPickOnMap);
-  const status = el('p', { class: 'goal-status', 'data-testid': 'goal-status' });
   const wayBox = el('input', { type: 'checkbox', 'data-testid': 'goal-show-way' });
   wayBox.addEventListener('change', () =>
     store.dispatch({ type: 'setShowWay', on: wayBox.checked }),
@@ -93,7 +128,10 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
     { type: 'button', class: 'goal-choice goal-action', 'data-testid': 'goal-stop' },
     [t('goal.stop')],
   );
-  stop.addEventListener('click', () => store.dispatch({ type: 'setGoal', target: null }));
+  stop.addEventListener('click', () => {
+    planner.cancel();
+    store.dispatch({ type: 'setGoal', target: null });
+  });
 
   const sync = (state: AppState, previous?: AppState) => {
     if (
@@ -112,7 +150,7 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
         button.setAttribute('aria-pressed', pressed);
       }
     }
-    setText(status, goalStatus(state));
+    setText(status, planner.waiting() ? t('goal.status.planning') : goalStatus(state));
     wayBox.checked = state.settings.showWay[state.settings.ropesMode];
     captainBox.checked = state.settings.captain;
     stop.hidden = state.goal === null;

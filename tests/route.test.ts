@@ -3,9 +3,11 @@ import trogirFile from '../content/areas/trogir.json';
 import { wrap180 } from '../src/model/angles';
 import type { AreaData } from '../src/model/area';
 import { boat } from '../src/model/boat';
+import { coastIndex, type RealAreaData } from '../src/model/realArea';
 import {
   areaExits,
   areaGoals,
+  around,
   bearing,
   clearWay,
   distance,
@@ -16,7 +18,7 @@ import {
   type Point,
 } from '../src/model/route';
 
-/** PHASE_GOAL_SPEC 6.8: the way to a goal as geometry, in the practice waters. */
+/** PHASE_GOAL_SPEC 6.8 and 8.6: the way to a goal as geometry, in both areas. */
 
 const trogir = trogirFile as unknown as AreaData;
 
@@ -131,5 +133,75 @@ describe('route: open water', () => {
   it('off the real map is not water to sail to', () => {
     const box = (trogir.real as NonNullable<AreaData['real']>).sailBox;
     expect(waterOk(box.east + 10, -9000, 25, trogir)).toBe(false);
+  });
+});
+
+describe('route: round land', () => {
+  const length = (from: Point, way: Point[]): number =>
+    way.reduce((sum, p, i) => sum + distance(i === 0 ? from : (way[i - 1] as Point), p), 0);
+  const goal = (id: string): Point => {
+    const found = areaGoals('trogir').find((g) => g.id === id);
+    return [found?.eastM ?? NaN, found?.northM ?? NaN];
+  };
+  const mouth: Point = [-420, -140];
+
+  it.each<[string, Point, string, number, number]>([
+    ['the channel mouth', mouth, 'saldun', 1, 2120],
+    ['the channel mouth', mouth, 'necujam', 5, 18693],
+    ['the channel mouth', mouth, 'channel', 5, 13953],
+    ['the channel mouth', mouth, 'split', 7, 21535],
+    ['Nečujam', goal('necujam'), 'split', 2, 13104],
+  ])('from %s %j to %s', (_name, from, id, corners, metres) => {
+    const startMs = performance.now();
+    const way = around(from, goal(id), trogir) as Point[];
+    expect(performance.now() - startMs).toBeLessThan(1500);
+    expect(Math.abs(way.length - corners), `${way.length} corners`).toBeLessThanOrEqual(1);
+    expect(Math.abs(length(from, way) / metres - 1)).toBeLessThanOrEqual(0.03);
+    expect(way[way.length - 1]).toEqual(goal(id));
+    way.forEach((p, i) => {
+      const before = i === 0 ? from : (way[i - 1] as Point);
+      expect(clearWay(before, p, 25, trogir), `piece ${i + 1}`).toBe(true);
+    });
+  });
+
+  it('to land there is no way', () => {
+    expect(around([0, 0], [0, 1470])).toBeNull();
+    expect(around(mouth, [-1000, 600], trogir)).toBeNull();
+  });
+
+  it('in the practice waters from the marina to the bay', () => {
+    const way = around([-300, 1380], [-1565, 10]) as Point[];
+    expect(way).toHaveLength(2);
+    expect(way[1]).toEqual([-1565, 10]);
+  });
+
+  it('close to the shore it never begins or ends across a spit of land, nor crosses a pier', () => {
+    // Found by trying random points near the shore: the nearest open cell lay behind the land.
+    const pairs: [Point, Point][] = [
+      [
+        [16236, -1340],
+        [1090, 129],
+      ],
+      [
+        [-8120, -3672],
+        [12889, 3425],
+      ],
+      [
+        [17977, -1545],
+        [9576, -2470],
+      ],
+    ];
+    const coast = coastIndex(trogir.real as RealAreaData);
+    for (const [from, to] of pairs) {
+      let at = from;
+      for (const p of around(from, to, trogir) ?? []) {
+        const steps = Math.ceil(distance(at, p) / 3);
+        for (let i = 1; i < steps; i += 1) {
+          const [e, n] = goPoint(at, bearing(at, p), (distance(at, p) * i) / steps);
+          expect(coast.isLand(e, n), `${e}, ${n}`).toBe(false);
+        }
+        at = p;
+      }
+    }
   });
 });

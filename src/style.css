@@ -3465,6 +3465,13 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   cursor: pointer;
 }
 
+/* On the console the menu stands at the left: the box goes under North up / Boat up. */
+html[data-layout='console'] .view[data-map] .map-wind-box {
+  top: calc(var(--view-top-h, 64px) + 54px);
+  right: 8px;
+  left: auto;
+}
+
 .map-wind-icon {
   flex: none;
   width: 44px;

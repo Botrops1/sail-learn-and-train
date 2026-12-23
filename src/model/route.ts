@@ -6,9 +6,10 @@ import { coastIndex, rocksNear } from './realArea';
 import { depthAt } from './seabed';
 
 /**
- * The way to a goal as geometry (PHASE_GOAL_SPEC 6.3): is there open water, and the legs a yacht
- * can sail between two points in this wind (a zigzag upwind, gybing legs downwind). Pure. The
- * numbers are the boat's `captain` block, read at call time. Bearings are compass degrees.
+ * The way to a goal as geometry (PHASE_GOAL_SPEC 6.3, 8.3): is there open water, the way round
+ * land, and the legs a yacht can sail between two points in this wind (a zigzag upwind, gybing
+ * legs downwind). Pure. The numbers are the boat's `captain` block, read at call time. Bearings
+ * are compass degrees.
  */
 
 /** `[eastM, northM]` in the area's map frame. */
@@ -84,6 +85,158 @@ export function clearWay(a: Point, b: Point, clearM: number, areaData: AreaData 
     }
   }
   return true;
+}
+
+/** How far from a point the search looks for its first open cell, in rings of cells. */
+const START_RINGS = 4;
+/** The boat may lie this close to land when the way begins, metres. */
+const START_CLEAR_M = 5;
+/** The search gives up after this many cells. */
+const MAX_CELLS = 400_000;
+const cellKey = (i: number, j: number): number => i * 100_000 + j;
+
+interface Cell {
+  i: number;
+  j: number;
+  /** Metres from the start. */
+  g: number;
+  /** `g` plus the least that is still to come. */
+  f: number;
+  from: Cell | null;
+}
+
+/** A binary heap: the cell with the smallest `f` comes out first. */
+function pushCell(heap: Cell[], cell: Cell): void {
+  let at = heap.length;
+  heap.push(cell);
+  while (at > 0) {
+    const up = (at - 1) >> 1;
+    const parent = heap[up] as Cell;
+    if (parent.f <= cell.f) break;
+    heap[at] = parent;
+    at = up;
+  }
+  heap[at] = cell;
+}
+function popCell(heap: Cell[]): Cell | undefined {
+  const top = heap[0];
+  const last = heap.pop();
+  if (last === undefined || heap.length === 0) return top;
+  let at = 0;
+  for (;;) {
+    let down = 2 * at + 1;
+    if (down >= heap.length) break;
+    if (down + 1 < heap.length && (heap[down + 1] as Cell).f < (heap[down] as Cell).f) down += 1;
+    const child = heap[down] as Cell;
+    if (child.f >= last.f) break;
+    heap[at] = child;
+    at = down;
+  }
+  heap[at] = last;
+  return top;
+}
+
+/** A* over square cells of `cellM`, then the corners that are needed; null when there is no way. */
+function search(from: Point, to: Point, clearM: number, areaData: AreaData): Point[] | null {
+  const { cellM, tightClearM } = boat.captain;
+  const known = new Map<number, boolean>();
+  const isOpen = (i: number, j: number): boolean => {
+    const key = cellKey(i, j);
+    let open = known.get(key);
+    if (open === undefined) {
+      open = waterOk(i * cellM, j * cellM, clearM, areaData);
+      known.set(key, open);
+    }
+    return open;
+  };
+  /** The nearest open cell with water all the way to it: not one across a spit of land. */
+  const nearestOpen = (p: Point, lineM: number): [number, number] | null => {
+    const ci = Math.round(p[0] / cellM);
+    const cj = Math.round(p[1] / cellM);
+    const cells: { i: number; j: number; d: number }[] = [];
+    for (let i = ci - START_RINGS; i <= ci + START_RINGS; i += 1) {
+      for (let j = cj - START_RINGS; j <= cj + START_RINGS; j += 1) {
+        cells.push({ i, j, d: distance(p, [i * cellM, j * cellM]) });
+      }
+    }
+    // A boat in the made-up marina, which counts as closed: any open cell.
+    const inWater = waterOk(p[0], p[1], lineM, areaData);
+    const found = cells
+      .sort((a, b) => a.d - b.d)
+      .find(
+        ({ i, j }) =>
+          isOpen(i, j) && (!inWater || clearWay([i * cellM, j * cellM], p, lineM, areaData)),
+      );
+    return found ? [found.i, found.j] : null;
+  };
+  const start = nearestOpen(from, START_CLEAR_M);
+  const end = start && nearestOpen(to, tightClearM);
+  if (!start || !end) return null;
+  const toGo = (i: number, j: number): number => {
+    const di = Math.abs(i - end[0]);
+    const dj = Math.abs(j - end[1]);
+    return cellM * (Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj));
+  };
+  const best = new Map<number, number>([[cellKey(...start), 0]]);
+  const closed = new Set<number>();
+  const heap: Cell[] = [{ i: start[0], j: start[1], g: 0, f: toGo(...start), from: null }];
+  let reached: Cell | null = null;
+  for (let cell = popCell(heap); cell; cell = popCell(heap)) {
+    if (cell.i === end[0] && cell.j === end[1]) {
+      reached = cell;
+      break;
+    }
+    const key = cellKey(cell.i, cell.j);
+    if (closed.has(key)) continue;
+    closed.add(key);
+    if (closed.size > MAX_CELLS) return null;
+    for (let di = -1; di <= 1; di += 1) {
+      for (let dj = -1; dj <= 1; dj += 1) {
+        if (di === 0 && dj === 0) continue;
+        const i = cell.i + di;
+        const j = cell.j + dj;
+        const next = cellKey(i, j);
+        if (closed.has(next) || !isOpen(i, j)) continue;
+        const g = cell.g + (di !== 0 && dj !== 0 ? cellM * Math.SQRT2 : cellM);
+        if (g >= (best.get(next) ?? Infinity)) continue;
+        // Two cells with little water round them can have a pier or a spit between them.
+        const middle: Point = [(cell.i + i) * 0.5 * cellM, (cell.j + j) * 0.5 * cellM];
+        if (clearM < cellM && !waterOk(...middle, clearM, areaData)) continue;
+        best.set(next, g);
+        pushCell(heap, { i, j, g, f: g + toGo(i, j), from: cell });
+      }
+    }
+  }
+  if (!reached) return null;
+  const path: Point[] = [to];
+  for (let cell: Cell | null = reached; cell; cell = cell.from) {
+    path.push([cell.i * cellM, cell.j * cellM]);
+  }
+  path.push(from);
+  path.reverse();
+  // Straightened: from each corner to the furthest later point in a clear line.
+  const lineClearM = Math.max(tightClearM, 0.8 * clearM);
+  const corners: Point[] = [];
+  for (let at = 0; at < path.length - 1;) {
+    let next = path.length - 1;
+    while (
+      next > at + 1 &&
+      !clearWay(path[at] as Point, path[next] as Point, lineClearM, areaData)
+    ) {
+      next -= 1;
+    }
+    corners.push(path[next] as Point);
+    at = next;
+  }
+  return corners;
+}
+
+/** The corners from `from` (left out) to `to` (last), round land; null when there is none. */
+export function around(from: Point, to: Point, areaData: AreaData = area): Point[] | null {
+  const C = boat.captain;
+  if (!waterOk(to[0], to[1], C.tightClearM, areaData)) return null;
+  if (clearWay(from, to, C.boardClearM, areaData)) return [to];
+  return search(from, to, C.clearM, areaData) ?? search(from, to, C.tightClearM, areaData);
 }
 
 export type LegKind = 'reach' | 'beat' | 'run' | 'motor';
