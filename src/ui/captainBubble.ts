@@ -3,7 +3,7 @@ import type { GoalState } from '../app/goal';
 import type { AppState, Store } from '../app/store';
 import type { ScreenBox } from '../model/labels3d';
 import type { SceneView } from '../render3d/scene';
-import { placeBubble, type BubbleKind, type BubblePlace } from './bubblePlace';
+import { createBubblePlacer, type BubblePlace, type BubbleSize } from './bubblePlace';
 import type { ConsoleView } from './console';
 import { el } from './dom';
 import { goalDistance, goalName } from './goalPanel';
@@ -30,9 +30,6 @@ const MEASURE_MS = 300;
 const HEAD_MOVED_PX = 6;
 /** Time constant of its move to a new place, seconds. */
 const MOVE_TAU_S = 0.12;
-
-/** The bubble's sizes, tried in this order until one finds a free place (`data-size` in the CSS). */
-const SIZES = ['wide', 'narrow', 'short'] as const;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
 const BUBBLE_BLOCKING = `${BLOCKING}, .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
@@ -102,7 +99,8 @@ export function createCaptainBubble(
   let folded = false;
   let shownAt = -Infinity;
   let shown: { id: string; text: string; why: string } | null = null;
-  let last: BubbleKind | null = null;
+  const placer = createBubblePlacer();
+  let preset = '';
   let place: BubblePlace | null = null;
   let headAt: { x: number; y: number } | null = null;
   let at: { x: number; y: number } | null = null;
@@ -117,6 +115,7 @@ export function createCaptainBubble(
     why.hidden = on;
     goalLine.hidden = on;
     bubble.setAttribute('aria-expanded', String(!on));
+    placer.reset();
     measuredAt = -Infinity;
   };
   bubble.addEventListener('click', () => setFolded(!folded));
@@ -142,26 +141,9 @@ export function createCaptainBubble(
     room = { key, top, bottom, blocked };
   };
 
-  /** The first size that finds a free place, there; the smallest at the top when none does. */
-  const choosePlace = (head: ReturnType<SceneView['captainPoint']>): BubblePlace => {
-    const at = (size: (typeof SIZES)[number]) => {
-      bubble.dataset.size = size;
-      return placeBubble({
-        last,
-        size: { width: bubble.offsetWidth, height: bubble.offsetHeight },
-        view: { width: view.clientWidth, height: view.clientHeight },
-        blocked: room.blocked,
-        top: room.top,
-        bottom: room.bottom,
-        head,
-      });
-    };
-    let found = at(SIZES[0]);
-    for (const size of SIZES.slice(1)) {
-      if (found.fits) break;
-      found = at(size);
-    }
-    return found;
+  const measureSize = (size: BubbleSize) => {
+    bubble.dataset.size = size;
+    return { width: bubble.offsetWidth, height: bubble.offsetHeight };
   };
 
   const hide = () => {
@@ -169,7 +151,7 @@ export function createCaptainBubble(
     live.textContent = '';
     shown = null;
     at = null;
-    last = null;
+    placer.reset();
     headAt = null;
     placedKey = '';
   };
@@ -220,9 +202,21 @@ export function createCaptainBubble(
         (head !== null &&
           headAt !== null &&
           Math.hypot(head.x - headAt.x, head.y - headAt.y) >= HEAD_MOVED_PX);
-      if (place === null || moved || room.key !== placedKey) {
-        place = choosePlace(head);
-        last = place.kind;
+      if (state.camera.preset !== preset) {
+        preset = state.camera.preset;
+        placer.reset();
+        placedKey = '';
+      }
+      if (place === null || moved || room.key !== placedKey || placer.due(now)) {
+        const steady = placer.place(now, measureSize, {
+          view: { width: view.clientWidth, height: view.clientHeight },
+          blocked: room.blocked,
+          top: room.top,
+          bottom: room.bottom,
+          head,
+        });
+        place = steady;
+        bubble.dataset.size = steady.size;
         headAt = head;
         placedKey = room.key;
         if (place.tail === null) delete bubble.dataset.tail;

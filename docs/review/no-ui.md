@@ -605,7 +605,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.good.soon.gybe | We gybe in a moment. | Vi jibber om et øyeblikk. |
 | captain.good.soon.turn | A small turn in a moment. | En liten sving om et øyeblikk. |
 | captain.good.soon.goal | Almost there. | Nesten framme. |
-| captain.setOut |  Set it to about {pct} % out. |  Sett det til omtrent {pct} % ute. |
+| captain.setOut |  Set it to about {pct} % out. |  La omtrent {pct} % være ute. |
 | captain.setSheet |  Set it to about {pct} %. |  Sett det til omtrent {pct} %. |
 | captain.byAutopilot |  Use the autopilot's buttons. |  Bruk knappene på autopiloten. |
 | map.goal.pick | Sail here… | Seil hit… |

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { placeBubble, type BubbleInput } from '../src/ui/bubblePlace';
+import {
+  createBubblePlacer,
+  placeBubble,
+  RETURN_MS,
+  type BubbleInput,
+} from '../src/ui/bubblePlace';
 
 /** PHASE_GOAL_SPEC 7.5: where the captain's bubble stands. */
 
@@ -91,5 +96,56 @@ describe('placeBubble', () => {
     const second = placeBubble({ ...wide, last: first.kind, head });
     expect(second.kind).toBe('right');
     expect(Math.abs(second.y - first.y)).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('createBubblePlacer', () => {
+  const sizes = {
+    wide: { width: 260, height: 100 },
+    narrow: { width: 224, height: 120 },
+    short: { width: 224, height: 60 },
+  };
+  const { view, top, bottom, head } = base;
+  const free = { view, top, bottom, head, blocked: [] };
+  /** The "Heeling a lot" alert: across the view, where the bubble stands above him. */
+  const alert = { ...free, blocked: [box(0, 200, 390, 60)] };
+  const measure = (size: keyof typeof sizes) => sizes[size];
+
+  it('an alert that comes and goes every 3 s moves it once', () => {
+    const placer = createBubblePlacer();
+    expect(placer.place(0, measure, free).kind).toBe('above');
+    const seen: string[] = [];
+    for (let now = 300; now <= 18_000; now += 300) {
+      const { kind, size, x, y } = placer.place(now, measure, now % 3000 < 600 ? alert : free);
+      const at = [kind, size, x, y].join(' ');
+      if (seen.at(-1) !== at) seen.push(at);
+    }
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain('docked');
+  });
+
+  it('goes back to him once the place has been free long enough', () => {
+    const placer = createBubblePlacer();
+    placer.place(0, measure, alert);
+    expect(placer.place(300, measure, free).kind).toBe('docked');
+    expect(placer.due(300 + RETURN_MS - 1)).toBe(false);
+    expect(placer.due(300 + RETURN_MS)).toBe(true);
+    expect(placer.place(300 + RETURN_MS, measure, free).kind).toBe('above');
+  });
+
+  it('gets smaller at once, and larger again only after the same wait', () => {
+    const placer = createBubblePlacer();
+    const low = { ...free, head: null, bottom: 170 };
+    expect(placer.place(0, measure, { ...free, head: null }).size).toBe('wide');
+    expect(placer.place(300, measure, low).size).toBe('short');
+    expect(placer.place(600, measure, { ...free, head: null }).size).toBe('short');
+    expect(placer.place(600 + RETURN_MS, measure, { ...free, head: null }).size).toBe('wide');
+  });
+
+  it('a reset (another camera, a tap) chooses afresh', () => {
+    const placer = createBubblePlacer();
+    placer.place(0, measure, alert);
+    placer.reset();
+    expect(placer.place(300, measure, free).kind).toBe('above');
   });
 });

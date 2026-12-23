@@ -605,7 +605,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.good.soon.gybe | We gybe in a moment. | Gleich halsen wir. |
 | captain.good.soon.turn | A small turn in a moment. | Gleich kommt eine kleine Drehung. |
 | captain.good.soon.goal | Almost there. | Fast da. |
-| captain.setOut |  Set it to about {pct} % out. |  Stellen Sie es auf etwa {pct} % ausgerollt. |
+| captain.setOut |  Set it to about {pct} % out. |  Etwa {pct} % ausgerollt lassen. |
 | captain.setSheet |  Set it to about {pct} %. |  Stellen Sie sie auf etwa {pct} %. |
 | captain.byAutopilot |  Use the autopilot's buttons. |  Benutzen Sie die Knöpfe des Autopiloten. |
 | map.goal.pick | Sail here… | Hierhin segeln… |

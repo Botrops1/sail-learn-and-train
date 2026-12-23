@@ -598,7 +598,7 @@
   "captain.good.soon.gybe": "Gleich halsen wir.",
   "captain.good.soon.turn": "Gleich kommt eine kleine Drehung.",
   "captain.good.soon.goal": "Fast da.",
-  "captain.setOut": " Stellen Sie es auf etwa {pct} % ausgerollt.",
+  "captain.setOut": " Etwa {pct} % ausgerollt lassen.",
   "captain.setSheet": " Stellen Sie sie auf etwa {pct} %.",
   "captain.byAutopilot": " Benutzen Sie die Knöpfe des Autopiloten.",
   "map.goal.pick": "Hierhin segeln…",
