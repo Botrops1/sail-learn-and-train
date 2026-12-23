@@ -564,7 +564,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.leaveMarina | Motor out of the marina first, to the west. | Kjør først ut av marinaen for motor, mot vest. |
 | captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Derfra kan jeg vise deg veien. Baug- og hekkpropellen dreier båten på stedet. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | En line er viklet rundt propellen. Fjern den først (Havneutstyr). |
-| captain.clearPropeller.why | The engine cannot run with a rope round the propeller. | Motoren kan ikke gå med et tau rundt propellen. |
+| captain.clearPropeller.why | The engine cannot run with a line round the propeller. | Motoren kan ikke gå med et tau rundt propellen. |
 | captain.engineOn | Start the engine. | Start motoren. |
 | captain.engineOn.why.marina | In a marina we always move under engine. | I en marina går vi alltid for motor. |
 | captain.engineOn.why.calm | Too little wind to sail. | For lite vind til å seile. |
@@ -573,7 +573,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.letGoLazy | Let go of the lazy line. | Slipp lazylinen. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Den holder baugen og må være klar av propellen. |
 | captain.letGoPort | Let go of the port (left) stern line. | Slipp hekkfortøyningen på babord (venstre) side. |
-| captain.letGoPort.why | Then nothing holds her any more. | Da er det ingenting som holder båten lenger. |
+| captain.letGoPort.why | The starboard line still holds the stern for a moment. | Fortøyningen på styrbord side holder hekken et øyeblikk til. |
 | captain.letGoStarboard | Let go of the starboard (right) stern line. | Slipp hekkfortøyningen på styrbord (høyre) side. |
 | captain.letGoStarboard.why | Then nothing holds her any more. | Da er det ingenting som holder båten lenger. |
 | captain.fendersIn | Bring the fenders in. | Ta inn fenderne. |

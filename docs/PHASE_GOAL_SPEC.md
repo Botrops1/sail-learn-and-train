@@ -702,9 +702,9 @@ Then, with an exit in this place and the fenders still out: `fendersIn`. Then:
 |---|---|---|
 | `leaveMarina` | Motor out of the marina first, to the west. | From there I can show you the way. The bow and stern thrusters turn her on the spot. |
 | `engineOn` | Start the engine. | by cause: `.why.marina` "In a marina we always move under engine." · `.why.calm` "Too little wind to sail." · `.why.narrow` "Too narrow here to zigzag under sail." · `.why.park` "We park under engine: she can stop and go astern." |
-| `clearPropeller` | A line is round the propeller. Clear it first (Harbour gear). | The engine cannot run with a rope round the propeller. |
+| `clearPropeller` | A line is round the propeller. Clear it first (Harbour gear). | The engine cannot run with a line round the propeller. |
 | `letGoLazy` | Let go of the lazy line. | It holds the bow and must be clear of the propeller. |
-| `letGoPort` / `letGoStarboard` | Let go of the port (left) stern line. / Let go of the starboard (right) stern line. | Then nothing holds her any more. |
+| `letGoPort` / `letGoStarboard` | Let go of the port (left) stern line. / Let go of the starboard (right) stern line. | `letGoPort`: The starboard line still holds the stern for a moment. `letGoStarboard`: Then nothing holds her any more. |
 | `turnOnSpot` | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | There is no room for a wide turn. |
 | `motorOut` | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Follow the dotted line between the piers. |
 | `fendersIn` | Bring the fenders in. | Outside the harbour they only drag in the water. |
@@ -748,6 +748,7 @@ Scenes (2.1): `goal-aci` `?ar=trogir&pl=aci&go=necujam`, `goal-necujam-map` `?ar
 - **No way: she looks again only 200 m further on** (`triedAt`), not every 5 s: a search without a result takes up to 1.3 s and stopped the picture.
 - **In a calm or narrow water the engine comes before `irons` and `fallOff`** (rows 3 and 4 also need `motor` to be false): with the bow in the wind and no wind to speak of, he would have waited for the sails.
 - **`mainAway` with land close to windward** keeps her on her way (`steer: want`) instead of turning her to the wind.
+- **Beyond the last point of the marina's way out she is out**, however far to the side she passed it (review of the PR): it lies in open water, and he kept sending her back to it.
 - **Tied up, he begins with the lines** also while paused: `tiedGoal` words the advice again once the lines are on.
 - **The sails in the real area** are in `tests/captainAdviceReal.test.ts`, so that they run beside the other tests.
 

@@ -564,7 +564,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.leaveMarina | Motor out of the marina first, to the west. | Fahren Sie zuerst unter Motor aus der Marina, nach Westen. |
 | captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Von dort kann ich Ihnen den Weg zeigen. Bug- und Heckstrahlruder drehen sie auf der Stelle. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | Eine Leine ist um den Propeller gewickelt. Machen Sie ihn zuerst frei (Hafenausrüstung). |
-| captain.clearPropeller.why | The engine cannot run with a rope round the propeller. | Mit einer Leine um den Propeller kann der Motor nicht laufen. |
+| captain.clearPropeller.why | The engine cannot run with a line round the propeller. | Mit einer Leine um den Propeller kann der Motor nicht laufen. |
 | captain.engineOn | Start the engine. | Starten Sie den Motor. |
 | captain.engineOn.why.marina | In a marina we always move under engine. | In einer Marina fahren wir immer unter Motor. |
 | captain.engineOn.why.calm | Too little wind to sail. | Zu wenig Wind zum Segeln. |
@@ -573,7 +573,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.letGoLazy | Let go of the lazy line. | Werfen Sie die Lazy Line los. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Sie hält den Bug und muss vom Propeller frei sein. |
 | captain.letGoPort | Let go of the port (left) stern line. | Werfen Sie die Achterleine an Backbord (links) los. |
-| captain.letGoPort.why | Then nothing holds her any more. | Dann hält sie nichts mehr. |
+| captain.letGoPort.why | The starboard line still holds the stern for a moment. | Die Leine an Steuerbord hält das Heck noch einen Moment. |
 | captain.letGoStarboard | Let go of the starboard (right) stern line. | Werfen Sie die Achterleine an Steuerbord (rechts) los. |
 | captain.letGoStarboard.why | Then nothing holds her any more. | Dann hält sie nichts mehr. |
 | captain.fendersIn | Bring the fenders in. | Holen Sie die Fender ein. |

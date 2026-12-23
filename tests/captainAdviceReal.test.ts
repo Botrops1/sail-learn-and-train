@@ -74,6 +74,24 @@ describe('out of the Trogir marina by the captain’s advice', () => {
     expect(stepGoal(s, next)).toMatchObject({ leg: 1, memo: { exit: 1, out: false } });
   });
 
+  it('beyond the last point she is out, also when she passed it at a distance', () => {
+    const s = parseUrlState('?ar=trogir&pl=aci&go=saldun');
+    const g = s.goal as GoalState;
+    const last = (areaExits('trogir').aci as Point[]).length - 1;
+    const on = { ...s, goal: { ...g, leg: last, memo: { ...g.memo, exit: last } } };
+    const at = (eastM: number, northM: number) =>
+      stepGoal(on, {
+        ...on,
+        rig: { ...on.rig, timeS: on.rig.timeS + 0.1 },
+        boat: { ...on.boat, eastM, northM },
+      });
+    expect(at(-400, -115)?.memo.out).toBe(false);
+    const out = at(-435, -120);
+    expect(out?.memo.out).toBe(true);
+    expect(out?.legs.every((l) => l.way >= 0)).toBe(true);
+    expect(out?.legs.length).toBeGreaterThan(0);
+  });
+
   it('turns on the spot with both thrusters, and brings the fenders in from the fourth point', () => {
     const s = parseUrlState('?ar=trogir&pl=aci&go=saldun');
     const g = s.goal as GoalState;
@@ -103,6 +121,7 @@ describe('out of the Trogir marina by the captain’s advice', () => {
   ])('in wind from %i°, %i kn: under engine, then under sail', (wd, ws) => {
     const r = sailToGoal(`?ar=trogir&pl=aci&wd=${wd}&ws=${ws}`, SALDUN, { maxS: 1600 });
     expect(r.done).toBe(true);
+    expect(r.minDepthM).toBeGreaterThanOrEqual(2.6);
     const { reports } = r.state.contact;
     expect(reports.length).toBeLessThanOrEqual(3);
     for (const report of reports) expect(['fender', 'touch']).toContain(report.severity);

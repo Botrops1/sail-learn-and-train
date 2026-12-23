@@ -564,7 +564,7 @@
 | captain.leaveMarina | Motor out of the marina first, to the west. | Сначала выйдите из марины под двигателем, на запад. |
 | captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Оттуда я смогу показать путь. Носовое и кормовое подруливающие разворачивают яхту на месте. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | На винт намотался конец. Сначала освободите винт (Швартовное снаряжение). |
-| captain.clearPropeller.why | The engine cannot run with a rope round the propeller. | С концом на винте двигатель работать не может. |
+| captain.clearPropeller.why | The engine cannot run with a line round the propeller. | С концом на винте двигатель работать не может. |
 | captain.engineOn | Start the engine. | Запустите двигатель. |
 | captain.engineOn.why.marina | In a marina we always move under engine. | В марине мы всегда ходим под двигателем. |
 | captain.engineOn.why.calm | Too little wind to sail. | Слишком слабый ветер, чтобы идти под парусами. |
@@ -573,7 +573,7 @@
 | captain.letGoLazy | Let go of the lazy line. | Отдайте муринг. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Он держит нос и не должен попасть на винт. |
 | captain.letGoPort | Let go of the port (left) stern line. | Отдайте левый кормовой швартов. |
-| captain.letGoPort.why | Then nothing holds her any more. | Тогда яхту больше ничто не держит. |
+| captain.letGoPort.why | The starboard line still holds the stern for a moment. | Правый швартов ещё немного удержит корму. |
 | captain.letGoStarboard | Let go of the starboard (right) stern line. | Отдайте правый кормовой швартов. |
 | captain.letGoStarboard.why | Then nothing holds her any more. | Тогда яхту больше ничто не держит. |
 | captain.fendersIn | Bring the fenders in. | Уберите кранцы. |

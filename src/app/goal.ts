@@ -256,7 +256,15 @@ function stepExit(s: AppState, g: GoalState): GoalState {
   const exit = exitOf(s) ?? [];
   const here = at(s);
   const next = exit[g.memo.exit];
-  const passed = next !== undefined && distance(here, next) < EXIT_PASSED_M;
+  const before = exit[g.memo.exit - 1];
+  // The last point lies in open water: beyond it she is out, however far to the side she passed.
+  const beyond =
+    before !== undefined &&
+    next !== undefined &&
+    g.memo.exit === exit.length - 1 &&
+    waterOk(here[0], here[1], boat.captain.tightClearM) &&
+    Math.abs(wrap180(bearing(next, here) - bearing(before, next))) < 90;
+  const passed = beyond || (next !== undefined && distance(here, next) < EXIT_PASSED_M);
   const index = g.memo.exit + (passed ? 1 : 0);
   const out =
     index >= exit.length ||

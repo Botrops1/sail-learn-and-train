@@ -566,7 +566,7 @@
   "captain.letGoLazy": "Werfen Sie die Lazy Line los.",
   "captain.letGoLazy.why": "Sie hält den Bug und muss vom Propeller frei sein.",
   "captain.letGoPort": "Werfen Sie die Achterleine an Backbord (links) los.",
-  "captain.letGoPort.why": "Dann hält sie nichts mehr.",
+  "captain.letGoPort.why": "Die Leine an Steuerbord hält das Heck noch einen Moment.",
   "captain.letGoStarboard": "Werfen Sie die Achterleine an Steuerbord (rechts) los.",
   "captain.letGoStarboard.why": "Dann hält sie nichts mehr.",
   "captain.fendersIn": "Holen Sie die Fender ein.",
