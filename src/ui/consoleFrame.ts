@@ -84,7 +84,14 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
   observer.observe(view);
   // The parts are built after the frame: observed once they are in the page.
   requestAnimationFrame(() => {
-    for (const selector of ['.instrument-strip', '.console-menu', '.mini-map', '.top-right']) {
+    // The band too: the mini-map stands on it, so the menu's room changes with its height.
+    for (const selector of [
+      '.instrument-strip',
+      '.console-menu',
+      '.mini-map',
+      '.top-right',
+      '.console',
+    ]) {
       const node = view.querySelector(selector);
       if (node) observer.observe(node);
     }

@@ -1,8 +1,9 @@
 import { barShown } from '../app/exerciseBar';
 import { consoleTargets, type ConsoleTarget } from '../app/consoleTargets';
 import type { AppState, Store } from '../app/store';
+import { isDinghy } from '../model/boat';
 import { exerciseDef } from '../model/exercises';
-import { atLineStation } from './consoleLines';
+import { atLineStation, realisticLines } from './consoleLines';
 import { el } from './dom';
 import { t } from './i18n';
 import { sailsStatus } from './sailsPanel';
@@ -26,6 +27,17 @@ export const BLOCK_IDS: readonly BlockId[] = [
  * the station card needs about 620 px, and the two side blocks of a wider window than this have it.
  */
 export const FOLD_BELOW_PX = 2040;
+
+/**
+ * How much room the band needs (`data-console-size` on <html>; the CSS gives each its height): the
+ * plain rows, the clutches and winches, the unfolded harbour gear, or the dinghy's own blocks.
+ */
+export type ConsoleSize = 'easy' | 'real' | 'harbour' | 'dinghy';
+export function consoleSize(state: AppState, harbourOpen: boolean): ConsoleSize {
+  if (isDinghy()) return 'dinghy';
+  if (harbourOpen) return 'harbour';
+  return realisticLines(state) ? 'real' : 'easy';
+}
 
 /** What the sails strip opens: a Learn entry by id, and the Sails drawer. */
 export interface ConsoleHooks {
@@ -241,6 +253,9 @@ export function createConsole(
     folds.push({ id, slot, button });
   }
   const syncFold = (state: AppState) => {
+    const size = consoleSize(state, harbourIsOpen && !harbourSlot.hidden);
+    const html = document.documentElement;
+    if (html.dataset.consoleSize !== size) html.dataset.consoleSize = size;
     const here = atLineStation(state);
     const viewport = layout.viewport();
     const onConsole = viewport.mode === 'console';

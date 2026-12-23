@@ -275,7 +275,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     });
     await page.waitForTimeout(800);
     const band = await bandBox(page);
-    check('the band is 320 px tall', Math.abs(band.height - 320) <= 1, `${band.height}`);
+    check('the band is 256 px tall', Math.abs(band.height - 256) <= 1, `${band.height}`);
     check(
       'the Port tab shows the port rows, the starboard block is hidden',
       (await shown(page, 'line-row-ctl_vang')) && !(await shown(page, 'console-block-starboard')),
@@ -320,6 +320,34 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
+  // 7b. No clutch chosen yet (PHASE_CONSOLE_SPEC 14.5): the side's lines stand beside the clutches,
+  // whole and inside the band, and a click on one chooses its clutch.
+  {
+    const query = `${E}&mode=realistic&st=port`;
+    const { context, page } = await openPage(desktop, 'm121 overview', query, { testClock: true });
+    await page.waitForTimeout(800);
+    const band = await bandBox(page);
+    const boxes = await page.evaluate(() =>
+      [...document.querySelectorAll('.overview-tile')]
+        .map((node) => node.getBoundingClientRect())
+        .filter((box) => box.width > 0)
+        .map((box) => ({ h: box.height, b: box.bottom })),
+    );
+    await page.locator('.overview-tile', { hasText: 'Vang' }).locator('visible=true').click();
+    await page.waitForTimeout(200);
+    const name =
+      (await page.locator('.console-tools-head .control-name').first().innerText()) ?? '';
+    check(
+      'before a clutch is chosen the lines stand beside it, and a click chooses one',
+      boxes.length === 5 &&
+        boxes.every((box) => box.h >= 44 && box.b <= band.bottom) &&
+        name.includes('Vang') &&
+        !(await shown(page, 'station-overview-port')),
+      `${JSON.stringify(boxes)} ${name}`,
+    );
+    await context.close();
+  }
+
   // 8. After M121 (owner): the card header is one short line, the line's state is in its name,
   // a "?" opens the explaining text in a popup, no hand crank with the electric winches, and the
   // dinghy's blocks use the whole width.
@@ -329,7 +357,8 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(800);
     const title = await page.evaluate(() => {
       const node = document.querySelector('[data-testid="console-block-port"] .console-title');
-      return node ? node.getBoundingClientRect().height : -1;
+      // It stands on its side beside the clutches: one line is its width.
+      return node ? node.getBoundingClientRect().width : -1;
     });
     check('the Port header is one line', title > 0 && title <= 24, `${title} px`);
     const name =

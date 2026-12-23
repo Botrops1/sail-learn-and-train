@@ -311,6 +311,14 @@ export function createConsoleWheel(store: Store): HTMLElement {
 /** The autopilot buttons with their key cap (P). */
 function autopilotPanelWithKey(store: Store): HTMLElement {
   const panel = createAutopilotPanel(store, { heading: false });
-  panel.append(el('span', { class: 'autopilot-key' }, [keyCap('P')]));
+  // One quiet line under the buttons: the key, and what the autopilot is doing.
+  const line = el('div', { class: 'autopilot-foot' }, [
+    el('span', { class: 'autopilot-key' }, [keyCap('P')]),
+  ]);
+  const status = panel.querySelector('.autopilot-status');
+  if (status) {
+    status.before(line);
+    line.append(status);
+  } else panel.append(line);
   return panel;
 }
