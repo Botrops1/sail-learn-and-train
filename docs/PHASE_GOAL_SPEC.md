@@ -56,7 +56,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
     "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
     "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 }, "anchorKeepMps": 0.25,
     "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
-    "digLeverPct": -40, "digS": 12, "turnRoomM": 100
+    "digLeverPct": -40, "digS": 12, "turnRoomM": 100, "chainSpareM": 2
   }
 }
 ```
@@ -858,6 +858,9 @@ Tests and scenes of M130–M132 that sail to an `anchor` or `buoy` goal by id an
 - **On the last 8 m he asks for astern sooner** (from 0.28 instead of 0.45 m/s; third column of `approach`): in a calm no wind slows her, and she ran past the buoy again and again.
 - **Once he has asked for the anchor he stays with it** up to 0.25 m/s (`anchorKeepMps`); at one threshold the text jumped between *stop* and *anchorDown*.
 - **Lying at the goal's own place is no reason to cast off.** A link opened with the anchor down there, or on the goal's buoy, goes on parking (a dug-in anchor counts as dug in); `tied` is for any other goal. Choosing a parking goal from less than 50 m away is allowed.
+- **An anchor dropped on the way does not count** (review of the PR): lying more than 50 m (`arriveM`) from the goal, or on the way to a buoy, he says to take it up first. In deep water her chain is too short, and he had called that safe.
+- **Two metres of chain to spare** (`chainSpareM`, review of the PR), at most 68 m in all: digging in, the anchor slides into deeper water, and he asked for one more metre after "Enough chain".
+- **A stopped engine digs nothing in** (review of the PR): `engineOn` comes before `digIn`, and `digS` counts only while the engine runs.
 - **The parking sails** in the made-up bay are in `tests/captainAdvicePark.test.ts`, those in the real bays in `tests/captainAdviceReal.test.ts`.
 
 ### 9.8 Sign-off, done when, not in this milestone

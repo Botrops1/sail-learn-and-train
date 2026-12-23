@@ -14,7 +14,7 @@ import {
   type LegKind,
   type Point,
 } from '../model/route';
-import { adviseCaptain, gateFor, parkView, type Advice } from './captainAdvice';
+import { adviseCaptain, anchorAtGoal, gateFor, parkView, type Advice } from './captainAdvice';
 import type { AppState } from './store';
 
 export type { GoalKind } from '../model/route';
@@ -172,14 +172,13 @@ function withAdvice(s: AppState, g: GoalState): GoalState {
 function holdMemo(s: AppState, target: GoalTarget): Pick<GoalMemo, 'tied' | 'digS'> {
   const { anchor } = s;
   const held = isHeld(s);
-  const near = (e: number, n: number) =>
-    distance([e, n], [target.eastM, target.northM]) < boat.captain.arriveM;
-  const hanging = anchor.phase === 'hanging';
   const here =
     held &&
     (target.kind === 'anchor'
-      ? !onBayLine(s) && (hanging ? near(...at(s)) : near(anchor.eastM, anchor.northM))
-      : target.kind === 'buoy' && anchor.phase === 'stowed' && near(...at(s)));
+      ? !onBayLine(s) && anchorAtGoal(s, target)
+      : target.kind === 'buoy' &&
+        anchor.phase === 'stowed' &&
+        distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM);
   const digS = here && anchor.phase === 'set' ? boat.captain.park.digS : 0;
   return { tied: held && !here, digS };
 }
@@ -347,7 +346,7 @@ function stepPark(s: AppState, g: GoalState, dt: number): GoalState | null {
 
   const { phase } = s.anchor;
   if (phase === 'stowed' || phase === 'hanging') memo.digS = 0;
-  else if (s.engine.leverPct <= P.digLeverPct + 5) memo.digS += dt;
+  else if (s.engine.running && s.engine.leverPct <= P.digLeverPct + 5) memo.digS += dt;
 
   const { gate, bowM, coneOff, err } = parkView(s, g);
   const stopM = P.stopM[kind];

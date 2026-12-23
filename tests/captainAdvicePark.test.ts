@@ -21,6 +21,8 @@ function expectParked(r: SailResult): void {
 describe('parked at anchor by the captain’s advice', () => {
   it.each([
     [-90, 12, 800],
+    // The owner's checklist.
+    [-90, 10, 800],
     [90, 12, 900],
     [45, 24, 800],
   ])('wind from %i°, %i kn', (wd, ws, maxS) => {
@@ -28,6 +30,8 @@ describe('parked at anchor by the captain’s advice', () => {
     expectParked(r);
     expect(r.state.anchor.phase).toBe('set');
     expect(r.ids.anchorDown).toBeLessThanOrEqual(2);
+    expect(r.ids.payOut).toBe(1);
+    expect(r.ids.neutral).toBe(1);
     expect(r.state.engine.leverPct).toBe(0);
   });
 
@@ -151,7 +155,8 @@ describe('the parking rules, one by one', () => {
         ...change,
         anchor: { phase: 'bottom', eastM: -1560, northM: 10, chainOutM: 65, ...anchor },
       });
-    expect(down({ phase: 'hanging', chainOutM: 5 }).id).toBe('anchorDown');
+    const over = { boat: { eastM: -1557 } };
+    expect(down({ phase: 'hanging', chainOutM: 5 }, over).id).toBe('anchorDown');
     const pay = down({ chainOutM: 20, windlass: 'down' });
     expect(pay).toMatchObject({ id: 'payOut', act: { windlass: 'down', rudder: 0, lever: -15 } });
     const need = Number(pay.params.m);
@@ -167,6 +172,11 @@ describe('the parking rules, one by one', () => {
     });
     expect(down({})).toMatchObject({ id: 'digIn', act: { lever: -40, rudder: 0 } });
     expect(down({ phase: 'set' }, { memo: { digS: 5 } }).id).toBe('digIn');
+    // Two metres to spare while the chain runs, and no more asked for afterwards.
+    expect(down({ chainOutM: need - 1 }, { memo: { last: 'payOut' } }).id).toBe('payOut');
+    expect(down({ chainOutM: need - 1 }, { memo: { last: 'digIn' } }).id).toBe('digIn');
+    // A stopped engine digs nothing in.
+    expect(down({}, { running: false })).toMatchObject({ id: 'engineOn', params: { why: 'park' } });
     const dug = { memo: { digS: 12 } };
     expect(down({ phase: 'set' }, { ...dug, leverPct: -40 }).id).toBe('neutral');
     expect(down({ phase: 'set', dragging: true, alarm: true }, dug)).toMatchObject({
@@ -177,6 +187,15 @@ describe('the parking rules, one by one', () => {
     const parked = down({ phase: 'set' }, dug);
     expect(parked.id).toBe('parked');
     expect(text(parked).text).toBe('Parked! She lies safely at anchor.');
+  });
+
+  it('the anchor dropped on the way, or on the way to a buoy: take it up first', () => {
+    const early = { phase: 'bottom', eastM: -1200, northM: 10, chainOutM: 68 } as const;
+    const boat = { eastM: -1190 };
+    expect(say({ boat, anchor: early }).id).toBe('castOff');
+    expect(say({ boat, anchor: { phase: 'hanging', chainOutM: 5 } }).id).toBe('castOff');
+    const near = { phase: 'bottom', eastM: -1450, northM: 0, chainOutM: 65 } as const;
+    expect(say({ go: 'bay-buoy', anchor: near }).id).toBe('castOff');
   });
 
   it('with land near she is not turned into the wind to roll the mainsail away', () => {

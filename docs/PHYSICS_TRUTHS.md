@@ -157,7 +157,7 @@ Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133
 | Id | Rule | How to see it | Status |
 |---|---|---|---|
 | PT-86 | **To a place upwind the way is a zigzag.** A yacht cannot sail straight into the wind, so she sails first on one side of it, then on the other, tacking in between. (M130; sailed by the captain's advice in M131) | `?wd=0&ws=12&hdg=50&go=sea`: the dotted line zigzags, each part about 50° off the wind | source-checked [1], [64] (50°: a teaching choice inside PT-21) |
-| PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for the anchor; for the buoy: assumption (the same reason) |
+| PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for going gently astern to dig the anchor in; that she stands still against the wind first: to-verify (the page says it only about an emergency manoeuvre); for the buoy: assumption (the same reason) |
 
 ## Sources
 

@@ -323,6 +323,18 @@ describe('parking', () => {
     });
   });
 
+  it('the engine digs the anchor in only while it runs', () => {
+    const s = open(
+      '?pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&eng=0&an=66.0&ax=-1555.0,10.0&go=bay-anchor',
+    );
+    const astern = (running: boolean) =>
+      goalOf(moved({ ...s, engine: { ...s.engine, running, leverPct: -40 } }, [-1500, 10], 5)).memo
+        .digS;
+    expect(goalOf(s).advice?.id).toBe('engineOn');
+    expect(astern(false)).toBe(0);
+    expect(astern(true)).toBe(5);
+  });
+
   it('a link made while she parks opens with the same goal and position', () => {
     const s = moved(open(`${SEA}bay-buoy`), [-1200, 10]);
     const parking = reduce({ ...s, boat: { ...s.boat, speedMps: 0 } }, { type: 'step', dt: 0.1 });

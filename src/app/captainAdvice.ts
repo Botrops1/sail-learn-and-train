@@ -217,6 +217,7 @@ const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
   ['ss', 'letGoStarboard'],
 ];
 const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
+const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
 const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
 const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
   id: 'engineOn',
@@ -348,23 +349,36 @@ function chainNeededM(s: AppState, g: GoalState): number {
   return Math.min(boat.captain.maxChainM, Math.ceil(scopeNeededM(depthM, g.twsKn)));
 }
 
+/** Whether her anchor lies (or hangs) at the goal's own place, and not somewhere on the way there. */
+export function anchorAtGoal(s: AppState, target: { eastM: number; northM: number }): boolean {
+  const { anchor } = s;
+  const lies: Point =
+    anchor.phase === 'hanging' ? boatPoint(s.boat, 'bow') : [anchor.eastM, anchor.northM];
+  return distance(lies, [target.eastM, target.northM]) < boat.captain.arriveM;
+}
+
 /** The anchor is out: the chain, the engine astern to dig it in, then rest (PHASE_GOAL_SPEC 9.3). */
 function anchored(s: AppState, g: GoalState): Draft {
   const P = boat.captain.park;
   const { anchor, engine } = s;
+  // Dropped on the way, perhaps where it is too deep for her chain: not here.
+  if (!anchorAtGoal(s, g.target)) return CAST_OFF;
   const need = chainNeededM(s, g);
-  if (anchor.chainOutM < need) {
+  // A little more than needed: digging in, the anchor slides, often into deeper water.
+  const enough = Math.min(boat.captain.maxChainM, need + P.chainSpareM);
+  if (anchor.chainOutM < (g.memo.last === 'payOut' ? enough : need)) {
     if (anchor.phase === 'hanging') {
       return { id: 'anchorDown', act: { lever: 0, rudder: 0, windlass: 'down' }, params: {} };
     }
     const lever = s.boat.speedMps > -0.3 ? -P.slowLeverPct : 0;
-    return { id: 'payOut', act: { windlass: 'down', rudder: 0, lever }, params: { m: need } };
+    return { id: 'payOut', act: { windlass: 'down', rudder: 0, lever }, params: { m: enough } };
   }
   if (anchor.windlass !== 'off') {
     const m = Math.round(anchor.chainOutM);
     return { id: 'windlassOff', act: { windlass: 'off', lever: 0 }, params: { m } };
   }
   if (anchor.phase !== 'set' || g.memo.digS < P.digS) {
+    if (!engine.running) return engineOn('park');
     return { id: 'digIn', act: { lever: P.digLeverPct, rudder: 0 }, params: {} };
   }
   if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
@@ -379,7 +393,7 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
   const P = C.park;
   const { engine } = s;
   const { speedMps: v, swayMps } = s.boat;
-  if (kind === 'anchor' && s.anchor.phase !== 'stowed') return anchored(s, g);
+  if (s.anchor.phase !== 'stowed') return kind === 'anchor' ? anchored(s, g) : CAST_OFF;
   if (kind === 'buoy' && s.lines.lines.some((l) => l.code === 'bl')) {
     if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
     if (engine.running) return { id: 'engineOff', act: { engine: 'stop' }, params: {} };
@@ -433,7 +447,7 @@ function choose(s: AppState, g: GoalState): Draft {
   if (g.done) return { id: 'arrived', act: {}, params: {} };
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
-  if (g.memo.tied) return { id: 'castOff', act: {}, params: {} };
+  if (g.memo.tied) return CAST_OFF;
   const exit = exitOf(s);
   if (exit && !g.memo.out) return leaveMarina(s, g, exit);
   if (exit && s.harbour.fendersOut) return FENDERS_IN;
