@@ -7,7 +7,6 @@ import { boat, hasFeature } from '../model/boat';
 import { area, marinaOf } from '../model/area';
 import { jibClew } from '../model/jib';
 import { pointToMap } from '../model/lowSpeed';
-import { boatToMap, mapToBoat } from '../model/mapFrame';
 import {
   distanceToRect,
   insidePolygon,
@@ -23,10 +22,23 @@ import { requirePartId } from '../model/registry';
 import type { SeamarkKind } from '../model/realArea';
 import { markPartId } from '../model/seamarks';
 import type { CameraPreset } from '../model/settings';
+import { areaGoals, bearing, type AreaGoal } from '../model/route';
 import type { TrackPoint } from '../model/track';
 import { el } from './dom';
-import { createPlanner, goalName } from './goalPanel';
+import {
+  bearingToScreen,
+  mapToScreen,
+  screenToMap,
+  wheelFactor,
+  zoomAbout,
+  zoomedScale,
+  type MapViewport,
+  type ScreenPoint,
+} from './mapGeometry';
+import { createPlanner, goalDistance, goalName } from './goalPanel';
 import { t, type StringKey } from './i18n';
+import { depthNumbers, depthText, drawChart } from './mapChart';
+import { drawNames, type NameBox } from './mapNames';
 import { setText } from './stepper';
 
 /**
@@ -37,11 +49,16 @@ import { setText } from './stepper';
  */
 
 /**
- * Zoom levels, metres per CSS pixel. The map opens on the closest one (0.1 m/px: the boat is
- * about 155 px long); decided in the M7 PR, the spec had 0.5 … 8 and a default of 1.
+ * The + and − buttons' zoom levels, metres per CSS pixel (the wheel and two fingers stop anywhere
+ * in between). In the practice waters the map opens on the closest one (0.1 m/px: the boat is
+ * about 155 px long; decided in the M7 PR); on the real map it opens on `REAL_START_ZOOM_INDEX`,
+ * where the coast round the boat is in the picture.
  */
 export const ZOOM_LEVELS = [0.1, 0.2, 0.5, 1, 2, 4, 8, 16, 32, 64] as const;
 export const DEFAULT_ZOOM_INDEX = 0;
+export const REAL_START_ZOOM_INDEX = 4;
+
+export { bearingToScreen, mapToScreen, screenToMap, type MapViewport, type ScreenPoint };
 
 /** Presentation sizes (CSS px unless noted): they belong to this UI, not to the boat file. */
 const MAP = {
@@ -77,15 +94,31 @@ const MAP = {
   apparentPerKnPx: 3,
   apparentHeadGapPx: 10,
   headingLineM: 200,
+  /** The heading line is at least this long, so that it still points somewhere on a wide map. */
+  headingLinePx: 70,
+  /**
+   * Up to this many metres per pixel the map is a sailing diagram (the points of sail in words,
+   * the big no-go wedge); further out it is a chart, with a small wedge and no words on it.
+   */
+  diagramToMetresPerPx: 1,
+  noGoChartRadiusPx: 48,
   gridFineM: 10,
   gridMinorM: 50,
   gridMajorM: 250,
+  /** The real area has the grid only up to this scale. */
+  realGridToMetresPerPx: 0.2,
   /** Grid lines closer together than this are left out. */
-  gridMinPx: 8,
+  gridMinPx: 16,
   scaleBarTargetPx: 80,
   scaleBarMetres: [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
-  /** Above this many metres per pixel the land is filled as shapes, not as depth cells. */
-  depthCellsToMetresPerPx: 8,
+  /** The real area's charted rocks are drawn up to this scale; further out they would be blots. */
+  rocksToMetresPerPx: 8,
+  /** Further out than that, the sea marks are drawn this much smaller. */
+  wideSeamarks: 0.7,
+  /** The spot a tap on the water marks: its ring, and how far above it the bubble stands. */
+  spotRadiusPx: 7,
+  pinRadiusPx: 10,
+  spotGapPx: 14,
   /** One finger or the mouse has to move this far before it slides the map (M130). */
   slideFromPx: 8,
   /** The goal (M130): its circle, a tap's reach, the name's distance below it, and a hint's time. */
@@ -115,24 +148,23 @@ export const LABEL_ANGLES_DEG: Readonly<Record<string, number>> = {
 };
 
 const COLOURS = {
-  water: '#d9ebf6',
   // M73 (PHASE10_SPEC 15.5): the hex values of SCENE.harbour (this file does not import SCENE).
   breakwater: '#8f887b',
   harbourLand: '#cfc8b8',
   roof: '#b5523b',
   lightRed: '#d62828',
   lightGreen: '#1f9d55',
-  gridFine: 'rgb(60 110 150 / 0.09)',
-  gridMinor: 'rgb(60 110 150 / 0.14)',
-  gridMajor: 'rgb(60 110 150 / 0.3)',
-  track: [70, 80, 92],
+  gridFine: 'rgb(255 255 255 / 0.16)',
+  gridMinor: 'rgb(255 255 255 / 0.26)',
+  gridMajor: 'rgb(255 255 255 / 0.42)',
+  track: [36, 52, 70],
   hullFill: '#ffffff',
   hullLine: '#1d2a36',
   sail: '#ffffff',
   sailLine: '#1d2a36',
   heading: 'rgb(29 42 54 / 0.7)',
-  noGoFill: 'rgb(214 40 40 / 0.2)',
-  noGoLine: 'rgb(190 30 30 / 0.7)',
+  noGoFill: 'rgb(232 62 54 / 0.38)',
+  noGoLine: 'rgb(178 28 28 / 0.85)',
   noGoText: '#8c1c1c',
   apparent: '#1565c0',
   windField: [40, 90, 130],
@@ -148,14 +180,8 @@ const COLOURS = {
   /** M129: the edge of the real map (the sail box), dashed. */
   mapEdge: '#8a2b2b',
   quayEdge: '#7b776d',
-  // The bay's chart (M45): shaded depths, land, and the symbols for rocks, rings and buoys.
-  tooShallow: '#e9b7a8',
-  depth5: '#cfe6f2',
-  depth10: '#a9d3ea',
-  depth20: '#86bfdf',
-  land: '#d8cfa6',
-  /** The real area's coast line (PHASE_REAL_AREA_SPEC 6.5). */
-  coastLine: '#5b5340',
+  // The symbols for rocks, rings and buoys (M45), and the chart's depth numbers.
+  depthNumber: 'rgb(28 78 116 / 0.85)',
   chartSymbol: '#000000',
   mooringBuoy: '#f28c28',
   anchor: '#1d2a36',
@@ -168,64 +194,10 @@ const COLOURS = {
   goal: '#ffd400',
   goalDone: '#2e9e5b',
   goalEdge: 'rgb(23 34 43 / 0.6)',
+  /** A place one can sail to that is not the goal: a white disc with a dark ring and sign. */
+  pin: '#ffffff',
+  pinEdge: '#17324a',
 } as const;
-
-/** The map as drawn: which map point is in the middle, what points up, and the canvas size. */
-export interface MapViewport {
-  /** Map position (metres) at the centre of the canvas: the boat, or away from her once the map was slid. */
-  centreEastM: number;
-  centreNorthM: number;
-  /** The compass bearing that points up the screen: 0 = north up, the heading = boat up. */
-  upDeg: number;
-  metresPerPx: number;
-  widthPx: number;
-  heightPx: number;
-  /** Where that point is on the canvas (CSS px): a little below the middle, see MAP.centreDownPx. */
-  centreXPx: number;
-  centreYPx: number;
-  /** Where the boat is on the canvas (CSS px): the same point unless the map was slid (M130). */
-  boatXPx: number;
-  boatYPx: number;
-}
-
-export interface ScreenPoint {
-  x: number;
-  y: number;
-}
-
-/** The unit vector on screen (x right, y down) of a compass bearing. */
-export function bearingToScreen(bearingDeg: number, view: MapViewport): ScreenPoint {
-  const a = (bearingDeg - view.upDeg) * DEG;
-  return { x: Math.sin(a), y: -Math.cos(a) };
-}
-
-/**
- * Where a map position (metres east and north of the start) is on the canvas. North up: east is
- * right, north is up. Boat up: the heading points up, so a point 100 m ahead of the boat is
- * straight above the centre.
- */
-export function mapToScreen(eastM: number, northM: number, view: MapViewport): ScreenPoint {
-  // Forward = towards `upDeg`, right = 90° clockwise from it (same maths as the boat frame).
-  const [forward, right] = mapToBoat(
-    eastM - view.centreEastM,
-    northM - view.centreNorthM,
-    view.upDeg,
-  );
-  return {
-    x: view.centreXPx + right / view.metresPerPx,
-    y: view.centreYPx - forward / view.metresPerPx,
-  };
-}
-
-/** The map position (metres east, north) at a place on the canvas: the inverse of `mapToScreen`. */
-export function screenToMap(x: number, y: number, view: MapViewport): [number, number] {
-  const [east, north] = boatToMap(
-    (view.centreYPx - y) * view.metresPerPx,
-    (x - view.centreXPx) * view.metresPerPx,
-    view.upDeg,
-  );
-  return [view.centreEastM + east, view.centreNorthM + north];
-}
 
 /** True while the boat is on the canvas: only then her labels are kept inside its sides. */
 function boatOnCanvas(view: MapViewport): boolean {
@@ -390,6 +362,8 @@ export interface MapLayout {
   apparentLabel: PlacedText;
   noGoLabel: PlacedText;
   labels: MapLabel[];
+  /** Close enough for the words of the sailing diagram (see `MAP.diagramToMetresPerPx`). */
+  diagram: boolean;
 }
 
 /** Text centred at a point (the words are measured by `TextWidth`). */
@@ -424,7 +398,8 @@ export function mapLayout(state: AppState, view: MapViewport, width: TextWidth):
     x: centre.x + towards.x * (gap + tailLength),
     y: centre.y + towards.y * (gap + tailLength),
   };
-  const wedgeRadiusPx = ringRadii(pxPerM, ringRoom(view)).wedge;
+  const diagram = view.metresPerPx <= MAP.diagramToMetresPerPx;
+  const wedgeRadiusPx = diagram ? ringRadii(pxPerM, ringRoom(view)).wedge : MAP.noGoChartRadiusPx;
 
   // "Apparent 17 kn" just beyond the tail of the blue arrow, along the arrow.
   const apparentText = t('map.apparent', { speed: Math.round(wind.awsKn) });
@@ -490,7 +465,8 @@ export function mapLayout(state: AppState, view: MapViewport, width: TextWidth):
     apparentTail,
     apparentLabel,
     noGoLabel: noGoLabel ?? { text: noGoText, x: centre.x, y: centre.y, bold: inside },
-    labels: pointLabels(trueFrom, wind.twaDeg, view, width),
+    labels: diagram ? pointLabels(trueFrom, wind.twaDeg, view, width) : [],
+    diagram,
   };
 }
 
@@ -645,7 +621,8 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   const context = canvas.getContext('2d');
 
   // Buttons and boxes over the map (hidden with it by the stylesheet).
-  let zoomIndex = DEFAULT_ZOOM_INDEX;
+  let metresPerPx: number =
+    ZOOM_LEVELS[area.real ? REAL_START_ZOOM_INDEX : DEFAULT_ZOOM_INDEX] ?? 1;
   let boatUp = false;
   /** How far the map was slid from the boat, metres (M130): zero again each time it opens. */
   let offset: [number, number] = [0, 0];
@@ -676,7 +653,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     t('map.enlarged'),
   ]);
   const scale = el('div', { class: 'map-scale' }, [scaleText, scaleLine, enlargedNote]);
-  const hint = el('p', { class: 'map-hint', 'data-testid': 'map-hint' }, [t('map.hint')]);
+  const hint = el('p', { class: 'map-hint', 'data-testid': 'map-hint' }, []);
   const northUp = el(
     'button',
     { type: 'button', class: 'map-orient', 'data-testid': 'map-north-up' },
@@ -751,7 +728,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
       centreEastM: state.boat.eastM + offset[0],
       centreNorthM: state.boat.northM + offset[1],
       upDeg: boatUp ? state.boat.headingDeg : 0,
-      metresPerPx: ZOOM_LEVELS[zoomIndex] ?? 1,
+      metresPerPx,
       widthPx: canvas.clientWidth,
       heightPx: canvas.clientHeight,
       centreXPx,
@@ -780,24 +757,32 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   };
 
   const syncButtons = () => {
-    zoomIn.disabled = zoomIndex === 0;
-    zoomOut.disabled = zoomIndex === ZOOM_LEVELS.length - 1;
+    zoomIn.disabled = metresPerPx <= ZOOM_LEVELS[0];
+    zoomOut.disabled = metresPerPx >= (ZOOM_LEVELS.at(-1) ?? 1);
     northUp.setAttribute('aria-pressed', String(!boatUp));
     boatUpButton.setAttribute('aria-pressed', String(boatUp));
-    const bar = scaleBar(ZOOM_LEVELS[zoomIndex] ?? 1);
+    const bar = scaleBar(metresPerPx);
     scaleLine.style.width = `${Math.round(bar.px)}px`;
-    setText(scaleText, t('map.scale', { metres: bar.metres }));
+    setText(
+      scaleText,
+      bar.metres < 1000
+        ? t('map.scale', { metres: bar.metres })
+        : t('map.scaleKm', { km: bar.metres / 1000 }),
+    );
   };
-  zoomIn.addEventListener('click', () => {
-    zoomIndex = Math.max(0, zoomIndex - 1);
+  // The buttons go to the next level, about the middle of the map, also from a scale in between.
+  const zoomTo = (next: number | undefined) => {
+    if (next === undefined) return;
+    metresPerPx = next;
     syncButtons();
     drawNow();
-  });
-  zoomOut.addEventListener('click', () => {
-    zoomIndex = Math.min(ZOOM_LEVELS.length - 1, zoomIndex + 1);
-    syncButtons();
-    drawNow();
-  });
+  };
+  zoomIn.addEventListener('click', () =>
+    zoomTo(ZOOM_LEVELS.filter((level) => level < metresPerPx * 0.99).at(-1)),
+  );
+  zoomOut.addEventListener('click', () =>
+    zoomTo(ZOOM_LEVELS.find((level) => level > metresPerPx * 1.01)),
+  );
   northUp.addEventListener('click', () => {
     boatUp = false;
     syncButtons();
@@ -821,6 +806,9 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     setText(hint, t(key));
     hint.dataset.hint = mode;
   };
+  /** Close to the boat: what can be tapped in the diagram; on the chart: how to look round. */
+  const openingHint = (): StringKey =>
+    metresPerPx <= MAP.diagramToMetresPerPx ? 'map.hint' : 'map.hintChart';
   const planner = createPlanner();
   const setPicking = (on: boolean) => {
     if (on === picking) return;
@@ -836,17 +824,22 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     pick.hidden = !goalAllowed(state);
     if (pick.hidden) setPicking(false);
   };
+  /** Looks for the way there, with the text that says so, then makes it the goal. */
+  const sailTo = (target: { id: string } | { eastM: number; northM: number }) => {
+    setHint('goal.status.planning', 'hold');
+    planner.plan(() => {
+      store.dispatch({ type: 'setGoal', target });
+      setPicking(false);
+      setHint('map.hint', 'off');
+      drawNow();
+    });
+  };
   const pickAt = (state: AppState, x: number, y: number) => {
     const point = screenToMap(x, y, viewport(state));
     const [eastM, northM] = point.map((metres) => Math.round(metres * 10) / 10) as [number, number];
     const problem = goalProblem(state, eastM, northM);
     if (problem === null) {
-      setHint('goal.status.planning', 'hold');
-      planner.plan(() => {
-        store.dispatch({ type: 'setGoal', target: { eastM, northM } });
-        setPicking(false);
-        drawNow();
-      });
+      sailTo({ eastM, northM });
       return;
     }
     planner.cancel();
@@ -867,32 +860,82 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   });
   let slide: { id: number; x: number; y: number; moving: boolean } | null = null;
   let slid = false;
-  const pointers = new Set<number>();
+  /** The fingers (or the mouse) on the map, canvas px. */
+  const pointers = new Map<number, ScreenPoint>();
+  const onCanvas = (event: MouseEvent): ScreenPoint => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+  /** Zooms by `factor` and keeps the place under (x, y) where it is. */
+  const zoomAt = (factor: number, x: number, y: number) => {
+    const { boat: at } = store.getState();
+    const view = viewport(store.getState());
+    const next = zoomedScale(metresPerPx, factor);
+    // On the boat herself, or as good as: she stays in the middle and the map goes on following her.
+    const onBoat =
+      offset[0] === 0 &&
+      offset[1] === 0 &&
+      Math.hypot(x - view.boatXPx, y - view.boatYPx) < MAP.hitPx;
+    if (!onBoat) {
+      const [eastM, northM] = zoomAbout(view, x, y, next);
+      setOffset([eastM - at.eastM, northM - at.northM]);
+    }
+    metresPerPx = next;
+  };
+  const onWheel = (event: WheelEvent) => {
+    event.preventDefault();
+    const { x, y } = onCanvas(event);
+    zoomAt(wheelFactor(event), x, y);
+    syncButtons();
+    drawNow();
+  };
+  // Also over the map's own buttons: *Back to the boat* can appear right under the pointer.
+  const underWheel: HTMLElement[] = [canvas, recentre, pick, windBox, orient, zoomIn, zoomOut];
+  for (const node of underWheel) {
+    node.addEventListener('wheel', onWheel, { passive: false });
+  }
   canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.isPrimary) pointers.clear();
-    pointers.add(event.pointerId);
+    pointers.set(event.pointerId, onCanvas(event));
+    canvas.setPointerCapture(event.pointerId);
     if (pointers.size > 1) {
-      // Two fingers are neither a slide nor a tap.
+      // Two fingers zoom and slide at once; they are not a tap.
       slide = null;
       slid = true;
       return;
     }
     slid = false;
     slide = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
-    canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', (event) => {
+    if (pointers.size === 2 && pointers.has(event.pointerId)) {
+      const pair = () => {
+        const [a, b] = [...pointers.values()] as [ScreenPoint, ScreenPoint];
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, apart: Math.hypot(a.x - b.x, a.y - b.y) };
+      };
+      const before = pair();
+      pointers.set(event.pointerId, onCanvas(event));
+      const now = pair();
+      slideBy(before, now);
+      zoomAt(Math.max(1, before.apart) / Math.max(1, now.apart), now.x, now.y);
+      syncButtons();
+      drawNow();
+      return;
+    }
     if (slide === null || event.pointerId !== slide.id) return;
     const { x, y } = slide;
     if (!slide.moving && Math.hypot(event.clientX - x, event.clientY - y) < MAP.slideFromPx) return;
     slid = true;
-    const view = viewport(store.getState());
-    const from = screenToMap(x, y, view);
-    const to = screenToMap(event.clientX, event.clientY, view);
     slide = { id: slide.id, x: event.clientX, y: event.clientY, moving: true };
-    setOffset([offset[0] + from[0] - to[0], offset[1] + from[1] - to[1]]);
+    slideBy({ x, y }, { x: event.clientX, y: event.clientY });
   });
+  const slideBy = (from: ScreenPoint, to: ScreenPoint) => {
+    const view = viewport(store.getState());
+    const a = screenToMap(from.x, from.y, view);
+    const b = screenToMap(to.x, to.y, view);
+    setOffset([offset[0] + a[0] - b[0], offset[1] + a[1] - b[1]]);
+  };
   const endSlide = (event: PointerEvent) => {
     pointers.delete(event.pointerId);
     if (slide?.id === event.pointerId) slide = null;
@@ -900,24 +943,89 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   canvas.addEventListener('pointerup', endSlide);
   canvas.addEventListener('pointercancel', endSlide);
 
+  // The spot (tap on the water): how deep it is there, how far, and a button to sail there.
+  const spotTitle = el('strong', { class: 'map-spot-title', 'data-testid': 'map-spot-title' });
+  const spotWhere = el('span', { class: 'map-spot-where', 'data-testid': 'map-spot-where' });
+  const spotGo = el(
+    'button',
+    { type: 'button', class: 'map-spot-go', 'data-testid': 'map-spot-go' },
+    [t('map.spot.go')],
+  );
+  const spotClose = el(
+    'button',
+    {
+      type: 'button',
+      class: 'map-spot-close',
+      'aria-label': t('map.closeShort'),
+      'data-testid': 'map-spot-close',
+    },
+    ['×'],
+  );
+  const spotBox = el('div', { class: 'map-spot', 'data-testid': 'map-spot' }, [
+    spotTitle,
+    spotWhere,
+    spotGo,
+    spotClose,
+  ]);
+  spotBox.hidden = true;
+  host.append(spotBox);
+  let spot: MapSpot | null = null;
+  /** The bubble's size, measured again only when what it says changes. */
+  let spotSize = { key: '', w: 0, h: 0 };
+  const setSpot = (next: MapSpot | null) => {
+    spot = next;
+    spotBox.hidden = next === null;
+    if (next) refreshSpot(store.getState());
+  };
+  spotClose.addEventListener('click', () => {
+    setSpot(null);
+    drawNow();
+  });
+  spotGo.addEventListener('click', () => {
+    if (!spot) return;
+    const { goalId, eastM, northM } = spot;
+    setSpot(null);
+    sailTo(goalId === null ? { eastM, northM } : { id: goalId });
+  });
+  /** The bubble's words and place; it goes with the map, and is away while its spot is off the canvas. */
+  const refreshSpot = (state: AppState) => {
+    if (!spot) return;
+    const { eastM, northM, goalId } = spot;
+    const words = spotWords(state, spot);
+    setText(spotTitle, words.title);
+    setText(spotWhere, words.where);
+    spotGo.hidden =
+      !goalAllowed(state) || (goalId === null && goalProblem(state, eastM, northM) !== null);
+    const view = viewport(state);
+    const at = mapToScreen(eastM, northM, view);
+    const off = at.x < 0 || at.y < 0 || at.x > view.widthPx || at.y > view.heightPx;
+    spotBox.toggleAttribute('data-off', off);
+    if (off) return;
+    const key = `${words.title}|${words.where}|${spotGo.hidden}|${view.widthPx}`;
+    if (key !== spotSize.key) {
+      spotSize = { key, w: spotBox.offsetWidth, h: spotBox.offsetHeight };
+    }
+    const half = spotSize.w / 2 + 8;
+    const above = at.y - MAP.spotGapPx - spotSize.h;
+    // Above the spot, or below it where the cards at the top would cover the bubble.
+    const top = above > MAP.labelTopPx / 2 ? above : at.y + MAP.spotGapPx;
+    const left = Math.max(half, Math.min(view.widthPx - half, at.x));
+    spotBox.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translateX(-50%)`;
+  };
+
   canvas.addEventListener('click', (event) => {
     if (slid) return;
-    const rect = canvas.getBoundingClientRect();
+    const { x, y } = onCanvas(event);
     const state = store.getState();
     if (picking) {
-      pickAt(state, event.clientX - rect.left, event.clientY - rect.top);
+      pickAt(state, x, y);
       return;
     }
-    store.dispatch({
-      type: 'select',
-      partId: pickMap(
-        state,
-        viewport(state),
-        textWidth,
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-      ),
-    });
+    const partId = pickMap(state, viewport(state), textWidth, x, y);
+    // Nothing to learn about there: say what the place is. A second tap elsewhere moves the spot.
+    setSpot(partId === null ? spotAt(state, viewport(state), x, y) : null);
+    store.dispatch({ type: 'select', partId });
+    drawNow();
   });
 
   // Canvas size follows the view (device pixel ratio capped at 2).
@@ -936,7 +1044,10 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   const sync = () => {
     host.toggleAttribute('data-map', shown());
     if (shown()) drawNow();
-    else setPicking(false);
+    else {
+      setPicking(false);
+      setSpot(null);
+    }
   };
   // The view the map was opened from (any path: mini-map, camera chip, a link loaded by `load`).
   let before: CameraPreset | undefined;
@@ -946,11 +1057,12 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     if (state.camera.preset === 'map') {
       before = previous.camera.preset;
       setOffset([0, 0]);
-      setHint('map.hint', 'fade');
+      setHint(openingHint(), 'fade');
     }
     sync();
   });
   syncButtons();
+  setHint(openingHint(), 'fade');
 
   let lastDrawMs = -Infinity;
   const drawNow = () => {
@@ -958,6 +1070,11 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     const state = store.getState();
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawMap(context, state, viewport(state), textWidth, state.rig.timeS);
+    if (spot) {
+      const at = mapToScreen(spot.eastM, spot.northM, viewport(state));
+      drawSpot(context, at, spot.goalId === null ? MAP.spotRadiusPx : MAP.pinRadiusPx + 3);
+      refreshSpot(state);
+    }
     refreshWindBox(state, viewport(state));
   };
 
@@ -990,8 +1107,10 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
         trackPoints: () => store.getState().track.length,
         /** The names of the steps of the last map frame, in order (M59). */
         drawOrder: () => [...lastDrawOrder],
-        /** How many coast rings the last map frame traced (the real area; 0 elsewhere). */
-        coastRings: () => lastCoastRings,
+        /** How many of the chart's tiles the last map frame still had to paint. */
+        tilesMissing: () => lastTilesMissing,
+        /** The map's scale, metres per CSS px. */
+        metresPerPx: () => metresPerPx,
         /** The middle of the blue arrow on the canvas, CSS px. */
         apparentMid: () => {
           const state = store.getState();
@@ -1110,30 +1229,32 @@ function drawMap(
 ): void {
   const { widthPx: w, heightPx: h } = view;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = COLOURS.water;
-  ctx.fillRect(0, 0, w, h);
   // Debug only: the names of the steps in order, for the last frame (M59).
   const steps: string[] | null = state.settings.debug ? [] : null;
   const step = (name: string, draw: () => void): void => {
     steps?.push(name);
     draw();
   };
-  step('grid', () => {
-    drawGrid(ctx, view);
-    drawGustBands(ctx, state, view);
+  step('chart', () => {
+    lastTilesMissing = drawChart(ctx, view);
   });
+  // In the real area the coast shows the way she makes, except very close.
+  if (!area.real || view.metresPerPx <= MAP.realGridToMetresPerPx) {
+    step('grid', () => drawGrid(ctx, view));
+  }
+  step('gusts', () => drawGustBands(ctx, state, view));
   step('windField', () => drawWindField(ctx, state, view, timeS));
-  step('seabed', () => drawSeabed(ctx, state, view));
-  if (area.real) step('coast', () => drawCoast(ctx, view, false));
+  step('baySymbols', () => drawBaySymbols(ctx, view, false));
   if (area.real) step('mapEdge', () => drawMapEdge(ctx, view, false));
-  if (area.real) step('rocks', () => drawRocks(ctx, view, false));
+  if (area.real) step('rocks', () => drawRocks(ctx, view));
   if (area.real) step('seamarks', () => drawSeamarks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
+  const layout = mapLayout(state, view, width);
+  step('names', () => drawWords(ctx, state, view, layout, width));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('goal', () => drawGoal(ctx, state, view, false));
   step('track', () => drawTrack(ctx, state.track, state, view));
   step('anchor', () => drawAnchor(ctx, state, view));
-  const layout = mapLayout(state, view, width);
   step('noGo', () => drawNoGo(ctx, state, layout));
   step('labels', () => drawLabels(ctx, layout, state.selection));
   step('buoys', () => drawBuoys(ctx, state, view));
@@ -1144,8 +1265,159 @@ function drawMap(
   if (steps !== null) lastDrawOrder = steps;
 }
 
-/** The coast rings the last `drawCoast` call of the map traced (debug probe). */
-let lastCoastRings = 0;
+/** A place on the map the learner tapped: open water or land, or one of the area's goals. */
+interface MapSpot {
+  goalId: string | null;
+  eastM: number;
+  northM: number;
+}
+
+/** The area's goals that are drawn as pins: not the one she sails to, and none where goals are off. */
+function goalPins(state: AppState): AreaGoal[] {
+  if (!goalAllowed(state)) return [];
+  return areaGoals().filter((goal) => goal.id !== state.goal?.target.id);
+}
+
+/** The spot at a canvas position: a goal's pin within a fingertip, else the map point; null outside the real map. */
+export function spotAt(state: AppState, view: MapViewport, x: number, y: number): MapSpot | null {
+  for (const goal of goalPins(state)) {
+    const at = mapToScreen(goal.eastM, goal.northM, view);
+    if (Math.hypot(x - at.x, y - at.y) <= MAP.hitPx) {
+      return { goalId: goal.id, eastM: goal.eastM, northM: goal.northM };
+    }
+  }
+  const [eastM, northM] = screenToMap(x, y, view).map((m) => Math.round(m * 10) / 10) as [
+    number,
+    number,
+  ];
+  const box = area.real?.sailBox;
+  if (box && (eastM < box.west || eastM > box.east || northM < box.south || northM > box.north)) {
+    return null;
+  }
+  return { goalId: null, eastM, northM };
+}
+
+/** What the bubble at a spot says: the goal's name or the depth, then how far and which way. */
+export function spotWords(state: AppState, spot: MapSpot): { title: string; where: string } {
+  const { boat: here } = state;
+  const depth = depthAt(spot.eastM, spot.northM);
+  const metres = depthText(depth);
+  const water =
+    depth <= 0
+      ? t('map.spot.land')
+      : depth < boat.dimensions.draft
+        ? t('map.spot.shallow', { metres })
+        : t('map.spot.depth', { metres });
+  const where = t('map.spot.where', {
+    distance: goalDistance(Math.hypot(spot.eastM - here.eastM, spot.northM - here.northM)),
+    compass: bearing3(bearing([here.eastM, here.northM], [spot.eastM, spot.northM])),
+  });
+  if (spot.goalId === null) return { title: water, where };
+  return { title: goalName({ id: spot.goalId }), where: `${water} · ${where}` };
+}
+
+/** The ring that marks the tapped spot, or goes round the tapped pin. */
+function drawSpot(ctx: CanvasRenderingContext2D, at: ScreenPoint, radiusPx: number): void {
+  ctx.setLineDash([]);
+  for (const [width, colour] of [
+    [5, COLOURS.halo],
+    [2.5, COLOURS.select],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, radiusPx, 0, Math.PI * 2);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
+  }
+}
+
+/** A place one can sail to: a white disc with an anchor, a mooring buoy or a flag in it. */
+function drawPin(ctx: CanvasRenderingContext2D, at: ScreenPoint, kind: AreaGoal['kind']): void {
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, MAP.pinRadiusPx, 0, Math.PI * 2);
+  ctx.fillStyle = COLOURS.pin;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = COLOURS.pinEdge;
+  ctx.stroke();
+  if (kind === 'anchor') {
+    drawAnchorSign(ctx, at.x, at.y, 6);
+  } else if (kind === 'buoy') {
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = COLOURS.mooringBuoy;
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(at.x - 3, at.y + 6);
+    ctx.lineTo(at.x - 3, at.y - 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(at.x - 3, at.y - 6);
+    ctx.lineTo(at.x + 5, at.y - 3);
+    ctx.lineTo(at.x - 3, at.y);
+    ctx.closePath();
+    ctx.fillStyle = COLOURS.pinEdge;
+    ctx.fill();
+  }
+}
+
+/**
+ * Everything written on the chart, the more important first; a word that would lie on another is
+ * left out: the points of sail keep their room, then the goals, the places, the depths.
+ */
+function drawWords(
+  ctx: CanvasRenderingContext2D,
+  state: AppState,
+  view: MapViewport,
+  layout: MapLayout,
+  width: TextWidth,
+): void {
+  const taken: NameBox[] = layout.labels.map((label) => ({
+    x: label.x,
+    y: label.y,
+    w: width(label.text, label.bold),
+    h: MAP.labelHeightPx,
+  }));
+  const boatPx = Math.max(MAP.minBoatPx, boat.dimensions.loa * layout.pxPerM);
+  taken.push({ ...layout.centre, w: boatPx, h: boatPx });
+  const free = (box: NameBox): boolean =>
+    !taken.some(
+      (o) =>
+        Math.abs(o.x - box.x) < (o.w + box.w) / 2 + 4 && Math.abs(o.y - box.y) < (o.h + box.h) / 2,
+    );
+  const onCanvas = (p: ScreenPoint) =>
+    p.x > -60 && p.y > -20 && p.x < view.widthPx + 60 && p.y < view.heightPx + 20;
+  for (const goal of goalPins(state)) {
+    const at = mapToScreen(goal.eastM, goal.northM, view);
+    if (!onCanvas(at)) continue;
+    drawPin(ctx, at, goal.kind);
+    taken.push({ ...at, w: 2 * MAP.pinRadiusPx, h: 2 * MAP.pinRadiusPx });
+    const text = goalName(goal);
+    const box = { x: at.x, y: at.y + 19, w: width(text, true), h: MAP.labelHeightPx };
+    if (!free(box)) continue;
+    taken.push(box);
+    haloText(ctx, text, box.x, box.y, { bold: true });
+  }
+  drawNames(ctx, view, (box) => {
+    if (!free(box)) return false;
+    taken.push(box);
+    return true;
+  });
+  ctx.font = '500 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = COLOURS.depthNumber;
+  for (const number of depthNumbers(view)) {
+    const at = mapToScreen(number.eastM, number.northM, view);
+    if (!onCanvas(at) || !free({ ...at, w: 18, h: 12 })) continue;
+    ctx.fillText(number.text, at.x, at.y);
+  }
+}
+
+/** The chart tiles the last map frame had no time to paint (debug probe). */
+let lastTilesMissing = 0;
 
 /** The step names of the last `drawMap` call, filled only with `?debug=1` (M59). */
 let lastDrawOrder: readonly string[] = [];
@@ -1529,35 +1801,6 @@ function bayPoints(
   ];
 }
 
-/** The shade of a depth cell (m; ≤ 0 = land), or null where the water is deep enough to show nothing. */
-function depthShade(metres: number): string | null {
-  if (metres <= 0) return COLOURS.land;
-  if (metres < boat.dimensions.draft) return COLOURS.tooShallow;
-  if (metres < 5) return COLOURS.depth5;
-  if (metres < 10) return COLOURS.depth10;
-  if (metres < 20) return COLOURS.depth20;
-  return null;
-}
-
-/** Where the depth is not simply `openDepthM`: the bay's coast plus the distance it takes to reach it, and the marina's basin. */
-function chartRegions(): { west: number; east: number; south: number; north: number }[] {
-  if (area.real) return [area.real.sailBox];
-  const { bay, marina, openDepthM } = area;
-  if (!bay || !marina) return [];
-  const xs = bay.coast.map((p) => p[0]);
-  const ys = bay.coast.map((p) => p[1]);
-  const reach = openDepthM / bay.slope;
-  return [
-    {
-      west: Math.min(...xs) - reach,
-      east: Math.max(...xs) + reach,
-      south: Math.min(...ys) - reach,
-      north: Math.max(...ys) + reach,
-    },
-    marina.basin,
-  ];
-}
-
 /** M129: the real map's edge (the sail box) as a dashed line; thinner and finer on the mini-map. */
 function drawMapEdge(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
   const box = area.real?.sailBox;
@@ -1580,251 +1823,7 @@ function drawMapEdge(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boo
   ctx.restore();
 }
 
-/**
- * The real area's coast (PHASE_REAL_AREA_SPEC 6.5): every ring as a closed line, over the depth
- * cells. Only the rings whose box reaches the view are traced.
- */
-function drawCoast(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
-  const real = area.real;
-  if (!real) return;
-  const reach = (Math.hypot(view.widthPx, view.heightPx) / 2) * view.metresPerPx;
-  ctx.save();
-  ctx.setLineDash([]);
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = COLOURS.coastLine;
-  ctx.lineWidth = mini ? 0.75 : 1;
-  ctx.beginPath();
-  let traced = 0;
-  for (const ring of ringBoxes(real.coast)) {
-    if (
-      ring.box.west > view.centreEastM + reach ||
-      ring.box.east < view.centreEastM - reach ||
-      ring.box.south > view.centreNorthM + reach ||
-      ring.box.north < view.centreNorthM - reach
-    ) {
-      continue;
-    }
-    traced += 1;
-    const flat = ring.points;
-    for (let i = 0; i + 1 < flat.length; i += 2) {
-      const p = mapToScreen(flat[i] ?? 0, flat[i + 1] ?? 0, view);
-      if (i === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    }
-    ctx.closePath();
-  }
-  // Zoomed far out there are no depth cells: the land is filled here.
-  if (view.metresPerPx > MAP.depthCellsToMetresPerPx) {
-    ctx.fillStyle = COLOURS.land;
-    ctx.fill('evenodd');
-  }
-  ctx.stroke();
-  ctx.restore();
-  if (!mini) lastCoastRings = traced;
-}
-
-const ringBoxCache = new WeakMap<
-  number[][],
-  { points: number[]; box: { west: number; east: number; south: number; north: number } }[]
->();
-
-function ringBoxes(
-  coast: number[][],
-): { points: number[]; box: { west: number; east: number; south: number; north: number } }[] {
-  const found = ringBoxCache.get(coast);
-  if (found) return found;
-  const built = coast.map((points) => {
-    const box = { west: Infinity, east: -Infinity, south: Infinity, north: -Infinity };
-    for (let i = 0; i + 1 < points.length; i += 2) {
-      const e = points[i] ?? 0;
-      const n = points[i + 1] ?? 0;
-      box.west = Math.min(box.west, e);
-      box.east = Math.max(box.east, e);
-      box.south = Math.min(box.south, n);
-      box.north = Math.max(box.north, n);
-    }
-    return { points, box };
-  });
-  ringBoxCache.set(coast, built);
-  return built;
-}
-
-/** The shaded depth cells, drawn into an offscreen canvas that is reused until the view changes (one per map and mini-map). */
-const seabedCache = new Map<boolean, { key: string; canvas: HTMLCanvasElement | null }>();
-
-/**
- * The bay's chart (M45, PHASE7_SPEC 11.5): the depth as shaded cells (too shallow for us, under
- * 5 m, 10 m, 20 m; land beige) and the rocks (a black cross with four dots), the shore rings
- * (black dots) and the mooring buoys (orange dots). The mini-map has bigger cells and no rings.
- */
-export function drawSeabed(
-  ctx: CanvasRenderingContext2D,
-  state: AppState,
-  view: MapViewport,
-  mini = false,
-): void {
-  void state;
-  const reach = (Math.hypot(view.widthPx, view.heightPx) / 2) * view.metresPerPx;
-  const regions = chartRegions();
-  const near = regions.some(
-    (r) =>
-      view.centreEastM + reach >= r.west &&
-      view.centreEastM - reach <= r.east &&
-      view.centreNorthM + reach >= r.south &&
-      view.centreNorthM - reach <= r.north,
-  );
-  if (!near) return;
-  if (view.metresPerPx > MAP.depthCellsToMetresPerPx) {
-    // Zoomed far out: the made-up bay's land as one shape (the real coast is filled in `drawCoast`).
-    if (area.bay) {
-      ctx.fillStyle = COLOURS.land;
-      tracePath(
-        ctx,
-        area.bay.coast.map(([east, north]) => mapToScreen(east, north, view)),
-      );
-      ctx.fill();
-    }
-    drawBaySymbols(ctx, view, mini);
-    return;
-  }
-  const scale = ctx.getTransform().a || 1;
-  const key = [
-    view.centreEastM,
-    view.centreNorthM,
-    view.upDeg,
-    view.metresPerPx,
-    view.widthPx,
-    view.heightPx,
-    scale,
-  ].join('/');
-  let cached = seabedCache.get(mini);
-  if (!cached || cached.key !== key) {
-    const width = Math.max(1, Math.round(view.widthPx * scale));
-    const height = Math.max(1, Math.round(view.heightPx * scale));
-    // The picture is redrawn while the boat moves: keep the canvas when its size is the same.
-    const canvas =
-      cached?.canvas && cached.canvas.width === width && cached.canvas.height === height
-        ? cached.canvas
-        : document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const target = canvas.getContext('2d');
-    if (target) paintDepthCells(target, view, scale, mini, reach, regions);
-    cached = { key, canvas: target ? canvas : null };
-    seabedCache.set(mini, cached);
-  }
-  if (cached.canvas) {
-    ctx.drawImage(cached.canvas, 0, 0, view.widthPx, view.heightPx);
-  }
-  drawBaySymbols(ctx, view, mini);
-}
-
-/** The shade of each map cell (null: nothing to draw), remembered because the depth never changes; one table per cell size. */
-const shadeTables = new Map<number, Map<number, string | null>>();
-const MAX_REMEMBERED_CELLS = 400_000;
-
-function shadeCache(cellM: number): Map<number, string | null> {
-  let table = shadeTables.get(cellM);
-  if (!table) {
-    // The view changes its zoom level seldom: keep the tables of the last few cell sizes only.
-    if (shadeTables.size >= 4) shadeTables.clear();
-    table = new Map();
-    shadeTables.set(cellM, table);
-  }
-  if (table.size > MAX_REMEMBERED_CELLS) table.clear();
-  return table;
-}
-
-function shadeOfCell(
-  table: Map<number, string | null>,
-  i: number,
-  j: number,
-  ce: number,
-  cn: number,
-  regions: { west: number; east: number; south: number; north: number }[],
-): string | null {
-  const key = (i + 32768) * 65536 + (j + 32768);
-  const found = table.get(key);
-  if (found !== undefined) return found;
-  let shade: string | null = null;
-  if (regions.some((r) => ce >= r.west && ce <= r.east && cn >= r.south && cn <= r.north)) {
-    const depth = depthAt(ce, cn);
-    if (depth < area.openDepthM) shade = depthShade(depth);
-  }
-  table.set(key, shade);
-  return shade;
-}
-
-function paintDepthCells(
-  target: CanvasRenderingContext2D,
-  view: MapViewport,
-  scale: number,
-  mini: boolean,
-  reach: number,
-  regions: { west: number; east: number; south: number; north: number }[],
-): void {
-  // Cells are on a grid of the map (so they do not shift as the view moves), at least 4 m and
-  // 4 px (8 px on the mini-map) across.
-  const cellM = Math.max(4, (mini ? 8 : 4) * view.metresPerPx);
-  const o = mapToScreen(view.centreEastM, view.centreNorthM, view);
-  const ex = mapToScreen(view.centreEastM + 1, view.centreNorthM, view);
-  const ey = mapToScreen(view.centreEastM, view.centreNorthM + 1, view);
-  target.setTransform(
-    (ex.x - o.x) * scale,
-    (ex.y - o.y) * scale,
-    (ey.x - o.x) * scale,
-    (ey.y - o.y) * scale,
-    o.x * scale,
-    o.y * scale,
-  );
-  // A little overlap hides the seams between cells.
-  const overlap = 0.6 * view.metresPerPx;
-  const shades = shadeCache(cellM);
-  const firstI = Math.floor((view.centreEastM - reach) / cellM);
-  const lastI = Math.floor((view.centreEastM + reach) / cellM);
-  const firstJ = Math.floor((view.centreNorthM - reach) / cellM);
-  const lastJ = Math.floor((view.centreNorthM + reach) / cellM);
-  // Row by row: neighbouring cells of one shade are painted as one rectangle.
-  for (let j = firstJ; j <= lastJ; j += 1) {
-    const n = j * cellM;
-    let runStart = 0;
-    let runShade: string | null = null;
-    let runEnd = 0;
-    const flush = () => {
-      if (runShade === null) return;
-      target.fillStyle = runShade;
-      target.fillRect(
-        runStart - view.centreEastM,
-        n - view.centreNorthM,
-        runEnd - runStart + overlap,
-        cellM + overlap,
-      );
-      runShade = null;
-    };
-    for (let i = firstI; i <= lastI; i += 1) {
-      const e = i * cellM;
-      const ce = e + cellM / 2;
-      const cn = n + cellM / 2;
-      // The cheap tests come first: a cell outside the canvas or outside the charted regions costs no depth look-up.
-      const s = mapToScreen(ce, cn, view);
-      const shade =
-        s.x < -50 || s.y < -50 || s.x > view.widthPx + 50 || s.y > view.heightPx + 50
-          ? null
-          : shadeOfCell(shades, i, j, ce, cn, regions);
-      if (shade !== runShade) {
-        flush();
-        if (shade !== null) {
-          runStart = e;
-          runShade = shade;
-        }
-      }
-      if (shade !== null) runEnd = e + cellM;
-    }
-    flush();
-  }
-  target.setTransform(1, 0, 0, 1, 0, 0);
-}
-
+/** The rocks (a black cross with four dots), shore rings (black dots) and mooring buoys (orange dots). */
 function drawBaySymbols(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
   const margin = 12;
   ctx.setLineDash([]);
@@ -1877,10 +1876,10 @@ function drawRockSymbol(ctx: CanvasRenderingContext2D, x: number, y: number): vo
   }
 }
 
-/** The real area's charted rocks inside the view (M127; not on the mini-map). */
-function drawRocks(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
+/** The real area's charted rocks inside the view (M127; not on the mini-map, not on a wide map). */
+function drawRocks(ctx: CanvasRenderingContext2D, view: MapViewport): void {
   const real = area.real;
-  if (!real || mini) return;
+  if (!real || view.metresPerPx > MAP.rocksToMetresPerPx) return;
   const margin = 12;
   ctx.setLineDash([]);
   for (const [e, n] of real.rocks) {
@@ -1925,7 +1924,7 @@ function seamarkPoints(view: MapViewport): (ScreenPoint & { kind: SeamarkKind; l
  * a magenta star; a buoy or beacon with a light gets a magenta dot on its upper right.
  */
 function drawSeamarks(ctx: CanvasRenderingContext2D, view: MapViewport, mini: boolean): void {
-  const k = mini ? 0.5 : 1;
+  const k = mini ? 0.5 : view.metresPerPx > MAP.rocksToMetresPerPx ? MAP.wideSeamarks : 1;
   const outline = '#1b1b1b';
   const magenta = '#d0209a';
   ctx.setLineDash([]);
@@ -2337,6 +2336,7 @@ function drawNoGo(ctx: CanvasRenderingContext2D, state: AppState, layout: MapLay
   ctx.lineWidth = selected ? 3 : 1.5;
   ctx.strokeStyle = selected ? COLOURS.select : COLOURS.noGoLine;
   ctx.stroke();
+  if (!layout.diagram) return;
   const label = layout.noGoLabel;
   haloText(ctx, label.text, label.x, label.y, { bold: label.bold, colour: COLOURS.noGoText });
 }
@@ -2372,15 +2372,13 @@ function drawBoat(
   // Dashed heading line, 200 m ahead of the bow.
   if (headingLine) {
     const bow = at(boat.hull.stemX, 0);
+    const length = Math.max(MAP.headingLinePx, MAP.headingLineM / view.metresPerPx);
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = COLOURS.heading;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(bow.x, bow.y);
-    ctx.lineTo(
-      bow.x + forward.x * (MAP.headingLineM / view.metresPerPx),
-      bow.y + forward.y * (MAP.headingLineM / view.metresPerPx),
-    );
+    ctx.lineTo(bow.x + forward.x * length, bow.y + forward.y * length);
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -2399,6 +2397,13 @@ function drawBoat(
     ctx.lineTo(p.x, p.y);
   }
   ctx.closePath();
+  if (layout.enlarged) {
+    // On a wide map she is a small sign among others: a white rim sets her off.
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = COLOURS.halo;
+    ctx.stroke();
+  }
   ctx.fillStyle = COLOURS.hullFill;
   ctx.fill();
   const selected = useSelection && state.selection === 'part_hull';
@@ -2454,6 +2459,7 @@ function drawApparent(ctx: CanvasRenderingContext2D, state: AppState, layout: Ma
   ctx.lineWidth = 3;
   ctx.lineCap = 'butt';
   arrow(ctx, tail.x, tail.y, dir, Math.max(0, length - 8), 10);
+  if (!layout.diagram) return;
   const label = layout.apparentLabel;
   haloText(ctx, label.text, label.x, label.y, { bold: true, colour: COLOURS.apparent });
 }
@@ -2461,6 +2467,8 @@ function drawApparent(ctx: CanvasRenderingContext2D, state: AppState, layout: Ma
 /** Mini-map sizes and drawing (PHASE5_SPEC 9.3). */
 export const MINI_MAP = {
   metresPerPx: 5,
+  /** The wheel zooms it between these scales. */
+  zoom: { closest: 1, widest: 40 },
   /** The button's outer size, border included (CSS px). */
   sizePx: { stacked: 96, side: 160 },
   borderPx: 2,
@@ -2495,12 +2503,16 @@ export const MINI_MAP = {
 } as const;
 
 /** The mini-map's viewport: north up, the boat in the middle of a square canvas `sizePx` wide. */
-export function miniMapViewport(state: AppState, sizePx: number): MapViewport {
+export function miniMapViewport(
+  state: AppState,
+  sizePx: number,
+  metresPerPx: number = MINI_MAP.metresPerPx,
+): MapViewport {
   return {
     centreEastM: state.boat.eastM,
     centreNorthM: state.boat.northM,
     upDeg: 0,
-    metresPerPx: MINI_MAP.metresPerPx,
+    metresPerPx,
     widthPx: sizePx,
     heightPx: sizePx,
     centreXPx: sizePx / 2,
@@ -2580,7 +2592,7 @@ function drawPointRose(ctx: CanvasRenderingContext2D, state: AppState, sizePx: n
 }
 
 /**
- * Draws the mini-map: water, grid, track, buoys (no letters), the points-of-sail ring, the boat
+ * Draws the mini-map: the chart, grid, track, buoys (no letters), the points-of-sail ring, the boat
  * (no heading line, no selection colour), the true-wind arrow and an "N". No labels, no no-go
  * zone, no apparent wind.
  */
@@ -2589,15 +2601,14 @@ export function drawMiniMap(
   state: AppState,
   sizePx: number,
   width: TextWidth,
+  metresPerPx: number = MINI_MAP.metresPerPx,
 ): void {
-  const view = miniMapViewport(state, sizePx);
+  const view = miniMapViewport(state, sizePx, metresPerPx);
   ctx.clearRect(0, 0, sizePx, sizePx);
-  ctx.fillStyle = COLOURS.water;
-  ctx.fillRect(0, 0, sizePx, sizePx);
-  drawGrid(ctx, view);
+  drawChart(ctx, view);
+  if (!area.real) drawGrid(ctx, view);
   drawGustBands(ctx, state, view);
-  drawSeabed(ctx, state, view, true);
-  drawCoast(ctx, view, true);
+  drawBaySymbols(ctx, view, true);
   drawMapEdge(ctx, view, true);
   drawSeamarks(ctx, view, true);
   drawHarbour(ctx, state, view, true);

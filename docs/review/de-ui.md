@@ -531,6 +531,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | instrument.fromStarboard |  from starboard |  von Steuerbord |
 | instrument.fromPort |  from port |  von Backbord |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Tippen Sie auf den roten Sektor, den blauen Pfeil oder einen Namen, um zu lernen, was das ist. |
+| map.hintChart | Scroll, or use two fingers, to zoom. Tap the water to see how deep it is there. | Zum Zoomen scrollen oder zwei Finger benutzen. Tippen Sie auf das Wasser, um zu sehen, wie tief es dort ist. |
 | goal.label | Sail to | Segeln nach |
 | goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Wählen Sie, wohin Sie segeln. Die gepunktete Linie auf dem Wasser zeigt einen Weg, den eine Yacht wirklich segeln kann. |
 | goal.adriatic.sea | Out at sea, north | Auf See, Norden |
@@ -684,6 +685,11 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Zu nah an Land, einem Felsen oder dem Kartenrand. Tippen Sie auf offenes Wasser. |
 | map.goal.near | You are already there. Tap further away. | Sie sind schon dort. Tippen Sie weiter weg. |
 | map.recentre | Back to the boat | Zurück zum Boot |
+| map.spot.depth | {metres} m deep | {metres} m tief |
+| map.spot.shallow | Too shallow for her: {metres} m | Zu flach für das Boot: {metres} m |
+| map.spot.land | Land | Land |
+| map.spot.where | {distance} away, bearing {compass}° | {distance} entfernt, Peilung {compass}° |
+| map.spot.go | Sail here | Hierhin segeln |
 | wind.modes.label | Wind changes | Windänderungen |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Kompass und Geschwindigkeit stellen den mittleren Wind ein. Ein Modus legt ein Muster darüber. |
 | wind.mode.steady | Steady | Konstant |
@@ -920,6 +926,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | place.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |
 | quote.label | “{text}” | „{text}“ |
 | map.scale | {metres} m | {metres} m |
+| map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Einstellungen |
 | settings.title | Settings | Einstellungen |
 | settings.close | Close | Schließen |

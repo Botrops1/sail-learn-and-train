@@ -696,3 +696,14 @@ Done when the boat cannot leave the map, the notices show, and the owner signs o
 2. It eases in over about 20 s (`waves.fetchLagS`, assumption). The status line under the Waves buttons says how many kilometres of water the wind has.
 3. A link that names a fixed setting keeps it. A real-area link without `sea` now opens with Automatic instead of the place's old fixed setting.
 4. Not in it: piers and breakwaters as shelter, waves that bend round headlands, shallow water, and swell from a wind elsewhere.
+
+## 15. A chart instead of a plain map (owner in chat, 2026-12-23)
+
+The owner: the map looks very basic, has no scroll zoom and is not very useful. All of it is drawing and taps; the sailing model is unchanged. Where this section differs from 6.5, 9.4, PHASE2_SPEC 7.4 or PHASE7_SPEC 11.5, this section holds.
+
+1. **Zoom.** The wheel and the trackpad zoom to the pointer, two fingers zoom and slide at once; + and − still go from level to level (10 levels, 0.1 to 64 m/px). A zoom about any place but the boat slides the map, so *Back to the boat* appears. The wheel over the mini-map zooms the mini-map (1 to 40 m/px, not remembered).
+2. **Opening scale.** The practice waters open on the boat (0.1 m/px, as decided in M7); the real area opens at 2 m/px, with the coast round her in the picture.
+3. **The chart** (`src/ui/mapChart.ts`), both areas, map and mini-map: water shaded smoothly from pale (shallow) to blue (deep), with lines at 5, 10, 20 and 50 m and, up to about 5 m/px, a red band where it is too shallow for the boat; land with its hills lit from the north-west, woods, scrub, orchards and bare rock, and houses up to 4 m/px (all from the files the 3D view uses). Outside the waters one can sail in it is veiled, outside the data plain grey. It is painted into tiles, at most a few per frame.
+4. **Words on it.** Depth numbers (what the sounder reads there), and names from `content/areas/names.json`, written as on Croatian charts in every language; the practice waters name their marina and bay. A word that would lie on another is left out.
+5. **Diagram and chart.** Up to 1 m/px the map is the sailing diagram of M7 (points of sail in words, the big no-go wedge). Further out the words go and the wedge is small, so that the map can be read.
+6. **Taps.** The goals of *Sail to* are pins. A tap on a pin, or on a place with nothing to learn about, opens a bubble: the depth (or land, or too shallow), the distance and the bearing, and *Sail here* where a goal is allowed. *Sail here…* stands under the wind box, no longer over the boat.

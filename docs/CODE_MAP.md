@@ -26,6 +26,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `areas/trogir.json` | The real area round Trogir and Split, written by `npm run area:build -- trogir` (never by hand): places, and in `real` the coast rings, depth grids, rocks, sea marks and map credits. |
 | `areas/trogir-land.json` | The real area's land objects, written by `npm run area:land -- trogir` (never by hand): building boxes, woods, scrub, orchards and bare rock as rings, and single trees, from OpenStreetMap. Loaded beside `trogir.json` by `main.ts`. |
 | `areas/goals.json` | The goals offered in Sail to for each area (id, kind, position, place) and the way out of each marina. Read through `model/route.ts`; the names are `goal.<area>.<id>` in `ui.json`. |
+| `areas/names.json` | The names on the real area's chart: towns, villages, islands, waters (position, and up to which scale each shows), with their source. Read by `ui/mapNames.ts`. |
 
 ## `src/app/` (state and wiring)
 
@@ -249,8 +250,10 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `stepCard.ts` | The one card over the 3D view while an exercise runs: Now you, Step done, mistake, stopped, done, the running step with its fold, the hold ring, the live target rows; on the console it is the right column (from the top down to the chip row; an open drawer stands under it) with ▶ Show me and Stop watching beside the step, and Enter for Show me. |
 | `exerciseDemo.ts` | The pilot of Watch and Show me (a closure, never in `AppState`); `app.ts` calls `frame()` before each part of a frame; lets go of held buttons when a demo ends. |
 | `exercisePanel.ts`, `exerciseDebrief.ts` | The Exercises section: the list (groups, place lines, Watched marks), the setup card (crew, level, start time, Watch it or Do it myself), the step, mistake, failed and done cards, waypoints; `exerciseDebrief.ts` draws the debrief. |
-| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing: buoys, the marina, breakwater and buildings, the seabed, the real area's coast line, its edge (dashed), rocks, rings, gust bands, the point-of-sail ring, the anchor sign, the goal and the way to it; one finger slides it, Sail here… picks a goal; taps name what they hit; `__sailMap` for the checks. |
-| `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map. |
+| `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing over the chart: harbours, rocks, sea marks, gust bands, points of sail (close up only), anchor, goal, way and goal pins; slide, wheel and two-finger zoom; taps name what they hit or open the bubble with depth, distance and Sail here; `__sailMap` for the checks. |
+| `mapChart.ts` | The chart under both maps, painted into tiles that are kept: water by depth with contour lines and the too-shallow band, land with hills, woods and houses, the veil outside the real map; the depth numbers. |
+| `mapGeometry.ts`, `mapNames.ts` | Map metres to canvas pixels and back, zooming about a point, the wheel's step (pure); the names on the chart and which show at a scale. |
+| `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |
 | `pictureBanner.ts` | The card over the 3D view that names the picture on the boat (not on this boat), closes it, and for the traveller carries the car slider. |

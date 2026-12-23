@@ -30,30 +30,38 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     return metres;
   };
 
-  // 1. The map zoomed out to 500 m: the coast shows (rings traced, picture) and, only in the
-  // real area, the draw order has the coast step after the seabed.
+  // 1. The map of the real area opens with the coast round the boat in the picture (not on the
+  // boat alone), zooms out to the whole area, and its chart gets painted at both scales.
   {
     const { context, page } = await openPage(phone, 'm125 map', '?ar=trogir&cam=map&debug=1');
+    const painted = async () => {
+      const ready = () =>
+        page.evaluate(
+          () => window.__sailMap.drawOrder().length > 0 && window.__sailMap.tilesMissing() === 0,
+        );
+      for (let i = 0; i < 100 && !(await ready()); i += 1) await page.waitForTimeout(100);
+      return ready();
+    };
     await page.waitForTimeout(500);
-    const near = await page.evaluate(() => window.__sailMap.coastRings());
-    for (let i = 0; i < 6; i += 1) {
+    const near = await painted();
+    const scale = await page.getByTestId('map-scale').innerText();
+    for (let i = 0; i < 4; i += 1) {
       await page.getByTestId('map-zoom-out').tap();
       await page.waitForTimeout(150);
     }
-    await page.waitForTimeout(500);
-    const far = await page.evaluate(() => window.__sailMap.coastRings());
+    const far = await painted();
     const order = await page.evaluate(() => window.__sailMap.drawOrder());
     check(
-      '1: zoomed out, the map traces coast rings, after the seabed',
-      far > 0 && order.indexOf('coast') === order.indexOf('seabed') + 1,
-      `${near} rings close, ${far} far: ${order.join(',')}`,
+      '1: the map opens on the coast round the boat and is painted there and zoomed out',
+      near && far && scale === '200 m' && order[0] === 'chart' && order.includes('mapEdge'),
+      `${scale}, close ${near}, far ${far}: ${order.join(',')}`,
     );
     await shot(page, 'phone-map-far');
     await context.close();
     const adriatic = await openPage(phone, 'm125 adriatic map', '?cam=map&debug=1');
     await adriatic.page.waitForTimeout(500);
     const plain = await adriatic.page.evaluate(() => window.__sailMap.drawOrder());
-    check('1: the Adriatic map has no coast step', !plain.includes('coast'), plain.join(','));
+    check('1: the Adriatic map has no map edge', !plain.includes('mapEdge'), plain.join(','));
     await adriatic.context.close();
   }
 

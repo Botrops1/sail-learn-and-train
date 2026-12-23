@@ -1,0 +1,27 @@
+{
+  "$comment": "Names on the chart (src/ui/mapNames.ts), written as on Croatian charts in every language. Metres east and north of the area's origin; toM: shown up to this many metres per pixel. Positions are where the word stands, not surveyed points.",
+  "trogir": {
+    "source": "Coordinates: the places' articles in the English Wikipedia (read 2026-12-23), villages moved to the middle of their houses in trogir-land.json; islands: the middle of their coast ring in trogir.json. The names of the bay and the channel: Wikipedia, 'Kaštela Bay' and 'Split Channel'.",
+    "names": [
+      { "name": "Trogir", "kind": "town", "eastM": 949, "northM": 267, "toM": 64 },
+      { "name": "Split", "kind": "town", "eastM": 16160, "northM": -500, "toM": 64 },
+      { "name": "Kaštel Stari", "kind": "village", "eastM": 8455, "northM": 4089, "toM": 16 },
+      { "name": "Kaštel Štafilić", "kind": "village", "eastM": 7776, "northM": 3821, "toM": 8 },
+      { "name": "Kaštel Sućurac", "kind": "village", "eastM": 15032, "northM": 3540, "toM": 16 },
+      { "name": "Slatine", "kind": "village", "eastM": 7295, "northM": -1694, "toM": 16 },
+      { "name": "Arbanija", "kind": "village", "eastM": 5121, "northM": -315, "toM": 8 },
+      { "name": "Mastrinka", "kind": "village", "eastM": 3791, "northM": -233, "toM": 8 },
+      { "name": "Maslinica", "kind": "village", "eastM": -2496, "northM": -12874, "toM": 16 },
+      { "name": "Rogač", "kind": "village", "eastM": 4680, "northM": -13167, "toM": 16 },
+      { "name": "Nečujam", "kind": "village", "eastM": 6790, "northM": -14744, "toM": 16 },
+      { "name": "Stomorska", "kind": "village", "eastM": 9240, "northM": -15920, "toM": 16 },
+      { "name": "Čiovo", "kind": "island", "eastM": 4180, "northM": -2059, "toM": 64 },
+      { "name": "Šolta", "kind": "island", "eastM": 3642, "northM": -14547, "toM": 64 },
+      { "name": "Brač", "kind": "island", "eastM": 18300, "northM": -15600, "toM": 64 },
+      { "name": "Drvenik Veli", "kind": "island", "eastM": -7682, "northM": -7953, "toM": 64 },
+      { "name": "Stipanska", "kind": "island", "eastM": -5228, "northM": -12374, "toM": 16 },
+      { "name": "Kaštelanski zaljev", "kind": "water", "eastM": 10249, "northM": 245, "toM": 64 },
+      { "name": "Splitski kanal", "kind": "water", "eastM": 7398, "northM": -7936, "toM": 64 }
+    ]
+  }
+}

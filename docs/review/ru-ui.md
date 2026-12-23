@@ -531,6 +531,7 @@
 | instrument.fromStarboard |  from starboard |  с правого борта |
 | instrument.fromPort |  from port |  с левого борта |
 | map.hint | Tap the red wedge, the blue arrow or a name to learn what it is. | Нажмите на красный клин, синюю стрелку или название, чтобы узнать, что это. |
+| map.hintChart | Scroll, or use two fingers, to zoom. Tap the water to see how deep it is there. | Масштаб: колёсико мыши или два пальца. Нажмите на воду, чтобы узнать глубину в этом месте. |
 | goal.label | Sail to | Идти к цели |
 | goal.hint | Choose where to sail. The dotted line on the water shows a way a yacht can really sail. | Выберите, куда идти. Пунктир на воде показывает путь, которым яхта действительно может пройти под парусами. |
 | goal.adriatic.sea | Out at sea, north | В море, на севере |
@@ -684,6 +685,11 @@
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Слишком близко к берегу, камню или краю карты. Нажмите на открытую воду. |
 | map.goal.near | You are already there. Tap further away. | Вы уже там. Нажмите дальше от яхты. |
 | map.recentre | Back to the boat | Назад к яхте |
+| map.spot.depth | {metres} m deep | Глубина {metres} м |
+| map.spot.shallow | Too shallow for her: {metres} m | Слишком мелко для яхты: {metres} м |
+| map.spot.land | Land | Суша |
+| map.spot.where | {distance} away, bearing {compass}° | До этого места {distance}, пеленг {compass}° |
+| map.spot.go | Sail here | Идти сюда |
 | wind.modes.label | Wind changes | Изменения ветра |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Круг и скорость задают средний ветер. Режим добавляет к нему узор. |
 | wind.mode.steady | Steady | Ровный |
@@ -920,6 +926,7 @@
 | place.trogir.necujam | Nečujam bay (Šolta) | Бухта Нечуям (Шолта) |
 | quote.label | “{text}” | «{text}» |
 | map.scale | {metres} m | {metres} м |
+| map.scaleKm | {km} km | {km} км |
 | settings.button | Settings | Настройки |
 | settings.title | Settings | Настройки |
 | settings.close | Close | Закрыть |
