@@ -32,7 +32,7 @@ const HEAD_MOVED_PX = 6;
 const MOVE_TAU_S = 0.12;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
-const BUBBLE_BLOCKING = `${BLOCKING}, .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
+const BUBBLE_BLOCKING = `${BLOCKING}, .harbour-content:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
 
 const SAIL_OUT: ReadonlySet<string> = new Set(['reefMain', 'reefJib', 'mainOut', 'jibOut']);
 const SHEET_SET: ReadonlySet<string> = new Set([
@@ -54,7 +54,7 @@ export function adviceText(
     params.side === undefined
       ? params
       : { ...params, side: t(`captain.side.${params.side}` as StringKey) };
-  let text = t(`captain.${id}`, words);
+  let text = t(`captain.${id}` as StringKey, words);
   if (state.settings.ropesMode === 'easy') {
     if (SAIL_OUT.has(id)) text += t('captain.setOut', words);
     if (SHEET_SET.has(id)) text += t('captain.setSheet', words);
@@ -62,7 +62,10 @@ export function adviceText(
   if (BY_AUTOPILOT.has(id) && state.autopilot.mode !== 'off') text += t('captain.byAutopilot');
   const why =
     id !== 'good'
-      ? t(`captain.${id}.why` as StringKey, words)
+      ? t(
+          `captain.${id}.why${params.why === undefined ? '' : `.${params.why}`}` as StringKey,
+          words,
+        )
       : t(`captain.good.${params.min === 0 ? 'soon.' : ''}${params.turn}` as StringKey, words);
   return { text, why };
 }

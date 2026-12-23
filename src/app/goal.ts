@@ -1,12 +1,15 @@
 import { wrap180, wrap360 } from '../model/angles';
 import { boat, isDinghy } from '../model/boat';
 import {
+  areaExits,
+  around,
   bearing,
   clearWay,
   distance,
   legsBetween,
   waterOk,
   type GoalKind,
+  type Leg,
   type LegKind,
   type Point,
 } from '../model/route';
@@ -16,9 +19,10 @@ import type { AppState } from './store';
 export type { GoalKind } from '../model/route';
 
 /**
- * The goal the learner sails to and the way there (PHASE_GOAL_SPEC 4, 6.3), pure: planned when it
- * is set, sailed leg by leg, planned again when the wind turns or she leaves the way. All times
- * are the rig clock's, so a time-lapse frame of many slices works like many frames.
+ * The goal the learner sails to and the way there (PHASE_GOAL_SPEC 4, 6.3, 8.3), pure: out of the
+ * marina, round land, planned when it is set, sailed leg by leg, planned again when the wind turns
+ * or she leaves the way. All times are the rig clock's, so a time-lapse frame of many slices works
+ * like many frames.
  */
 
 /** `id` null: tapped on the map. */
@@ -28,18 +32,21 @@ export interface GoalTarget {
   eastM: number;
   northM: number;
 }
-/** `way`: the index in `GoalState.way` of the corner this leg leads to. */
+/** `way`: the index in `GoalState.way` of the corner this leg leads to; -1: a leg out of the marina. */
 export interface GoalLeg {
   from: Point;
   to: Point;
   kind: LegKind;
   way: number;
 }
-/** What the captain remembers between two steps: the last advice, and the side to turn in irons. */
+/** What is remembered between two steps. */
 export interface GoalMemo {
+  /** The last advice, and the side to turn in irons. */
   last: string | null;
   side: 1 | -1;
+  /** Too little wind to sail. */
   calm: boolean;
+  /** The point of the marina's way out she goes to, and whether she is out (or was never in). */
   exit: number;
   out: boolean;
   tied: boolean;
@@ -64,6 +71,8 @@ export interface GoalState {
   /** Seconds off the plan. */
   offS: number;
   checkS: number;
+  /** Where she was when the way was last looked for. */
+  triedAt: Point;
   /** Land or a rock lies on the straight line to the leg's end. */
   hug: boolean;
   replans: number;
@@ -89,6 +98,12 @@ const EMPTY_MEMO: GoalMemo = {
 /** Seconds between two looks at the line ahead, and between two tries while there is no way. */
 const LOOK_AHEAD_S = 2;
 const RETRY_S = 5;
+/** A search that finds no way takes long, so the next one waits until she is this far on, metres. */
+const RETRY_M = 200;
+/** She has passed a point of the marina's way out from this near, metres. */
+const EXIT_PASSED_M = 14;
+/** Further than this from the way out she is no longer in the marina, metres. */
+const EXIT_LEFT_M = 60;
 
 const at = (s: AppState): Point => [s.boat.eastM, s.boat.northM];
 const targetPoint = (g: GoalState): Point => [g.target.eastM, g.target.northM];
@@ -98,9 +113,43 @@ export function goalAllowed(s: Pick<AppState, 'exercise' | 'appMode'>): boolean 
   return s.exercise === null && !isDinghy() && (s.appMode === 'easy' || s.appMode === 'realistic');
 }
 
-/** M130: straight there, or no way. M132 replaces the body by `around(from, to)`. */
-const findWay = (from: Point, to: Point): Point[] =>
-  clearWay(from, to, boat.captain.boardClearM) ? [to] : [];
+const findWay = (from: Point, to: Point): Point[] => around(from, to) ?? [];
+
+/** The way out of the marina she is in, point by point; none in any other place. */
+export const exitOf = (s: AppState): Point[] | undefined => areaExits()[s.harbour.place];
+
+const nowCalm = (before: boolean, twsKn: number): boolean => {
+  const { belowKn, aboveKn } = boat.captain.calm;
+  return before ? twsKn <= aboveKn : twsKn < belowKn;
+};
+
+/** Metres from `p` to the line from `a` to `b`. */
+function fromLine(p: Point, a: Point, b: Point): number {
+  const length = distance(a, b);
+  const t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (length * length);
+  const k = Math.max(0, Math.min(1, t));
+  return distance(p, [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]);
+}
+
+/** Whether a new goal finds her still in the marina, and which point of the way out comes next. */
+function exitMemo(s: AppState): Pick<GoalMemo, 'out' | 'exit'> {
+  const exit = exitOf(s);
+  const here = at(s);
+  if (
+    !exit ||
+    (waterOk(here[0], here[1], boat.captain.tightClearM) &&
+      exit.slice(0, -1).every((p) => distance(here, p) > EXIT_LEFT_M))
+  ) {
+    return { out: true, exit: 0 };
+  }
+  if (s.lines.lines.length > 0) return { out: false, exit: 0 };
+  let nearest = { index: 0, d: distance(here, exit[0] as Point) };
+  for (let i = 1; i < exit.length; i += 1) {
+    const d = fromLine(here, exit[i - 1] as Point, exit[i] as Point);
+    if (d < nearest.d) nearest = { index: i, d };
+  }
+  return { out: false, exit: nearest.index };
+}
 
 const headingTack = (s: AppState, windDeg: number): -1 | 0 | 1 =>
   s.boat.speedMps > 1 ? (Math.sign(wrap180(windDeg - s.boat.headingDeg)) as -1 | 0 | 1) : 0;
@@ -119,30 +168,67 @@ export function newGoal(s: AppState, target: GoalTarget): GoalState {
     planWindDeg: windDeg,
     offS: 0,
     checkS: 0,
+    triedAt: at(s),
     hug: false,
     replans: 0,
     done: distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM,
-    memo: EMPTY_MEMO,
+    memo: { ...EMPTY_MEMO, ...exitMemo(s), calm: nowCalm(false, s.wind.twsKn) },
     advice: null,
   });
   return withAdvice(s, planned);
 }
 
-/** The legs from where she is now, in the goal's wind; the corners stay while the next is in reach. */
+/** The goal of a boat that has just been tied up: from the first point of the way out. */
+export function tiedGoal(s: AppState): GoalState | null {
+  const g = s.goal;
+  if (g === null || g.done || g.memo.out) return g;
+  return withAdvice(s, { ...g, leg: 0, memo: { ...g.memo, exit: 0, last: null } });
+}
+
+/**
+ * The legs from where she is now, in the goal's wind; the corners stay while the next is in reach.
+ * In a marina the way out comes first, under engine; in a calm all of it is under engine.
+ */
 export function replan(s: AppState, g: GoalState): GoalState {
   const here = at(s);
+  const { calm, out } = g.memo;
+  const exit = out ? [] : (exitOf(s) ?? []);
+  const start = exit[exit.length - 1] ?? here;
   const next = g.way[0];
   const way =
-    next && clearWay(here, next, boat.captain.boardClearM) ? g.way : findWay(here, targetPoint(g));
+    out && next && clearWay(here, next, boat.captain.tightClearM)
+      ? g.way
+      : findWay(start, targetPoint(g));
   const legs: GoalLeg[] = [];
   let from = here;
+  if (way.length > 0) {
+    for (const to of exit) {
+      legs.push({ from, to, kind: 'motor', way: -1 });
+      from = to;
+    }
+  }
   way.forEach((corner, i) => {
-    for (const l of legsBetween(from, corner, g.windDeg, i === 0 ? headingTack(s, g.windDeg) : 0)) {
+    const tack = i === 0 && out ? headingTack(s, g.windDeg) : 0;
+    const pieces: Leg[] = calm
+      ? [{ to: corner, kind: 'motor' }]
+      : legsBetween(from, corner, g.windDeg, tack);
+    for (const l of pieces) {
       legs.push({ ...l, from, way: i });
       from = l.to;
     }
   });
-  return { ...g, way, legs, leg: 0, planWindDeg: g.windDeg, offS: 0, checkS: 0, hug: false };
+  const leg = out ? 0 : g.memo.exit;
+  return {
+    ...g,
+    way,
+    legs,
+    leg,
+    planWindDeg: g.windDeg,
+    offS: 0,
+    checkS: 0,
+    triedAt: here,
+    hug: false,
+  };
 }
 
 /** The boat's place on a leg: metres along it and to the right of it. */
@@ -165,24 +251,48 @@ export function stepGoal(prev: AppState, s: AppState): GoalState | null {
   return withAdvice(s, stepWay(s, before, dt));
 }
 
+/** On the way out of the marina: the next point, and out of it a new plan from where she is. */
+function stepExit(s: AppState, g: GoalState): GoalState {
+  const exit = exitOf(s) ?? [];
+  const here = at(s);
+  const next = exit[g.memo.exit];
+  const passed = next !== undefined && distance(here, next) < EXIT_PASSED_M;
+  const index = g.memo.exit + (passed ? 1 : 0);
+  const out =
+    index >= exit.length ||
+    (exit.length === 1 && waterOk(here[0], here[1], boat.captain.tightClearM));
+  if (out) return replan(s, { ...g, memo: { ...g.memo, exit: index, out } });
+  if (!passed) return g;
+  return { ...g, leg: g.legs.length > 0 ? index : 0, memo: { ...g.memo, exit: index } };
+}
+
 /** The way, `dt` seconds on (PHASE_GOAL_SPEC 6.3, steps 1 to 7). */
 function stepWay(s: AppState, before: GoalState, dt: number): GoalState {
   const C = boat.captain;
   // 1. The wind, smoothed.
   const a = Math.min(1, dt / C.windLagS);
-  const g: GoalState = {
+  let g: GoalState = {
     ...before,
     windDeg: wrap360(before.windDeg + a * wrap180(s.wind.dirDeg - before.windDeg)),
     twsKn: before.twsKn + a * (s.wind.twsKn - before.twsKn),
   };
   const here = at(s);
+  // Too little wind to sail, or enough again: another plan, but not on the way out of a marina.
+  const calm = nowCalm(g.memo.calm, g.twsKn);
+  if (calm !== g.memo.calm) {
+    g = { ...g, memo: { ...g.memo, calm } };
+    if (g.memo.out) g = replan(s, g);
+  }
+  if (!g.memo.out) return stepExit(s, g);
   // 2. Arrived.
   if (distance(here, targetPoint(g)) < C.arriveM) return { ...g, done: true };
   // 3. No way: try again now and then.
   const l = g.legs[g.leg];
   if (!l) {
     const checkS = g.checkS + dt;
-    return checkS >= RETRY_S ? replan(s, g) : { ...g, checkS };
+    return checkS >= RETRY_S && distance(here, g.triedAt) >= RETRY_M
+      ? replan(s, g)
+      : { ...g, checkS };
   }
   // 4. The next leg.
   const { along, cross, length } = onLeg(here, l);

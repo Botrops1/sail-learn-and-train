@@ -141,6 +141,7 @@ import {
   goalProblem,
   newGoal,
   stepGoal,
+  tiedGoal,
   type GoalState,
   type GoalTarget,
 } from './goal';
@@ -711,13 +712,14 @@ export function tiedUp(state: AppState): AppState {
     return state;
   }
   const lines = linesFromLink(mooredLines(state.boat, state.harbour), state.boat, state.harbour);
-  return {
+  const tied: AppState = {
     ...state,
     // The view from the pier: from the side the neighbours would hide her.
     camera: { ...state.camera, preset: 'free' },
     harbour: { ...state.harbour, fendersOut: true },
     lines: { ...NO_LINES, lines },
   };
+  return { ...tied, goal: tiedGoal(tied) };
 }
 
 function inPlace(state: AppState, placed: HarbourState): AppState {

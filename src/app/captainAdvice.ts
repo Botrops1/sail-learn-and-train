@@ -2,23 +2,37 @@ import { mpsToKn, wrap180, wrap360 } from '../model/angles';
 import { boat } from '../model/boat';
 import type { ControlId, Controls } from '../model/controls';
 import { bearing, clearWay, distance, goPoint, type Point } from '../model/route';
-import type { GoalLeg, GoalMemo, GoalState } from './goal';
+import type { LineCode } from '../model/mooringLines';
+import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
 import type { AppState } from './store';
 
 /**
- * What the captain says on the way to the goal (PHASE_GOAL_SPEC 7), pure: one instruction at a
+ * What the captain says on the way to the goal (PHASE_GOAL_SPEC 7, 8.4), pure: one instruction at a
  * time, the first rule that applies. `act` is the same instruction as data; the bubble makes the
  * words from `id` and `params`. The numbers are the boat's `captain` block, read at call time.
  */
 export const ADVICE_IDS = [
   'arrived',
   'noWay',
+  'leaveMarina',
+  'clearPropeller',
+  'engineOn',
+  'letGoLazy',
+  'letGoPort',
+  'letGoStarboard',
+  'fendersIn',
+  'turnOnSpot',
+  'motorOut',
   'irons',
   'fallOff',
   'steerLand',
   'reefMain',
   'easeJibToRoll',
   'reefJib',
+  'jibAway',
+  'headUp',
+  'mainAway',
+  'motorOn',
   'gybePrepare',
   'gybe',
   'tack',
@@ -31,17 +45,32 @@ export const ADVICE_IDS = [
   'trimMain',
   'easeJib',
   'trimJib',
+  'leverZero',
+  'engineOff',
   'good',
 ] as const;
 export type AdviceId = (typeof ADVICE_IDS)[number];
 
-/** What the instruction asks for. A field that is absent means "leave it as it is". */
+/**
+ * What the instruction asks for. A field that is absent means "leave it as it is"; an absent `bow`
+ * or `stern` means that thruster is let go.
+ */
 export interface AdviceAct {
   /** Hold this heading, degrees. */
   steer?: number;
   /** Hold the wheel here, degrees of rudder. */
   rudder?: number;
   controls?: Partial<Record<ControlId, number>>;
+  engine?: 'start' | 'stop';
+  /** The engine lever, % (+ ahead). */
+  lever?: number;
+  /** The mooring line to let go. */
+  letGo?: LineCode;
+  /** The fenders out, or in. */
+  fenders?: boolean;
+  /** The thrusters: that end to starboard (1) or to port (-1). */
+  bow?: -1 | 0 | 1;
+  stern?: -1 | 0 | 1;
 }
 export interface Advice {
   id: AdviceId;
@@ -52,6 +81,8 @@ export interface Advice {
 }
 
 const URGENT: ReadonlySet<AdviceId> = new Set<AdviceId>([
+  'clearPropeller',
+  'turnOnSpot',
   'irons',
   'steerLand',
   'tack',
@@ -112,10 +143,11 @@ export function reefFor(twsKn: number, mainNow: number): { main: number; jib: nu
 function wantHeading(s: AppState, g: GoalState, l: GoalLeg): number {
   const C = boat.captain;
   const b = bearing(at(s), l.to);
+  if (l.kind === 'motor' || g.memo.calm) return b;
   const twa = wrap180(g.windDeg - b);
   const a = Math.abs(twa);
   const side =
-    l.kind === 'reach' || l.kind === 'motor'
+    l.kind === 'reach'
       ? Math.sign(twa) || 1
       : Math.sign(wrap180(g.windDeg - bearing(l.from, l.to)));
   if (a < C.upwindTwaDeg - 2) return wrap360(g.windDeg - side * (C.upwindTwaDeg - 2));
@@ -133,7 +165,9 @@ function turnParams(
   const side = err >= 0 ? 'starboard' : 'port';
   const deg = Math.max(5, to5(Math.abs(err)));
   const old = g.advice?.id === id ? g.advice.params : null;
-  if (old && old.side === side && Math.abs(deg - Number(old.deg)) < 10) return old;
+  if (old && old.side === side && Math.abs(deg - Number(old.deg)) < 10) {
+    return { side, deg: old.deg as number, hdg: old.hdg as string };
+  }
   return { side, deg, hdg: String(to5(want) % 360).padStart(3, '0') };
 }
 
@@ -150,14 +184,103 @@ function nextParams(s: AppState, g: GoalState, l: GoalLeg): Record<string, numbe
 
 type Draft = Omit<Advice, 'urgent'> & { side?: 1 | -1 };
 
-/** The rules of PHASE_GOAL_SPEC 7.3, in their order. */
+const signOf = (x: number): -1 | 0 | 1 => Math.sign(x) as -1 | 0 | 1;
+
+/** The lines that hold her in the berth, in the order they are let go. */
+const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
+  ['ll', 'letGoLazy'],
+  ['sp', 'letGoPort'],
+  ['ss', 'letGoStarboard'],
+];
+const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
+const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
+const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
+  id: 'engineOn',
+  act: { engine: 'start' },
+  params: { why },
+});
+
+/** Out of the marina under engine, point by point (PHASE_GOAL_SPEC 8.4). */
+function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
+  if (exit.length === 1) return { id: 'leaveMarina', act: {}, params: {} };
+  if (s.lines.fouled) return CLEAR_PROPELLER;
+  if (!s.engine.running) return engineOn('marina');
+  for (const [code, id] of LET_GO) {
+    if (s.lines.lines.some((l) => l.code === code)) return { id, act: { letGo: code }, params: {} };
+  }
+  if (g.memo.exit >= 3 && s.harbour.fendersOut) return FENDERS_IN;
+  const steer = bearing(at(s), exit[g.memo.exit] as Point);
+  const e = wrap180(steer - s.boat.headingDeg);
+  const { speedMps } = s.boat;
+  if (g.memo.exit > 0 && Math.abs(e) > (g.memo.last === 'turnOnSpot' ? 8 : 35)) {
+    return {
+      id: 'turnOnSpot',
+      act: { steer, lever: speedMps > 1.1 ? 0 : 20, bow: signOf(e), stern: signOf(-e) },
+      params: { side: e >= 0 ? 'starboard' : 'port' },
+    };
+  }
+  const lever = Math.abs(e) > 40 ? 20 : 30;
+  return {
+    id: 'motorOut',
+    act: { steer, lever, bow: Math.abs(e) > 4 && speedMps < 1 ? signOf(e) : 0 },
+    params: { ...turnParams(g, 'motorOut', e, steer), pct: lever },
+  };
+}
+
+/** Open water into the wind, to roll the mainsail in or out head to wind. */
+const clearUpwind = (s: AppState, m: number): boolean =>
+  clearWay(at(s), goPoint(at(s), s.wind.dirDeg, m), 20);
+
+/** Towards the wind under engine, before the mainsail is rolled away (`furl`) or out (`set`). */
+function headUp(s: AppState, g: GoalState, steer: number, why: 'furl' | 'set'): Draft {
+  const params = turnParams(g, 'headUp', wrap180(steer - s.boat.headingDeg), steer);
+  return { id: 'headUp', act: { steer, lever: 30 }, params: { ...params, pct: 30, why } };
+}
+
+/** Along the way under engine: the sails away, then ahead (PHASE_GOAL_SPEC 8.4). */
+function motorAlong(s: AppState, g: GoalState, want: number): Draft {
+  const c = s.controls;
+  const wind = wrap360(s.wind.dirDeg);
+  if (s.lines.fouled) return CLEAR_PROPELLER;
+  if (!s.engine.running) return engineOn(g.memo.calm ? 'calm' : 'narrow');
+  if (c.ctl_jib_furl > 5) {
+    return c.ctl_jib_sheet < 95
+      ? { id: 'easeJibToRoll', act: { controls: { ctl_jib_sheet: 100 } }, params: { pct: 100 } }
+      : { id: 'jibAway', act: { controls: { ctl_jib_furl: 0 } }, params: {} };
+  }
+  if (c.ctl_main_furl > 5) {
+    const room = clearUpwind(s, 120);
+    const abs = Math.abs(wrap180(wind - s.boat.headingDeg));
+    if (room && abs > 30 && g.memo.last !== 'mainAway') return headUp(s, g, wind, 'furl');
+    // Land close to windward: the sail is rolled away on the way she goes.
+    return {
+      id: 'mainAway',
+      act: { controls: { ctl_main_furl: 0 }, steer: room ? wind : want, lever: 25 },
+      params: { pct: 25 },
+    };
+  }
+  const lever = boat.captain.cruiseLeverPct;
+  return {
+    id: 'motorOn',
+    act: { steer: want, lever },
+    params: { ...turnParams(g, 'motorOn', wrap180(want - s.boat.headingDeg), want), pct: lever },
+  };
+}
+
+/** The rules of PHASE_GOAL_SPEC 7.3 and 8.4, in their order. */
 function choose(s: AppState, g: GoalState): Draft {
   if (g.done) return { id: 'arrived', act: {}, params: {} };
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
+  const exit = exitOf(s);
+  if (exit && !g.memo.out) return leaveMarina(s, g, exit);
+  if (exit && s.harbour.fendersOut) return FENDERS_IN;
   const C = boat.captain;
   const c = s.controls;
   const { last } = g.memo;
+  const motor = leg.kind === 'motor' || g.memo.calm;
+  const engine = s.engine;
+  const pushing = engine.running && engine.leverPct > 10;
   const heading = s.boat.headingDeg;
   const wind = s.wind.dirDeg;
   const v = mpsToKn(s.boat.speedMps);
@@ -180,8 +303,9 @@ function choose(s: AppState, g: GoalState): Draft {
   });
   const awayFromWind = wrap360(wind - Math.sign(twa) * 65);
 
-  // Stopped with the bow in the wind, then out of it and gaining speed.
-  if ((v < 1 && abs < 35) || (last === 'irons' && abs < 45 && v < 2)) {
+  // Stopped with the bow in the wind, then out of it and gaining speed; not under engine.
+  const bySail = !pushing && !motor;
+  if (bySail && ((v < 1 && abs < 35) || (last === 'irons' && abs < 45 && v < 2))) {
     const side = last === 'irons' ? g.memo.side : twa >= 0 ? 1 : -1;
     return {
       id: 'irons',
@@ -190,7 +314,7 @@ function choose(s: AppState, g: GoalState): Draft {
       side,
     };
   }
-  if ((last === 'irons' || last === 'fallOff') && v < tackMin) {
+  if (bySail && (last === 'irons' || last === 'fallOff') && v < tackMin) {
     const sheets = sheetFor(65, g.twsKn, c.ctl_jib_furl);
     const controls = { ctl_mainsheet: sheets.main, ctl_jib_sheet: sheets.jib };
     return {
@@ -212,6 +336,16 @@ function choose(s: AppState, g: GoalState): Draft {
     }
   }
 
+  // Under engine; then the mainsail out again, before the engine stops.
+  if (motor) return motorAlong(s, g, want);
+  if (engine.running && c.ctl_main_furl < 20) {
+    if (abs > 35 && last !== 'mainOut' && clearUpwind(s, 150)) {
+      return headUp(s, g, wrap360(wind - Math.sign(twa) * 25), 'set');
+    }
+    const { main } = reefFor(g.twsKn, 100);
+    return sail('mainOut', { ctl_main_furl: main, ctl_mainsheet: 30 }, main);
+  }
+
   // Less sail.
   if (c.ctl_main_furl > reef.main + 8) {
     return sail('reefMain', { ctl_main_furl: reef.main }, reef.main);
@@ -228,7 +362,7 @@ function choose(s: AppState, g: GoalState): Draft {
     const cross = Math.sign(wantTwa) !== Math.sign(twa) && Math.abs(err) > C.steerOnDeg;
     const via = cross ? (abs + Math.abs(wantTwa) < 180 ? 'tack' : 'gybe') : null;
     if (via === 'gybe' && c.ctl_mainsheet > 15) return sail('gybePrepare', { ctl_mainsheet: 5 }, 5);
-    if (via === 'tack' && v < tackMin && abs > 38 && !steering) {
+    if (via === 'tack' && !pushing && v < tackMin && abs > 38 && !steering) {
       return { id: 'gainSpeed', act: { steer: awayFromWind }, params: {} };
     }
     const yaw = s.boat.yawRateDegS;
@@ -261,6 +395,11 @@ function choose(s: AppState, g: GoalState): Draft {
   if (Math.abs(jibOff) > (last === 'easeJib' || last === 'trimJib' ? 3 : 20)) {
     const id = jibOff > 0 ? 'easeJib' : 'trimJib';
     return sail(id, { ctl_jib_sheet: sheets.jib }, sheets.jib);
+  }
+  if (engine.running) {
+    return engine.leverPct !== 0
+      ? { id: 'leverZero', act: { lever: 0 }, params: {} }
+      : { id: 'engineOff', act: { engine: 'stop' }, params: {} };
   }
   return { id: 'good', act: { steer: want }, params: nextParams(s, g, leg) };
 }

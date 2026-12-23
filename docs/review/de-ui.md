@@ -549,7 +549,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | goal.captain | Advice from the captain | Ratschläge vom Kapitän |
 | goal.stop | Stop sailing there | Nicht mehr dorthin segeln |
 | goal.status.none | No goal yet. | Noch kein Ziel. |
-| goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Land ist im Weg. Die gepunktete Linie kann noch nicht darum herum führen: Segeln Sie dorthin, wo Sie das Ziel sehen können, oder wählen Sie ein anderes. |
+| goal.status.planning | Looking for a way… | Suche einen Weg … |
+| goal.status.noWay | No way there by water. | Auf dem Wasser führt kein Weg dorthin. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: noch {distance}. Drehungen durch den Wind auf dem Weg: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: noch {distance}. |
 | goal.status.done | You are there: {name}. | Sie sind da: {name}. |
@@ -559,7 +560,28 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.arrived | You are there. Well done! | Sie sind da. Gut gemacht! |
 | captain.arrived.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
 | captain.noWay | I see no way there. | Ich sehe keinen Weg dorthin. |
-| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Dazwischen liegt Land. Wählen Sie ein anderes Ziel oder segeln Sie dorthin, wo Sie es sehen können. |
+| captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Das Wasser reicht nicht bis dorthin oder es ist zu eng. Wählen Sie ein anderes Ziel. |
+| captain.leaveMarina | Motor out of the marina first, to the west. | Fahren Sie zuerst unter Motor aus der Marina, nach Westen. |
+| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Von dort kann ich Ihnen den Weg zeigen. Bug- und Heckstrahlruder drehen sie auf der Stelle. |
+| captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | Eine Leine ist um den Propeller gewickelt. Machen Sie ihn zuerst frei (Hafenausrüstung). |
+| captain.clearPropeller.why | The engine cannot run with a rope round the propeller. | Mit einer Leine um den Propeller kann der Motor nicht laufen. |
+| captain.engineOn | Start the engine. | Starten Sie den Motor. |
+| captain.engineOn.why.marina | In a marina we always move under engine. | In einer Marina fahren wir immer unter Motor. |
+| captain.engineOn.why.calm | Too little wind to sail. | Zu wenig Wind zum Segeln. |
+| captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | Hier ist es zu eng, um unter Segeln im Zickzack zu fahren. |
+| captain.engineOn.why.park | We park under engine: she can stop and go astern. | Wir legen unter Motor an: So kann sie anhalten und rückwärts fahren. |
+| captain.letGoLazy | Let go of the lazy line. | Werfen Sie die Lazy Line los. |
+| captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Sie hält den Bug und muss vom Propeller frei sein. |
+| captain.letGoPort | Let go of the port (left) stern line. | Werfen Sie die Achterleine an Backbord (links) los. |
+| captain.letGoPort.why | Then nothing holds her any more. | Dann hält sie nichts mehr. |
+| captain.letGoStarboard | Let go of the starboard (right) stern line. | Werfen Sie die Achterleine an Steuerbord (rechts) los. |
+| captain.letGoStarboard.why | Then nothing holds her any more. | Dann hält sie nichts mehr. |
+| captain.fendersIn | Bring the fenders in. | Holen Sie die Fender ein. |
+| captain.fendersIn.why | Outside the harbour they only drag in the water. | Außerhalb des Hafens schleifen sie nur im Wasser. |
+| captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Drehen Sie das Boot nach {side}: Bugstrahlruder nach {side}, Heckstrahlruder zur anderen Seite, ein wenig voraus. |
+| captain.turnOnSpot.why | There is no room for a wide turn. | Für einen weiten Bogen ist kein Platz. |
+| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.motorOut.why | Follow the dotted line between the piers. | Folgen Sie der gepunkteten Linie zwischen den Stegen. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drehen Sie das Steuerrad nach {side} und halten Sie es dort. Fieren Sie beide Schoten. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Sie steht mit dem Bug im Wind. Während sie rückwärts treibt, dreht das Ruder sie vom Wind weg. |
 | captain.fallOff | Pull the sheets in again and let her gain speed. | Holen Sie die Schoten wieder dicht und lassen Sie sie Fahrt aufnehmen. |
@@ -572,6 +594,15 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Ein Segel voller Wind lässt sich nicht einrollen. |
 | captain.reefJib | Now roll part of the jib away. | Rollen Sie jetzt einen Teil der Fock weg. |
 | captain.reefJib.why | Both sails smaller keeps her in balance. | Sind beide Segel kleiner, bleibt sie im Gleichgewicht. |
+| captain.jibAway | Roll the jib away. | Rollen Sie die Fock ganz ein. |
+| captain.jibAway.why | Under engine the sails only flap. | Unter Motor schlagen die Segel nur. |
+| captain.headUp | Turn the bow towards the wind, {side}, to {hdg}°. | Drehen Sie den Bug zum Wind, nach {side}, auf {hdg}°. |
+| captain.headUp.why.furl | With no wind in it the mainsail rolls away easily. | Ohne Wind im Tuch lässt sich das Großsegel leicht einrollen. |
+| captain.headUp.why.set | With the wind from ahead the mainsail comes out easily. | Mit Wind von vorn lässt sich das Großsegel leicht ausrollen. |
+| captain.mainAway | Roll the mainsail away. | Rollen Sie das Großsegel ganz ein. |
+| captain.mainAway.why | Under engine the sails only flap. | Unter Motor schlagen die Segel nur. |
+| captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.motorOn.why | Follow the dotted line. | Folgen Sie der gepunkteten Linie. |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Holen Sie die Großschot dicht. Gleich halsen wir. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Der Baum wird herüberschwingen. Mit dichter Schot bewegt er sich nur wenig. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Halse: Drehen Sie das Heck durch den Wind, nach {side}, auf {hdg}°. |
@@ -596,6 +627,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Die Fock soll gerade aufhören zu flattern, nicht dichter. |
 | captain.trimJib | Pull the jib sheet in. | Holen Sie die Fockschot dicht. |
 | captain.trimJib.why | A loose jib flaps and does not pull. | Eine lose Fock flattert und zieht nicht. |
+| captain.leverZero | Lever to the middle. | Stellen Sie den Hebel in die Mitte. |
+| captain.leverZero.why | The sails pull now. | Jetzt ziehen die Segel. |
+| captain.engineOff | Stop the engine. | Stoppen Sie den Motor. |
+| captain.engineOff.why | Listen: only wind and water. | Hören Sie: nur Wind und Wasser. |
 | captain.good | Good. Hold this course. | Gut. Halten Sie diesen Kurs. |
 | captain.good.tack | Next: tack in about {min} min. | Als Nächstes: Wende in etwa {min} min. |
 | captain.good.gybe | Next: gybe in about {min} min. | Als Nächstes: Halse in etwa {min} min. |

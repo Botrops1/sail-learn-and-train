@@ -79,8 +79,10 @@ import {
   type WindModeId,
   type WindModeState,
 } from '../model/windModes';
-import type { GoalState, GoalTarget } from './goal';
+import { tiedGoal, type GoalState, type GoalTarget } from './goal';
 import { initialState, refreshWind, tiedUp, type AppState } from './store';
+
+const withTiedGoal = (s: AppState): AppState => ({ ...s, goal: tiedGoal(s) });
 
 /** URL schema version (PHASE1_SPEC 9.2). Bump when a parameter changes meaning. */
 export const URL_STATE_VERSION = 1;
@@ -360,7 +362,9 @@ export function parseUrlState(
       ? berthed
       : lines.length === 0 && anchor === ANCHOR_STOWED
         ? state
-        : { ...state, anchor, lines: lines.length === 0 ? state.lines : { ...NO_LINES, lines } };
+        : lines.length === 0
+          ? { ...state, anchor }
+          : withTiedGoal({ ...state, anchor, lines: { ...NO_LINES, lines } });
   // A time-lapse `tx` opened at ×1 above (nothing held her yet): now that the anchor and the lines
   // are attached it applies where `timeLapseAvailable` holds (M95).
   return timeScale !== undefined &&

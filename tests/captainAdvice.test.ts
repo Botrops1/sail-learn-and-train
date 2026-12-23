@@ -10,6 +10,7 @@ import type { GoalLeg, GoalMemo, GoalState } from '../src/app/goal';
 import { reduce, type AppState } from '../src/app/store';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { knToMps } from '../src/model/angles';
+import { initialEngine } from '../src/model/engine';
 import type { BoatState } from '../src/model/motion';
 import type { Controls } from '../src/model/controls';
 import { UI_STRINGS } from '../src/model/languages';
@@ -74,6 +75,21 @@ describe('sailed by the captain’s advice alone', () => {
     expect(r).toMatchObject({ done: true, bumps: 0 });
   });
 
+  it('in a calm: engine on, sails away, and there under engine', () => {
+    const r = sail('?wd=0&ws=3&hdg=60', 600);
+    expect(r).toMatchObject({ done: true, bumps: 0 });
+    for (const id of ['engineOn', 'jibAway', 'mainAway', 'motorOn']) expect(r.ids[id], id).toBe(1);
+    expect(r.order).not.toContain('tack');
+    expect(r.order).not.toContain('irons');
+  });
+
+  it('in a calm with the bow in the wind too: the engine, not the sails, gets her going', () => {
+    const r = sail('?wd=0&ws=2&hdg=5', 600);
+    expect(r).toMatchObject({ done: true, bumps: 0 });
+    expect(r.order[0]).toBe('engineOn');
+    expect(r.order).not.toContain('irons');
+  });
+
   it('in a shifty wind', () => {
     const r = sail('?wd=0&ws=12&hdg=60&wm=shifty&sea=coastal', 1400);
     expect(r).toMatchObject({ done: true, bumps: 0 });
@@ -87,6 +103,7 @@ interface Case {
   boat?: Partial<BoatState>;
   controls?: Partial<Controls>;
   autopilot?: 'off' | 'heading';
+  state?: Partial<AppState>;
   goal?: Partial<GoalState>;
   memo?: Partial<GoalMemo>;
 }
@@ -115,6 +132,7 @@ function say(change: Case = {}) {
       ...change.boat,
     },
     controls: { ...base.controls, ctl_mainsheet: 40, ctl_jib_sheet: 100, ...change.controls },
+    ...change.state,
   };
   const g: GoalState = {
     ...(base.goal as GoalState),
@@ -326,6 +344,80 @@ describe('the rules, one by one', () => {
     expect(advice({ boat: { northM: 950 } }).params).toEqual({ turn: 'goal', min: 0 });
   });
 
+  const engine = (leverPct: number, running = true) => ({
+    engine: { ...initialEngine({ running, leverPct }) },
+  });
+  const NARROW = { legs: [legTo([0, 1000], 'motor')] };
+  const FURLED = { ctl_main_furl: 0, ctl_jib_furl: 0 };
+
+  it('narrow water: engine, jib, bow to the wind, mainsail, ahead', () => {
+    expect(advice({ goal: NARROW })).toMatchObject({
+      id: 'engineOn',
+      act: { engine: 'start' },
+      params: { why: 'narrow' },
+    });
+    expect(advice({ goal: NARROW, memo: { calm: true } }).params.why).toBe('calm');
+    const lines = parseUrlState('').lines;
+    expect(advice({ goal: NARROW, state: { lines: { ...lines, fouled: true } } })).toMatchObject({
+      id: 'clearPropeller',
+      urgent: true,
+    });
+    const on = { goal: NARROW, state: engine(0) };
+    expect(advice({ ...on, controls: { ctl_jib_sheet: 60 } }).id).toBe('easeJibToRoll');
+    expect(advice(on)).toMatchObject({ id: 'jibAway', act: { controls: { ctl_jib_furl: 0 } } });
+    const jibIn = { ...on, controls: { ctl_jib_furl: 0 } };
+    expect(advice(jibIn)).toMatchObject({
+      id: 'headUp',
+      act: { steer: 90, lever: 30 },
+      params: { side: 'starboard', hdg: '090', why: 'furl' },
+    });
+    const rollIn = { controls: { ctl_main_furl: 0 }, steer: 90, lever: 25 };
+    expect(advice({ ...jibIn, headingDeg: 70 })).toMatchObject({ id: 'mainAway', act: rollIn });
+    expect(advice({ ...jibIn, memo: { last: 'mainAway' } }).id).toBe('mainAway');
+    expect(advice({ ...on, controls: FURLED })).toMatchObject({
+      id: 'motorOn',
+      act: { steer: 0, lever: 40 },
+      params: { pct: 40, hdg: '000' },
+    });
+  });
+
+  it('with land close to windward she is not turned towards it', () => {
+    const near = { boat: { eastM: 0, northM: 1300 }, state: { ...engine(20) } };
+    const s = advice({
+      ...near,
+      headingDeg: 270,
+      goal: { legs: [legTo([-1000, 1300], 'motor', [0, 1300])] },
+      controls: { ctl_jib_furl: 0 },
+      state: { ...near.state, wind: { ...parseUrlState('?wd=0&ws=12').wind } },
+    });
+    expect(s.id).toBe('mainAway');
+    expect(s.act.steer).toBeCloseTo(270, 5);
+  });
+
+  it('under engine to a leg she can sail: sails out, lever back, engine off', () => {
+    const out = (controls: Partial<Controls>, leverPct = 40, headingDeg = 0) =>
+      advice({ headingDeg, controls, state: engine(leverPct) });
+    expect(out(FURLED)).toMatchObject({
+      id: 'headUp',
+      act: { steer: 65, lever: 30 },
+      params: { side: 'starboard', why: 'set' },
+    });
+    expect(out(FURLED, 30, 60)).toMatchObject({
+      id: 'mainOut',
+      act: { controls: { ctl_main_furl: 100, ctl_mainsheet: 30 } },
+    });
+    expect(out({ ctl_jib_furl: 0 }).id).toBe('jibOut');
+    expect(out({})).toMatchObject({ id: 'leverZero', act: { lever: 0 } });
+    expect(out({}, 0)).toMatchObject({ id: 'engineOff', act: { engine: 'stop' } });
+  });
+
+  it('out of the made-up marina: only that she has to go out first', () => {
+    const s = parseUrlState('?pl=marina&go=sea');
+    expect(s.goal?.memo.out).toBe(false);
+    expect(s.goal?.advice?.id).toBe('leaveMarina');
+    expect(s.goal?.legs[0]).toMatchObject({ kind: 'motor', way: -1 });
+  });
+
   it('the same instruction is the same object', () => {
     const first = advice();
     expect(advice({ goal: { advice: first } })).toBe(first);
@@ -385,7 +477,10 @@ describe('the texts, the switch and the link', () => {
     const en = UI_STRINGS.en as Readonly<Record<string, string>>;
     const has = (id: AdviceId) => {
       expect(en[`captain.${id}`], id).toBeTruthy();
-      if (id !== 'good') expect(en[`captain.${id}.why`], id).toBeTruthy();
+      const reasons = { engineOn: ['marina', 'calm', 'narrow', 'park'], headUp: ['furl', 'set'] };
+      const why = (reasons as Record<string, string[]>)[id];
+      if (why) for (const w of why) expect(en[`captain.${id}.why.${w}`], id).toBeTruthy();
+      else if (id !== 'good') expect(en[`captain.${id}.why`], id).toBeTruthy();
     };
     ADVICE_IDS.forEach(has);
     for (const turn of ['tack', 'gybe', 'turn', 'goal']) {

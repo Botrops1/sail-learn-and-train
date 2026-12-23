@@ -32,6 +32,19 @@ const DT = 0.1;
 /** How fast a hand moves a control, % (or degrees of rudder) per step. */
 const HAND_PER_STEP = 2.5;
 
+/** The engine, its lever, the lines, the fenders and the thrusters, each at once. */
+function harbourActs(state: AppState, act: AdviceAct): AppState {
+  let s = state;
+  if (act.engine) s = reduce(s, { type: 'engine', command: act.engine });
+  if (act.lever !== undefined) {
+    s = reduce(s, { type: 'engine', command: { leverPct: act.lever } });
+  }
+  if (act.letGo) s = reduce(s, { type: 'line', code: act.letGo, command: 'letGo' });
+  if (act.fenders !== undefined) s = reduce(s, { type: 'setFenders', out: act.fenders });
+  s = reduce(s, { type: 'thruster', which: 'bow', dir: act.bow ?? 0 });
+  return reduce(s, { type: 'thruster', which: 'stern', dir: act.stern ?? 0 });
+}
+
 export function sailToGoal(
   link: string,
   target: string | Point,
@@ -52,7 +65,7 @@ export function sailToGoal(
   let since = 0;
   let steer: number | undefined;
   let rudder: number | undefined;
-  let controls: AdviceAct['controls'] = {};
+  let doing: AdviceAct = {};
   while (s.goal && !s.goal.done && seconds < maxS) {
     const { advice } = s.goal;
     if (advice && advice.id !== id) {
@@ -70,7 +83,7 @@ export function sailToGoal(
         rudder = act.rudder;
         steer = undefined;
       }
-      controls = act.controls ?? {};
+      doing = act;
     }
     const values: Partial<Controls> = {};
     let wheel = rudder;
@@ -79,7 +92,7 @@ export function sailToGoal(
       wheel = Math.round(Math.min(30, Math.max(-30, raw)));
     }
     const wanted: Partial<Controls> = {
-      ...controls,
+      ...doing.controls,
       ...(wheel === undefined ? {} : { ctl_rudder: wheel }),
     };
     for (const [key, to] of Object.entries(wanted) as [ControlId, number][]) {
@@ -88,6 +101,7 @@ export function sailToGoal(
       if (next !== now) values[key] = next;
     }
     if (Object.keys(values).length > 0) s = reduce(s, { type: 'setControls', values });
+    s = harbourActs(s, doing);
     s = reduce(s, { type: 'step', dt: DT });
     seconds += DT;
     maxHeelDeg = Math.max(maxHeelDeg, Math.abs(s.boat.heelDeg));
