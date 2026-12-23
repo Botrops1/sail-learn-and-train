@@ -6083,6 +6083,11 @@ html[data-layout='console'][data-console-size='real'] {
     --console-h: 272px;
   }
 
+  html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
+    --console-h: 260px;
+    --mini-map-size: 92px;
+  }
+
   html[data-layout='console'][data-console='wide'][data-console-size='real'] {
     --console-h: 226px;
   }
@@ -7485,8 +7490,8 @@ html[data-console='narrow']
   flex: none;
   align-self: flex-start;
   height: 100%;
-  max-height: 232px;
-  aspect-ratio: 360 / 244;
+  max-height: 222px;
+  aspect-ratio: 360 / 208;
 }
 
 .console-station-stage .station-wrap {
@@ -7567,6 +7572,23 @@ html[data-console='narrow']
 
 .overview-tile .rope-tick {
   grid-row: 1 / span 2;
+}
+
+/* A low window: three rows of tiles beside the drawing, each still a finger high. */
+@media (max-height: 719px) {
+  .station-overview {
+    gap: 4px;
+  }
+
+  .overview-tile {
+    min-height: 46px;
+    padding: 2px 10px 9px 8px;
+    line-height: 17px;
+  }
+
+  .overview-tile .console-line-bar {
+    bottom: 4px;
+  }
 }
 
 .overview-name {
@@ -7729,9 +7751,9 @@ html[data-console='narrow']
   pointer-events: none;
 }
 
-/* Drawn at 16 units so it reaches 13 px or more on screen (the a11y audit). */
+/* A little larger than the names: it changes while you wind. */
 .station-compact .cc-turns {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .station-compact .cc-slot {

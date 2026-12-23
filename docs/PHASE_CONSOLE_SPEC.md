@@ -527,7 +527,7 @@ Decided with the owner from mockups (private canvas <https://claude.ai/artifact/
 
 At a station on the narrow console the block holds the drawing (about 216 px tall) and the tools column beside it with the six buttons in three columns by two rows; the block's columns are `minmax(0, 1fr) 44px 44px`. If the harbour block is unfolded from 1,000 px wide (10.3), the lines block is still at least 540 px wide at a station (the Wheel and Engine strips are 44 px), which fits the drawing and the tools.
 
-**The drawing** (`stationCompact.ts`, see 9.10 item 8): a compact SVG of 360 × 244 units with text of 14 units (about 12.6 px displayed; the accessibility audit fails SVG text shown under 12.5 px). The clutches, the winch and the selected line keep their meaning; the hit area of a clutch is at least 44 px wide on screen.
+**The drawing** (`stationCompact.ts`, see 9.10 item 8): a compact SVG of 360 × 208 units (244 before section 14) with text of 14 units (12.6 px or more displayed; the accessibility audit fails SVG text shown under 12.5 px). The clutches, the winch and the selected line keep their meaning; the hit area of a clutch is at least 44 px wide on screen.
 
 **Not changed**: the harbour block's raised panel under 1,000 px (10.3) is M122's; it is not changed here (see the question in the PR).
 
@@ -1001,10 +1001,10 @@ The owner: "Visuals of control panel and make it fit the screen better". Drawing
 | wide | 240 | 256 | 276 | 296 |
 | wide, under 720 px high | 210 | 226 | 272 | 256 |
 | narrow | 256 | 312 | 312 | 320 |
-| narrow, under 720 px high | 248 | 248 | 272 | 256 |
+| narrow, under 720 px high | 248 | 260 | 272 | 256 |
 
    The dinghy has 248 everywhere. The view is framed again when the height changes, as for a resized window.
-2. **Low windows** (and the clutches at any height): a block's title stands on its side at its left edge. Under 800 px of height the mini-map is smaller (120 px, 106 px under 720 px, 84 px there with the harbour gear unfolded), so that every item of the menu above it shows.
+2. **Low windows** (and the clutches at any height): a block's title stands on its side at its left edge. Under 800 px of height the mini-map is smaller (120 px, 106 px under 720 px, 84 px there with the harbour gear unfolded, 92 px on a narrow console with the clutches), so that every item of the menu above it shows.
 3. **A line's row** has no box: a tick in the rope's own colour (as in the 3D view), the name, the value, a bar, and two quiet buttons of at least 44 px with their key beside the sign. From 1,840 px the lines stand two across.
 4. **Wheel and engine**: no box round the autopilot, the chosen mode is filled, larger readings. The thrusters' line shows while one works (a screen reader still gets it), the autopilot's line where there is room; while the autopilot steers, the note that says so stands under its buttons.
 5. **Realistic, no clutch chosen yet**: beside the clutches stand this side's lines (name, value, open or closed); a tap chooses one. The clutch drawing keeps its size although the band is lower.

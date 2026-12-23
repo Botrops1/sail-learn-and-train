@@ -2,6 +2,7 @@
 // scripts/shots.mjs, group m121, on the test clock, in English. Which line is on which side is a
 // unit test (tests/consoleLines.test.ts); here only the real page: the rows, the wheel, the walk
 // buttons, the clutch gesture, the station card inside the band and a finger on a tablet.
+import { auditPage } from './a11y-audit.mjs';
 import { goToStation, waitForLink, waitForWalk } from './ui.mjs';
 
 const E = '?wd=60&ws=12&ms=40&js=40&held=1&sea=flat&ap=off&step=5';
@@ -345,6 +346,28 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
         !(await shown(page, 'station-overview-port')),
       `${JSON.stringify(boxes)} ${name}`,
     );
+    await context.close();
+  }
+
+  // 7c. A low window (PHASE_CONSOLE_SPEC 14): the drawing's words are still large enough to read and
+  // every line of the list shows. One page, two widths: a wide and a narrow console.
+  {
+    const low = { name: 'low-1366x650', width: 1366, height: 650, layout: 'console' };
+    const query = `${E}&mode=realistic&st=port`;
+    const { context, page } = await openPage(low, 'm121 low', query, { testClock: true });
+    for (const width of [1366, 1024]) {
+      await page.setViewportSize({ width, height: 650 });
+      await page.realWaitForTimeout(300);
+      await page.waitForTimeout(300);
+      problems.push(...(await auditPage(page, `m121 low ${width}`)));
+      const hidden = await page.evaluate(() => {
+        const list = [...document.querySelectorAll('.station-overview')].find(
+          (node) => node.getBoundingClientRect().width > 0,
+        );
+        return list ? list.scrollHeight - list.clientHeight : -1;
+      });
+      check(`a low window ${width} wide shows every line of the list`, hidden === 0, `${hidden}`);
+    }
     await context.close();
   }
 
