@@ -15,7 +15,7 @@ import { setText } from './stepper';
  * The captain's speech bubble (PHASE_GOAL_SPEC 7.5): the advice of `goal.advice` in words, beside
  * the captain with its tail to him, or docked at the top of the view when he is out of sight or
  * there is no room. A tap folds it to the instruction alone. Where it would lie under a button it
- * gets narrower, then shows the instruction alone.
+ * gets narrower, then shows the instruction alone; a tap then shows the reason in its place.
  */
 export interface CaptainBubble {
   /** One frame; `scene` undefined: there is no 3D view (or the map shows), so it is docked. */
@@ -44,7 +44,17 @@ const SHEET_SET: ReadonlySet<string> = new Set([
 ]);
 /** Done at the windlass buttons, which stand elsewhere in Realistic ropes. */
 const AT_WINDLASS: ReadonlySet<string> = new Set(['anchorDown', 'payOut']);
-const BY_AUTOPILOT: ReadonlySet<string> = new Set(['steer', 'steerLand', 'gainSpeed']);
+/** They name a course, which the autopilot's buttons set while it steers. */
+const BY_AUTOPILOT: ReadonlySet<string> = new Set([
+  'steer',
+  'steerLand',
+  'gainSpeed',
+  'motorOut',
+  'motorOn',
+  'headUp',
+  'toGate',
+  'approach',
+]);
 
 /** The instruction and its reason in the language in use (PHASE_GOAL_SPEC 7.6). */
 export function adviceText(
@@ -67,7 +77,10 @@ export function adviceText(
     if (SAIL_OUT.has(id)) text += t('captain.setOut', words);
     if (SHEET_SET.has(id)) text += t('captain.setSheet', words);
   }
-  if (BY_AUTOPILOT.has(id) && state.autopilot.mode !== 'off') text += t('captain.byAutopilot');
+  // "A little astern: she is too fast" names no course.
+  if (BY_AUTOPILOT.has(id) && params.how !== 'astern' && state.autopilot.mode !== 'off') {
+    text += t('captain.byAutopilot');
+  }
   const why =
     id !== 'good'
       ? t(
@@ -108,6 +121,8 @@ export function createCaptainBubble(
   view.append(bubble, live);
 
   let folded = false;
+  /** In the smallest size: the reason stands in the instruction's place. */
+  let whyInstead = false;
   let shownAt = -Infinity;
   let shown: { id: string; text: string; why: string } | null = null;
   const placer = createBubblePlacer();
@@ -121,15 +136,33 @@ export function createCaptainBubble(
   let placedKey = '';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const isShort = () => bubble.dataset.size === 'short';
+  /** `aria-expanded` tells whether the reason can be read. */
+  const syncExpanded = () => {
+    const open = String(isShort() ? whyInstead : !folded);
+    if (bubble.getAttribute('aria-expanded') !== open) bubble.setAttribute('aria-expanded', open);
+  };
+  const setWhyInstead = (on: boolean) => {
+    whyInstead = on;
+    bubble.toggleAttribute('data-why', on);
+  };
   const setFolded = (on: boolean) => {
     folded = on;
     why.hidden = on;
     goalLine.hidden = on;
-    bubble.setAttribute('aria-expanded', String(!on));
+  };
+  bubble.addEventListener('click', () => {
+    if (isShort()) {
+      setFolded(false);
+      setWhyInstead(!whyInstead);
+    } else {
+      setFolded(!folded);
+      setWhyInstead(false);
+    }
+    syncExpanded();
     placer.reset();
     measuredAt = -Infinity;
-  };
-  bubble.addEventListener('click', () => setFolded(!folded));
+  });
 
   /** The free height and the blocked rectangles; `key` also changes with the bubble's own text. */
   const measure = () => {
@@ -147,7 +180,7 @@ export function createCaptainBubble(
         : edge('.view-bottom', 'top')) ?? origin.height;
     const bottom = floor - 8;
     const blocked = measureBoxes(view, BUBBLE_BLOCKING);
-    const own = [text.textContent, why.textContent, folded, goalLine.offsetHeight];
+    const own = [text.textContent, why.textContent, folded, whyInstead, goalLine.offsetHeight];
     const key = JSON.stringify([top, bottom, blocked, own, origin.width]);
     room = { key, top, bottom, blocked };
   };
@@ -177,6 +210,7 @@ export function createCaptainBubble(
       if (shown?.text !== next.text) {
         live.textContent = next.text;
         bubble.setAttribute('aria-label', `${t('captain.label')}: ${next.text}`);
+        setWhyInstead(false);
       }
       setText(text, next.text);
       setText(why, next.why);
@@ -228,6 +262,7 @@ export function createCaptainBubble(
         });
         place = steady;
         bubble.dataset.size = steady.size;
+        syncExpanded();
         headAt = head;
         placedKey = room.key;
         if (place.tail === null) delete bubble.dataset.tail;

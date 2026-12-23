@@ -636,7 +636,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.dragging | The anchor is slipping. Wait a moment. | Ankeret dreger. Vent litt. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Hvis det fortsetter å drege, ta det opp og prøv et annet sted. |
 | captain.silence | It holds. Switch the anchor alarm off. | Det holder. Slå av ankeralarmen. |
-| captain.silence.why | It rang while the anchor was digging in. | Den gikk mens ankeret gravde seg ned. |
+| captain.silence.why.digging | It rang while the anchor was digging in. | Den gikk mens ankeret gravde seg ned. |
+| captain.silence.why.slipped | The anchor slipped, and now it holds again. | Ankeret skled, og nå holder det igjen. |
 | captain.parked.anchor | Parked! She lies safely at anchor. | Framme! Båten ligger trygt for anker. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Framme! Båten ligger i bøyen. |
 | captain.parked.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
@@ -1323,9 +1324,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | Ved baugen: ankerspillet fyrer ut ankerkjettingen og henter den inn. Hold en knapp; slipp for å stoppe. |
 | anchor.enough | Enough chain for the rules. | Nok kjetting etter reglene. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Fire ut {m} m til (reglene krever {need} m). |
+| anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Fire ut {m} m til: hele kjettingen (reglene krever {need} m). |
+| anchor.allOut | All her chain is out (the rules ask for {need} m). | Hele kjettingen er ute (reglene krever {need} m). |
+| anchor.deep | Too deep here: the rules ask for {need} m of chain, she carries {all} m. | For dypt her: reglene krever {need} m kjetting, om bord er det {all} m. |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Ankeralarm: ankeret dreger. |
 | anchor.silence | OK | OK |
 | anchor.enoughAt | enough at {m} m | nok fra {m} m |
+| anchor.allAt | all the chain: {m} m | hele kjettingen: {m} m |
 | anchor.tooDeep | too deep here | for dypt her |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | For å ankre: gå opp mot vinden og stopp, fire ut kjettingen mens båten driver bakover til kontrollen sier nok (kjettingforhold: kjetting ute mot dybden; minst 4 × dybden pluss høyden på rullen, eller 3 båtlengder, det som er mest), gå så forsiktig akterover (en tredjedel) i noen sekunder for å grave ankeret ned. Sand og leire holder godt, tang og fjell dårlig. |
 | exercise.bar.aria | Controls for this step | Kontroller for dette steget |

@@ -46,6 +46,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
   "passM": 25, "passLeadS": 3, "arriveM": 50,
   "windLagS": 20, "replanWindDeg": 12, "replanCrossM": 80, "replanAngleDeg": 6, "replanAfterS": 6,
   "steerOnDeg": 8, "steerOffDeg": 4, "landAheadS": 40, "landAheadMinM": 60, "landAheadClearM": 15,
+  "turningOutDegS": 0.3,
   "tackMinKn": { "light": 2.5, "normal": 4.5, "lightBelowKn": 8 },
   "sheets": [[45, 12, 0], [50, 12, 0], [70, 30, 50], [90, 40, 100], [120, 80, 100], [150, 100, 100], [180, 100, 100]],
   "strongWindKn": 16, "strongMainEasePct": 8, "rolledJibMaxPct": 75,
@@ -56,7 +57,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
     "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
     "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 }, "anchorKeepMps": 0.25,
     "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
-    "digLeverPct": -40, "digS": 12, "turnRoomM": 100, "chainSpareM": 2
+    "digLeverPct": -40, "digS": 12, "holdS": 10, "turnRoomM": 100, "chainSpareM": 2
   }
 }
 ```
@@ -129,7 +130,7 @@ PT-20 to PT-26, PT-28, PT-31, PT-58, PT-84, PT-85 (built), and the new PT-86 and
 export type GoalKind = 'point' | 'anchor' | 'buoy';
 export interface GoalTarget { id: string | null; kind: GoalKind; eastM: number; northM: number } // id null: tapped on the map
 export interface GoalLeg { from: Point; to: Point; kind: 'reach' | 'beat' | 'run' | 'motor'; way: number } // way: index in `way`
-export interface GoalMemo { last: string | null; side: 1 | -1; calm: boolean; exit: number; out: boolean; tied: boolean; park: boolean; final: boolean; stop: boolean; digS: number }
+export interface GoalMemo { last: string | null; side: 1 | -1; calm: boolean; exit: number; out: boolean; tied: boolean; park: boolean; final: boolean; stop: boolean; digS: number; heldS: number }
 export interface GoalState {
   target: GoalTarget;
   way: Point[];          // the corners round land, the target last; [] = no way
@@ -143,7 +144,7 @@ export interface GoalState {
 }
 ```
 
-An empty memo: `{ last: null, side: 1, calm: false, exit: 0, out: true, tied: false, park: false, final: false, stop: false, digS: 0 }`.
+An empty memo: `{ last: null, side: 1, calm: false, exit: 0, out: true, tied: false, park: false, final: false, stop: false, digS: 0, heldS: 0 }`.
 
 `AppState.goal: GoalState | null` (default `null`). `Settings.showWay: { easy: boolean; realistic: boolean }`, default `{ easy: true, realistic: false }`. `Settings.captain: boolean`, default `true` (M131).
 
@@ -168,7 +169,7 @@ A link sets the goal through a new `InitialOverrides.goal?: GoalTarget`; `initia
 
 One order for the whole part; each milestone fills in its lines. "Return" in 6.3's steps means "go on to line 7", except where line 1 says so.
 
-1. dt ≤ 0 or `done`: return the goal as it is (its last advice, `arrived` or `parked`, stays).
+1. dt ≤ 0 or `done`: return the goal as it is (its last advice, `arrived` or `parked`, stays; parked at anchor he goes on watching the anchor, 9.7b).
 2. Smooth the wind (6.3 step 1).
 3. `memo.calm` (M132): `replan` when it changes, but not while `memo.out` is false or `memo.park` is true (both `replan` when they end). `memo.tied` (M133).
 4. While `memo.out` is false (M132): `memo.exit`, `leg`, `memo.out` (8.3); then line 7.
@@ -862,6 +863,17 @@ Tests and scenes of M130–M132 that sail to an `anchor` or `buoy` goal by id an
 - **Two metres of chain to spare** (`chainSpareM`, review of the PR), at most 68 m in all: digging in, the anchor slides into deeper water, and he asked for one more metre after "Enough chain".
 - **A stopped engine digs nothing in** (review of the PR): `engineOn` comes before `digIn`, and `digS` counts only while the engine runs.
 - **The parking sails** in the made-up bay are in `tests/captainAdvicePark.test.ts`, those in the real bays in `tests/captainAdviceReal.test.ts`.
+
+### 9.7b After the reviews (issues #362, #365, #367; recommended, merging accepts it)
+
+What the independent reviews of M131 to M133 had left for later. Where this differs from 7.3, 7.5, 7.6, 8.4 or 9.3, this holds.
+
+- **Tacks in strong wind** (#362): she did get through; he gave up too early. Slow after the turn, but still turning out of the wind, she counted as stopped (row 3 of 7.3), and he had the wheel turned back into the wind. `irons` now also needs that she does not go ahead while turning out of the wind faster than `turningOutDegS`. Measured with the learner, 9 tacks each: at 16 to 25 kn of steady wind 3 to 8 stops before, none after. In a wind that changes direction some stay, because it turns onto the bow. More speed before a tack (`tackMinKn`) was tried and helped little.
+- **The smallest bubble** (#362): a tap shows the reason in the instruction's place, another tap (or a new instruction) the instruction. `aria-expanded` says whether the reason can be read.
+- **The mainsail out under engine** (#365): once asked for, `mainOut` stays until the sail is within 8 % of its target; before, it ended at 20 %.
+- **The autopilot's buttons** (#365) are also named in `motorOut`, `motorOn`, `headUp`, `toGate` and `approach` (not in "A little astern", which names no course).
+- **The anchor slips after she is parked** (#367): the goal stays reached, but when the anchor alarm rings he says `dragging`, until the anchor has held for `holdS`; then `silence` (reason `captain.silence.why.slipped`; the one while parking is `.digging`), then `parked` again. A short slip without the alarm, as she swings to a new wind, he leaves unsaid.
+- **No more chain than she carries** (#367): PHASE_CONSOLE_SPEC 15, item 4.
 
 ### 9.8 Sign-off, done when, not in this milestone
 

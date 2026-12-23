@@ -10,6 +10,8 @@ const UPWIND = '?wd=0&ws=12&hdg=50&go=sea';
 const FOLDABLE = 'foldable-820x1000';
 const WIDE = 'desktop-1440x900';
 const TABLET = { name: 'tablet-1180x820', width: 1180, height: 820 };
+/** So low that only the smallest bubble fits. */
+const LOW = { name: 'low-900x420', width: 900, height: 420 };
 const viewports = [FOLDABLE, WIDE];
 
 export const M131_SCENES = [
@@ -146,6 +148,36 @@ export async function liveM131Checks({ openPage, outDir, prefix, problems }) {
     await waitForLink(page, ['go=sea'], ['ca=']);
     await page.waitForTimeout(100);
     check('and brings him back', await bubble.isVisible(), 'no ca');
+    await context.close();
+  }
+
+  // Where only the instruction fits, a tap shows the reason in its place.
+  {
+    const { context, page } = await openPage(LOW, 'm131 low', `${UPWIND}&detail=low`, {
+      testClock: true,
+      touch: true,
+    });
+    const bubble = page.getByTestId('captain-bubble');
+    await page.waitForTimeout(1000);
+    const seen = async () => ({
+      size: await bubble.getAttribute('data-size'),
+      text: await page.getByTestId('captain-text').isVisible(),
+      why: await page.getByTestId('captain-why').isVisible(),
+      expanded: await bubble.getAttribute('aria-expanded'),
+    });
+    const states = [await seen()];
+    for (let i = 0; i < 2; i += 1) {
+      await bubble.tap();
+      await page.waitForTimeout(400);
+      states.push(await seen());
+    }
+    const instruction = { size: 'short', text: true, why: false, expanded: 'false' };
+    const reason = { size: 'short', text: false, why: true, expanded: 'true' };
+    check(
+      'smallest size: a tap shows the reason instead, another the instruction',
+      JSON.stringify(states) === JSON.stringify([instruction, reason, instruction]),
+      JSON.stringify(states),
+    );
     await context.close();
   }
 }

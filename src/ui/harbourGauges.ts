@@ -81,9 +81,12 @@ export function createChainGauge() {
         out.style.height = height;
         needle.style.top = height;
       }
+      const { aimM: m } = gauge;
       setText(
         words,
-        gauge.enough === null ? t('anchor.tooDeep') : t('anchor.enoughAt', { m: gauge.needM }),
+        gauge.enough === null
+          ? t('anchor.tooDeep')
+          : t(gauge.all ? 'anchor.allAt' : 'anchor.enoughAt', { m }),
       );
       const ok = String(gauge.enough !== null && gauge.out >= gauge.enough);
       if (element.dataset.enough !== ok) element.dataset.enough = ok;

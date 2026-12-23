@@ -383,7 +383,7 @@ function anchored(s: AppState, g: GoalState): Draft {
   }
   if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
   if (anchor.dragging) return { id: 'dragging', act: { lever: 0 }, params: {} };
-  if (anchor.alarm) return { id: 'silence', act: { silence: true }, params: {} };
+  if (anchor.alarm) return { id: 'silence', act: { silence: true }, params: { why: 'digging' } };
   return { id: 'parked', act: {}, params: { how: 'anchor' } };
 }
 
@@ -442,9 +442,26 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
   };
 }
 
+/**
+ * Parked at anchor, he goes on watching it: the anchor may slip later. He speaks when the alarm
+ * rings, not when it slides a little as she swings, and then until it has held for `holdS`, also
+ * with the alarm switched off.
+ */
+function anchorWatch({ anchor }: AppState, { last, heldS }: GoalMemo): Draft {
+  if ((anchor.alarm || last === 'dragging') && heldS < boat.captain.park.holdS) {
+    return { id: 'dragging', act: {}, params: {} };
+  }
+  if (anchor.alarm) return { id: 'silence', act: { silence: true }, params: { why: 'slipped' } };
+  return { id: 'parked', act: {}, params: { how: 'anchor' } };
+}
+
 /** The rules of PHASE_GOAL_SPEC 7.3, 8.4 and 9.3, in their order. */
 function choose(s: AppState, g: GoalState): Draft {
-  if (g.done) return { id: 'arrived', act: {}, params: {} };
+  if (g.done) {
+    return g.target.kind === 'anchor'
+      ? anchorWatch(s, g.memo)
+      : { id: 'arrived', act: {}, params: {} };
+  }
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
   if (g.memo.tied) return CAST_OFF;
@@ -482,7 +499,10 @@ function choose(s: AppState, g: GoalState): Draft {
 
   // Stopped with the bow in the wind, then out of it and gaining speed; not under engine.
   const bySail = !pushing && !motor;
-  if (bySail && ((v < 1 && abs < 35) || (last === 'irons' && abs < 45 && v < 2))) {
+  const yaw = s.boat.yawRateDegS;
+  // Slow after a tack, but still going ahead and turning out of the wind: she gets through by herself.
+  const turningOut = v > 0 && -Math.sign(twa) * yaw > C.turningOutDegS;
+  if (bySail && ((v < 1 && abs < 35 && !turningOut) || (last === 'irons' && abs < 45 && v < 2))) {
     const side = last === 'irons' ? g.memo.side : twa >= 0 ? 1 : -1;
     return {
       id: 'irons',
@@ -515,11 +535,12 @@ function choose(s: AppState, g: GoalState): Draft {
 
   // Under engine; then the mainsail out again, before the engine stops.
   if (motor) return motorAlong(s, g, want);
-  if (engine.running && c.ctl_main_furl < 20) {
+  const { main } = reefFor(g.twsKn, 100);
+  // Once he has asked for it, he waits until nearly all of it is out before she turns away.
+  if (engine.running && c.ctl_main_furl < (last === 'mainOut' ? main - 8 : 20)) {
     if (abs > 35 && last !== 'mainOut' && clearUpwind(s, 150)) {
       return headUp(s, g, wrap360(wind - Math.sign(twa) * 25), 'set');
     }
-    const { main } = reefFor(g.twsKn, 100);
     return sail('mainOut', { ctl_main_furl: main, ctl_mainsheet: 30 }, main);
   }
 
@@ -542,7 +563,6 @@ function choose(s: AppState, g: GoalState): Draft {
     if (via === 'tack' && !pushing && v < tackMin && abs > 38 && !steering) {
       return { id: 'gainSpeed', act: { steer: awayFromWind }, params: {} };
     }
-    const yaw = s.boat.yawRateDegS;
     if (
       s.autopilot.mode === 'off' &&
       steering &&

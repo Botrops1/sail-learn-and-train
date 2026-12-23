@@ -1020,6 +1020,6 @@ The owner: "The harbour gear is taking too much space and is not easy to use, th
 4. **The controls of the chosen part** are the sections' own (test ids unchanged), one at a time beside the drawing:
    - a line that is off: how far its end is from the quay, the buoy or the shore, a bar that is full when it can be taken, the button, and the reason when it cannot;
    - a tied line: a pull gauge (`pullGauge`): slack under 5 % of what two crew pull by hand (`crewPullN`), holding up to it, tight from there on, where Tighten does nothing; Ease and Tighten side by side, Let go outlined under them;
-   - the anchor: an upright lever, held to act like the thrusters, and the chain on a scale of all she carries, green from the length PT-31 asks for; "too deep here" where that is more than she has;
+   - the anchor: an upright lever, held to act like the thrusters, and the chain on a scale of all she carries, green from the length PT-31 asks for. In strong wind that can be more than she carries: then the goal is all she can let out (`captain.maxChainM`, where the captain stops too), the gauge says "all the chain: 68 m", and the Anchor section says how much more that is, or that all of it is out (issue #367). "Too deep here" only where her chain is too short in a light wind too;
    - the fenders: a switch under the drawing, always there.
 5. **The "?"** opens the explaining texts of the place in the help window of the line card. The scope in figures and the exact pull stay for a screen reader.

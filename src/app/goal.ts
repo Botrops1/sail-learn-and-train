@@ -58,6 +58,8 @@ export interface GoalMemo {
   stop: boolean;
   /** Seconds the engine has pulled the anchor into the bottom. */
   digS: number;
+  /** Parked, after the anchor slipped: seconds it has held again. */
+  heldS: number;
 }
 export interface GoalState {
   target: GoalTarget;
@@ -97,6 +99,7 @@ const EMPTY_MEMO: GoalMemo = {
   final: false,
   stop: false,
   digS: 0,
+  heldS: 0,
 };
 
 /** Seconds between two looks at the line ahead, and between two tries while there is no way. */
@@ -295,7 +298,20 @@ function onLeg(here: Point, l: GoalLeg): { along: number; cross: number; length:
 export function stepGoal(prev: AppState, s: AppState): GoalState | null {
   const before = s.goal;
   const dt = s.rig.timeS - prev.rig.timeS;
-  if (before === null || before.done || !(dt > 0)) return before;
+  if (before === null || !(dt > 0)) return before;
+  if (before.done) {
+    // Parked at anchor: only what he says can change.
+    if (before.target.kind !== 'anchor') return before;
+    const { memo } = before;
+    const slipped = memo.last === 'dragging' || memo.last === 'silence';
+    const heldS =
+      slipped && !s.anchor.dragging ? Math.min(boat.captain.park.holdS, memo.heldS + dt) : 0;
+    const watched = withAdvice(
+      s,
+      heldS === memo.heldS ? before : { ...before, memo: { ...memo, heldS } },
+    );
+    return watched.advice === before.advice && watched.memo === memo ? before : watched;
+  }
   return withAdvice(s, stepWay(s, before, dt));
 }
 

@@ -636,7 +636,8 @@
 | captain.dragging | The anchor is slipping. Wait a moment. | Якорь ползёт. Подождите немного. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Если он продолжит ползти, поднимите его и попробуйте в другом месте. |
 | captain.silence | It holds. Switch the anchor alarm off. | Якорь держит. Выключите якорную тревогу. |
-| captain.silence.why | It rang while the anchor was digging in. | Она сработала, пока якорь зарывался. |
+| captain.silence.why.digging | It rang while the anchor was digging in. | Она сработала, пока якорь зарывался. |
+| captain.silence.why.slipped | The anchor slipped, and now it holds again. | Якорь прополз и теперь снова держит. |
 | captain.parked.anchor | Parked! She lies safely at anchor. | Готово! Яхта надёжно стоит на якоре. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Готово! Яхта стоит на бочке. |
 | captain.parked.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
@@ -1323,9 +1324,13 @@
 | real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | На носу: брашпиль травит и выбирает якорную цепь. Держите кнопку; отпустите, чтобы остановить. |
 | anchor.enough | Enough chain for the rules. | Цепи достаточно по правилам. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Вытравите ещё {m} м (по правилам нужно {need} м). |
+| anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Вытравите ещё {m} м, то есть всю цепь (по правилам нужно {need} м). |
+| anchor.allOut | All her chain is out (the rules ask for {need} m). | Вся цепь вытравлена (по правилам нужно {need} м). |
+| anchor.deep | Too deep here: the rules ask for {need} m of chain, she carries {all} m. | Здесь слишком глубоко: по правилам нужно {need} м цепи, на борту {all} м. |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Якорная тревога: якорь ползёт. |
 | anchor.silence | OK | ОК |
 | anchor.enoughAt | enough at {m} m | хватит с {m} м |
+| anchor.allAt | all the chain: {m} m | вся цепь: {m} м |
 | anchor.tooDeep | too deep here | здесь слишком глубоко |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Постановка на якорь: встаньте носом к ветру, остановитесь, травите цепь, пока лодку сносит назад, до отметки «достаточно» (длина цепи к глубине: не меньше 4 глубин с высотой ролика или 3 длин корпуса, что больше), затем дайте малый назад (на треть) на несколько секунд, чтобы якорь зарылся. Песок и ил держат хорошо, трава и камень плохо. |
 | exercise.bar.aria | Controls for this step | Управление на этом шаге |
