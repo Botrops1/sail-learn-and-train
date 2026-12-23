@@ -2,6 +2,7 @@ import { wrap180, wrap360 } from '../model/angles';
 import { boat, isDinghy } from '../model/boat';
 import {
   areaExits,
+  areaGoals,
   around,
   bearing,
   clearWay,
@@ -13,14 +14,14 @@ import {
   type LegKind,
   type Point,
 } from '../model/route';
-import { adviseCaptain, type Advice } from './captainAdvice';
+import { adviseCaptain, anchorAtGoal, gateFor, parkView, type Advice } from './captainAdvice';
 import type { AppState } from './store';
 
 export type { GoalKind } from '../model/route';
 
 /**
- * The goal the learner sails to and the way there (PHASE_GOAL_SPEC 4, 6.3, 8.3), pure: out of the
- * marina, round land, planned when it is set, sailed leg by leg, planned again when the wind turns
+ * The goal the learner sails to and the way there (PHASE_GOAL_SPEC 4, 6.3, 8.3, 9.2), pure: out of the
+ * marina, round land, at last to the anchor's place or the buoy, planned when it is set, sailed leg by leg, planned again when the wind turns
  * or she leaves the way. All times are the rig clock's, so a time-lapse frame of many slices works
  * like many frames.
  */
@@ -32,7 +33,7 @@ export interface GoalTarget {
   eastM: number;
   northM: number;
 }
-/** `way`: the index in `GoalState.way` of the corner this leg leads to; -1: a leg out of the marina. */
+/** `way`: the index in `GoalState.way` of the corner this leg leads to; -1: a leg out of the marina or of the approach when parking. */
 export interface GoalLeg {
   from: Point;
   to: Point;
@@ -49,10 +50,13 @@ export interface GoalMemo {
   /** The point of the marina's way out she goes to, and whether she is out (or was never in). */
   exit: number;
   out: boolean;
+  /** She still lies at anchor or on a line from before. */
   tied: boolean;
+  /** Parking: near the anchor's place or the buoy; on the last run against the wind; stopping there. */
   park: boolean;
   final: boolean;
   stop: boolean;
+  /** Seconds the engine has pulled the anchor into the bottom. */
   digS: number;
 }
 export interface GoalState {
@@ -154,11 +158,37 @@ function exitMemo(s: AppState): Pick<GoalMemo, 'out' | 'exit'> {
 const headingTack = (s: AppState, windDeg: number): -1 | 0 | 1 =>
   s.boat.speedMps > 1 ? (Math.sign(wrap180(windDeg - s.boat.headingDeg)) as -1 | 0 | 1) : 0;
 
-const withAdvice = (s: AppState, g: GoalState): GoalState => ({ ...g, ...adviseCaptain(s, g) });
+/** The advice for this moment; `parked` ends the goal. */
+function withAdvice(s: AppState, g: GoalState): GoalState {
+  const said = adviseCaptain(s, g);
+  return { ...g, ...said, done: g.done || said.advice.id === 'parked' };
+}
+
+/**
+ * What holds her when a goal is set or a link opens (PHASE_GOAL_SPEC 9.3): `tied` when she must
+ * cast off first. Her anchor at the goal's own place, or her line on the goal's buoy, is no reason
+ * to; an anchor that is dug in there need not be dug in again.
+ */
+function holdMemo(s: AppState, target: GoalTarget): Pick<GoalMemo, 'tied' | 'digS'> {
+  const { anchor } = s;
+  const held = isHeld(s);
+  const here =
+    held &&
+    (target.kind === 'anchor'
+      ? !onBayLine(s) && anchorAtGoal(s, target)
+      : target.kind === 'buoy' &&
+        anchor.phase === 'stowed' &&
+        distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM);
+  const digS = here && anchor.phase === 'set' ? boat.captain.park.digS : 0;
+  return { tied: held && !here, digS };
+}
+const onBayLine = (s: AppState): boolean =>
+  s.lines.lines.some((l) => l.code === 'bl' || l.code === 'sl');
+const isHeld = (s: AppState): boolean => s.anchor.phase !== 'stowed' || onBayLine(s);
 
 export function newGoal(s: AppState, target: GoalTarget): GoalState {
   const windDeg = wrap360(s.wind.dirDeg);
-  const planned = replan(s, {
+  let planned = replan(s, {
     target,
     way: [],
     legs: [],
@@ -171,17 +201,35 @@ export function newGoal(s: AppState, target: GoalTarget): GoalState {
     triedAt: at(s),
     hug: false,
     replans: 0,
-    done: distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM,
-    memo: { ...EMPTY_MEMO, ...exitMemo(s), calm: nowCalm(false, s.wind.twsKn) },
+    done:
+      target.kind === 'point' &&
+      distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM,
+    memo: {
+      ...EMPTY_MEMO,
+      ...exitMemo(s),
+      ...holdMemo(s, target),
+      calm: nowCalm(false, s.wind.twsKn),
+    },
     advice: null,
   });
+  if (planned.memo.out) planned = stepPark(s, planned, 0) ?? planned;
   return withAdvice(s, planned);
 }
 
-/** The goal of a boat that has just been tied up: from the first point of the way out. */
+/**
+ * The goal of a boat whose lines or anchor have just been put on (a link, or our berth): tied up
+ * in a marina from the first point of the way out, elsewhere with what holds her.
+ */
 export function tiedGoal(s: AppState): GoalState | null {
   const g = s.goal;
-  if (g === null || g.done || g.memo.out) return g;
+  if (g === null || g.done) return g;
+  if (g.memo.out) {
+    if (!isHeld(s)) return g;
+    return withAdvice(s, {
+      ...g,
+      memo: { ...g.memo, ...holdMemo(s, g.target), last: null },
+    });
+  }
   return withAdvice(s, { ...g, leg: 0, memo: { ...g.memo, exit: 0, last: null } });
 }
 
@@ -274,6 +322,83 @@ function stepExit(s: AppState, g: GoalState): GoalState {
   return { ...g, leg: g.legs.length > 0 ? index : 0, memo: { ...g.memo, exit: index } };
 }
 
+/**
+ * Parking at anchor or on a buoy (PHASE_GOAL_SPEC 9.2, 9.3), `dt` seconds on: where the approach
+ * has got to, and its legs. Null while she is not parking.
+ */
+function stepPark(s: AppState, g: GoalState, dt: number): GoalState | null {
+  const C = boat.captain;
+  const P = C.park;
+  const { kind } = g.target;
+  if (kind === 'point' || g.legs.length === 0) return null;
+  const here = at(s);
+  const target = targetPoint(g);
+  const away = distance(here, target);
+  const before = g.memo;
+  const fresh = { final: false, stop: false, digS: 0 };
+  if (!before.park) {
+    // Not across a headland: the way round it goes on until the approach lies open.
+    if (away >= C.parkM || !clearWay(here, gateFor(g) ?? target, C.boardClearM)) return null;
+  } else if (away > C.parkLeaveM) {
+    return replan(s, { ...g, memo: { ...before, ...fresh, park: false } });
+  }
+  const memo = before.park ? { ...before } : { ...before, ...fresh, digS: before.digS, park: true };
+
+  const { phase } = s.anchor;
+  if (phase === 'stowed' || phase === 'hanging') memo.digS = 0;
+  else if (s.engine.running && s.engine.leverPct <= P.digLeverPct + 5) memo.digS += dt;
+
+  const { gate, bowM, coneOff, err } = parkView(s, g);
+  const stopM = P.stopM[kind];
+  if ((coneOff < P.coneDeg && bowM < P.coneM) || (gate && distance(here, gate) < P.gateReachedM)) {
+    memo.final = true;
+  }
+  const missed = bowM > P.missFarM && coneOff > P.missConeDeg;
+  const passed =
+    bowM > stopM + 1 &&
+    bowM < P.missFarM &&
+    s.boat.speedMps > -0.05 &&
+    Math.abs(err) > P.missBehindDeg;
+  if (!memo.stop && (missed || passed)) memo.final = false;
+  if (!gate) memo.final = true;
+  memo.stop = memo.final && (bowM < stopM || (memo.stop && bowM < stopM + P.stopKeepM[kind]));
+
+  const round = !memo.final && gate !== null;
+  let checkS = g.checkS + dt;
+  if (before.park && memo.final === before.final) {
+    const next = g.legs[g.leg] as GoalLeg;
+    const corner = g.leg < g.legs.length - 2;
+    if (round && corner && distance(here, next.to) < C.passM) return { ...g, memo, leg: g.leg + 1 };
+    // Rolling the sails away she may have drifted behind land; or the gate lies open again.
+    const look = round && checkS > LOOK_AHEAD_S;
+    if (look) checkS = 0;
+    const same =
+      !look ||
+      (corner
+        ? clearWay(here, next.to, C.hugClearM) && !clearWay(here, gate, C.tightClearM)
+        : clearWay(here, gate, C.hugClearM));
+    if (same) return { ...g, memo, checkS };
+  }
+  const toGate = !round
+    ? []
+    : clearWay(here, gate, C.hugClearM)
+      ? [gate]
+      : (around(here, gate) ?? [gate]);
+  const points: Point[] = [here, ...toGate, target];
+  const legs = points
+    .slice(1)
+    .map((to, i): GoalLeg => ({ from: points[i] as Point, to, kind: 'motor', way: -1 }));
+  return { ...g, memo, legs, leg: 0, offS: 0, checkS: 0, hug: false };
+}
+
+/** The place whose rules apply where she parks, once she does (PHASE_GOAL_SPEC 9.2); null for no change. */
+export function parkingPlace(s: AppState): string | null {
+  const g = s.goal;
+  if (!g || !g.memo.park || g.target.id === null) return null;
+  const place = areaGoals().find((goal) => goal.id === g.target.id)?.place;
+  return place === undefined || place === s.harbour.place ? null : place;
+}
+
 /** The way, `dt` seconds on (PHASE_GOAL_SPEC 6.3, steps 1 to 7). */
 function stepWay(s: AppState, before: GoalState, dt: number): GoalState {
   const C = boat.captain;
@@ -289,11 +414,15 @@ function stepWay(s: AppState, before: GoalState, dt: number): GoalState {
   const calm = nowCalm(g.memo.calm, g.twsKn);
   if (calm !== g.memo.calm) {
     g = { ...g, memo: { ...g.memo, calm } };
-    if (g.memo.out) g = replan(s, g);
+    if (g.memo.out && !g.memo.park) g = replan(s, g);
   }
+  if (g.memo.tied && !isHeld(s)) g = { ...g, memo: { ...g.memo, tied: false } };
   if (!g.memo.out) return stepExit(s, g);
+  const parking = stepPark(s, g, dt);
+  if (parking) return parking;
   // 2. Arrived.
-  if (distance(here, targetPoint(g)) < C.arriveM) return { ...g, done: true };
+  if (g.target.kind === 'point' && distance(here, targetPoint(g)) < C.arriveM)
+    return { ...g, done: true };
   // 3. No way: try again now and then.
   const l = g.legs[g.leg];
   if (!l) {
@@ -336,9 +465,15 @@ function stepWay(s: AppState, before: GoalState, dt: number): GoalState {
   return g.offS > C.replanAfterS ? { ...replan(s, g), replans: g.replans + 1 } : g;
 }
 
-/** Why a point cannot be a goal: too close to land (or off the map), or she is there already. */
-export function goalProblem(s: AppState, eastM: number, northM: number): 'land' | 'near' | null {
+/** Why a point cannot be a goal: too close to land (or off the map), or she is there already (she can still park there). */
+export function goalProblem(
+  s: AppState,
+  eastM: number,
+  northM: number,
+  kind: GoalKind = 'point',
+): 'land' | 'near' | null {
   if (!waterOk(eastM, northM, boat.captain.tightClearM)) return 'land';
+  if (kind !== 'point') return null;
   return distance(at(s), [eastM, northM]) < boat.captain.arriveM ? 'near' : null;
 }
 

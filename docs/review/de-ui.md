@@ -553,6 +553,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | goal.status.noWay | No way there by water. | Auf dem Wasser führt kein Weg dorthin. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: noch {distance}. Drehungen durch den Wind auf dem Weg: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: noch {distance}. |
+| goal.status.park | {name}: parking, {distance} to go. | {name}: Festmachen, noch {distance}. |
 | goal.status.done | You are there: {name}. | Sie sind da: {name}. |
 | captain.label | The captain says | Der Kapitän sagt |
 | captain.side.port | port (left) | Backbord (links) |
@@ -603,6 +604,41 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.mainAway.why | Under engine the sails only flap. | Unter Motor schlagen die Segel nur. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Folgen Sie der gepunkteten Linie. |
+| captain.castOff | First take the anchor up, or let go of the buoy. | Holen Sie zuerst den Anker auf oder werfen Sie die Boje los. |
+| captain.castOff.why | Then I can show you the way. | Dann kann ich Ihnen den Weg zeigen. |
+| captain.toGate | Steer {hdg}°, lever about {pct} %. | Steuern Sie {hdg}°, Hebel auf etwa {pct} %. |
+| captain.toGate.coast | Steer {hdg}°, lever to the middle. | Steuern Sie {hdg}°, Hebel in die Mitte. |
+| captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Wir fahren herum auf die Seite, zu der der Wind weht, und kommen dann langsam gegen den Wind heran. |
+| captain.approach.ahead | A little ahead, lever about {pct} %. Steer {hdg}°. | Ein wenig voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.approach.coast | Lever to the middle and let her glide. Steer {hdg}°. | Hebel in die Mitte, lassen Sie sie gleiten. Steuern Sie {hdg}°. |
+| captain.approach.astern | A little astern: she is too fast. | Ein wenig zurück: Sie ist zu schnell. |
+| captain.approach.why | Against the wind she slows down by herself. | Gegen den Wind wird sie von selbst langsamer. |
+| captain.stop.astern | Lever a little astern until she stops. | Hebel ein wenig zurück, bis sie steht. |
+| captain.stop.ahead | A little ahead until she stops. | Ein wenig voraus, bis sie steht. |
+| captain.stop.wait | Wait until she stands still. | Warten Sie, bis sie stillsteht. |
+| captain.stop.bow |  Hold her bow into the wind with the bow thruster. |  Halten Sie den Bug mit dem Bugstrahlruder im Wind. |
+| captain.stop.why.anchor | She must stand still before the anchor goes down. | Sie muss stillstehen, bevor der Anker fällt. |
+| captain.stop.why.buoy | The crew can only reach a buoy that stands still. | Die Crew erreicht die Boje nur, wenn die Yacht stillsteht. |
+| captain.takeBuoy | Pick up the buoy. | Nehmen Sie die Boje auf. |
+| captain.takeBuoy.why | The bow is right above it. | Der Bug ist genau darüber. |
+| captain.atWindlass | At the Bow station or the wheel's windlass buttons:  | An der Station Bug oder mit den Ankerwinsch-Knöpfen am Steuerrad:  |
+| captain.anchorDown | Let the anchor down: hold Chain out. | Lassen Sie den Anker hinunter: Halten Sie „Kette aus“ gedrückt. |
+| captain.anchorDown.why | It must reach the bottom first. | Er muss zuerst den Grund erreichen. |
+| captain.payOut | Keep holding Chain out until {m} m, and go slowly astern. | Halten Sie „Kette aus“ weiter gedrückt, bis {m} m draußen sind, und fahren Sie langsam zurück. |
+| captain.payOut.why | At least four times the depth: a long chain pulls flat along the bottom. | Mindestens das Vierfache der Tiefe: Eine lange Kette zieht flach am Grund entlang. |
+| captain.windlassOff | Enough chain. Let go of the button. | Genug Kette. Lassen Sie den Knopf los. |
+| captain.windlassOff.why | {m} m are out. | {m} m sind draußen. |
+| captain.digIn | Astern, lever about 40 %, and wait. | Zurück, Hebel auf etwa 40 %, und warten. |
+| captain.digIn.why | The engine pulls the anchor into the bottom. | Der Motor zieht den Anker in den Grund. |
+| captain.neutral | Lever to the middle. | Stellen Sie den Hebel in die Mitte. |
+| captain.neutral.why | We are held now. | Jetzt sind wir fest. |
+| captain.dragging | The anchor is slipping. Wait a moment. | Der Anker schleift. Warten Sie einen Moment. |
+| captain.dragging.why | If it goes on slipping, take it up and try another place. | Schleift er weiter, holen Sie ihn auf und versuchen Sie es an einer anderen Stelle. |
+| captain.silence | It holds. Switch the anchor alarm off. | Er hält. Schalten Sie den Ankeralarm aus. |
+| captain.silence.why | It rang while the anchor was digging in. | Er ging los, während sich der Anker eingrub. |
+| captain.parked.anchor | Parked! She lies safely at anchor. | Geschafft! Sie liegt sicher vor Anker. |
+| captain.parked.buoy | Parked! She hangs on the buoy. | Geschafft! Sie hängt an der Boje. |
+| captain.parked.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Holen Sie die Großschot dicht. Gleich halsen wir. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Der Baum wird herüberschwingen. Mit dichter Schot bewegt er sich nur wenig. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Halse: Drehen Sie das Heck durch den Wind, nach {side}, auf {hdg}°. |

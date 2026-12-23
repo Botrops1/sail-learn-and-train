@@ -140,6 +140,7 @@ import {
   goalAllowed,
   goalProblem,
   newGoal,
+  parkingPlace,
   stepGoal,
   tiedGoal,
   type GoalState,
@@ -672,7 +673,7 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
     goal: null,
   });
   return overrides.goal && goalAllowed(state)
-    ? { ...state, goal: newGoal(state, overrides.goal) }
+    ? whereSheParks({ ...state, goal: newGoal(state, overrides.goal) })
     : state;
 }
 
@@ -722,6 +723,15 @@ export function tiedUp(state: AppState): AppState {
   return { ...tied, goal: tiedGoal(tied) };
 }
 
+/**
+ * Parking at a goal of the list, the place's rules apply (PHASE_GOAL_SPEC 9.2): the harbour gear
+ * shows and the buoy's line can be taken. Nothing else changes: she has sailed there.
+ */
+function whereSheParks(state: AppState): AppState {
+  const place = parkingPlace(state);
+  return place === null ? state : { ...state, harbour: { ...state.harbour, place } };
+}
+
 function inPlace(state: AppState, placed: HarbourState): AppState {
   // The fenders keep their place (out or in the locker); the ones torn off come back (M43).
   const harbour: HarbourState = {
@@ -760,7 +770,7 @@ function inPlace(state: AppState, placed: HarbourState): AppState {
   });
   // The goal stays; the way starts at the new place (PHASE_GOAL_SPEC 4.2).
   const goal = state.goal === null ? null : newGoal(placedState, state.goal.target);
-  return tiedUp({ ...placedState, goal });
+  return tiedUp(whereSheParks({ ...placedState, goal }));
 }
 
 /** What the line commands and the crew task need (M44). The marina is the only place with lines. */
@@ -812,7 +822,7 @@ function reduceUnlogged(state: AppState, action: Action): AppState {
     next.boat.mode === 'sailing'
   ) {
     const goal = stepGoal(state, next);
-    if (goal !== next.goal) next = { ...next, goal };
+    if (goal !== next.goal) next = whereSheParks({ ...next, goal });
   }
   return next;
 }
@@ -922,9 +932,9 @@ function reduceGoal(
     if (!Number.isFinite(wanted.eastM) || !Number.isFinite(wanted.northM)) return state;
     target = { id: null, kind: 'point', eastM: wanted.eastM, northM: wanted.northM };
   }
-  if (goalProblem(state, target.eastM, target.northM) !== null) return state;
+  if (goalProblem(state, target.eastM, target.northM, target.kind) !== null) return state;
   const sailing = reduceAction(state, { type: 'setBoatMode', mode: 'sailing' });
-  return { ...sailing, goal: newGoal(sailing, target) };
+  return whereSheParks({ ...sailing, goal: newGoal(sailing, target) });
 }
 
 function reduceAction(state: AppState, action: Action): AppState {

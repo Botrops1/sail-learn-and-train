@@ -1,19 +1,23 @@
+import { scopeNeededM, type WindlassMotion } from '../model/anchor';
 import { mpsToKn, wrap180, wrap360 } from '../model/angles';
 import { boat } from '../model/boat';
 import type { ControlId, Controls } from '../model/controls';
-import { bearing, clearWay, distance, goPoint, type Point } from '../model/route';
+import { boatPoint } from '../model/exercises';
+import { bearing, clearWay, distance, goPoint, waterOk, type Point } from '../model/route';
 import type { LineCode } from '../model/mooringLines';
+import { depthAt } from '../model/seabed';
 import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
 import type { AppState } from './store';
 
 /**
- * What the captain says on the way to the goal (PHASE_GOAL_SPEC 7, 8.4), pure: one instruction at a
+ * What the captain says on the way to the goal (PHASE_GOAL_SPEC 7, 8.4, 9.3), pure: one instruction at a
  * time, the first rule that applies. `act` is the same instruction as data; the bubble makes the
  * words from `id` and `params`. The numbers are the boat's `captain` block, read at call time.
  */
 export const ADVICE_IDS = [
   'arrived',
   'noWay',
+  'castOff',
   'leaveMarina',
   'clearPropeller',
   'engineOn',
@@ -33,6 +37,18 @@ export const ADVICE_IDS = [
   'headUp',
   'mainAway',
   'motorOn',
+  'toGate',
+  'approach',
+  'stop',
+  'takeBuoy',
+  'anchorDown',
+  'payOut',
+  'windlassOff',
+  'digIn',
+  'neutral',
+  'dragging',
+  'silence',
+  'parked',
   'gybePrepare',
   'gybe',
   'tack',
@@ -53,7 +69,7 @@ export type AdviceId = (typeof ADVICE_IDS)[number];
 
 /**
  * What the instruction asks for. A field that is absent means "leave it as it is"; an absent `bow`
- * or `stern` means that thruster is let go.
+ * or `stern` means that thruster is let go, an absent `windlass` that its button is.
  */
 export interface AdviceAct {
   /** Hold this heading, degrees. */
@@ -71,6 +87,12 @@ export interface AdviceAct {
   /** The thrusters: that end to starboard (1) or to port (-1). */
   bow?: -1 | 0 | 1;
   stern?: -1 | 0 | 1;
+  /** The windlass button to hold. */
+  windlass?: Exclude<WindlassMotion, 'up'>;
+  /** The mooring line to take. */
+  take?: LineCode;
+  /** Switch the anchor alarm off. */
+  silence?: true;
 }
 export interface Advice {
   id: AdviceId;
@@ -81,6 +103,8 @@ export interface Advice {
 }
 
 const URGENT: ReadonlySet<AdviceId> = new Set<AdviceId>([
+  'castOff',
+  'dragging',
   'clearPropeller',
   'turnOnSpot',
   'irons',
@@ -193,6 +217,7 @@ const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
   ['ss', 'letGoStarboard'],
 ];
 const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
+const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
 const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
 const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
   id: 'engineOn',
@@ -237,19 +262,27 @@ function headUp(s: AppState, g: GoalState, steer: number, why: 'furl' | 'set'): 
   return { id: 'headUp', act: { steer, lever: 30 }, params: { ...params, pct: 30, why } };
 }
 
-/** Along the way under engine: the sails away, then ahead (PHASE_GOAL_SPEC 8.4). */
-function motorAlong(s: AppState, g: GoalState, want: number): Draft {
+/** The engine on and the sails away, on the way to `want`; null once that is done (PHASE_GOAL_SPEC 8.4). */
+function underEngine(
+  s: AppState,
+  g: GoalState,
+  want: number,
+  why: 'park' | 'calm' | 'narrow',
+): Draft | null {
   const c = s.controls;
   const wind = wrap360(s.wind.dirDeg);
   if (s.lines.fouled) return CLEAR_PROPELLER;
-  if (!s.engine.running) return engineOn(g.memo.calm ? 'calm' : 'narrow');
+  if (!s.engine.running) return engineOn(why);
   if (c.ctl_jib_furl > 5) {
     return c.ctl_jib_sheet < 95
       ? { id: 'easeJibToRoll', act: { controls: { ctl_jib_sheet: 100 } }, params: { pct: 100 } }
       : { id: 'jibAway', act: { controls: { ctl_jib_furl: 0 } }, params: {} };
   }
   if (c.ctl_main_furl > 5) {
-    const room = clearUpwind(s, 120);
+    // Parking she turns back from the wind afterwards: that takes a wide circle.
+    const [e, n] = at(s);
+    const wide = why !== 'park' || waterOk(e, n, boat.captain.park.turnRoomM);
+    const room = wide && clearUpwind(s, 120);
     const abs = Math.abs(wrap180(wind - s.boat.headingDeg));
     if (room && abs > 30 && g.memo.last !== 'mainAway') return headUp(s, g, wind, 'furl');
     // Land close to windward: the sail is rolled away on the way she goes.
@@ -259,6 +292,13 @@ function motorAlong(s: AppState, g: GoalState, want: number): Draft {
       params: { pct: 25 },
     };
   }
+  return null;
+}
+
+/** Along the way under engine: the sails away, then ahead (PHASE_GOAL_SPEC 8.4). */
+function motorAlong(s: AppState, g: GoalState, want: number): Draft {
+  const first = underEngine(s, g, want, g.memo.calm ? 'calm' : 'narrow');
+  if (first) return first;
   const lever = boat.captain.cruiseLeverPct;
   return {
     id: 'motorOn',
@@ -267,14 +307,151 @@ function motorAlong(s: AppState, g: GoalState, want: number): Draft {
   };
 }
 
-/** The rules of PHASE_GOAL_SPEC 7.3 and 8.4, in their order. */
+/**
+ * Where she comes round to before the last run: the first of `gates` with open water on the
+ * straight line from the target, to the side the wind blows to; null when none has it.
+ */
+export function gateFor(g: GoalState): Point | null {
+  const C = boat.captain;
+  const target: Point = [g.target.eastM, g.target.northM];
+  for (const [m, aside] of C.gates as [number, number][]) {
+    const gate = goPoint(target, wrap360(g.windDeg + 180 + aside), m);
+    if (clearWay(target, gate, C.gateClearM)) return gate;
+  }
+  return null;
+}
+
+/** The boat and the place she parks at, for the rules of PHASE_GOAL_SPEC 9.3. */
+export function parkView(s: AppState, g: GoalState) {
+  const target: Point = [g.target.eastM, g.target.northM];
+  const here = at(s);
+  const toTarget = bearing(here, target);
+  return {
+    target,
+    gate: gateFor(g),
+    toTarget,
+    /** Metres from the bow to the target. */
+    bowM: distance(boatPoint(s.boat, 'bow'), target),
+    /** How far she is, seen from the target, from the side the wind blows to, degrees. */
+    coneOff: Math.abs(wrap180(bearing(target, here) - g.windDeg - 180)),
+    /** How far the bow points away from the target, degrees (+ = it lies to starboard). */
+    err: wrap180(toTarget - s.boat.headingDeg),
+  };
+}
+
+/** The chain she needs where she parks, whole metres (PT-31), never more than she can let out. */
+function chainNeededM(s: AppState, g: GoalState): number {
+  const { anchor } = s;
+  const lies = anchor.phase === 'bottom' || anchor.phase === 'set';
+  const depthM = lies
+    ? depthAt(anchor.eastM, anchor.northM)
+    : depthAt(g.target.eastM, g.target.northM);
+  return Math.min(boat.captain.maxChainM, Math.ceil(scopeNeededM(depthM, g.twsKn)));
+}
+
+/** Whether her anchor lies (or hangs) at the goal's own place, and not somewhere on the way there. */
+export function anchorAtGoal(s: AppState, target: { eastM: number; northM: number }): boolean {
+  const { anchor } = s;
+  const lies: Point =
+    anchor.phase === 'hanging' ? boatPoint(s.boat, 'bow') : [anchor.eastM, anchor.northM];
+  return distance(lies, [target.eastM, target.northM]) < boat.captain.arriveM;
+}
+
+/** The anchor is out: the chain, the engine astern to dig it in, then rest (PHASE_GOAL_SPEC 9.3). */
+function anchored(s: AppState, g: GoalState): Draft {
+  const P = boat.captain.park;
+  const { anchor, engine } = s;
+  // Dropped on the way, perhaps where it is too deep for her chain: not here.
+  if (!anchorAtGoal(s, g.target)) return CAST_OFF;
+  const need = chainNeededM(s, g);
+  // A little more than needed: digging in, the anchor slides, often into deeper water.
+  const enough = Math.min(boat.captain.maxChainM, need + P.chainSpareM);
+  if (anchor.chainOutM < (g.memo.last === 'payOut' ? enough : need)) {
+    if (anchor.phase === 'hanging') {
+      return { id: 'anchorDown', act: { lever: 0, rudder: 0, windlass: 'down' }, params: {} };
+    }
+    const lever = s.boat.speedMps > -0.3 ? -P.slowLeverPct : 0;
+    return { id: 'payOut', act: { windlass: 'down', rudder: 0, lever }, params: { m: enough } };
+  }
+  if (anchor.windlass !== 'off') {
+    const m = Math.round(anchor.chainOutM);
+    return { id: 'windlassOff', act: { windlass: 'off', lever: 0 }, params: { m } };
+  }
+  if (anchor.phase !== 'set' || g.memo.digS < P.digS) {
+    if (!engine.running) return engineOn('park');
+    return { id: 'digIn', act: { lever: P.digLeverPct, rudder: 0 }, params: {} };
+  }
+  if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
+  if (anchor.dragging) return { id: 'dragging', act: { lever: 0 }, params: {} };
+  if (anchor.alarm) return { id: 'silence', act: { silence: true }, params: {} };
+  return { id: 'parked', act: {}, params: { how: 'anchor' } };
+}
+
+/** Parking at anchor or on a buoy, from `parkM` on (PHASE_GOAL_SPEC 9.3). */
+function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
+  const C = boat.captain;
+  const P = C.park;
+  const { engine } = s;
+  const { speedMps: v, swayMps } = s.boat;
+  if (s.anchor.phase !== 'stowed') return kind === 'anchor' ? anchored(s, g) : CAST_OFF;
+  if (kind === 'buoy' && s.lines.lines.some((l) => l.code === 'bl')) {
+    if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
+    if (engine.running) return { id: 'engineOff', act: { engine: 'stop' }, params: {} };
+    return { id: 'parked', act: {}, params: { how: 'buoy' } };
+  }
+
+  const { gate, toTarget, bowM, err } = parkView(s, g);
+  const toGate = gate !== null && !g.memo.final;
+  // With land in between, the corners of the way round it come first.
+  const corner = g.leg < g.legs.length - 2 ? g.legs[g.leg]?.to : undefined;
+  const steer = toGate ? bearing(at(s), corner ?? gate) : toTarget;
+  const first = underEngine(s, g, steer, 'park');
+  if (first) return first;
+  if (toGate) {
+    const lever = corner || distance(at(s), gate) > P.gateFarM ? 35 : v > 1.2 ? 0 : 20;
+    const params = turnParams(g, 'toGate', wrap180(steer - s.boat.headingDeg), steer);
+    return {
+      id: 'toGate',
+      act: { steer, lever },
+      params: { ...params, pct: lever, ...(lever === 0 ? { how: 'coast' } : {}) },
+    };
+  }
+  if (g.memo.stop) {
+    const twa = wrap180(s.wind.dirDeg - s.boat.headingDeg);
+    const moving = kind === 'buoy' ? Math.hypot(v, swayMps) : Math.abs(v);
+    const limit = g.memo.last === 'anchorDown' ? P.anchorKeepMps : P.stopSpeedMps[kind];
+    if (moving > limit) {
+      const lever = v > 0.12 ? P.stopLeverPct : v < -0.12 ? P.slowLeverPct : 0;
+      const how = lever > 0 ? 'ahead' : lever < 0 ? 'astern' : 'wait';
+      const bow = Math.abs(twa) > 4 ? signOf(twa) : 0;
+      return { id: 'stop', act: { lever, rudder: 0, bow }, params: { how, bow, why: kind } };
+    }
+    return kind === 'buoy'
+      ? { id: 'takeBuoy', act: { lever: 0, take: 'bl' }, params: {} }
+      : { id: 'anchorDown', act: { lever: 0, rudder: 0, windlass: 'down' }, params: {} };
+  }
+  // The speed wanted this far off, and how much above it she may run before the engine goes astern.
+  const [, wanted, over] = (P.approach as Row[]).find(([fromM]) => bowM > fromM) ?? [0, 0, 0];
+  const ahead = g.twsKn >= C.strongWindKn ? P.slowLeverWindyPct : P.slowLeverPct;
+  const lever = v < wanted - 0.1 ? ahead : v > wanted + over ? -P.slowLeverPct : 0;
+  const how = lever > 0 ? 'ahead' : lever < 0 ? 'astern' : 'coast';
+  return {
+    id: 'approach',
+    act: { steer, lever, bow: Math.abs(err) > 6 && v < 0.8 ? signOf(err) : 0 },
+    params: { ...turnParams(g, 'approach', err, steer), pct: Math.abs(lever), how },
+  };
+}
+
+/** The rules of PHASE_GOAL_SPEC 7.3, 8.4 and 9.3, in their order. */
 function choose(s: AppState, g: GoalState): Draft {
   if (g.done) return { id: 'arrived', act: {}, params: {} };
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
+  if (g.memo.tied) return CAST_OFF;
   const exit = exitOf(s);
   if (exit && !g.memo.out) return leaveMarina(s, g, exit);
   if (exit && s.harbour.fendersOut) return FENDERS_IN;
+  if (g.memo.park && g.target.kind !== 'point') return park(s, g, g.target.kind);
   const C = boat.captain;
   const c = s.controls;
   const { last } = g.memo;

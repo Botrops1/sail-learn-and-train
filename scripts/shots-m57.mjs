@@ -18,7 +18,8 @@ export async function liveM57Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The Boat field on the computer: the name, the download, the guide link.
   {
-    const { context, page } = await openPage(desktop, 'm57 boat field', '?');
+    // Low detail: at this size a slow CI machine needs too long for a picture at High (PRs 359, 366).
+    const { context, page } = await openPage(desktop, 'm57 boat field', '?detail=low');
     await openSettings(page);
     const field = page.getByTestId('boat-field');
     await field.scrollIntoViewIfNeeded();

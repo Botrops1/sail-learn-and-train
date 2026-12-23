@@ -229,6 +229,125 @@ describe('stepGoal', () => {
   });
 });
 
+describe('parking', () => {
+  const SEA = '?wd=-90&ws=12&hdg=270&go=';
+
+  it('from 450 m: the place’s rules apply and nothing else changes; to 800 m she goes on parking', () => {
+    const far = moved(open(`${SEA}bay-anchor`), [-1110, 10]);
+    expect(goalOf(far).memo.park).toBe(false);
+    expect(far.harbour.place).toBe('open');
+    // The step of the store sets the place: she is put just outside and drifts in.
+    const before = { ...far, boat: { ...far.boat, eastM: -1116, speedMps: 3 } };
+    const near = reduce(before, { type: 'step', dt: 0.1 });
+    expect(goalOf(near).memo.park).toBe(true);
+    expect(near.harbour).toEqual({ ...before.harbour, place: 'bay' });
+    expect(near.lines).toBe(before.lines);
+    expect(near.anchor).toBe(before.anchor);
+    expect(near.engine).toEqual(before.engine);
+    expect(near.controls).toEqual(before.controls);
+    expect(near.boat.eastM).toBeCloseTo(-1116.3, 1);
+    expect(goalOf(near).legs.map((l) => l.kind)).toEqual(['motor', 'motor']);
+    expect(goalOf(moved(near, [-1065, 10])).memo.park).toBe(true);
+    const away = moved(near, [-760, 10]);
+    expect(goalOf(away).memo.park).toBe(false);
+    expect(goalOf(away).legs.every((l) => l.way >= 0)).toBe(true);
+  });
+
+  it('a tapped goal at the same point never parks: she is there', () => {
+    const s = reduce(open('?wd=-90&ws=12&hdg=270'), {
+      type: 'setGoal',
+      target: { eastM: -1565, northM: 10 },
+    });
+    expect(goalOf(moved(s, [-1500, 10])).memo.park).toBe(false);
+    expect(goalOf(moved(s, [-1530, 10])).done).toBe(true);
+  });
+
+  it('not across a headland: the way round it goes on first', () => {
+    const s = moved(open(`${SEA}bay-anchor`), [-1290, 330]);
+    expect(distance([-1290, 330], [-1565, 10])).toBeLessThan(450);
+    expect(goalOf(s).memo.park).toBe(false);
+    expect(goalOf(moved(s, [-1290, 60])).memo.park).toBe(true);
+  });
+
+  it('drifted behind the headland: the way to the gate goes round it', () => {
+    let s = moved(open(`${SEA}bay-anchor`), [-1290, 60]);
+    expect(goalOf(s).legs).toHaveLength(2);
+    s = moved(s, [-1290, 260], 2.1);
+    expect(goalOf(s).memo.park).toBe(true);
+    const { legs } = goalOf(s);
+    expect(legs.length).toBeGreaterThan(2);
+    const corner = legs[0]?.to as Point;
+    expect(goalOf(s).advice).toMatchObject({ id: 'engineOn', params: { why: 'park' } });
+    s = moved(s, corner);
+    expect(goalOf(s).leg).toBe(1);
+    // In the open again: straight to the gate.
+    s = moved(s, [-1250, 0], 2.1);
+    expect(goalOf(s).legs.length - goalOf(s).leg).toBe(2);
+    expect(goalOf(s).advice?.id).toBe('engineOn');
+  });
+
+  it('a wind that dies while she parks does not send her sailing by another plan', () => {
+    const s = open(`${SEA}bay-anchor`);
+    let near = moved(s, [-1200, 10]);
+    const { legs } = goalOf(near);
+    for (let i = 0; i < 60; i += 1) {
+      near = moved({ ...near, wind: { ...near.wind, twsKn: 1 } }, [-1200, 10], 1);
+    }
+    expect(goalOf(near).memo).toMatchObject({ calm: true, park: true });
+    expect(goalOf(near).legs).toEqual(legs);
+  });
+
+  it('chosen again when she is already over the place: she can still park there', () => {
+    const s = open('?pl=bay&pe=-1560&pn=10&hdg=270&wd=-90&ws=10');
+    const anchor = reduce(s, { type: 'setGoal', target: { id: 'bay-anchor' } });
+    expect(goalOf(anchor)).toMatchObject({ done: false, memo: { park: true } });
+  });
+
+  it('at anchor or on a buoy from before she casts off first', () => {
+    const buoy = open('?pl=bay&pe=-1454&pn=0&hdg=90&wd=90&ws=10&eng=0&ln=bl1:3.00&go=sea');
+    expect(buoy.lines.lines).toHaveLength(1);
+    expect(goalOf(buoy).advice).toMatchObject({ id: 'castOff', urgent: true });
+    const free = moved({ ...buoy, lines: { ...buoy.lines, lines: [] } }, [-1454, 0]);
+    expect(goalOf(free).memo.tied).toBe(false);
+    expect(goalOf(free).advice?.id).not.toBe('castOff');
+    const at = 'pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&eng=0&an=64.0&ax=-1555.0,10.0&as=1';
+    const anchored = open(`?${at}&go=sea`);
+    expect(anchored.anchor.phase).toBe('set');
+    expect(goalOf(anchored).advice?.id).toBe('castOff');
+    const other = reduce(open(`?${at}`), { type: 'setGoal', target: { id: 'bay-buoy' } });
+    expect(goalOf(other).advice?.id).toBe('castOff');
+    // Lying at the goal's own place she is parked, also after the link is opened again.
+    expect(goalOf(open(`?${at}&go=bay-anchor`))).toMatchObject({
+      done: true,
+      advice: { id: 'parked' },
+    });
+  });
+
+  it('the engine digs the anchor in only while it runs', () => {
+    const s = open(
+      '?pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&eng=0&an=66.0&ax=-1555.0,10.0&go=bay-anchor',
+    );
+    const astern = (running: boolean) =>
+      goalOf(moved({ ...s, engine: { ...s.engine, running, leverPct: -40 } }, [-1500, 10], 5)).memo
+        .digS;
+    expect(goalOf(s).advice?.id).toBe('engineOn');
+    expect(astern(false)).toBe(0);
+    expect(astern(true)).toBe(5);
+  });
+
+  it('a link made while she parks opens with the same goal and position', () => {
+    const s = moved(open(`${SEA}bay-buoy`), [-1200, 10]);
+    const parking = reduce({ ...s, boat: { ...s.boat, speedMps: 0 } }, { type: 'step', dt: 0.1 });
+    expect(parking.harbour.place).toBe('bay');
+    const again = parseUrlState(serializeUrlState(parking));
+    expect(again.harbour.place).toBe('bay');
+    expect(goalOf(again).target).toEqual(goalOf(parking).target);
+    expect(goalOf(again).memo.park).toBe(true);
+    expect(again.boat.eastM).toBeCloseTo(parking.boat.eastM, 0);
+    expect(again.boat.northM).toBeCloseTo(parking.boat.northM, 0);
+  });
+});
+
 describe('the status line', () => {
   it('distances: miles with one decimal from half a mile, below that metres rounded to 10', () => {
     expect(goalDistance(926)).toBe('0.5 nm');
@@ -252,6 +371,9 @@ describe('the status line', () => {
     );
     expect(goalStatus({ ...beat, goal: { ...goalOf(beat), done: true } })).toBe(
       'You are there: Out at sea, north.',
+    );
+    expect(goalStatus(open('?pl=bay&pe=-1365&pn=10&hdg=270&go=bay-anchor'))).toBe(
+      'The bay: anchor: parking, 200 m to go.',
     );
   });
 });

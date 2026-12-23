@@ -54,9 +54,9 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
   "parkM": 450, "parkLeaveM": 800, "gates": [[90, 0], [45, 0], [90, 30], [90, -30], [45, 30], [45, -30]], "gateClearM": 50, "maxChainM": 68,
   "park": {
     "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
-    "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 },
-    "approach": [[50, 1.2], [20, 0.7], [8, 0.4], [0, 0.2]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
-    "digLeverPct": -40, "digS": 12
+    "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 }, "anchorKeepMps": 0.25,
+    "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
+    "digLeverPct": -40, "digS": 12, "turnRoomM": 100, "chainSpareM": 2
   }
 }
 ```
@@ -799,7 +799,7 @@ The numbers below are the keys of `captain.park` (3.1); `strongWindKn` is `capta
 1. `memo.final` (the last run, against the wind), worked out in this order. True when `coneOff < 35` and `dB < 130`, or within 20 m of `gate`. False again, unless `memo.stop`, when she has gone wrong: (`dB > 40` and `coneOff > 80`), or (`stopM + 1 < dB < 40`, `v > −0.05` and `|wrap180(bearing(at, T) − heading)| > 100`: she has passed it, so round again). Always true when `gate` is null.
 2. Not `final`: `toGate`: `steer` to `gate`, lever 35 further than 60 m from it, else `v > 1.2 ? 0 : 20`.
 3. `final` and (`dB < stopM`, or `memo.stop` and `dB < stopM + stopKeepM`): `memo.stop = true` (false when neither holds). `stopM` = 1.6 and `stopKeepM` = 0.8 for a buoy, 5 and 4 for an anchor. Still moving, buoy: speed and sway together > 0.28 m/s, anchor: `|v| > 0.15`: `stop`: lever `v > 0.12 ? −20 : v < −0.12 ? 15 : 0`, rudder 0, `bow: |twa| > 4 ? sign(twa) : 0` (the bow thruster keeps her head to wind); else `takeBuoy` (lever 0, `take: 'bl'`) or `anchorDown`.
-4. Else `approach`: wanted speed 1.2 (`dB > 50`), 0.7 (> 20), 0.4 (> 8), 0.2 m/s; `steer` = `bearing(at, T)`, `err` = the heading error to it; lever `v < wanted − 0.1 ? (g.twsKn ≥ strongWindKn ? 25 : 15) : v > wanted + 0.25 ? −15 : 0`; `bow: |err| > 6 && v < 0.8 ? sign(err) : 0`.
+4. Else `approach`: wanted speed 1.2 (`dB > 50`), 0.7 (> 20), 0.4 (> 8), 0.2 m/s (`over` = 0.25, on the last 8 m 0.08: 9.7a); `steer` = `bearing(at, T)`, `err` = the heading error to it; lever `v < wanted − 0.1 ? (g.twsKn ≥ strongWindKn ? 25 : 15) : v > wanted + over ? −15 : 0`; `bow: |err| > 6 && v < 0.8 ? sign(err) : 0`.
 
 `AdviceAct` gets `windlass?: 'off' | 'down'`, `take?: LineCode`, `silence?: true`. The text of `approach` and `stop` follows the lever: above 0 `.ahead`, 0 `.coast` (`approach`) or `.wait` (`stop`), below 0 `.astern`; params `pct` = |lever|, `hdg`. `toGate` with lever 0 says `.coast`. `{m}` is `need` in `payOut` and the chain out, rounded, in `windlassOff`. `castOff` and `dragging` are `urgent`.
 
@@ -850,6 +850,18 @@ Scenes (2.1): `goal-anchor` `?pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&go=bay-
 ### 9.7 Older checks and tests this milestone changes
 
 Tests and scenes of M130–M132 that sail to an `anchor` or `buoy` goal by id and expect `arrived`: `grep -n "saldun\|necujam\|bay-" tests/goal.test.ts tests/captainAdvice.test.ts scripts/shots-m13*.mjs`; sail to the same point as a tapped goal instead (8.6 already does). Run `SHOTS_ONLY=m130,m44` locally.
+
+### 9.7a Decided in the M133 PR (recommended; merging accepts it)
+
+- **Parking begins only when the way to the gate lies open** (straight, 40 m from land), not 450 m off as the crow flies: behind the bay's headlands he sent her straight across the land. Drifted behind land while the sails are rolled away, she is led round it to the gate (`around`, looked at every 2 s).
+- **Near land she is not turned into the wind** to roll the mainsail away: with less than 100 m of clear water round her (`turnRoomM`) it is rolled away on the way she goes, as in M132. Turning back she had touched the shore.
+- **On the last 8 m he asks for astern sooner** (from 0.28 instead of 0.45 m/s; third column of `approach`): in a calm no wind slows her, and she ran past the buoy again and again.
+- **Once he has asked for the anchor he stays with it** up to 0.25 m/s (`anchorKeepMps`); at one threshold the text jumped between *stop* and *anchorDown*.
+- **Lying at the goal's own place is no reason to cast off.** A link opened with the anchor down there, or on the goal's buoy, goes on parking (a dug-in anchor counts as dug in); `tied` is for any other goal. Choosing a parking goal from less than 50 m away is allowed.
+- **An anchor dropped on the way does not count** (review of the PR): lying more than 50 m (`arriveM`) from the goal, or on the way to a buoy, he says to take it up first. In deep water her chain is too short, and he had called that safe.
+- **Two metres of chain to spare** (`chainSpareM`, review of the PR), at most 68 m in all: digging in, the anchor slides into deeper water, and he asked for one more metre after "Enough chain".
+- **A stopped engine digs nothing in** (review of the PR): `engineOn` comes before `digIn`, and `digS` counts only while the engine runs.
+- **The parking sails** in the made-up bay are in `tests/captainAdvicePark.test.ts`, those in the real bays in `tests/captainAdviceReal.test.ts`.
 
 ### 9.8 Sign-off, done when, not in this milestone
 

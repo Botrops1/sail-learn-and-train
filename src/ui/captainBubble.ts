@@ -42,6 +42,8 @@ const SHEET_SET: ReadonlySet<string> = new Set([
   'easeJib',
   'trimJib',
 ]);
+/** Done at the windlass buttons, which stand elsewhere in Realistic ropes. */
+const AT_WINDLASS: ReadonlySet<string> = new Set(['anchorDown', 'payOut']);
 const BY_AUTOPILOT: ReadonlySet<string> = new Set(['steer', 'steerLand', 'gainSpeed']);
 
 /** The instruction and its reason in the language in use (PHASE_GOAL_SPEC 7.6). */
@@ -54,7 +56,13 @@ export function adviceText(
     params.side === undefined
       ? params
       : { ...params, side: t(`captain.side.${params.side}` as StringKey) };
-  let text = t(`captain.${id}` as StringKey, words);
+  // Some instructions have variants (`how`): with the lever ahead or astern, at anchor or on a buoy.
+  const how = params.how === undefined ? '' : `.${params.how}`;
+  let text = t(`captain.${id}${how}` as StringKey, words);
+  if (id === 'stop' && params.bow !== 0) text += t('captain.stop.bow');
+  if (state.settings.ropesMode === 'realistic' && AT_WINDLASS.has(id)) {
+    text = t('captain.atWindlass') + text;
+  }
   if (state.settings.ropesMode === 'easy') {
     if (SAIL_OUT.has(id)) text += t('captain.setOut', words);
     if (SHEET_SET.has(id)) text += t('captain.setSheet', words);

@@ -475,9 +475,19 @@ describe('the texts, the switch and the link', () => {
 
   it('every instruction has its strings', () => {
     const en = UI_STRINGS.en as Readonly<Record<string, string>>;
+    const variants: Partial<Record<AdviceId, string[]>> = {
+      toGate: ['', '.coast'],
+      approach: ['.ahead', '.coast', '.astern'],
+      stop: ['.astern', '.ahead', '.wait', '.bow'],
+      parked: ['.anchor', '.buoy'],
+    };
     const has = (id: AdviceId) => {
-      expect(en[`captain.${id}`], id).toBeTruthy();
-      const reasons = { engineOn: ['marina', 'calm', 'narrow', 'park'], headUp: ['furl', 'set'] };
+      for (const how of variants[id] ?? ['']) expect(en[`captain.${id}${how}`], id).toBeTruthy();
+      const reasons = {
+        engineOn: ['marina', 'calm', 'narrow', 'park'],
+        headUp: ['furl', 'set'],
+        stop: ['anchor', 'buoy'],
+      };
       const why = (reasons as Record<string, string[]>)[id];
       if (why) for (const w of why) expect(en[`captain.${id}.why.${w}`], id).toBeTruthy();
       else if (id !== 'good') expect(en[`captain.${id}.why`], id).toBeTruthy();

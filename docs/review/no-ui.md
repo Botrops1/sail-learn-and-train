@@ -553,6 +553,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | goal.status.noWay | No way there by water. | Ingen vei dit på vannet. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: {distance} igjen. Svinger gjennom vinden på veien: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: {distance} igjen. |
+| goal.status.park | {name}: parking, {distance} to go. | {name}: legger til, {distance} igjen. |
 | goal.status.done | You are there: {name}. | Du er framme: {name}. |
 | captain.label | The captain says | Kapteinen sier |
 | captain.side.port | port (left) | babord (venstre) |
@@ -603,6 +604,41 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.mainAway.why | Under engine the sails only flap. | For motor bare blafrer seilene. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Forover med spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Følg den prikkede linjen. |
+| captain.castOff | First take the anchor up, or let go of the buoy. | Ta først opp ankeret, eller slipp bøyen. |
+| captain.castOff.why | Then I can show you the way. | Så kan jeg vise deg veien. |
+| captain.toGate | Steer {hdg}°, lever about {pct} %. | Styr {hdg}°, spaken på omtrent {pct} %. |
+| captain.toGate.coast | Steer {hdg}°, lever to the middle. | Styr {hdg}°, spaken i midten. |
+| captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Vi går rundt til den siden vinden blåser mot, og kommer så sakte opp mot vinden. |
+| captain.approach.ahead | A little ahead, lever about {pct} %. Steer {hdg}°. | Litt forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.approach.coast | Lever to the middle and let her glide. Steer {hdg}°. | Spaken i midten, og la båten gli. Styr {hdg}°. |
+| captain.approach.astern | A little astern: she is too fast. | Litt akterover: båten går for fort. |
+| captain.approach.why | Against the wind she slows down by herself. | Mot vinden mister båten farten av seg selv. |
+| captain.stop.astern | Lever a little astern until she stops. | Spaken litt akterover til båten stopper. |
+| captain.stop.ahead | A little ahead until she stops. | Litt forover til båten stopper. |
+| captain.stop.wait | Wait until she stands still. | Vent til båten ligger stille. |
+| captain.stop.bow |  Hold her bow into the wind with the bow thruster. |  Hold baugen mot vinden med baugpropellen. |
+| captain.stop.why.anchor | She must stand still before the anchor goes down. | Båten må ligge stille før ankeret går ned. |
+| captain.stop.why.buoy | The crew can only reach a buoy that stands still. | Mannskapet når bøyen bare når båten ligger stille. |
+| captain.takeBuoy | Pick up the buoy. | Ta opp bøyen. |
+| captain.takeBuoy.why | The bow is right above it. | Baugen er rett over den. |
+| captain.atWindlass | At the Bow station or the wheel's windlass buttons:  | På stasjonen Baug eller med ankervinsjknappene ved rattet:  |
+| captain.anchorDown | Let the anchor down: hold Chain out. | Slipp ned ankeret: hold inne Kjetting ut. |
+| captain.anchorDown.why | It must reach the bottom first. | Det må nå bunnen først. |
+| captain.payOut | Keep holding Chain out until {m} m, and go slowly astern. | Fortsett å holde Kjetting ut til {m} m, og gå sakte akterover. |
+| captain.payOut.why | At least four times the depth: a long chain pulls flat along the bottom. | Minst fire ganger dybden: en lang kjetting trekker flatt langs bunnen. |
+| captain.windlassOff | Enough chain. Let go of the button. | Nok kjetting. Slipp knappen. |
+| captain.windlassOff.why | {m} m are out. | {m} m er ute. |
+| captain.digIn | Astern, lever about 40 %, and wait. | Akterover, spaken på omtrent 40 %, og vent. |
+| captain.digIn.why | The engine pulls the anchor into the bottom. | Motoren trekker ankeret ned i bunnen. |
+| captain.neutral | Lever to the middle. | Sett spaken i midten. |
+| captain.neutral.why | We are held now. | Nå ligger vi fast. |
+| captain.dragging | The anchor is slipping. Wait a moment. | Ankeret dreger. Vent litt. |
+| captain.dragging.why | If it goes on slipping, take it up and try another place. | Hvis det fortsetter å drege, ta det opp og prøv et annet sted. |
+| captain.silence | It holds. Switch the anchor alarm off. | Det holder. Slå av ankeralarmen. |
+| captain.silence.why | It rang while the anchor was digging in. | Den gikk mens ankeret gravde seg ned. |
+| captain.parked.anchor | Parked! She lies safely at anchor. | Framme! Båten ligger trygt for anker. |
+| captain.parked.buoy | Parked! She hangs on the buoy. | Framme! Båten ligger i bøyen. |
+| captain.parked.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Hal inn storskjøtet. Vi skal snart jibbe. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Bommen kommer til å svinge over. Med skjøtet inne beveger den seg bare litt. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Jibb: sving akterenden gjennom vinden, mot {side}, til {hdg}°. |

@@ -553,6 +553,7 @@
 | goal.status.noWay | No way there by water. | По воде туда не пройти. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: осталось {distance}. Поворотов через ветер по пути: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: осталось {distance}. |
+| goal.status.park | {name}: parking, {distance} to go. | {name}: встаём на стоянку, осталось {distance}. |
 | goal.status.done | You are there: {name}. | Вы на месте: {name}. |
 | captain.label | The captain says | Капитан говорит |
 | captain.side.port | port (left) | влево (на левый борт) |
@@ -603,6 +604,41 @@
 | captain.mainAway.why | Under engine the sails only flap. | Под двигателем паруса только полощут. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Идите вдоль пунктира. |
+| captain.castOff | First take the anchor up, or let go of the buoy. | Сначала поднимите якорь или отдайте конец с бочки. |
+| captain.castOff.why | Then I can show you the way. | Тогда я смогу показать путь. |
+| captain.toGate | Steer {hdg}°, lever about {pct} %. | Держите курс {hdg}°, рукоятка примерно на {pct} %. |
+| captain.toGate.coast | Steer {hdg}°, lever to the middle. | Держите курс {hdg}°, рукоятка в среднем положении. |
+| captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Обходим место с той стороны, куда дует ветер, а затем медленно подходим против ветра. |
+| captain.approach.ahead | A little ahead, lever about {pct} %. Steer {hdg}°. | Самый малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.approach.coast | Lever to the middle and let her glide. Steer {hdg}°. | Рукоятку в среднее положение, пусть яхта идёт по инерции. Держите курс {hdg}°. |
+| captain.approach.astern | A little astern: she is too fast. | Немного назад: яхта идёт слишком быстро. |
+| captain.approach.why | Against the wind she slows down by herself. | Против ветра она сама теряет ход. |
+| captain.stop.astern | Lever a little astern until she stops. | Рукоятку немного назад, пока яхта не остановится. |
+| captain.stop.ahead | A little ahead until she stops. | Немного вперёд, пока яхта не остановится. |
+| captain.stop.wait | Wait until she stands still. | Подождите, пока яхта остановится. |
+| captain.stop.bow |  Hold her bow into the wind with the bow thruster. |  Держите нос против ветра носовым подруливающим. |
+| captain.stop.why.anchor | She must stand still before the anchor goes down. | Яхта должна стоять на месте, прежде чем отдавать якорь. |
+| captain.stop.why.buoy | The crew can only reach a buoy that stands still. | Экипаж достанет до бочки, только если яхта стоит на месте. |
+| captain.takeBuoy | Pick up the buoy. | Возьмите бочку. |
+| captain.takeBuoy.why | The bow is right above it. | Нос прямо над ней. |
+| captain.atWindlass | At the Bow station or the wheel's windlass buttons:  | На посту «Нос» или кнопками брашпиля у штурвала:  |
+| captain.anchorDown | Let the anchor down: hold Chain out. | Отдайте якорь: держите нажатой кнопку «Травить цепь». |
+| captain.anchorDown.why | It must reach the bottom first. | Сначала он должен дойти до дна. |
+| captain.payOut | Keep holding Chain out until {m} m, and go slowly astern. | Держите «Травить цепь», пока не выйдет {m} м, и медленно идите назад. |
+| captain.payOut.why | At least four times the depth: a long chain pulls flat along the bottom. | Не меньше четырёх глубин: длинная цепь тянет вдоль дна. |
+| captain.windlassOff | Enough chain. Let go of the button. | Цепи достаточно. Отпустите кнопку. |
+| captain.windlassOff.why | {m} m are out. | Вытравлено {m} м. |
+| captain.digIn | Astern, lever about 40 %, and wait. | Назад, рукоятка примерно на 40 %, и ждите. |
+| captain.digIn.why | The engine pulls the anchor into the bottom. | Двигатель зарывает якорь в грунт. |
+| captain.neutral | Lever to the middle. | Поставьте рукоятку в среднее положение. |
+| captain.neutral.why | We are held now. | Теперь яхта закреплена. |
+| captain.dragging | The anchor is slipping. Wait a moment. | Якорь ползёт. Подождите немного. |
+| captain.dragging.why | If it goes on slipping, take it up and try another place. | Если он продолжит ползти, поднимите его и попробуйте в другом месте. |
+| captain.silence | It holds. Switch the anchor alarm off. | Якорь держит. Выключите якорную тревогу. |
+| captain.silence.why | It rang while the anchor was digging in. | Она сработала, пока якорь зарывался. |
+| captain.parked.anchor | Parked! She lies safely at anchor. | Готово! Яхта надёжно стоит на якоре. |
+| captain.parked.buoy | Parked! She hangs on the buoy. | Готово! Яхта стоит на бочке. |
+| captain.parked.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
 | captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Выберите гика-шкот. Скоро поворот фордевинд. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Гик перейдёт на другой борт. С выбранным шкотом он сдвинется совсем немного. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Поворот фордевинд: проведите корму через ветер, {side}, на курс {hdg}°. |
