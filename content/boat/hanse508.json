@@ -2222,6 +2222,7 @@
     "passM": 25, "passLeadS": 3, "arriveM": 50,
     "windLagS": 20, "replanWindDeg": 12, "replanCrossM": 80, "replanAngleDeg": 6, "replanAfterS": 6,
     "steerOnDeg": 8, "steerOffDeg": 4, "landAheadS": 40, "landAheadMinM": 60, "landAheadClearM": 15,
+    "turningOutDegS": 0.3,
     "tackMinKn": { "light": 2.5, "normal": 4.5, "lightBelowKn": 8 },
     "sheets": [[45, 12, 0], [50, 12, 0], [70, 30, 50], [90, 40, 100], [120, 80, 100], [150, 100, 100], [180, 100, 100]],
     "strongWindKn": 16, "strongMainEasePct": 8, "rolledJibMaxPct": 75,
@@ -2232,7 +2233,7 @@
       "coneDeg": 35, "coneM": 130, "gateReachedM": 20, "gateFarM": 60, "missConeDeg": 80, "missFarM": 40, "missBehindDeg": 100,
       "stopM": { "buoy": 1.6, "anchor": 5 }, "stopKeepM": { "buoy": 0.8, "anchor": 4 }, "stopSpeedMps": { "buoy": 0.28, "anchor": 0.15 }, "anchorKeepMps": 0.25,
       "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
-      "digLeverPct": -40, "digS": 12, "turnRoomM": 100, "chainSpareM": 2
+      "digLeverPct": -40, "digS": 12, "holdS": 10, "turnRoomM": 100, "chainSpareM": 2
     }
   }
 }

@@ -48,6 +48,13 @@ describe('sailed by the captain’s advice alone', () => {
     expect(r.overpoweredS).toBeLessThanOrEqual(5);
   });
 
+  it.each([16, 20, 22, 25])('in %i kn with less sail she gets through every tack', (ws) => {
+    const r = sail(`?wd=0&ws=${ws}&hdg=60`, 900);
+    expect(r).toMatchObject({ done: true, bumps: 0 });
+    expect(r.ids.tack).toBeGreaterThanOrEqual(2);
+    expect(r.ids.irons).toBeUndefined();
+  });
+
   it('in 25 kn, starting the wrong way', () => {
     expect(sail('?wd=0&ws=25&hdg=200', 1100)).toMatchObject({ done: true, bumps: 0 });
   });
@@ -195,6 +202,16 @@ describe('the rules, one by one', () => {
     const kept = sayUpwind({ headingDeg: 320, speedKn: 1.5, memo: { last: 'irons', side: -1 } });
     expect(kept).toMatchObject({ id: 'irons', act: { rudder: -30 } });
     expect(sayUpwind({ headingDeg: 314, speedKn: 1.5 }).id).not.toBe('irons');
+  });
+
+  it('no irons while she still goes ahead and turns out of the wind', () => {
+    // Wind 25° to port, turning to starboard: away from it.
+    const slow = (boat: Partial<BoatState>) =>
+      advice({ headingDeg: 115, speedKn: 0.9, boat, memo: { last: 'tack' } }).id;
+    expect(slow({ yawRateDegS: 1.5 })).not.toBe('irons');
+    expect(slow({ yawRateDegS: 0.2 })).toBe('irons');
+    expect(slow({ yawRateDegS: -1.5 })).toBe('irons');
+    expect(slow({ yawRateDegS: 1.5, speedMps: -0.1 })).toBe('irons');
   });
 
   it('fallOff: sheets in, and steering only once she moves', () => {
@@ -406,6 +423,18 @@ describe('the rules, one by one', () => {
       id: 'mainOut',
       act: { controls: { ctl_main_furl: 100, ctl_mainsheet: 30 } },
     });
+    // Asked for it, he waits until nearly all of it is out.
+    const rolling = (ctl_main_furl: number, last: string) =>
+      advice({
+        headingDeg: 60,
+        controls: { ctl_main_furl, ctl_jib_furl: 0 },
+        state: engine(30),
+        memo: { last },
+      }).id;
+    expect(rolling(21, 'mainOut')).toBe('mainOut');
+    expect(rolling(91, 'mainOut')).toBe('mainOut');
+    expect(rolling(93, 'mainOut')).toBe('steer');
+    expect(rolling(50, 'steer')).toBe('steer');
     expect(out({ ctl_jib_furl: 0 }).id).toBe('jibOut');
     expect(out({})).toMatchObject({ id: 'leverZero', act: { lever: 0 } });
     expect(out({}, 0)).toMatchObject({ id: 'engineOff', act: { engine: 'stop' } });
@@ -471,6 +500,20 @@ describe('the texts, the switch and the link', () => {
     const steer = advice({ headingDeg: 20 });
     expect(text('easy', 'off', steer)).toBe('Turn 20° to port (left), to 000°.');
     expect(text('easy', 'heading', steer)).toContain('Use the autopilot');
+    const under = (id: AdviceId, params: Record<string, number | string>) =>
+      text('easy', 'heading', {
+        id,
+        act: {},
+        params: { side: 'port', hdg: '090', pct: 30, ...params },
+        urgent: false,
+      });
+    for (const id of ['motorOut', 'motorOn', 'headUp', 'toGate'] as const) {
+      expect(under(id, id === 'headUp' ? { why: 'set' } : {}), id).toMatch(
+        /090°.*\. Use the autopilot's buttons\.$/,
+      );
+    }
+    expect(under('approach', { how: 'ahead' })).toContain('Use the autopilot');
+    expect(under('approach', { how: 'astern' })).toBe('A little astern: she is too fast.');
   });
 
   it('every instruction has its strings', () => {
@@ -487,6 +530,7 @@ describe('the texts, the switch and the link', () => {
         engineOn: ['marina', 'calm', 'narrow', 'park'],
         headUp: ['furl', 'set'],
         stop: ['anchor', 'buoy'],
+        silence: ['digging', 'slipped'],
       };
       const why = (reasons as Record<string, string[]>)[id];
       if (why) for (const w of why) expect(en[`captain.${id}.why.${w}`], id).toBeTruthy();

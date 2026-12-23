@@ -72,10 +72,37 @@ export function chainNeededM(state: AppState): number {
   return scopeNeededM(chainDepthM(state), state.controls.ctl_wind_speed);
 }
 
-/** Whether more chain is needed and she has enough of it for this depth. */
+/**
+ * The chain to let out here, metres: what the rules ask for, but in strong wind no more than she
+ * can let out (the captain stops there too). Null where the water is too deep for her chain even in
+ * a light wind.
+ */
+export function chainAimM(state: AppState): number | null {
+  if (scopeNeededM(chainDepthM(state), 0) > boat.physics.anchor.chainLengthM) return null;
+  return Math.min(chainNeededM(state), boat.captain.maxChainM);
+}
+
+/** Whether more chain is to be let out here. */
 function chainShort(state: AppState): boolean {
+  const aimM = chainAimM(state);
+  return aimM !== null && state.anchor.chainOutM < aimM;
+}
+
+export type ChainCheck =
+  /** `allOut`: the rules ask for more than she can let out, and all of that is out. */
+  | { id: 'enough' | 'allOut' | 'deep'; needM: number }
+  /** `moreAll`: `moreM` more is all she can let out, and still less than the rules ask for. */
+  | { id: 'more' | 'moreAll'; needM: number; moreM: number };
+
+/** What the Anchor section says about the chain (PT-31). */
+export function chainCheck(state: AppState): ChainCheck {
+  const { chainOutM } = state.anchor;
   const needM = chainNeededM(state);
-  return state.anchor.chainOutM < needM && needM <= boat.physics.anchor.chainLengthM;
+  const aimM = chainAimM(state);
+  if (chainOutM >= needM) return { id: 'enough', needM };
+  if (aimM === null) return { id: 'deep', needM };
+  if (chainOutM >= aimM) return { id: 'allOut', needM };
+  return { id: aimM < needM ? 'moreAll' : 'more', needM, moreM: Math.ceil(aimM - chainOutM) };
 }
 
 /** Whether the step is to let chain out, so that half of the lever glows (`glow` from `nextGear`). */
@@ -171,13 +198,25 @@ export function pullGauge(tensionN: number): { zone: PullZone; at: number } {
   return { zone: 'tight', at: holding + 0.03 + (1 - holding - 0.05) * over };
 }
 
-/** The chain on its gauge: how much is out and from where it is enough, as shares of all the chain; `enough` is null where the water is too deep for it. */
-export function chainGauge(state: AppState): { out: number; enough: number | null; needM: number } {
-  const all = boat.physics.anchor.chainLengthM;
-  const needM = Math.ceil(chainNeededM(state));
+/**
+ * The chain on its gauge: how much is out and from where it is enough, as shares of all the chain;
+ * `enough` is null where the water is too deep for it. `all`: the rules ask for more than she can
+ * let out, so `aimM` is all of that.
+ */
+export function chainGauge(state: AppState): {
+  out: number;
+  enough: number | null;
+  aimM: number;
+  all: boolean;
+} {
+  const lengthM = boat.physics.anchor.chainLengthM;
+  const needM = chainNeededM(state);
+  const aim = chainAimM(state);
+  const aimM = Math.ceil(aim ?? needM);
   return {
-    out: Math.min(1, state.anchor.chainOutM / all),
-    enough: needM <= all ? needM / all : null,
-    needM,
+    out: Math.min(1, state.anchor.chainOutM / lengthM),
+    enough: aim === null ? null : aimM / lengthM,
+    aimM,
+    all: aim !== null && aim < needM,
   };
 }

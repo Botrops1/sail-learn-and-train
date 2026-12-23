@@ -1,6 +1,7 @@
-import { chainDepthM } from '../app/harbourGuide';
+import { chainCheck, chainDepthM } from '../app/harbourGuide';
 import type { AppState, Store } from '../app/store';
-import { rollerPoint, scopeNeededM, type WindlassMotion } from '../model/anchor';
+import { rollerPoint, type WindlassMotion } from '../model/anchor';
+import { boat } from '../model/boat';
 import { el } from './dom';
 import { t } from './i18n';
 import { createChainGauge } from './harbourGauges';
@@ -181,18 +182,16 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
           ratio: (eff > 0 ? anchor.chainOutM / eff : 0).toFixed(1),
         }),
       );
-      const needed = scopeNeededM(depth, state.controls.ctl_wind_speed);
-      const enough = anchor.chainOutM >= needed;
+      const chain = chainCheck(state);
       setText(
         check,
-        enough
-          ? t('anchor.enough')
-          : t('anchor.more', {
-              m: Math.ceil(needed - anchor.chainOutM),
-              need: Math.round(needed),
-            }),
+        t(`anchor.${chain.id}`, {
+          m: 'moreM' in chain ? chain.moreM : 0,
+          need: Math.round(chain.needM),
+          all: boat.physics.anchor.chainLengthM,
+        }),
       );
-      check.classList.toggle('is-short', !enough);
+      check.classList.toggle('is-short', chain.id !== 'enough' && chain.id !== 'allOut');
     }
     alarmRow.hidden = !anchor.alarm;
   };

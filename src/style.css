@@ -9412,7 +9412,9 @@ html[data-layout='console'] .captain-bubble {
   width: 224px;
 }
 
-.captain-bubble[data-size='short'] :is(.captain-why, .captain-goal) {
+.captain-bubble[data-size='short']:not([data-why]) .captain-why,
+.captain-bubble[data-size='short'][data-why] .captain-text,
+.captain-bubble[data-size='short'] .captain-goal {
   display: none;
 }
 

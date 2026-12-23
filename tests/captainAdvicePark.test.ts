@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { adviseCaptain, type Advice } from '../src/app/captainAdvice';
 import type { GoalMemo, GoalState } from '../src/app/goal';
-import { type AppState } from '../src/app/store';
+import { reduce, type AppState } from '../src/app/store';
 import { parseUrlState } from '../src/app/urlState';
 import { ANCHOR_STOWED, type AnchorState } from '../src/model/anchor';
 import { adviceText } from '../src/ui/captainBubble';
@@ -41,6 +41,45 @@ describe('parked at anchor by the captain’s advice', () => {
   ])('from behind the headland in the %s, clear of it', (_, start, wd, ws) => {
     const link = `?pl=bay&${start}&${SAILS_SET}&wd=${wd}&ws=${ws}`;
     expectParked(sailToGoal(link, 'bay-anchor', { maxS: 900, readS: 1.5 }));
+  });
+}, 30_000);
+
+describe('parked at anchor, and then the wind rises', () => {
+  const step = (state: AppState, seconds: number, until?: string): AppState => {
+    let s = state;
+    for (let t = 0; t < seconds && s.goal?.advice?.id !== until; t += 0.1) {
+      s = reduce(s, { type: 'step', dt: 0.1 });
+    }
+    return s;
+  };
+  const wind = (state: AppState, kn: number) =>
+    reduce(state, { type: 'setControls', values: { ctl_wind_speed: kn } });
+  const words = (s: AppState) => adviceText(s.goal?.advice as Advice, s);
+
+  it('he says that the anchor slips, then to switch the alarm off, then that she is parked', () => {
+    const link = `${BAY}&wd=-90&ws=12`;
+    let s = sailToGoal(link, 'bay-anchor', { maxS: 800, readS: 1.5 }).state;
+    // In the same wind nothing changes, not even the object.
+    const parked = s.goal;
+    s = step(s, 300);
+    expect(s.goal).toBe(parked);
+
+    // Most of the chain taken in again, then a strong wind.
+    s = reduce(s, { type: 'windlass', motion: 'up' });
+    while (s.anchor.chainOutM > 25) s = step(s, 0.1);
+    s = step(wind(reduce(s, { type: 'windlass', motion: 'off' }), 30), 60, 'dragging');
+    expect(s.anchor).toMatchObject({ dragging: true, alarm: true });
+    expect(s.goal).toMatchObject({ done: true, advice: { id: 'dragging', urgent: true } });
+
+    // Less wind: "it holds" only once it has held for 10 s.
+    s = step(wind(s, 5), 60, 'silence');
+    expect(s.goal?.memo.heldS).toBe(10);
+    expect(words(s)).toEqual({
+      text: 'It holds. Switch the anchor alarm off.',
+      why: 'The anchor slipped, and now it holds again.',
+    });
+    s = step(reduce(s, { type: 'silenceAnchorAlarm' }), 1);
+    expect(s.goal).toMatchObject({ done: true, advice: { id: 'parked' } });
   });
 }, 30_000);
 
@@ -102,7 +141,7 @@ describe('the parking rules, one by one', () => {
     expect(far.act.steer).toBeCloseTo(270, 5);
     expect(say({ memo, boat: { eastM: -1430 } }).act.lever).toBe(20);
     const glide = say({ memo, boat: { eastM: -1430, speedMps: 1.5 } });
-    expect(text(glide).text).toBe('Steer 270°, lever to the middle.');
+    expect(text(glide).text).toMatch(/^Steer 270°, lever to the middle\./);
   });
 
   it('the approach: slower the nearer she is', () => {

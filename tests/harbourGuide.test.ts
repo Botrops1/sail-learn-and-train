@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chainCheck,
   chainGauge,
   chainOutNext,
   linesHere,
@@ -63,13 +64,16 @@ describe('harbour card: the next step glows (PHASE_CONSOLE_SPEC 15.3)', () => {
     expect(nextGear(reduce(sea, { type: 'setFenders', out: true }))).toEqual(['fenders']);
   });
 
+  const anchored = (chainM: number, ws: number) =>
+    parseUrlState(
+      `?wd=90&ws=${ws}&pl=bay&pe=-1640.0&pn=0.0&hdg=90&an=${chainM}&ax=-1606.0,0.0&as=1&m=harbour`,
+    );
+
   it('PT-31 the anchor glows until enough chain is out, but not while the chain comes in', () => {
-    const at = (chainM: number) =>
-      parseUrlState(
-        `?wd=90&ws=8&pl=bay&pe=-1640.0&pn=0.0&hdg=90&an=${chainM}&ax=-1606.0,0.0&as=1&m=harbour`,
-      );
+    const at = (chainM: number) => anchored(chainM, 8);
     const short = at(10);
-    const { needM, enough, out } = chainGauge(short);
+    const { aimM: needM, enough, out, all } = chainGauge(short);
+    expect(all).toBe(false);
     expect(needM).toBeGreaterThanOrEqual(3 * boat.dimensions.loa);
     expect(enough).toBeCloseTo(needM / boat.physics.anchor.chainLengthM);
     expect(out).toBeCloseTo(10 / boat.physics.anchor.chainLengthM);
@@ -77,6 +81,22 @@ describe('harbour card: the next step glows (PHASE_CONSOLE_SPEC 15.3)', () => {
     expect(chainOutNext(short, nextGear(short))).toBe(true);
     expect(nextGear(short, { ...NO_MEMO, heaving: true })).toEqual([]);
     expect(nextGear(at(needM + 1))).toEqual([]);
+    expect(chainCheck(short)).toMatchObject({ id: 'more', moreM: needM - 10 });
+    expect(chainCheck(at(needM + 1)).id).toBe('enough');
+  });
+
+  it('in strong wind no more chain is asked for than the captain has let out', () => {
+    const max = boat.captain.maxChainM;
+    const short = anchored(40, 25);
+    const { needM } = chainCheck(short);
+    expect(needM).toBeGreaterThan(boat.physics.anchor.chainLengthM);
+    expect(chainCheck(short)).toMatchObject({ id: 'moreAll', moreM: max - 40 });
+    expect(nextGear(short)).toEqual(['anchor']);
+    expect(chainGauge(short)).toMatchObject({ aimM: max, all: true });
+    const out = anchored(max, 25);
+    expect(chainCheck(out).id).toBe('allOut');
+    expect(nextGear(out)).toEqual([]);
+    expect(chainGauge(out).out).toBeGreaterThanOrEqual(chainGauge(out).enough as number);
   });
 
   it('where the water is too deep for the chain the gauge says so and the lever does not glow', () => {
@@ -86,6 +106,7 @@ describe('harbour card: the next step glows (PHASE_CONSOLE_SPEC 15.3)', () => {
       anchor: { ...sea.anchor, phase: 'hanging', chainOutM: 20, alarm: true },
     };
     expect(chainGauge(down).enough).toBeNull();
+    expect(chainCheck(down).id).toBe('deep');
     expect(nextGear(down)).toEqual(['anchor']);
     expect(chainOutNext(down, nextGear(down))).toBe(false);
   });

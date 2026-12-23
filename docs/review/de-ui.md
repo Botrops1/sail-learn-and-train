@@ -636,7 +636,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.dragging | The anchor is slipping. Wait a moment. | Der Anker schleift. Warten Sie einen Moment. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Schleift er weiter, holen Sie ihn auf und versuchen Sie es an einer anderen Stelle. |
 | captain.silence | It holds. Switch the anchor alarm off. | Er hält. Schalten Sie den Ankeralarm aus. |
-| captain.silence.why | It rang while the anchor was digging in. | Er ging los, während sich der Anker eingrub. |
+| captain.silence.why.digging | It rang while the anchor was digging in. | Er ging los, während sich der Anker eingrub. |
+| captain.silence.why.slipped | The anchor slipped, and now it holds again. | Der Anker ist gerutscht und hält jetzt wieder. |
 | captain.parked.anchor | Parked! She lies safely at anchor. | Geschafft! Sie liegt sicher vor Anker. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Geschafft! Sie hängt an der Boje. |
 | captain.parked.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
@@ -1323,9 +1324,13 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | Am Bug: Die Ankerwinsch gibt die Ankerkette aus und holt sie ein. Halten Sie eine Taste; lassen Sie los, um zu stoppen. |
 | anchor.enough | Enough chain for the rules. | Genug Kette für die Regeln. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Lassen Sie {m} m mehr aus (die Regeln verlangen {need} m). |
+| anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Lassen Sie {m} m mehr aus: die ganze Kette (die Regeln verlangen {need} m). |
+| anchor.allOut | All her chain is out (the rules ask for {need} m). | Die ganze Kette ist draußen (die Regeln verlangen {need} m). |
+| anchor.deep | Too deep here: the rules ask for {need} m of chain, she carries {all} m. | Hier ist es zu tief: Die Regeln verlangen {need} m Kette, an Bord sind {all} m. |
 | anchor.alarm | Anchor alarm: the anchor is dragging. | Ankeralarm: Der Anker schleift. |
 | anchor.silence | OK | OK |
 | anchor.enoughAt | enough at {m} m | genug ab {m} m |
+| anchor.allAt | all the chain: {m} m | ganze Kette: {m} m |
 | anchor.tooDeep | too deep here | hier zu tief |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Zum Ankern: In den Wind drehen und stoppen, die Kette auslaufen lassen, während das Boot zurücksetzt, bis die Prüfung „genug“ meldet (Vorlauf: ausgelaufene Kette zur Tiefe; mindestens 4 × die Tiefe plus die Höhe des Beschlags oder 3 Bootslängen, je nachdem, was größer ist), dann einige Sekunden sanft achtern (ein Drittel) geben, damit der Anker sich eingräbt. Sand und Schlick halten gut, Seegras und Fels schlecht. |
 | exercise.bar.aria | Controls for this step | Bedienung für diesen Schritt |
