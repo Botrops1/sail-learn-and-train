@@ -546,12 +546,68 @@
 | goal.distance.m | {m} m | {m} м |
 | goal.onMap | Choose on the map | Выбрать на карте |
 | goal.showWay | Show the way | Показывать путь |
+| goal.captain | Advice from the captain | Советы капитана |
 | goal.stop | Stop sailing there | Больше не идти туда |
 | goal.status.none | No goal yet. | Цели пока нет. |
 | goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | На пути суша. Пунктир пока не умеет её обходить: дойдите до места, откуда цель видна, или выберите другую. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: осталось {distance}. Поворотов через ветер по пути: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: осталось {distance}. |
 | goal.status.done | You are there: {name}. | Вы на месте: {name}. |
+| captain.label | The captain says | Капитан говорит |
+| captain.side.port | port (left) | влево (на левый борт) |
+| captain.side.starboard | starboard (right) | вправо (на правый борт) |
+| captain.arrived | You are there. Well done! | Вы на месте. Отлично! |
+| captain.arrived.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
+| captain.noWay | I see no way there. | Я не вижу туда пути. |
+| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Между нами и целью суша. Выберите другую цель или дойдите до места, откуда она видна. |
+| captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Поверните штурвал {side} и держите. Потравите оба шкота. |
+| captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Яхта остановилась носом к ветру. Пока её сносит назад, руль отворачивает её от ветра. |
+| captain.fallOff | Pull the sheets in again and let her gain speed. | Снова выберите шкоты и дайте яхте набрать ход. |
+| captain.fallOff.why | She is out of the wind's eye. The rudder needs speed to work. | Нос ушёл от ветра. Рулю нужен ход, чтобы работать. |
+| captain.steerLand | Turn {deg}° to {side} now, to {hdg}°. | Сейчас поверните на {deg}° {side}, на курс {hdg}°. |
+| captain.steerLand.why | Land or a rock is ahead. | Впереди берег или камень. |
+| captain.reefMain | Roll some of the mainsail away. | Закрутите часть грота. |
+| captain.reefMain.why | It blows hard: with less sail she leans less and is easier to steer. | Дует сильно: с меньшими парусами яхта меньше кренится и легче слушается руля. |
+| captain.easeJibToRoll | Let the jib sheet right out. | Полностью потравите стаксель-шкот. |
+| captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Парус, полный ветра, закрутить нельзя. |
+| captain.reefJib | Now roll part of the jib away. | Теперь закрутите часть стакселя. |
+| captain.reefJib.why | Both sails smaller keeps her in balance. | Когда уменьшены оба паруса, яхта остаётся в равновесии. |
+| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Выберите гика-шкот. Скоро поворот фордевинд. |
+| captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Гик перейдёт на другой борт. С выбранным шкотом он сдвинется совсем немного. |
+| captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Поворот фордевинд: проведите корму через ветер, {side}, на курс {hdg}°. |
+| captain.gybe.why | The goal is on the other side of the wind. | Цель по другую сторону от ветра. |
+| captain.tack | Tack: turn the bow through the wind, {side}, to {hdg}°. | Поворот оверштаг: проведите нос через ветер, {side}, на курс {hdg}°. |
+| captain.tack.why | We zigzag towards the wind. The jib crosses by itself. | Мы идём против ветра зигзагом. Стаксель переходит сам. |
+| captain.gainSpeed | Turn a little away from the wind first. | Сначала немного отвернитесь от ветра. |
+| captain.gainSpeed.why | Too slow to tack: she would stop halfway. | Ход слишком мал для поворота: яхта остановилась бы на полпути. |
+| captain.steer | Turn {deg}° to {side}, to {hdg}°. | Поверните на {deg}° {side}, на курс {hdg}°. |
+| captain.steer.why | That is the way along the dotted line. | Это путь вдоль пунктира. |
+| captain.meet | Bring the wheel back to the middle. | Верните штурвал в среднее положение. |
+| captain.meet.why | She keeps turning for a moment. | Яхта ещё немного продолжает поворачивать. |
+| captain.mainOut | Roll the mainsail out. | Раскрутите грот. |
+| captain.mainOut.why | We need sail to move. | Без парусов мы не пойдём. |
+| captain.jibOut | Roll the jib out. | Раскрутите стаксель. |
+| captain.jibOut.why | Both sails together pull best. | Лучше всего тянут оба паруса вместе. |
+| captain.easeMain | Let the main sheet out. | Потравите гика-шкот. |
+| captain.easeMain.why | The wind comes from further back now. | Теперь ветер дует больше сзади. |
+| captain.trimMain | Pull the main sheet in. | Выберите гика-шкот. |
+| captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Чем круче к ветру мы идём, тем более плоским должен быть парус. |
+| captain.easeJib | Let the jib sheet out. | Потравите стаксель-шкот. |
+| captain.easeJib.why | The jib should just stop flapping, no tighter. | Стаксель должен только перестать полоскать, не туже. |
+| captain.trimJib | Pull the jib sheet in. | Выберите стаксель-шкот. |
+| captain.trimJib.why | A loose jib flaps and does not pull. | Свободный стаксель полощет и не тянет. |
+| captain.good | Good. Hold this course. | Хорошо. Держите этот курс. |
+| captain.good.tack | Next: tack in about {min} min. | Дальше: поворот оверштаг примерно через {min} мин. |
+| captain.good.gybe | Next: gybe in about {min} min. | Дальше: поворот фордевинд примерно через {min} мин. |
+| captain.good.turn | Next: a small turn in about {min} min. | Дальше: небольшой поворот примерно через {min} мин. |
+| captain.good.goal | Straight to the goal, about {min} min. | Прямо к цели, около {min} мин. |
+| captain.good.soon.tack | We tack in a moment. | Сейчас будет поворот оверштаг. |
+| captain.good.soon.gybe | We gybe in a moment. | Сейчас будет поворот фордевинд. |
+| captain.good.soon.turn | A small turn in a moment. | Сейчас небольшой поворот. |
+| captain.good.soon.goal | Almost there. | Почти на месте. |
+| captain.setOut |  Set it to about {pct} % out. |  Раскрутка — около {pct} %. |
+| captain.setSheet |  Set it to about {pct} %. |  Поставьте примерно на {pct} %. |
+| captain.byAutopilot |  Use the autopilot's buttons. |  Используйте кнопки авторулевого. |
 | map.goal.pick | Sail here… | Идти сюда… |
 | map.goal.hint | Tap the water where you want to go. | Нажмите на воду там, куда хотите прийти. |
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Слишком близко к берегу, камню или краю карты. Нажмите на открытую воду. |

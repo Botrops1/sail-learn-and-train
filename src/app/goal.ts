@@ -10,6 +10,7 @@ import {
   type LegKind,
   type Point,
 } from '../model/route';
+import { adviseCaptain, type Advice } from './captainAdvice';
 import type { AppState } from './store';
 
 export type { GoalKind } from '../model/route';
@@ -34,7 +35,7 @@ export interface GoalLeg {
   kind: LegKind;
   way: number;
 }
-/** What the captain remembers between two steps (M131 to M133; here always the empty memo). */
+/** What the captain remembers between two steps: the last advice, and the side to turn in irons. */
 export interface GoalMemo {
   last: string | null;
   side: 1 | -1;
@@ -68,6 +69,8 @@ export interface GoalState {
   replans: number;
   done: boolean;
   memo: GoalMemo;
+  /** What the captain says now (`captainAdvice.ts`); null only while the goal is being made. */
+  advice: Advice | null;
 }
 
 const EMPTY_MEMO: GoalMemo = {
@@ -102,9 +105,11 @@ const findWay = (from: Point, to: Point): Point[] =>
 const headingTack = (s: AppState, windDeg: number): -1 | 0 | 1 =>
   s.boat.speedMps > 1 ? (Math.sign(wrap180(windDeg - s.boat.headingDeg)) as -1 | 0 | 1) : 0;
 
+const withAdvice = (s: AppState, g: GoalState): GoalState => ({ ...g, ...adviseCaptain(s, g) });
+
 export function newGoal(s: AppState, target: GoalTarget): GoalState {
   const windDeg = wrap360(s.wind.dirDeg);
-  return replan(s, {
+  const planned = replan(s, {
     target,
     way: [],
     legs: [],
@@ -118,7 +123,9 @@ export function newGoal(s: AppState, target: GoalTarget): GoalState {
     replans: 0,
     done: distance(at(s), [target.eastM, target.northM]) < boat.captain.arriveM,
     memo: EMPTY_MEMO,
+    advice: null,
   });
+  return withAdvice(s, planned);
 }
 
 /** The legs from where she is now, in the goal's wind; the corners stay while the next is in reach. */
@@ -150,11 +157,16 @@ function onLeg(here: Point, l: GoalLeg): { along: number; cross: number; length:
   };
 }
 
-/** `s.goal` advanced by the time between the two states (PHASE_GOAL_SPEC 6.3, steps 1 to 7). */
+/** `s.goal` advanced by the time between the two states, with the captain's advice (PHASE_GOAL_SPEC 4.4). */
 export function stepGoal(prev: AppState, s: AppState): GoalState | null {
   const before = s.goal;
   const dt = s.rig.timeS - prev.rig.timeS;
   if (before === null || before.done || !(dt > 0)) return before;
+  return withAdvice(s, stepWay(s, before, dt));
+}
+
+/** The way, `dt` seconds on (PHASE_GOAL_SPEC 6.3, steps 1 to 7). */
+function stepWay(s: AppState, before: GoalState, dt: number): GoalState {
   const C = boat.captain;
   // 1. The wind, smoothed.
   const a = Math.min(1, dt / C.windLagS);

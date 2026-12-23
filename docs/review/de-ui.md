@@ -546,12 +546,68 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | goal.distance.m | {m} m | {m} m |
 | goal.onMap | Choose on the map | Auf der Karte wählen |
 | goal.showWay | Show the way | Den Weg zeigen |
+| goal.captain | Advice from the captain | Ratschläge vom Kapitän |
 | goal.stop | Stop sailing there | Nicht mehr dorthin segeln |
 | goal.status.none | No goal yet. | Noch kein Ziel. |
 | goal.status.noWay | Land is in the way. The dotted line cannot go round it yet: sail to where you can see the goal, or choose another. | Land ist im Weg. Die gepunktete Linie kann noch nicht darum herum führen: Segeln Sie dorthin, wo Sie das Ziel sehen können, oder wählen Sie ein anderes. |
 | goal.status.sail | {name}: {distance} to go. Turns through the wind on the way: {turns}. | {name}: noch {distance}. Drehungen durch den Wind auf dem Weg: {turns}. |
 | goal.status.straight | {name}: {distance} to go. | {name}: noch {distance}. |
 | goal.status.done | You are there: {name}. | Sie sind da: {name}. |
+| captain.label | The captain says | Der Kapitän sagt |
+| captain.side.port | port (left) | Backbord (links) |
+| captain.side.starboard | starboard (right) | Steuerbord (rechts) |
+| captain.arrived | You are there. Well done! | Sie sind da. Gut gemacht! |
+| captain.arrived.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
+| captain.noWay | I see no way there. | Ich sehe keinen Weg dorthin. |
+| captain.noWay.why | Land is in between. Choose another goal, or sail to where you can see it. | Dazwischen liegt Land. Wählen Sie ein anderes Ziel oder segeln Sie dorthin, wo Sie es sehen können. |
+| captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drehen Sie das Steuerrad nach {side} und halten Sie es dort. Fieren Sie beide Schoten. |
+| captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Sie steht mit dem Bug im Wind. Während sie rückwärts treibt, dreht das Ruder sie vom Wind weg. |
+| captain.fallOff | Pull the sheets in again and let her gain speed. | Holen Sie die Schoten wieder dicht und lassen Sie sie Fahrt aufnehmen. |
+| captain.fallOff.why | She is out of the wind's eye. The rudder needs speed to work. | Der Bug ist aus dem Wind. Das Ruder braucht Fahrt, um zu wirken. |
+| captain.steerLand | Turn {deg}° to {side} now, to {hdg}°. | Drehen Sie jetzt {deg}° nach {side}, auf {hdg}°. |
+| captain.steerLand.why | Land or a rock is ahead. | Voraus ist Land oder ein Felsen. |
+| captain.reefMain | Roll some of the mainsail away. | Rollen Sie einen Teil des Großsegels weg. |
+| captain.reefMain.why | It blows hard: with less sail she leans less and is easier to steer. | Es weht stark: Mit weniger Segel krängt sie weniger und lässt sich leichter steuern. |
+| captain.easeJibToRoll | Let the jib sheet right out. | Fieren Sie die Fockschot ganz. |
+| captain.easeJibToRoll.why | A sail full of wind cannot be rolled up. | Ein Segel voller Wind lässt sich nicht einrollen. |
+| captain.reefJib | Now roll part of the jib away. | Rollen Sie jetzt einen Teil der Fock weg. |
+| captain.reefJib.why | Both sails smaller keeps her in balance. | Sind beide Segel kleiner, bleibt sie im Gleichgewicht. |
+| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Holen Sie die Großschot dicht. Gleich halsen wir. |
+| captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Der Baum wird herüberschwingen. Mit dichter Schot bewegt er sich nur wenig. |
+| captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Halse: Drehen Sie das Heck durch den Wind, nach {side}, auf {hdg}°. |
+| captain.gybe.why | The goal is on the other side of the wind. | Das Ziel liegt auf der anderen Seite des Windes. |
+| captain.tack | Tack: turn the bow through the wind, {side}, to {hdg}°. | Wende: Drehen Sie den Bug durch den Wind, nach {side}, auf {hdg}°. |
+| captain.tack.why | We zigzag towards the wind. The jib crosses by itself. | Wir kreuzen im Zickzack gegen den Wind. Die Fock geht von selbst herüber. |
+| captain.gainSpeed | Turn a little away from the wind first. | Drehen Sie zuerst ein wenig vom Wind weg. |
+| captain.gainSpeed.why | Too slow to tack: she would stop halfway. | Zu langsam für eine Wende: Sie würde auf halbem Weg stehen bleiben. |
+| captain.steer | Turn {deg}° to {side}, to {hdg}°. | Drehen Sie {deg}° nach {side}, auf {hdg}°. |
+| captain.steer.why | That is the way along the dotted line. | Das ist der Weg entlang der gepunkteten Linie. |
+| captain.meet | Bring the wheel back to the middle. | Drehen Sie das Steuerrad zurück in die Mitte. |
+| captain.meet.why | She keeps turning for a moment. | Sie dreht noch einen Moment weiter. |
+| captain.mainOut | Roll the mainsail out. | Rollen Sie das Großsegel aus. |
+| captain.mainOut.why | We need sail to move. | Ohne Segel kommen wir nicht voran. |
+| captain.jibOut | Roll the jib out. | Rollen Sie die Fock aus. |
+| captain.jibOut.why | Both sails together pull best. | Beide Segel zusammen ziehen am besten. |
+| captain.easeMain | Let the main sheet out. | Fieren Sie die Großschot. |
+| captain.easeMain.why | The wind comes from further back now. | Der Wind kommt jetzt weiter von hinten. |
+| captain.trimMain | Pull the main sheet in. | Holen Sie die Großschot dicht. |
+| captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Je näher am Wind wir segeln, desto flacher das Segel. |
+| captain.easeJib | Let the jib sheet out. | Fieren Sie die Fockschot. |
+| captain.easeJib.why | The jib should just stop flapping, no tighter. | Die Fock soll gerade aufhören zu flattern, nicht dichter. |
+| captain.trimJib | Pull the jib sheet in. | Holen Sie die Fockschot dicht. |
+| captain.trimJib.why | A loose jib flaps and does not pull. | Eine lose Fock flattert und zieht nicht. |
+| captain.good | Good. Hold this course. | Gut. Halten Sie diesen Kurs. |
+| captain.good.tack | Next: tack in about {min} min. | Als Nächstes: Wende in etwa {min} min. |
+| captain.good.gybe | Next: gybe in about {min} min. | Als Nächstes: Halse in etwa {min} min. |
+| captain.good.turn | Next: a small turn in about {min} min. | Als Nächstes: eine kleine Drehung in etwa {min} min. |
+| captain.good.goal | Straight to the goal, about {min} min. | Geradeaus zum Ziel, etwa {min} min. |
+| captain.good.soon.tack | We tack in a moment. | Gleich wenden wir. |
+| captain.good.soon.gybe | We gybe in a moment. | Gleich halsen wir. |
+| captain.good.soon.turn | A small turn in a moment. | Gleich kommt eine kleine Drehung. |
+| captain.good.soon.goal | Almost there. | Fast da. |
+| captain.setOut |  Set it to about {pct} % out. |  Etwa {pct} % ausgerollt lassen. |
+| captain.setSheet |  Set it to about {pct} %. |  Stellen Sie sie auf etwa {pct} %. |
+| captain.byAutopilot |  Use the autopilot's buttons. |  Benutzen Sie die Knöpfe des Autopiloten. |
 | map.goal.pick | Sail here… | Hierhin segeln… |
 | map.goal.hint | Tap the water where you want to go. | Tippen Sie auf das Wasser, wohin Sie wollen. |
 | map.goal.land | Too close to land, a rock or the edge of the map. Tap open water. | Zu nah an Land, einem Felsen oder dem Kartenrand. Tippen Sie auf offenes Wasser. |

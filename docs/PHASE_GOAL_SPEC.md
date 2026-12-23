@@ -10,6 +10,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
 - If a band fails: read 3.4 first, then tune only keys marked **tunable** and report before and after values in the PR. Never widen a band.
 - **Text is data.** The English strings are final. German, Norwegian and Russian are AI drafts the builder writes (`textStatus: "draft"`); run `npm run review-doc -- de`, `-- no` and `-- ru` after changing them.
 - **Without a goal nothing changes.** `state.goal` is `null` unless the learner or a link sets one; every exercise, old link and test then behaves as before.
+- **No work for upright phones** (owner, 2026-12-23, while M131 was built: "this kind of exercise is only for desktop mode or landscape tablets and foldable"). Sailing to a goal is made for and checked on the console layout: a computer, a landscape tablet, an unfolded foldable. Where a section below says "phone" for a scene, a live check or the checklist, use a landscape tablet with touch; do not adjust anything for the stacked layout. What M130 and M131 already do there stays.
 - Write decisions back as "decided in the M<N> PR" in your section.
 
 ## 1. Goal and scope
@@ -606,6 +607,14 @@ Scenes (phone and wide): `captain-tack` `?wd=0&ws=12&hdg=50&go=sea`; `captain-he
 
 `grep -n "BLOCKING" -r src tests` (the constant moves or is exported). Checks that count the buttons over the 3D view: `grep -n "view.*button" scripts/a11y-audit.mjs scripts/shots-m*.mjs`; without a goal the bubble is `hidden`, so none should change. `tests/languages.test.ts`: the new keys in all four languages, same order.
 
+### 7.9a Decided in the M131 PR (recommended; merging accepts it)
+
+- **Checked on the computer, a landscape tablet and a foldable, not on an upright phone** (owner, section 0). The scenes and live checks of 7.8 run there.
+- **The bubble makes room for itself.** Buttons, alerts and long texts can take the middle of the view. So a docked bubble that finds no free place in the middle tries the left and the right side; if that fails it gets narrower (224 px), then shows the instruction alone. Only when nothing fits (a very small phone with the sheet at half height) does it stand at the top, under the buttons, which still work.
+- **It does not dance with the alerts** (review of the PR): it leaves a place at once when something is in the way, but takes another kind of place or a larger size only when that has been free for 4 s (`RETURN_MS`). Another camera or a tap on the bubble chooses afresh.
+- **The debug panel** (`debug=1`) does not count as blocked; it covers most of a phone's view.
+- **"Set it to about … % out"** has no pronoun in German and Norwegian, because the mainsail and the jib differ in gender.
+
 ### 7.10 Done when / not in this milestone
 
 Done when 7.7, 7.8 and `npm run check` pass and the phone checklist works. Not here: the engine, land between boat and goal, parking, outlines on the controls, a voice, doing it for the learner.
@@ -837,6 +846,7 @@ The owner sails one goal in each area by the captain's advice alone and says in 
 8. The captain uses the engine for leaving a marina, in narrow water, in a calm and for parking.
 9. The Hanse 508 in both areas; the dinghy later.
 10. Two parts: A (M130–M133, this file), B (M134 a berth in calm weather, M135 in wind), planned with `/plan goal b`.
+11. Not for upright phones (2026-12-23, while M131 was built): see section 0.
 
 **Planning choices (recommended; merging accepts them)**
 
