@@ -281,8 +281,9 @@ describe('parking', () => {
     s = moved(s, corner);
     expect(goalOf(s).leg).toBe(1);
     // In the open again: straight to the gate.
-    s = moved(moved(s, [-1250, 0]), [-1250, 0], 2.1);
-    expect(goalOf(s).legs).toHaveLength(2);
+    s = moved(s, [-1250, 0], 2.1);
+    expect(goalOf(s).legs.length - goalOf(s).leg).toBe(2);
+    expect(goalOf(s).advice?.id).toBe('engineOn');
   });
 
   it('a wind that dies while she parks does not send her sailing by another plan', () => {

@@ -1328,6 +1328,10 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](../PHASE_REAL_AREA_SPEC.md
 - [ ] Map edge: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&cam=map — the map's edge is a dashed red line.
 - [ ] Whole area: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — sail freely from Trogir to the Split channel: land, depth, buoys and the maps all agree. Reply on the PR to sign off the real area.
 
+## Sail to a goal, part A
+
+Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](../PHASE_GOAL_SPEC.md)). From M131 on not for a phone (owner, 2026-12-23): the unfolded foldable, a tablet held sideways or a computer.
+
 #### M130: A goal and the dotted line
 
 - [ ] Against the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — yellow dots on the water ahead of the bow: turn the view with a finger to look past her bow, or see the whole zigzag on the mini-map. Open the Mode tab: Sail to says how far it is and how many turns.
@@ -1349,3 +1353,12 @@ Real waters: Trogir and Split ([PHASE_REAL_AREA_SPEC](../PHASE_REAL_AREA_SPEC.md
 - [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Drag the view round: the bubble follows him.
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the same advice without per cent.
 - [ ] Off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&ca=0 — no bubble; Sail to has the switch Advice from the captain.
+
+#### M132: Round land and shallows
+
+- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — he says: let go of the lines (Harbour gear, at the right edge), motor out between the piers, fenders in, sails out, engine off. Follow him to open water (about 7 minutes; time ×4 helps).
+- [ ] The way on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam&cam=map — tap Zoom out until you see it all: the dotted line goes round the land to Šolta.
+- [ ] Round a headland: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&wd=120&ws=12&go=split — the line leaves the bay and turns to Split without touching land.
+- [ ] No wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=2&hdg=50&go=sea — he asks for the engine and for the sails away.
+- [ ] Harbour gear open: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — on the unfolded foldable tap Harbour gear at the right edge: the bubble makes room and covers no button.
+- [ ] The wind on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=map — the box with the true wind stands at the right, no longer behind the menu.

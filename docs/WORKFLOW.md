@@ -92,20 +92,11 @@ Usage: cloud sessions share your plan's limits with normal chat (and with your o
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M131) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M132) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
 Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). **Not for a phone** (your decision of 2026-12-23): open these links on the unfolded foldable, a tablet held sideways or a computer, unless a line says otherwise. `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
-
-#### M132: Round land and shallows
-
-- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — he says: let go of the lines (Harbour gear, at the right edge), motor out between the piers, fenders in, sails out, engine off. Follow him to open water (about 7 minutes; time ×4 helps).
-- [ ] The way on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam&cam=map — tap Zoom out until you see it all: the dotted line goes round the land to Šolta.
-- [ ] Round a headland: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&wd=120&ws=12&go=split — the line leaves the bay and turns to Split without touching land.
-- [ ] No wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=2&hdg=50&go=sea — he asks for the engine and for the sails away.
-- [ ] Harbour gear open: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — on the unfolded foldable tap Harbour gear at the right edge: the bubble makes room and covers no button.
-- [ ] The wind on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=map — the box with the true wind stands at the right, no longer behind the menu.
 
 #### M133: Parking at anchor or on a buoy
 
