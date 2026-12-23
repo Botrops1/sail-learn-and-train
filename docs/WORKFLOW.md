@@ -92,22 +92,11 @@ Usage: cloud sessions share your plan's limits with normal chat (and with your o
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M129) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M130) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
-Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). Check on the phone unless a line says otherwise. `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
-
-#### M130: A goal and the dotted line
-
-- [ ] Against the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — yellow dots on the water ahead of the bow: turn the view with a finger to look past her bow, or see the whole zigzag on the mini-map. Open the Mode tab: Sail to says how far it is and how many turns.
-- [ ] With the wind from the side: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=90&ws=12&hdg=10&go=sea — one straight dotted line to the flag.
-- [ ] Choose from the list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50 — Mode tab, Sail to: tap Out at sea, south-east. The flag and the line appear; Stop sailing there takes them away.
-- [ ] Choose on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&cam=map — tap Zoom out three times, Sail here…, then the water: the goal stands there. Slide the map with one finger; Back to the boat brings her back.
-- [ ] Too close to land: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&cam=map — tap Zoom out three times, Sail here…, then the land: it says to tap open water.
-- [ ] Turn the wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — in Conditions turn the wind by about 40°: after about half a minute the line is drawn again.
-- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the flag, but no dotted line until you tick Show the way.
-- [ ] On a computer: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=-420&pn=-140&hdg=250&go=saldun — Sail to in the menu opens the list with the Trogir goals.
+Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). **Not for a phone** (your decision of 2026-12-23): open these links on the unfolded foldable, a tablet held sideways or a computer, unless a line says otherwise. `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
 
 #### M131: The captain's advice
 
@@ -118,18 +107,21 @@ Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOA
 - [ ] At the wheel: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=helm — the bubble stands at the top, and covers no button.
 - [ ] Fold it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — tap the bubble: only the instruction stays; tap again. Turn the view with a finger: the bubble follows him.
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=0&ws=12&hdg=50&go=sea — the same advice without per cent.
+- [ ] Harbour gear open: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=sea — tap Harbour gear at the right edge: the bubble makes room and covers no button.
+- [ ] The map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=map — the box with the true wind stands at the right, no longer behind the menu; the bubble is at the top.
 - [ ] Off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&ca=0 — no bubble; Sail to has the switch Advice from the captain.
+- [ ] On the phone or the closed foldable: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea — no bubble. Mode tab: Sail to says which screens it needs, and Stop sailing there. Unfold: the bubble and the list are back.
 
 #### M132: Round land and shallows
 
-- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — he says: let go of the lines, motor out between the piers, fenders in, sails out, engine off. Follow him to open water (about 7 minutes; time ×4 helps).
+- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — he says: let go of the lines (Harbour gear, at the right edge), motor out between the piers, fenders in, sails out, engine off. Follow him to open water (about 7 minutes; time ×4 helps).
 - [ ] The way on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam&cam=map — tap Zoom out until you see it all: the dotted line goes round the land to Šolta.
 - [ ] Round a headland: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&wd=120&ws=12&go=split — the line leaves the bay and turns to Split without touching land.
 - [ ] No wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=2&hdg=50&go=sea — he asks for the engine and for the sails away.
 
 #### M133: Parking at anchor or on a buoy
 
-- [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-anchor — follow him: engine, sails away, slowly against the wind, stop, chain out, astern, Parked! (about 9 minutes; time ×4 helps).
+- [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-anchor — follow him: engine, sails away, slowly against the wind, stop, chain out (Harbour gear, at the right edge), astern, Parked! (about 9 minutes; time ×4 helps).
 - [ ] Buoy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-buoy — the same up to the buoy: stop with the bow over it and pick it up.
 - [ ] A real bay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=300&pn=-1300&hdg=180&bs=3&eng=0&mf=100&jf=100&wd=90&ws=10&go=saldun — anchor in Saldun bay in the same way.
-- [ ] Sign-off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=10&hdg=50&go=bay-anchor — sail there and park by his advice alone, at any time speed. Reply on the PR what was unclear, or that part A is good.
+- [ ] Sign-off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=10&hdg=50&go=bay-anchor — sail there and park by his advice alone, at any time speed, on the foldable or a computer. Reply on the PR what was unclear, or that part A is good.

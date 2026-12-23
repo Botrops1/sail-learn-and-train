@@ -7,7 +7,8 @@
 // Options (environment variables):
 //   SHOTS_ONLY=m10       only the scenes and live checks of these milestones (comma list; a merged
 //                        milestone, e.g. m7, runs its group, m6)
-//   SHOTS_SIZES=phone    scenes at phone size only (CI); live checks and tap checks unchanged
+//   SHOTS_SIZES=phone    each scene at one size (CI): phone size, or the scene's own `ciSize` for a
+//                        screen that is not for a phone; live checks and tap checks unchanged
 //   SHOTS_SCENE=<text>   only the scenes whose name contains <text>
 //   SHOTS_ONLY_LIVE=1    only the live checks;  SHOTS_ONLY_SMALL=1  only the small-parts taps
 //   SHOTS_NO_SCENES=1    no scenes;  SHOTS_KEEP=1  keep the files already in the folder
@@ -869,11 +870,13 @@ const SKIP = (process.env.SHOTS_SKIP ?? '')
   .map((m) => m.trim().toLowerCase())
   .filter(Boolean)
   .map(groupOf);
-/** SHOTS_SIZES=phone: scenes at phone size only (CI). */
 // SHOTS_SHARD=1/2: every 2nd scene starting with the 1st (CI splits the scenes in two parts).
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.SHOTS_SHARD ?? '');
 const inShard = (index) => !SHARD || index % Number(SHARD[2]) === Number(SHARD[1]) - 1;
-const SCENE_VIEWPORTS = process.env.SHOTS_SIZES === 'phone' ? [VIEWPORTS[0]] : VIEWPORTS;
+/** SHOTS_SIZES=phone (CI): each scene at one size, the phone's or its own `ciSize`. */
+const ONE_SIZE = process.env.SHOTS_SIZES === 'phone';
+const atSceneSize = (scene, viewport) =>
+  !ONE_SIZE || viewport.name === (scene.ciSize ?? VIEWPORTS[0].name);
 
 /**
  * Live checks on one page, no reload (M0–M4a): layout follows resizes; camera buttons and
@@ -970,8 +973,9 @@ async function liveGeneralChecks() {
 try {
   for (const viewport of ONLY_LIVE || ONLY_SMALL || process.env.SHOTS_NO_SCENES === '1'
     ? []
-    : SCENE_VIEWPORTS) {
+    : VIEWPORTS) {
     for (const scene of SCENES) {
+      if (!atSceneSize(scene, viewport)) continue;
       if (viewport.only && !viewport.only.includes(scene.name)) continue;
       if (scene.viewports && !scene.viewports.includes(viewport.name)) continue;
       if (ONLY.length > 0 && !ONLY_SCENES.some((m) => scene.name.startsWith(`${m}-`))) continue;

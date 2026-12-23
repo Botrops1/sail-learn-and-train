@@ -14,6 +14,7 @@ import {
   pathGroups,
   prGroups,
 } from '../scripts/ci-plan.mjs';
+import { M130_SCENES } from '../scripts/shots-m130.mjs';
 
 const shotsSource = readFileSync('scripts/shots.mjs', 'utf8');
 const times = JSON.parse(readFileSync('.github/ci-times.json', 'utf8')) as Record<string, number>;
@@ -79,6 +80,16 @@ describe('liveGroupNames', () => {
       '    c3: () => y(),',
     ];
     expect(liveGroupNames(source.join('\n'))).toEqual(['a1', 'b2']);
+  });
+});
+
+describe('the pictures CI takes (SHOTS_SIZES=phone: one size per scene)', () => {
+  it('Sail to a goal is not for a phone: its scenes run at the foldable size, not at phone size', () => {
+    for (const scene of M130_SCENES) {
+      expect(scene.ciSize, scene.name).toBe('foldable-820x1000');
+      expect(scene.viewports, scene.name).toContain(scene.ciSize);
+      expect(scene.viewports.join(), scene.name).not.toContain('phone');
+    }
   });
 });
 
@@ -338,10 +349,10 @@ describe('GROUP_ALIASES (groups merged into others)', () => {
 });
 
 describe('the size of the browser-check set (H2)', () => {
-  // The groups that existed when H2 merged. A group added later has a recorded time of at most
-  // 120 s, or a reason in `.github/ci-budget.json`.
+  // The groups from before the limit (never add one). A group added later has a recorded time of at
+  // most 120 s, or a reason in `.github/ci-budget.json`.
   const baseline = new Set(
-    'general m4b m4c m5 m6 m8 m9 m10 m11 m12 m14 m15 m16 m17 m18 m20 m23 m24 m25 m26 m27 m28 m29 m30 m31 m32 m33 m34 m35 m36 m37 m38 m40 m44 m47 m48 m49 m50 m51 m52 m56 m58 m60 m60b m61 m62 budget m63 m64 m65 m66 m67 m68 m69 m70 m71 m73 m74 m75 m76 m77 m78 m79 m81 m82 m85 m87 m93 m94 m96 m97 m98 m99 m101 m103 m119 m121 m125 m130'.split(
+    'general m4b m4c m5 m6 m8 m9 m10 m11 m12 m14 m15 m16 m17 m18 m20 m23 m24 m25 m26 m27 m28 m29 m30 m31 m32 m33 m34 m35 m36 m37 m38 m40 m44 m47 m48 m49 m50 m51 m52 m56 m58 m60 m60b m61 m62 budget m63 m64 m65 m66 m67 m68 m69 m70 m71 m73 m74 m75 m76 m77 m78 m79 m81 m82 m85 m87 m93 m94 m96 m97 m98 m99 m101 m103 m119 m121 m125'.split(
       ' ',
     ),
   );
@@ -359,7 +370,6 @@ describe('the size of the browser-check set (H2)', () => {
 
   it('knows the baseline groups', () => {
     for (const name of baseline) expect(groups, name).toContain(name);
-    expect(baseline.size).toBe(groups.length);
   });
 
   it('keeps a group that is not in the baseline at 120 s or less, or names it in ci-budget.json with a reason', () => {

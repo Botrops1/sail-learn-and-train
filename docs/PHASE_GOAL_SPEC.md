@@ -9,6 +9,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
 - **The code blocks and rule tables are tested.** Sections 6.3, 7.3, 8.3, 8.4 and 9.3 are the planning prototype's code and rules, in their order: it sailed more than 100 runs to their goal through the real store. Type it in as it stands, make `tsc` and ESLint happy, and change behaviour only for a bug you can show in a test.
 - If a band fails: read 3.4 first, then tune only keys marked **tunable** and report before and after values in the PR. Never widen a band.
 - **Text is data.** The English strings are final. German, Norwegian and Russian are AI drafts the builder writes (`textStatus: "draft"`); run `npm run review-doc -- de`, `-- no` and `-- ru` after changing them.
+- **Not for a phone** (owner, 2026-12-23): sailing to a goal is for the console layout only, section 2.1. Where CLAUDE.md or a skill says "phone-size page" or "phone size first", read the foldable page `foldable-820x1000` with touch here, in the builder's and in the reviewer's work.
 - **Without a goal nothing changes.** `state.goal` is `null` unless the learner or a link sets one; every exercise, old link and test then behaves as before.
 - Write decisions back as "decided in the M<N> PR" in your section.
 
@@ -16,7 +17,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
 
 **In scope (part A):** goals from a list or from a tap on the big map; the sailable way (zigzag upwind, gybing legs downwind, round land, rocks and piers); the dotted line in 3D and on both maps; the captain's advice for sailing, motoring, leaving the Trogir marina, anchoring and picking up a mooring buoy; Easy and Realistic ropes; both areas; the Hanse 508 and boats imported on its layout.
 
-**Out of scope:** parking in a berth (part B); a "do it for me" button; a course of several goals; scores, races, other moving boats; an online AI; wind bent by land; the Training dinghy (section hidden, keys ignored); goals during an exercise or in Learn mode; the gennaker (the captain ignores it).
+**Out of scope:** the phone layout (2.1); parking in a berth (part B); a "do it for me" button; a course of several goals; scores, races, other moving boats; an online AI; wind bent by land; the Training dinghy (section hidden, keys ignored); goals during an exercise or in Learn mode; the gennaker (the captain ignores it).
 
 ## 2. Conventions
 
@@ -25,6 +26,14 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
 - **Wind for planning** is the goal's own smoothed wind (`goal.windDeg`, `goal.twsKn`, lag `windLagS`), so a gust does not redraw the line. The advice's angles use `state.wind.dirDeg` (now).
 - **Sheets** 0 = hauled in, 100 = eased. **Furl** 100 = fully out. **Lever** −100 … 100. **Rudder** + = to starboard. Speeds in the code are m/s unless a name ends in `Kn`.
 - "Port (left)" and "starboard (right)" are written out in every steering text.
+
+### 2.1 Which screens (owner, 2026-12-23)
+
+- **On the console layout only** (`layoutModeFor` in `src/ui/layoutMode.ts` gives `console`): a computer, a tablet held sideways, an unfolded foldable. No new size rule.
+- **On the phone layout** (`stacked`: a phone either way up, a closed foldable, a tablet held upright) the learner cannot choose a goal and sees no bubble; *Sail to* says which screens it needs (7.5a). M130 was built for the phone too; M131 takes that out.
+- **The store does not know the layout.** A goal set by a link or before the foldable was closed stays, the boat sails on and the flag and line stay drawn; when the screen is wide again everything is back. No link is refused for its screen.
+- **Checks:** scenes and finger checks at `foldable-820x1000`, the mouse at `desktop-1440x900`. One phone check in the whole part (M131: the note, and that unfolding brings the bubble). Scenes are written `viewports: [FOLD, WIDE], ciSize: FOLD`: CI takes each picture at one size, and without `ciSize` that is the phone's.
+- **PR description:** the heading "How to check on your phone" stays (a check wants it); the first line under it is "Open these on the unfolded foldable, a tablet held sideways or a computer, not on a phone."
 
 ## 3. Shared data, helpers and mistakes
 
@@ -184,7 +193,7 @@ One order for the whole part; each milestone fills in its lines. "Return" in 6.3
 | M132: Round land and shallows | The way goes round land; engine in a calm and in narrow water; leaving the Trogir marina | — | M131 | **required** (routes past rocks, engine advice) | #356 |
 | M133: Parking at anchor or on a buoy | Sails away, engine, slow down, anchor or buoy; sign-off of part A | PT-31, PT-87 | M132 | **required** (safety advice) | #357 |
 
-**Browser checks.** One new live group, `m130`, on the test clock, for the whole part (no existing group covers a goal, the bubble or picking on the map); M131–M133 join it through `GROUP_ALIASES`. At most 120 s for all four together: about 45 s from M130, 35 s from M131, 20 s each from M132 and M133. Formulas, links and whole sails to a goal are unit tests.
+**Browser checks.** One new live group, `m130`, on the test clock, for the whole part (no existing group covers a goal, the bubble or picking on the map); M131–M133 join it through `GROUP_ALIASES` and one `members(…)` list in `scripts/shots.mjs`. At most 120 s for all four together, and `tests/ciPlan.test.ts` holds it to that (issue #360): M130 takes about 20 s, then at most 40 s from M131 and 25 s each from M132 and M133. Each milestone writes the measured time of the whole group into `.github/ci-times.json`. Formulas, links and whole sails to a goal are unit tests.
 
 ## 6. M130: A goal and the dotted line
 
@@ -413,6 +422,8 @@ Scenes: `goal-upwind` `?wd=0&ws=12&hdg=50&go=sea` (phone and wide); `goal-map` `
 
 Live, on the phone page with touch, from `?wd=0&ws=12&hdg=50` (with `&cam=map` for 3 and 4; tap points after three zoom-outs, at 1 m/px: 100 px above the boat is water; for land `?pl=bay&cam=map`, 150 px left of and 200 px above the boat): (1) Mode tab → *Out at sea, north*: `goal-status` shows a distance and turns, the address gets `go=sea`; (2) *Show the way* off and on changes `wy`; (3) *Choose on the map* → a finger tap on water: a goal is set, picking ends; a tap on land shows `map.goal.land`; (4) a one-finger slide moves the map and shows *Back to the boat*, which hides after the tap; (5) in Realistic `goal-show-way` is off. On the computer page: the menu item opens the drawer.
 
+**Since 2026-12-23** (2.1) the scenes and the finger checks above run at the foldable size, not on the phone page: (1) and (5) through the menu's *Sail to* drawer.
+
 ### 6.10 Older checks and tests this milestone changes
 
 - `tests/map.test.ts:186`: the zoom list. `tests/modes.test.ts`: line 58 (sections outside *controls*: add `goal`), the in-place order at 176, and `sectionAvailable` cases. `tests/consoleLayout.test.ts:7` and `:43`: `goal`. `scripts/shots-m119.mjs:106`: `menu-goal` first. `tests/exercises`/`glossary` counts of registry ids: run the unit tests and `grep` for the number they name.
@@ -420,6 +431,8 @@ Live, on the phone page with touch, from `?wd=0&ws=12&hdg=50` (with `&cam=map` f
 - PR #353 (a button that hides the console) may be merged first: then the drawer must also open with the console hidden; add nothing else for it.
 
 ### 6.10a Decided in the M130 PR (recommended; merging accepts it)
+
+What is said here about the phone holds until M131, which takes *Sail to* off the phone (2.1).
 
 - **The view does not turn by itself.** In the Port view on a phone the way lies past the bow, outside the picture: the learner turns the view, or sees it on the mini-map. The checklist line says so.
 - **Phone, Mode tab:** the mode picker and *Sail to* are both open and the tab scrolls as one page; *Sail to* does not fold there (`sharesTab` in `modes.ts`).
@@ -444,7 +457,7 @@ PR title `M131: The captain's advice`; `Closes #355`. `CI groups: all` (store, U
 ### 7.1 Files
 
 - New: `src/app/captainAdvice.ts`, `src/ui/captainBubble.ts`, `src/ui/bubblePlace.ts`, `tests/goalLearner.ts`, `tests/captainAdvice.test.ts`, `tests/bubblePlace.test.ts`, `scripts/shots-m131.mjs`.
-- Changed: `src/app/goal.ts` (calls the advice), `src/app/store.ts` and `src/model/settings.ts` (`captain`), `src/app/urlState.ts` (`ca`), `src/app/app.ts` (creates and updates the bubble as `labels3d`), `src/ui/goalPanel.ts` (the switch), `src/ui/labels3d.ts` (`BLOCKING`), `src/render3d/scene.ts` (`captainPoint`), `content/lang/{en,de,no,ru}/ui.json`, `src/style.css`, `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`m131: 'm130'`), `.github/ci-times.json`, `docs/CODE_MAP.md`.
+- Changed: `src/app/goal.ts` (calls the advice), `src/ui/mapView.ts` (`setWide`), `src/app/store.ts` and `src/model/settings.ts` (`captain`), `src/app/urlState.ts` (`ca`), `src/app/app.ts` (creates and updates the bubble as `labels3d`; tells the map the layout), `src/ui/goalPanel.ts` (the switch, the note of 7.5a), `src/ui/labels3d.ts` (`BLOCKING`), `src/render3d/scene.ts` (`captainPoint`), `content/lang/{en,de,no,ru}/ui.json`, `src/style.css`, `scripts/shots.mjs` (`m130` becomes `members(['m130', …], ['m131', …])`), `scripts/ci-plan.mjs` (`m131: 'm130'`), `tests/ciPlan.test.ts` (M131's scenes in the test of the pictures CI takes), `.github/ci-times.json`, `docs/CODE_MAP.md`. New besides the above: `scripts/shots-m131.d.mts` (as `shots-m130.d.mts`).
 
 ### 7.2 What the advice is
 
@@ -527,10 +540,11 @@ The **steering ids** are `steer`, `meet`, `tack`, `gybe`. Row 8: `cross` = `sign
 
 **Owner: the bubble is near the captain, as if he were talking.** It may overlap the yacht a little, never a control.
 
-- `createCaptainBubble(view, store, scene)`: a `button.captain-bubble` (`data-testid="captain-bubble"`) in the 3D view, over the canvas and under every control (`z-index: 2`; `.helm-views` has 3, `.view-bottom` 8), with the instruction (`captain-text`, 16 px, semibold), the reason (`captain-why`, 14 px, `--muted`), the goal line (`captain-goal`, 14 px: name · distance, by the exported `goalName` and `goalDistance` of `goalPanel.ts`) and a tail (`span.captain-tail`). Width `min(260px, 100vw − 24px)`, on the console 300 px; height by content, at least 44 px. White `--surface`, 1 px `--line`, radius 14 px, the info card's shadow, a 12 px triangle tail of the same white and border. No portrait, no icon, no gradient, no typing effect.
+- `createCaptainBubble(view, store, scene, layout)`: a `button.captain-bubble` (`data-testid="captain-bubble"`) in the 3D view, over the canvas and under every control (`z-index: 2`; `.helm-views` has 3, `.view-bottom` 8), with the instruction (`captain-text`, 16 px, semibold), the reason (`captain-why`, 14 px, `--muted`), the goal line (`captain-goal`, 14 px: name · distance, by the exported `goalName` and `goalDistance` of `goalPanel.ts`) and a tail (`span.captain-tail`). Width 300 px, on the narrow console (`data-console="narrow"`) 280 px, so that docked at 820 px it clears the instrument card and the Helm view's buttons; height by content, at least 44 px. White `--surface`, 1 px `--line`, radius 14 px, the info card's shadow, a 12 px triangle tail of the same white and border. No portrait, no icon, no gradient, no typing effect.
 - **A tap folds it** to the instruction alone (tail stays) and back; `aria-expanded`. Not remembered. A second, visually hidden `aria-live="polite"` element beside the button holds a copy of the instruction, so a screen reader hears each new one once. The button's `aria-label` is `captain.label` + ": " + the instruction.
-- **Shown** when `goal` is set, `captain` is on, no exercise, and the boat is `sailing`. Paused: it stays.
-- **Calm text:** a new text replaces the old one when it has been up for 2.5 s of real time, at once when the new advice is `urgent` or the old one was `good`.
+- **Shown** on the console layout (`layout.viewport().mode === 'console'`, also right after unfolding or turning) when `goal` is set, `captain` is on, no exercise, and the boat is `sailing`. Paused: it stays.
+- **Updated every frame** by `app.ts`, in the 3D branch and in the map branch (there `labels3d` gets an empty list, but the bubble is docked). Without a 3D view (none, lost or failed) `captainPoint` is null and it is docked too. Folded, it stays folded when a new instruction comes. While `--top-chips-bottom` is not set yet, `top` is 62.
+- **Calm text:** a new text replaces the old one when it has been up for 2.5 s of real time, at once when the new advice is `urgent` or the old one was `good`. Instruction, reason and the screen reader's copy change together; the goal line is always the present one.
 - **Realistic ropes:** the instruction without its per cent sentence (7.6); in Easy with it.
 
 `captainPoint(): { x: number; y: number; midX: number } | null` on `SceneView`: the captain's feet (`captainLast.placement.feet`) raised by 1.95 m, through `holder.matrixWorld` and the camera, in CSS pixels of the view as `labelPoints` does; `midX` = the screen x of the point `[boat.rig.mast.x, deck height, 0]` projected the same way (the mast's x as `boat/rig.ts` reads it). Null when he is hidden (`captainLast.hidden`), behind the camera, outside the canvas, or the preset is `map`.
@@ -539,10 +553,17 @@ The **steering ids** are `steer`, `meet`, `tack`, `gybe`. Row 8: `cross` = `sign
 
 1. Head known. `away = head.x ≥ head.midX ? 1 : −1` (away from the sails). **Above:** `y = head.y − height − 20`, `x = head.x − width / 2 + away · (width / 2 − 28)` clamped to 8 … view width − width − 8, tail `bottom` at `head.x − x` (outside 18 … width − 18 this candidate is out).
 2. **Beside:** `y = head.y − height / 2` clamped to top … bottom − height, `x = head.x + 20` (`away` 1, tail `left`) or `head.x − 20 − width` (tail `right`); then the other side. `tailAt` = `head.y − y`, kept within 18 … height − 18.
-3. The first of these that lies inside `top` … `bottom` and the view and touches no blocked rectangle wins. The kind chosen last is tried first, so the bubble does not jump.
+`kind` names the side of the head the bubble stands on: `right` is `x = head.x + 20` with the tail at its `left` edge.
+3. The first of these that lies inside `top` … `bottom` and the view and touches no blocked rectangle wins. If the last kind was `above`, `left` or `right`, it is tried first, so the bubble does not jump; after `docked` the usual order holds, so it returns to him as soon as there is room.
 4. None, or no head: **docked**, no tail: centred, `y` from `top` downwards in 8 px steps to the first free place; none free: `y = top`. `tailAt` 0.
 
-`top` = the lower edge of `.view-top` (phone) or `--top-chips-bottom` (console), + 8; `bottom` = the upper edge of `.view-bottom` (phone) or of the console band, − 8 (with the band hidden by the chip or C, PR #353: the upper edge of `.view-bottom`; a hidden band measures 0, so ask `ConsoleView.shown()`). `blocked`: `BLOCKING` of `labels3d.ts` (export it, and add `.captain-bubble:not([hidden])` for the labels, `.step-card:not([hidden])`, `.console-drawer:not([hidden])`, `.console-menu`, `.map-wind-box`, `.map-orient-group`, `.map-goal-pick`, `.map-recentre`, `.helm-views`, `.instrument-strip`, `.conditions-widget`, `.top-right`; check each class with `grep` in `src/ui` and use the element's real class), without the bubble itself, measured every 300 ms as there. The position is moved with `transform` each frame; `placeBubble` runs again when the head has moved 6 px or more since the last placement, or the bubble's size, `top`, `bottom` or a blocked rectangle has changed; the bubble then eases there with a time constant of 0.12 s (at once with reduced motion).
+`top` = `--top-chips-bottom` (set on the view by `consoleFrame.ts`) + 8; `bottom` = the upper edge of `.view-bottom` (the chip row, over the console's band or, with the band hidden, at the foot of the view) − 8. `blocked`: `BLOCKING` of `labels3d.ts` (export it; the labels' own query adds only `.captain-bubble:not([hidden])`, and the 3D labels otherwise stand where they did). The bubble's list is `BLOCKING` and, in `captainBubble.ts`, `.step-card:not([hidden])`, `.console-drawer:not([hidden])`, `.console-menu`, `.harbour-content:not([hidden])` (under 1,000 px the unfolded harbour gear rises over the stern, where the captain stands), `.map-wind-box`, `.map-orient-group`, `.map-pick`, `.map-recentre`, `.map-zoom`, `.helm-views`, `.instrument-strip`, `.conditions-widget`, `.top-right`, measured every 300 ms as there. The position is moved with `transform` each frame; `placeBubble` runs again when the head has moved 6 px or more since the last placement, or the bubble's size, `top`, `bottom` or a blocked rectangle has changed; the bubble then eases there with a time constant of 0.12 s (at once with reduced motion).
+
+### 7.5a Not on a phone
+
+- **`goalPanel.ts`:** a first line `p.hint.goal-narrow` (`data-testid="goal-narrow"`, `goal.narrow`). The hint, the goal buttons, *Choose on the map*, *Show the way* and *Advice from the captain* get the class `goal-wide`; the status line has it while there is no goal. CSS: `html[data-layout='stacked'] .goal-wide { display: none; }` and `html[data-layout='console'] .goal-narrow { display: none; }`. So a phone shows the note alone, and with a goal set also the status and *Stop sailing there*. `modes.ts` does not change.
+- **`mapView.ts`:** `MapView` gets `setWide(wide: boolean)`, false until called; *Sail here…* is hidden when not wide, and hiding it ends the picking (`syncPick`). `app.ts` calls it once after building the map and in `layout.onChange`. Take out the phone's own rule for `.map-pick` in `style.css` and the line in `app.ts` that lowers the sheet before picking. The map's slide, its zoom steps and *Back to the boat* stay on the phone.
+- **The map's wind box** stands behind the console's menu today (at every console size). New rule: `html[data-layout='console'] .view[data-map] .map-wind-box { top: calc(var(--view-top-h, 64px) + 54px); right: 8px; left: auto; }`, so it stands under *North up* / *Boat up*. Tried in the app at 820×1000, 1024×768 and 1440×900: with it the docked bubble (126 px high) is free at the top centre over *Sail here…*.
 
 ### 7.6 Strings
 
@@ -572,7 +593,7 @@ The **steering ids** are `steer`, `meet`, `tack`, `gybe`. Row 8: `cross` = `sign
 | `trimJib` | Pull the jib sheet in. | A loose jib flaps and does not pull. |
 | `good` | Good. Hold this course. | by `turn`: `captain.good.tack` "Next: tack in about {min} min." · `.gybe` "Next: gybe in about {min} min." · `.turn` "Next: a small turn in about {min} min." · `.goal` "Straight to the goal, about {min} min." With `min` 0: `captain.good.soon.tack` "We tack in a moment." · `.soon.gybe` "We gybe in a moment." · `.soon.turn` "A small turn in a moment." · `.soon.goal` "Almost there." |
 
-Added to the instruction in Easy ropes for `reefMain`, `reefJib`, `mainOut`, `jibOut`: `captain.setOut` " Set it to about {pct} % out."; for `gybePrepare`, `easeMain`, `trimMain`, `easeJib`, `trimJib`: `captain.setSheet` " Set it to about {pct} %." With the autopilot on (`heading` or `wind`), `steer`, `steerLand` and `gainSpeed` end with `captain.byAutopilot` " Use the autopilot's buttons." Section *Sail to*: `goal.captain` "Advice from the captain" (checkbox `goal-captain`, under *Show the way*). `captain.label` "The captain says" (the button's `aria-label` prefix). `goal.status.noWay` stays.
+Added to the instruction in Easy ropes for `reefMain`, `reefJib`, `mainOut`, `jibOut`: `captain.setOut` " Set it to about {pct} % out."; for `gybePrepare`, `easeMain`, `trimMain`, `easeJib`, `trimJib`: `captain.setSheet` " Set it to about {pct} %." With the autopilot on (`heading` or `wind`), `steer`, `steerLand` and `gainSpeed` end with `captain.byAutopilot` " Use the autopilot's buttons." Section *Sail to*: `goal.captain` "Advice from the captain" (checkbox `goal-captain`, under *Show the way*). `captain.label` "The captain says" (the button's `aria-label` prefix). `goal.status.noWay` stays. `goal.narrow` "Sailing to a goal needs a wide screen: a computer, a tablet held sideways or an unfolded foldable."
 
 ### 7.7 Tests
 
@@ -600,25 +621,33 @@ Unit cases: every row of 7.3 once, from a state built for it; `sheetFor(50, 12, 
 
 ### 7.8 Browser checks (`scripts/shots-m131.mjs`, joins `m130`, test clock)
 
-Scenes (phone and wide): `captain-tack` `?wd=0&ws=12&hdg=50&go=sea`; `captain-helm` the same with `&cam=helm` (docked, no tail); `captain-map` with `&cam=map`. Live on the phone page: the bubble shows an instruction within 2 s and its box touches none of the blocked rectangles nor the sheet; from the Side view it has a tail that ends within 40 px of `captainPoint` (add it to the `__sailDebug` hook); a tap folds it; *Advice from the captain* off hides it and writes `ca=0`; in Realistic the text has no "%". On the computer page: with the drawer open it does not overlap it. **Look at** the phone and wide scenes yourself: the bubble should look as if he were speaking.
+Scenes (2.1: foldable and desktop, `ciSize` foldable): `captain-tack` `?wd=0&ws=12&hdg=50&go=sea`; `captain-helm` the same with `&cam=helm` (docked, no tail); `captain-map` with `&cam=map`.
+
+`openPage` hides the mini-map for these labels: every link of these checks has `&mm=1`. For `__sailDebug` add `&debug=1` and hide `.debug` with `page.addStyleTag` first, or it counts as blocked space. The tail's end is the middle of the edge of `.captain-tail`'s box that is nearest to him.
+
+Live on the foldable page with touch: (1) the bubble shows an instruction within 2 s and its box touches none of the blocked rectangles, nor the chip row, nor the console; from the Port view it has a tail that ends within 40 px of `captainPoint` (add it to the `__sailDebug` hook); (2) a tap folds it; (3) with the harbour gear unfolded (`?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=sea`, tap `harbour-toggle`) it does not touch `.harbour-content`; (4) *Advice from the captain* off hides it and writes `ca=0`; (5) in Realistic the text has no "%". On the computer page: (6) with the drawer open it does not overlap it.
+
+On the phone page, the part's only phone check: (7) `?wd=0&ws=12&hdg=50&go=sea`: no bubble; on the Mode tab `goal-narrow` and `goal-stop` show and `goal-sea` does not; then `page.setViewportSize({ width: 820, height: 1000 })`: the bubble shows and the link still has `go=sea`.
+
+**Look at** the foldable and desktop scenes yourself: the bubble should look as if he were speaking.
 
 ### 7.9 Older checks and tests this milestone changes
 
-`grep -n "BLOCKING" -r src tests` (the constant moves or is exported). Checks that count the buttons over the 3D view: `grep -n "view.*button" scripts/a11y-audit.mjs scripts/shots-m*.mjs`; without a goal the bubble is `hidden`, so none should change. `tests/languages.test.ts`: the new keys in all four languages, same order.
+`grep -n "BLOCKING" -r src tests` (the constant moves or is exported). Checks that count the buttons over the 3D view: `grep -n "view.*button" scripts/a11y-audit.mjs scripts/shots-m*.mjs`; without a goal the bubble is `hidden`, so none should change. `scripts/shots-m7.mjs:208` clicks the map's wind box, which 7.5a moves: run `m6` (its group). `tests/languages.test.ts`: the new keys in all four languages, same order.
 
 ### 7.10 Done when / not in this milestone
 
-Done when 7.7, 7.8 and `npm run check` pass and the phone checklist works. Not here: the engine, land between boat and goal, parking, outlines on the controls, a voice, doing it for the learner.
+Done when 7.7, 7.8 and `npm run check` pass and the checklist works. Not here: the engine, land between boat and goal, parking, outlines on the controls, a voice, doing it for the learner.
 
 ## 8. M132: Round land and shallows
 
 **Independent review: required** (it leads the boat past land and rocks and tells the learner when to use the engine).
 
-PR title `M132: Round land and shallows`; `Closes #356`. `CI groups: m130, m125`.
+PR title `M132: Round land and shallows`; `Closes #356`. `CI groups: m130, m125` (a change of `scripts/shots.mjs` runs the full set anyway: `.github/ci-paths.json`).
 
 ### 8.1 Files
 
-- Changed: `src/model/route.ts` (`around`), `src/app/goal.ts`, `src/app/captainAdvice.ts`, `content/lang/{en,de,no,ru}/ui.json`, `src/ui/goalPanel.ts` and `src/ui/mapView.ts` (the planning message), `tests/route.test.ts`, `tests/goal.test.ts`, `tests/goalLearner.ts`, `tests/captainAdvice.test.ts`, `scripts/shots-m130.mjs`, `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`m132: 'm130'`), `.github/ci-times.json`, `docs/CODE_MAP.md`. New: `scripts/shots-m132.mjs`.
+- Changed: `src/model/route.ts` (`around`), `src/app/goal.ts`, `src/app/captainAdvice.ts`, `content/lang/{en,de,no,ru}/ui.json`, `src/ui/goalPanel.ts` and `src/ui/mapView.ts` (the planning message), `tests/route.test.ts`, `tests/goal.test.ts`, `tests/goalLearner.ts`, `tests/captainAdvice.test.ts`, `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`m132: 'm130'`), `.github/ci-times.json`, `tests/ciPlan.test.ts` (its scenes in the test of the pictures CI takes), `docs/CODE_MAP.md`. New: `scripts/shots-m132.mjs`, `scripts/shots-m132.d.mts`.
 
 ### 8.2 Data
 
@@ -641,7 +670,7 @@ export function around(from: Point, to: Point, areaData: AreaData = area): Point
 3. Eight neighbours, cost `cellM` or `cellM · √2`; the heuristic is the octile distance; a binary heap; give up (`null`) after 400,000 cells.
 4. The path is `from`, the cells' points, `to`. **Straighten it:** from each kept point jump to the furthest later point with `clearWay(a, b, max(tightClearM, 0.8 · clearM))`; keep that point; the first point is dropped. When no later point passes, keep the very next one. `around` first returns `null` when `waterOk(to, tightClearM)` is false; `from` is not checked (she may be close to land).
 
-`findWay` in `goal.ts` becomes `around(from, to) ?? []`. In `replan` the test of the next corner becomes `clearWay(at, next, tightClearM)` (it was `boardClearM`): `around` runs again only when that fails, once at most in every tested sail. Measured on a computer: at most 0.36 s for the longest way in the real area (62,000 cells), once, when the goal is chosen; a phone may stop for about 1.5 s. So `setGoal` from the UI first shows `goal.status.planning` and dispatches in the next frame (`requestAnimationFrame` twice).
+`findWay` in `goal.ts` becomes `around(from, to) ?? []`. In `replan` the test of the next corner becomes `clearWay(at, next, tightClearM)` (it was `boardClearM`): `around` runs again only when that fails, once at most in every tested sail. Measured on a computer: at most 0.36 s for the longest way in the real area (62,000 cells), once, when the goal is chosen; a tablet or foldable may stop for about 1.5 s. So `setGoal` from the UI first shows `goal.status.planning` and dispatches in the next frame (`requestAnimationFrame` twice). In `goalPanel.ts` a local `planning` flag, true until the dispatch, makes `sync` write that text instead of `goalStatus`; a second tap meanwhile replaces the target. On the map, after `goalProblem` gave null, `map-hint` shows the same text by `setHint(…, 'hold')`, and `setPicking(false)` after the dispatch takes it away.
 
 **Out of a marina.** `areaExits(areaId?)` gives `Record<string, Point[]>` by place id; `exit` = the present place's list, `X`.
 
@@ -714,31 +743,31 @@ Split the long run into its own `it` so that Vitest shows its time.
 
 ### 8.7 Browser checks (`scripts/shots-m132.mjs`, joins `m130`, test clock)
 
-Scenes: `goal-aci` `?ar=trogir&pl=aci&go=necujam` (phone, wide), `goal-necujam-map` `?ar=trogir&pl=aci&go=necujam&cam=map` after eight taps on zoom out. Live (phone): choose Nečujam in the list at the marina: `goal-status` shows a distance within 5 s; the bubble says to let go of the lazy line; letting it go changes the text.
+Scenes (2.1): `goal-aci` `?ar=trogir&pl=aci&go=necujam`, `goal-necujam-map` `?ar=trogir&pl=aci&go=necujam&cam=map` after eight taps on zoom out. The taps go into the scene's `click` list (`map-zoom-out` eight times). Live (foldable page, touch), from `?ar=trogir&pl=aci&debug=1`: choose Nečujam in the *Sail to* drawer: after `page.waitForTimeout(500)` `goal-status` shows a distance (the search runs inside one frame); close the drawer (`drawer-close`); the bubble says to let go of the lazy line; unfold the harbour gear (`harbour-toggle`) and let it go there (`lineAction(page, 'll', 'letGo')`): within 3 s of app time the text changes, and the bubble does not touch `.harbour-content`.
 
 ### 8.8 Older checks and tests this milestone changes
 
-M130's test and check of `goal.status.noWay` for a goal behind land: it now finds a way; drop the case. `grep -n "noWay" tests/goal.test.ts scripts/shots-m13*.mjs`.
+`tests/goal.test.ts`, *land in the way: no way, and she finds one once the line is clear*: a way round is now found, so its first half goes; keep a case of no way at all with a goal on land set by hand. No browser check names `noWay`.
 
 ### 8.9 Done when / not in this milestone
 
-Done when 8.6, 8.7 and `npm run check` pass and the phone checklist works. Not here: step-by-step advice out of the made-up marina (the exercise *Turning in her own length* teaches it), other boats, the buoyed side of a channel (the way keeps clear of land and rocks but does not know port and starboard marks: say so under Known limitations), wind shadow.
+Done when 8.6, 8.7 and `npm run check` pass and the checklist works. Not here: step-by-step advice out of the made-up marina (the exercise *Turning in her own length* teaches it), other boats, the buoyed side of a channel (the way keeps clear of land and rocks but does not know port and starboard marks: say so under Known limitations), wind shadow.
 
 ## 9. M133: Parking at anchor or on a buoy
 
 **Independent review: required** (safety: a dragging anchor, a boat on a lee shore).
 
-PR title `M133: Parking at anchor or on a buoy`; `Closes #357` and `Closes #352`. `CI groups: m130, m44, m125`.
+PR title `M133: Parking at anchor or on a buoy`; `Closes #357` and `Closes #352`. `CI groups: m130, m44, m125` (`src/app/store.ts` runs the full set anyway).
 
 ### 9.1 Files
 
-- Changed: `src/app/goal.ts`, `src/app/captainAdvice.ts`, `src/app/store.ts`, `src/ui/goalPanel.ts`, `content/lang/{en,de,no,ru}/ui.json`, `tests/goal.test.ts`, `tests/goalLearner.ts`, `tests/captainAdvice.test.ts`, the phase's rule test file (`tests/physicsTruthsGoal.test.ts`, new), `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`m133: 'm130'`), `.github/ci-times.json`, `docs/CODE_MAP.md`, `docs/ROADMAP.md` (phase row), `docs/archive/CHECKLISTS.md` and `docs/WORKFLOW.md` (sign-off: move M130–M132). New: `scripts/shots-m133.mjs`.
+- Changed: `src/app/goal.ts`, `src/app/captainAdvice.ts`, `src/app/store.ts`, `src/ui/goalPanel.ts`, `content/lang/{en,de,no,ru}/ui.json`, `tests/goal.test.ts`, `tests/goalLearner.ts`, `tests/captainAdvice.test.ts`, the phase's rule test file (`tests/physicsTruthsGoal.test.ts`, new), `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`m133: 'm130'`), `.github/ci-times.json`, `docs/CODE_MAP.md`, `docs/ROADMAP.md` (phase row), `docs/archive/CHECKLISTS.md` and `docs/WORKFLOW.md` (sign-off: move M131 and M132), `tests/ciPlan.test.ts` (its scenes in the test of the pictures CI takes). New: `scripts/shots-m133.mjs`, `scripts/shots-m133.d.mts`.
 
 ### 9.2 Parking begins
 
 - `memo.park`: for kind `anchor` or `buoy`, true once the boat is within `parkM` (450 m) of the target, false again beyond `parkLeaveM` (800 m). While it is true there is no arrival by distance and no replanning (4.4 line 5), and the dotted line shows the approach (`legs` = `motor` legs boat → gate → target, or boat → target while `final`; set with `leg: 0`, `way: -1`, `offS: 0` when parking begins and when `final` changes). When `park` becomes true or false, `final`, `stop` and `digS` start afresh, and on false `replan` runs. `gateFor(s, g)` and the angles of 9.3 are exported by `captainAdvice.ts` and used by both files.
 - When parking begins the store sets `harbour.place` to the goal's `place` (goals from the list only; position, lines, anchor and everything else unchanged), so that the buoy's line can be taken and the panels show the harbour gear. It does not go through `inPlace`. Only when the present place is of kind `open` or `bay`, or `memo.out` is true. The harbour sections then show and the link gets `pl`, `pe` and `pn`, as in any bay: a test reloads such a link and finds the same goal and position.
-- `done` for these kinds comes from the advice (`parked`), which stays shown.
+- `done` for these kinds comes from the advice (`parked`), which stays shown. So the test of `arriveM` (in `newGoal`, and 6.3's arrival) is for kind `point` only: a link that opens over the anchorage parks her there, it is not done at once (4.3's sentence holds for `point`).
 - `memo.digS` grows by dt while the anchor is not `stowed` and the lever is at or below `digLeverPct + 5`; it is 0 while the anchor is `stowed` or `hanging`.
 
 ### 9.3 Advice while parking
@@ -813,7 +842,7 @@ The numbers below are the keys of `captain.park` (3.1); `strongWindKn` is `capta
 
 ### 9.6 Browser checks (`scripts/shots-m133.mjs`, joins `m130`, test clock)
 
-Scenes: `goal-anchor` `?pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&go=bay-anchor` (phone), `goal-buoy` the same with `go=bay-buoy` from `pe=-1380`. Live (phone): from `?pl=bay&pe=-1557.5&pn=10.0&hdg=270&bs=0&wd=-90&ws=10&go=bay-anchor` the bubble asks for the chain; holding *Chain out* with a finger changes it to `payOut` with the metres.
+Scenes (2.1): `goal-anchor` `?pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&go=bay-anchor`, `goal-buoy` the same with `go=bay-buoy` from `pe=-1380`. Live (foldable page, touch): from `?pl=bay&pe=-1557.5&pn=10.0&hdg=270&bs=0&wd=-90&ws=10&go=bay-anchor` the bubble asks for the chain; after unfolding the harbour gear (`harbour-toggle`), holding *Chain out* (`windlass-down`) (`holdWindlass(page, 'down', 9000)`, with `&tx=4` in the link: 36 s of chain at 0.5 m/s, more than the depth there) changes it to `payOut` with the metres.
 
 ### 9.7 Older checks and tests this milestone changes
 
@@ -840,10 +869,18 @@ The owner sails one goal in each area by the captain's advice alone and says in 
 
 **Planning choices (recommended; merging accepts them)**
 
-- The section *Sail to* stands on the phone's Mode tab and in the computer's menu, because it is something you do, as an exercise is.
+- The section *Sail to* stands in the console's menu, because it is something you do, as an exercise is (M130 put it on the phone's Mode tab too; see below).
 - Zigzag at 50° and downwind at 155° off the wind: a little less close and less deep than she can sail, easier to hold, and away from an accidental gybe.
 - The captain names the setting in per cent in Easy ropes ("about 40 %"), because the sliders show per cent.
 - The anchor goals lie in the open part of each bay, at least 100 m from the shore, so that she can swing.
 - A parked boat in a strong wind gets 68 of her 70 m of chain even where the rule asks for more.
 - Out of the made-up practice marina the captain only says "motor out to the west": its fairway is too tight for step-by-step advice that never bumps, and an exercise teaches the turn.
 - The advice is worked out by the app's own rules; no online service.
+
+**Owner, 2026-12-23: only for a computer, tablets and foldables, not for a phone held upright; so complex an exercise cannot be done on a phone.** The rule and its checks: 2.1; what the phone shows: 7.5a. It holds for part B too.
+
+**Planning choices of that change (recommended; merging accepts them)**
+
+- The border is the app's own: the console layout. So a phone held sideways is out as well, and a tablet held upright, which has the phone's panel, is asked to turn.
+- The phone keeps one line that says which screens it needs, instead of nothing, because a shared link can open there.
+- Closing the foldable on the way loses nothing: the goal waits.
