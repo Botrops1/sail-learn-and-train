@@ -188,18 +188,18 @@ export async function liveM5Checks({
       '?mode=realistic&wd=90&ws=12&debug=1&detail=high&sel=rope_vang',
     );
     await page.waitForTimeout(800);
-    const strip = page.getByTestId('real-strip');
-    const press = async (name, times = 1) => {
+    // The phone's Ropes panel and the console's station card (M136) share these test ids.
+    const press = async (id, times = 1) => {
       // The close-ups are shot with the sheet at its lowest; the buttons are in the panel.
       await setSheet(page, 'half');
       for (let i = 0; i < times; i += 1) {
-        await strip.getByRole('button', { name, exact: true }).first().click();
+        await page.locator(`[data-testid="${id}"]:visible`).first().click();
         await page.waitForTimeout(150);
       }
     };
-    await press('Put on winch');
-    await press('Add turn ↻', 3);
-    await press('Into self-tailer');
+    await press('act-winch');
+    await press('act-add-turn', 3);
+    await press('act-jaw');
     await waitUrl(page, () => window.location.search.includes('wp=b5.3.t'));
     check(
       `vang on the port winch (${viewport.name})`,
@@ -210,9 +210,9 @@ export async function liveM5Checks({
     await page.waitForTimeout(800);
     await shot(page, `live-${viewport.name}-port-winch-vang-3-turns-self-tailer`);
     // The rope comes off again: the 3D rope ends at its clutch.
-    await press('Out of self-tailer');
-    await press('Remove turn ↺', 3);
-    await press('Take off winch');
+    await press('act-jaw');
+    await press('act-remove-turn', 3);
+    await press('act-winch');
     await waitUrl(page, () => !window.location.search.includes('wp='));
     await page.waitForTimeout(500);
     await shot(page, `live-${viewport.name}-port-winch-empty`);
