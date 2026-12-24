@@ -116,7 +116,6 @@ export async function liveM122Checks({ openPage, viewports, problems }) {
       wheel !== null &&
         wheel.width > 90 &&
         lever === 2 &&
-        !(await tid(page, 'wheel-fold').isVisible()) &&
         !(await tid(page, 'engine-fold').isVisible()),
       `wheel ${wheel?.width}, ${lever} thrusters`,
     );

@@ -1106,7 +1106,7 @@ The first that applies ("line" as in 16.2). Tones: 1–4 `warn`, 5 `good`, the r
 
 1. The line's `report.note`: `real.say.note.<note>`.
 2. A tail of this station with motion `running`: `real.say.running` with its short name; `real.say.runningPaused` when paused.
-3. `realistic.notice` whose `tail` is the line or null: `real.say.notice.<key>`.
+3. `realistic.notice` whose `tail` is the line or null: `real.say.notice.<key>`. The self-tailer's refusals (`needTurns`, `wrongWayJaw`) also show when their `tail` is the winch's line and another is selected.
 4. The handle is carried: `real.say.notice.handleInHand`.
 5. The line's motion `hauling`: `real.say.hauling`, with the motor `real.say.haulingLoad` (`kn`, `max`: the numbers of `strainText`); `easing`: `real.say.easing`.
 6. Paused: `real.say.paused`.
@@ -1197,3 +1197,12 @@ They replace checks 3, 4, 5, 5b, 7b, 7c and the card half of 8 in `shots-m121.mj
 Done when every step of the winch model (clutch, put on and take off, turns both ways, self-tailer, ease, winch in, pull by hand) works from the card at Port and at Starboard with a mouse, a finger and the keyboard; the tests of 16.6 and the checks of 16.7 pass; `npm run check` passes and CI is green.
 
 Not in this milestone: Easy ropes, the phone, the winch handle's crank on the console, and a card that offers the next step (option B, not chosen).
+
+### 16.11 Decided in the M136 PR (recommended; merging accepts it)
+
+1. **The small text is 12.5 px, not 12 px**: the browser checks accept nothing smaller. The 12 px of 16.2 reads 12.5 px everywhere, also for "on winch" in the other side's list.
+2. **`real.say.paused` is "Paused: press Resume to pull."**: the English texts do not use "haul" (M100).
+3. **The other side's list uses the short names of 16.5**, with one more, `lines.short.mainFurl` ("Main furling"), for the two ends of the main's furling line; under 200 px its sideways title goes, because the walk button names the side. Only so do the names fit in 176 px.
+4. **The foot of the Wheel's layer is solid** where the text and Go to the helm stand, and the Engine's layer has no text: the Wheel beside it says where the captain is.
+5. **A step of an exercise outlines the clutch once the captain is at its side**; until then the walk button is outlined. There is one card, so the other side's clutches are not on the page (`shots-m123.mjs` check 4).
+6. **A loaded sheet that nothing holds is all out within about half a second**, so the text "runs out!" shows only for a moment. The model does not change; the phone checklist says how to get the line back.

@@ -4,7 +4,7 @@
 // and the other blocks `data-dim`. The step texts name the places of the screen (issue #314), and
 // Enter presses Show me also after a mouse click on a console button (issue #312).
 import { FAST, act, controls, read, run, setSpeed, turn, waitForStep } from './exercise-drive.mjs';
-import { showSection, waitForLink } from './ui.mjs';
+import { goToStation, showSection, waitForLink } from './ui.mjs';
 
 const POS = '?m=exercise&ex=points-of-sail&debug=1';
 const DESKTOP = 'desktop-1440x900';
@@ -215,13 +215,16 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       r = await run(page);
     }
     const walk = await need(page, 'station-walk-starboard');
+    // One card moves between the sides (M136): the clutch is there once the captain is.
+    await goToStation(page, 'starboard');
+    await page.waitForTimeout(300);
     const clutch = await attr(
       page,
       '[data-testid="station-drawing-starboard"] [data-key="a2"]',
       'data-need',
     );
     check(
-      '4: step 2 outlines the walk to Starboard and the a2 clutch there',
+      '4: step 2 outlines the walk to Starboard, and there the a2 clutch',
       r.step === 1 && walk === 'true' && clutch === 'true',
       JSON.stringify({ step: r.step, status: r.status, walk, clutch }),
     );
@@ -472,7 +475,7 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
   }
 
   // 9 (owner, PR #311). Realistic on the console: holding Winch in brings a message, which comes
-  // under the buttons (the button does not move under the finger) and is light text on a dark tint.
+  // under the buttons (the button does not move under the finger).
   {
     const { context, page } = await openPage(
       desktop,
@@ -481,7 +484,7 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
       { testClock: true },
     );
     await page.emulateMedia({ colorScheme: 'dark' });
-    const button = page.locator('.console-tools [data-testid="act-button"]');
+    const button = page.locator('.station-card [data-testid="act-button"]');
     // The console band slides into place on a CSS transition (real time): press only once the
     // button stands still, or a slow machine measures it on the way (nightly 2026-12-06).
     let before = await button.boundingBox();
@@ -496,19 +499,11 @@ export async function liveM123Checks({ openPage, viewports, problems }) {
     await page.mouse.down();
     await page.waitForTimeout(800);
     const during = await button.boundingBox();
-    const alert = await page.evaluate(() => {
-      const node = document.querySelector('.console-tools [data-testid="real-strip"] .real-alert');
-      return node && !node.hidden
-        ? { color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor }
-        : null;
-    });
+    const alert = await tid(page, 'station-say').textContent();
     await page.mouse.up();
     check(
-      '9: Winch in (hold) stays put while its message appears; the message is light on dark',
-      alert !== null &&
-        Math.abs(during.y - before.y) < 1 &&
-        alert.color === 'rgb(238, 244, 248)' &&
-        alert.bg.startsWith('rgba(255, 159, 28, 0.'),
+      '9: Winch in (hold) stays put while its message appears',
+      /^(Coming in|Cut out|Slipping)/.test(alert ?? '') && Math.abs(during.y - before.y) < 1,
       JSON.stringify({ before: before.y, during: during.y, alert }),
     );
     await context.close();

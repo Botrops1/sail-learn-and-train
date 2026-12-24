@@ -442,11 +442,8 @@ export async function waitForWalk(page) {
 /** M53: opens the Helm section (Realistic ropes) and, if "Go to the helm" shows, walks there (M112: and waits for the walk). */
 export async function goToHelm(page) {
   await showSection(page, 'helm');
-  // M121: at a side station the Wheel block is folded to a strip; a tap on it walks back.
-  const fold = page.getByTestId('wheel-fold');
   const go = page.getByTestId('helm-go');
-  if (await fold.isVisible()) await fold.click();
-  else if (await go.isVisible()) await go.click();
+  if (await go.isVisible()) await go.click();
   await waitForWalk(page);
 }
 

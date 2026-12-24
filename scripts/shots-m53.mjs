@@ -22,9 +22,9 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
   };
   const isOpen = async (page, id) => {
     // On the console the Helm station is the wheel block, always on screen.
-    // At a side station the block is a fold strip (M121): still on screen, and a tap walks back.
+    // At a side station it is covered, with the way back on it (M136).
     if (id === 'helm' && (await isConsole(page)))
-      return (await visible(page, 'helm-station')) || (await visible(page, 'wheel-fold'));
+      return (await visible(page, 'helm-station')) || (await visible(page, 'helm-go'));
     return (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
   };
 
@@ -98,19 +98,15 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     {
       const { context, page } = await open('away', '?mode=realistic&st=port&sel=part_rudder');
       if (await isConsole(page)) {
-        // M121: at Port the Wheel block is a fold strip; a tap on it walks to the helm.
-        check(
-          `${v} away: the Wheel block is a strip`,
-          await visible(page, 'wheel-fold'),
-          'wheel-fold',
-        );
+        // M136: at Port the Wheel stays in view, covered; its button walks to the helm.
+        check(`${v} away: the Wheel has the way back`, await visible(page, 'helm-go'), 'helm-go');
         const before = await page.evaluate(() => window.location.search);
         check(`${v} away: no walk`, !before.includes('st=helm'), before);
         await shot(page, `live-${v}-helm-away`);
-        await page.getByTestId('wheel-fold').click();
+        await page.getByTestId('helm-go').click();
         await waitForLink(page, ['st=helm']);
         await waitForWalk(page);
-        check(`${v} away: the strip walks to the helm`, await visible(page, 'wheel-drag'), '');
+        check(`${v} away: the button walks to the helm`, await visible(page, 'wheel-drag'), '');
       } else {
         check(`${v} away: Helm is open`, await isOpen(page, 'helm'), 'section-helm');
         const away = ((await page.getByTestId('helm-away').textContent()) ?? '').trim();
@@ -176,7 +172,7 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
       }
       const awayShown =
         (await visible(page, 'helm-away')) ||
-        ((await isConsole(page)) && (await visible(page, 'wheel-fold')));
+        ((await isConsole(page)) && (await visible(page, 'helm-go')));
       check(`${v} harbour: helm-away shown`, awayShown, 'helm-away');
       await shot(page, `live-${v}-harbour-realistic`);
       await context.close();
