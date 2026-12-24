@@ -1,4 +1,11 @@
-import { forgetReturn, returnArea, returnLink, storedReturn } from '../app/exerciseReturn';
+import {
+  forgetReturn,
+  keptState,
+  returnArea,
+  returnLink,
+  returnState,
+  storedReturn,
+} from '../app/exerciseReturn';
 import type { AppState, Store } from '../app/store';
 import { parseUrlState } from '../app/urlState';
 import { area } from '../model/area';
@@ -70,11 +77,8 @@ export function createExerciseBack(store: Store, closeDrawer: () => void): HTMLB
       return;
     }
     closeDrawer();
-    const back = parseUrlState(link, state.settings.detail);
-    store.dispatch({
-      type: 'load',
-      state: { ...back, settings: { ...back.settings, debug: state.settings.debug } },
-    });
+    const before = keptState(kept) ?? parseUrlState(link, state.settings.detail);
+    store.dispatch({ type: 'load', state: returnState(before, state) });
   });
 
   store.subscribe((state, previous) => {

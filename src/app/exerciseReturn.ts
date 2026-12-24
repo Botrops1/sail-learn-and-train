@@ -5,7 +5,7 @@
  */
 import type { AreaId } from '../model/area';
 import { linkAreaId } from './areaStore';
-import type { Store } from './store';
+import type { AppState, Store } from './store';
 import { serializeUrlState } from './urlState';
 
 const RETURN_KEY = 'sail.exerciseReturn';
@@ -56,6 +56,23 @@ export function returnArea(link: string): AreaId {
   return linkAreaId(link);
 }
 
+/** The state the kept link was made from, while this page lives: a link leaves out her place at sea. */
+let kept: { link: string; state: AppState } | null = null;
+
+/**
+ * Pure: the state to go back to in the same waters: the boat, the sea and the ropes as they were,
+ * the viewer's own settings as they are now.
+ */
+export function returnState(before: AppState, now: AppState): AppState {
+  const { ropesMode, timeScale } = before.settings;
+  return { ...before, settings: { ...now.settings, ropesMode, timeScale } };
+}
+
+/** The state that belongs to a kept link, or null after a page load. */
+export function keptState(link: string): AppState | null {
+  return kept?.link === link ? kept.state : null;
+}
+
 /**
  * Keeps the link of the last state before the exercises, however the learner gets there: the menu,
  * a Learn entry's Watch, the mode card. Going from one exercise to the next keeps the first link.
@@ -63,7 +80,9 @@ export function returnArea(link: string): AreaId {
 export function watchForExercises(store: Store): void {
   store.subscribe((state, previous) => {
     if (state.appMode === 'exercise' && previous.appMode !== 'exercise') {
-      rememberReturn(serializeUrlState(previous));
+      const link = serializeUrlState(previous);
+      rememberReturn(link);
+      kept = { link, state: previous };
     }
   });
 }

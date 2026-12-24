@@ -266,7 +266,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const bubble = createCaptainBubble(layout.view, store, consoleView);
   // The bird's-eye map (M7) takes the 3D view's place while the camera is on Map. It needs no
   // WebGL, but without the camera chip there is no way back, so it comes with the 3D view.
-  const map = scene ? createMapView(layout.view, store) : undefined;
+  const map = scene ? createMapView(layout.view, store, layout) : undefined;
   if (map) late.map = map;
   // The mini-map (M28) sits over the 3D view while Sailing; it needs the 3D view and the sheet.
   const miniMap: MiniMap | undefined = scene

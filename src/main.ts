@@ -35,6 +35,8 @@ void (
   .then(() => import('./app/app'))
   .then(({ startApp }) => {
     if (host) startApp(host, { missingBoat: !builtIn && !profile ? id : null });
+    // The first 3D frame is drawn before the browser paints again, so nothing flashes between.
+    document.getElementById('first-paint')?.remove();
   })
   .catch((error: unknown) => {
     console.error(error);

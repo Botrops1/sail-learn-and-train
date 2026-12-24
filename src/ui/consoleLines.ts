@@ -274,13 +274,7 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
       'data-control': id,
       'data-target': `control:${id}`,
     },
-    [
-      ropeTick(rope),
-      name,
-      value,
-      el('span', { class: 'console-line-steps' }, [less, more]),
-      bar,
-    ],
+    [ropeTick(rope), name, value, el('span', { class: 'console-line-steps' }, [less, more]), bar],
   );
   // The Learn mode with Realistic ropes shows the values but moves nothing (6.3); a boat over
   // cannot be trimmed.

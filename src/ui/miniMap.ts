@@ -135,9 +135,11 @@ export function createMiniMap(
         return;
       }
       lastDrawMs = nowMs;
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // On a large monitor it is drawn larger, not with more sea in it.
+      const { scale } = layout.viewport();
+      context.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
       const state = store.getState();
-      drawMiniMap(context, state, sizedFor, width, metresPerPx);
+      drawMiniMap(context, state, sizedFor / scale, width, metresPerPx);
       // The browser checks read the attribute; a screen reader hears the point of sail.
       const id = pointOfSail(state.rig.wind.twaDeg).id;
       if (button.dataset.pointOfSail !== id) {

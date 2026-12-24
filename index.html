@@ -28,10 +28,67 @@
       content="A 3D sailing yacht with its sails up, and the app's name"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- The picture shown while the app loads, on the console layout's windows only
+         (PHASE_DESKTOP_SPEC 6.7); src/main.ts takes it away when the app has started. -->
+    <style>
+      #first-paint {
+        display: none;
+      }
+      @media (min-width: 800px) and (min-height: 560px) and (min-aspect-ratio: 4 / 5) {
+        #first-paint {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          overflow: hidden;
+          background: linear-gradient(#a5d0ea, #e4f2fa 60%, #74b6d9 60%, #1d6590);
+        }
+        #first-paint svg {
+          height: 60%;
+          margin-bottom: 30vh;
+          transform-origin: 50% 96%;
+          animation: first-paint-rock 4s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes first-paint-rock {
+        from {
+          transform: rotate(-1.5deg);
+        }
+        to {
+          transform: rotate(1.5deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #first-paint svg {
+          animation: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
-    <noscript>This app needs JavaScript.</noscript>
+    <div id="app">
+      <div id="first-paint" role="img" aria-label="Loading">
+        <svg viewBox="0 0 200 240" aria-hidden="true">
+          <path d="M31 207 L86.5 26 C83 84 82 142 85 197 Z" fill="#f4f8fb" />
+          <path d="M90 24 C107 74 132 134 145 191 L90 196 Z" fill="#ffffff" />
+          <path d="M88 207 V20 M88 197 L146 192" stroke="#31465a" stroke-width="2.4" />
+          <path d="M30 209 L88 20 L176 214" fill="none" stroke="#6d8496" stroke-width="0.7" />
+          <path d="M66 213 C72 207 80 205 92 205 L124 206 L132 214 Z" fill="#dfe8ee" />
+          <path d="M22 211 L178 214 L175 230 L46 231 C34 229 27 221 22 211 Z" fill="#ffffff" />
+          <path d="M34 226 C37 229 41 231 46 231 L175 230 L175.7 226 Z" fill="#0d2f47" />
+          <path d="M60 217 H78 M88 217.5 H106 M116 218 H134" stroke="#31465a" stroke-width="2.2" />
+          <ellipse cx="102" cy="233" rx="86" ry="3" fill="#0d2f47" opacity="0.22" />
+        </svg>
+      </div>
+    </div>
+    <noscript
+      ><style>
+        #first-paint {
+          display: none !important;
+        }</style
+      >This app needs JavaScript.</noscript
+    >
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

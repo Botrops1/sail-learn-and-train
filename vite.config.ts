@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { scalePxPlugin } from './scripts/scale-px.mjs';
 import { goatCounterTags, parseBuildEnv } from './src/app/buildChannel';
 
 /** Where GitHub Pages serves the site; the base path (main or a PR preview) is added to it. */
@@ -46,6 +47,8 @@ function commitHash(): string {
 export default defineConfig({
   base: '/sail-learn-and-train/',
   plugins: [siteUrl()],
+  // Every size in the style sheet follows the scale of a large monitor (PHASE_DESKTOP_SPEC 6.8).
+  css: { postcss: { plugins: [scalePxPlugin()] } },
   define: {
     __BUILD_HASH__: JSON.stringify(commitHash()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),

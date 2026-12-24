@@ -7,12 +7,7 @@ import {
   type ExerciseWaypoint,
 } from '../app/exerciseRun';
 import { rememberReturn } from '../app/exerciseReturn';
-import {
-  exerciseStartLink,
-  parseUrlState,
-  serializeUrlState,
-  waypointLink,
-} from '../app/urlState';
+import { exerciseStartLink, parseUrlState, serializeUrlState, waypointLink } from '../app/urlState';
 import type { AppState, Store } from '../app/store';
 import { alertTimeText } from '../model/alerts';
 import { isRealArea } from '../model/area';
@@ -712,12 +707,22 @@ export function createExercisePanel(
   /** The Why? text of the last mistake is open; closed again at every new step. */
   let whyOpen = false;
 
+  /** The card that shows: the list, or one exercise's setup, run or summary. */
+  let shownCard = '';
+
   function render(state: AppState, force = false): void {
     const next = keyOf(state);
     if (!force && next === key) return;
     key = next;
     root.replaceChildren();
     const run = state.exercise;
+    // Another card starts at its top: the summary would open where the setup card was scrolled to.
+    const card = `${run?.id}|${run?.status}`;
+    if (card !== shownCard) {
+      shownCard = card;
+      const drawer = root.closest<HTMLElement>('.drawer-body');
+      if (drawer) drawer.scrollTop = 0;
+    }
     const def = run ? exerciseDef(run.id) : undefined;
     if (run && def && run.step !== howStep) {
       howStep = run.step;

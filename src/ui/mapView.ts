@@ -37,6 +37,7 @@ import {
 } from './mapGeometry';
 import { createPlanner, goalDistance, goalName } from './goalPanel';
 import { t, type StringKey } from './i18n';
+import type { LayoutShell } from './layout';
 import { depthNumbers, depthText, drawChart } from './mapChart';
 import { drawNames, type NameBox } from './mapNames';
 import { setText } from './stepper';
@@ -611,7 +612,10 @@ export interface MapView {
  * up, the true-wind box). It sets `data-map` on the host while the map shows; the stylesheet
  * hides the 3D canvas and the labels then, and the app stops drawing the 3D scene.
  */
-export function createMapView(host: HTMLElement, store: Store): MapView {
+export function createMapView(host: HTMLElement, store: Store, layout: LayoutShell): MapView {
+  // A large monitor (M137): the chart is drawn larger as a whole. All its sizes and points are in
+  // drawn px; `zoom` screen px make one.
+  let zoom = layout.viewport().scale;
   const canvas = el('canvas', {
     class: 'map-canvas',
     'data-testid': 'map-canvas',
@@ -722,15 +726,17 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   host.append(canvas, windBox, orient, scale, hint, zoomIn, zoomOut, pick, recentre);
 
   const viewport = (state: AppState): MapViewport => {
-    const centreXPx = canvas.clientWidth / 2;
-    const centreYPx = canvas.clientHeight / 2 + MAP.centreDownPx;
+    const widthPx = canvas.clientWidth / zoom;
+    const heightPx = canvas.clientHeight / zoom;
+    const centreXPx = widthPx / 2;
+    const centreYPx = heightPx / 2 + MAP.centreDownPx;
     const view: MapViewport = {
       centreEastM: state.boat.eastM + offset[0],
       centreNorthM: state.boat.northM + offset[1],
       upDeg: boatUp ? state.boat.headingDeg : 0,
       metresPerPx,
-      widthPx: canvas.clientWidth,
-      heightPx: canvas.clientHeight,
+      widthPx,
+      heightPx,
       centreXPx,
       centreYPx,
       boatXPx: centreXPx,
@@ -762,7 +768,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     northUp.setAttribute('aria-pressed', String(!boatUp));
     boatUpButton.setAttribute('aria-pressed', String(boatUp));
     const bar = scaleBar(metresPerPx);
-    scaleLine.style.width = `${Math.round(bar.px)}px`;
+    scaleLine.style.width = `${Math.round(bar.px * zoom)}px`;
     setText(
       scaleText,
       bar.metres < 1000
@@ -860,11 +866,11 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   });
   let slide: { id: number; x: number; y: number; moving: boolean } | null = null;
   let slid = false;
-  /** The fingers (or the mouse) on the map, canvas px. */
+  /** The fingers (or the mouse) on the map, drawn px. */
   const pointers = new Map<number, ScreenPoint>();
   const onCanvas = (event: MouseEvent): ScreenPoint => {
     const rect = canvas.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    return { x: (event.clientX - rect.left) / zoom, y: (event.clientY - rect.top) / zoom };
   };
   /** Zooms by `factor` and keeps the place under (x, y) where it is. */
   const zoomAt = (factor: number, x: number, y: number) => {
@@ -906,7 +912,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
       return;
     }
     slid = false;
-    slide = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+    slide = { id: event.pointerId, ...onCanvas(event), moving: false };
   });
   canvas.addEventListener('pointermove', (event) => {
     if (pointers.size === 2 && pointers.has(event.pointerId)) {
@@ -925,10 +931,11 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     }
     if (slide === null || event.pointerId !== slide.id) return;
     const { x, y } = slide;
-    if (!slide.moving && Math.hypot(event.clientX - x, event.clientY - y) < MAP.slideFromPx) return;
+    const now = onCanvas(event);
+    if (!slide.moving && Math.hypot(now.x - x, now.y - y) < MAP.slideFromPx) return;
     slid = true;
-    slide = { id: slide.id, x: event.clientX, y: event.clientY, moving: true };
-    slideBy({ x, y }, { x: event.clientX, y: event.clientY });
+    slide = { id: slide.id, ...now, moving: true };
+    slideBy({ x, y }, now);
   });
   const slideBy = (from: ScreenPoint, to: ScreenPoint) => {
     const view = viewport(store.getState());
@@ -1003,14 +1010,14 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     if (off) return;
     const key = `${words.title}|${words.where}|${spotGo.hidden}|${view.widthPx}`;
     if (key !== spotSize.key) {
-      spotSize = { key, w: spotBox.offsetWidth, h: spotBox.offsetHeight };
+      spotSize = { key, w: spotBox.offsetWidth / zoom, h: spotBox.offsetHeight / zoom };
     }
     const half = spotSize.w / 2 + 8;
     const above = at.y - MAP.spotGapPx - spotSize.h;
     // Above the spot, or below it where the cards at the top would cover the bubble.
     const top = above > MAP.labelTopPx / 2 ? above : at.y + MAP.spotGapPx;
     const left = Math.max(half, Math.min(view.widthPx - half, at.x));
-    spotBox.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translateX(-50%)`;
+    spotBox.style.transform = `translate(${Math.round(left * zoom)}px, ${Math.round(top * zoom)}px) translateX(-50%)`;
   };
 
   canvas.addEventListener('click', (event) => {
@@ -1036,6 +1043,8 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
+    zoom = layout.viewport().scale;
+    syncButtons();
     drawNow();
   };
   new ResizeObserver(resize).observe(canvas);
@@ -1068,7 +1077,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   const drawNow = () => {
     if (!shown() || !context || canvas.clientWidth === 0) return;
     const state = store.getState();
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
     drawMap(context, state, viewport(state), textWidth, state.rig.timeS);
     if (spot) {
       const at = mapToScreen(spot.eastM, spot.northM, viewport(state));

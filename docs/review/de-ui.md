@@ -996,7 +996,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | area.label | Sailing area | Segelrevier |
 | area.trogir | Trogir and Split (real map) | Trogir und Split (echte Karte) |
 | area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Übungsgewässer: eine erfundene Marina und Bucht, für alle Übungen. |
-| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Die echte Küste, Tiefen, Tonnen und Leuchtfeuer zwischen Trogir, Split und den Inseln, aus offenen Kartendaten. Nur freies Segeln, keine Übungen. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. The exercises are held in the practice waters. | Die echte Küste, Tiefen, Tonnen und Leuchtfeuer zwischen Trogir, Split und den Inseln, aus offenen Kartendaten. Die Übungen finden im Übungsgewässer statt. |
 | area.credits | Map data: {credits}. | Kartendaten: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Nur zum Üben, nicht zur Navigation: Tiefen und Seezeichen sind ungefähr. |
 | place.trogir.trogir | Trogir | Trogir |
@@ -1076,6 +1076,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.steps | Steps | Schritte |
 | exercise.start | Do it myself | Selbst machen |
 | exercise.list | Back to the list | Zurück zur Liste |
+| exercise.awayNote | Exercises are held in the practice waters. “Back to Trogir” in the menu then brings you back to where you are now. | Übungen finden im Übungsgewässer statt. „Zurück nach Trogir“ im Menü bringt dich danach dorthin zurück, wo du jetzt bist. |
+| exercise.back.trogir | Back to Trogir | Zurück nach Trogir |
+| exercise.back.sailing | Back to sailing | Zurück zum Segeln |
+| exercise.back.sure | Leave the exercise? | Übung verlassen? |
 | exercise.stepOf | Step {n} of {total} | Schritt {n} von {total} |
 | exercise.how | How? | Wie? |
 | exercise.where.section | in the {name} section | im Abschnitt „{name}“ |
@@ -1493,6 +1497,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.main | Mainsheet: trim / ease | Großschot: dichter / fieren |
 | keys.jib | Jib sheet: trim / ease | Fockschot: dichter / fieren |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot ein (hält diesen Kurs) / aus |
+| keys.pause | Pause and go on | Pause und weiter |
+| keys.tack | Tack or gybe (while the autopilot steers) | Wenden oder halsen (während der Autopilot steuert) |
+| keys.views | The views, in the order of the camera menu | Die Ansichten, in der Reihenfolge des Kameramenüs |
+| keys.map | Open the map, and back | Karte öffnen und zurück |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Bugstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Heckstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
@@ -1502,6 +1510,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.help | Show or hide this list | Diese Liste ein- oder ausblenden |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R und F bedienen die Schoten im einfachen Modus. Im realistischen Modus bedienen Sie sie an den Winschen. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Die Tasten tun nichts, solange Sie in ein Feld tippen oder die App eine Übung für Sie segelt. |
+| keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Während die App eine Übung für dich segelt, wirken nur die Tasten für die Zeit und die Ansichten. |
 | settings.keys.label | Keyboard | Tastatur |
 | settings.keys.hint | Press H or ? at any time to see the keys. | Drücken Sie jederzeit H oder ?, um die Tasten zu sehen. |
 | settings.keys.button | Show the keys | Tasten anzeigen |

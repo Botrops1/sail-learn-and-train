@@ -996,7 +996,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | area.label | Sailing area | Seilområde |
 | area.trogir | Trogir and Split (real map) | Trogir og Split (ekte kart) |
 | area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Øvingsfarvann: en oppdiktet marina og bukt, brukt av alle øvelser. |
-| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Den ekte kysten, dybder, bøyer og fyr mellom Trogir, Split og øyene, fra åpne kartdata. Bare fri seiling, ingen øvelser. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. The exercises are held in the practice waters. | Den ekte kysten, dybder, bøyer og fyr mellom Trogir, Split og øyene, fra åpne kartdata. Øvelsene holdes i øvingsfarvannet. |
 | area.credits | Map data: {credits}. | Kartdata: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Bare for øving, ikke for navigasjon: dybdene og merkene er omtrentlige. |
 | place.trogir.trogir | Trogir | Trogir |
@@ -1076,6 +1076,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.steps | Steps | Steg |
 | exercise.start | Do it myself | Gjør det selv |
 | exercise.list | Back to the list | Tilbake til listen |
+| exercise.awayNote | Exercises are held in the practice waters. “Back to Trogir” in the menu then brings you back to where you are now. | Øvelsene holdes i øvingsfarvannet. «Tilbake til Trogir» i menyen tar deg etterpå tilbake dit du er nå. |
+| exercise.back.trogir | Back to Trogir | Tilbake til Trogir |
+| exercise.back.sailing | Back to sailing | Tilbake til seilingen |
+| exercise.back.sure | Leave the exercise? | Forlate øvelsen? |
 | exercise.stepOf | Step {n} of {total} | Steg {n} av {total} |
 | exercise.how | How? | Hvordan? |
 | exercise.where.section | in the {name} section | i «{name}»-seksjonen |
@@ -1493,6 +1497,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.main | Mainsheet: trim / ease | Storskjøt: stram / gi ut |
 | keys.jib | Jib sheet: trim / ease | Fokkeskjøt: stram / gi ut |
 | keys.autopilot | Autopilot on (holds this course) / off | Autopilot på (holder denne kursen) / av |
+| keys.pause | Pause and go on | Pause og fortsett |
+| keys.tack | Tack or gybe (while the autopilot steers) | Slå eller jibbe (mens autopiloten styrer) |
+| keys.views | The views, in the order of the camera menu | Visningene, i samme rekkefølge som i kameramenyen |
+| keys.map | Open the map, and back | Åpne kartet, og tilbake |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Baugpropell til babord / styrbord (i marinaen eller i bukta) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Akterpropell til babord / styrbord (i marinaen eller i bukta) |
@@ -1502,6 +1510,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.help | Show or hide this list | Vis eller skjul denne listen |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R og F styrer skjøtene i enkel modus. I realistisk modus styrer du dem ved vinsjene. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Tastene gjør ingenting mens du skriver i et felt eller mens appen seiler en øvelse for deg. |
+| keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Mens appen seiler en øvelse for deg, virker bare tastene for tiden og visningene. |
 | settings.keys.label | Keyboard | Tastatur |
 | settings.keys.hint | Press H or ? at any time to see the keys. | Trykk H eller ? når som helst for å se tastene. |
 | settings.keys.button | Show the keys | Vis tastene |

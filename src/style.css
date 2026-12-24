@@ -3,6 +3,10 @@
  * <html data-layout="stacked|side">, so CSS and the debug overlay always agree.
  */
 :root {
+  /* Every px below is written for a window of up to 1,664 px and becomes a multiple of this
+     (scripts/scale-px.mjs); src/ui/layout.ts makes it larger on a large monitor (M137). */
+  --px: 1px;
+  --band-px: 1px;
   --bg: #f6f8fa;
   --surface: #ffffff;
   --text: #17222b;
@@ -6029,71 +6033,71 @@ html[data-layout='console'] {
   --console-warn: #f0b429;
   --console-radius: 12px;
   /* As low as what stands in it allows (`data-console-size`, set by `console.ts`). */
-  --console-h: 240px;
-  --console-pad: 8px;
+  --console-h: calc(240 * var(--band-px));
+  --console-pad: calc(8 * var(--band-px));
   /* The sails strip stands in the chip row, so the row is the only thing over the band. */
   --console-inset: var(--console-h);
-  --console-wheel-w: 350px;
-  --console-engine-w: 370px;
+  --console-wheel-w: calc(350 * var(--band-px));
+  --console-engine-w: calc(370 * var(--band-px));
   /* The right column over the 3D view: the step card and the drawer (owner, PR #311). */
   --console-right-w: min(33.333vw, 480px);
 }
 
 html[data-layout='console'][data-console='narrow'] {
-  --console-wheel-w: 280px;
-  --console-engine-w: 230px;
-  --console-h: 256px;
+  --console-wheel-w: calc(280 * var(--band-px));
+  --console-engine-w: calc(230 * var(--band-px));
+  --console-h: calc(256 * var(--band-px));
 }
 
 html[data-layout='console'][data-console-size='dinghy'] {
-  --console-h: 248px;
+  --console-h: calc(248 * var(--band-px));
 }
 
 html[data-layout='console'][data-console-size='real'] {
-  --console-h: 256px;
+  --console-h: calc(256 * var(--band-px));
 }
 
 /* The tabs over the station card need the taller band (16.3). */
 @media (min-height: 720px) {
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
-    --console-h: 312px;
+    --console-h: calc(312 * var(--band-px));
   }
 }
 
 /* A large monitor: the lines stand two across, so the plain band is lower still. */
 @media (min-width: 1840px) and (min-height: 720px) {
   html[data-layout='console']:is([data-console-size='easy'], [data-console-size='harbour']) {
-    --console-h: 204px;
-    --console-wheel-w: 410px;
-    --console-engine-w: 380px;
+    --console-h: calc(204 * var(--band-px));
+    --console-wheel-w: calc(410 * var(--band-px));
+    --console-engine-w: calc(380 * var(--band-px));
   }
 }
 
 @media (max-height: 719px) {
   html[data-layout='console'][data-console-size] {
-    --console-h: 248px;
-    --console-pad: 6px;
+    --console-h: calc(248 * var(--band-px));
+    --console-pad: calc(6 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='wide'] {
-    --console-wheel-w: 370px;
-    --console-engine-w: 372px;
+    --console-wheel-w: calc(370 * var(--band-px));
+    --console-engine-w: calc(372 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='wide']:is(
       [data-console-size='easy'],
       [data-console-size='harbour']
     ) {
-    --console-h: 210px;
+    --console-h: calc(210 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
-    --console-h: 298px;
+    --console-h: calc(298 * var(--band-px));
     --mini-map-size: 92px;
   }
 
   html[data-layout='console'][data-console-size='dinghy'] {
-    --console-h: 248px;
+    --console-h: calc(248 * var(--band-px));
   }
 
   /* A short band has no room for the explaining lines; the buttons say it themselves. */
@@ -6140,6 +6144,14 @@ html[data-layout='console'] .view-top {
 }
 
 .console {
+  /* The band grows less than the rest on a large monitor, so its lines keep two columns (M137).
+     The sizes the page declares are declared again here, to follow the band's scale. */
+  --px: var(--band-px);
+  --touch: 44px;
+  --section-head: 44px;
+  --font-label: 16px;
+  --font-small: 14px;
+  --console-radius: 12px;
   position: absolute;
   z-index: 9;
   right: 0;
@@ -6573,6 +6585,15 @@ html[data-console='wide'][data-console-size='real']
   background: none;
 }
 
+/* The ? of the exercises stands beside the first line, not in a row of its own (M137): the card has
+   little height to spare on a small window. */
+.drawer-pane[data-pane='exercises'] .section-head {
+  position: relative;
+  z-index: 1;
+  float: right;
+  padding: 0 12px 0 0;
+}
+
 /* Key caps: the key that does the same as a control (shown on the console only). */
 .key-cap {
   display: none;
@@ -6945,6 +6966,24 @@ html[data-console='narrow'] .autopilot-foot {
     .autopilot-tack {
     flex: 1.4 1 44px;
   }
+}
+
+/* Where Tack stands beside the turn buttons its key goes under the word: there is no room beside it. */
+.console-wheel .autopilot-tack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+}
+
+html[data-layout='console'] .console-wheel .autopilot-tack[data-cap]::after {
+  margin: 0 4px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-tack[data-cap]::after {
+  font-size: 11px;
+  line-height: 13px;
 }
 
 .console-slot
@@ -8220,7 +8259,9 @@ html[data-console='narrow']
 
 .console-band[data-harbour='folded'],
 .console-band[data-harbour='open'] {
-  --console-harbour-w: 46px; /* a 44 px tap target inside the block's 1 px edges */
+  --console-harbour-w: calc(
+    46 * var(--band-px)
+  ); /* a 44 px tap target inside the block's 1 px edges */
 }
 
 .console-block[data-block='harbour'] {
