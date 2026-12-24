@@ -18,21 +18,16 @@ export const PR_PLACEHOLDERS = [
   /Independent review required[^\n]*\/review\s+<[^>\n]*>/i,
 ];
 
-/**
- * In comments: a preview link, and the lines the skills give with the real number ("Stopped
- * watching this PR … /milestone resume <PR number>", the review's last line). A review may quote
- * other placeholders in backticks.
- */
-export const COMMENT_PLACEHOLDERS = [
-  /pr-preview\/pr-<[^>\s]*>/i,
-  /Stopped watching this PR[^\n]*\/milestone\s+resume\s+<[^>\n]*>/i,
-  /\/milestone\s+resume\s+<[^>\n]*>`?\s+in a new session/i,
-];
+/** In comments: a preview link. A review may quote other placeholders in backticks. */
+export const COMMENT_PLACEHOLDERS = [/pr-preview\/pr-<[^>\s]*>/i];
 
-/** The sections of the CLAUDE.md PR template a milestone PR must have. */
+/**
+ * The sections of the CLAUDE.md PR template a milestone PR must have. "How to check" also matches
+ * the older title "How to check on your phone".
+ */
 export const REQUIRED_SECTIONS = [
   '## What changed',
-  '## How to check on your phone',
+  '## How to check',
   '## Tests',
   '## Questions for the owner',
 ];
@@ -69,8 +64,8 @@ export function workflowLinks(workflow, id, number) {
 }
 
 /**
- * The links of this PR's preview that stand between backticks: a phone shows them as code and
- * they cannot be tapped (PR 196).
+ * The links of this PR's preview that stand between backticks: they show as code and cannot
+ * be clicked (PR 196).
  */
 export function backtickedLinks(text, number) {
   const pattern = new RegExp(`\`+(https://[^\\s\`]*pr-preview/pr-${number}/[^\\s\`]*)\`+`, 'g');
@@ -118,7 +113,7 @@ export function checkPrBody({ title, body, number }, workflow = '') {
       problems.push(`Checklist link from docs/WORKFLOW.md missing: ${link}`);
   }
   for (const link of backtickedLinks(text, number)) {
-    problems.push(`Checklist link is in backticks and cannot be tapped: ${link}`);
+    problems.push(`Checklist link is in backticks and cannot be clicked: ${link}`);
   }
   for (const question of questionsWithoutRecommendation(text)) {
     problems.push(`Question ${question} has no recommendation.`);
@@ -134,9 +129,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (problems.length > 0) {
     console.log(`PR ${pr.number} description: ${problems.length} problem(s)`);
     for (const problem of problems) console.log(`- ${problem}`);
-    console.log(
-      'Fix the description on GitHub (update_pull_request); this check reruns on the edit.',
-    );
+    console.log('Fix the description on GitHub; this check reruns on the edit.');
     process.exit(1);
   }
   console.log(`PR ${pr.number} description: ok`);

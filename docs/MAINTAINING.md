@@ -1,6 +1,6 @@
 # Looking after contributions (for the owner)
 
-How to handle issues and pull requests from other people, from a phone. Contributors read [`CONTRIBUTING.md`](../CONTRIBUTING.md); this page is the other side of it.
+How to handle issues and pull requests from other people. Contributors read [`CONTRIBUTING.md`](../CONTRIBUTING.md); this page is the other side of it.
 
 ## Once a week (about 30 minutes)
 
@@ -17,18 +17,18 @@ Most contributions will be issues (bug reports, sailing corrections, ideas), not
    - `needs source`: a sailing claim without a reference; it waits.
    - `good first issue`: small, clear and safe for a newcomer. Keep 3–5 of these open.
    - `help wanted`: you would welcome someone else building it.
-3. **A sailing correction:** start a Claude session and ask "check issue #N against `docs/PHYSICS_TRUTHS.md` and its sources; is the claim right?". You decide; nothing changes without a source.
-4. **Build it** the way you build everything: `/bug` for a fix, `/plan issue <N>` for something bigger.
+3. **A sailing correction:** ask in the project chat: "check issue #N against `docs/PHYSICS_TRUTHS.md` and its sources; is the claim right?". You decide; nothing changes without a source.
+4. **Build it** the way you build everything: ask in the project chat to fix or plan issue #N.
 5. **Saying no is fine.** "Thank you, this is outside what the app is for right now" and close it with the reason *not planned*. The app stays small on purpose.
 
 ## A pull request arrives
 
 1. **CI waits for you** the first time someone contributes (the yellow *Approve and run* button). Before you press it, open **Files changed** and look at the file names:
-   - If anything under `.github/` changed, or the `scripts` lines of `package.json`, **do not approve yet**. Ask a `/review` session first. This is the one real security risk: CI would run their changed instructions.
+   - If anything under `.github/` changed, or the `scripts` lines of `package.json`, **do not approve yet**. Ask for a review first (step 2). This is the one real security risk: CI would run their changed instructions.
    - Otherwise approve, and the checks run.
-2. **Review:** start a new Code session (Opus) and type `/review <PR number>`. It posts one comment that says in plain words what the change does and what is wrong.
-3. **Try it:** a pull request from a fork gets no preview link. If you want to try it on your phone, ask a Claude session: "copy PR #N to a branch here so it gets a preview".
-4. **Ask for changes** in a comment (a Claude session can draft it), or **merge** with **Squash and merge** (all their commits become one commit on `main`). The ruleset on `main` already blocks a merge until `check` and `browser-checks` pass.
+2. **Review:** ask in the project chat: "review PR #N". Claude posts one comment that says in plain words what the change does and what is wrong.
+3. **Try it:** a pull request from a fork gets no preview link. If you want to try it, ask in the project chat: "copy PR #N to a branch here so it gets a preview".
+4. **Ask for changes** in a comment (Claude can draft it), or **merge** with **Squash and merge** (all their commits become one commit on `main`). The ruleset on `main` already blocks a merge until `check` and `browser-checks` pass.
 5. **It goes live with the next release.** Merged work appears on [`/next/`](https://botrops1.github.io/sail-learn-and-train/next/) at once; the live site changes only when you run **Release**.
 
 Outside pull requests do not follow the milestone layout (`M<N>: …`); the PR-description check asks for the template's sections only on milestone PRs, so theirs pass it.

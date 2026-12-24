@@ -119,7 +119,7 @@ The photos in [`docs/reference/photos/`](docs/reference/photos) are the project 
 
 # For developers
 
-Developed with Claude Code in the cloud and reviewed from a phone. The live site (the address above) changes only when a release is published; the latest work is at `https://botrops1.github.io/sail-learn-and-train/next/` for testing. Stack: Vite, TypeScript, three.js, Vitest; deployed with GitHub Actions to GitHub Pages. There are no 3D model, picture or sound files for the scene: the boat, rig, ropes, marina, bay and sounds are all built by code from the numbers in [`content/`](content), so every change can be read and reviewed as text. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on it and [`docs/CODE_MAP.md`](docs/CODE_MAP.md) for which file does what.
+Developed with Claude Code in the cloud and reviewed by the owner in the running app. The live site (the address above) changes only when a release is published; the latest work is at `https://botrops1.github.io/sail-learn-and-train/next/` for testing. Stack: Vite, TypeScript, three.js, Vitest; deployed with GitHub Actions to GitHub Pages. There are no 3D model, picture or sound files for the scene: the boat, rig, ropes, marina, bay and sounds are all built by code from the numbers in [`content/`](content), so every change can be read and reviewed as text. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on it and [`docs/CODE_MAP.md`](docs/CODE_MAP.md) for which file does what.
 
 ## Commands
 
@@ -192,7 +192,7 @@ Old links keep opening the same picture.
 | [`docs/BOAT_PROFILE.md`](docs/BOAT_PROFILE.md) | How to make a boat profile |
 | [`docs/BOAT_REFERENCE.md`](docs/BOAT_REFERENCE.md) | Facts about the boat, sources, assumptions, open questions |
 | [`docs/PHYSICS_TRUTHS.md`](docs/PHYSICS_TRUTHS.md) | Sailing rules the simulation must obey, with sources and tests |
-| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | How to build and check each milestone from a phone |
+| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | How each milestone is built and checked |
 | [`docs/CODE_MAP.md`](docs/CODE_MAP.md) | Which file does what |
 | [`docs/review/ru.md`](docs/review/ru.md), [`docs/review/ru-exercises.md`](docs/review/ru-exercises.md) | What a Russian-speaking sailor reviews |
 | [`CLAUDE.md`](CLAUDE.md) | Instructions for the coding agent |
