@@ -7,9 +7,10 @@ If the PR builds or fixes an issue, add "Closes #<number>".
 
 ## What changed (plain language, no jargon)
 
-## How to check on your phone
+## How to check it
 
 <!--
+Say which screen to use: a computer window first, unless the change is about a tablet or a phone.
 Write each check as a full link with its settings, and say what to do after opening it.
 A pull request from a branch of this repository gets a preview site (the bot comment has its link): use that address.
 A pull request from a fork gets no preview: use the live test site, https://botrops1.github.io/sail-learn-and-train/next/ plus your settings, and say what should look different with your change.
