@@ -1,6 +1,7 @@
 import type { Action, AppState, Store } from '../app/store';
 import { boat, boatHasControl, hasFeature } from '../model/boat';
 import { snapControl, type ControlId } from '../model/controls';
+import { CAMERA_PRESETS } from '../model/settings';
 import { overlayOpen } from './chipMenu';
 import { isTypingTarget } from './dom';
 import { helmCovered } from './helmAway';
@@ -9,10 +10,15 @@ import { layoutModeFor } from './layoutMode';
 
 /**
  * Keys on a computer (M101, PHASE_FEEDBACK_SPEC 8): ← → steer, W / S the mainsheet, R / F the
- * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), C the controls away or back, H or ? the key list. Every key sends an action a button already
- * sends; A, D, J and L stay the thruster keys (`thrusterPanel.ts`).
+ * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), H or ? the key list; on
+ * the console also Space for Pause, T for Tack, M for the map, 1–7 for the views and C for the
+ * controls away or back (PHASE_DESKTOP_SPEC 6.6). Every key does what a button already does; A, D,
+ * J and L stay the thruster keys (`thrusterPanel.ts`).
  */
-export type KeyResult = Action | 'help' | 'console' | null;
+export type KeyResult = Action | 'help' | 'console' | 'pause' | 'map' | null;
+
+/** The views in the camera menu's order: 1 is the first (the console only; a phone's bar has 1–4). */
+const VIEW_KEY = /^(?:Digit|Numpad)([1-9])$/;
 
 const SHEET_KEYS: Record<string, readonly [ControlId, 1 | -1]> = {
   KeyW: ['ctl_mainsheet', -1],
@@ -33,6 +39,15 @@ export function keyAction(
   if (helpKey) return 'help';
   // The controls at the foot of the page, away and back: also while the app plays an exercise.
   if (code === 'KeyC') return onConsole ? 'console' : null;
+  // Time and the view work also while the app plays an exercise, as their buttons do.
+  if (onConsole && code === 'Space') return 'pause';
+  if (onConsole && code === 'KeyM') return 'map';
+  const view = onConsole ? VIEW_KEY.exec(code) : null;
+  if (view) {
+    const preset = CAMERA_PRESETS[Number(view[1]) - 1];
+    if (preset === undefined || preset === state.camera.preset) return null;
+    return { type: 'setCameraPreset', preset };
+  }
   const run = state.exercise;
   // The app is playing an exercise for the learner: no key but the help key acts.
   if (run !== null && run.demo !== null) return null;
@@ -80,15 +95,49 @@ export function keyAction(
     if (helmCovered(state)) return null;
     return { type: 'autopilot', command: state.autopilot.mode === 'off' ? 'heading' : 'off' };
   }
+
+  if (code === 'KeyT' && onConsole) {
+    // As the Tack button: the autopilot turns her, so it must be steering.
+    if (!hasFeature('autopilot') || helmCovered(state)) return null;
+    if (state.boat.mode === 'held' || state.autopilot.mode === 'off') return null;
+    return { type: 'autopilot', command: 'tack' };
+  }
   return null;
 }
+
+/** What the keys press that is not an action of the store. */
+export interface KeyTargets {
+  toggleConsole(): void;
+  /** Presses the time widget's button: Pause, Resume or Carry on, whichever it shows. */
+  pressPause(): void;
+  /** Opens the map, or goes back to the view it was opened from; null without the 3D view. */
+  toggleMap: (() => void) | null;
+}
+
+/** Keys that act once a press, however long they are held. */
+const ONCE = new Set(['KeyP', 'KeyT', 'KeyC', 'KeyM', 'Space']);
+
+/** What the browser itself presses with Space. */
+const PRESSED_BY_SPACE = 'button, a[href], summary, [role="button"], [role="tab"]';
 
 /** A held key acts again after this much real time (milliseconds, tunable). */
 const REPEAT_MS = 150;
 
 /** The one `keydown` listener for the keys above; the key list opens and closes with H and ?. */
-export function createKeyboard(store: Store, help: KeyHelp, toggleConsole: () => void): void {
+export function createKeyboard(store: Store, help: KeyHelp, targets: KeyTargets): void {
   const lastActed = new Map<string, number>();
+  // Space presses the button the learner went to with Tab, as everywhere; a button that only has
+  // the focus because it was clicked does not keep Space from Pause.
+  let byTab = false;
+  document.addEventListener('pointerdown', () => (byTab = false), true);
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Tab') byTab = true;
+    },
+    true,
+  );
+  let spaceTaken = false;
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (isTypingTarget(event.target)) return;
@@ -118,13 +167,31 @@ export function createKeyboard(store: Store, help: KeyHelp, toggleConsole: () =>
     ) {
       return;
     }
-    event.preventDefault();
-    if (result === 'console') {
-      if (!event.repeat) toggleConsole();
+    if (
+      result === 'pause' &&
+      byTab &&
+      event.target instanceof Element &&
+      event.target.closest(PRESSED_BY_SPACE) !== null
+    ) {
       return;
     }
+    event.preventDefault();
+    if (event.repeat && ONCE.has(event.code)) return;
+    if (result === 'console') {
+      targets.toggleConsole();
+      return;
+    }
+    if (result === 'pause') {
+      spaceTaken = true;
+      targets.pressPause();
+      return;
+    }
+    if (result === 'map') {
+      targets.toggleMap?.();
+      return;
+    }
+    if (result.type === 'setCameraPreset' && targets.toggleMap === null) return;
     if (event.repeat) {
-      if (event.code === 'KeyP') return;
       const last = lastActed.get(event.code);
       if (last !== undefined && performance.now() - last < REPEAT_MS) return;
     }
@@ -133,5 +200,9 @@ export function createKeyboard(store: Store, help: KeyHelp, toggleConsole: () =>
   });
   document.addEventListener('keyup', (event) => {
     lastActed.delete(event.code);
+    if (event.code !== 'Space' || !spaceTaken) return;
+    // Firefox presses a focused button when Space comes up again.
+    spaceTaken = false;
+    event.preventDefault();
   });
 }

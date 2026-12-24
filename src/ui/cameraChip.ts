@@ -43,10 +43,11 @@ export function createCameraChip(row: HTMLElement, store: Store, map: MapView): 
     view,
     chip,
     // A boat with no wheel has no Helm views: its `helm` entry is the Sailor view (M115).
-    CAMERA_PRESETS.map((preset) => ({
+    CAMERA_PRESETS.map((preset, index) => ({
       id: preset,
       testId: `camera-option-${preset}`,
       content: [t(`cam.${nameOf(preset)}` as StringKey)],
+      cap: String(index + 1),
       ...(nameOf(preset) === 'sailor' ? { title: t('cam.sailor.hint') } : {}),
     })),
     (id) => store.dispatch({ type: 'setCameraPreset', preset: id as CameraPreset }),

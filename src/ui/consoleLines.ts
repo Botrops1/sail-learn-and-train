@@ -1,8 +1,9 @@
 import { capsized, type AppState, type Store } from '../app/store';
 import { boat, hasFeature, type BoatData } from '../model/boat';
-import { controlSpec, SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
+import { SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
 import { isOpen, tailSpecs, winchOf } from '../model/realistic';
+import { barFraction, dragBar } from './barDrag';
 import { el } from './dom';
 import { part, t, type StringKey } from './i18n';
 import { controlView } from './ropeControls';
@@ -204,7 +205,6 @@ interface Row {
   element: HTMLElement;
   name: HTMLButtonElement;
   value: HTMLElement;
-  fill: HTMLElement;
   buttons: HTMLButtonElement[];
   refresh(state: AppState): void;
 }
@@ -223,7 +223,6 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   const id = entry.controlId as ControlId;
   const rope = ropeOnSide(entry, side);
   const view = controlView(id);
-  const spec = controlSpec(id);
   const label = t(view.name);
   const testid = `line-row-${id}${twoSided && side === 'port' ? '-port' : ''}`;
   const sheet = SHEET_CONTROL_IDS.has(id);
@@ -259,7 +258,14 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
     t(sheet ? 'control.ease' : 'control.more', { name: label }),
     () => step(1),
   );
-  const fill = el('span', { class: 'console-line-fill' });
+  // The bar is dragged with the mouse or a finger; − and + do the same from the keyboard.
+  const track = el('span', { class: 'console-line-track' }, [
+    el('span', { class: 'console-line-fill' }),
+  ]);
+  const bar = el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [
+    track,
+    el('span', { class: 'console-line-knob' }),
+  ]);
   const element = el(
     'div',
     {
@@ -273,9 +279,18 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
       name,
       value,
       el('span', { class: 'console-line-steps' }, [less, more]),
-      el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [fill]),
+      bar,
     ],
   );
+  // The Learn mode with Realistic ropes shows the values but moves nothing (6.3); a boat over
+  // cannot be trimmed.
+  const lockedIn = (state: AppState) =>
+    capsized(state) || (state.settings.ropesMode === 'realistic' && state.appMode === 'learn');
+  dragBar(bar, track, id, {
+    locked: () => lockedIn(store.getState()),
+    value: () => store.getState().controls[id],
+    set: (next) => store.dispatch({ type: 'setControls', values: { [id]: next } }),
+  });
   // The mouse wheel: down is the + direction, one step per wheel event.
   element.addEventListener(
     'wheel',
@@ -289,18 +304,16 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   const refresh = (state: AppState) => {
     const now = state.controls[id];
     setText(value, `${Math.round(now)} %`);
-    fill.style.width = `${Math.round(((now - spec.min) / (spec.max - spec.min)) * 100)}%`;
+    bar.style.setProperty('--at', barFraction(id, now).toFixed(3));
     const selected = entryFor(state.selection)?.key === entry.key;
     element.classList.toggle('is-selected', selected);
     name.setAttribute('aria-pressed', String(selected));
-    // The Learn mode with Realistic ropes shows the values but moves nothing (6.3); a boat over
-    // cannot be trimmed.
-    const locked =
-      capsized(state) || (state.settings.ropesMode === 'realistic' && state.appMode === 'learn');
+    const locked = lockedIn(state);
     less.disabled = locked;
     more.disabled = locked;
+    bar.classList.toggle('is-locked', locked);
   };
-  return { entry, element, name, value, fill, buttons: [less, more], refresh };
+  return { entry, element, name, value, buttons: [less, more], refresh };
 }
 
 /** The tick in the rope's own colour, the same as in the 3D view. */

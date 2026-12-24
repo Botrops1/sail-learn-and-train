@@ -38,6 +38,8 @@ export interface ConsoleMenu {
   setActive(active: boolean): void;
   /** The pane of a drawer inside the drawer body: `panel.ts` puts the drawer's sections there. */
   pane(id: DrawerId): HTMLElement;
+  /** Puts a button that opens no drawer at the foot of the menu; it shows and hides itself. */
+  addButton(button: HTMLButtonElement): void;
 }
 
 /**
@@ -192,5 +194,6 @@ export function createMenu(view: HTMLElement, _store: Store, items: MenuItem[]):
     setActive,
     onChange: (fn) => listeners.push(fn),
     pane: (id) => panes.get(id) as HTMLElement,
+    addButton: (button) => nav.append(button),
   };
 }

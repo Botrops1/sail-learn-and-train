@@ -45,7 +45,7 @@ export function createTimeBar(
   view: HTMLElement,
   store: Store,
   layout: LayoutShell,
-): HTMLElement {
+): { press(): void } {
   const clock = createClockParts(store);
   const setScale = (scale: number) => store.dispatch({ type: 'setTimeScale', scale });
 
@@ -80,6 +80,8 @@ export function createTimeBar(
   // The copies are CSS pseudo-elements (`data-ghost-*`), so the button's text is only its word.
   pause.dataset.ghostPause = t('pause.pause');
   pause.dataset.ghostResume = t('pause.resume');
+  // The key that does the same, drawn by CSS on the console, so the button's text stays its word.
+  pause.dataset.cap = 'Space';
   let pauseDoes: 'pause' | 'resume' | 'carryOn' = 'pause';
   pause.addEventListener('click', () => {
     if (pauseDoes === 'carryOn') store.dispatch({ type: 'exercise', command: 'continue' });
@@ -340,7 +342,10 @@ export function createTimeBar(
   store.subscribe((state) => refresh(state));
   layout.onChange(() => refresh(store.getState()));
   refresh(store.getState());
-  return bar;
+  return {
+    // The Space key: the button that shows (a disabled one does nothing), or the Held still note.
+    press: () => (pause.hidden ? held : pause).click(),
+  };
 }
 
 /**

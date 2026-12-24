@@ -38,7 +38,9 @@ export function createMiniMap(
     [canvas],
   );
   button.hidden = true;
-  view.append(button);
+  // The key that opens it stands beside it (the console only): the small map has no room to spare.
+  const cap = el('kbd', { class: 'key-cap mini-map-cap', 'aria-hidden': 'true' }, ['M']);
+  view.append(button, cap);
   const context = canvas.getContext('2d');
 
   let hiddenForGood = false;

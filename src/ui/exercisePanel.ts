@@ -6,9 +6,16 @@ import {
   type ExerciseRun,
   type ExerciseWaypoint,
 } from '../app/exerciseRun';
-import { exerciseStartLink, parseUrlState, waypointLink } from '../app/urlState';
+import { rememberReturn } from '../app/exerciseReturn';
+import {
+  exerciseStartLink,
+  parseUrlState,
+  serializeUrlState,
+  waypointLink,
+} from '../app/urlState';
 import type { AppState, Store } from '../app/store';
 import { alertTimeText } from '../model/alerts';
+import { isRealArea } from '../model/area';
 import { boatId } from '../model/boat';
 import {
   exercisesForBoat,
@@ -30,7 +37,7 @@ import {
   type SectionId,
 } from './modes';
 import type { Sheet } from './sheet';
-import { createConfirmButton } from './settingsMenu';
+import { createConfirmButton, openAfterReload } from './settingsMenu';
 
 const GROUPS: readonly ExerciseGroup[] = ['sailing', 'wind', 'sails', 'harbour', 'dinghy'];
 
@@ -92,7 +99,11 @@ export function lastMistakeShown(run: ExerciseRun): boolean {
   );
 }
 
-/** The load that opens an exercise's setup card (PHASE10_SPEC 4.2). */
+/**
+ * The load that opens an exercise's setup card (PHASE10_SPEC 4.2). Exercises are held in the
+ * practice waters: from the real area the app starts afresh there, and the menu's Back returns to
+ * where she was (PHASE_DESKTOP_SPEC 6.3).
+ */
 export function loadExercise(
   store: Store,
   id: string,
@@ -100,10 +111,29 @@ export function loadExercise(
   options?: Partial<ExerciseOptions>,
 ): void {
   const state = store.getState();
-  store.dispatch({
-    type: 'load',
-    state: parseUrlState(exerciseStartLink(id, state, ropes, options), state.settings.detail),
-  });
+  const link = exerciseStartLink(id, state, ropes, options);
+  if (isRealArea()) {
+    rememberReturn(serializeUrlState(state));
+    window.location.assign(`${window.location.pathname}${link}`);
+    return;
+  }
+  store.dispatch({ type: 'load', state: parseUrlState(link, state.settings.detail) });
+}
+
+/** The mark `openAfterReload` leaves when Watch moved the boat to the practice waters. */
+export const WATCH_AFTER_RELOAD = 'exercise-watch';
+
+/** Plays the exercise whose setup card is open for the learner (Watch it). */
+export function playForLearner(store: Store): void {
+  store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
+  store.dispatch({ type: 'exercise', command: 'start' });
+}
+
+/** Opens an exercise and plays it at once: the welcome's Watch and a Learn entry's Feel it. */
+export function watchExercise(store: Store, id: string, ropes: ExerciseDef['ropes']): void {
+  if (isRealArea()) openAfterReload(WATCH_AFTER_RELOAD);
+  loadExercise(store, id, ropes);
+  if (!isRealArea()) playForLearner(store);
 }
 
 /** "HH:MM" from the start link's `clk` (YYYYMMDDHHmm), or null when the start has none. */
@@ -148,6 +178,11 @@ export function createExercisePanel(
 
   function renderList(): void {
     const progress = readProgress();
+    if (isRealArea()) {
+      root.append(
+        el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]),
+      );
+    }
     for (const group of GROUPS) {
       const inGroup = exercisesForBoat(boatId).filter((exercise) => exercise.group === group);
       if (inGroup.length === 0) continue;
@@ -398,8 +433,7 @@ export function createExercisePanel(
         [t('exercise.watch')],
       );
       watch.addEventListener('click', () => {
-        store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
-        store.dispatch({ type: 'exercise', command: 'start' });
+        playForLearner(store);
         if (layout() === 'stacked') sheet.setHeight('peek');
       });
       buttons.unshift(watch);
