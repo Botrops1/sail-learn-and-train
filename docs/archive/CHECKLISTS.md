@@ -1362,3 +1362,10 @@ Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](../PHASE_
 - [ ] No wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=2&hdg=50&go=sea — he asks for the engine and for the sails away.
 - [ ] Harbour gear open: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci&wd=60&ws=10&go=necujam — on the unfolded foldable tap Harbour gear at the right edge: the bubble makes room and covers no button.
 - [ ] The wind on the map: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=12&hdg=50&go=sea&cam=map — the box with the true wind stands at the right, no longer behind the menu.
+
+#### M133: Parking at anchor or on a buoy
+
+- [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-anchor — follow him: engine, sails away, slowly against the wind, stop, chain out (Harbour gear, at the right edge), astern, Parked! (about 9 minutes; time ×4 helps).
+- [ ] Buoy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-buoy — the same up to the buoy: stop with the bow over it and pick it up.
+- [ ] A real bay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=300&pn=-1300&hdg=180&bs=3&eng=0&mf=100&jf=100&wd=90&ws=10&go=saldun — anchor in Saldun bay in the same way.
+- [ ] Sign-off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=10&hdg=50&go=bay-anchor — sail there and park by his advice alone, at any time speed, on the foldable or a computer. Reply on the PR what was unclear, or that part A is good.
