@@ -92,15 +92,18 @@ Usage: cloud sessions share your plan's limits with normal chat (and with your o
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M132) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M133) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
-Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](PHASE_GOAL_SPEC.md)). **Not for a phone** (your decision of 2026-12-23): open these links on the unfolded foldable, a tablet held sideways or a computer, unless a line says otherwise. `go` is the goal (a name, or metres `E,N`), `wy=0` / `wy=1` hides or shows the dotted way, `ca=0` switches the captain's advice off.
+The computer console ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md) 16). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
 
-#### M133: Parking at anchor or on a buoy
+#### M136: Lines beside their winch
 
-- [ ] Anchor: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-anchor — follow him: engine, sails away, slowly against the wind, stop, chain out (Harbour gear, at the right edge), astern, Parked! (about 9 minutes; time ×4 helps).
-- [ ] Buoy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-buoy — the same up to the buoy: stop with the bow over it and pick it up.
-- [ ] A real bay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=300&pn=-1300&hdg=180&bs=3&eng=0&mf=100&jf=100&wd=90&ws=10&go=saldun — anchor in Saldun bay in the same way.
-- [ ] Sign-off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=10&hdg=50&go=bay-anchor — sail there and park by his advice alone, at any time speed, on the foldable or a computer. Reply on the PR what was unclear, or that part A is good.
+- [ ] The card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_jib_sheet&st=starboard — at the right, one row per line with a switch, and the winch beside them. On a computer the wheel and the engine stay in view.
+- [ ] Let the jib sheet (the line that holds the front sail) out: on the same page hold Ease: the text says to free the self-tailer (the grip on the line's end). Tap Self-tailer, hold Ease again: the front sail opens.
+- [ ] Pull it in: tap Self-tailer, hold Winch in: the front sail comes back in, and the buttons do not move.
+- [ ] A mistake: tap Take off: the text says that the jib sheet runs out. Tap its switch: it stops.
+- [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
+- [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
+- [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100

@@ -12,6 +12,7 @@ Planned with `/plan` on 2026-11-28 from the concept of PR #293 ([`UI_CONCEPT_ANA
 - Keep the signatures written here. Decisions taken while building go in a new last subsection of your section, "Decided in the M<N> PR", marked "recommended; merging accepts it", with a ROADMAP decisions-log row pointing to it. Every milestone also updates `docs/CODE_MAP.md` for its files and its moved responsibilities, and `.github/ci-times.json` when its group's measured time changes by more than half.
 - **Build order:** each milestone starts after the one before it is merged; names it uses from earlier milestones are as merged (if one differs from this spec, use the merged one and say so in the PR).
 - **The live site.** The console replaces today's computer layout from M119 (owner, question 3). The live site changes only when the owner runs Release, so the M124 PR tells the owner the part is ready for a release; the M119–M123 PRs say "do not release before M124" in their Known limitations.
+- **Added later: M136** (section 16), planned 2026-12-24: read section 16 with 2, 3, 4 and 15; where it differs from an older section, 16 holds. `src/model` does not change in it either.
 
 ## 1. Goal and scope
 
@@ -139,6 +140,7 @@ Drawn in `docs/mockups/console-look.html` (the planning PR's picture page; the b
 | **M122: Harbour gear and conditions** | A folded Harbour strip at the right end that unfolds (fenders, mooring lines, anchor and windlass) and narrows the other blocks; a wind compass at the top right that unfolds to the wind and waves, with Set up to change them | #299; #161 | none | M121 | **not needed** (moves existing controls) |
 | **M123: Exercises on the console** | No step bar on the computer; the exact control the step needs (a line, a button, one sail's status, the wind compass) has a slow orange pulsing outline and the rest of the console is dimmed; the exercise list in its drawer | #300; #161 | none | M122 | **required** (what an exercise marks teaches the handling; older exercise checks) |
 | **M124: What you are doing, and controls** | The mode chip offers "What you are doing" (Learn, Sail freely, Exercise) and "Controls" (Easy, Realistic); Harbour is now Sail freely at the marina or in the bay; every old link opens as before; part A signed off | #301; #272 | none | M123 | **required** (store, URL keys and old links) |
+| **M136: Lines beside their winch** | In Realistic a card less than half as wide: a row per line with its clutch switch, the winch beside it, one line of text; wheel and engine stay in view | #372 | none | M124 | **required** (every Realistic gesture on the console) |
 
 ## 7. M119: Console shell
 
@@ -1023,3 +1025,175 @@ The owner: "The harbour gear is taking too much space and is not easy to use, th
    - the anchor: an upright lever, held to act like the thrusters, and the chain on a scale of all she carries, green from the length PT-31 asks for. In strong wind that can be more than she carries: then the goal is all she can let out (`captain.maxChainM`, where the captain stops too), the gauge says "all the chain: 68 m", and the Anchor section says how much more that is, or that all of it is out (issue #367). "Too deep here" only where her chain is too short in a light wind too;
    - the fenders: a switch under the drawing, always there.
 5. **The "?"** opens the explaining texts of the place in the help window of the line card. The scope in figures and the exact pull stay for a screen reader.
+
+## 16. M136: Lines beside their winch
+
+**Independent review: required** (every Realistic gesture on the console moves to a new card, and the card's words teach what a clutch and a winch do).
+
+PR title `M136: Lines beside their winch`; `Closes #372`. `CI groups: all` (the console's columns and the shared helpers of the browser checks change).
+
+The owner (in chat, 2026-12-24): the Port and Starboard cards in Realistic "take enormous space and are not functional or tidy". Of two drawn options the owner chose **A: lines beside their winch**. Mockup, private to the owner: <https://claude.ai/artifact/6KvgUQNU3YUey3qbL5ev8n> (the numbers below are its numbers; the builder does not need it). Console layout only: Easy ropes, the phone, the Mast and Bow stations and `src/model` do not change.
+
+**This section replaces**: in 9.4a the compact clutch drawing with the tools column beside it, the folding of Wheel and Engine on a wide console, and the station's side taking all the free width; 9.10 items 7, 8 and 9; 14 item 1 only for the `real` heights, item 2 only for the sideways title of the station's block, item 5 whole.
+
+### 16.1 Files
+
+- **Add** `src/ui/stationCard.ts` (the card), `src/ui/stationSay.ts` (its one line of text, pure), `tests/stationSay.test.ts`, `scripts/shots-m136.mjs`.
+- **Delete** `src/ui/stationCompact.ts`.
+- **Change** `src/ui/consoleLines.ts` (the card in place of `createCompactStation`, `createRealisticTools` and `createOverview`, which goes), `src/ui/realisticPanel.ts` (`createRealisticTools` and every `forConsole` branch go; `statusLines` and `alertsFor` are exported), `src/ui/console.ts` (16.3), `src/style.css`, `content/lang/{en,de,no,ru}/ui.json`, `tests/consoleLines.test.ts`, `scripts/shots.mjs`, `scripts/ci-plan.mjs` (`GROUP_ALIASES`: `m136: 'm121'`), `.github/ci-times.json`, the checks of 16.8, `docs/CODE_MAP.md`.
+- The boat file and the registry do not change.
+
+### 16.2 The card (`src/ui/stationCard.ts`)
+
+```ts
+export function createStationCard(store: Store, openEntry: (id: string) => void): {
+  element: HTMLElement;
+  setSide(side: Side): void; // rebuilds the rows; called when the captain arrives at a side
+  select(key: string): void; // key of a TailSpec
+  selected(): string | null;
+};
+```
+
+One card per store, as the tools today: `sharedFor` moves it into the block of the side the captain last stood at and hides it while `atLineStation` is null. The clutch selection follows a rope tapped in 3D by the rule in `buildRealistic`'s `refresh` (move it here). `walk-status` stays in the document, in the card's root outside the part that is hidden (`waitForWalk` reads its `hidden`).
+
+Two columns, gap 12 px, at most 640 px wide together; padding `var(--console-pad)`; no block title (the winch's caption names the side; the block gets `aria-label` = `linesTitle`).
+
+**Left, the lines** (`1fr`, at least 186 px; `data-testid="station-drawing-<side>"`, the old id, so older checks still find it). One row of 44 px per tail of this station with a `controlId`, in this order: the bank's clutches by slot, JIB ROLL, the winch leads (`shownTailSpecs`). The two halyards have no control and no row. The Hanse: port b2, b3, b4, b5, r1 (and g1); starboard a1, a2, a3, a5 (and g2). Six rows do not fit: the column scrolls (`overflow-y: auto`) and brings the selected row into view.
+
+- A button (`data-testid="station-line-<key>"`, `aria-pressed`): the tick in the rope's colour (4 × 28 px), the short name (16.5) 14 px weight 600, under it 12 px `--console-muted`: the control's value with its word, and `· open` while the clutch is open. The word is "out" for `ctl_main_furl` and `ctl_jib_furl`, "eased" for the others. A tap selects. The selected row has the background `rgb(79 179 232 / 0.3)`, radius 8 px. While the line runs out the 12 px text is `--console-warn`.
+- The clutch switch (a second button, 44 × 44, `data-key`, `data-rope-id`, `data-target="clutch:<side>:<key>"`, `aria-label` from `clutchAriaLabel`): a dark slot 22 × 36 with a lever 16 × 15, up and `--console-warn` when open, down and `--console-muted` when closed. A tap selects the line and works the clutch. A drag of 14 px or more up opens and down closes; Arrow up and Arrow down do the same (`stationCompact.ts` has the code). A winch lead has no switch: its place shows "no clutch" in 12 px.
+
+**Right, the winch** (232 px, gap 6 px between its four parts; `data-testid="station-winch"`, `data-part-id` = the winch's id, `data-target` as in `stationCompact.ts`). In this column "the line" is the selected one, or the winch's when none is selected.
+
+1. **Head, 44 px**: the caption (`real.winch.port` / `.starboard`, 12 px muted) over the name of the line on the winch, or "Empty" (14 px, 600); the button `act-winch` (70 px): "Take off" while a line is on the winch (`offWinch`), else "Put on" (`onWinch` with the selected line; accent border); the "?" (`console-help`, 44 px).
+2. **Drum, 94 px**: an SVG of 84 × 94, `aria-hidden`: the drum, a ring per turn in the rope's colour (dashed when wrapped the wrong way), the jaw in the middle filled when it grips, the end hanging out to the hand when it does not. Beside it, under each other: − (`act-remove-turn`), the turns, + (`act-add-turn`), both 44 × 44; and the self-tailer as one switch of 44 px (`act-jaw`, `aria-pressed`): "Self-tailer" and "grips" or "free". They act on the line that is on the winch. − goes below 0 (`3 wrong`), as the model allows.
+3. **Two hold buttons, 48 px**, "hold" in 12 px under each word. The line is on the winch: `act-ease` "Ease" (`ease`, repeats `easeStepM` like today) and `act-button` "Winch in" (`button`, held). It is not: "Ease by hand" (the same action) and `act-pull` "Pull by hand" (`pull`, held). While the winch handle is carried (a link with `hd=c`): one button in their place, `act-handle-leave`.
+4. **One line of text** (`data-testid="station-say"`, 12.5 px, line height 17 px, one line with an ellipsis, `aria-live="polite"`): 16.4. It is always there, so nothing moves under a held finger.
+
+**Buttons stay pressable when the model would refuse**: the refusal's notice is the lesson. A hold button that would do nothing is drawn quiet (`--console-block`, muted text), one that works is filled (`--console-accent`, text `#0c1c2b`). `act-ease` works when the clutch is open (or there is none) and the line is not in the jaw. `act-button` works from 1 turn clockwise. `act-pull` always works. While a line of this station runs out all are quiet. Only with no line at all (none selected, winch empty) are `act-winch`, `act-ease` and `act-pull` `disabled`.
+
+**The "?" popup** begins with a paragraph per line of `statusLines` (load, holding force, full note) under the heading `real.now`; the rest is as today.
+
+**The other side** (and both sides at the helm): the read-only rows as today, each with "open" or "on winch" (`--console-warn`, 12 px) before the value when the block is 280 px or wider, else without. When `alertsFor` names that station, its walk button reads `real.walkAlert` on `--console-warn`, and on a narrow console its tab carries "!" with the full alert as `aria-label`. The `station-alerts` list goes.
+
+### 16.3 Columns and heights (`src/ui/console.ts`, `src/style.css`)
+
+```ts
+/** What stays of Wheel and Engine while the captain is at Port or Starboard (16.3). */
+export function helmAtStation(width: number, height: number, console: 'narrow' | 'wide'):
+  { wheel: 'open' | 'small'; engine: 'open' | 'fold' };
+```
+
+| Window | Wheel | Engine | The station's side | The other side |
+|---|---|---|---|---|
+| wide, from 1,424 px (1,446 px when under 720 px high) | open | open | `minmax(450px, 1fr)` | `minmax(0, 1fr)` |
+| wide, narrower | open | strip, 46 px | `minmax(450px, 1fr)` | `minmax(0, 1fr)` |
+| narrow, from 864 px | open, 280 px | strip | `minmax(0, 1fr)` (one tabbed block) | — |
+| narrow, under 864 px | small, 126 px (the form of section 15) | strip | `minmax(0, 1fr)` | — |
+
+At 1,440 px this gives 450 px for the station's side and 176 px for the other. `FOLD_BELOW_PX` goes, and so does the Wheel's strip (`wheel-fold`): nothing folds the Wheel any more. The open Wheel and Engine show what they show today when the captain is away: `helmAway`'s layer with `helm-go`, dimmed to 0.4 with the button in full strength at the bottom; in the 126 px form its label wraps to two lines. The Engine has its layer without a second button. The Engine strip walks to the helm, as today. The harbour gear open (section 15) still folds the rope blocks and wins over this table.
+
+`--console-h` for `data-console-size="real"`: wide 256 px (as now), wide under 720 px high **248** (226 now); narrow 312 px (as now), narrow under 720 px high **298** (260 now). The card needs 221 px inside its block; these are the lowest heights that give it without scrolling (narrow adds the 44 px tab row and a 6 px gap).
+
+### 16.4 The line of text (`src/ui/stationSay.ts`)
+
+```ts
+export interface Say { key: StringKey; params?: Record<string, string>; tone: 'plain' | 'good' | 'warn' }
+export function stationSay(state: AppState, side: Side, selected: string | null): Say;
+```
+
+The first that applies ("line" as in 16.2). Tones: 1–4 `warn`, 5 `good`, the rest `plain`.
+
+1. The line's `report.note`: `real.say.note.<note>`.
+2. A tail of this station with motion `running`: `real.say.running` with its short name; `real.say.runningPaused` when paused.
+3. `realistic.notice` whose `tail` is the line or null: `real.say.notice.<key>`.
+4. The handle is carried: `real.say.notice.handleInHand`.
+5. The line's motion `hauling`: `real.say.hauling`, with the motor `real.say.haulingLoad` (`kn`, `max`: the numbers of `strainText`); `easing`: `real.say.easing`.
+6. Paused: `real.say.paused`.
+7. The selected rope is at another station: `real.say.elsewhere`; the selected rope has no control: `real.say.static`.
+8. No line: `real.say.choose`.
+9. Another line is on the winch: `real.say.busy` with its short name.
+10. Clutch closed: `real.say.closed`. On the winch: `real.say.jaw` or `real.say.hand`. A lead off the winch: `real.say.lead`. Otherwise `real.say.loose`.
+
+### 16.5 Strings
+
+English, exact. At most 36 characters with the longest name filled in; German, Norwegian and Russian too (`tests/stationSay.test.ts` checks it). Russian is a draft. The long `real.note.*` and `real.notice.*` texts stay: the phone and the "?" popup use them.
+
+| Key | English |
+|---|---|
+| `lines.short.a1`, `.b4` | Mainsheet |
+| `lines.short.a2`, `.a3` | Main furl: in / Main furl: out |
+| `lines.short.a5` | Jib sheet |
+| `lines.short.b2`, `.b3`, `.b5` | Topping lift / Outhaul / Vang |
+| `lines.short.r1`, `.g1` and `.g2` | Jib furling / Gennaker sheet |
+| `lines.eased`, `lines.out`, `lines.open`, `lines.onWinch`, `lines.noClutch` | {n} % eased / {n} % out / open / on winch / no clutch |
+| `real.card.empty`, `.putOn`, `.takeOff`, `.jaw`, `.grips`, `.free` | Empty / Put on / Take off / Self-tailer / grips / free |
+| `real.card.turns`, `.turn`, `.wrong` | {n} turns / 1 turn / {n} wrong |
+| `real.card.ease`, `.winchIn`, `.easeHand`, `.pullHand`, `.hold` | Ease / Winch in / Ease by hand / Pull by hand / hold |
+| `real.now` | Now |
+| `real.walkAlert` | {side}: check the line |
+| `real.say.running`, `.runningPaused` | {line} runs out! / {line} will run out. |
+| `real.say.hauling`, `.haulingLoad`, `.easing` | Coming in. / Coming in: {kn} of {max} kN. / Easing out. |
+| `real.say.paused` | Paused: press Resume to haul. |
+| `real.say.elsewhere`, `.static`, `.choose` | That line is at {side}. / That line stays shut at sea. / Choose a line. |
+| `real.say.busy` | {line} is on the winch. |
+| `real.say.closed`, `.jaw`, `.hand`, `.lead`, `.loose` | The closed clutch holds it. / Held by the winch. / You hold the end by hand. / Nothing holds it: use the winch. / Clutch open, line is slack. |
+| `real.say.note.slipping`, `.wrongWay`, `.noTurns` | Slipping: add a turn. / Wrapped the wrong way round. / Add turns first. |
+| `real.say.note.grabby`, `.noLoad`, `.tooHeavy` | Jerky: take a turn off. / Nothing pulls it out. / Too heavy by hand: use the winch. |
+| `real.say.note.cutOutFighting`, `.cutOutEnd` | Cut out: another line pulls back. / Cut out: it is fully in. |
+| `real.say.note.cutOutBlocked`, `.cutOutLoad` | Cut out: other clutches hold it. / Cut out: too much load. |
+| `real.say.note.fullyEased` | Fully eased. |
+| `real.say.note.stallFirst`, `.stallSecond` | Too heavy in 1st gear. / Too heavy in 2nd gear. |
+| `real.say.note.stuckFighting`, `.stuckEnd`, `.stuckBlocked` | Stuck: another line pulls back. / Stuck: it is fully in. / Stuck: other clutches hold it. |
+| `real.say.notice.clutchClosed`, `.inSelfTailer` | Open the clutch first. / Free the self-tailer first. |
+| `real.say.notice.winchBusy`, `.winchEmpty`, `.needTurns` | Take the other line off first. / Put a line on the winch first. / Add a turn first. |
+| `real.say.notice.staticRope`, `.notHere`, `.onWinch` | That line stays shut at sea. / You are not at that side. / It is on the winch: use Winch in. |
+| `real.say.notice.turnsOn`, `.wrongWayJaw` | Take the turns off first. / Wrapped the wrong way round. |
+| `real.say.notice.closedOnRunning`, `.walking` | Stopped, but that can harm a line. / Still walking. |
+| `real.say.notice.handleInHand`, `.handleElsewhere` | Lay the winch handle down first. / The winch handle is not here. |
+| `real.say.notice.handleNotIn`, `.noSocket`, `.gearboxNotHere` | The handle is not in a socket. / The handle fits nowhere here. / The gearbox is at the mast. |
+
+Strings only the removed parts used go from all four files (`grep` each key first: the phone uses most of them).
+
+### 16.6 Tests (`tests/stationSay.test.ts`, `tests/consoleLines.test.ts`)
+
+1. `stationSay` at Starboard, `co=a5&wsb=a5.3.t`, a5 selected: `real.say.jaw`; tail out of the jaw: `real.say.hand`; clutch closed: `real.say.closed`; a1 selected: `real.say.busy` with "Jib sheet"; nothing selected and an empty winch: `real.say.choose`.
+2. `ease` with a5 in the jaw gives `real.say.notice.inSelfTailer`; with the clutch closed `real.say.notice.clutchClosed`.
+3. A report with motion `running` and note `slipping` gives the note, not `running`; `running` without a note names the line; paused gives `runningPaused`.
+4. Every `TailNote` and every `NoticeKey` has its string in all four languages, and every `real.say.*` and `lines.short.*` keeps the 36 characters.
+5. `helmAtStation`: (1440, 900, wide) open, open; (1423, 900, wide) open, fold; (1440, 700, wide) open, fold; (904, 840, narrow) open, fold; (863, 840, narrow) small, fold.
+6. The rows of each side (16.2's list) at gennaker stage 0 and 4, and a short name for every one.
+
+### 16.7 Browser checks (`scripts/shots-m136.mjs`, joins group `m121`, test clock)
+
+They replace checks 3, 4, 5, 5b, 7b, 7c and the card half of 8 in `shots-m121.mjs`, which go; the group's time (177 s) must not grow. `J` = `?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_jib_sheet`.
+
+**Scenes** (`desktop-1440x900` and `fold6-904x840`): `J&st=starboard`, `J&st=port&sel=rope_vang`, `J&st=helm`.
+
+1. 1440 × 900, `J&st=starboard`: `console-block-starboard` is 450 px wide (± 2), Wheel and Engine are over 340 px wide with `helm-go` visible, and `console-block-port` shows its rows and walk button with no text cut off (`scrollWidth ≤ clientWidth`).
+2. The same page, the whole job: hold `act-ease`: the say line is "Free the self-tailer first."; `act-jaw`; hold `act-ease`: `js=` in the link goes up; `act-jaw`; hold `act-button`: `js=` goes down, and the button has not moved (1 px).
+3. The same page: a tap on the switch of a1 opens it and selects a1; a drag down of 30 px closes it; `act-winch` takes a5 off, and the say line says that the jib sheet runs out; its switch stops it.
+4. `goToStation('port')`: the card is in the port block with five rows; the starboard block shows its walk button. `helm-go`: the captain is at the helm and both blocks show rows.
+5. At 1440 × 900, 1366 × 650, 1024 × 768, 904 × 840 and 820 × 1000 (one page, resized), at Port: every button of the card lies inside its block, the rows do not scroll, and `auditPage` is clean.
+6. With a finger on 820 × 1000: `act-button` held for 1 s hauls the vang (`vg=` changes), and the page does not scroll or select text.
+
+### 16.8 Older checks and tests this milestone changes
+
+- `scripts/ui.mjs` `goToHelm`: the `wheel-fold` branch goes; `helm-go` is there at every console size.
+- `scripts/shots-m120.mjs` check 6 (Wheel and Engine open under the away layer, `helm-go` walks), `shots-m53.mjs` lines 27, 104–110 and 179 (`wheel-fold` becomes `helm-go`), `shots-m122.mjs` lines 119–120 (`wheel-fold` goes from the condition).
+- `scripts/shots-m123.mjs`: check 4 finds the a2 switch by the same selector (`station-drawing-starboard`, `data-key`); check 9 looks for `act-button` in `.station-card` and for `station-say` in place of `.real-alert`.
+- `scripts/shots-m124.mjs` check 1 (`station-drawing-port`) stays as it is. The phone checks (`m4b`, `m4c`, `m5`, `m20`, `m46`, `m89`, `m107`, `m112`) use the big drawing or the phone's strip: unchanged; run `m112` and `m107` once to be sure.
+- `tests/consoleLines.test.ts`: the hand-crank test stays; `consoleSize` is unchanged.
+
+### 16.9 Decided in planning (merging the planning PR accepts it)
+
+1. **One tap on a switch works the clutch.** The first tap only chose the line before, because a clutch was small and stood close to the next. Now the name chooses and the switch works.
+2. **The two halyards are not on the card.** Their clutches stay shut on this boat; tapped in 3D, the text line says so.
+3. **The panel is 22 px taller in a wide window under 720 px high, and 38 px taller in a narrow one**, so that no control has to be scrolled to.
+4. **Under 1,424 px the Engine folds** and the Wheel stays: Port and Starboard need the room, and the Wheel's block holds the way back to the helm.
+
+### 16.10 Done when / not in this milestone
+
+Done when every step of the winch model (clutch, put on and take off, turns both ways, self-tailer, ease, winch in, pull by hand) works from the card at Port and at Starboard with a mouse, a finger and the keyboard; the tests of 16.6 and the checks of 16.7 pass; `npm run check` passes and CI is green.
+
+Not in this milestone: Easy ropes, the phone, the winch handle's crank on the console, and a card that offers the next step (option B, not chosen).
