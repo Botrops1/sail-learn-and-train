@@ -103,7 +103,7 @@ The computer console ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md) 16). **Not for
 - [ ] The card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_jib_sheet&st=starboard — at the right, one row per line with a switch, and the winch beside them. On a computer the wheel and the engine stay in view.
 - [ ] Let the jib sheet (the line that holds the front sail) out: on the same page hold Ease: the text says to free the self-tailer (the grip on the line's end). Tap Self-tailer, hold Ease again: the front sail opens.
 - [ ] Pull it in: tap Self-tailer, hold Winch in: the front sail comes back in, and the buttons do not move.
-- [ ] A mistake: tap Take off: the text says that the jib sheet runs out. Tap its switch: it stops.
+- [ ] A mistake: tap Take off: for a moment the text says that the jib sheet runs out, and the front sail flies loose (nothing held the line). To get it back: tap Put on, tap + three times, tap Self-tailer, hold Winch in.
 - [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
 - [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
 - [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100

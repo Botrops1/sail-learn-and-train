@@ -24,10 +24,29 @@ export const BLOCK_IDS: readonly BlockId[] = [
 ];
 
 /**
- * Under this window width Wheel and Engine fold at a side station even on a wide console (9.4a):
- * the station card needs about 620 px, and the two side blocks of a wider window than this have it.
+ * From this window width the station card, the read-only list of the other side, the open Wheel and
+ * the open Engine stand side by side (16.3); a low window's Wheel and Engine are a little wider.
  */
-export const FOLD_BELOW_PX = 2040;
+export const ENGINE_OPEN_FROM_PX = 1424;
+export const ENGINE_OPEN_FROM_LOW_PX = 1446;
+/** A window under this height is low (the same limit as in the style sheet). */
+export const LOW_WINDOW_PX = 720;
+/** From this width a narrow console keeps the whole Wheel beside the station card (16.3). */
+export const WHEEL_OPEN_FROM_PX = 864;
+
+/** What stays of Wheel and Engine while the captain is at Port or Starboard (16.3). */
+export function helmAtStation(
+  width: number,
+  height: number,
+  console: 'narrow' | 'wide',
+): { wheel: 'open' | 'small'; engine: 'open' | 'fold' } {
+  if (console === 'narrow') {
+    return { wheel: width < WHEEL_OPEN_FROM_PX ? 'small' : 'open', engine: 'fold' };
+  }
+  const from = height < LOW_WINDOW_PX ? ENGINE_OPEN_FROM_LOW_PX : ENGINE_OPEN_FROM_PX;
+  return { wheel: 'open', engine: width < from ? 'fold' : 'open' };
+}
+
 /** Under this width the unfolded harbour gear folds the sail ropes to strips (PHASE_CONSOLE_SPEC 15). */
 export const HARBOUR_FOLD_BELOW_PX = 2300;
 
@@ -85,7 +104,6 @@ export function markTargets(root: ParentNode, targets: readonly ConsoleTarget[])
 /** The word on each block's strip while it is folded. */
 const FOLD_NAMES = {
   port: 'lines.port',
-  wheel: 'wheel.title',
   engine: 'engine.title',
   starboard: 'lines.starboard',
 } as const;
@@ -240,12 +258,13 @@ export function createConsole(
     for (const fn of harbourListeners) fn(part);
   };
 
-  // Strips. Wheel and Engine fold while the captain is at Port or Starboard in Realistic (9.4a):
-  // the room goes to the station card; a tap walks back to the helm. The unfolded harbour gear
-  // folds the sail ropes instead (PHASE_CONSOLE_SPEC 15), under HARBOUR_FOLD_BELOW_PX: the wheel, the engine
-  // and the thrusters are what she is parked with. A tap on a strip folds the harbour gear again.
+  // Strips. The Engine folds while the captain is at Port or Starboard in Realistic and the window
+  // has no room for it beside the station card (16.3); a tap walks back to the helm. The unfolded
+  // harbour gear folds the sail ropes instead (PHASE_CONSOLE_SPEC 15), under
+  // HARBOUR_FOLD_BELOW_PX: the wheel, the engine and the thrusters are what she is parked with. A
+  // tap on a strip folds the harbour gear again.
   const folds: { id: BlockId; slot: HTMLElement; button: HTMLButtonElement }[] = [];
-  for (const id of ['port', 'wheel', 'engine', 'starboard'] as const) {
+  for (const id of ['port', 'engine', 'starboard'] as const) {
     const slot = slots.get(id) as HTMLElement;
     const name = t(FOLD_NAMES[id]);
     const button = el(
@@ -255,7 +274,7 @@ export function createConsole(
     );
     button.addEventListener('click', () => {
       if (harbourIsOpen) setHarbourOpen(false);
-      if ((id === 'wheel' || id === 'engine') && atLineStation(store.getState())) {
+      if (id === 'engine' && atLineStation(store.getState())) {
         store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } });
       }
     });
@@ -269,22 +288,31 @@ export function createConsole(
     const here = atLineStation(state);
     const viewport = layout.viewport();
     const onConsole = viewport.mode === 'console';
-    const short = viewport.console === 'narrow' || viewport.width < FOLD_BELOW_PX;
-    const atStation = onConsole && here !== null && short;
     const squeezed =
       onConsole &&
       harbourIsOpen &&
       !harbourSlot.hidden &&
       (viewport.console === 'narrow' || viewport.width < HARBOUR_FOLD_BELOW_PX);
-    const folded = atStation && !squeezed;
     const narrow = viewport.console === 'narrow';
-    root.dataset.folded = String(folded);
+    // The unfolded harbour gear wins over the station's columns (section 15).
+    const station = onConsole && !squeezed ? here : null;
+    const helm =
+      station && viewport.console
+        ? helmAtStation(viewport.width, viewport.height, viewport.console)
+        : null;
     root.dataset.squeezed = String(squeezed);
-    if (here) root.dataset.station = here;
+    if (station) root.dataset.station = station;
     else delete root.dataset.station;
+    if (helm) {
+      root.dataset.wheel = helm.wheel;
+      root.dataset.engine = helm.engine;
+    } else {
+      delete root.dataset.wheel;
+      delete root.dataset.engine;
+    }
     for (const { id, slot, button } of folds) {
       const ropes = id === 'port' || id === 'starboard';
-      const on = ropes ? squeezed : folded;
+      const on = ropes ? squeezed : helm?.engine === 'fold';
       // On a narrow console one card holds the ropes of both sides.
       if (id === 'port') setText(button, t(narrow ? 'console.lines' : FOLD_NAMES.port));
       slot.dataset.folded = String(on);

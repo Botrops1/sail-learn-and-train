@@ -72,6 +72,23 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | lines.bank | clutch bank | Klemmenreihe |
 | lines.walkTo | Walk to {side} | Gehe nach {side} |
 | lines.here | {side} · here | {side} · hier |
+| lines.short.a1 | Mainsheet | Großschot |
+| lines.short.a2 | Main furl: in | Groß: einrollen |
+| lines.short.a3 | Main furl: out | Groß: ausrollen |
+| lines.short.a5 | Jib sheet | Fockschot |
+| lines.short.b2 | Topping lift | Toppnant |
+| lines.short.b3 | Outhaul | Unterliek |
+| lines.short.b4 | Mainsheet | Großschot |
+| lines.short.b5 | Vang | Niederholer |
+| lines.short.mainFurl | Main furling | Groß-Reffleine |
+| lines.short.r1 | Jib furling | Fock-Reffleine |
+| lines.short.g1 | Gennaker sheet | Gennakerschot |
+| lines.short.g2 | Gennaker sheet | Gennakerschot |
+| lines.eased | {n} % eased | {n} % gefiert |
+| lines.out | {n} % out | {n} % aus |
+| lines.open | open | offen |
+| lines.onWinch | on winch | Winsch |
+| lines.noClutch | no clutch | ohne Klemme |
 | console.fold | {name} (folded). Walk back to the wheel | {name} (eingeklappt). Zurück zum Steuerrad gehen |
 | console.lines | Lines | Leinen |
 | console.foldHarbour | {name} (folded). Fold the harbour gear | {name} (eingeklappt). Hafenausrüstung einklappen |
@@ -290,9 +307,72 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Tippen Sie eine Klemme an (eine Sicherung, die eine Leine hält), um an ihrer Leine zu arbeiten. Ziehen Sie ihren Hebel nach oben, um sie zu öffnen, nach unten, um sie zu schließen. |
 | help.close | Close | Schließen |
 | real.help.label | Help: what this line does and how to work it | Hilfe: was die Leine macht und wie man sie bedient |
-| real.strip.emptyShort | Tap a clutch to work its line. | Tippen Sie eine Klemme an, um an ihrer Leine zu arbeiten. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Die Klemme dieser Leine ist nicht hier: Sie ist an der Station {station}. |
 | real.strip.go | Go to {station} | Zu {station} gehen |
+| real.card.empty | Empty | Leer |
+| real.card.putOn | Put on | Auflegen |
+| real.card.takeOff | Take off | Abnehmen |
+| real.card.jaw | Self-tailer | Selbstholer |
+| real.card.grips | grips | hält |
+| real.card.free | free | frei |
+| real.card.turns | {n} turns | {n} Törns |
+| real.card.turn | 1 turn | 1 Törn |
+| real.card.wrong | {n} wrong | {n} falsch |
+| real.card.ease | Ease | Fieren |
+| real.card.winchIn | Winch in | Dichtholen |
+| real.card.easeHand | Ease by hand | Fieren (Hand) |
+| real.card.pullHand | Pull by hand | Holen (Hand) |
+| real.card.hold | hold | halten |
+| real.now | Now | Jetzt |
+| real.walkAlert | {side}: check the line | {side}: Leine prüfen |
+| real.say.running | {line} runs out! | {line} läuft aus! |
+| real.say.runningPaused | {line} will run out. | {line} wird auslaufen. |
+| real.say.hauling | Coming in. | Kommt herein. |
+| real.say.haulingLoad | Coming in: {kn} of {max} kN. | Kommt herein: {kn} von {max} kN. |
+| real.say.easing | Easing out. | Wird gefiert. |
+| real.say.paused | Paused: press Resume to pull. | Pause: „Fortsetzen“ zum Holen. |
+| real.say.elsewhere | That line is at {side}. | Platz dieser Leine: {side}. |
+| real.say.static | That line stays shut at sea. | Diese Leine bleibt auf See fest. |
+| real.say.choose | Choose a line. | Wählen Sie eine Leine. |
+| real.say.busy | {line} is on the winch. | Auf der Winsch: {line}. |
+| real.say.closed | The closed clutch holds it. | Die geschlossene Klemme hält sie. |
+| real.say.jaw | Held by the winch. | Die Winsch hält sie. |
+| real.say.hand | You hold the end by hand. | Sie halten das Ende in der Hand. |
+| real.say.lead | Nothing holds it: use the winch. | Nichts hält sie: Winsch benutzen. |
+| real.say.loose | Clutch open, line is slack. | Klemme offen, Leine ist lose. |
+| real.say.note.slipping | Slipping: add a turn. | Rutscht: einen Törn auflegen. |
+| real.say.note.wrongWay | Wrapped the wrong way round. | Falsch herum aufgelegt. |
+| real.say.note.noTurns | Add turns first. | Zuerst Törns auflegen. |
+| real.say.note.grabby | Jerky: take a turn off. | Ruckt: einen Törn abnehmen. |
+| real.say.note.noLoad | Nothing pulls it out. | Nichts zieht sie heraus. |
+| real.say.note.tooHeavy | Too heavy by hand: use the winch. | Von Hand zu schwer: auf die Winsch. |
+| real.say.note.cutOutFighting | Cut out: another line pulls back. | Abgeschaltet: Leine zieht dagegen. |
+| real.say.note.cutOutEnd | Cut out: it is fully in. | Abgeschaltet: ganz eingeholt. |
+| real.say.note.cutOutBlocked | Cut out: other clutches hold it. | Abgeschaltet: andere Klemmen zu. |
+| real.say.note.cutOutLoad | Cut out: too much load. | Abgeschaltet: zu viel Last. |
+| real.say.note.fullyEased | Fully eased. | Ganz gefiert. |
+| real.say.note.stallFirst | Too heavy in 1st gear. | Zu schwer im 1. Gang. |
+| real.say.note.stallSecond | Too heavy in 2nd gear. | Zu schwer im 2. Gang. |
+| real.say.note.stuckFighting | Stuck: another line pulls back. | Klemmt: andere Leine zieht dagegen. |
+| real.say.note.stuckEnd | Stuck: it is fully in. | Klemmt: ganz eingeholt. |
+| real.say.note.stuckBlocked | Stuck: other clutches hold it. | Klemmt: andere Klemmen halten sie. |
+| real.say.notice.clutchClosed | Open the clutch first. | Zuerst die Klemme öffnen. |
+| real.say.notice.inSelfTailer | Free the self-tailer first. | Zuerst den Selbstholer lösen. |
+| real.say.notice.winchBusy | Take the other line off first. | Zuerst andere Leine abnehmen. |
+| real.say.notice.winchEmpty | Put a line on the winch first. | Erst eine Leine auf die Winsch. |
+| real.say.notice.needTurns | Add a turn first. | Zuerst einen Törn auflegen. |
+| real.say.notice.staticRope | That line stays shut at sea. | Diese Leine bleibt auf See fest. |
+| real.say.notice.notHere | You are not at that side. | Sie sind nicht auf dieser Seite. |
+| real.say.notice.onWinch | It is on the winch: use Winch in. | Auf der Winsch: Dichtholen drücken. |
+| real.say.notice.turnsOn | Take the turns off first. | Zuerst die Törns abnehmen. |
+| real.say.notice.wrongWayJaw | Wrapped the wrong way round. | Falsch herum aufgelegt. |
+| real.say.notice.closedOnRunning | Stopped, but that can harm a line. | Gestoppt, kann der Leine schaden. |
+| real.say.notice.walking | Still walking. | Sie gehen noch. |
+| real.say.notice.handleInHand | Lay the winch handle down first. | Zuerst die Winschkurbel ablegen. |
+| real.say.notice.handleElsewhere | The winch handle is not here. | Die Winschkurbel ist nicht hier. |
+| real.say.notice.handleNotIn | The handle is not in a socket. | Die Kurbel steckt nicht. |
+| real.say.notice.noSocket | The handle fits nowhere here. | Die Kurbel passt hier nirgends. |
+| real.say.notice.gearboxNotHere | The gearbox is at the mast. | Das Getriebe ist am Mast. |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Klemme offen: Nur was den Tampen hält, hält die Leine. |
 | real.status.noClutch | No clutch: only the winch, or a hand on the tail, holds this line. Off the winch it runs out. | Keine Klemme: Nur die Winsch oder eine Hand am Tampen hält diese Leine. Ohne Winsch läuft sie aus. |
 | real.status.clutchClosed | Clutch closed: the line cannot run out (it can still be pulled in). | Klemme geschlossen: Die Leine kann nicht auslaufen (sie kann aber weiter dichter geholt werden). |

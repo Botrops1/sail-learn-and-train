@@ -6041,7 +6041,7 @@ html[data-layout='console'][data-console-size='real'] {
   --console-h: 256px;
 }
 
-/* The tabs, the clutches and the tools under each other need the taller band (9.4a). */
+/* The tabs over the station card need the taller band (16.3). */
 @media (min-height: 720px) {
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
     --console-h: 312px;
@@ -6076,12 +6076,8 @@ html[data-layout='console'][data-console-size='real'] {
   }
 
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
-    --console-h: 260px;
+    --console-h: 298px;
     --mini-map-size: 92px;
-  }
-
-  html[data-layout='console'][data-console='wide'][data-console-size='real'] {
-    --console-h: 226px;
   }
 
   html[data-layout='console'][data-console-size='dinghy'] {
@@ -6352,6 +6348,11 @@ html[data-console='wide'][data-console-size='real']
   .console-block:has(> .console-lines):not([data-folded='true']) {
   flex-direction: row;
   gap: 6px;
+}
+
+/* The station card has no title: the winch names the side. */
+.console-block:has(> .console-lines[data-mode='station']) > .console-title {
+  display: none;
 }
 
 html[data-console='wide'][data-console-size='real']
@@ -7004,6 +7005,33 @@ html[data-console='narrow'] .console-engine .thrusters-status {
   outline-offset: 2px;
 }
 
+/* At a side station the wheel and the engine are in view but out of reach (16.3): dimmed, with the
+   way back to the helm at the foot of the Wheel. */
+.console[data-station] .helm-layer {
+  justify-content: flex-end;
+  background: linear-gradient(to top, rgb(16 33 50) 76px, rgb(10 24 38 / 0.6) 100px);
+}
+
+/* The Wheel beside it says where the captain is. */
+.console[data-station] .console-engine .helm-layer {
+  background: rgb(10 24 38 / 0.6);
+}
+
+.console[data-station] .console-engine .helm-away-text {
+  display: none;
+}
+
+.console[data-wheel='small'] .helm-layer {
+  padding: 4px;
+  background: linear-gradient(to top, rgb(16 33 50) 104px, rgb(10 24 38 / 0.6) 124px);
+}
+
+.console[data-wheel='small'] .helm-layer .console-button {
+  width: 100%;
+  padding: 0 6px;
+  line-height: 1.2;
+}
+
 /* The engine block. */
 .console-engine {
   position: relative;
@@ -7406,6 +7434,19 @@ html[data-layout='console'] .console-line-step .key-cap {
   font-weight: 700;
 }
 
+.console-away-held {
+  display: none;
+  color: var(--console-warn);
+  font-size: 12.5px;
+}
+
+/* A block of 280 px or more (its content is the padding narrower). */
+@container (min-width: 264px) {
+  .console-away-held {
+    display: inline;
+  }
+}
+
 .station-walk {
   flex: none;
   min-height: 48px;
@@ -7417,6 +7458,22 @@ html[data-layout='console'] .console-line-step .key-cap {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* The narrowest list: its walk button names the side, so the names get the title's room. */
+@container (max-width: 200px) {
+  html[data-console='wide'] .console-block:has(> .console-lines) > .console-title {
+    display: none;
+  }
+
+  .console-away-row {
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+
+.station-walk.is-alert {
+  background: var(--console-warn);
 }
 
 /* The tabs of a narrow console: Port and Starboard share one block. */
@@ -7445,6 +7502,10 @@ html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-tabs {
   cursor: pointer;
 }
 
+.console-tab.is-alert {
+  color: var(--console-warn);
+}
+
 .console-tab[aria-selected='true'] {
   border-bottom-color: var(--console-need);
   color: var(--console-need);
@@ -7470,344 +7531,383 @@ html[data-console='narrow']
   display: none;
 }
 
-/* The station card: the compact drawing and the tools beside it. */
+/* The station card (16.2): a row with a clutch switch for every line, and the winch beside them. */
 .console-station {
   display: flex;
-  gap: 10px;
-  align-items: stretch;
   min-width: 0;
 }
 
-.console-station-stage {
-  flex: none;
-  align-self: flex-start;
-  height: 100%;
-  max-height: 222px;
-  aspect-ratio: 360 / 208;
-}
-
-.console-station-stage .station-wrap {
-  height: 100%;
-  margin: 0;
-}
-
-.station-compact-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  background: rgb(10 24 38 / 0.7);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.console-station-tools {
+.station-card-root {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
-  container-type: inline-size;
-}
-
-/* Until a clutch is chosen: this side's lines, how far each is out and whether it is held. */
-.console-station[data-empty='true'] .console-station-tools {
-  display: flex;
-  flex-direction: column;
-}
-
-.console-station[data-empty='true'] .console-tools {
-  flex: none;
-}
-
-.station-overview {
-  display: grid;
-  flex: 1 1 0;
-  order: 1;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 6px;
-  align-content: start;
-  min-width: 0;
   min-height: 0;
+}
+
+.station-card {
+  display: flex;
+  gap: 12px;
+  max-width: 640px;
+  height: 100%;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.card-lines {
+  flex: 1 1 186px;
+  min-width: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 
-.station-overview[hidden] {
-  display: none;
-}
-
-.overview-tile {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0 8px;
+.card-line {
+  display: flex;
   align-items: center;
-  min-height: 56px;
-  padding: 4px 10px 12px 8px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.card-line.is-selected {
+  background: rgb(79 179 232 / 0.3);
+}
+
+.card-line-name {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0 0 0 8px;
   border: 0;
-  border-radius: 10px;
-  background: rgb(150 190 220 / 0.12);
+  border-radius: 8px;
+  background: none;
   color: var(--console-text);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
-.overview-tile:hover {
-  background: rgb(150 190 220 / 0.22);
+.card-line-name .rope-tick {
+  flex: none;
+  width: 4px;
+  height: 28px;
 }
 
-.overview-tile:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
+.card-line-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
-.overview-tile .rope-tick {
-  grid-row: 1 / span 2;
-}
-
-/* A low window: three rows of tiles beside the drawing, each still a finger high. */
-@media (max-height: 719px) {
-  .station-overview {
-    gap: 4px;
-  }
-
-  .overview-tile {
-    min-height: 46px;
-    padding: 2px 10px 9px 8px;
-    line-height: 17px;
-  }
-
-  .overview-tile .console-line-bar {
-    bottom: 4px;
-  }
-}
-
-.overview-name {
+.card-line-label,
+.card-line-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.overview-value {
+.card-line-label {
+  font-weight: 600;
+}
+
+.card-line-value {
+  color: var(--console-muted);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
-.overview-held {
-  grid-column: 2 / -1;
-  color: var(--console-muted);
-  font-size: 13px;
-  line-height: 14px;
-}
-
-.overview-tile .console-line-bar {
-  right: 10px;
-  left: 20px;
-}
-
-/* Room beside the drawing (a wide console): the line's strip and the winch handle stand side by side,
-   so everything fits the band; a narrow console scrolls the column inside the card. */
-@container (min-width: 520px) {
-  .console-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
-    gap: 4px 12px;
-    align-items: start;
-  }
-
-  .console-tools > * {
-    grid-column: 1 / -1;
-  }
-
-  .console-tools > .real-strip:not(.handle-bar) {
-    grid-column: 1;
-    grid-row: 2 / span 3;
-  }
-
-  .console-tools > .handle-bar,
-  .console-tools > .real-how {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .console-tools .real-strip:not(.handle-bar) .real-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    margin: 2px 0 0;
-  }
-
-  .console-tools .real-strip:not(.handle-bar) {
-    font-size: 12.5px;
-    line-height: 1.25;
-  }
-
-  .console-tools .real-strip:not(.handle-bar) :is(p, .control-head, .control-meta) {
-    margin-block: 0 2px;
-  }
-
-  .console-tools .real-strip:not(.handle-bar) .strip-more {
-    margin-top: 2px;
-  }
-
-  .console-tools .real-action {
-    min-height: 44px;
-    padding: 4px 6px;
-    font-size: 13px;
-    line-height: 1.15;
-  }
-}
-
-.console-tools {
-  min-width: 0;
+.card-line.is-selected .card-line-value {
   color: var(--console-text);
 }
 
-.console-tools[hidden] {
+.card-line .card-line-value.is-running {
+  color: var(--console-warn);
+}
+
+/* A clutch as a switch: its lever stands up when it is open. */
+.card-switch {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.card-slot {
+  position: relative;
+  width: 22px;
+  height: 36px;
+  border: 1.5px solid #5f87a6;
+  border-radius: 7px;
+  background: #0b1f31;
+}
+
+.card-lever {
+  position: absolute;
+  bottom: 2px;
+  left: 1.5px;
+  width: 16px;
+  height: 15px;
+  border-radius: 4px;
+  background: var(--console-muted);
+}
+
+.card-switch.is-open .card-slot {
+  border-color: var(--console-warn);
+}
+
+.card-switch.is-open .card-lever {
+  bottom: 16px;
+  background: var(--console-warn);
+}
+
+.card-no-clutch {
+  flex: none;
+  width: 52px;
+  padding-right: 2px;
+  color: var(--console-muted);
+  font-size: 12.5px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.card-line.is-selected .card-no-clutch {
+  color: var(--console-text);
+}
+
+.card-winch {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 232px;
+}
+
+.card-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 44px;
+}
+
+.card-winch-names {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-winch-caption,
+.card-winch-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-winch-caption {
+  color: var(--console-muted);
+  font-size: 12.5px;
+}
+
+.card-winch-line {
+  font-weight: 600;
+}
+
+.card-button {
+  padding: 0 4px;
+  border: 1px solid var(--console-edge);
+  border-radius: 10px;
+  background: #27506f;
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card-button[hidden] {
   display: none;
 }
 
-.console-tools .real-strip {
-  margin: 0;
-  padding: 0;
-  border: 0;
+.card-button:disabled {
   background: none;
-}
-
-.console-tools .real-actions {
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  margin: 6px 0 4px;
-}
-
-.console-tools .real-action {
-  min-height: 46px;
-  border: 0;
-  background: #27506f;
-  color: var(--console-text);
-  font-size: 14px;
-}
-
-.console-tools .real-action:disabled {
-  background: rgb(39 80 111 / 0.45);
   color: var(--console-muted);
+  cursor: default;
 }
 
-.console-tools .real-action.is-pressed,
-.console-tools .real-action[aria-pressed='true'] {
-  background: var(--console-need);
-  color: #10263a;
+.card-line-name:focus-visible,
+.card-switch:focus-visible,
+.card-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 
-.console-tools .strip-more,
-.console-tools .real-how {
-  margin-top: 6px;
-}
-
-/* The compact drawing on a dark block. */
-.station-compact .clutch-body {
-  fill: #27506f;
-  stroke: #5f87a6;
-  stroke-width: 2;
-}
-
-.station-compact .cc-lead-body {
-  fill: #1d3a52;
-}
-
-.station-compact .real-clutch.is-selected .clutch-body,
-.station-compact .real-lead.is-selected .clutch-body {
-  fill: #345f80;
-  stroke: #ffb15c;
-  stroke-width: 4;
-}
-
-.station-compact .real-clutch.is-selected .clutch-hit,
-.station-compact .real-lead.is-selected .clutch-hit {
-  fill: transparent;
-}
-
-.station-compact .cc-pos {
-  cursor: pointer;
-  outline: none;
-}
-
-.station-compact .cc-pos:focus-visible .clutch-hit {
-  stroke: var(--focus);
-  stroke-width: 3;
-}
-
-.station-compact .cc-label,
-.station-compact .cc-caption,
-.station-compact .cc-turns {
-  fill: var(--console-text);
-  font-weight: 600;
-  pointer-events: none;
-}
-
-/* A little larger than the names: it changes while you wind. */
-.station-compact .cc-turns {
-  font-size: 15px;
-}
-
-.station-compact .cc-slot {
-  fill: #0b1f31;
-}
-
-.station-compact .cc-knob {
-  fill: var(--console-muted);
-  stroke: #eef4f8;
-  stroke-width: 1.5;
-}
-
-.station-compact .real-clutch.is-open .cc-knob {
-  fill: #ffb15c;
-  stroke: #ffffff;
-}
-
-.station-compact .cc-state {
-  fill: var(--console-muted);
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.station-compact .real-clutch.is-open .cc-state {
-  fill: #ffb15c;
-  font-weight: 800;
-}
-
-.station-compact .real-drum {
-  fill: #27506f;
-  stroke: #5f87a6;
-}
-
-.station-compact .real-jaw {
-  fill: #0b1f31;
-  stroke: #a9bfd0;
-  stroke-width: 2;
-}
-
-.station-compact .real-jaw.is-full {
-  fill: #ffb15c;
-}
-
-.station-compact .real-turns.is-wrong {
-  fill: #ff7a8a;
-}
-
-.station-compact .real-tail,
-.station-compact .real-knob {
-  pointer-events: none;
-}
-
-.station-compact .station-notice {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  left: 4px;
-  padding: 4px 8px;
+.card-put {
+  flex: none;
+  width: 72px;
+  padding: 0;
+  height: 44px;
   font-size: 13px;
 }
 
-/* Wheel and Engine fold to strips while the captain is at a side station. */
+.card-put.is-put-on:not(:disabled) {
+  border-color: var(--console-accent);
+  background: rgb(79 179 232 / 0.2);
+}
+
+.card-drum-row {
+  display: flex;
+  gap: 8px;
+  height: 94px;
+}
+
+.card-drum {
+  display: block;
+}
+
+.card-drum-body {
+  fill: #27506f;
+  stroke: #5f87a6;
+  stroke-width: 1.5;
+}
+
+.card-jaw {
+  fill: #0b1f31;
+  stroke: #a9bfd0;
+  stroke-width: 1.5;
+}
+
+.card-rope {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.card-drum-controls {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-turn-row {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.card-turn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+
+.card-turns {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-turns.is-wrong {
+  color: #ff9aa6;
+}
+
+.card-jaw-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.card-jaw-word {
+  color: var(--console-muted);
+}
+
+.card-jaw-switch[aria-pressed='true'] {
+  border-color: var(--console-accent);
+}
+
+.card-jaw-switch[aria-pressed='true'] .card-jaw-word {
+  color: #8fd0f3;
+}
+
+/* Nothing on the winch: its turns and its self-tailer have nothing to work. */
+.card-winch.is-empty :is(.card-turn, .card-jaw-switch) {
+  background: none;
+  color: var(--console-muted);
+}
+
+.card-holds {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  height: 48px;
+}
+
+.card-hold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--console-accent);
+  background: var(--console-accent);
+  color: #0c1c2b;
+  white-space: nowrap;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.card-hold-word {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.card-hold:is(.is-quiet, :disabled) {
+  border-color: var(--console-edge);
+  background: none;
+  color: var(--console-muted);
+}
+
+.card-hold:is(:active, .is-pressed):not(.is-quiet, :disabled) {
+  border-color: #8fd0f3;
+  background: #8fd0f3;
+}
+
+.card-say {
+  margin: 0;
+  overflow: hidden;
+  color: var(--console-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-say[data-tone='good'] {
+  color: #8fd0f3;
+}
+
+.card-say[data-tone='warn'] {
+  color: var(--console-warn);
+}
+
+/* A block folded to a strip: the Engine at a side station, the ropes beside the harbour gear. */
 .console-fold {
   display: none;
   flex: 1;
@@ -7836,17 +7936,29 @@ html[data-console='narrow']
   display: block;
 }
 
-/* The band's columns: the station's side gets the room (9.4a). */
-.console[data-folded='true']:not([data-boat='dinghy']) .console-band {
-  grid-template-columns:
-    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px [starboard] minmax(120px, 280px)
-    [harbour] var(--console-harbour-w);
+/* The band's columns while the captain is at a side station (16.3). */
+.console[data-station] {
+  --console-engine-now: var(--console-engine-w);
 }
 
-.console[data-folded='true'][data-station='starboard']:not([data-boat='dinghy']) .console-band {
+.console[data-wheel='small'] {
+  --console-wheel-now: 126px;
+}
+
+.console[data-engine='fold'] {
+  --console-engine-now: 46px;
+}
+
+html[data-console='wide'] .console[data-station='port'] .console-band {
   grid-template-columns:
-    [port] minmax(120px, 280px) [wheel] 46px [engine] 46px [starboard] minmax(0, 1fr)
-    [harbour] var(--console-harbour-w);
+    [port] minmax(450px, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-now)
+    [starboard] minmax(0, 1fr) [harbour] var(--console-harbour-w);
+}
+
+html[data-console='wide'] .console[data-station='starboard'] .console-band {
+  grid-template-columns:
+    [port] minmax(0, 1fr) [wheel] var(--console-wheel-w) [engine] var(--console-engine-now)
+    [starboard] minmax(450px, 1fr) [harbour] var(--console-harbour-w);
 }
 
 html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band {
@@ -7855,9 +7967,9 @@ html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-band {
     [starboard] 0 [harbour] var(--console-harbour-w);
 }
 
-html[data-console='narrow'] .console[data-folded='true']:not([data-boat='dinghy']) .console-band {
+html[data-console='narrow'] .console[data-station]:not([data-boat='dinghy']) .console-band {
   grid-template-columns:
-    [port] minmax(0, 1fr) [wheel] 46px [engine] 46px
+    [port] minmax(0, 1fr) [wheel] var(--console-wheel-now, var(--console-wheel-w)) [engine] 46px
     [starboard] 0 [harbour] var(--console-harbour-w);
 }
 
@@ -7887,28 +7999,7 @@ html[data-console='narrow']
   padding-top: 0;
 }
 
-/* The "?" button and its popup (the explaining texts of the line card). */
-.console-tools-head {
-  display: flex;
-  gap: 6px;
-  align-items: flex-start;
-  min-height: 44px;
-}
-
-.console-tools-head .control-head {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  align-self: center;
-  font-size: 15px;
-  line-height: 1.25;
-}
-
-.console-tools-head .control-head[hidden] {
-  display: block;
-  visibility: hidden;
-}
-
+/* The "?" button and its popup (the explaining texts of the station card). */
 .help-button {
   flex: none;
   width: 44px;
@@ -9125,11 +9216,13 @@ html[data-console='narrow']
     [harbour] minmax(0, 1fr);
 }
 
-html[data-console='narrow'] .console[data-squeezed='true'] .wheel-side {
+html[data-console='narrow'] .console:is([data-squeezed='true'], [data-wheel='small']) .wheel-side {
   display: none;
 }
 
-html[data-console='narrow'] .console[data-squeezed='true'] .wheel-main:not(:has(.tiller-grip)) {
+html[data-console='narrow']
+  .console:is([data-squeezed='true'], [data-wheel='small'])
+  .wheel-main:not(:has(.tiller-grip)) {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -9137,11 +9230,14 @@ html[data-console='narrow'] .console[data-squeezed='true'] .wheel-main:not(:has(
   width: 100%;
 }
 
-html[data-console='narrow'] .console[data-squeezed='true'] .wheel-note {
+html[data-console='narrow'] .console:is([data-squeezed='true'], [data-wheel='small']) .wheel-note {
   text-align: center;
 }
 
-html[data-console='narrow'] .console[data-squeezed='true'] .wheel-main .key-cap {
+html[data-console='narrow']
+  .console:is([data-squeezed='true'], [data-wheel='small'])
+  .wheel-main
+  .key-cap {
   display: none;
 }
 
@@ -9368,17 +9464,6 @@ html[data-layout='console'] .step-card-body {
 html[data-layout='console'] .step-card-body .exercise-buttons {
   position: static;
   background: none;
-}
-
-/* The console is dark in both themes: its messages keep light text on a dark tint (owner, PR #311). */
-.console-tools :is(.real-alert, .paused-line) {
-  background: rgb(255 159 28 / 0.16);
-  color: var(--console-text);
-}
-
-.console-tools .real-alert.is-running {
-  background: rgb(232 17 45 / 0.22);
-  color: #ffd6dc;
 }
 
 /* ---- M131: the captain's speech bubble (PHASE_GOAL_SPEC 7.5) ------------------------------------ */

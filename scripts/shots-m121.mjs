@@ -1,9 +1,8 @@
 // M121 (Port and starboard lines, PHASE_CONSOLE_SPEC section 9): scenes and live checks for
 // scripts/shots.mjs, group m121, on the test clock, in English. Which line is on which side is a
 // unit test (tests/consoleLines.test.ts); here only the real page: the rows, the wheel, the walk
-// buttons, the clutch gesture, the station card inside the band and a finger on a tablet.
-import { auditPage } from './a11y-audit.mjs';
-import { goToStation, waitForLink, waitForWalk } from './ui.mjs';
+// buttons and a finger on a tablet. The Realistic card is shots-m136.mjs.
+import { waitForLink } from './ui.mjs';
 
 const E = '?wd=60&ws=12&ms=40&js=40&held=1&sea=flat&ap=off&step=5';
 const DESKTOP = 'desktop-1440x900';
@@ -21,7 +20,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M121 ${what}: ${detail}`);
     console.log(`live M121 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [, foldable, desktop] = viewports;
+  const [, , desktop] = viewports;
   const tablet = { name: 'tablet-1024x768', width: 1024, height: 768, hasTouch: true };
   const tid = (page, id) => page.getByTestId(id);
   const number = async (page, id) =>
@@ -91,182 +90,6 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
       const node = document.querySelector(`[data-testid="${x}"]`);
       return node && !node.hidden ? node.getBoundingClientRect().toJSON() : null;
     }, id);
-  // Wide: every control lies inside the band. Narrow: the tools column scrolls inside the card, so
-  // its content may run on below, but nothing stands above the band and the column itself is inside.
-  const insideBand = async (page, label, wide) => {
-    const band = await bandBox(page);
-    const ids = [
-      `station-drawing-${label}`,
-      'real-strip',
-      'handle-bar',
-      'station-alerts',
-      'real-practice',
-    ];
-    const outside = [];
-    for (const id of ids) {
-      const box = await boxOf(page, id);
-      if (!box || box.width === 0) continue;
-      if (box.top < band.top - 1 || (wide && box.bottom > band.bottom + 1)) outside.push(id);
-    }
-    const buttons = await page.evaluate(
-      ([top, bottom, strict]) =>
-        Array.from(document.querySelectorAll('.console-station button'))
-          .filter((b) => b.getBoundingClientRect().width > 0 && !b.closest('details:not([open])'))
-          .filter((b) => {
-            const r = b.getBoundingClientRect();
-            return r.top < top - 1 || (strict && r.bottom > bottom + 1);
-          })
-          .map((b) => b.getAttribute('data-testid') ?? b.textContent),
-      [band.top, band.bottom, wide],
-    );
-    if (!wide) {
-      const column = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('.console-station-tools'))
-          .map((node) => node.getBoundingClientRect().toJSON())
-          .find((box) => box.width > 0),
-      );
-      if (!column || column.top < band.top - 1 || column.bottom > band.bottom + 1) {
-        outside.push('tools column');
-      }
-    }
-    return [...outside, ...buttons];
-  };
-
-  // 3. Realistic at Starboard on the wide console: the card, the band, the clutch, the walk.
-  {
-    const query = `${E}&mode=realistic&st=starboard&sel=rope_mainsheet`;
-    const { context, page } = await openPage(desktop, 'm121 walk', query, { testClock: true });
-    await page.waitForTimeout(800);
-    check(
-      'the starboard drawing is here, the port block shows the walk button',
-      (await shown(page, 'station-drawing-starboard')) &&
-        !(await shown(page, 'station-drawing-port')) &&
-        (await shown(page, 'station-walk-port')) &&
-        !(await shown(page, 'station-walk-starboard')),
-      'wrong',
-    );
-    check(
-      'the tools are in the starboard block',
-      await inside(page, 'console-block-starboard', 'real-strip'),
-      'elsewhere',
-    );
-    const outside = await insideBand(page, 'starboard', true);
-    check(
-      'wide starboard: everything stays inside the band',
-      outside.length === 0,
-      outside.join(', ') || 'yes',
-    );
-    // 4. The clutch gesture on the compact drawing: a first tap selects, a second one works it.
-    const clutch = page.locator('[data-testid="station-drawing-starboard"] [data-key="a5"]');
-    const before = await clutch.getAttribute('aria-label');
-    check(
-      'the Genoa sheet clutch is not selected yet',
-      (await clutch.getAttribute('aria-pressed')) === 'false',
-      `${before}`,
-    );
-    await clutch.click();
-    await page.waitForTimeout(500);
-    check(
-      'a first tap selects the clutch and does not open it',
-      (await clutch.getAttribute('aria-pressed')) === 'true' &&
-        (await clutch.getAttribute('aria-label')) === before,
-      `${await clutch.getAttribute('aria-pressed')} ${await clutch.getAttribute('aria-label')}`,
-    );
-    await clutch.click();
-    await page.waitForTimeout(800);
-    const after = await clutch.getAttribute('aria-label');
-    check('a second tap opens it', before !== after, `${before} -> ${after}`);
-    const box = await clutch.boundingBox();
-    if (!box) throw new Error('clutch has no box');
-    const x = box.x + box.width / 2;
-    await page.mouse.move(x, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(x, box.y + box.height / 2 + 30, { steps: 4 });
-    await page.mouse.up();
-    await page.waitForTimeout(800);
-    const dragged = await clutch.getAttribute('aria-label');
-    check('a drag down closes it', dragged === before, `${dragged}`);
-    await goToStation(page, 'port');
-    await page.waitForTimeout(600);
-    check(
-      'after the walk the drawing and the tools are in the port block',
-      (await shown(page, 'station-drawing-port')) &&
-        (await shown(page, 'station-walk-starboard')) &&
-        (await inside(page, 'console-block-port', 'real-strip')),
-      'wrong',
-    );
-    await context.close();
-  }
-
-  // 5. Nothing rises above the band at Port on the wide console; 5c the strip beside the drawing.
-  {
-    const query = `${E}&mode=realistic&st=port&sel=rope_vang`;
-    const { context, page } = await openPage(desktop, 'm121 band wide port', query, {
-      testClock: true,
-    });
-    await page.waitForTimeout(800);
-    const outside = await insideBand(page, 'port', true);
-    check(
-      'wide port: everything stays inside the band',
-      outside.length === 0,
-      outside.join(', ') || 'yes',
-    );
-    const drawing = await boxOf(page, 'station-drawing-port');
-    const strip = await boxOf(page, 'real-strip');
-    check(
-      '5c the strip stands right of the drawing',
-      Boolean(drawing && strip && strip.left >= drawing.right - 1),
-      JSON.stringify({ drawing, strip }),
-    );
-    check(
-      '5c the starboard block shows its walk button',
-      await shown(page, 'station-walk-starboard'),
-      'no',
-    );
-    await context.close();
-  }
-
-  // 5b. Narrow Realistic: the walk from the helm folds Wheel and Engine, a tap on a strip walks back.
-  {
-    const query = `${E}&mode=realistic&st=helm&sel=rope_vang`;
-    const { context, page } = await openPage(foldable, 'm121 narrow walk', query, {
-      testClock: true,
-    });
-    await page.waitForTimeout(800);
-    check(
-      'at the helm: a walk button, no drawing',
-      (await shown(page, 'station-walk-port')) && !(await shown(page, 'station-drawing-port')),
-      'wrong',
-    );
-    const wheelBefore = await boxOf(page, 'console-block-wheel');
-    await goToStation(page, 'port');
-    await page.waitForTimeout(600);
-    const folded = await boxOf(page, 'console-block-wheel');
-    check(
-      'at Port: the drawing shows, Wheel folds to a strip',
-      (await shown(page, 'station-drawing-port')) &&
-        (await shown(page, 'wheel-fold')) &&
-        Boolean(folded && folded.width <= 48),
-      JSON.stringify({ folded: folded?.width, before: wheelBefore?.width }),
-    );
-    const outsideNarrow = await insideBand(page, 'port', false);
-    check(
-      'narrow port: nothing stands above the band, the tools column is inside',
-      outsideNarrow.length === 0,
-      outsideNarrow.join(', ') || 'yes',
-    );
-    await tid(page, 'wheel-fold').click();
-    await waitForWalk(page);
-    await page.waitForTimeout(600);
-    const after = await boxOf(page, 'console-block-wheel');
-    check(
-      'a tap on the strip walks back, the wheel is open again',
-      Boolean(after && wheelBefore && Math.abs(after.width - wheelBefore.width) <= 2),
-      `${after?.width}`,
-    );
-    await context.close();
-  }
-
   // 5a and 6. A finger on a tablet (1024 × 768: the narrow console): one tabbed block, a 320 px band,
   // Wheel and Engine open, the jib sheet on the Starboard tab.
   {
@@ -321,91 +144,7 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 7b. No clutch chosen yet (PHASE_CONSOLE_SPEC 14.5): the side's lines stand beside the clutches,
-  // whole and inside the band, and a click on one chooses its clutch.
-  {
-    const query = `${E}&mode=realistic&st=port`;
-    const { context, page } = await openPage(desktop, 'm121 overview', query, { testClock: true });
-    await page.waitForTimeout(800);
-    const band = await bandBox(page);
-    const boxes = await page.evaluate(() =>
-      [...document.querySelectorAll('.overview-tile')]
-        .map((node) => node.getBoundingClientRect())
-        .filter((box) => box.width > 0)
-        .map((box) => ({ h: box.height, b: box.bottom })),
-    );
-    await page.locator('.overview-tile', { hasText: 'Vang' }).locator('visible=true').click();
-    await page.waitForTimeout(200);
-    const name =
-      (await page.locator('.console-tools-head .control-name').first().innerText()) ?? '';
-    check(
-      'before a clutch is chosen the lines stand beside it, and a click chooses one',
-      boxes.length === 5 &&
-        boxes.every((box) => box.h >= 44 && box.b <= band.bottom) &&
-        name.includes('Vang') &&
-        !(await shown(page, 'station-overview-port')),
-      `${JSON.stringify(boxes)} ${name}`,
-    );
-    await context.close();
-  }
-
-  // 7c. A low window (PHASE_CONSOLE_SPEC 14): the drawing's words are still large enough to read and
-  // every line of the list shows. One page, two widths: a wide and a narrow console.
-  {
-    const low = { name: 'low-1366x650', width: 1366, height: 650, layout: 'console' };
-    const query = `${E}&mode=realistic&st=port`;
-    const { context, page } = await openPage(low, 'm121 low', query, { testClock: true });
-    for (const width of [1366, 1024]) {
-      await page.setViewportSize({ width, height: 650 });
-      await page.realWaitForTimeout(300);
-      await page.waitForTimeout(300);
-      problems.push(...(await auditPage(page, `m121 low ${width}`)));
-      const hidden = await page.evaluate(() => {
-        const list = [...document.querySelectorAll('.station-overview')].find(
-          (node) => node.getBoundingClientRect().width > 0,
-        );
-        return list ? list.scrollHeight - list.clientHeight : -1;
-      });
-      check(`a low window ${width} wide shows every line of the list`, hidden === 0, `${hidden}`);
-    }
-    await context.close();
-  }
-
-  // 8. After M121 (owner): the card header is one short line, the line's state is in its name,
-  // a "?" opens the explaining text in a popup, no hand crank with the electric winches, and the
-  // dinghy's blocks use the whole width.
-  {
-    const query = `${E}&mode=realistic&st=port&sel=rope_vang`;
-    const { context, page } = await openPage(desktop, 'm121 card', query, { testClock: true });
-    await page.waitForTimeout(800);
-    const title = await page.evaluate(() => {
-      const node = document.querySelector('[data-testid="console-block-port"] .console-title');
-      // It stands on its side beside the clutches: one line is its width.
-      return node ? node.getBoundingClientRect().width : -1;
-    });
-    check('the Port header is one line', title > 0 && title <= 24, `${title} px`);
-    const name =
-      (await page.locator('.console-tools-head .control-name').first().textContent()) ?? '';
-    check('the line state is in the name', /Vang.+–.+,/.test(name), name);
-    check('no hand crank on the console', !(await shown(page, 'handle-bar')), 'shown');
-    check('no practice or hint lines', (await tid(page, 'real-practice').count()) === 0, 'present');
-    check(
-      'the popup is closed at first',
-      (await tid(page, 'console-help-pop').count()) === 0,
-      'open',
-    );
-    await tid(page, 'console-help').click();
-    check('? opens the popup', await shown(page, 'console-help-pop'), 'no');
-    await tid(page, 'console-help-close').click();
-    check('X closes it', (await tid(page, 'console-help-pop').count()) === 0, 'still open');
-    await tid(page, 'console-help').click();
-    await page.mouse.click(5, 5);
-    check('a click outside closes it', (await tid(page, 'console-help-pop').count()) === 0, 'open');
-    await tid(page, 'console-help').click();
-    await page.keyboard.press('Escape');
-    check('Escape closes it', (await tid(page, 'console-help-pop').count()) === 0, 'open');
-    await context.close();
-  }
+  // 8. After M121 (owner): the dinghy's blocks use the whole width.
   {
     const { context, page } = await openPage(
       desktop,
@@ -427,5 +166,4 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
     check('the dinghy fills the band to its right edge', gap >= 0 && gap < 24, `${gap} px left`);
     await context.close();
   }
-  void waitForWalk;
 }

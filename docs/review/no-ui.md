@@ -72,6 +72,23 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | lines.bank | clutch bank | klemmerekke |
 | lines.walkTo | Walk to {side} | Gå til {side} |
 | lines.here | {side} · here | {side} · her |
+| lines.short.a1 | Mainsheet | Storskjøt |
+| lines.short.a2 | Main furl: in | Storseil: inn |
+| lines.short.a3 | Main furl: out | Storseil: ut |
+| lines.short.a5 | Jib sheet | Fokkeskjøt |
+| lines.short.b2 | Topping lift | Toppenant |
+| lines.short.b3 | Outhaul | Utholer |
+| lines.short.b4 | Mainsheet | Storskjøt |
+| lines.short.b5 | Vang | Kicker |
+| lines.short.mainFurl | Main furling | Storseilrulle |
+| lines.short.r1 | Jib furling | Fokkerulle |
+| lines.short.g1 | Gennaker sheet | Gennakerskjøte |
+| lines.short.g2 | Gennaker sheet | Gennakerskjøte |
+| lines.eased | {n} % eased | {n} % fiet |
+| lines.out | {n} % out | {n} % ute |
+| lines.open | open | åpen |
+| lines.onWinch | on winch | på vinsj |
+| lines.noClutch | no clutch | uten stopper |
 | console.fold | {name} (folded). Walk back to the wheel | {name} (foldet inn). Gå tilbake til rattet |
 | console.lines | Lines | Liner |
 | console.foldHarbour | {name} (folded). Fold the harbour gear | {name} (foldet inn). Fold inn havneutstyret |
@@ -290,9 +307,72 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Trykk på en stopper (en lås som holder et tau) for å bruke tauet. Dra spaken opp for å åpne den, ned for å lukke den. |
 | help.close | Close | Lukk |
 | real.help.label | Help: what this line does and how to work it | Hjelp: hva tauet gjør og hvordan du bruker det |
-| real.strip.emptyShort | Tap a clutch to work its line. | Trykk på en stopper for å bruke tauet. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Stopperen til dette tauet er ikke her: den er på plassen {station}. |
 | real.strip.go | Go to {station} | Gå til {station} |
+| real.card.empty | Empty | Tom |
+| real.card.putOn | Put on | Legg på |
+| real.card.takeOff | Take off | Ta av |
+| real.card.jaw | Self-tailer | Selvtailer |
+| real.card.grips | grips | holder |
+| real.card.free | free | fri |
+| real.card.turns | {n} turns | {n} slag |
+| real.card.turn | 1 turn | 1 slag |
+| real.card.wrong | {n} wrong | {n} feil vei |
+| real.card.ease | Ease | Fire |
+| real.card.winchIn | Winch in | Vinsj inn |
+| real.card.easeHand | Ease by hand | Fire for hånd |
+| real.card.pullHand | Pull by hand | Hal for hånd |
+| real.card.hold | hold | hold |
+| real.now | Now | Nå |
+| real.walkAlert | {side}: check the line | {side}: sjekk tauet |
+| real.say.running | {line} runs out! | {line} løper ut! |
+| real.say.runningPaused | {line} will run out. | {line} vil løpe ut. |
+| real.say.hauling | Coming in. | Kommer inn. |
+| real.say.haulingLoad | Coming in: {kn} of {max} kN. | Kommer inn: {kn} av {max} kN. |
+| real.say.easing | Easing out. | Fires ut. |
+| real.say.paused | Paused: press Resume to pull. | Pauset: trykk Fortsett for å hale. |
+| real.say.elsewhere | That line is at {side}. | Plassen til tauet: {side}. |
+| real.say.static | That line stays shut at sea. | Dette tauet er låst til sjøs. |
+| real.say.choose | Choose a line. | Velg et tau. |
+| real.say.busy | {line} is on the winch. | På vinsjen: {line}. |
+| real.say.closed | The closed clutch holds it. | Den lukkede stopperen holder det. |
+| real.say.jaw | Held by the winch. | Vinsjen holder det. |
+| real.say.hand | You hold the end by hand. | Du holder enden i hånden. |
+| real.say.lead | Nothing holds it: use the winch. | Ingenting holder: bruk vinsjen. |
+| real.say.loose | Clutch open, line is slack. | Stopperen er åpen, tauet er slakt. |
+| real.say.note.slipping | Slipping: add a turn. | Glir: legg på et slag. |
+| real.say.note.wrongWay | Wrapped the wrong way round. | Lagt feil vei. |
+| real.say.note.noTurns | Add turns first. | Legg på slag først. |
+| real.say.note.grabby | Jerky: take a turn off. | Rykker: ta av et slag. |
+| real.say.note.noLoad | Nothing pulls it out. | Ingenting trekker det ut. |
+| real.say.note.tooHeavy | Too heavy by hand: use the winch. | For tungt for hånd: bruk vinsjen. |
+| real.say.note.cutOutFighting | Cut out: another line pulls back. | Koblet ut: et annet tau trekker mot. |
+| real.say.note.cutOutEnd | Cut out: it is fully in. | Koblet ut: tauet er helt inne. |
+| real.say.note.cutOutBlocked | Cut out: other clutches hold it. | Koblet ut: andre stoppere holder. |
+| real.say.note.cutOutLoad | Cut out: too much load. | Koblet ut: for stor belastning. |
+| real.say.note.fullyEased | Fully eased. | Helt fiet. |
+| real.say.note.stallFirst | Too heavy in 1st gear. | For tungt i 1. gir. |
+| real.say.note.stallSecond | Too heavy in 2nd gear. | For tungt i 2. gir. |
+| real.say.note.stuckFighting | Stuck: another line pulls back. | Står fast: et annet tau trekker mot. |
+| real.say.note.stuckEnd | Stuck: it is fully in. | Står fast: tauet er helt inne. |
+| real.say.note.stuckBlocked | Stuck: other clutches hold it. | Står fast: andre stoppere holder. |
+| real.say.notice.clutchClosed | Open the clutch first. | Åpne stopperen først. |
+| real.say.notice.inSelfTailer | Free the self-tailer first. | Ta det ut av selvtaileren først. |
+| real.say.notice.winchBusy | Take the other line off first. | Ta av det andre tauet først. |
+| real.say.notice.winchEmpty | Put a line on the winch first. | Legg et tau på vinsjen først. |
+| real.say.notice.needTurns | Add a turn first. | Legg på et slag først. |
+| real.say.notice.staticRope | That line stays shut at sea. | Dette tauet er låst til sjøs. |
+| real.say.notice.notHere | You are not at that side. | Du er ikke på den siden. |
+| real.say.notice.onWinch | It is on the winch: use Winch in. | På vinsjen: bruk Vinsj inn. |
+| real.say.notice.turnsOn | Take the turns off first. | Ta av slagene først. |
+| real.say.notice.wrongWayJaw | Wrapped the wrong way round. | Lagt feil vei. |
+| real.say.notice.closedOnRunning | Stopped, but that can harm a line. | Stoppet, men det kan skade tauet. |
+| real.say.notice.walking | Still walking. | Du går fortsatt. |
+| real.say.notice.handleInHand | Lay the winch handle down first. | Legg vinsjsveiven fra deg først. |
+| real.say.notice.handleElsewhere | The winch handle is not here. | Vinsjsveiven er ikke her. |
+| real.say.notice.handleNotIn | The handle is not in a socket. | Sveiven står ikke i et uttak. |
+| real.say.notice.noSocket | The handle fits nowhere here. | Sveiven passer ingen steder her. |
+| real.say.notice.gearboxNotHere | The gearbox is at the mast. | Girkassen er ved masten. |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Stopperen er åpen: bare det som holder tauenden, stopper tauet. |
 | real.status.noClutch | No clutch: only the winch, or a hand on the tail, holds this line. Off the winch it runs out. | Ingen stopper: Bare vinsjen eller en hånd på tauenden holder denne linen. Uten vinsj løper den ut. |
 | real.status.clutchClosed | Clutch closed: the line cannot run out (it can still be pulled in). | Stopperen er lukket: tauet kan ikke løpe ut (det kan fortsatt hales inn). |

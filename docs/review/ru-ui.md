@@ -72,6 +72,23 @@
 | lines.bank | clutch bank | ряд стопоров |
 | lines.walkTo | Walk to {side} | Идти на {side} |
 | lines.here | {side} · here | {side} · здесь |
+| lines.short.a1 | Mainsheet | Гика-шкот |
+| lines.short.a2 | Main furl: in | Грот: внутрь |
+| lines.short.a3 | Main furl: out | Грот: наружу |
+| lines.short.a5 | Jib sheet | Стаксель-шкот |
+| lines.short.b2 | Topping lift | Топенант |
+| lines.short.b3 | Outhaul | Оттяжка угла |
+| lines.short.b4 | Mainsheet | Гика-шкот |
+| lines.short.b5 | Vang | Оттяжка гика |
+| lines.short.mainFurl | Main furling | Закр. грота |
+| lines.short.r1 | Jib furling | Закр. стакселя |
+| lines.short.g1 | Gennaker sheet | Шкот геннакера |
+| lines.short.g2 | Gennaker sheet | Шкот геннакера |
+| lines.eased | {n} % eased | {n} % трав. |
+| lines.out | {n} % out | {n} % раскр. |
+| lines.open | open | откр. |
+| lines.onWinch | on winch | лебёдка |
+| lines.noClutch | no clutch | без стопора |
 | console.fold | {name} (folded). Walk back to the wheel | {name} (свёрнуто). Вернуться к штурвалу |
 | console.lines | Lines | Снасти |
 | console.foldHarbour | {name} (folded). Fold the harbour gear | {name} (свёрнуто). Свернуть швартовное снаряжение |
@@ -290,9 +307,72 @@
 | real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Нажмите на стопор (замок, который держит конец), чтобы работать с его концом. Потяните его рычаг вверх, чтобы открыть, и вниз, чтобы закрыть. |
 | help.close | Close | Закрыть |
 | real.help.label | Help: what this line does and how to work it | Справка: что делает снасть и как с ней работать |
-| real.strip.emptyShort | Tap a clutch to work its line. | Нажмите на стопор, чтобы работать с его концом. |
 | real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Стопор этого конца не здесь, он на месте: {station}. |
 | real.strip.go | Go to {station} | Перейти: {station} |
+| real.card.empty | Empty | Пусто |
+| real.card.putOn | Put on | Надеть |
+| real.card.takeOff | Take off | Снять |
+| real.card.jaw | Self-tailer | Зажим |
+| real.card.grips | grips | держит |
+| real.card.free | free | свободен |
+| real.card.turns | {n} turns | шлагов: {n} |
+| real.card.turn | 1 turn | 1 шлаг |
+| real.card.wrong | {n} wrong | не туда: {n} |
+| real.card.ease | Ease | Травить |
+| real.card.winchIn | Winch in | Выбрать |
+| real.card.easeHand | Ease by hand | Травить рукой |
+| real.card.pullHand | Pull by hand | Тянуть рукой |
+| real.card.hold | hold | держать |
+| real.now | Now | Сейчас |
+| real.walkAlert | {side}: check the line | {side}: проверьте конец |
+| real.say.running | {line} runs out! | {line} убегает! |
+| real.say.runningPaused | {line} will run out. | {line}: убежит. |
+| real.say.hauling | Coming in. | Идёт внутрь. |
+| real.say.haulingLoad | Coming in: {kn} of {max} kN. | Идёт внутрь: {kn} из {max} кН. |
+| real.say.easing | Easing out. | Травится. |
+| real.say.paused | Paused: press Resume to pull. | Пауза: нажмите «Продолжить». |
+| real.say.elsewhere | That line is at {side}. | Место этого конца: {side}. |
+| real.say.static | That line stays shut at sea. | Этот конец в море не трогают. |
+| real.say.choose | Choose a line. | Выберите конец. |
+| real.say.busy | {line} is on the winch. | На лебёдке: {line}. |
+| real.say.closed | The closed clutch holds it. | Его держит закрытый стопор. |
+| real.say.jaw | Held by the winch. | Его держит лебёдка. |
+| real.say.hand | You hold the end by hand. | Вы держите хвост рукой. |
+| real.say.lead | Nothing holds it: use the winch. | Его ничто не держит: на лебёдку. |
+| real.say.loose | Clutch open, line is slack. | Стопор открыт, конец провис. |
+| real.say.note.slipping | Slipping: add a turn. | Скользит: добавьте шлаг. |
+| real.say.note.wrongWay | Wrapped the wrong way round. | Намотано не в ту сторону. |
+| real.say.note.noTurns | Add turns first. | Сначала намотайте шлаги. |
+| real.say.note.grabby | Jerky: take a turn off. | Рывками: снимите шлаг. |
+| real.say.note.noLoad | Nothing pulls it out. | Его ничто не вытягивает. |
+| real.say.note.tooHeavy | Too heavy by hand: use the winch. | Рукой тяжело: нужна лебёдка. |
+| real.say.note.cutOutFighting | Cut out: another line pulls back. | Стоп: другой конец тянет против. |
+| real.say.note.cutOutEnd | Cut out: it is fully in. | Стоп: конец выбран полностью. |
+| real.say.note.cutOutBlocked | Cut out: other clutches hold it. | Стоп: держат другие стопоры. |
+| real.say.note.cutOutLoad | Cut out: too much load. | Стоп: слишком большая нагрузка. |
+| real.say.note.fullyEased | Fully eased. | Потравлено полностью. |
+| real.say.note.stallFirst | Too heavy in 1st gear. | Тяжело на 1-й скорости. |
+| real.say.note.stallSecond | Too heavy in 2nd gear. | Тяжело на 2-й скорости. |
+| real.say.note.stuckFighting | Stuck: another line pulls back. | Стоит: другой конец тянет против. |
+| real.say.note.stuckEnd | Stuck: it is fully in. | Стоит: конец выбран полностью. |
+| real.say.note.stuckBlocked | Stuck: other clutches hold it. | Стоит: держат другие стопоры. |
+| real.say.notice.clutchClosed | Open the clutch first. | Сначала откройте стопор. |
+| real.say.notice.inSelfTailer | Free the self-tailer first. | Сначала освободите зажим. |
+| real.say.notice.winchBusy | Take the other line off first. | Сначала снимите другой конец. |
+| real.say.notice.winchEmpty | Put a line on the winch first. | Сначала положите конец на лебёдку. |
+| real.say.notice.needTurns | Add a turn first. | Сначала намотайте шлаг. |
+| real.say.notice.staticRope | That line stays shut at sea. | Этот конец в море не трогают. |
+| real.say.notice.notHere | You are not at that side. | Вы не у этого борта. |
+| real.say.notice.onWinch | It is on the winch: use Winch in. | На лебёдке: нажмите «Выбрать». |
+| real.say.notice.turnsOn | Take the turns off first. | Сначала снимите шлаги. |
+| real.say.notice.wrongWayJaw | Wrapped the wrong way round. | Намотано не в ту сторону. |
+| real.say.notice.closedOnRunning | Stopped, but that can harm a line. | Стоп, но это может портить конец. |
+| real.say.notice.walking | Still walking. | Вы ещё идёте. |
+| real.say.notice.handleInHand | Lay the winch handle down first. | Сначала положите ручку лебёдки. |
+| real.say.notice.handleElsewhere | The winch handle is not here. | Ручки лебёдки здесь нет. |
+| real.say.notice.handleNotIn | The handle is not in a socket. | Ручка не вставлена в гнездо. |
+| real.say.notice.noSocket | The handle fits nowhere here. | Ручка здесь никуда не подходит. |
+| real.say.notice.gearboxNotHere | The gearbox is at the mast. | Редуктор находится у мачты. |
 | real.status.clutchOpen | Clutch open: only what holds the tail stops the line. | Стопор открыт: конец останавливает только то, что держит хвост. |
 | real.status.noClutch | No clutch: only the winch, or a hand on the tail, holds this line. Off the winch it runs out. | Стопора нет: эту снасть держит только лебёдка или рука на хвосте. Без лебёдки она травится сама. |
 | real.status.clutchClosed | Clutch closed: the line cannot run out (it can still be pulled in). | Стопор закрыт: конец не может убежать (выбирать его всё равно можно). |

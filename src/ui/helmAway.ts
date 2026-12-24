@@ -23,8 +23,11 @@ export interface HelmAway {
   sync(state: AppState, controls: HTMLElement): void;
 }
 
-/** `prefix` names the test ids: `helm` gives `helm-layer`, `helm-away` and `helm-go`. */
-export function createHelmAway(store: Store, prefix: string): HelmAway {
+/**
+ * `prefix` names the test ids: `helm` gives `helm-layer`, `helm-away` and `helm-go`. The way back to
+ * the helm is the Wheel's: with `button` false the layer only covers the controls.
+ */
+export function createHelmAway(store: Store, prefix: string, button = true): HelmAway {
   const away = el('p', { class: 'helm-away-text', 'data-testid': `${prefix}-away` });
   const go = el(
     'button',
@@ -36,7 +39,7 @@ export function createHelmAway(store: Store, prefix: string): HelmAway {
   );
   const layer = el('div', { class: 'helm-layer', 'data-testid': `${prefix}-layer`, hidden: '' }, [
     away,
-    go,
+    ...(button ? [go] : []),
   ]);
   return {
     layer,

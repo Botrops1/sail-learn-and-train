@@ -110,6 +110,7 @@ import { liveM130Checks, M130_SCENES } from './shots-m130.mjs';
 import { liveM131Checks, M131_SCENES } from './shots-m131.mjs';
 import { liveM132Checks, M132_SCENES } from './shots-m132.mjs';
 import { liveM133Checks, M133_SCENES } from './shots-m133.mjs';
+import { liveM136Checks, M136_SCENES } from './shots-m136.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -173,7 +174,7 @@ const OUT_DIR = process.env.SHOTS_OUT ?? 'shots';
 const PREFIX = process.env.SHOTS_PREFIX ?? '';
 const BASE_PATH = '/sail-learn-and-train/';
 
-/** The three sizes from the spec, plus a landscape phone to show the rotation switch. */
+/** The three sizes from the spec, a landscape phone (the rotation switch) and an unfolded phone. */
 const VIEWPORTS = [
   { name: 'phone-390x844', width: 390, height: 844, layout: 'stacked' },
   { name: 'foldable-820x1000', width: 820, height: 1000, layout: 'console' },
@@ -200,6 +201,13 @@ const VIEWPORTS = [
       'm10-wind-tab-gusty',
       'm10-time-bar',
     ],
+  },
+  {
+    name: 'fold6-904x840',
+    width: 904,
+    height: 840,
+    layout: 'console',
+    only: ['m136-starboard', 'm136-port', 'm136-helm'],
   },
 ];
 
@@ -316,6 +324,7 @@ const SCENES = [
   ...M131_SCENES.map((scene) => ({ ...scene, name: `m131-${scene.name}` })),
   ...M132_SCENES.map((scene) => ({ ...scene, name: `m132-${scene.name}` })),
   ...M133_SCENES.map((scene) => ({ ...scene, name: `m133-${scene.name}` })),
+  ...M136_SCENES.map((scene) => ({ ...scene, name: `m136-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
   ...M27_SCENES.map((scene) => ({ ...scene, name: `m27-${scene.name}` })),
@@ -1427,6 +1436,7 @@ try {
     m121: members(
       ['m121', () => liveM121Checks(onTestClock)],
       ['m122', () => liveM122Checks(onTestClock)],
+      ['m136', () => liveM136Checks(onTestClock)],
     ),
     m125: members(
       ['m125', () => liveM125Checks(live)],

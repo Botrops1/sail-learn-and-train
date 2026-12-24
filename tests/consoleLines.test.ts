@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { initialState } from '../src/app/store';
 import { DINGHY, HANSE_508, boat, useBoat } from '../src/model/boat';
 import { panelEntries } from '../src/model/panelEntries';
-import { consoleSize } from '../src/ui/console';
+import { consoleSize, helmAtStation } from '../src/ui/console';
 import { linesOfSide, ropeOnSide, sidesOfEntry } from '../src/ui/consoleLines';
 import { ropeCss } from '../src/ui/ropeColours';
 
@@ -76,6 +76,21 @@ describe('console line blocks (M121, 9.6)', () => {
 
   it('owner, after M121: the Hanse winches are electric, so the console hides the hand crank', () => {
     expect(HANSE_508.realisticMode.electricWinch.fitted).toBe(true);
+  });
+});
+
+describe('Wheel and Engine beside the station card (M136, 16.3)', () => {
+  it('5: the Engine folds first, then the Wheel gets small; the Wheel never folds', () => {
+    const open = { wheel: 'open', engine: 'open' };
+    const folded = { wheel: 'open', engine: 'fold' };
+    expect(helmAtStation(1440, 900, 'wide')).toEqual(open);
+    expect(helmAtStation(1424, 900, 'wide')).toEqual(open);
+    expect(helmAtStation(1423, 900, 'wide')).toEqual(folded);
+    expect(helmAtStation(1440, 700, 'wide')).toEqual(folded);
+    expect(helmAtStation(1446, 700, 'wide')).toEqual(open);
+    expect(helmAtStation(904, 840, 'narrow')).toEqual(folded);
+    expect(helmAtStation(864, 840, 'narrow')).toEqual(folded);
+    expect(helmAtStation(863, 840, 'narrow')).toEqual({ wheel: 'small', engine: 'fold' });
   });
 });
 

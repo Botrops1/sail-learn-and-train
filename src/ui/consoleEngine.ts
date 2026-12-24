@@ -98,7 +98,7 @@ export function createConsoleEngine(store: Store): HTMLElement {
   ]);
   // Realistic ropes: until the captain stands at the helm a layer covers the lever, Start / Stop and
   // the thrusters (`display: contents` keeps the block's own layout).
-  const helmAway = createHelmAway(store, 'engine');
+  const helmAway = createHelmAway(store, 'engine', false);
   const controls = el('div', { class: 'engine-controls' }, [column]);
   root.append(controls, helmAway.layer);
   const thrusterStatus = el('p', {

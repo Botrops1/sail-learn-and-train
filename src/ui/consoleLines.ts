@@ -2,14 +2,14 @@ import { capsized, type AppState, type Store } from '../app/store';
 import { boat, hasFeature, type BoatData } from '../model/boat';
 import { controlSpec, SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
-import { isOpen, leadsShown, shownTailSpecs } from '../model/realistic';
+import { isOpen, tailSpecs, winchOf } from '../model/realistic';
 import { el } from './dom';
 import { part, t, type StringKey } from './i18n';
 import { controlView } from './ropeControls';
-import { createRealisticTools, walkText } from './realisticPanel';
+import { alertsFor, walkText } from './realisticPanel';
 import { ropeCss } from './ropeColours';
-import { createCompactStation } from './stationCompact';
-import type { StationDrawing } from './stationDrawing';
+import { createStationCard, type StationCard } from './stationCard';
+import { shortLineName } from './stationSay';
 import { setText, stepButton } from './stepper';
 
 /** The two line blocks of the console (PHASE_CONSOLE_SPEC 9.3): left of the helm and right of it. */
@@ -143,13 +143,12 @@ export function atLineStation(state: AppState): Side | null {
 }
 
 /**
- * What the two blocks share: in Realistic ropes one set of tools (the selected line's strip, the
- * handle, the alerts), which stands beside the drawing of the side the captain works at (9.4a), and
- * the one clutch selection the drawings and the tools agree on; on a narrow console the tab that
- * shows (the side the captain is at, otherwise the owner's last choice).
+ * What the two blocks share: in Realistic ropes the one station card, which stands in the block of
+ * the side the captain works at (16.2); on a narrow console the tab that shows (the side the
+ * captain is at, otherwise the owner's last choice).
  */
 interface Shared {
-  tools: ReturnType<typeof createRealisticTools>;
+  card: StationCard;
   hosts: Partial<Record<Side, HTMLElement>>;
   /** The side the captain last stood at (port at load). */
   lastSide: Side;
@@ -164,7 +163,7 @@ function sharedFor(store: Store, openEntry: (id: string) => void): Shared {
   let found = shared.get(store);
   if (found) return found;
   const next: Shared = {
-    tools: createRealisticTools(store, openEntry),
+    card: createStationCard(store, openEntry),
     hosts: {},
     lastSide: 'port',
     tab: 'port',
@@ -181,8 +180,8 @@ function sharedFor(store: Store, openEntry: (id: string) => void): Shared {
     if (here && here !== station) next.tab = here;
     station = here;
     const host = next.hosts[next.lastSide];
-    if (host && next.tools.element.parentElement !== host) host.append(next.tools.element);
-    next.tools.element.hidden = here === null;
+    if (host && next.card.element.parentElement !== host) host.append(next.card.element);
+    next.card.setSide(next.lastSide);
   };
   store.subscribe(seat);
   seat(store.getState());
@@ -311,89 +310,46 @@ function ropeTick(rope: string): HTMLElement {
   return tick;
 }
 
-/** One read-only row of the list a side shows while the captain is away (name and value). */
+/**
+ * One read-only row of the list a side shows while the captain is away: the short name (the list can
+ * be 176 px wide), whether the line is on the winch or its clutch is open, and the value.
+ */
 function createAwayRow(entry: PanelEntry, side: Side) {
   const id = entry.controlId as ControlId;
-  const name = el('span', { class: 'console-away-name' }, [
-    part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name),
-  ]);
+  const tails = tailSpecs().filter((spec) => spec.station === side && spec.controlId === id);
+  const tail = tails[0]?.key;
+  const text =
+    id === 'ctl_main_furl'
+      ? t('lines.short.mainFurl')
+      : tail
+        ? shortLineName(tail)
+        : (part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name));
+  const name = el('span', { class: 'console-away-name' }, [text]);
+  const held = el('span', { class: 'console-away-held' });
   const value = el('span', { class: 'console-away-value' });
   const element = el('div', { class: 'console-away-row', 'data-control': id }, [
     ropeTick(ropeOnSide(entry, side)),
     name,
+    held,
     value,
   ]);
   return {
     element,
-    refresh: (state: AppState) => setText(value, `${Math.round(state.controls[id])} %`),
-  };
-}
-
-/**
- * What stands beside the clutches until one is chosen: every line of this side that is led to a
- * clutch or the winch, with how far it is out and whether it is held. A tap chooses it.
- */
-function createOverview(side: Side, choose: (key: string) => void) {
-  const element = el('div', {
-    class: 'station-overview',
-    'data-testid': `station-overview-${side}`,
-  });
-  let stage = -1;
-  let tiles: { refresh(state: AppState): void }[] = [];
-  const build = (state: AppState) => {
-    stage = state.gennaker.stage;
-    const specs = shownTailSpecs(state.gennaker.stage).filter(
-      (spec) => spec.station === side && spec.controlId !== null,
-    );
-    tiles = [];
-    element.replaceChildren(
-      ...specs.map((spec) => {
-        const id = spec.controlId as ControlId;
-        const range = controlSpec(id);
-        const value = el('span', { class: 'overview-value' });
-        const held = el('span', { class: 'overview-held' });
-        const fill = el('span', { class: 'console-line-fill' });
-        const tile = el(
-          'button',
-          { type: 'button', class: 'overview-tile', 'data-line': spec.key },
-          [
-            ropeTick(spec.ropeId),
-            el('span', { class: 'overview-name' }, [part(spec.ropeId)?.name ?? spec.label]),
-            value,
-            held,
-            el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [fill]),
-          ],
-        );
-        tile.addEventListener('click', () => choose(spec.key));
-        tiles.push({
-          refresh: (now) => {
-            const at = now.controls[id];
-            const open = isOpen(now.realistic, spec);
-            setText(value, `${Math.round(at)} %`);
-            setText(held, spec.clutch ? t(open ? 'real.clutch.open' : 'real.clutch.closed') : '');
-            fill.style.width = `${Math.round(((at - range.min) / (range.max - range.min)) * 100)}%`;
-          },
-        });
-        return tile;
-      }),
-    );
-  };
-  return {
-    element,
-    refresh(state: AppState, shown: boolean) {
-      element.hidden = !shown;
-      if (!shown) return;
-      if (state.gennaker.stage !== stage) build(state);
-      for (const tile of tiles) tile.refresh(state);
+    refresh: (state: AppState) => {
+      const real = state.realistic;
+      const onWinch = tails.some((spec) => winchOf(real, spec.key) !== null);
+      const open = tails.some((spec) => spec.clutch && isOpen(real, spec));
+      setText(held, onWinch ? t('lines.onWinch') : open ? t('lines.open') : '');
+      setText(value, `${Math.round(state.controls[id])} %`);
     },
   };
 }
 
 /**
- * The content of the port or starboard block (9.4, 9.4a). Easy ropes: a row for each line on this
- * side. Realistic ropes: where the captain is, the station card (the compact drawing and, beside
- * it, the tools); anywhere else a read-only list and a "Walk to {side}" button. On a narrow
- * console the two sides share the block through tabs (9.4a).
+ * The content of the port or starboard block (9.4, 16.2). Easy ropes: a row for each line on this
+ * side. Realistic ropes: where the captain is, the station card (`stationCard.ts`); anywhere else
+ * a read-only list and a "Walk to {side}" button. On a narrow console the two sides share the
+ * block through tabs (9.4a).
  */
 export function createConsoleLines(
   store: Store,
@@ -457,35 +413,20 @@ export function createConsoleLines(
     awayList.replaceChildren(...awayRows.map((row) => row.element));
   };
 
-  // Realistic ropes, here: the compact drawing and the tools beside it.
-  const stage = el('div', { class: 'console-station-stage' });
-  const toolsHost = el('div', { class: 'console-station-tools' });
-  const station = el('div', { class: 'console-station', 'data-testid': `station-card-${side}` }, [
-    stage,
-    toolsHost,
-  ]);
+  // Realistic ropes, here: the station card.
+  const station = el('div', {
+    class: 'console-station',
+    role: 'group',
+    'data-testid': `station-card-${side}`,
+  });
   root.append(away, station);
   const wanted = hasFeature('winches');
-  let tools: Shared | null = null;
+  let both: Shared | null = null;
   if (wanted) {
-    tools = sharedFor(store, openEntry);
-    tools.hosts[side] = toolsHost;
-    if (tools.lastSide === side) toolsHost.append(tools.tools.element);
+    both = sharedFor(store, openEntry);
+    both.hosts[side] = station;
+    if (both.lastSide === side) station.append(both.card.element);
   }
-  const overview = createOverview(side, (key) => tools?.tools.select(key));
-  if (wanted) toolsHost.append(overview.element);
-  let drawing: StationDrawing | null = null;
-  let leadsDrawn = leadsShown(store.getState().gennaker.stage);
-  const drawIn = () => {
-    if (!tools) return;
-    const next = createCompactStation(store, side, {
-      onSelect: (key) => tools?.tools.select(key),
-    });
-    if (drawing) drawing.element.replaceWith(next.element);
-    else stage.append(next.element);
-    drawing = next;
-  };
-  if (wanted) drawIn();
 
   const sides = (state: AppState) => ({
     here: atLineStation(state) === side,
@@ -499,13 +440,19 @@ export function createConsoleLines(
     root.dataset.mode = !real ? 'easy' : here ? 'station' : 'away';
 
     // The tabs of a narrow console: the one that shows is the side the captain is at (9.4a).
-    const shown = tools ? tools.tab : 'port';
+    const shown = both ? both.tab : 'port';
     root.dataset.tabOff = String(shown !== side);
     const stationNow = atLineStation(state);
+    const alerts = real ? alertsFor(state) : [];
     for (const key of ['port', 'starboard'] as const) {
-      const text = t(`real.station.${key}` as StringKey);
+      const text = t(`real.station.${key}`);
       const label = real && stationNow === key ? t('lines.here', { side: text }) : text;
-      setText(tabButtons[key], label);
+      // A line that runs out on the side that does not show: the tab says so.
+      const alert = alerts.find((candidate) => candidate.station === key);
+      setText(tabButtons[key], alert ? `${label} !` : label);
+      if (alert) tabButtons[key].setAttribute('aria-label', `${label} ! ${alert.text}`);
+      else tabButtons[key].removeAttribute('aria-label');
+      tabButtons[key].classList.toggle('is-alert', alert !== undefined);
       tabButtons[key].setAttribute('aria-selected', String(shown === key));
       tabButtons[key].tabIndex = shown === key ? 0 : -1;
     }
@@ -514,32 +461,26 @@ export function createConsoleLines(
       for (const row of rows) row.refresh(state);
       return;
     }
-    // The sheets arrive on the winches' drawings as the sail is rigged (M107).
-    if (leadsShown(state.gennaker.stage) !== leadsDrawn) {
-      leadsDrawn = !leadsDrawn;
-      drawIn();
-    }
     if (here) {
-      const chosen = tools ? tools.tools.selected() : null;
-      drawing?.refresh(state, chosen);
-      const none = chosen === null;
-      station.dataset.empty = String(none);
-      overview.refresh(state, none);
+      station.setAttribute('aria-label', linesTitle(side, state));
       return;
     }
     buildAway(state);
     for (const row of awayRows) row.refresh(state);
     const moving = state.realistic.walk;
+    const name = t(`real.station.${side}`);
+    const alert = !moving && alerts.some((candidate) => candidate.station === side);
     const text = moving
       ? walkText(moving)
-      : t('lines.walkTo', { side: t(`real.station.${side}` as StringKey) });
+      : t(alert ? 'real.walkAlert' : 'lines.walkTo', { side: name });
     setText(walk, text);
+    walk.classList.toggle('is-alert', alert);
     walk.setAttribute('aria-label', text);
   };
   const showTab = (key: Side) => {
-    if (!tools) return;
-    tools.tab = key;
-    for (const listener of tools.listeners) listener();
+    if (!both) return;
+    both.tab = key;
+    for (const listener of both.listeners) listener();
   };
   for (const key of ['port', 'starboard'] as const) {
     tabButtons[key].addEventListener('click', () => showTab(key));
@@ -560,7 +501,7 @@ export function createConsoleLines(
     });
   }
   const again = () => refresh(store.getState());
-  tools?.listeners.add(again);
+  both?.listeners.add(again);
   store.subscribe(refresh);
   refresh(store.getState());
 
