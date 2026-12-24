@@ -33,7 +33,7 @@ export function createExerciseBack(store: Store, closeDrawer: () => void): HTMLB
     {
       type: 'button',
       class: 'console-menu-item console-menu-back',
-      'data-testid': 'exercise-back',
+      'data-testid': 'menu-back',
       hidden: '',
     },
     [el('span', { 'aria-hidden': 'true' }, ['‹ ']), words],

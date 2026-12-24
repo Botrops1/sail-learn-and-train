@@ -92,18 +92,44 @@ Usage: cloud sessions share your plan's limits with normal chat (and with your o
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M133) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M136) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
-The computer console ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md) 16). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+Desktop, stage 1: the boat shows you ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
 
-#### M136: Lines beside their winch
+#### M137: Front door
 
-- [ ] The card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_jib_sheet&st=starboard — at the right, one row per line with a switch, and the winch beside them. On a computer the wheel and the engine stay in view.
-- [ ] Let the jib sheet (the line that holds the front sail) out: on the same page hold Ease: the text says to free the self-tailer (the grip on the line's end). Tap Self-tailer, hold Ease again: the front sail opens.
-- [ ] Pull it in: tap Self-tailer, hold Winch in: the front sail comes back in, and the buttons do not move.
-- [ ] A mistake: tap Take off: for a moment the text says that the jib sheet runs out, and the front sail flies loose (nothing held the line). To get it back: tap Put on, tap + three times, tap Self-tailer, hold Winch in.
-- [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
-- [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
-- [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100
+- [ ] From Trogir into an exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-200 — click Exercises in the menu at the left, the first exercise, then Do it myself: it runs, and you never had to scroll.
+- [ ] And back: in the same window click Back to Trogir (last in the menu): it asks once, then the yacht lies where she lay.
+- [ ] Bars: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — drag the bar of the Mainsheet (the rope that lets the big sail out or pulls it in) at the left or right: the sail follows the mouse.
+- [ ] Keys: in the same window click the sea, then press Space (stops and goes on), 1 to 7 (the views), M (the map and back), T (she turns her bow through the wind) and H (the list of all keys).
+- [ ] Loading: open the preview in a new window: a small yacht rocks until the app is there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/
+- [ ] A large monitor: make the window as large as you can: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ms=22&js=30&wd=60&ws=14 — from about 1700 pixels wide all text and buttons are larger, and no name is cut off.
+
+#### M138: Green zones
+
+- [ ] A green stretch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — the bar of the Mainsheet has a green stretch near the left. Drag into it: she goes faster and the sail stops flapping.
+- [ ] It moves: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=110&ws=14&hdg=0&ap=wind — with the wind from the side and behind, the green lies further to the right.
+- [ ] Realistic has none until you switch it on in Settings, "Show the best range": https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&ms=60&wd=60&ws=14
+
+#### M139: Trim in words
+
+- [ ] Speed and advice: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — above the panel it says how fast she goes of how fast she could, and what to do: "Mainsail flaps: pull in, W".
+- [ ] See it first: rest the mouse on the − of the Mainsheet: the bar shows where it would go and the speed that gives.
+- [ ] A lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the first step asks you to pull until the sail stops flapping, not for a number.
+
+#### M140: Wind on the water
+
+- [ ] The wind rose: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&hdg=0&cam=top — a ring lies on the sea: a blue arrow where the wind comes from, a red part where she cannot sail, and the name of her course lit.
+- [ ] Turn her with the arrow keys: the ring stays with the wind, another name lights up.
+
+#### M141: Point at it
+
+- [ ] Names: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14 — rest the mouse on the mast, the boom and a rope: a small label says what it is.
+- [ ] A row and its rope: rest the mouse on the row of the Mainsheet: the rope lights up on the boat from the sail to the winch.
+
+#### M142: Show why
+
+- [ ] Arrows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — press Why? above the panel: three arrows with kilograms: forward, sideways, and the keel holding against it.
+- [ ] Let the Mainsheet out slowly: the sideways arrow gets shorter and she stands up.
