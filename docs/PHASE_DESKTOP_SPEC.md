@@ -107,7 +107,7 @@ Which sections show; the kept link, its area and language; the kept state; when 
 1. 1366 × 768, Trogir: three clicks without scrolling reach a running exercise; "Back to Trogir" asks once and returns to the same position.
 2. 1440 × 900: the start button stays in sight with the card scrolled; the run opens at the top; "Back to sailing" gives the sheets back.
 3. A bar dragged to 60 %; Space after a click; M and M.
-4. 1440, 1920 and 2560 px: the factor grows, no name is cut, the page does not scroll.
+4. 1920 and 2560 px: the factor grows, no name is cut, the page does not scroll. (1440 px is a unit test: the full set has no room for another page.)
 
 `m101`'s key list count goes from 10 to 14.
 

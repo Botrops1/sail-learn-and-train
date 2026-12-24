@@ -146,7 +146,6 @@ export async function liveM137Checks({ openPage, viewports, problems }) {
   // ---- Large monitors: the sizes grow, nothing is cut or covered ----
   const sizes = {};
   for (const [width, height] of [
-    [1440, 900],
     [1920, 950],
     [2560, 1300],
   ]) {
@@ -169,9 +168,8 @@ export async function liveM137Checks({ openPage, viewports, problems }) {
   }
   const all = Object.values(sizes);
   check(
-    'the sizes: 1 at 1440, larger at 1920 and 2560, no cut names, no page scroll',
-    sizes[1440].px === 1 &&
-      sizes[1920].px > 1.1 &&
+    'the sizes: larger at 1920 and again at 2560, no cut names, no page scroll',
+    sizes[1920].px > 1.1 &&
       sizes[2560].px > sizes[1920].px &&
       all.every((s) => s.cut.length === 0 && !s.scrolls),
     JSON.stringify(sizes),
