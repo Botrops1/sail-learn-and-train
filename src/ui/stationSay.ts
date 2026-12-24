@@ -79,7 +79,12 @@ export function stationSay(state: AppState, side: Side, selected: string | null)
     };
   }
   const notice = real.notice;
-  if (notice && (notice.tail === null || notice.tail === line)) {
+  // The self-tailer works the line on the winch, also while another one is chosen.
+  const winchNotice = notice?.key === 'needTurns' || notice?.key === 'wrongWayJaw';
+  if (
+    notice &&
+    (notice.tail === null || notice.tail === line || (winchNotice && notice.tail === winch?.tail))
+  ) {
     return { key: `real.say.notice.${notice.key}`, tone: 'warn' };
   }
   if (real.handle.place === 'carried') {

@@ -1106,7 +1106,7 @@ The first that applies ("line" as in 16.2). Tones: 1–4 `warn`, 5 `good`, the r
 
 1. The line's `report.note`: `real.say.note.<note>`.
 2. A tail of this station with motion `running`: `real.say.running` with its short name; `real.say.runningPaused` when paused.
-3. `realistic.notice` whose `tail` is the line or null: `real.say.notice.<key>`.
+3. `realistic.notice` whose `tail` is the line or null: `real.say.notice.<key>`. The self-tailer's refusals (`needTurns`, `wrongWayJaw`) also show when their `tail` is the winch's line and another is selected.
 4. The handle is carried: `real.say.notice.handleInHand`.
 5. The line's motion `hauling`: `real.say.hauling`, with the motor `real.say.haulingLoad` (`kn`, `max`: the numbers of `strainText`); `easing`: `real.say.easing`.
 6. Paused: `real.say.paused`.

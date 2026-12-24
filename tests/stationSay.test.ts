@@ -128,6 +128,13 @@ describe("the station card's line of text (M136, PHASE_CONSOLE_SPEC 16.4)", () =
     expect(say(closed, 'a5').key).toBe('real.say.notice.clutchClosed');
     // Another line's refusal is not this line's.
     expect(say(jaw, 'a1').key).toBe('real.say.busy');
+    // The self-tailer works the winch's line, so its refusal shows whichever line is chosen.
+    const winch = stationWinch('starboard') ?? '';
+    const bare = act(at('co=a5&wsb=a5.0.t'), { type: 'selfTailer', winch, into: true });
+    expect(say(bare, 'a1').key).toBe('real.say.notice.needTurns');
+    const wrong = act(bare, { type: 'turn', winch, delta: -1 });
+    const refused = act(wrong, { type: 'selfTailer', winch, into: true });
+    expect(say(refused, 'a1').key).toBe('real.say.notice.wrongWayJaw');
   });
 
   it('3: a line that runs out comes first, but its own note before that', () => {
