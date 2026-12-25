@@ -379,9 +379,10 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       'sections',
     );
     const chipText = (await page.getByTestId('mode-chip').innerText()).replace(/\s+/g, ' ').trim();
+    // Since M143 one button more stands in the row, so the chip has room for its short name only.
     check(
-      'the mode chip reads "Sail freely · Easy" there',
-      chipText === 'Sail freely · Easy ▾' || chipText === 'Sail freely · Easy',
+      'the mode chip names the mode there',
+      ['Sail freely · Easy ▾', 'Sail freely · Easy', 'Easy ▾', 'Easy'].includes(chipText),
       chipText,
     );
     await openSettings(page);
