@@ -242,6 +242,14 @@ Unit tests (`tests/trimAdvice.test.ts`): the advice for each state, one at a tim
 - One ray test per frame at most, none while a mouse button is down.
 - A part without a one-line text uses its entry's first sentence. Tests: every part of the parts list and every row has a name and a line in four languages. Done when each of them answers in the browser check.
 
+**Files.** `src/ui/pointing.ts` (the channel), `src/ui/pointRows.ts` (rows and ropes), `src/ui/pointLabel.ts` (the label), `src/render3d/pointer.ts` (when the mouse rests; the rope's glow), `tests/pointing.test.ts`, `scripts/shots-m141.mjs` (group `m103`).
+
+### 10.1 Decided in the M141 PR (recommended; merging accepts it)
+
+1. A rope that is pointed at shines through everything in front of it, or half of its way (under the deck, behind the sail) would stay dark. The other parts are tinted more weakly than a part that is chosen.
+2. The water has no label: it is everywhere, so it would only be in the way.
+3. A row lights its rope at once, but its words come only after 0.6 s and stand over the sea, so that they never cover the rows while you trim. The rows of the mooring lines do the same.
+
 ## 11. M142: Show why
 
 **Independent review: required** (forces drawn for teaching).

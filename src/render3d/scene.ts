@@ -31,6 +31,7 @@ import { mapToBoat, modulo } from '../model/mapFrame';
 import type { Vec3 } from '../model/vec3';
 import type { Detail } from '../model/settings';
 import type { RenderStats } from '../ui/debugOverlay';
+import { onPointing, point, pointingNow, unpoint } from '../ui/pointing';
 import { endSpotlight, onSpotlight, spotlightNow, type Spotlight } from '../ui/spotlight';
 import { buildBoat } from './boat';
 import { daylighting } from './daylight';
@@ -72,6 +73,7 @@ import { coverSky, createWeatherLook } from './weatherLook';
 import { skyKind } from '../model/weather';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
+import { createRest, createRopeGlow } from './pointer';
 import { buildWindRose, roseNames, roseRadiusM } from './windRose';
 import { t, type StringKey } from '../ui/i18n';
 import { NARROW_TENT, useSmoothShadows, WIDE_TENT } from './shadowFilter';
@@ -408,18 +410,53 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     },
   );
 
+  // M141: the mouse resting on a part names it (the console layout only; a finger does not rest).
+  const { restMs, slackPx, ignored } = SCENE.pointing;
+  const rest = createRest(restMs, slackPx);
+  let stackedLayout = false;
+  const restedEye = new THREE.Vector3();
+  const leave = () => {
+    rest.stop();
+    unpoint('view');
+  };
+  renderer.domElement.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || event.buttons !== 0 || stackedLayout) return;
+    if (rest.move(event.clientX, event.clientY)) unpoint('view');
+  });
+  for (const type of ['pointerleave', 'pointerdown', 'wheel'] as const) {
+    renderer.domElement.addEventListener(type, leave, { passive: true });
+  }
+  const lookUnderMouse = (now: number) => {
+    // A camera that moves takes the part away from under the mouse.
+    if (pointingNow()?.from === 'view' && restedEye.distanceTo(camera.position) > 0.01) leave();
+    const at = rest.frame(now);
+    if (!at) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const partId = picker.pick(at.x - rect.left, at.y - rect.top, rect.width, rect.height);
+    if (partId === null || (ignored as readonly string[]).includes(partId)) return;
+    restedEye.copy(camera.position);
+    point({ partId, from: 'view', x: at.x, y: at.y });
+  };
+
   // Debug only (`?debug=1`): lets the screenshot script aim taps at small and thin parts.
   if (store.getState().settings.debug) {
     Object.assign(window, {
       __sailDebug: {
         /** M130: how many dots of the way are drawn, and whether the goal's flag is. */
         goalWay: () => goalWay.shown(),
+        /** M141: the ropes that shine because the mouse or the keyboard points at them. */
+        pointedRopes: () => ropeGlow.lit(),
         /** M140: the course lit on the ring on the water, and where its arrow stands; null when hidden. */
         windRose: () => windRose.shown(),
         /** M128: how many sea marks are built now. */
         seamarkCount: () => seamarks.count(),
         /** M128: how many sea-mark lights are showing now. */
         seamarkLights: () => seamarks.lightsShowing(),
+        /** M141: the part a tap at this place would find (CSS px in the canvas). */
+        partAt: (x: number, y: number) => {
+          const rect = renderer.domElement.getBoundingClientRect();
+          return picker.pick(x, y, rect.width, rect.height);
+        },
         hitCentres: () => {
           const rect = renderer.domElement.getBoundingClientRect();
           return picker.hitCentres(rect.width, rect.height);
@@ -699,7 +736,15 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   // Ropes that share a control light up together (PHASE1_SPEC 7.2), e.g. the outhaul with the
   // main furling line, or the rudder with both wheels.
   let highlight = createHighlighter(boatModel.root);
-  highlight(highlightIds(store.getState().selection));
+  // M141: what the mouse rests on is tinted too, more weakly, and a rope shines from end to end.
+  const ropeGlow = createRopeGlow();
+  const pointedIds = () => highlightIds(pointingNow()?.partId ?? null);
+  const light = (selection: string | null) => {
+    highlight(highlightIds(selection), pointedIds());
+    ropeGlow.show([boatModel.root, mooringLines.object], pointedIds());
+  };
+  onPointing(() => light(store.getState().selection));
+  light(store.getState().selection);
 
   let size = { width: 1, height: 1 };
   let pixelRatio = 1;
@@ -788,9 +833,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       syncHandle(state, true);
       holder.add(boatModel.root);
       highlight = createHighlighter(boatModel.root);
-      highlight(highlightIds(state.selection));
+      light(state.selection);
       applyDetail();
-    } else if (state.selection !== previous.selection) highlight(highlightIds(state.selection));
+    } else if (state.selection !== previous.selection) light(state.selection);
     // The fenders: a check of its own, since a Show me changes the selection and the fenders at once.
     if (state.harbour.fendersOut !== fendersOut) {
       fendersOut = state.harbour.fendersOut;
@@ -1015,6 +1060,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     resize(width, height, bottomInset, stacked, topInset = 0, rightInset = 0) {
       if (width <= 0 || height <= 0) return;
       size = { width, height };
+      stackedLayout = stacked;
       renderer.setSize(width, height, false);
       sizeExtras();
       canvasHeight = height;
@@ -1025,6 +1071,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       rig.update(now);
       syncHandle(state);
       camera.updateMatrixWorld();
+      lookUnderMouse(now);
+      ropeGlow.update(camera.position.length());
       // Pixel size at 1 m: the projection's vertical scale over the canvas height (CSS px).
       const ropeView = {
         eye: camera.position.toArray() as [number, number, number],
@@ -1477,7 +1525,9 @@ function listenForTaps(
  * Tints every mesh of the selected parts (each part has its own material, see partMesh). Works
  * with any material that has an emissive colour.
  */
-function createHighlighter(root: THREE.Object3D): (partIds: string[]) => void {
+function createHighlighter(
+  root: THREE.Object3D,
+): (partIds: string[], pointedIds: string[]) => void {
   type Emissive = THREE.Material & { emissive: THREE.Color; emissiveIntensity: number };
   const byPart = new Map<string, Emissive[]>();
   root.traverse((object) => {
@@ -1489,15 +1539,17 @@ function createHighlighter(root: THREE.Object3D): (partIds: string[]) => void {
     }
   });
   let current: string[] = [];
-  return (partIds) => {
+  return (partIds, pointedIds) => {
     for (const id of current) {
       for (const material of byPart.get(id) ?? []) material.emissive.setHex(0x000000);
     }
-    current = partIds;
+    current = [...new Set([...partIds, ...pointedIds])];
     for (const id of current) {
       for (const material of byPart.get(id) ?? []) {
         material.emissive.set(SCENE.highlight.color);
-        material.emissiveIntensity = SCENE.highlight.intensity;
+        material.emissiveIntensity = partIds.includes(id)
+          ? SCENE.highlight.intensity
+          : SCENE.pointing.intensity;
       }
     }
   };

@@ -146,6 +146,7 @@ export function createLineRow(store: Store, code: LineCode, suffix = ''): HTMLEl
       'data-testid': `line-${code}${suffix}`,
       'data-target': `line:${code}`,
       'data-part-id': LINE_ROPE_IDS[code],
+      'data-rope-line': LINE_ROPE_IDS[code],
     },
     [
       el('div', { class: 'line-head' }, [

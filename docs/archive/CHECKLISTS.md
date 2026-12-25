@@ -1404,3 +1404,8 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Speed and advice: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — above the panel it says how fast she goes of how fast she could, such as "5.9 of 8.1 kn", and what to do: "Mainsail: Flaps, pull in" with the key W beside it.
 - [ ] See it first: rest the mouse on the − of the Mainsheet: the bar shows where it would go and the speed that gives.
 - [ ] A lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the first step asks you to pull until the sail stops flapping, not for a number.
+
+#### M140: Wind on the water
+
+- [ ] The wind rose: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&hdg=0&cam=top — a ring lies on the sea: a blue arrow where the wind comes from, a red part where she cannot sail, and the name of her course lit.
+- [ ] Turn her with the arrow keys: the ring stays with the wind, another name lights up.
