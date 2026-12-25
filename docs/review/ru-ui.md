@@ -809,6 +809,57 @@
 | calm.blowing | This wind is blowing | Этот ветер уже дует |
 | calm.legend | Height of the waves | Высота волн |
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Только волны, рассчитанные по прямым линиям. Настоящие волны огибают мысы, а с холмов падают порывы: перед настоящей ночёвкой прочтите лоцию (описание берегов для моряков). |
+| ropemap.title | Line map | Схема снастей |
+| ropemap.close | Close the line map | Закрыть схему снастей |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here, on the boat and in the panel. | Что куда идёт, если смотреть от штурвала. Наведите на снасть: весь её путь подсветится здесь, на яхте и на панели. |
+| ropemap.place.bow | Bow, jib roller | Нос, закрутка стакселя |
+| ropemap.place.masthead | Top of the mast | Верх мачты |
+| ropemap.place.boomEnd | End of the boom | Конец гика |
+| ropemap.place.boom | The boom | Гик |
+| ropemap.place.mast | Inside the mast | Внутри мачты |
+| ropemap.place.mainHead | Top of the mainsail | Верх грота |
+| ropemap.place.jibClew | Corner of the jib | Угол стакселя |
+| ropemap.end.in | {name}: in | {name}: закрутить |
+| ropemap.end.out | {name}: out | {name}: раскрутить |
+| ropemap.does.jibRoll | rolls the jib away | убирает стаксель |
+| ropemap.does.gennakerUp | holds the gennaker up | держит геннакер наверху |
+| ropemap.does.boomUp | lifts the boom | поднимает гик |
+| ropemap.does.mainOut | pulls the mainsail out | вытягивает грот |
+| ropemap.does.mainIn | pulls the mainsail in | подтягивает грот |
+| ropemap.does.boomDown | holds the boom down | держит гик внизу |
+| ropemap.does.mainRollIn | rolls the mainsail in | закручивает грот |
+| ropemap.does.mainRollOut | rolls the mainsail out | раскручивает грот |
+| ropemap.does.mainUp | holds the mainsail up | держит грот наверху |
+| ropemap.does.jibIn | pulls the jib in | подтягивает стаксель |
+| ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Закреплён, пока не нужен геннакер (большой лёгкий парус). |
+| ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Парус остаётся поднятым весь сезон, скрученным в мачте: эту снасть не трогают. |
+| ropemap.foot | Foot of the mast | Подножие мачты |
+| ropemap.footNote | every line but one turns here | здесь поворачивают все снасти, кроме одной |
+| ropemap.sideDeck | Port side deck | Левый борт, вдоль палубы |
+| ropemap.clutch | Clutch | Стопор |
+| ropemap.clutches | Two clutches, one for each end | Два стопора, по одному на каждый конец |
+| ropemap.winch.port | Port winch (left) | Лебёдка левого борта |
+| ropemap.winch.starboard | Starboard winch (right) | Лебёдка правого борта |
+| ropemap.winchNote | one line at a time | одна снасть за раз |
+| ropemap.here | You stand here, at the wheel, looking forward | Вы стоите здесь, у штурвала, лицом к носу |
+| ropemap.quiz | Quiz me | Проверить себя |
+| ropemap.quiz.back | Back to the map | Назад к схеме |
+| ropemap.quiz.which | Which line do you pull? Click its clutch below. | Какую снасть вы потянете? Нажмите на её стопор внизу. |
+| ropemap.quiz.wrong | Not that one. {name}: {does}. Try again. | Не эта. {name}: {does}. Попробуйте ещё раз. |
+| ropemap.quiz.right | Right: {name}. | Верно: {name}. |
+| ropemap.quiz.next | Next | Дальше |
+| ropemap.quiz.done | {right} of {total} right at the first try. | С первой попытки верно: {right} из {total}. |
+| ropemap.quiz.all | You know your lines. | Вы знаете свои снасти. |
+| ropemap.quiz.some | Look at the map once more, or try again: the questions come in a new order. | Посмотрите на схему ещё раз или попробуйте снова: порядок вопросов будет другим. |
+| ropemap.quiz.again | Once more | Ещё раз |
+| ropemap.ask.jibRoll | You want to roll the jib away. | Вы хотите убрать стаксель. |
+| ropemap.ask.boomUp | The end of the boom hangs too low. You want to lift it. | Конец гика висит слишком низко. Вы хотите его поднять. |
+| ropemap.ask.mainOut | You want to pull the corner of the mainsail out along the boom. | Вы хотите вытянуть угол грота вдоль гика. |
+| ropemap.ask.mainIn | The boom is too far out. You want to pull the mainsail in. | Гик ушёл слишком далеко. Вы хотите подтянуть грот. |
+| ropemap.ask.boomDown | The boom lifts in the gusts. You want to hold it down. | В порывах гик поднимается. Вы хотите удержать его внизу. |
+| ropemap.ask.mainRollIn | You want to roll the mainsail into the mast. | Вы хотите закрутить грот в мачту. |
+| ropemap.ask.mainRollOut | The roller in the mast has to turn so that the mainsail can come out. | Закрутка в мачте должна повернуться, чтобы грот мог выйти. |
+| ropemap.ask.jibIn | The jib is too far out. You want to pull it in. | Стаксель ушёл слишком далеко. Вы хотите его подтянуть. |
 | wind.modes.label | Wind changes | Изменения ветра |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Круг и скорость задают средний ветер. Режим добавляет к нему узор. |
 | wind.mode.steady | Steady | Ровный |

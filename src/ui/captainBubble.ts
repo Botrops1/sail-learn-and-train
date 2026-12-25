@@ -32,7 +32,7 @@ const HEAD_MOVED_PX = 6;
 const MOVE_TAU_S = 0.12;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
-const BUBBLE_BLOCKING = `${BLOCKING}, .harbour-content:not([hidden]), .calm-card:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
+const BUBBLE_BLOCKING = `${BLOCKING}, .harbour-content:not([hidden]), .calm-card:not([hidden]), .rope-map:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
 
 const SAIL_OUT: ReadonlySet<string> = new Set(['reefMain', 'reefJib', 'mainOut', 'jibOut']);
 const SHEET_SET: ReadonlySet<string> = new Set([

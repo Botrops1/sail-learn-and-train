@@ -112,6 +112,7 @@ import { liveM132Checks, M132_SCENES } from './shots-m132.mjs';
 import { liveM133Checks, M133_SCENES } from './shots-m133.mjs';
 import { liveM136Checks, M136_SCENES } from './shots-m136.mjs';
 import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
+import { liveM158Checks } from './shots-m158.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -1452,6 +1453,7 @@ try {
       ['m132', () => liveM132Checks(onTestClock)],
       ['m133', () => liveM133Checks(onTestClock)],
       ['m157', () => liveM157Checks(onTestClock)],
+      ['m158', () => liveM158Checks(onTestClock)],
     ),
     budget: () => checkBudget(live),
   };

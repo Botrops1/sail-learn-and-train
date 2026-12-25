@@ -100,3 +100,45 @@ A bura and a jugo turn the calm side of Šolta round; the heights on the map are
 1. The limits of the four words are 0.2, 0.4 and 0.7 m, an assumption of this project: no guide gives heights for a night at anchor.
 2. The three named winds blow at the top of their strength sliders, because a bay is chosen for the worst wind expected.
 3. The bays' own facts (which guide calls which bay safe in which wind) stay `to-verify` until the guides' sites can be opened; the app quotes none of them.
+
+## 7. M158: Rope map
+
+**Independent review: required** (every rope of the boat in one drawing, a quiz and four languages).
+
+### 7.1 What the learner gets
+
+*Line map* (the app says line, not rope: M100) opens from the Learn drawer and from the title row of the port lines: every rope from the place where it pulls, by the foot of the mast, to its clutch and its winch, as they lie seen from the wheel.
+
+1. Seven places on the boat stand at the top, each with a small yacht, a ring where the rope pulls and what pulling does (*lifts the boom*). The eleven clutches stand below in their order on the boat, with the words printed there and the app's name; under them the two winches.
+2. Pointing at a rope, its clutch or what it does lights its whole way on the map, the rope on the 3D boat and its row in the panel. A click keeps it; *Where is it?* closes the map and flies to the rope.
+3. *Quiz me* takes the app's names, the jobs and the colours away and asks six times for the rope that does a job. A wrong rope says what it does and the question stays; the right one lights its way. The end counts what was right at the first try.
+
+### 7.2 The data (`src/model/ropeMap.ts`)
+
+Clutches, words, sides, winches and order come from `cockpitHardware` through `tailSpecs`. Written in the module is only the place where a rope pulls and what it does (`PULLS`); a new rope at a clutch without an entry throws. The two ends of the mainsheet do the same and light together; the two ends of the main furling line do the opposite and are two ropes on the map. The halyards are dashed, *parked*, and the quiz leaves them out.
+
+### 7.3 The drawing (`src/ui/ropeMapLines.ts`, `src/ui/ropeMap.ts`)
+
+- The rows are page elements, the lines are drawn between them where they stand, so longer words and other languages need no numbers of their own.
+- No two lines meet (`crossings`): of the lines going up to the right the one furthest left crosses highest, and the other way round.
+- Each line carries its colour from the 3D view and the two halyards a dash; the words say everything the colour says.
+- Pointing uses the app's own selection, so the boat and the panel need nothing new. Closing takes back only a selection the map made.
+
+### 7.4 Where it stands
+
+- **Console layout only,** not during an exercise, and not on a boat without clutches (the dinghy).
+- At the right, up to 860 px wide and 680 px high; the boat is framed in the room left of it, for which `maxRightInsetShare` goes from 0.45 to 0.62. Where the view over the controls is lower than 560 px it covers the controls too.
+- Pause stays in reach: left of the map from a window of 1380 px, above it below that.
+- One card at a time: a drawer closes it and it closes a drawer. Escape closes it.
+
+### 7.5 Limits
+
+The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
+
+### 7.6 Tests
+
+`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place where each rope pulls, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, three window sizes, two of them in Russian, and that an exercise and the dinghy have no button.
+
+### 7.7 Done when
+
+Every clutch on the map holds the rope the boat file gives it; a rope pointed at lights on the map, the boat and the panel; the map fits at 1440 × 900, 1280 × 600 and 820 × 1000 without a cut word.
