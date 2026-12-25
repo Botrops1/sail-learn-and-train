@@ -9,11 +9,25 @@
     "causeMax": 3,
     "controlMergeS": 3,
     "logMax": 400,
-    "gust": { "risePct": 20, "rearmPct": 10 }
+    "gust": { "risePct": 20, "rearmPct": 10 },
+    "picture": {
+      "sampleS": 1,
+      "countedFrom": 0.2,
+      "compareFromKn": 0.5,
+      "turnDegS": 0.5,
+      "sharedBlame": 0.5,
+      "goodFrom": 0.92,
+      "someFrom": 0.7,
+      "findS": 10,
+      "findLostM": 8,
+      "findKn": 0.5,
+      "findMax": 2
+    }
   },
   "exercises": [
     {
       "id": "first-sail",
+      "speedCounts": false,
       "group": "sailing",
       "stopsBetween": true,
       "fromBehind": true,
@@ -184,7 +198,7 @@
       ] },
       "steps": [
         { "id": "feel-the-helm", "opens": "autopilot", "holdS": 5, "speedUp": 4, "check": { "localHour": [10.0333, 24], "heelDeg": [25, 40] }, "bar": [] },
-        { "id": "ease-main", "opens": "ropes", "holdS": 5, "check": { "heelDeg": [10, 22], "controls": { "ctl_mainsheet": [25, 100] } }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "ease-main", "speedCounts": false, "opens": "ropes", "holdS": 5, "check": { "heelDeg": [10, 22], "controls": { "ctl_mainsheet": [25, 100] } }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "round-up", "serious": false, "on": { "alert": "roundUp" } }
@@ -192,6 +206,7 @@
     },
     {
       "id": "gusts",
+      "speedCounts": false,
       "group": "wind",
       "ropes": "easy",
       "crew": false,
@@ -227,8 +242,8 @@
       "steps": [
         { "id": "header-comes", "opens": "autopilot", "holdS": 0, "speedUp": 8, "check": { "localHour": [10.05, 24] }, "bar": [] },
         { "id": "bear-away", "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 25, "within": 5 } }, "bar": ["autopilot:turn"] },
-        { "id": "lift-comes", "opens": "autopilot", "holdS": 0, "speedUp": 16, "check": { "localHour": [10.1667, 24] }, "bar": [] },
-        { "id": "head-up", "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 65, "within": 5 } }, "bar": ["autopilot:turn"] }
+        { "id": "lift-comes", "speedCounts": false, "opens": "autopilot", "holdS": 0, "speedUp": 16, "check": { "localHour": [10.1667, 24] }, "bar": [] },
+        { "id": "head-up", "speedCounts": false, "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 65, "within": 5 } }, "bar": ["autopilot:turn"] }
       ],
       "mistakes": [
         { "id": "missed-header", "serious": false, "steps": ["bear-away"], "on": { "condition": { "localHour": [10.15, 24] }, "forS": 1 } }
@@ -510,7 +525,7 @@
         { "id": "wait", "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "meanWindKn": [15, 99] }, "bar": ["control:ctl_mainsheet"] },
         { "id": "jib-in", "opens": "ropes", "holdS": 2, "check": { "jibOutPct": [0, 45] }, "bar": ["control:ctl_jib_sheet", "control:ctl_jib_furl"] },
         { "id": "main-in", "opens": "ropes", "holdS": 2, "check": { "mainOutPct": [50, 65] }, "bar": ["control:ctl_jib_sheet", "control:ctl_main_furl"] },
-        { "id": "peak", "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "localHour": [13.5, 24], "heelDeg": [0, 22] }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "peak", "speedCounts": false, "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "localHour": [13.5, 24], "heelDeg": [0, 22] }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "overpowered", "serious": false, "on": { "alert": "overpowered" } },
@@ -520,6 +535,7 @@
     },
     {
       "id": "bura",
+      "speedCounts": false,
       "group": "wind",
       "ropes": "easy",
       "crew": false,

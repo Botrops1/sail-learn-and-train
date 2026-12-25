@@ -101,6 +101,24 @@ function* tryOut(
 ): Generator<undefined, Trial, undefined> {
   const controls = { ...input.controls, [sheet]: value };
   const steady = yield* settle(input, controls, near, data);
+  return {
+    kn: settledKnOf(steady, data),
+    steady,
+    tooFar: heelsTooFar(steady, data),
+    state: sailStates(input, controls, steady, data)[SAIL_OF[sheet]],
+  };
+}
+
+const settledKnOf = (steady: SteadyState, data: BoatData): number =>
+  steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0;
+
+/** How both sails stand on the settled boat. */
+function sailStates(
+  input: ZoneInput,
+  controls: Controls,
+  steady: SteadyState,
+  data: BoatData,
+): Record<SailName, TrimState> {
   const rig = initialRig(
     controls,
     data,
@@ -114,10 +132,8 @@ function* tryOut(
     input.gennaker,
   );
   return {
-    kn: steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0,
-    steady,
-    tooFar: heelsTooFar(steady, data),
-    state: trimState(SAIL_OF[sheet], rig, rig.wind.awaDeg, data),
+    main: trimState('main', rig, rig.wind.awaDeg, data),
+    jib: trimState('jib', rig, rig.wind.awaDeg, data),
   };
 }
 
@@ -247,17 +263,22 @@ export function* searchZone(
   return { from, to, best, bestKn, kind: from === 0 && to === 100 ? 'any' : kind };
 }
 
+/** Both sheets at their best together, % eased, and the speed she then makes. */
+export interface BestTrim extends Record<ZoneSheet, number> {
+  kn: number;
+}
+
 /**
- * The speed she could make on this course with both sheets at their best and without heeling too far,
- * kn; null where she heels too far in any case. From the best of each
- * sheet alone it climbs, one sheet at a time, until neither helps any more.
+ * Both sheets at their best on this course without heeling too far; null where she heels too far in
+ * any case. From the best of each sheet alone it climbs, one sheet at a time, until neither helps
+ * any more.
  */
-export function* searchPossibleKn(
+export function* searchBestTrim(
   input: ZoneInput,
   main: TrimZone | null,
   jib: TrimZone | null,
   data: BoatData = boat,
-): Generator<undefined, number | null, undefined> {
+): Generator<undefined, BestTrim | null, undefined> {
   const setting = {
     ctl_mainsheet: main?.best ?? input.controls.ctl_mainsheet,
     ctl_jib_sheet: jib?.best ?? input.controls.ctl_jib_sheet,
@@ -289,7 +310,38 @@ export function* searchPossibleKn(
       }
     }
   }
-  return kn >= 0 ? kn : null;
+  return kn >= 0 ? { ...setting, kn } : null;
+}
+
+/** The speed she could make on this course with both sheets at their best, kn (see `searchBestTrim`). */
+export function* searchPossibleKn(
+  input: ZoneInput,
+  main: TrimZone | null,
+  jib: TrimZone | null,
+  data: BoatData = boat,
+): Generator<undefined, number | null, undefined> {
+  return (yield* searchBestTrim(input, main, jib, data))?.kn ?? null;
+}
+
+/** The boat as she settles with the ropes as they are now. */
+export interface SettledTrim {
+  kn: number;
+  /** She heels too far. */
+  tooFar: boolean;
+  sails: Record<SailName, TrimState>;
+}
+
+/** The boat as she is trimmed now, settled; a round at a time, like the searches. */
+export function* searchSettled(
+  input: ZoneInput,
+  data: BoatData = boat,
+): Generator<undefined, SettledTrim, undefined> {
+  const steady = yield* settle(input, input.controls, null, data);
+  return {
+    kn: settledKnOf(steady, data),
+    tooFar: heelsTooFar(steady, data),
+    sails: sailStates(input, input.controls, steady, data),
+  };
 }
 
 /** The speed she settles at as she is trimmed now, kn; a round at a time, like the searches. */
@@ -297,8 +349,7 @@ export function* searchSettledKn(
   input: ZoneInput,
   data: BoatData = boat,
 ): Generator<undefined, number, undefined> {
-  const steady = yield* settle(input, input.controls, null, data);
-  return steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0;
+  return settledKnOf(yield* settle(input, input.controls, null, data), data);
 }
 
 /** The speed she settles at with one sheet at another setting, kn; 0 where she would go over. */
