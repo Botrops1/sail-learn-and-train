@@ -170,6 +170,11 @@ describe('PT-88 the calm bay changes with the wind', () => {
     expect(bandIn('krknjasi', 'bura')).toBe('calm');
     expect(bandIn('krknjasi', 'jugo')).toBe('some');
   });
+  it('Maslinica, calm in a bura, is rough when the wind comes from the open west', () => {
+    const bay = calmBays().find((b) => b.id === 'maslinica');
+    if (!bay) throw new Error('no bay maslinica');
+    expect(wavesAt(bay.eastM, bay.northM, { fromDeg: 270, kn: 20 }).band).toBe('rough');
+  });
   it('the open water is rougher than every bay', () => {
     const open = wavesAt(2000, -9000, wind('bura')).heightM;
     for (const bay of calmBays()) {

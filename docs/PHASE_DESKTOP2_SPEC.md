@@ -72,7 +72,12 @@ Picking another wind asks again, once per wind.
 
 Maslinica, Šešula, Rogač, Nečujam and Stomorska on Šolta, Krknjaši at Drvenik Veli, Saldun at Čiovo. Positions from OpenStreetMap's bays and harbours or the app's goals; Rogač set by hand in the middle of the bay. Every one has water deeper than the draft (tested).
 
-What sailing guides say was found only as search results (the pages could not be opened from the build environment), so the app quotes none of them. They agree with the sums on Nečujam (rolls in north-easterly wind), Stomorska (open to the bura) and Krknjaši (sheltered from the bura, not from the south), and contradict each other on Maslinica in a bura.
+Compared with the sailing guide enavtika.si on 2026-12-25 (PHYSICS_TRUTHS source 66); the app quotes no guide:
+
+- In a bura and a jugo all six bays the guide describes come out as it says. Maslinica lies open to the west, also as it says (tested).
+- **Krknjaši in a maestral:** the guide reports waves, my-sea.com calls the bay sheltered from the west and north-west, and the app says calm. The app's sum looks along straight lines and does not bend waves round an island, so it may be too kind here.
+- **Saldun:** no page found, so it stays `to-verify`.
+- cruiserswiki.org and secret-adriatic.com turn automated readers away, so they were not read.
 
 ### 6.4 The layer (`src/ui/calmWater.ts`, `src/ui/calmPaint.ts`)
 
@@ -99,7 +104,7 @@ A bura and a jugo turn the calm side of Šolta round; the heights on the map are
 
 1. The limits of the four words are 0.2, 0.4 and 0.7 m, an assumption of this project: no guide gives heights for a night at anchor.
 2. The three named winds blow at the top of their strength sliders, because a bay is chosen for the worst wind expected.
-3. The bays' own facts (which guide calls which bay safe in which wind) stay `to-verify` until the guides' sites can be opened; the app quotes none of them.
+3. The bays' own facts stay `to-verify` until the guides' sites can be opened. Opened on 2026-12-25, after the merge: section 6.3.
 
 ## 7. M158: Rope map
 
