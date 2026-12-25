@@ -142,3 +142,10 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Quiz me: the names and colours go, and the map asks for a rope. Click a wrong one: it says what that rope does. Click the right one: its way lights up. After six questions it counts.
 - [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the words of the app are Russian, the words on the clutches stay English, as on the boat.
 - [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=dinghy — the dinghy has no clutches and no Line map.
+
+#### M159: Rope map on paper
+
+- [ ] Print it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — click Line map (bottom left), then Print: the browser's print window shows one page lying down with the whole map on white. No printer is needed: choose "Save as PDF", or just look and cancel.
+- [ ] Back in the app: after you close the print window, the line map stands there as before, and pointing at a line still lights it.
+- [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the same page in Russian, no word cut off.
+- [ ] Not in the quiz: click Quiz me on the map: Print is gone until you go back to the map.

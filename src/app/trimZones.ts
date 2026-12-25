@@ -28,7 +28,7 @@ const SEARCH_GAP_MS = 200;
  * under 1 ms.
  */
 const FRAME_SHARE = 0.2;
-const LONGEST_SLICE_MS = 3;
+const LONGEST_SLICE_MS = 2;
 /** Below this wind the sails hang and no setting is better than another, kn. */
 const MIN_WIND_KN = 2;
 
