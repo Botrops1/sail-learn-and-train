@@ -1610,6 +1610,11 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
     max-width: none;
     transform: none;
   }
+
+  /* The round-up says to ease the mainsheet too: one line is enough where there is little sea left. */
+  .rig-alert-round-up:not([hidden]) ~ .rig-alert-heel {
+    display: none;
+  }
 }
 
 .rig-alert {
