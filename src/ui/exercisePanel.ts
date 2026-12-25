@@ -20,7 +20,10 @@ import { exerciseStartLink, parseUrlState, serializeUrlState, waypointLink } fro
 import type { AppState, Store } from '../app/store';
 import { alertTimeText } from '../model/alerts';
 import { isRealArea } from '../model/area';
-import { boatId } from '../model/boat';
+import { setChosenBoat } from '../app/boatStore';
+import { courseNow } from '../app/courseProgress';
+import { boatId, HANSE_508 } from '../model/boat';
+import { COURSE_IDS } from '../model/course';
 import {
   exercisesForBoat,
   EXERCISE_SETTINGS,
@@ -104,6 +107,31 @@ export function lastMistakeShown(run: ExerciseRun): boolean {
   );
 }
 
+/** The boat an exercise was written for (M113). */
+const boatOf = (id: string): string => exerciseDef(id)?.boat ?? HANSE_508.meta.id;
+
+/** Another boat or the practice waters: the app has to load again for it. */
+function startsAfresh(id: string): boolean {
+  return isRealArea() || boatOf(id) !== boatId;
+}
+
+/** The link with the exercise's own boat, which is then the chosen one, as with the welcome's dinghy. */
+function onItsBoat(link: string, id: string): string {
+  const boat = boatOf(id);
+  if (boat === boatId) return link;
+  setChosenBoat(boat);
+  const params = new URLSearchParams(link);
+  if (boat === HANSE_508.meta.id) params.delete('boat');
+  else params.set('boat', boat);
+  return `?${params.toString()}`;
+}
+
+let askCourse: () => void = () => {};
+/** The page of the course (`course.ts`), which the list of exercises opens. */
+export function onCourseAsked(open: () => void): void {
+  askCourse = open;
+}
+
 /**
  * The load that opens an exercise's setup card (PHASE10_SPEC 4.2). Exercises are held in the
  * practice waters: from the real area the app starts afresh there, and the menu's Back returns to
@@ -121,9 +149,10 @@ export function loadExercise(
     ? { ...state, camera: { ...state.camera, preset: 'free' } }
     : state;
   const link = exerciseStartLink(id, from, ropes, options);
-  if (isRealArea()) {
-    rememberReturn(serializeUrlState(state));
-    window.location.assign(`${window.location.pathname}${link}`);
+  if (startsAfresh(id)) {
+    // From one exercise to the next the first way back is kept.
+    if (state.appMode !== 'exercise') rememberReturn(serializeUrlState(state));
+    window.location.assign(`${window.location.pathname}${onItsBoat(link, id)}`);
     return;
   }
   store.dispatch({ type: 'load', state: parseUrlState(link, state.settings.detail) });
@@ -140,9 +169,9 @@ export function playForLearner(store: Store): void {
 
 /** Opens an exercise and plays it at once: the welcome's Watch and a Learn entry's Feel it. */
 export function watchExercise(store: Store, id: string, ropes: ExerciseDef['ropes']): void {
-  if (isRealArea()) openAfterReload(WATCH_AFTER_RELOAD);
+  if (startsAfresh(id)) openAfterReload(WATCH_AFTER_RELOAD);
   loadExercise(store, id, ropes);
-  if (!isRealArea()) playForLearner(store);
+  if (!startsAfresh(id)) playForLearner(store);
 }
 
 /** The mark `openAfterReload` leaves when the welcome's first exercise moved to the practice waters. */
@@ -150,9 +179,9 @@ export const START_AFTER_RELOAD = 'exercise-start';
 
 /** Opens an exercise and starts it at once, for the learner to do: the welcome's first button (M161). */
 export function startExercise(store: Store, id: string, ropes: ExerciseDef['ropes']): void {
-  if (isRealArea()) openAfterReload(START_AFTER_RELOAD);
+  if (startsAfresh(id)) openAfterReload(START_AFTER_RELOAD);
   loadExercise(store, id, ropes);
-  if (!isRealArea()) store.dispatch({ type: 'exercise', command: 'start' });
+  if (!startsAfresh(id)) store.dispatch({ type: 'exercise', command: 'start' });
 }
 
 /** "HH:MM" from the start link's `clk` (YYYYMMDDHHmm), or null when the start has none. */
@@ -198,8 +227,35 @@ export function createExercisePanel(
     return time === null ? place : `${place} · ${t('exercise.startsAt', { time })}`;
   }
 
+  /** On the console: straight on, and the page with all of them (M147). */
+  function courseRow(): HTMLElement {
+    const { done, next } = courseNow();
+    const go = el(
+      'button',
+      { type: 'button', class: 'exercise-start', 'data-testid': 'list-continue' },
+      [
+        t('course.goOn', {
+          title: next === null ? '' : exerciseTextHere(next, 'easy').title,
+        }),
+      ],
+    );
+    go.hidden = next === null;
+    go.addEventListener('click', () => {
+      const def = next === null ? undefined : exerciseDef(next);
+      if (def) startExercise(store, def.id, def.ropes);
+    });
+    const all = el(
+      'button',
+      { type: 'button', class: 'exercise-button', 'data-testid': 'list-course' },
+      [t('course.open', { done: done.size, total: COURSE_IDS.length })],
+    );
+    all.addEventListener('click', () => askCourse());
+    return el('div', { class: 'exercise-buttons course-row' }, [go, all]);
+  }
+
   function renderList(): void {
     const progress = readProgress();
+    if (layout() === 'console') root.append(courseRow());
     if (isRealArea()) {
       root.append(
         el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]),
@@ -828,7 +884,12 @@ export function createExercisePanel(
   function nextButton(def: ExerciseDef): HTMLElement[] {
     const listed = exercisesForBoat(boatId);
     const here = listed.findIndex((exercise) => exercise.id === baseIdOf(def.id));
-    const next = listed.slice(here + 1).find((exercise) => exercise.own);
+    // On the console the course says what comes next (M147).
+    const onCourse = layout() === 'console' ? courseNow().next : null;
+    const next =
+      onCourse === null
+        ? listed.slice(here + 1).find((exercise) => exercise.own)
+        : exerciseDef(onCourse);
     if (here < 0 || !next) return [];
     const { title } = exerciseTextHere(next.id, store.getState().settings.ropesMode);
     const button = el(

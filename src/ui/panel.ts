@@ -124,7 +124,13 @@ export function createPanel(
     mode: { content: [modePicker], explain: false },
     goal: { content: createGoalPanel(store, onPickOnMap), explain: false },
     exercises: {
-      content: createExercisePanel(store, { showSection }, () => layoutKind, sheet, recorder),
+      content: createExercisePanel(
+        store,
+        { showSection },
+        () => layoutKindOf(layout.viewport()),
+        sheet,
+        recorder,
+      ),
       explain: true,
     },
     ropes: { content: createRopesTab(store, openLearnEntry, showSection), explain: true },

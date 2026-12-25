@@ -6,9 +6,11 @@ import {
   returnState,
   storedReturn,
 } from '../app/exerciseReturn';
+import { linkBoatId, setChosenBoat } from '../app/boatStore';
 import type { AppState, Store } from '../app/store';
 import { parseUrlState } from '../app/urlState';
 import { area } from '../model/area';
+import { boatId } from '../model/boat';
 import { el } from './dom';
 import { t } from './i18n';
 
@@ -72,7 +74,9 @@ export function createExerciseBack(store: Store, closeDrawer: () => void): HTMLB
     disarm();
     const link = returnLink(kept, state.settings.language);
     forgetReturn();
-    if (returnArea(link) !== area.id) {
+    // Another boat than hers (M147): the app starts again with it.
+    if (returnArea(link) !== area.id || linkBoatId(link) !== boatId) {
+      setChosenBoat(linkBoatId(link));
       window.location.assign(`${window.location.pathname}${link}`);
       return;
     }
