@@ -3,7 +3,7 @@
 // section folded and sails (no held=1).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { FAST, run, setSpeed, toStep5, turn, waitForStep } from './exercise-drive.mjs';
+import { FAST, run, setSpeed, toStep5, turn, waitForStep, openDetails } from './exercise-drive.mjs';
 import { isConsole, isStacked, showSection } from './ui.mjs';
 
 const START = 'm=exercise&ex=points-of-sail&exp=0&debug=1';
@@ -78,6 +78,7 @@ export async function liveM68Checks({ openPage, viewports, outDir, prefix, probl
       await setSpeed(page, 1);
       await page.waitForTimeout(500);
       await showExercises(page);
+      await openDetails(page);
       const summary = await page
         .getByTestId('debrief-summary')
         .innerText()
@@ -136,6 +137,7 @@ export async function liveM68Checks({ openPage, viewports, outDir, prefix, probl
       await setSpeed(page, 1);
       await page.waitForTimeout(500);
       await showExercises(page);
+      await openDetails(page);
       await page.getByTestId('debrief-actions-toggle').click();
       await page.waitForTimeout(200);
       const overflow = await page.evaluate(() => {
