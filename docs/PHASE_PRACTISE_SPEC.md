@@ -101,3 +101,9 @@ The ribbons are the pair at 50 % of the sail's height, from `sailTrim`. **What t
 - Unit (`tests/closeUp.test.ts`): the line against the strip and the ribbons; which sail, which berth; stern to quay; open or closed; where the window stands; the ribbons' sides on a flapping sail; no name twice in a language file.
 - Browser (group m103): it opens by itself, is drawn, covers nothing, follows the sheet, changes places and back, stays closed after a reload; the berth in Trogir; an exercise on the foldable and in a window of 1152 × 500; nothing on the phone.
 - Done when the checklist in WORKFLOW passes.
+
+### 6.7 Decided in the M143 PR (recommended; merging accepts it)
+
+- The window opens by itself in Easy and in every exercise, also in Realistic; once the learner has chosen, that holds.
+- The advice is the sails strip's, and in an exercise there is none (6.2).
+- In a harbour the berth comes before the sails while the engine runs or no sail is set.
