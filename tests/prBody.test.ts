@@ -29,7 +29,7 @@ const body = (number: string, extra = '') =>
     `> **Independent review required before you test:** new Code session, Opus, medium effort, type \`/review ${number}\`.`,
     '## What changed (plain language, no jargon)',
     '- The hint starts folded on a phone, so the 3D view is clearer.',
-    '## How to check on your phone',
+    '## How to check it',
     `Preview of this PR: ${PREVIEW}/pr-${number}/ (link also in the bot comment)`,
     `- [ ] Points of sail: ${PREVIEW}/pr-${number}/?m=exercise&ex=points-of-sail — tap Start.`,
     '## Tests',
@@ -72,6 +72,13 @@ describe('PR description check', () => {
     expect(problems.some((p) => p.includes('Checklist link'))).toBe(true);
   });
 
+  it('still accepts the older title of the checking section', () => {
+    const older = body('169').replace('## How to check it', '## How to check on your phone');
+    expect(
+      checkPrBody({ title: 'M80: A clear exercise screen', body: older, number: 169 }, WORKFLOW),
+    ).toEqual([]);
+  });
+
   it('fails on a stub, a missing section or a missing checklist link', () => {
     const title = 'M80: A clear exercise screen';
     expect(
@@ -94,21 +101,9 @@ describe('PR description check', () => {
     ).toHaveLength(1);
   });
 
-  it('in comments, blocks only real links and the skill lines with a placeholder', () => {
+  it('in comments, blocks only a preview link with a placeholder', () => {
     expect(placeholders('the review line says `/review <N>`', COMMENT_PLACEHOLDERS)).toEqual([]);
     expect(placeholders(`open ${PREVIEW}/pr-<N>/`, COMMENT_PLACEHOLDERS)).toHaveLength(1);
-    expect(
-      placeholders(
-        'Stopped watching this PR. To continue, start a new session and type `/milestone resume <PR number>`.',
-        COMMENT_PLACEHOLDERS,
-      ),
-    ).toHaveLength(1);
-    expect(
-      placeholders('use `/milestone resume <PR number>` in a new session.', COMMENT_PLACEHOLDERS),
-    ).toHaveLength(1);
-    expect(
-      placeholders('use `/milestone resume 169` in a new session.', COMMENT_PLACEHOLDERS),
-    ).toEqual([]);
   });
 
   it('fails on a checklist link in backticks, single or double (PR 196)', () => {
@@ -117,7 +112,7 @@ describe('PR description check', () => {
     for (const tick of ['`', '``']) {
       const wrapped = body('169').replace(link, `${tick}${link}${tick}`);
       expect(checkPrBody({ title, body: wrapped, number: 169 }, WORKFLOW)).toEqual([
-        `Checklist link is in backticks and cannot be tapped: ${link}`,
+        `Checklist link is in backticks and cannot be clicked: ${link}`,
       ]);
     }
     expect(backtickedLinks(`a \`${PREVIEW}/pr-170/?x=1\` b`, 169)).toEqual([]);

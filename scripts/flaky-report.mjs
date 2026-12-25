@@ -65,7 +65,7 @@ export function issueBody(entry, runUrl) {
   return [
     `The browser check \`${entry.name}\` failed on its first run and passed on the retry (run: ${runUrl}).`,
     '',
-    'To fix it, open a new Code session and type /bug, then the link of this issue, then: flaky check. Reproduce it locally first (`SHOTS_ONLY=<group> npm run shots`); do not close it by re-running.',
+    'To fix it, write in the Claude project chat: Fix this flaky check, and the link of this issue. For the agent: reproduce it locally first (`SHOTS_ONLY=<group> npm run shots`); do not close it by re-running.',
     '',
     '```',
     fence || 'no line recorded',

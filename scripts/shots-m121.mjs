@@ -128,6 +128,34 @@ export async function liveM121Checks({ openPage, viewports, problems }) {
       Math.abs(after - before) === 5,
       `${before} -> ${after}`,
     );
+    // M137: a finger on the bar. Up or down and a tap move nothing (a tap selects the line, whose
+    // name lies under the strip); sideways drags.
+    const strip = await tid(page, 'line-row-ctl_jib_sheet')
+      .locator('.console-line-bar')
+      .boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const finger = async (dx, dy) => {
+      const x = strip.x + strip.width / 2;
+      const y = strip.y + strip.height / 2;
+      const send = (type, touchPoints) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await send('touchStart', [{ x, y }]);
+      for (let i = 1; i <= 6 && (dx || dy); i += 1) {
+        await send('touchMove', [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }]);
+      }
+      await send('touchEnd', []);
+      await page.waitForTimeout(300);
+      return number(page, 'line-row-ctl_jib_sheet');
+    };
+    const up = await finger(0, -70);
+    const tapped = await finger(0, 0);
+    const selected = await page.evaluate(() => new URLSearchParams(location.search).get('sel'));
+    const dragged = await finger(strip.width * 0.3, 2);
+    check(
+      'a finger on the bar: up and a tap move nothing, the tap selects, sideways drags',
+      up === after && tapped === after && selected === 'rope_jib_sheet' && dragged > 70,
+      JSON.stringify({ after, up, tapped, selected, dragged }),
+    );
     await context.close();
   }
 
