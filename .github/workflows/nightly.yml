@@ -31,7 +31,7 @@ jobs:
     steps:
       - run: |
           gh label create nightly --color B60205 --force
-          body="The full checks failed on main (commit ${GITHUB_SHA:0:7}). Run: ${RUN_URL}. To fix it, open a new Code session and type /bug, then the link of this issue (copy it from the address bar), then: nightly checks failed"
+          body="The full checks failed on main (commit ${GITHUB_SHA:0:7}). Run: ${RUN_URL}. To fix it, write in the Claude project chat: Fix the nightly checks, and the link of this issue"
           open=$(gh issue list --label nightly --state open --json number --jq '.[0].number')
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "$body"
