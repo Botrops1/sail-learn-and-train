@@ -105,28 +105,34 @@ export async function liveM157Checks({ openPage, viewports, problems }) {
     const goal = await page.evaluate(() => new URLSearchParams(location.search).get('go'));
     check(
       '6: Sail here makes it the goal and closes the card',
-      !(await tid(page, 'calm-card').isVisible()),
+      goal === '-5489.0,-8434.0' && !(await tid(page, 'calm-card').isVisible()),
       String(goal),
     );
     await context.close();
   }
 
-  for (const viewport of [size(FOLDABLE), LOW]) {
-    const { context, page } = await openPage(viewport, `m157 ${viewport.name}`, MAP, {
+  // The foldable in Russian, whose answers are the longest.
+  for (const [viewport, query] of [
+    [size(FOLDABLE), `${MAP}&lang=ru`],
+    [LOW, MAP],
+  ]) {
+    const { context, page } = await openPage(viewport, `m157 ${viewport.name}`, query, {
       testClock: true,
     });
     await page.waitForTimeout(600);
     await tid(page, 'map-calm').click();
     await tid(page, 'calm-bay-necujam').click();
     await page.waitForTimeout(300);
-    // The bays' dots lie clear of the card, the menu and the buttons.
+    // The bays' dots and their labels above them lie clear of the card, the menu and the buttons.
     const covered = await page.evaluate(
       (points) => {
         const canvas = document.querySelector('[data-testid="map-canvas"]');
         const box = canvas.getBoundingClientRect();
         return points.filter(([e, n]) => {
           const p = window.__sailMap.toScreen(e, n);
-          return document.elementFromPoint(box.left + p.x, box.top + p.y) !== canvas;
+          return [0, 30].some(
+            (up) => document.elementFromPoint(box.left + p.x, box.top + p.y - up) !== canvas,
+          );
         });
       },
       [
@@ -154,13 +160,17 @@ export async function liveM157Checks({ openPage, viewports, problems }) {
 
   // Where the button does not belong.
   for (const [what, viewport, query] of [
-    ['the practice waters', size(DESKTOP), '?cam=map'],
+    [
+      'an exercise (always in the practice waters)',
+      size(DESKTOP),
+      '?m=exercise&ex=points-of-sail&cam=map',
+    ],
     ['the phone', viewports.find((v) => v.width < 500), MAP],
   ]) {
     const { context, page } = await openPage(viewport, `m157 ${what}`, query, { testClock: true });
     await page.waitForTimeout(300);
     const there = await tid(page, 'map-calm').isVisible();
-    check(`8: no button in ${what}`, !there, String(there));
+    check(`8: no button: ${what}`, !there, String(there));
     await context.close();
   }
 }

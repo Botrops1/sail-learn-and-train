@@ -802,6 +802,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, for røft til å bli. |
 | calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | Det er land like ved på den siden vinden kommer fra, så bølgene har ikke plass til å vokse. |
 | calm.why.light | This wind is too light to raise waves anywhere. | Denne vinden er for svak til å lage bølger noe sted. |
+| calm.why.small | The wind crosses about {km} km of open water, but it is too light to raise more than small waves. | Vinden krysser omtrent {km} km åpent vann, men er for svak til å lage mer enn små bølger. |
 | calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | På vei hit krysser vinden omtrent {km} km åpent vann, og bølgene vokser hele veien. |
 | calm.why.calmer | Calmer in this wind: {names}. | Roligere i denne vinden: {names}. |
 | calm.blow | Let this wind blow | La denne vinden blåse |

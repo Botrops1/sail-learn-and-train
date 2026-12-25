@@ -802,6 +802,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, zu rau zum Bleiben. |
 | calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | Auf der Seite, von der der Wind kommt, liegt nahes Land. Die Wellen haben keinen Platz zum Wachsen. |
 | calm.why.light | This wind is too light to raise waves anywhere. | Dieser Wind ist zu schwach, um irgendwo Wellen zu machen. |
+| calm.why.small | The wind crosses about {km} km of open water, but it is too light to raise more than small waves. | Der Wind überquert etwa {km} km offenes Wasser, ist aber zu schwach für mehr als kleine Wellen. |
 | calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | Auf dem Weg hierher überquert der Wind etwa {km} km offenes Wasser, und die Wellen wachsen die ganze Strecke. |
 | calm.why.calmer | Calmer in this wind: {names}. | Ruhiger bei diesem Wind: {names}. |
 | calm.blow | Let this wind blow | Diesen Wind wehen lassen |

@@ -795,6 +795,7 @@
   "calm.verdict.rough": "{name}: {height}, zu rau zum Bleiben.",
   "calm.why.land": "Auf der Seite, von der der Wind kommt, liegt nahes Land. Die Wellen haben keinen Platz zum Wachsen.",
   "calm.why.light": "Dieser Wind ist zu schwach, um irgendwo Wellen zu machen.",
+  "calm.why.small": "Der Wind überquert etwa {km} km offenes Wasser, ist aber zu schwach für mehr als kleine Wellen.",
   "calm.why.open": "Auf dem Weg hierher überquert der Wind etwa {km} km offenes Wasser, und die Wellen wachsen die ganze Strecke.",
   "calm.why.calmer": "Ruhiger bei diesem Wind: {names}.",
   "calm.blow": "Diesen Wind wehen lassen",

@@ -802,6 +802,7 @@
 | calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, слишком сильное волнение для стоянки. |
 | calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | С той стороны, откуда дует ветер, близко берег, и волнам негде вырасти. |
 | calm.why.light | This wind is too light to raise waves anywhere. | Этот ветер слишком слабый, чтобы где-нибудь поднять волну. |
+| calm.why.small | The wind crosses about {km} km of open water, but it is too light to raise more than small waves. | Ветер проходит около {km} км открытой воды, но он слишком слабый и поднимает только мелкую волну. |
 | calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | По пути сюда ветер проходит около {km} км открытой воды, и волны всё время растут. |
 | calm.why.calmer | Calmer in this wind: {names}. | Тише при этом ветре: {names}. |
 | calm.blow | Let this wind blow | Включить этот ветер |

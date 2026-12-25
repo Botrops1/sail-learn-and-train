@@ -77,18 +77,19 @@ What sailing guides say was found only as search results (the pages could not be
 ### 6.4 The layer (`src/ui/calmWater.ts`, `src/ui/calmPaint.ts`)
 
 - Drawn between the chart and everything else, clipped to the water by the coast rings, twice: blended by colour at 0.9, which keeps the depth lines, and as a thin coat at 0.34. Every bay's number is written, so colour is not the only cue.
-- The map is fitted to the five bays of Šolta in the room beside the card or under it, whichever shows them larger. Closing the card gives the map back as it was.
+- The reason under a verdict fits the case: land close by (less than 1 km of open water), a wind too light anywhere, open water but a light wind, or open water where the waves grow. A height gets two decimals where one would put it into another band than its colour.
+- The map is fitted to the five bays of Šolta in the room beside the card or under it, whichever shows them larger; the card counts with the longest answer it can give. Closing the card gives the map back as it was.
 - While the card is open, a tap on the map belongs to it; the goal pins and *Back to the boat* are away.
 - **Console layout only.** In the phone's layout, in Learn mode, during an exercise and in the practice waters the button is not there.
 - `prefers-reduced-motion` needs nothing special: the colour fades in within 0.6 s, nothing moves.
 
 ### 6.5 Limits, said on the card
 
-Waves only, along straight lines: real waves bend round corners, and gusts fall from the hills even into a calm bay. The card says so and sends the learner to the pilot book.
+Waves only, along straight lines: real waves bend round corners, and gusts fall from the hills even into a calm bay. The card says so and sends the learner to the pilot book, already beside the question; at 1100 px and narrower it goes once the colours are shown, because the bays need that room under the card.
 
 ### 6.6 Tests
 
-`tests/calmWater.test.ts`: the winds, the bands and their limits, the bays' depth, the agreement with the boat's waves, the slices, the spread over the shore, and PT-88. `scripts/shots-m157.mjs` in group `m130`: the question before the answer, the colours, another wind, a tap on the water, starting the wind, sailing there, closing, and no button in an exercise or on a phone.
+`tests/calmWater.test.ts`: the winds, the bands and their limits, the bays' depth, the agreement with the boat's waves, the slices, the spread over the shore, and PT-88. `scripts/shots-m157.mjs` in group `m130`: the question before the answer, the colours, another wind, a tap on the water, starting the wind, sailing there, closing, and no button in an exercise (exercises run in the practice waters only) or on a phone.
 
 ### 6.7 Done when
 

@@ -18,6 +18,8 @@ export const CALM = {
   farCellM: 200,
   /** Up to this wave height (m) a band reaches: calm, some movement, rolling; above it rough (assumptions). */
   bandsM: [0.2, 0.4, 0.7],
+  /** Less open water than this (km) counts as land close by (assumption). */
+  landKm: 1,
 } as const;
 
 export const CALM_BANDS = ['calm', 'some', 'rolling', 'rough'] as const;
@@ -69,6 +71,24 @@ export interface PlaceWaves {
   heightM: number;
   fetchKm: number;
   band: CalmBand;
+}
+
+/**
+ * Why a place is as it is: `light`, this wind raises no waves even on the open sea; `land`, land
+ * close by leaves them no room; `small`, there is open water but the wind is too light for more;
+ * `open`, they grow over the open water.
+ */
+export type CalmReason = 'light' | 'land' | 'small' | 'open';
+
+export function calmReason(
+  { band, fetchKm }: PlaceWaves,
+  windKn: number,
+  areaData: AreaData = area,
+): CalmReason {
+  if (band !== 'calm') return 'open';
+  const { heightM } = seaSize(windKn, areaData.sea.fetchKm.open);
+  if (calmBand(heightM) === 'calm') return 'light';
+  return fetchKm < CALM.landKm ? 'land' : 'small';
 }
 
 export function wavesAt(

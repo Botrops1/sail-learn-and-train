@@ -795,6 +795,7 @@
   "calm.verdict.rough": "{name}: {height}, too rough to stay.",
   "calm.why.land": "Land stands close by on the side the wind comes from, so waves have no room to grow.",
   "calm.why.light": "This wind is too light to raise waves anywhere.",
+  "calm.why.small": "The wind crosses about {km} km of open water, but it is too light to raise more than small waves.",
   "calm.why.open": "On its way here the wind crosses about {km} km of open water, and the waves grow all the way.",
   "calm.why.calmer": "Calmer in this wind: {names}.",
   "calm.blow": "Let this wind blow",

@@ -7,6 +7,7 @@ import {
   CALM,
   calmBand,
   calmBays,
+  calmReason,
   calmWinds,
   growFetchField,
   newFetchField,
@@ -19,6 +20,7 @@ import { coastIndex } from '../src/model/realArea';
 import { depthAt } from '../src/model/seabed';
 import { seaSize } from '../src/model/waves';
 import { heightField } from '../src/ui/calmPaint';
+import { waveText } from '../src/ui/calmWater';
 
 /** PHASE_DESKTOP2_SPEC 6: the calm water map says what the app's own waves will be. */
 const REAL_AREA = trogir as unknown as AreaData;
@@ -123,6 +125,37 @@ describe('the calm water map', () => {
     const row = Array.from(heights.slice(21, 28));
     expect(row.slice(0, 5).every((m) => Math.abs(m - open) < 1e-6)).toBe(true);
     expect(row.slice(5)).toEqual([0, 0]);
+  });
+});
+
+describe('the words on the card', () => {
+  it('never contradicts the scale: two decimals where one would cross a limit', () => {
+    const cases = [0.03, 0.175, 0.198, 0.233, 0.382, 0.426, 0.66, 0.7, 1.16].map(waveText);
+    expect(cases.map((text) => text.replace(' m', ''))).toEqual([
+      '0.1',
+      '0.17',
+      '0.19',
+      '0.2',
+      '0.38',
+      '0.4',
+      '0.66',
+      '0.7',
+      '1.2',
+    ]);
+    for (let h = 0.1; h < 1; h += 0.007) {
+      expect(calmBand(Number.parseFloat(waveText(h))), String(h)).toBe(calmBand(h));
+    }
+  });
+
+  it('names the land only where land is near', () => {
+    const stomorska = calmBays().find((bay) => bay.id === 'stomorska');
+    const maslinica = calmBays().find((bay) => bay.id === 'maslinica');
+    if (!stomorska || !maslinica) throw new Error('no bay');
+    const why = (bay: typeof stomorska, kn: number) =>
+      calmReason(wavesAt(bay.eastM, bay.northM, { fromDeg: 45, kn }), kn);
+    expect([why(maslinica, 24), why(stomorska, 24)]).toEqual(['land', 'open']);
+    expect([why(maslinica, 10), why(stomorska, 10)]).toEqual(['land', 'small']);
+    expect([why(maslinica, 3), why(stomorska, 3)]).toEqual(['light', 'light']);
   });
 });
 

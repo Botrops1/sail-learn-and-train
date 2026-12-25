@@ -5,7 +5,9 @@ import { compassDeg, wrap180 } from '../model/angles';
 import {
   CALM,
   CALM_BANDS,
+  calmBand,
   calmBays,
+  calmReason,
   calmWinds,
   growFetchField,
   newFetchField,
@@ -18,7 +20,6 @@ import {
 } from '../model/calmWater';
 import { localWindMean, windMean } from '../model/localWinds';
 import { depthAt } from '../model/seabed';
-import { seaSize } from '../model/waves';
 import { paintCalm } from './calmPaint';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
@@ -104,9 +105,18 @@ export interface CalmLayer {
 
 const onConsole = (): boolean => document.documentElement.dataset.layout === 'console';
 
-/** Waves in words: "0.4 m", never "0.0 m". */
-export const waveText = (heightM: number): string =>
-  t('calm.metres', { m: Math.max(0.1, heightM).toFixed(1) });
+/**
+ * Waves in words: "0.4 m", never "0.0 m". One decimal, or two (cut off, not rounded) where one
+ * would put the number into another band.
+ */
+export function waveText(heightM: number): string {
+  const shown = Math.max(0.1, Math.round(heightM * 10) / 10);
+  const m =
+    calmBand(shown) === calmBand(heightM)
+      ? shown.toFixed(1)
+      : (Math.floor(heightM * 100) / 100).toFixed(2);
+  return t('calm.metres', { m });
+}
 
 export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): CalmLayer {
   const bays = calmBays();
@@ -300,9 +310,9 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     result.scrollIntoView({ block: 'nearest' });
   }
 
-  /** `grown`: as it will stand once the learner has answered, to measure the room it needs. */
-  function refresh(grown = false): void {
-    const isShown = grown || shown();
+  /** `grown`: as it will stand with this answer on it, to measure the room it needs. */
+  function refresh(grown?: { verdict: string; why: string }): void {
+    const isShown = grown !== undefined || shown();
     card.dataset.state = isShown ? 'shown' : 'ask';
     for (const { id, node, from } of windButtons) {
       node.setAttribute('aria-pressed', String(id === choice));
@@ -317,7 +327,6 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     question.hidden = isShown;
     showButton.hidden = isShown;
     legend.hidden = !isShown;
-    limit.hidden = !isShown;
     for (const { bay, node, swatch, height } of bayButtons) {
       node.setAttribute('aria-pressed', String(place?.id === bay.id));
       swatch.hidden = !isShown;
@@ -330,7 +339,7 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     const chosen = isShown ? (place ?? (grown ? (bays[0] as Place) : null)) : null;
     result.hidden = chosen === null;
     if (chosen) {
-      const words = placeWords(chosen);
+      const words = grown ?? placeWords(chosen);
       setText(verdict, words.verdict);
       setText(why, words.why);
     }
@@ -346,22 +355,35 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     if (!grown) map.redraw();
   }
 
-  const blowing = ({ windMode }: AppState): boolean =>
-    choice !== 'now' && windMode.mode === choice && windMode.size === wind().kn;
+  const blowing = ({ windMode, sea }: AppState): boolean =>
+    choice !== 'now' &&
+    windMode.mode === choice &&
+    windMode.size === wind().kn &&
+    sea.setting === 'auto';
+
+  /** The longest answer any bay gets in any of the winds. */
+  function longest(): { verdict: string; why: string } {
+    const before = choice;
+    let found = { verdict: '', why: '' };
+    for (const { id } of winds) {
+      choice = id;
+      for (const bay of bays) {
+        const words = placeWords(bay);
+        const length = (w: typeof found) => w.verdict.length + w.why.length;
+        if (length(words) > length(found)) found = words;
+      }
+    }
+    choice = before;
+    return found;
+  }
 
   function placeWords(at: Place): { verdict: string; why: string } {
     const waves = at.id === null ? wavesAt(at.eastM, at.northM, wind()) : wavesOf(at.id);
     const name = bays.find((bay) => bay.id === at.id)?.name ?? t('calm.spot');
     const verdictText = t(`calm.verdict.${waves.band}`, { name, height: waveText(waves.heightM) });
     const km = waves.fetchKm < 1 ? waves.fetchKm.toFixed(1) : String(Math.round(waves.fetchKm));
-    if (waves.band === 'calm') {
-      // In a light wind nothing grows, wherever one lies: then it is not the land that helps.
-      const open = seaSize(wind().kn, area.sea.fetchKm.open).heightM;
-      return {
-        verdict: verdictText,
-        why: t(open < CALM.bandsM[0] ? 'calm.why.light' : 'calm.why.land'),
-      };
-    }
+    const why = calmReason(waves, wind().kn);
+    if (why !== 'open') return { verdict: verdictText, why: t(`calm.why.${why}`, { km }) };
     const calm = bays.filter((bay) => wavesOf(bay.id).band === 'calm').map((bay) => bay.name);
     const reason = t('calm.why.open', { km });
     return {
@@ -403,9 +425,11 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
   /** The bays of the first view in the middle of the room beside the grown card, or under it. */
   function fit(): void {
     const view = map.viewport();
-    refresh(true);
-    const box = card.getBoundingClientRect();
+    refresh(longest());
+    const answered = card.getBoundingClientRect();
     refresh();
+    const now = card.getBoundingClientRect();
+    const box = answered.bottom > now.bottom ? answered : now;
     const to = map.onCanvas({ clientX: box.right, clientY: box.bottom });
     const from = map.onCanvas({ clientX: box.left, clientY: box.top });
     const tools = button.getBoundingClientRect();
@@ -496,7 +520,12 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     if (state.appMode !== previous.appMode || state.exercise !== previous.exercise) {
       syncButton(state);
     }
-    if (opened && state.windMode !== previous.windMode) refresh();
+    if (
+      opened &&
+      (state.windMode !== previous.windMode || state.sea.setting !== previous.sea.setting)
+    ) {
+      refresh();
+    }
   });
   // A window made narrow goes over to the phone's layout, which has no room for the card.
   window.addEventListener('resize', () => {
@@ -557,6 +586,9 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     close,
     work() {
       if (!opened) return;
+      // The Now button follows the wind until it is chosen.
+      const nowButton = windButtons.find((b) => b.id === 'now');
+      if (nowButton && choice !== 'now') setText(nowButton.from, windWords(windNowRounded()));
       const field = fieldNow();
       const key = windKey();
       if (!field || (field.done === field.rows && picture?.key === key)) return;

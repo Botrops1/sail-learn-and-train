@@ -795,6 +795,7 @@
   "calm.verdict.rough": "{name}: {height}, for røft til å bli.",
   "calm.why.land": "Det er land like ved på den siden vinden kommer fra, så bølgene har ikke plass til å vokse.",
   "calm.why.light": "Denne vinden er for svak til å lage bølger noe sted.",
+  "calm.why.small": "Vinden krysser omtrent {km} km åpent vann, men er for svak til å lage mer enn små bølger.",
   "calm.why.open": "På vei hit krysser vinden omtrent {km} km åpent vann, og bølgene vokser hele veien.",
   "calm.why.calmer": "Roligere i denne vinden: {names}.",
   "calm.blow": "La denne vinden blåse",

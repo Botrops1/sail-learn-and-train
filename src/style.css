@@ -3894,13 +3894,18 @@ html[data-layout='stacked'] .calm-card,
     width: 464px;
   }
 
+  /* The room under the card is for the bays: the caution stands beside the question. */
+  .calm-card[data-state='shown'] .calm-limit {
+    display: none;
+  }
+
   .calm-bays {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, auto);
     gap: 4px;
   }
 
   .calm-card .calm-bay {
-    padding: 3px 0;
+    padding: 3px 1px;
     font-size: 12.5px;
   }
 }
