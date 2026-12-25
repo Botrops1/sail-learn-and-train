@@ -458,7 +458,7 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
   function open(): void {
     opened = true;
     card.hidden = false;
-    place();
+    stand();
     button.setAttribute('aria-pressed', 'true');
     fit();
     card.scrollTop = 0;
