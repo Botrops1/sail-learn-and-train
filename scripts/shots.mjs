@@ -1404,7 +1404,10 @@ try {
     m65: () => liveM65Checks(live),
     m66: () => liveM66Checks(onTestClock),
     m67: () => liveM67Checks(onTestClock),
-    m68: () => liveM68Checks(onTestClock),
+    m68: members(
+      ['m68', () => liveM68Checks(onTestClock)],
+      ['m164', () => liveM164Checks(onTestClock)],
+    ),
     m69: () => liveM69Checks(onTestClock),
     m70: () => liveM70Checks(onTestClock),
     m71: () => liveM71Checks(onTestClock),
@@ -1486,7 +1489,6 @@ try {
       ['m159', () => liveM159Checks(onTestClock)],
     ),
     budget: () => checkBudget(live),
-    m164: () => liveM164Checks(onTestClock),
   };
   // Test-only (not in CI's group list): a group that fails on its first run only, or always, so the
   // retry of scripts/ci-shots.mjs can be tried. Without SHOTS_TEST_FLAKY it does not exist.

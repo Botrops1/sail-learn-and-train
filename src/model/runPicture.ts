@@ -8,7 +8,6 @@ import {
   searchSettledKn,
   searchZone,
   type BestTrim,
-  type SettledTrim,
   type ZoneInput,
   type ZoneSheet,
 } from './trimZone';
@@ -32,8 +31,8 @@ export interface Judgement {
   /** The speed the ropes allow, and the best on that course, kn. */
   kn: number;
   possibleKn: number;
-  /** Null: nothing worth naming. */
-  cause: LossCause | null;
+  /** Null: nothing worth naming; `fixedKn`: what she makes with just these sheets put right. */
+  cause: (LossCause & { fixedKn: number }) | null;
 }
 
 /** A moment of the run. */
@@ -65,7 +64,9 @@ export interface RunFinding {
   /** How long it lasted, and the speeds meanwhile, on average, kn. */
   seconds: number;
   kn: number;
-  possibleKn: number;
+  /** With just the named sheets put right. */
+  fixedKn: number;
+  /** What that would have won, m. */
   lostM: number;
   colour: RunColour;
   /** The sample in the middle of its longest stretch: where its number stands. */
@@ -83,11 +84,6 @@ export interface RunPicture {
   wind: { fromDeg: number; kn: number };
 }
 
-/** Below this no speed is worth comparing, kn. */
-const COMPARE_FROM_KN = 0.5;
-/** A sheet shares the blame from this part of the other one's cost on. */
-const SHARED_BLAME = 0.5;
-
 /** Both sheets at their best on this course, a step at a time; null where there is no such trim. */
 export function* searchBest(
   input: ZoneInput,
@@ -98,38 +94,32 @@ export function* searchBest(
   return main || jib ? yield* searchBestTrim(input, main, jib, data) : null;
 }
 
-/** What the trim is worth, and which sheet costs what is missing. Null: not judged. */
+/**
+ * What the trim is worth against `best`, and which of `sheets` (those the learner has in hand) costs
+ * what is missing. Null: not judged.
+ */
 export function* judgeTrim(
   input: ZoneInput,
   best: BestTrim | null,
+  sheets: readonly ZoneSheet[] = SHEETS,
   settings: ExerciseSettings = EXERCISE_SETTINGS,
   data: BoatData = boat,
 ): Generator<undefined, Judgement | null, undefined> {
-  if (best === null || best.kn < COMPARE_FROM_KN) return null;
+  const { compareFromKn, goodFrom, sharedBlame } = settings.picture;
+  if (best === null || best.kn < compareFromKn) return null;
   const now = yield* searchSettled(input, data);
   // Fast perhaps, but not right: she heels so far that the rudder loses its grip.
   if (now.tooFar) return null;
   const found = { kn: Math.min(now.kn, best.kn), possibleKn: best.kn };
-  if (now.kn >= settings.picture.goodFrom * best.kn) return { ...found, cause: null };
-  const gain = { ctl_mainsheet: 0, ctl_jib_sheet: 0 };
-  for (const sheet of SHEETS) {
-    if (now.sails[SAIL[sheet]] === 'furled') continue;
+  if (now.kn >= goodFrom * best.kn) return { ...found, cause: null };
+
+  /** Her speed with just this sheet put right. */
+  const alone = { ctl_mainsheet: now.kn, ctl_jib_sheet: now.kn };
+  for (const sheet of sheets) {
+    if (now.sails[SAIL[sheet]] === 'furled' || input.controls[sheet] === best[sheet]) continue;
     const controls = { ...input.controls, [sheet]: best[sheet] };
-    gain[sheet] = (yield* searchSettledKn({ ...input, controls }, data)) - now.kn;
+    alone[sheet] = yield* searchSettledKn({ ...input, controls }, data);
   }
-  return { ...found, cause: causeOf(input, best, now, gain) };
-}
-
-const SHEETS = ['ctl_mainsheet', 'ctl_jib_sheet'] as const satisfies readonly ZoneSheet[];
-const SAIL = { ctl_mainsheet: 'main', ctl_jib_sheet: 'jib' } as const;
-
-/** The sheet whose own correction wins most, and the other one when it is wrong in the same way. */
-function causeOf(
-  input: ZoneInput,
-  best: BestTrim,
-  now: SettledTrim,
-  gain: Record<ZoneSheet, number>,
-): LossCause | null {
   const how = (sheet: ZoneSheet): LossHow =>
     input.controls[sheet] < best[sheet]
       ? 'tight'
@@ -137,11 +127,22 @@ function causeOf(
         ? 'flaps'
         : 'loose';
   const [first, second] =
-    gain.ctl_mainsheet >= gain.ctl_jib_sheet ? SHEETS : ([SHEETS[1], SHEETS[0]] as const);
-  if (gain[first] <= 0) return null;
-  const both = gain[second] >= SHARED_BLAME * gain[first] && how(second) === how(first);
-  return { how: how(first), sheets: both ? 'both' : SAIL[first] };
+    alone.ctl_mainsheet >= alone.ctl_jib_sheet ? SHEETS : ([SHEETS[1], SHEETS[0]] as const);
+  const gain = (sheet: ZoneSheet) => alone[sheet] - now.kn;
+  if (gain(first) <= 0) return { ...found, cause: null };
+  const both = gain(second) >= sharedBlame * gain(first) && how(second) === how(first);
+  return {
+    ...found,
+    cause: {
+      how: how(first),
+      sheets: both ? 'both' : SAIL[first],
+      fixedKn: both ? best.kn : alone[first],
+    },
+  };
 }
+
+const SHEETS = ['ctl_mainsheet', 'ctl_jib_sheet'] as const satisfies readonly ZoneSheet[];
+const SAIL = { ctl_mainsheet: 'main', ctl_jib_sheet: 'jib' } as const;
 
 /** `verdicts[i]`: what the trim was worth at `samples[i]`; null = not judged. */
 export function runPicture(
@@ -160,6 +161,7 @@ export function runPicture(
     course: PointOfSail['id'];
     seconds: number;
     knS: number;
+    fixedKnS: number;
     possibleKnS: number;
     stretch: { from: number; to: number };
     longest: { from: number; to: number };
@@ -179,16 +181,18 @@ export function runPicture(
     const key = `${verdict.cause.how}|${verdict.cause.sheets}|${course}`;
     const seconds = next.atS - sample.atS;
     const tally = tallies.get(key) ?? {
-      cause: verdict.cause,
+      cause: { how: verdict.cause.how, sheets: verdict.cause.sheets },
       course,
       seconds: 0,
       knS: 0,
+      fixedKnS: 0,
       possibleKnS: 0,
       stretch: { from: i, to: i },
       longest: { from: i, to: i },
     };
     tally.seconds += seconds;
     tally.knS += verdict.kn * seconds;
+    tally.fixedKnS += verdict.cause.fixedKn * seconds;
     tally.possibleKnS += verdict.possibleKn * seconds;
     tally.stretch = tally.stretch.to === i ? tally.stretch : { from: i, to: i };
     tally.stretch.to = i + 1;
@@ -198,23 +202,23 @@ export function runPicture(
   });
 
   const findings = [...tallies.values()]
-    .map(({ cause, course, seconds, knS, possibleKnS, longest }): RunFinding => {
+    .map(({ cause, course, seconds, knS, fixedKnS, possibleKnS, longest }): RunFinding => {
       const kn = knS / seconds;
-      const possibleKn = possibleKnS / seconds;
+      const fixedKn = fixedKnS / seconds;
       return {
         cause,
         course,
         seconds,
         kn,
-        possibleKn,
-        lostM: knToMps(possibleKn - kn, data) * seconds,
-        colour: colourOf(kn, possibleKn),
+        fixedKn,
+        lostM: knToMps(fixedKn - kn, data) * seconds,
+        colour: colourOf(kn, possibleKnS / seconds),
         at: Math.floor((longest.from + longest.to) / 2),
       };
     })
     .filter(
       (found) =>
-        found.seconds >= findS && found.lostM >= findLostM && found.possibleKn - found.kn >= findKn,
+        found.seconds >= findS && found.lostM >= findLostM && found.fixedKn - found.kn >= findKn,
     )
     .sort((a, b) => b.lostM - a.lostM)
     .slice(0, findMax);

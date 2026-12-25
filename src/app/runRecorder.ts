@@ -4,7 +4,7 @@
  * `src/model/runPicture.ts`.
  */
 import { wrap180 } from '../model/angles';
-import { EXERCISE_SETTINGS, exerciseDef } from '../model/exercises';
+import { EXERCISE_SETTINGS, exerciseDef, type ExerciseDef } from '../model/exercises';
 import {
   judgeTrim,
   runPicture,
@@ -13,7 +13,7 @@ import {
   type RunPicture,
   type RunSample,
 } from '../model/runPicture';
-import type { BestTrim, ZoneInput } from '../model/trimZone';
+import type { BestTrim, ZoneInput, ZoneSheet } from '../model/trimZone';
 import type { ExerciseRun } from './exerciseRun';
 import type { AppState } from './store';
 import { zoneInput, zonesMoved } from './trimZones';
@@ -26,6 +26,8 @@ const WAITING = { share: 0.5, longestMs: 40 };
 /** A course, wind and trim that lasted, and its judgement once worked out. */
 interface Stretch {
   input: ZoneInput;
+  /** The sheets whose fault is the learner's: none in a turn, or before the learner did anything. */
+  sheets: readonly ZoneSheet[];
   verdict?: Judgement | null;
 }
 
@@ -39,13 +41,37 @@ export interface RunRecorder {
 /** Only a run under sail that the learner sails has a picture: the yacht's exercises, and their own tries. */
 export function hasPicture(run: ExerciseRun): boolean {
   const def = exerciseDef(run.id);
-  return run.demo !== 'watch' && (def?.own !== undefined || def?.ownTry !== undefined);
+  if (def === undefined || run.demo === 'watch' || def.speedCounts === false) return false;
+  return (def.own ?? def.ownTry) !== undefined;
 }
 
+/** The sheets that the steps up to this one hand to the learner. */
+function sheetsOf(def: ExerciseDef, step: number): ZoneSheet[] {
+  const rows = def.steps.slice(0, step + 1).flatMap((s) => s.bar);
+  return (['ctl_mainsheet', 'ctl_jib_sheet'] as const).filter((id) =>
+    rows.includes(`control:${id}`),
+  );
+}
+
+/** What there is to judge now: the trim, and the sheets the learner answers for. */
+function toJudge(state: AppState, run: ExerciseRun, turnedDegS: number): Stretch | null {
+  const def = exerciseDef(run.id);
+  const step = def?.steps[run.step];
+  if (!def || !step || step.speedCounts === false || run.status !== 'running') return null;
+  const input = zoneInput(state);
+  if (!input) return null;
+  const turning = turnedDegS >= EXERCISE_SETTINGS.picture.turnDegS;
+  // Reading the card, a learner leaves the ropes as the step before, or the start, wanted them.
+  const begun = run.log.some((entry) => entry.kind === 'action' && entry.atS >= run.stepStartS);
+  return { input, sheets: begun && !turning ? sheetsOf(def, run.step) : [] };
+}
+
+/** Where the sheets stand makes no difference to the best trim. */
 const bothSheets = (input: ZoneInput): ZoneInput => ({
   ...input,
   controls: { ...input.controls, ctl_mainsheet: 0, ctl_jib_sheet: 0 },
 });
+const sameSheets = (a: Stretch['sheets'], b: Stretch['sheets']) => a.length === b.length;
 
 /** `clock`: real milliseconds, for the share of a frame. */
 export function createRunRecorder(clock: () => number = () => performance.now()): RunRecorder {
@@ -61,7 +87,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
   let ended = false;
   let queue: Stretch[] = [];
   let work: Generator<undefined, void, undefined> | null = null;
-  /** The best trims found; the sheets of the run do not matter for them. */
+  /** The best trims found. */
   let bests: { input: ZoneInput; best: BestTrim | null }[] = [];
   let ready: RunPicture | null = null;
   let lastFrameMs: number | null = null;
@@ -82,13 +108,13 @@ export function createRunRecorder(clock: () => number = () => performance.now())
   }
 
   function* judge(stretch: Stretch): Generator<undefined, void, undefined> {
-    const free = bothSheets(stretch.input);
-    let known = bests.find((b) => !zonesMoved(b.input, free));
+    const input = bothSheets(stretch.input);
+    let known = bests.find((b) => !zonesMoved(b.input, input));
     if (!known) {
-      known = { input: free, best: yield* searchBest(stretch.input) };
+      known = { input, best: yield* searchBest(stretch.input) };
       bests.push(known);
     }
-    stretch.verdict = yield* judgeTrim(stretch.input, known.best);
+    stretch.verdict = yield* judgeTrim(stretch.input, known.best, stretch.sheets);
   }
 
   function sample(state: AppState, run: ExerciseRun): void {
@@ -113,14 +139,17 @@ export function createRunRecorder(clock: () => number = () => performance.now())
     if (run.status !== 'done' && run.elapsedS - lastS < picture.sampleS && !setHere) return;
     const before = samples[samples.length - 1];
     const passedS = lastS === -Infinity ? 0 : run.elapsedS - lastS;
-    const counts = steps?.[run.step]?.speedCounts !== false;
-    const input = counts && run.status === 'running' ? zoneInput(state) : null;
+    const twaDeg = wrap180(state.wind.dirDeg - state.boat.headingDeg);
+    const turnedDegS =
+      before && passedS > 0 && !setHere ? Math.abs(wrap180(twaDeg - before.twaDeg)) / passedS : 0;
+    let stretch = toJudge(state, run, turnedDegS);
+    const last = before?.stretch;
     // The end belongs to what came before it.
-    let stretch = run.status === 'done' ? (before?.stretch ?? null) : null;
-    if (input) {
-      const last = before?.stretch;
-      stretch = last && !zonesMoved(last.input, input) ? last : { input };
-      if (stretch !== last) queue.push(stretch);
+    if (run.status === 'done') stretch = last ?? null;
+    else if (stretch) {
+      if (last && sameSheets(last.sheets, stretch.sheets) && !zonesMoved(last.input, stretch.input))
+        stretch = last;
+      else queue.push(stretch);
     }
     samples.push({
       atS: (before?.atS ?? 0) + passedS,
@@ -128,7 +157,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
       northM: state.boat.northM,
       windDirDeg: state.wind.dirDeg,
       twsKn: state.wind.twsKn,
-      twaDeg: wrap180(state.wind.dirDeg - state.boat.headingDeg),
+      twaDeg,
       ...(setHere ? { setHere } : {}),
       step: run.step,
       stretch,
@@ -175,6 +204,9 @@ export function createRunRecorder(clock: () => number = () => performance.now())
     },
     picture(run) {
       if (!hasPicture(run) || runId !== run.id) return null;
+      // Too little to judge: known before the sums are done, so nothing comes and goes.
+      const judged = samples.filter((s) => s.stretch && s.stretch.verdict !== null).length;
+      if (judged < EXERCISE_SETTINGS.picture.countedFrom * samples.length) return null;
       if (ready === null) return 'working';
       return ready.counted >= EXERCISE_SETTINGS.picture.countedFrom ? ready : null;
     },

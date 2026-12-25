@@ -42,7 +42,7 @@ export async function liveM164Checks({ openPage, problems }) {
   );
   check(
     'the ropes left in are the first thing it names',
-    /^tight\..*wind from the side/.test(findings[0] ?? ''),
+    /^tight\.both.*wind from the side/.test(findings[0] ?? ''),
     findings.join(' | '),
   );
   const seen = await page.evaluate(() => {

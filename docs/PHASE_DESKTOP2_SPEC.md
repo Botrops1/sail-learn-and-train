@@ -367,7 +367,7 @@ The summary was a list of steps and times. It said that a run was passed, not ho
 
 ### 13.2 What the learner gets
 
-After an exercise under sail the summary opens with the result and the way she sailed, seen from above: green where the sails pulled well, orange where some speed was lost, red where much was (and thicker, so that it does not hang on the colours). Under it stand the one or two things that cost most, numbered on the track: *Both sheets too tight. With the wind from the side she could make only 7.2 knots, for 42 seconds. With both sheets let out she makes 8.2.* The buttons lead on: once more by yourself, the next exercise, again, the list. The log and the points to go back to fold away under *All steps and times*.
+After an exercise under sail the summary opens with the result and the way she sailed, seen from above: green where the sails pulled well, orange where some speed was lost, red where much was (and thicker, so that it does not hang on the colours). Under it stand the one or two things that cost most, numbered on the track: *Both sheets too tight. With the wind from the side she could make only 7.2 knots, for 42 seconds. With both sheets eased she makes 8.2.* The buttons lead on: once more by yourself, the next exercise, again, the list. The log and the points to go back to fold away under *All steps and times*.
 
 - Only on a computer or a tablet held sideways. The upright phone keeps its summary.
 - A run the app sailed (*Watch it*) has no picture; what *Show me* sailed is left out.
@@ -376,14 +376,15 @@ After an exercise under sail the summary opens with the result and the way she s
 ### 13.3 How it is made
 
 - **What counts** (`judgeTrim` in `src/model/runPicture.ts`): the speed she settles at with the ropes as they are, against the best speed on that course, which is the green zones' (M139). Not the speed on the log: slowing down in a turn costs nothing.
-- **Not counted** (grey): the bow in the wind, the engine, a stop at something, heeling so far that no speed is worth it, and the steps that ask to give speed away (`"speedCounts": false`: the stops of First sail, easing in gusts and for weather helm, the lift of the wind shift). Less than `countedFrom` of the run counted: no picture. So it is with First sail, Gusts, the bura and Setting the sails.
-- **The cause**: each sheet alone is set to its best; the one that wins more speed is named, and the other with it when it wins at least half as much and is wrong in the same way. Too tight, too loose, or so loose that the sail flapped.
+- **Not counted** (grey): the bow in the wind, the engine, a stop at something, heeling so far that no speed is worth it, and the steps that ask to give speed away (`"speedCounts": false`: easing for weather helm, the lift of the wind shift, the maestral's peak). Less than `countedFrom` of the run counted: no picture, so mostly with Setting the sails. First sail, Gusts and the bura are about stopping and easing and never have one.
+- **Whose fault**: the colours say what the trim was worth; only what the learner had in hand is named. No sheet is named in a turn, before the learner has done anything in the step (reading the card is no mistake), or before the exercise has given it to them. So who does what the card says, quickly or slowly, is not blamed.
+- **The cause**: each sheet alone is set to its best; the one that wins more speed is named, and the other with it when it wins at least half as much and is wrong in the same way. Too tight, too loose, or so loose that the sail flapped. The speed in the sentence is the one with just the named sheets put right.
 - **The findings** (`runPicture`): the same cause on the same point of sail is one finding. It is named when it lasted `findS`, cost `findLostM` and `findKn`; the costliest first, at most `findMax`. All numbers: `settings.picture` in `content/exercises/exercises.json`.
 - **When** (`src/app/runRecorder.ts`): a sample every second of app time; the sums take a small part of every frame while she sails, and what is left is done when the run ends.
 
 ### 13.4 Tests
 
-`tests/runPicture.test.ts`: the best speed is the green zones'; which sheet and how; two findings at most, the costliest first; **a run with the ropes left in on a beam reach names exactly that**; a recipe followed to the letter is not blamed for what it asks; Back. `scripts/shots-m164.mjs`: the same run in the browser, its words inside the picture, the log folded away, the next exercise.
+`tests/runPicture.test.ts`: the best speed is the green zones'; which sheet and how; two findings at most, the costliest first; **a run with the ropes left in on a beam reach names exactly that**; every exercise and own try sailed as the card says, and with 15 seconds of reading before every step, names nothing; the promised speed is that of the named sheet; Back. `scripts/shots-m164.mjs`: the same run in the browser, its words inside the picture, the log folded away, the next exercise.
 
 ### 13.5 Done when
 

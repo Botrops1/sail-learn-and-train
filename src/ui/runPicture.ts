@@ -142,7 +142,7 @@ function findingItem(finding: RunFinding, i: number): HTMLElement {
         kn: finding.kn.toFixed(1),
         time: duration(finding.seconds),
         fix: t(`picture.fix.${how === 'tight' ? 'ease' : 'pull'}.${sheets}`),
-        possible: finding.possibleKn.toFixed(1),
+        possible: finding.fixedKn.toFixed(1),
       }),
     ]),
   ]);

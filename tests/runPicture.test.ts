@@ -6,6 +6,7 @@ import { exerciseStartLink, parseUrlState } from '../src/app/urlState';
 import { NO_ZONES, createTrimZones, zoneInput } from '../src/app/trimZones';
 import { wrap180 } from '../src/model/angles';
 import { EXERCISES } from '../src/model/exercises';
+import { ownTryIds } from '../src/model/ownTry';
 import {
   judgeTrim,
   runPicture,
@@ -14,7 +15,7 @@ import {
   type RunPicture,
   type RunSample,
 } from '../src/model/runPicture';
-import { finish } from '../src/model/trimZone';
+import { finish, speedWith } from '../src/model/trimZone';
 
 // M164 (PHASE_DESKTOP2_SPEC section 13): the run as a picture.
 const started = (id: string): AppState =>
@@ -80,8 +81,29 @@ describe('M164 what a trim is worth', () => {
 
   it('names the sheet that costs the speed, and how', () => {
     expect(judged(link(90, 10, 10))?.cause?.how).toBe('tight');
-    expect(judged(link(60, 100, 10))?.cause).toEqual({ how: 'flaps', sheets: 'main' });
+    expect(judged(link(60, 100, 10))?.cause).toMatchObject({ how: 'flaps', sheets: 'main' });
     expect(judged(link(60, 21, 13))?.cause).toBeNull();
+  });
+
+  it('promises only the speed that the named sheet alone brings', () => {
+    // Close to the wind both are loose, the mainsheet's share is much the larger.
+    const s = parseUrlState(link(50, 50, 100));
+    const input = zoneInput(s);
+    if (!input) throw new Error('no input');
+    const best = finish(searchBest(input));
+    const cause = finish(judgeTrim(input, best))?.cause;
+    if (!best || !cause || cause.sheets === 'both') throw new Error('one sheet expected');
+    const sheet = cause.sheets === 'main' ? 'ctl_mainsheet' : 'ctl_jib_sheet';
+    expect(cause.fixedKn).toBeCloseTo(speedWith(input, sheet, best[sheet]), 6);
+    expect(cause.fixedKn).toBeLessThan(best.kn - 0.5);
+  });
+
+  it('blames no sheet that the learner has not in hand', () => {
+    const input = zoneInput(parseUrlState(link(90, 10, 10)));
+    if (!input) throw new Error('no input');
+    const best = finish(searchBest(input));
+    expect(finish(judgeTrim(input, best, []))?.cause).toBeNull();
+    expect(finish(judgeTrim(input, best, ['ctl_jib_sheet']))?.cause?.sheets).toBe('jib');
   });
 
   it('does not judge where no trim helps: bow to the wind', () => {
@@ -100,9 +122,21 @@ describe('M164 the picture', () => {
       twaDeg: 90,
     }));
   const good: Judgement = { kn: 8, possibleKn: 8, cause: null };
-  const tight: Judgement = { kn: 7, possibleKn: 8, cause: { how: 'tight', sheets: 'main' } };
-  const flaps: Judgement = { kn: 2, possibleKn: 8, cause: { how: 'flaps', sheets: 'main' } };
-  const loose: Judgement = { kn: 6, possibleKn: 8, cause: { how: 'loose', sheets: 'jib' } };
+  const tight: Judgement = {
+    kn: 7,
+    possibleKn: 8,
+    cause: { how: 'tight', sheets: 'main', fixedKn: 8 },
+  };
+  const flaps: Judgement = {
+    kn: 2,
+    possibleKn: 8,
+    cause: { how: 'flaps', sheets: 'main', fixedKn: 8 },
+  };
+  const loose: Judgement = {
+    kn: 6,
+    possibleKn: 8,
+    cause: { how: 'loose', sheets: 'jib', fixedKn: 8 },
+  };
   const fill = (...runs: [Judgement | null, number][]) =>
     runs.flatMap(([verdict, n]) => Array.from({ length: n }, () => verdict));
 
@@ -129,11 +163,14 @@ describe('M164 the picture', () => {
   });
 
   it('a short or a small loss is coloured but not named', () => {
-    const small: Judgement = { ...tight, kn: 7.3 };
-    const verdicts = fill([good, 20], [flaps, 4], [good, 20]);
+    const verdicts = fill([good, 20], [flaps, 8], [good, 16]);
     expect(runPicture(samples(44), verdicts).findings).toEqual([]);
     expect(runPicture(samples(44), verdicts).parts[1]?.colour).toBe('much');
-    const none: Judgement = { ...small, kn: 0.8, possibleKn: 1 };
+    const none: Judgement = {
+      kn: 0.8,
+      possibleKn: 1,
+      cause: { how: 'loose', sheets: 'main', fixedKn: 1 },
+    };
     expect(runPicture(samples(400), fill([none, 400])).findings).toEqual([]);
   });
 
@@ -159,20 +196,34 @@ describe('M164 a sailed run', () => {
       const { ctl_mainsheet, ctl_jib_sheet } = s.controls;
       return { ...next, controls: { ...next.controls, ctl_mainsheet, ctl_jib_sheet } };
     });
-    const [first] = picture?.findings ?? [];
-    expect(picture?.findings.filter((f) => f.course === 'beam_reach')).toHaveLength(1);
-    expect(first).toMatchObject({ cause: { how: 'tight' }, course: 'beam_reach' });
-    expect(first?.seconds).toBeGreaterThan(40);
-    expect(first?.seconds).toBeLessThan(60);
-    expect((first?.possibleKn ?? 0) - (first?.kn ?? 0)).toBeGreaterThan(0.5);
+    expect(picture?.findings).toHaveLength(1);
+    const [found] = picture?.findings ?? [];
+    expect(found).toMatchObject({ cause: { how: 'tight', sheets: 'both' }, course: 'beam_reach' });
+    expect(found?.seconds).toBeGreaterThan(35);
+    expect(found?.seconds).toBeLessThan(60);
+    expect((found?.fixedKn ?? 0) - (found?.kn ?? 0)).toBeGreaterThan(0.5);
   });
 
-  it('a recipe followed to the letter is not blamed where it asks to give speed away', () => {
-    for (const id of ['weather-helm', 'wind-shift']) {
-      const { picture } = sail(id, asTaught, 700);
-      expect(picture?.findings, id).toEqual([]);
-    }
-    for (const id of ['first-sail', 'gusts']) expect(sail(id, asTaught).picture, id).toBeNull();
+  const withPicture = EXERCISES.filter((def) => def.own && def.speedCounts !== false);
+  it.each(withPicture.flatMap((def) => [def.id, ...ownTryIds(def)]))(
+    'who does what the card says is not blamed: %s',
+    (id) => {
+      expect(sail(id, asTaught, 700).picture?.findings ?? []).toEqual([]);
+    },
+  );
+
+  // Not where waiting is the exercise's own mistake.
+  const patient = withPicture.filter((def) => def.id !== 'gennaker-gybe');
+  it.each(patient.map((def) => def.id))('nor who reads each card for 15 seconds: %s', (id) => {
+    const { picture } = sail(
+      id,
+      (s, pilot, t) => {
+        const run = s.exercise;
+        return run && run.elapsedS - run.stepStartS < 15 ? s : pilot(s, t);
+      },
+      700,
+    );
+    expect(picture?.findings ?? []).toEqual([]);
   });
 
   it('Back undoes what came after: the picture shows the way that was sailed on', () => {
@@ -189,11 +240,16 @@ describe('M164 a sailed run', () => {
     expect(times.slice(1).every((at, i) => at - (times[i] ?? 0) < 1.2)).toBe(true);
   });
 
-  it('only the exercises under sail have one, and not a run the app sailed', () => {
+  it('only exercises that are about speed under sail have one, and not a run the app sailed', () => {
+    expect(EXERCISES.filter((d) => d.speedCounts === false).map((d) => d.id)).toEqual([
+      'first-sail',
+      'gusts',
+      'bura',
+    ]);
     for (const def of EXERCISES.filter((exercise) => !exercise.boat)) {
       const run = parseUrlState(exerciseStartLink(def.id, initialState(), 'easy')).exercise;
       if (!run) throw new Error(def.id);
-      expect(hasPicture(run), def.id).toBe(def.own !== undefined);
+      expect(hasPicture(run), def.id).toBe(def.own !== undefined && def.speedCounts !== false);
       expect(hasPicture({ ...run, demo: 'watch' })).toBe(false);
     }
   });

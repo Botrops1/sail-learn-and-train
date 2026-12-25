@@ -13,9 +13,12 @@
     "picture": {
       "sampleS": 1,
       "countedFrom": 0.2,
+      "compareFromKn": 0.5,
+      "turnDegS": 0.5,
+      "sharedBlame": 0.5,
       "goodFrom": 0.92,
       "someFrom": 0.7,
-      "findS": 5,
+      "findS": 10,
       "findLostM": 8,
       "findKn": 0.5,
       "findMax": 2
@@ -24,6 +27,7 @@
   "exercises": [
     {
       "id": "first-sail",
+      "speedCounts": false,
       "group": "sailing",
       "stopsBetween": true,
       "fromBehind": true,
@@ -52,7 +56,6 @@
         },
         {
           "id": "let-go",
-          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "showSpeed": true,
@@ -61,7 +64,6 @@
         },
         {
           "id": "stop-there",
-          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "show": "buoy",
@@ -72,7 +74,6 @@
         },
         {
           "id": "other-side",
-          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "show": "buoy",
@@ -205,6 +206,7 @@
     },
     {
       "id": "gusts",
+      "speedCounts": false,
       "group": "wind",
       "ropes": "easy",
       "crew": false,
@@ -212,7 +214,7 @@
       "own": { "wind": [0.85, 1] },
       "start": "?wd=0&ws=15&hdg=300&ms=25&js=50&ap=wind&apt=60&sea=flat&wm=gusty&seed=1&wg=40",
       "steps": [
-        { "id": "three-gusts", "speedCounts": false, "opens": "ropes", "holdS": 0, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] },
+        { "id": "three-gusts", "opens": "ropes", "holdS": 0, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] },
         { "id": "trim-back", "opens": "ropes", "holdS": 5, "check": { "twaDeg": [50, 70], "mainTrim": ["good"], "jibTrim": ["good"] }, "bar": ["control:ctl_mainsheet", "control:ctl_jib_sheet"] }
       ],
       "mistakes": [
@@ -523,7 +525,7 @@
         { "id": "wait", "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "meanWindKn": [15, 99] }, "bar": ["control:ctl_mainsheet"] },
         { "id": "jib-in", "opens": "ropes", "holdS": 2, "check": { "jibOutPct": [0, 45] }, "bar": ["control:ctl_jib_sheet", "control:ctl_jib_furl"] },
         { "id": "main-in", "opens": "ropes", "holdS": 2, "check": { "mainOutPct": [50, 65] }, "bar": ["control:ctl_jib_sheet", "control:ctl_main_furl"] },
-        { "id": "peak", "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "localHour": [13.5, 24], "heelDeg": [0, 22] }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "peak", "speedCounts": false, "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "localHour": [13.5, 24], "heelDeg": [0, 22] }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "overpowered", "serious": false, "on": { "alert": "overpowered" } },
@@ -533,6 +535,7 @@
     },
     {
       "id": "bura",
+      "speedCounts": false,
       "group": "wind",
       "ropes": "easy",
       "crew": false,
@@ -550,7 +553,7 @@
       "steps": [
         { "id": "jib-away", "opens": "ropes", "holdS": 2, "check": { "jibOutPct": [0, 25] }, "bar": ["control:ctl_jib_sheet", "control:ctl_jib_furl"] },
         { "id": "main-small", "opens": "ropes", "holdS": 2, "check": { "mainOutPct": [30, 55] }, "bar": ["control:ctl_main_furl", "control:ctl_mainsheet"] },
-        { "id": "three-gusts", "speedCounts": false, "opens": "ropes", "holdS": 0, "speedUp": 4, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "three-gusts", "opens": "ropes", "holdS": 0, "speedUp": 4, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "overpowered", "serious": false, "on": { "alert": "overpowered" } },

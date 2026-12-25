@@ -1585,7 +1585,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | picture.much | much speed lost | mye fart tapt |
 | picture.none | not counted | teller ikke |
 | picture.working | Working out where speed was lost… | Regner ut hvor farten gikk tapt … |
-| picture.clean | No fault cost much speed this time. | Ingen feil kostet mye fart denne gangen. |
+| picture.clean | Nothing you did with the lines cost much speed. | Ingenting du gjorde med tauene kostet mye fart. |
 | picture.text | {course} she could make only {kn} knots, for {time}. {fix} she makes {possible}. | {course} klarte båten bare {kn} knop, i {time}. {fix} klarer den {possible}. |
 | picture.seconds | {n} seconds | {n} sekunder |
 | picture.minutes | {n} minutes | {n} minutter |
@@ -1605,9 +1605,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | picture.flaps.main | The mainsail flapped | Storseilet slo |
 | picture.flaps.jib | The jib flapped | Fokken slo |
 | picture.flaps.both | Both sails flapped | Begge seilene slo |
-| picture.fix.ease.main | With the mainsheet let out | Med storskjøtet firt ut |
-| picture.fix.ease.jib | With the jib sheet let out | Med fokkeskjøtet firt ut |
-| picture.fix.ease.both | With both sheets let out | Med begge skjøtene firt ut |
+| picture.fix.ease.main | With the mainsheet eased | Med storskjøtet firt ut |
+| picture.fix.ease.jib | With the jib sheet eased | Med fokkeskjøtet firt ut |
+| picture.fix.ease.both | With both sheets eased | Med begge skjøtene firt ut |
 | picture.fix.pull.main | With the mainsheet pulled in | Med storskjøtet halt inn |
 | picture.fix.pull.jib | With the jib sheet pulled in | Med fokkeskjøtet halt inn |
 | picture.fix.pull.both | With both sheets pulled in | Med begge skjøtene halt inn |

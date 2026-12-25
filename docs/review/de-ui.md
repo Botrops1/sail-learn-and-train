@@ -1577,7 +1577,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.own.mark | ★ by yourself | ★ ganz allein |
 | exercise.own.alone | You did it by yourself, without any help. | Sie haben es allein geschafft, ohne Hilfe. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Sie haben die Hilfe in {n} von {total} Schritten benutzt. Versuchen Sie es noch einmal ohne. |
-| picture.label | Your way, seen from above | Dein Weg von oben |
+| picture.label | Your way, seen from above | Ihr Weg von oben |
 | picture.start | start | Start |
 | picture.wind | wind {kn} kn | Wind {kn} kn |
 | picture.good | sails pull well | Segel ziehen gut |
@@ -1585,7 +1585,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | picture.much | much speed lost | viel Fahrt verloren |
 | picture.none | not counted | nicht gezählt |
 | picture.working | Working out where speed was lost… | Es wird ausgerechnet, wo Fahrt verloren ging … |
-| picture.clean | No fault cost much speed this time. | Kein Fehler hat diesmal viel Fahrt gekostet. |
+| picture.clean | Nothing you did with the lines cost much speed. | Nichts, was Sie mit den Leinen gemacht haben, hat viel Fahrt gekostet. |
 | picture.text | {course} she could make only {kn} knots, for {time}. {fix} she makes {possible}. | {course} schaffte die Yacht nur {kn} Knoten, {time} lang. {fix} schafft sie {possible}. |
 | picture.seconds | {n} seconds | {n} Sekunden |
 | picture.minutes | {n} minutes | {n} Minuten |
@@ -1605,9 +1605,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | picture.flaps.main | The mainsail flapped | Das Großsegel killte |
 | picture.flaps.jib | The jib flapped | Die Fock killte |
 | picture.flaps.both | Both sails flapped | Beide Segel killten |
-| picture.fix.ease.main | With the mainsheet let out | Mit gefierter Großschot |
-| picture.fix.ease.jib | With the jib sheet let out | Mit gefierter Fockschot |
-| picture.fix.ease.both | With both sheets let out | Mit gefierten Schoten |
+| picture.fix.ease.main | With the mainsheet eased | Mit gefierter Großschot |
+| picture.fix.ease.jib | With the jib sheet eased | Mit gefierter Fockschot |
+| picture.fix.ease.both | With both sheets eased | Mit gefierten Schoten |
 | picture.fix.pull.main | With the mainsheet pulled in | Mit dichter geholter Großschot |
 | picture.fix.pull.jib | With the jib sheet pulled in | Mit dichter geholter Fockschot |
 | picture.fix.pull.both | With both sheets pulled in | Mit dichter geholten Schoten |
