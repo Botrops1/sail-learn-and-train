@@ -817,11 +817,26 @@ export function createExercisePanel(
           ...(picture ? nextButton(def) : []),
           again,
           listButton(),
+          ...(picture ? [speedsButton()] : []),
         ]),
         ...(picture ? [el('p', {}, [text.done]), detailsBlock(details)] : details.slice(0, 1)),
       ]),
       ...(picture ? [] : details.slice(1)),
     );
+  }
+
+  /** M165: the speed picture, to which the run has just added its part. */
+  function speedsButton(): HTMLElement {
+    const button = el(
+      'button',
+      { type: 'button', class: 'exercise-button', 'data-testid': 'exercise-speeds' },
+      [t('speedPicture.title')],
+    );
+    button.addEventListener('click', () => {
+      panel.showSection('sails');
+      document.querySelector('.speed-picture')?.scrollIntoView({ block: 'start' });
+    });
+    return button;
   }
 
   /** M164: straight on to the next exercise of the list that has a picture. */

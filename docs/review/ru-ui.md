@@ -1611,6 +1611,21 @@
 | picture.fix.pull.main | With the mainsheet pulled in | Если выбрать гика-шкот, |
 | picture.fix.pull.jib | With the jib sheet pulled in | Если выбрать стаксель-шкот, |
 | picture.fix.pull.both | With both sheets pulled in | Если выбрать оба шкота, |
+| speedPicture.title | Speed picture | Картина скорости |
+| speedPicture.intro | How fast she can sail in every direction. The further from the middle, the faster. | Как быстро яхта может идти в каждом направлении. Чем дальше от середины, тем быстрее. |
+| speedPicture.can | what she can do | что она может |
+| speedPicture.you | what you have sailed | что вы прошли |
+| speedPicture.noGo | no sailing here | здесь под парусами не пройти |
+| speedPicture.right | wind from the right | ветер справа |
+| speedPicture.left | wind from the left | ветер слева |
+| speedPicture.notYet | not sailed yet | ещё не пройдено |
+| speedPicture.now | now {kn} kn | сейчас {kn} уз |
+| speedPicture.fastest | {course} she is fastest: {kn} knots. | {course} она быстрее всего: {kn} уз. |
+| speedPicture.slowest | {course} she is slowest: {kn} knots. | {course} она медленнее всего: {kn} уз. |
+| speedPicture.never | Straight into the wind she never sails. | Прямо против ветра она не идёт никогда. |
+| speedPicture.tooFar | Where the line breaks off she heels too far with this much sail. | Там, где линия прерывается, с такой площадью парусов слишком большой крен. |
+| speedPicture.polar | Sailors call this a polar diagram. | Яхтсмены называют это полярной диаграммой. |
+| speedPicture.working | Working out how fast she can go… | Считаем, как быстро она может идти… |
 | exercise.demo.doIt | Now do it myself | Теперь сам |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | На этом посту в этом шаге делать нечего. Точка показывает, куда идти. |
 | exercise.bar.clutchOpen | Open: the line can run | Открыт: конец может идти |

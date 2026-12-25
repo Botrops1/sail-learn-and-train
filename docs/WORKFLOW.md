@@ -170,3 +170,10 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] A run without that mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The way is mostly green.
 - [ ] The buttons: *Next* opens the next exercise, and *All steps and times* opens the list that was there before.
 - [ ] No picture where the sails are not the point: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — the summary is as before.
+
+#### M165: Speed picture
+
+- [ ] Look at it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?b=sailing&wd=90&ws=12&ms=30&js=30&ap=wind — open *Sails* on the left and scroll down. The black line is far out where the wind comes from the side and near the middle where it comes from behind. The orange point is where she is now.
+- [ ] Another wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?b=sailing&wd=90&ws=26&ms=60&js=90&ap=wind — the black line breaks off towards the wind, and the words below say why.
+- [ ] Your part: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself* and follow the card to the end. Press *Speed picture* in the summary: one half is blue, the other says "not sailed yet".
+- [ ] The other half: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — the same with the wind from the other side; afterwards both halves are blue.

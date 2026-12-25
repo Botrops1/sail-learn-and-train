@@ -28,6 +28,8 @@ interface Stretch {
   input: ZoneInput;
   /** The sheets whose fault is the learner's: none in a turn, or before the learner did anything. */
   sheets: readonly ZoneSheet[];
+  /** False in a step that asks to give speed away: only for the speed picture. */
+  counts: boolean;
   verdict?: Judgement | null;
 }
 
@@ -36,13 +38,19 @@ export interface RunRecorder {
   /** The finished run's picture; 'working' while its sums are not done; null: this run has none. */
   picture(run: ExerciseRun): RunPicture | 'working' | null;
   onReady(listener: () => void): void;
+  /** The courses of a finished run, each with the share of its best speed that the ropes allowed. */
+  onSailed(listener: (parts: { twaDeg: number; share: number }[]) => void): void;
 }
 
-/** Only a run under sail that the learner sails has a picture: the yacht's exercises, and their own tries. */
-export function hasPicture(run: ExerciseRun): boolean {
+/** A run under sail that the learner sails: the yacht's exercises, and their own tries. */
+function isRecorded(run: ExerciseRun): boolean {
   const def = exerciseDef(run.id);
-  if (def === undefined || run.demo === 'watch' || def.speedCounts === false) return false;
-  return (def.own ?? def.ownTry) !== undefined;
+  return run.demo !== 'watch' && (def?.own ?? def?.ownTry) !== undefined;
+}
+
+/** A recorded run has a picture unless its exercise is not about speed. */
+export function hasPicture(run: ExerciseRun): boolean {
+  return isRecorded(run) && exerciseDef(run.id)?.speedCounts !== false;
 }
 
 /** The sheets that the steps up to this one hand to the learner. */
@@ -57,13 +65,14 @@ function sheetsOf(def: ExerciseDef, step: number): ZoneSheet[] {
 function toJudge(state: AppState, run: ExerciseRun, turnedDegS: number): Stretch | null {
   const def = exerciseDef(run.id);
   const step = def?.steps[run.step];
-  if (!def || !step || step.speedCounts === false || run.status !== 'running') return null;
+  if (!def || !step || run.status !== 'running') return null;
   const input = zoneInput(state);
   if (!input) return null;
   const turning = turnedDegS >= EXERCISE_SETTINGS.picture.turnDegS;
   // Reading the card, a learner leaves the ropes as the step before, or the start, wanted them.
   const begun = run.log.some((entry) => entry.kind === 'action' && entry.atS >= run.stepStartS);
-  return { input, sheets: begun && !turning ? sheetsOf(def, run.step) : [] };
+  const counts = step.speedCounts !== false;
+  return { input, counts, sheets: begun && !turning ? sheetsOf(def, run.step) : [] };
 }
 
 /** Where the sheets stand makes no difference to the best trim. */
@@ -71,7 +80,8 @@ const bothSheets = (input: ZoneInput): ZoneInput => ({
   ...input,
   controls: { ...input.controls, ctl_mainsheet: 0, ctl_jib_sheet: 0 },
 });
-const sameSheets = (a: Stretch['sheets'], b: Stretch['sheets']) => a.length === b.length;
+const sameCase = (a: Stretch, b: Stretch) =>
+  a.counts === b.counts && a.sheets.length === b.sheets.length;
 
 /** `clock`: real milliseconds, for the share of a frame. */
 export function createRunRecorder(clock: () => number = () => performance.now()): RunRecorder {
@@ -92,6 +102,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
   let ready: RunPicture | null = null;
   let lastFrameMs: number | null = null;
   const listeners = new Set<() => void>();
+  const sailed = new Set<(parts: { twaDeg: number; share: number }[]) => void>();
 
   function reset(id: string): void {
     samples = [];
@@ -147,8 +158,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
     // The end belongs to what came before it.
     if (run.status === 'done') stretch = last ?? null;
     else if (stretch) {
-      if (last && sameSheets(last.sheets, stretch.sheets) && !zonesMoved(last.input, stretch.input))
-        stretch = last;
+      if (last && sameCase(last, stretch) && !zonesMoved(last.input, stretch.input)) stretch = last;
       else queue.push(stretch);
     }
     samples.push({
@@ -172,7 +182,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
       const frameMs = lastFrameMs === null ? 0 : nowMs - lastFrameMs;
       lastFrameMs = nowMs;
       const run = state.exercise;
-      if (run === null || run.status === 'setup' || !hasPicture(run)) {
+      if (run === null || run.status === 'setup' || !isRecorded(run)) {
         if (runId !== '') reset('');
         return;
       }
@@ -198,20 +208,29 @@ export function createRunRecorder(clock: () => number = () => performance.now())
       if (!waiting || !idle) return;
       ready = runPicture(
         samples,
-        samples.map((s) => s.stretch?.verdict ?? null),
+        samples.map((s) => (s.stretch?.counts ? (s.stretch.verdict ?? null) : null)),
       );
+      const parts = samples.flatMap(({ twaDeg, stretch }) =>
+        stretch?.verdict
+          ? [{ twaDeg, share: stretch.verdict.kn / stretch.verdict.possibleKn }]
+          : [],
+      );
+      for (const listener of sailed) listener(parts);
       for (const listener of listeners) listener();
     },
     picture(run) {
       if (!hasPicture(run) || runId !== run.id) return null;
       // Too little to judge: known before the sums are done, so nothing comes and goes.
-      const judged = samples.filter((s) => s.stretch && s.stretch.verdict !== null).length;
+      const judged = samples.filter((s) => s.stretch?.counts && s.stretch.verdict !== null).length;
       if (judged < EXERCISE_SETTINGS.picture.countedFrom * samples.length) return null;
       if (ready === null) return 'working';
       return ready.counted >= EXERCISE_SETTINGS.picture.countedFrom ? ready : null;
     },
     onReady: (listener) => {
       listeners.add(listener);
+    },
+    onSailed: (listener) => {
+      sailed.add(listener);
     },
   };
 }
