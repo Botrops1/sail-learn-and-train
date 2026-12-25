@@ -59,13 +59,15 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
       check(`${name}: the three chips are visible`, !!mode && !!camera && !!gear, 'chips');
       const view = await page.locator('.view').first().boundingBox();
       if (wide && mode && camera && gear) {
-        // On a computer the hide-controls chip and the speaker (M87) sit between camera and gear.
+        // On a computer the close-up chip (M143), the hide-controls chip and the speaker (M87) sit
+        // between camera and gear.
+        const closeUp = await box(page, 'close-up-chip');
         const hide = await box(page, 'console-chip');
         const sound = await box(page, 'sound-chip');
-        const order = [mode, camera, hide, sound, gear].filter((chip) => chip !== null);
+        const order = [mode, camera, closeUp, hide, sound, gear].filter((chip) => chip !== null);
         const gaps = order.slice(1).map((chip, i) => chip.x - (order[i].x + order[i].width));
         check(
-          'wide: mode chip, camera chip, hide chip, (speaker chip,) gear from left to right, 8 px apart',
+          'wide: mode chip, camera chip, close-up chip, hide chip, (speaker chip,) gear from left to right, 8 px apart',
           hide !== null && gaps.every((gap) => gap >= 0 && gap <= 9),
           JSON.stringify(gaps),
         );
