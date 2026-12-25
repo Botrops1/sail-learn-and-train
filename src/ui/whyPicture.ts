@@ -19,7 +19,13 @@ const CLEAR_PX = 4;
 /** What stands at the left edge: a word goes beside it. */
 const AT_LEFT = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'];
 /** What else stands on the view: a word goes above or below it. */
-const IN_THE_WAY = ['.why-card', '.console', '.rig-alerts', '.view-top > *', '.view-bottom > *'];
+const IN_THE_WAY = [
+  '.why-card',
+  '.console',
+  '.rig-alerts > *',
+  '.view-top > *',
+  '.view-bottom > *',
+];
 
 /** A rectangle on the view, px. */
 export interface Box {

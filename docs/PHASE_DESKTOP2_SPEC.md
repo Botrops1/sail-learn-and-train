@@ -223,7 +223,7 @@ A window of 1280 × 500 shows the computer screen without a cut name and with ev
 ### 9.6 Repaired in the M162 PR
 
 - The wheel's keys stand under its figure (on a large monitor beside it, with more width): a long angle lost its first digit.
-- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both.
+- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both. While the round-up warning stands there, the one about heeling is left out (it says the same), so that the words of *Why?* (M142) find room.
 - *Start* is as wide as its column: in Norwegian it lay over the bow thruster.
 
 ## 10. M161: First sail
