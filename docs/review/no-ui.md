@@ -1716,3 +1716,16 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | rose.setting | Show the courses on the water | Vis kursene på vannet |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk. |
 | rose.menu | Courses on the water | Kurser på vannet |
+| why.button | Why? | Hvorfor? |
+| why.hint | Show what pushes her | Vis hva som skyver båten |
+| why.forward | Pulls her forward: {kg} kg | Drar den fremover: {kg} kg |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Seilene drar ikke båten fremover nå. Fall av eller trim dem, og se en gang til. |
+| why.sideways | Pushes her sideways: {kg} kg | Skyver den sidelengs: {kg} kg |
+| why.keel | The keel holds against it: {kg} kg | Kjølen holder imot: {kg} kg |
+| why.how | The keel holds against the sideways push, so she goes forward. | Kjølen holder imot det sidelengs trykket, derfor går båten fremover. |
+| why.eased | Less sideways push: she stands up. | Mindre sidelengs trykk: båten retter seg opp. |
+| why.none | The sails do not pull now. Trim them, and look again. | Seilene drar ikke nå. Trim dem, og se en gang til. |
+| why.try | Try it: ease the mainsheet and watch the orange arrow. | Prøv: fir på storskjøtet og se på den oransje pilen. |
+| why.slow | She is still too slow: the keel holds only once she moves faster. | Båten går for sakte ennå: kjølen holder først når den går raskere. |
+| why.behind | The wind is nearly behind her: hardly any sideways push. | Vinden kommer nesten bakfra: nesten ikke noe sidelengs trykk. |
+| why.astern | She is moving backwards now. Sail forward, and look again. | Båten går bakover nå. Seil fremover, og se en gang til. |

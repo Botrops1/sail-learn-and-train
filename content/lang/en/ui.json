@@ -1708,5 +1708,19 @@
   "offline.saving": "Saving the app on this device, so that it also opens without internet…",
   "rose.setting": "Show the courses on the water",
   "rose.settingHint": "A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic.",
-  "rose.menu": "Courses on the water"
+  "rose.menu": "Courses on the water",
+  "why.button": "Why?",
+  "why.hint": "Show what pushes her",
+  "why.forward": "Pulls her forward: {kg} kg",
+  "why.back": "Pushes her back: {kg} kg",
+  "why.sideways": "Pushes her sideways: {kg} kg",
+  "why.keel": "The keel holds against it: {kg} kg",
+  "why.how": "The keel holds against the sideways push, so she goes forward.",
+  "why.eased": "Less sideways push: she stands up.",
+  "why.none": "The sails do not pull now. Trim them, and look again.",
+  "why.try": "Try it: ease the mainsheet and watch the orange arrow.",
+  "why.slow": "She is still too slow: the keel holds only once she moves faster.",
+  "why.behind": "The wind is nearly behind her: hardly any sideways push.",
+  "why.back": "The sails do not pull her forward now. Turn away from the wind or trim them, and look again.",
+  "why.astern": "She is moving backwards now. Sail forward, and look again."
 }

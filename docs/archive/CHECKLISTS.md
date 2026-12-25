@@ -1409,3 +1409,8 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 
 - [ ] The wind rose: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&hdg=0&cam=top — a ring lies on the sea: a blue arrow where the wind comes from, a red part where she cannot sail, and the name of her course lit.
 - [ ] Turn her with the arrow keys: the ring stays with the wind, another name lights up.
+
+#### M141: Point at it
+
+- [ ] Names: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14 — rest the mouse on the big sail, the boom (the bar under it) and a rope: a small label says what it is.
+- [ ] A row and its rope: rest the mouse on the row of the Mainsheet: the rope lights up on the boat from the sail to the winch.

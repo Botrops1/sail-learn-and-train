@@ -1708,5 +1708,19 @@
   "offline.saving": "Die App wird auf diesem Gerät gespeichert, damit sie auch ohne Internet öffnet …",
   "rose.setting": "Kurse auf dem Wasser zeigen",
   "rose.settingHint": "Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch.",
-  "rose.menu": "Kurse auf dem Wasser"
+  "rose.menu": "Kurse auf dem Wasser",
+  "why.button": "Warum?",
+  "why.hint": "Zeigen, was das Boot schiebt",
+  "why.forward": "Zieht es vorwärts: {kg} kg",
+  "why.back": "Schiebt es zurück: {kg} kg",
+  "why.sideways": "Drückt es seitwärts: {kg} kg",
+  "why.keel": "Der Kiel hält dagegen: {kg} kg",
+  "why.how": "Der Kiel hält gegen den seitlichen Druck, darum fährt das Boot vorwärts.",
+  "why.eased": "Weniger seitlicher Druck: Das Boot richtet sich auf.",
+  "why.none": "Die Segel ziehen jetzt nicht. Trimmen Sie sie und schauen Sie noch einmal.",
+  "why.try": "Probieren Sie es: Fieren Sie die Großschot und beobachten Sie den orangen Pfeil.",
+  "why.slow": "Das Boot ist noch zu langsam: Der Kiel hält erst, wenn es schneller fährt.",
+  "why.behind": "Der Wind kommt fast von hinten: Es gibt kaum seitlichen Druck.",
+  "why.back": "Die Segel ziehen das Boot jetzt nicht vorwärts. Fallen Sie ab oder trimmen Sie die Segel und schauen Sie noch einmal.",
+  "why.astern": "Das Boot fährt jetzt rückwärts. Segeln Sie vorwärts und schauen Sie noch einmal."
 }

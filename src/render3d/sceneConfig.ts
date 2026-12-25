@@ -1208,6 +1208,26 @@ export const SCENE = {
   },
   /** Tint of the part shown in the info card. */
   highlight: { color: '#ff9f1c', intensity: 0.55 },
+  /** The three arrows of "Why?" (PHASE_DESKTOP_SPEC 11). */
+  forceArrows: {
+    /** Metres of arrow per 1000 N; the hardest sideways push, about 11 kN, just fits the picture. */
+    mPerKn: 0.85,
+    /** A shorter arrow is not drawn. */
+    minM: 0.35,
+    radiusM: 0.2,
+    headRadiusM: 0.52,
+    headM: 1.3,
+    opacity: 0.95,
+    colours: { forward: '#46d08a', sideways: '#ff9f1c', keel: '#56b4e9' },
+    /** From where they are best seen: over the quarter on the side she leans to; what must be in the picture. */
+    view: {
+      azimuthDeg: 140,
+      elevationDeg: 24,
+      box: { min: [-8, -5, -9], max: [8, 14, 9] },
+      fill: 1,
+      maxDistanceM: 60,
+    },
+  },
   /** The mouse resting on a part (PHASE_DESKTOP_SPEC 10). */
   pointing: {
     restMs: 150,
