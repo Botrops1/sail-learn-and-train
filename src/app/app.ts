@@ -25,6 +25,8 @@ import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
 import { createLearnedCard } from '../ui/learnedCard';
+import { createPointLabel } from '../ui/pointLabel';
+import { connectRows } from '../ui/pointRows';
 import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
@@ -156,6 +158,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     zones,
   );
   const learned = createLearnedCard(layout.view, store);
+  // M141: the mouse names what it rests on, and rows and ropes light each other.
+  createPointLabel(layout.view, store);
+  connectRows(consoleView.root);
   consoleView.root.dataset.boat = isDinghy() ? 'dinghy' : 'hanse508';
   // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode. They
   // are in the page on the console layout only: on the phone the sheet's own sections carry the

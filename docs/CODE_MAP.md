@@ -175,6 +175,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `seamarks.ts` | The real area's buoys, beacons and light towers (IALA region A) within 1 km of the boat, tappable; their lights shown at night in their rhythm. |
+| `pointer.ts` | When the mouse rests on the 3D view, and the glow of a rope that is pointed at. |
 | `windRose.ts` | The ring of courses on the sea: bands, red sector, wind arrow and words painted flat, on the drawn waves. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
 | `mooringLines.ts` | The mooring lines in 3D: each line that is on as a tube from its cleat (slack ones sag), our berth's lazy line, and the one the crew walks. |
@@ -276,6 +277,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `ropeMap.ts`, `ropeMapBoard.ts`, `ropeMapLines.ts`, `ropeMapSheet.ts` | The rope map over the right of the view (pointing and keeping, the quiz), console only; its board from the places where the ropes pull to the clutches and winches; the lines between its rows without crossings (pure); the same board as one printed page. |
 | `calmWater.ts`, `calmPaint.ts` | The calm water card on the big map (wind, the question, the bays, the answer and why) with its layer and labels, console only; the picture of the bands from a fetch field. |
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
+| `pointing.ts`, `pointRows.ts`, `pointLabel.ts` | What the mouse or the keyboard rests on: the channel between the 3D view and the panel, the rows that light their ropes and are lit by them, and the small label with the name and one line. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |
 | `pictureBanner.ts` | The card over the 3D view that names the picture on the boat (not on this boat), closes it, and for the traveller carries the car slider. |

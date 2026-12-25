@@ -165,7 +165,7 @@ export function createStationCard(
     // The green zone of a sheet (M138): there is no bar here, so a thin one shows with the zone.
     const zone = createZoneMark(zones, spec.controlId);
     const zoneWords = el('span', { class: 'visually-hidden' });
-    const element = el('div', { class: 'card-line' }, [name]);
+    const element = el('div', { class: 'card-line', 'data-rope-line': spec.ropeId }, [name]);
     if (spec.controlId === 'ctl_mainsheet' || spec.controlId === 'ctl_jib_sheet') {
       const mark = el('span', { class: 'card-line-zone', 'aria-hidden': 'true' }, [
         zone.element,
