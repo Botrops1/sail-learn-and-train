@@ -72,12 +72,18 @@ export function ownTryDef(
       northM: Math.round((Math.sin(r) * e + Math.cos(r) * n) * 10) / 10 + 0,
     };
   };
-  const { feelIt, levels, ...rest } = base;
+  const { feelIt, levels, own, ...rest } = base;
   void feelIt;
   void levels;
+  void own;
+  const twa = wrap360((startWindDeg(base) ?? axis) - Number(start.get('hdg') ?? 0));
   return {
     ...rest,
     id,
+    ownTry: {
+      otherSide: twa % 180 !== 0 || base.targets !== undefined,
+      strength: factor < 1 ? 'lighter' : factor > 1 ? 'stronger' : 'same',
+    },
     start: `?${start.toString()}`,
     ...(base.targets ? { targets: base.targets.map(mirroredTarget) } : {}),
     ...(base.wind

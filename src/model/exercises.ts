@@ -170,6 +170,8 @@ export interface ExerciseDef {
    * start's wind) and with the wind times each of these (`ownTry.ts`).
    */
   own?: { wind: readonly number[]; axisDeg?: number };
+  /** M163: only on an own try: what differs from the exercise it is made from. */
+  ownTry?: { otherSide: boolean; strength: 'lighter' | 'same' | 'stronger' };
   steps: readonly ExerciseStep[];
   mistakes: readonly ExerciseMistake[];
 }
@@ -215,7 +217,8 @@ export interface ExerciseText {
   action: string;
   mistake: string;
   done: string;
-  steps: Readonly<Record<string, { goal: string; how: string }>>;
+  /** `ownGoal` (M163): the goal of an own try, where the goal itself names a side. */
+  steps: Readonly<Record<string, { goal: string; how: string; ownGoal?: string }>>;
   mistakes: Readonly<Record<string, { name: string; what: string; why: string; fix: string }>>;
 }
 
@@ -666,11 +669,21 @@ export const EXERCISE_TEXTS: Readonly<Record<string, Record<string, unknown>>> =
   }),
 );
 
-/** The texts of one exercise (an own try has its exercise's) in a language; English where the language has none. */
+/**
+ * The texts of one exercise in a language; English where the language has none. An own try (M163)
+ * has its exercise's, without `how` and `fix`: they are the recipe, written for the first wind.
+ */
 export function exerciseText(id: string, language: string): ExerciseText {
   const base = baseIdOf(id);
-  const source = EXERCISE_TEXTS[language]?.[base] ?? EXERCISE_TEXTS['en']?.[base];
-  return source as ExerciseText;
+  const text = (EXERCISE_TEXTS[language]?.[base] ?? EXERCISE_TEXTS['en']?.[base]) as ExerciseText;
+  if (!isOwnTry(id) || text === undefined) return text;
+  const each = <T>(all: Readonly<Record<string, T>>, change: (one: T) => T) =>
+    Object.fromEntries(Object.entries(all).map(([key, one]) => [key, change(one)]));
+  return {
+    ...text,
+    steps: each(text.steps, ({ goal, ownGoal }) => ({ goal: ownGoal ?? goal, how: '' })),
+    mistakes: each(text.mistakes, (mistake) => ({ ...mistake, fix: '' })),
+  };
 }
 
 /**

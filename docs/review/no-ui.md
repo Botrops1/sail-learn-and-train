@@ -1563,6 +1563,18 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.demo.nowYouTitle | Now you | Nå er det din tur |
 | exercise.demo.nowYou | The boat goes back to where this step started. Then it is your turn. | Båten går tilbake dit dette steget startet. Så er det din tur. |
 | exercise.demo.back | Back to the start of the step | Tilbake til starten av steget |
+| exercise.own.title | {title}: once more, by yourself | {title}: en gang til, på egen hånd |
+| exercise.own.button | Once more, by yourself | En gang til, på egen hånd |
+| exercise.own.same | The same steps as before, but no recipe. | De samme stegene som før, men uten oppskrift. |
+| exercise.own.otherSide | The wind comes from the other side. | Vinden kommer fra den andre siden. |
+| exercise.own.lighter | It is a little lighter. | Den er litt svakere. |
+| exercise.own.stronger | It is a little stronger. | Den er litt sterkere. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what to reach, and the app can show you the step. | Kortet sier hva du skal gjøre, ikke hvordan. Står du fast? Trykk på Hjelp: den viser hva du skal nå, og appen kan vise deg steget. |
+| exercise.own.help | Help | Hjelp |
+| exercise.own.card | By yourself: watch the sails and the wind. | På egen hånd: følg med på seilene og vinden. |
+| exercise.own.mark | ★ by yourself | ★ på egen hånd |
+| exercise.own.alone | You did it by yourself, without any help. | Du klarte det på egen hånd, uten hjelp. |
+| exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Du brukte Hjelp i {n} av {total} steg. Prøv en gang til uten. |
 | exercise.demo.doIt | Now do it myself | Nå gjør jeg det selv |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | Ingenting på denne plassen for dette steget. Prikken viser hvor du skal gå. |
 | exercise.bar.clutchOpen | Open: the line can run | Åpen: tauet kan løpe |

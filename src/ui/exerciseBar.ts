@@ -1,3 +1,4 @@
+import { recipeHidden } from '../app/exerciseRun';
 import {
   BAR_LEVER_STEP_PCT,
   BAR_TURNS_BEFORE_TAILER,
@@ -1039,6 +1040,7 @@ export function createExerciseBar(
     showMe.hidden =
       playing ||
       run?.status !== 'running' ||
+      recipeHidden(state) ||
       pilotFor(run.id, run.options.level, state.settings.ropesMode) === null;
     stopDemo.hidden = !playing;
     releaseRows();

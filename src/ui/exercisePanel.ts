@@ -1,11 +1,19 @@
-import { recordDone, recordWatched, readProgress } from '../app/exerciseProgress';
+import {
+  doneAlone,
+  nextOwnTry,
+  recordDone,
+  recordWatched,
+  readProgress,
+} from '../app/exerciseProgress';
 import { pilotFor } from '../app/exercisePilots';
 import {
   exercisePauseBlocked,
   type ExerciseOptions,
   type ExerciseRun,
   type ExerciseWaypoint,
+  recipeHidden,
 } from '../app/exerciseRun';
+import { baseIdOf } from '../model/ownTry';
 import { rememberReturn } from '../app/exerciseReturn';
 import { exerciseStartLink, parseUrlState, serializeUrlState, waypointLink } from '../app/urlState';
 import type { AppState, Store } from '../app/store';
@@ -174,7 +182,7 @@ export function createExercisePanel(
     const left = run && step && run.holdS > 0 ? holdLeftS(run, step.holdS) : 0;
     const shown = run ? lastMistakeShown(run) : false;
     const debrief = run && (run.status === 'done' || run.status === 'failed' || soFarOpen);
-    return `${run?.id}|${debrief ? run?.log.length : ''}|${soFarOpen}|${run?.status}|${run?.step}|${left}|${state.settings.ropesMode}|${currentLanguage()}|${document.documentElement.dataset.layout}|${run?.waypoints.length}|${run?.mistake?.atS}|${run?.options.pauseOnMistake}|${run?.options.pauseOnStep}|${run?.options.crew}|${run?.options.level}|${run?.demo}|${shown}`;
+    return `${run?.id}|${debrief ? run?.log.length : ''}|${soFarOpen}|${run?.status}|${run?.step}|${left}|${state.settings.ropesMode}|${currentLanguage()}|${document.documentElement.dataset.layout}|${run?.waypoints.length}|${run?.mistake?.atS}|${run?.options.pauseOnMistake}|${run?.options.pauseOnStep}|${run?.options.crew}|${run?.options.level}|${run?.demo}|${run?.helped.length}|${shown}`;
   };
 
   /** "Open water · starts 12:20": the place, and the start time when the start link has `clk` (M96). */
@@ -216,6 +224,13 @@ export function createExercisePanel(
           item.append(
             el('span', { class: 'exercise-tick', 'data-testid': `exercise-tick-${def.id}` }, [
               t('exercise.doneBest', { time: alertTimeText(done.bestS) }),
+            ]),
+          );
+        }
+        if (doneAlone(progress, def)) {
+          item.append(
+            el('span', { class: 'exercise-tick', 'data-testid': `exercise-alone-${def.id}` }, [
+              t('exercise.own.mark'),
             ]),
           );
         }
@@ -283,10 +298,44 @@ export function createExercisePanel(
     ]);
   }
 
+  /** M163: what is different in an own try, and what Help does. */
+  function ownIntro({ otherSide, strength }: NonNullable<ExerciseDef['ownTry']>): HTMLElement[] {
+    const wind = [
+      ...(otherSide ? [t('exercise.own.otherSide')] : []),
+      ...(strength === 'same' ? [] : [t(`exercise.own.${strength}`)]),
+    ];
+    return [
+      el('p', { 'data-testid': 'exercise-own-wind' }, [
+        [t('exercise.own.same'), ...wind].join(' '),
+      ]),
+      el('p', { class: 'hint' }, [t('exercise.own.helpHint')]),
+    ];
+  }
+
+  /** M163: the button that opens the exercise's next own try; nothing where it has none. */
+  function ownButton(def: ExerciseDef, primary: boolean): HTMLElement[] {
+    const base = exerciseDef(baseIdOf(def.id));
+    const next = base ? nextOwnTry(readProgress(), base) : null;
+    if (next === null) return [];
+    const button = el(
+      'button',
+      {
+        type: 'button',
+        class: primary ? 'exercise-start' : 'exercise-button',
+        'data-testid': 'exercise-own',
+      },
+      [t('exercise.own.button')],
+    );
+    button.addEventListener('click', () =>
+      loadExercise(store, next, store.getState().settings.ropesMode),
+    );
+    return [button];
+  }
+
   function renderSetup(def: ExerciseDef, run: ExerciseRun, state: AppState): void {
     const text = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const card = el('div', { class: 'exercise-card', 'data-testid': 'exercise-setup' }, [
-      el('h3', {}, [text.title]),
+      el('h3', {}, [def.ownTry ? t('exercise.own.title', { title: text.title }) : text.title]),
     ]);
     const starts = startTimeOf(def);
     if (starts !== null) {
@@ -296,12 +345,15 @@ export function createExercisePanel(
         ]),
       );
     }
-    const parts: [string, string][] = [
-      [t('exercise.see'), text.see],
-      [t('exercise.happening'), text.happening],
-      [t('exercise.action'), text.action],
-      [t('exercise.mistake'), text.mistake],
-    ];
+    if (def.ownTry) card.append(...ownIntro(def.ownTry));
+    const parts: [string, string][] = def.ownTry
+      ? []
+      : [
+          [t('exercise.see'), text.see],
+          [t('exercise.happening'), text.happening],
+          [t('exercise.action'), text.action],
+          [t('exercise.mistake'), text.mistake],
+        ];
     for (const [heading, body] of parts) {
       card.append(el('h4', {}, [heading]), el('p', {}, [body]));
     }
@@ -436,7 +488,8 @@ export function createExercisePanel(
     // M81: Watch it plays the exercise for the learner; hidden where no pilot exists. A phone shows
     // it first; on a computer the CSS puts it after Do it myself (the layout is not known yet here).
     const buttons: HTMLElement[] = [start];
-    if (pilotFor(run.id, run.options.level, state.settings.ropesMode) !== null) {
+    const pilot = pilotFor(run.id, run.options.level, state.settings.ropesMode);
+    if (pilot !== null && !def.ownTry) {
       const watch = el(
         'button',
         {
@@ -452,6 +505,9 @@ export function createExercisePanel(
       });
       buttons.unshift(watch);
     }
+    // M163: who has done it once can go straight to the try without the recipe.
+    const progress = readProgress();
+    if (progress.done[def.id] || doneAlone(progress, def)) buttons.push(...ownButton(def, false));
     card.append(el('div', { class: 'exercise-buttons' }, [...buttons, listButton()]));
     root.append(card);
   }
@@ -551,8 +607,7 @@ export function createExercisePanel(
         el('p', {}, [m?.what ?? mistake.mistakeId]),
         el('h4', {}, [t('exercise.why')]),
         el('p', {}, [m?.why ?? '']),
-        el('h4', {}, [t('exercise.fix')]),
-        el('p', {}, [m?.fix ?? '']),
+        ...(m?.fix ? [el('h4', {}, [t('exercise.fix')]), el('p', {}, [m.fix])] : []),
       ],
     );
     const buttons = el('div', { class: 'exercise-buttons' });
@@ -582,6 +637,16 @@ export function createExercisePanel(
     else card.append(...soFarBlock(def, run));
     root.append(card);
     if (failed) root.append(waypointsBlock(run, state));
+  }
+
+  function helpButton(): HTMLElement {
+    const button = el(
+      'button',
+      { type: 'button', class: 'exercise-button', 'data-testid': 'exercise-help' },
+      [t('exercise.own.help')],
+    );
+    button.addEventListener('click', () => store.dispatch({ type: 'exercise', command: 'help' }));
+    return button;
   }
 
   function renderRunning(def: ExerciseDef, run: ExerciseRun, state: AppState): void {
@@ -618,8 +683,11 @@ export function createExercisePanel(
       },
       [t('exercise.how')],
     );
-    card.append(how);
-    if (howOpen) {
+    // An own try (M163): Help in place of How?; on the step card it then shows what to reach.
+    if (def.ownTry) {
+      if (recipeHidden(state)) card.append(helpButton());
+    } else card.append(how);
+    if (howOpen && !def.ownTry) {
       const open = el(
         'button',
         { type: 'button', class: 'exercise-button', 'data-testid': 'exercise-open' },
@@ -704,14 +772,28 @@ export function createExercisePanel(
       const link = restartLink(store.getState());
       if (link) loadLink(store, link);
     });
+    const learner = run.demo !== 'watch';
+    const helped = run.helped.length;
+    // The next own try leads on, unless this one still needed help: then the same once more does.
+    const own = learner ? ownButton(def, helped === 0) : [];
+    if (own.length > 0 && helped === 0) again.className = 'exercise-button';
     root.append(
       el('div', { class: 'exercise-card', 'data-testid': 'exercise-done' }, [
         el('h3', {}, [t('exercise.finished')]),
         el('p', {}, [t('exercise.time', { time: alertTimeText(run.elapsedS) })]),
+        ...(def.ownTry
+          ? [
+              el('p', { 'data-testid': 'exercise-own-result' }, [
+                helped === 0
+                  ? t('exercise.own.alone')
+                  : t('exercise.own.helped', { n: helped, total: def.steps.length }),
+              ]),
+            ]
+          : []),
         el('p', {}, [text.done]),
         el('div', { class: 'exercise-buttons' }, [
-          ...(run.demo === 'watch' ? [doIt] : []),
-          again,
+          ...(learner ? [] : [doIt]),
+          ...(helped === 0 ? [...own, again] : [again, ...own]),
           listButton(),
         ]),
         createDebrief(run, def, debriefView, store.getState().settings.ropesMode),
@@ -771,7 +853,7 @@ export function createExercisePanel(
       // A watched run only earns the Watched mark; Show me ends the run only on its last step,
       // where the learner has not done the step (Back follows); else the tick as always.
       if (state.exercise.demo === 'watch') recordWatched(state.exercise.id);
-      else if (state.exercise.demo === null) {
+      else if (state.exercise.demo === null && state.exercise.helped.length === 0) {
         recordDone(state.exercise.id, state.exercise.elapsedS);
       }
     }

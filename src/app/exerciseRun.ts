@@ -13,6 +13,7 @@ import {
   type StepStart,
 } from '../model/exercises';
 import type { ControlId } from '../model/controls';
+import { isOwnTry } from '../model/ownTry';
 import type { RealisticAction } from '../model/realistic';
 import type { RopesMode } from '../model/settings';
 import { isTimeLapseScale, timeLapseAvailable, timeSpeedAvailable } from '../model/timeScale';
@@ -72,6 +73,8 @@ export interface ExerciseRun {
   conditionS: Readonly<Record<string, number>>;
   lastMistakeS: Readonly<Record<string, number>>;
   mistake: Extract<ExerciseLogEntry, { kind: 'mistake' }> | null;
+  /** M163, an own try: the steps in which the learner pressed Help, each once. */
+  helped: readonly number[];
   waypoints: readonly ExerciseWaypoint[];
   log: readonly ExerciseLogEntry[];
 }
@@ -81,6 +84,7 @@ export type ExerciseCommand =
   | 'stop'
   | { ropes: RopesMode }
   | 'continue'
+  | 'help'
   | { back: number }
   | { demo: 'watch' | 'showMe' | null }
   | { options: Partial<ExerciseOptions> };
@@ -100,7 +104,7 @@ export function setDemo(state: AppState, demo: 'watch' | 'showMe' | null): AppSt
     if (run.status !== 'setup') return state;
     return { ...state, exercise: { ...run, demo: 'watch', demoStep: -1 } };
   }
-  if (run.status !== 'running') return state;
+  if (run.status !== 'running' || recipeHidden(state)) return state;
   const back = restoreWaypoint(state, run.step);
   if (back === state || back.exercise === null) return state;
   return { ...back, exercise: { ...back.exercise, demo: 'showMe', demoStep: run.step } };
@@ -170,6 +174,21 @@ export function continueRun(state: AppState): AppState {
   const run = state.exercise;
   if (run === null || run.status !== 'mistake') return state;
   return { ...state, paused: false, exercise: { ...run, status: 'running', mistake: null } };
+}
+
+/** M163: an own try is running and Help was not pressed in this step: nothing says how to do it. */
+export function recipeHidden(state: AppState): boolean {
+  const run = state.exercise;
+  return (
+    run !== null && isOwnTry(run.id) && run.status !== 'done' && !run.helped.includes(run.step)
+  );
+}
+
+/** The 'help' command (M163): shows this step's numbers, the green and Show me, and counts the step. */
+export function helpInStep(state: AppState): AppState {
+  const run = state.exercise;
+  if (run === null || run.status !== 'running' || !recipeHidden(state)) return state;
+  return { ...state, exercise: { ...run, helped: [...run.helped, run.step] } };
 }
 
 /** The `{ options }` command: only in setup. */
@@ -267,6 +286,7 @@ export function newRun(id: string, step: number, options: ExerciseOptions): Exer
     conditionS: {},
     lastMistakeS: {},
     mistake: null,
+    helped: [],
     waypoints: [],
     log: [],
   };

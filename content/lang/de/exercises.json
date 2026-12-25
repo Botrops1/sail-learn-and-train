@@ -129,6 +129,7 @@
       },
       "tack-by-hand": {
         "goal": "Wenden Sie jetzt von Hand zurück: Autopilot auf „Standby“, Steuerrad hart nach Backbord.",
+        "ownGoal": "Wenden Sie jetzt von Hand zurück: Autopilot auf „Standby“, Steuerrad hart zum Wind.",
         "how": "Tippen Sie {steering} auf „Standby“ (der Autopilot steuert nicht mehr), stellen Sie dann das „Steuerrad“ auf −25° (nach Backbord: Der Wind kommt jetzt von Backbord, Backbord liegt also zum Wind hin) und halten Sie es dort, während der Bug durch den Wind geht."
       },
       "centre-wheel": {

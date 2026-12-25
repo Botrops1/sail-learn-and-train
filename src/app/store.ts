@@ -3,6 +3,7 @@ import { keepsRopesMode, type AppMode } from './appMode';
 import {
   applyStepSpeed,
   continueRun,
+  helpInStep,
   enterStepStart,
   newStepStart,
   restoreWaypoint,
@@ -911,6 +912,7 @@ const LOCKED_DURING_EXERCISE: ReadonlySet<Action['type']> = new Set([
 function reduceExercise(state: AppState, command: ExerciseCommand): AppState {
   if (command === 'start') return startRun(state);
   if (command === 'continue') return continueRun(state);
+  if (command === 'help') return helpInStep(state);
   if (command === 'stop') {
     return state.exercise === null ? state : { ...state, exercise: null, paused: false };
   }

@@ -1563,6 +1563,18 @@
 | exercise.demo.nowYouTitle | Now you | Теперь вы |
 | exercise.demo.nowYou | The boat goes back to where this step started. Then it is your turn. | Лодка вернётся туда, где начался этот шаг. Потом ваша очередь. |
 | exercise.demo.back | Back to the start of the step | Назад, к началу шага |
+| exercise.own.title | {title}: once more, by yourself | {title}: ещё раз, самостоятельно |
+| exercise.own.button | Once more, by yourself | Ещё раз, самостоятельно |
+| exercise.own.same | The same steps as before, but no recipe. | Те же шаги, что и раньше, но без подсказок. |
+| exercise.own.otherSide | The wind comes from the other side. | Ветер дует с другой стороны. |
+| exercise.own.lighter | It is a little lighter. | Он немного слабее. |
+| exercise.own.stronger | It is a little stronger. | Он немного сильнее. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what to reach, and the app can show you the step. | Карточка говорит, что сделать, но не как. Не получается? Нажмите «Помощь»: она покажет, чего нужно достичь, а приложение может показать весь шаг. |
+| exercise.own.help | Help | Помощь |
+| exercise.own.card | By yourself: watch the sails and the wind. | Самостоятельно: следите за парусами и ветром. |
+| exercise.own.mark | ★ by yourself | ★ самостоятельно |
+| exercise.own.alone | You did it by yourself, without any help. | Вы справились сами, без помощи. |
+| exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Вы пользовались помощью в шагах: {n} из {total}. Попробуйте ещё раз без неё. |
 | exercise.demo.doIt | Now do it myself | Теперь сам |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | На этом посту в этом шаге делать нечего. Точка показывает, куда идти. |
 | exercise.bar.clutchOpen | Open: the line can run | Открыт: конец может идти |
