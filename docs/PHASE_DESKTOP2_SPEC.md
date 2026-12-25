@@ -134,6 +134,7 @@ Clutches, words, sides, winches and order come from `cockpitHardware` through `t
 - **Console layout only,** not during an exercise, and not on a boat without clutches (the dinghy).
 - At the right, up to 860 px wide and 680 px high; the boat is framed in the room left of it, for which `maxRightInsetShare` goes from 0.45 to 0.62. Where the view over the controls is lower than 560 px it covers the controls too.
 - Pause stays in reach: left of the map from a window of 1380 px, above it below that.
+- It follows the monitor as everything else does (PHASE_DESKTOP_SPEC 6.8): the numbers here are for a window without scaling.
 - One card at a time: a drawer closes it and it closes a drawer. Escape closes it.
 - Its button in the title row of the port lines looks 24 px high and can be pressed on 44 px: the rest reaches above the block, over no row.
 

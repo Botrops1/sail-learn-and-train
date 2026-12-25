@@ -16,7 +16,7 @@ import { crossings, linePath, type Ends } from './ropeMapLines';
 import { requestSpotlight } from './spotlight';
 import { setText } from './stepper';
 
-/** Sizes of the drawing in px of the map; those of the text are in style.css. */
+/** Sizes of the drawing in px of the style sheet; those of the text are in style.css. */
 const LOOK = {
   /** Between the ropes of one place, and between the dots at the foot of the mast. */
   endGapPx: 20,
@@ -39,6 +39,9 @@ const PLACE_LOOK: Readonly<
   mainHead: { ring: [66, 16], sail: 'main' },
   jibClew: { ring: [80, 82], sail: 'jib' },
 };
+
+/** A size as the build writes those of the style sheet: it follows the monitor (M137). */
+const css = (px: number) => `calc(${px} * var(--px))`;
 
 const SVG = 'http://www.w3.org/2000/svg';
 function svg(tag: string, attributes: Record<string, string | number>): SVGElement {
@@ -242,11 +245,12 @@ export function createRopeMap(
   root.hidden = true;
   view.append(root);
 
-  /** The lines, from where the rows stand now. */
+  /** The lines, from where the rows stand now, in the units of the style sheet (`--px`). */
   function draw(): void {
     if (!opened) return;
     const box = board.getBoundingClientRect();
-    const scale = board.offsetWidth / Math.max(1, box.width);
+    const px = layout.viewport().scale;
+    const scale = board.offsetWidth / Math.max(1, box.width) / px;
     const rel = (node: Element) => {
       const r = node.getBoundingClientRect();
       return {
@@ -255,10 +259,10 @@ export function createRopeMap(
         bottom: (r.bottom - box.top) * scale,
       };
     };
-    lines.setAttribute('viewBox', `0 0 ${board.offsetWidth} ${board.offsetHeight}`);
+    lines.setAttribute('viewBox', `0 0 ${board.offsetWidth / px} ${board.offsetHeight / px}`);
     const pill = foot.firstElementChild as HTMLElement;
     const byFoot = ropes.filter((rope) => rope.mastFoot);
-    pill.style.width = `${byFoot.length * LOOK.footGapPx}px`;
+    pill.style.width = css(byFoot.length * LOOK.footGapPx);
     const mast = rel(pill);
     const upper = (rope: MapRope) => {
       const same = ropes.filter((other) => other.place === rope.place);
@@ -275,8 +279,8 @@ export function createRopeMap(
     const deck = ropes.find((rope) => !rope.mastFoot);
     deckNote.hidden = !deck;
     if (deck) {
-      deckNote.style.left = `${upper(deck) + 12}px`;
-      deckNote.style.top = `${yPlaces + 8}px`;
+      deckNote.style.left = css(upper(deck) + 12);
+      deckNote.style.top = css(yPlaces + 8);
     }
 
     const below = byFoot.map((rope): Ends => ({ lower: plate(rope).x, upper: footX(rope) }));
@@ -505,7 +509,7 @@ export function createRopeMap(
 
   function place(): void {
     root.removeAttribute('data-over');
-    root.toggleAttribute('data-over', root.offsetHeight < LOOK.roomPx);
+    root.toggleAttribute('data-over', root.offsetHeight < LOOK.roomPx * layout.viewport().scale);
     draw();
   }
 
