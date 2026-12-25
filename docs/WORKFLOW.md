@@ -128,3 +128,17 @@ Desktop, stage 1: the boat shows you ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.md
 
 - [ ] Arrows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — press Why? above the panel: three arrows with kilograms: forward, sideways, and the keel holding against it.
 - [ ] Let the Mainsheet out slowly: the sideways arrow gets shorter and she stands up.
+
+### Checklists: desktop, part 2
+
+New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+
+#### M157: Calm water map
+
+- [ ] The question: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — at the right click Calm water…: the map moves out to the island of Šolta, and a card asks in which bay you would anchor. The bays show only their names.
+- [ ] The answer: click Nečujam (on the card or on the map): the water takes its colour, every bay shows the height of its waves, and the card says why Nečujam rolls in a bura (a strong north-east wind).
+- [ ] The other wind: click Jugo (the south-east wind): the colours go and the card asks again. Click Nečujam once more: now it is calm.
+- [ ] Your own place: click any water on the map: the card tells about that spot.
+- [ ] Feel it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — Calm water…, Nečujam, Let this wind blow, then Close at the bottom left: within a few minutes the wind and the waves grow in the bay.
+- [ ] Back again: click the × of the card: the map is where it was before.
+- [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=map — the practice waters have no Calm water button.

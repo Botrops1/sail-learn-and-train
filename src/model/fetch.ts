@@ -20,6 +20,23 @@ export const FETCH = {
   keepDeg: 2,
 } as const;
 
+/** The distances along a ray at which it looks for land, metres; the last one is `openM` or just past it. */
+export function raySteps(openM: number): number[] {
+  const steps: number[] = [];
+  let s = 0;
+  while (s < openM) {
+    s += Math.min(FETCH.stepMaxM, Math.max(FETCH.stepMinM, s * FETCH.stepShare));
+    steps.push(s);
+  }
+  return steps;
+}
+
+/** How much each ray of the fan counts, and the sum. */
+export function fanWeights(): { weights: number[]; sum: number } {
+  const weights = FETCH.fanDeg.map((off) => Math.cos(off * DEG) ** 2);
+  return { weights, sum: weights.reduce((a, b) => a + b, 0) };
+}
+
 /** Along one ray: the metres of water before land, or before the map ends (then `openM`). */
 function rayM(
   eastM: number,
@@ -34,9 +51,7 @@ function rayM(
   const origin = areaData.position;
   const e = Math.sin(towardsDeg * DEG);
   const n = Math.cos(towardsDeg * DEG);
-  let s = 0;
-  while (s < openM) {
-    s += Math.min(FETCH.stepMaxM, Math.max(FETCH.stepMinM, s * FETCH.stepShare));
+  for (const s of raySteps(openM)) {
     const [pe, pn] = [eastM + e * s, northM + n * s];
     if (inGrid(real.grid, pe, pn, origin)) {
       if (coast.isLand(pe, pn)) return s;
@@ -46,6 +61,10 @@ function rayM(
   }
   return openM;
 }
+
+/** The wind's direction as the fetch is measured with it, degrees. */
+export const fetchDirDeg = (fromDeg: number): number =>
+  Math.round(fromDeg / FETCH.keepDeg) * FETCH.keepDeg;
 
 let kept: { areaData: AreaData; key: string; km: number } | null = null;
 
@@ -57,18 +76,16 @@ export function mapFetchKm(
   areaData: AreaData = area,
 ): number {
   const square = (m: number) => Math.round(m / FETCH.keepM) * FETCH.keepM;
-  const dir = Math.round(fromDeg / FETCH.keepDeg) * FETCH.keepDeg;
+  const dir = fetchDirDeg(fromDeg);
   const key = `${square(eastM)}/${square(northM)}/${dir}`;
   if (kept && kept.key === key && kept.areaData === areaData) return kept.km;
   const openM = areaData.sea.fetchKm.open * 1000;
+  const { weights, sum: weightSum } = fanWeights();
   let sum = 0;
-  let weights = 0;
-  for (const off of FETCH.fanDeg) {
-    const weight = Math.cos(off * DEG) ** 2;
-    sum += weight * rayM(square(eastM), square(northM), dir + off, openM, areaData);
-    weights += weight;
-  }
-  const km = sum / weights / 1000;
+  FETCH.fanDeg.forEach((off, i) => {
+    sum += (weights[i] ?? 0) * rayM(square(eastM), square(northM), dir + off, openM, areaData);
+  });
+  const km = sum / weightSum / 1000;
   kept = { areaData, key, km };
   return km;
 }

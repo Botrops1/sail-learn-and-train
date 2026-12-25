@@ -112,6 +112,7 @@ import { liveM132Checks, M132_SCENES } from './shots-m132.mjs';
 import { liveM133Checks, M133_SCENES } from './shots-m133.mjs';
 import { liveM136Checks, M136_SCENES } from './shots-m136.mjs';
 import { liveM137Checks, M137_SCENES } from './shots-m137.mjs';
+import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -327,6 +328,7 @@ const SCENES = [
   ...M133_SCENES.map((scene) => ({ ...scene, name: `m133-${scene.name}` })),
   ...M136_SCENES.map((scene) => ({ ...scene, name: `m136-${scene.name}` })),
   ...M137_SCENES.map((scene) => ({ ...scene, name: `m137-${scene.name}` })),
+  ...M157_SCENES.map((scene) => ({ ...scene, name: `m157-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
   ...M27_SCENES.map((scene) => ({ ...scene, name: `m27-${scene.name}` })),
@@ -1452,6 +1454,7 @@ try {
       ['m131', () => liveM131Checks(onTestClock)],
       ['m132', () => liveM132Checks(onTestClock)],
       ['m133', () => liveM133Checks(onTestClock)],
+      ['m157', () => liveM157Checks(onTestClock)],
     ),
     budget: () => checkBudget(live),
   };
