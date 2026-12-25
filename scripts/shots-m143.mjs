@@ -48,7 +48,11 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
       if (box.width === 0) return { open: false };
       const picture = root.querySelector('canvas');
       const { width, height } = picture;
-      const { data } = picture.getContext('2d').getImageData(0, 0, width, height);
+      // Read from a copy: Chromium warns when the app's own picture is read more than once.
+      const copy = Object.assign(document.createElement('canvas'), { width, height });
+      const context = copy.getContext('2d', { willReadFrequently: true });
+      context.drawImage(picture, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
       const colours = new Set();
       for (let i = 0; i < data.length; i += 4 * 97)
         colours.add(((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4));

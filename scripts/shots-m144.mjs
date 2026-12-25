@@ -37,7 +37,12 @@ export async function liveM144Checks({ openPage, viewports, problems }) {
       const root = document.querySelector('[data-testid="close-up"]');
       if (root.getBoundingClientRect().width === 0) return { open: false };
       const picture = root.querySelector('canvas');
-      const { data } = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height);
+      // Read from a copy: Chromium warns when the app's own picture is read more than once.
+      const { width, height } = picture;
+      const copy = Object.assign(document.createElement('canvas'), { width, height });
+      const context = copy.getContext('2d', { willReadFrequently: true });
+      context.drawImage(picture, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
       const colours = new Set();
       let sand = 0;
       let seen = 0;
