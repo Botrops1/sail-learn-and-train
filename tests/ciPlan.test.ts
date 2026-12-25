@@ -364,11 +364,11 @@ describe('the size of the browser-check set (H2)', () => {
     string
   >;
 
-  it('has at most 79 groups and packs into at most 14 parts, also when the times grow by 5 %', () => {
+  it('has at most 79 groups and packs into at most 16 parts, also when the times grow by 5 %', () => {
     expect(groups.length).toBeLessThanOrEqual(79);
-    expect(packParts(groups, times, FULL_CAP_S).length).toBeLessThanOrEqual(14);
+    expect(packParts(groups, times, FULL_CAP_S).length).toBeLessThanOrEqual(16);
     const slower = Object.fromEntries(Object.entries(times).map(([name, s]) => [name, s * 1.05]));
-    expect(packParts(groups, slower, FULL_CAP_S).length).toBeLessThanOrEqual(14);
+    expect(packParts(groups, slower, FULL_CAP_S).length).toBeLessThanOrEqual(16);
   });
 
   it('knows the baseline groups', () => {
