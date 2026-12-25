@@ -1273,6 +1273,8 @@ export const SCENE = {
     berthCutM: 12,
     berthQuayM: 3,
     berthRoomM: 2,
+    /** The berth's outline while she is not in it: the yellow of the stripe on its quay. */
+    berthColor: '#ffd23f',
     /** Pictures a second: as a rule, and once a frame takes longer than each limit (milliseconds). */
     everyMs: 33,
     slower: [

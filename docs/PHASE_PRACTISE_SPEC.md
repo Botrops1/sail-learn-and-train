@@ -57,7 +57,7 @@ A small window at the top right of the view, on a computer, a tablet held sidewa
 | When | Picture | Line under it |
 |---|---|---|
 | A sail is set | The middle pair of telltales (short ribbons that show the wind on each side of the sail) of the jib or the mainsail | What the ribbons do and what to do about it |
-| In a marina near her berth, under engine or with no sail set | The berth from above, the quay at the left, a white line from the stern to the quay | "2.4 m from the stern to the quay" |
+| In a marina near her berth, under engine or with no sail set | The berth from above, the quay at the left, outlined in yellow until she is in it, then a white line from the stern to the quay | "2.4 m from the stern to the quay" |
 | Neither | No window; its button is dimmed and says why | – |
 
 - **Which sail:** the one whose sheet was worked last. At first a sail that is not well trimmed, the jib before the mainsail. Two tabs choose by hand; the choice holds until a sheet moves.

@@ -49,8 +49,8 @@ export function berthRoom(state: BoatState, berth: BerthFrame): BerthRoom {
   const room: BerthRoom = {
     outMin: -berthQuayM,
     outMax: stemX - transomX + berthRoomM,
-    acrossMin: -berth.widthM / 2,
-    acrossMax: berth.widthM / 2,
+    acrossMin: -berth.widthM / 2 - 1,
+    acrossMax: berth.widthM / 2 + 1,
   };
   for (const x of [transomX, stemX]) {
     for (const z of [-half, half]) {
@@ -187,8 +187,11 @@ export function createCloseUp(): CloseUp {
   };
 
   const projected = new THREE.Vector3();
-  /** The way from her stern to the quay, as a white line over the picture of the berth. */
-  const drawDistance = (
+  /**
+   * Over the picture of the berth: the way from her stern to the quay as a white line once she is in
+   * it; until then the berth's outline, whose yellow stripe on the quay is too thin from this high.
+   */
+  const drawOver = (
     ctx: CanvasRenderingContext2D,
     state: BoatState,
     berth: BerthFrame,
@@ -196,14 +199,29 @@ export function createCloseUp(): CloseUp {
     height: number,
   ) => {
     const { outM: out, acrossM: across } = pointInBerth(state, berth, boat.hull.transomX, 0);
-    if (out < 0.2 || Math.abs(across) > berth.widthM / 2) return;
-    const point = (o: number): [number, number] => {
-      const [x, z] = fromBerth(state, berth, o, across);
+    const point = (o: number, sideways: number): [number, number] => {
+      const [x, z] = fromBerth(state, berth, o, sideways);
       projected.set(x, 1, z).project(camera);
       return [((projected.x + 1) / 2) * width, ((1 - projected.y) / 2) * height];
     };
-    const [a, b] = [point(0), point(out)];
     const px = width / 400;
+    const half = berth.widthM / 2;
+    const { transomX, stemX } = boat.hull;
+    if (Math.abs(across) > half || out > stemX - transomX) {
+      ctx.strokeStyle = c.berthColor;
+      ctx.lineWidth = 2.5 * px;
+      ctx.beginPath();
+      for (const side of [-half, half]) {
+        ctx.moveTo(...point(0, side));
+        ctx.lineTo(...point(stemX - transomX, side));
+      }
+      ctx.moveTo(...point(0, -half));
+      ctx.lineTo(...point(0, half));
+      ctx.stroke();
+      return;
+    }
+    if (out < 0.2) return;
+    const [a, b] = [point(0, across), point(out, across)];
     const line = (colour: string, wide: number) => {
       ctx.strokeStyle = colour;
       ctx.lineWidth = wide * px;
@@ -295,7 +313,7 @@ export function createCloseUp(): CloseUp {
         canvas.height = h;
       }
       ctx.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h);
-      if (!swapped && subject.kind === 'berth') drawDistance(ctx, on.boat, subject.berth, w, h);
+      if (!swapped && subject.kind === 'berth') drawOver(ctx, on.boat, subject.berth, w, h);
       canvas.dataset.shows = next;
       canvas.dataset.calls = String(renderer.info.render.calls);
     },
