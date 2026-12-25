@@ -1,7 +1,6 @@
 // M164 (Your run as a picture, PHASE_DESKTOP2_SPEC section 13): on a computer the summary of a run
 // with the ropes left in on a beam reach shows the way she sailed and names exactly that; the log
 // folds away under it. The sums are in tests/runPicture.test.ts.
-import { speedPictureChecks } from './shots-m165.mjs';
 import { controls, FAST, setSpeed, turn, waitForStep } from './exercise-drive.mjs';
 
 const SIZE = { name: 'desktop-1440x900', width: 1440, height: 900 };
@@ -68,8 +67,6 @@ export async function liveM164Checks({ openPage, problems }) {
   );
   await tid('run-details').locator('summary').click();
   check('its button opens the log', await tid('debrief-list').isVisible(), 'All steps and times');
-  await speedPictureChecks({ page, problems });
-  await tid('menu-exercises').click();
   await tid('exercise-next').click();
   await settle();
   const next = await page.evaluate(() => window.__sailExercise.state());

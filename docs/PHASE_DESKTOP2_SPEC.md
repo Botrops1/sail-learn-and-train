@@ -421,7 +421,7 @@ A round diagram in the *Sails* drawer, with the wind from above; sailors call it
 
 ### 14.4 Tests
 
-`tests/speedPicture.test.ts`: the line agrees with the green zones' possible speed on both sides; PT-21; the gap in strong wind; what is kept and read back; **each of the 16 exercises under sail adds its part**. `scripts/shots-m165.mjs`, on the page of `shots-m164.mjs`: the button, the blue on one side only, no word cut.
+`tests/speedPicture.test.ts`: the line agrees with the green zones' possible speed on both sides; PT-21; the gap in strong wind; what is kept and read back; **each of the 16 exercises under sail adds its part**. `scripts/shots-m165.mjs`: a short run, the button in its summary, the blue on one side only, no word cut.
 
 ### 14.5 Done when
 
