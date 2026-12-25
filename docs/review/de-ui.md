@@ -812,6 +812,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ropemap.title | Line map | Leinenplan |
 | ropemap.close | Close the line map | Leinenplan schließen |
 | ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Was wohin läuft, vom Steuerrad aus gesehen. Zeigen Sie auf eine Leine: Ihr ganzer Weg leuchtet hier und am Boot auf, und in der Leiste, wenn sie dort bedient wird. |
+| ropemap.print | Print | Drucken |
+| ropemap.sheet.title | Line map: {boat} | Leinenplan: {boat} |
+| ropemap.sheet.lead | What runs where, seen from the wheel: from the place where a line pulls, by the foot of the mast, to its clutch and its winch. | Was wohin läuft, vom Steuerrad aus gesehen: von der Stelle, an der eine Leine zieht, über den Mastfuß zu ihrer Klemme und ihrer Winsch. |
+| ropemap.sheet.note | Dashed lines are not used while you sail with the mainsail and the jib. The words in bold are printed at the clutches; the name below them is the one the app uses. On another boat the lines can lie differently: follow each one with your eyes before you pull. | Gestrichelte Leinen braucht man nicht, solange man mit Großsegel und Fock segelt. Die fetten Wörter stehen an den Klemmen; darunter steht der Name, den die App benutzt. Auf einem anderen Boot können die Leinen anders liegen: Folgen Sie jeder mit den Augen, bevor Sie ziehen. |
 | ropemap.place.bow | Bow, jib roller | Bug, Fockroller |
 | ropemap.place.masthead | Top of the mast | Mastspitze |
 | ropemap.place.boomEnd | End of the boom | Ende des Baums |
