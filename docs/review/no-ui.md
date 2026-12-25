@@ -1668,3 +1668,18 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | zones.setting | Show the best range | Vis det beste området |
 | zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | På linjene til de to skjøtene viser grønt hvor langt seilet skal slippes ut på denne kursen. Ett valg for Enkel, ett for Realistisk. |
 | zones.range | Best between {from} and {to} %. | Best mellom {from} og {to} %. |
+| trim.speedOf | {now} of {possible} kn | {now} av {possible} kn |
+| trim.speedingUp | speeding up | øker farten |
+| trim.speedHint | Her speed now, and the speed she could make with both sails at their best. | Farten nå, og farten hun kunne hatt med begge seil på sitt beste. |
+| trim.now.flaps | Flaps | Slår |
+| trim.now.loose | Too loose | For løst |
+| trim.now.tight | Too tight | For stramt |
+| trim.advice.flaps | Flaps, pull in | Slår, hal inn |
+| trim.advice.loose | Too loose, pull in | For løst, hal inn |
+| trim.advice.tight | Too tight, ease | For stramt, fire |
+| trim.advice.noGo | Flaps, turn away from the wind | Slår, sving bort fra vinden |
+| trim.advice.heels | Heels too far, ease | Krenger for mye, fire |
+| trim.ahead | → {kn} kn | → {kn} kn |
+| zones.learned | You find the green on your own. Hide it? | Du finner det grønne på egen hånd. Skjule det? |
+| zones.hide | Hide | Skjul |
+| zones.keep | Keep | Behold |

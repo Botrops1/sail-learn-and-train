@@ -1,6 +1,8 @@
 import { barShown } from '../app/exerciseBar';
 import { consoleTargets, type ConsoleTarget } from '../app/consoleTargets';
 import type { AppState, Store } from '../app/store';
+import { NO_ZONES, type TrimZones } from '../app/trimZones';
+import { mpsToKn } from '../model/angles';
 import { isDinghy } from '../model/boat';
 import { exerciseDef } from '../model/exercises';
 import { atLineStation, realisticLines } from './consoleLines';
@@ -8,6 +10,7 @@ import { el } from './dom';
 import { t } from './i18n';
 import { sailsStatus } from './sailsPanel';
 import { setText } from './stepper';
+import { createSpeedingUp } from './trimAdvice';
 import type { LayoutShell } from './layout';
 import type { BlockId } from './modes';
 
@@ -144,6 +147,7 @@ export function createConsole(
   store: Store,
   layout: LayoutShell,
   hooks: ConsoleHooks = {},
+  zones: TrimZones | null = null,
 ): ConsoleView {
   const slots = new Map<BlockId, HTMLElement>();
   const hiddenAtStart: readonly BlockId[] = ['harbour'];
@@ -191,16 +195,49 @@ export function createConsole(
   );
   more.addEventListener('click', () => hooks.openSails?.());
   strip.append(more);
-  /** A strip with no room for the sail names shows the state words only. */
+  // Her speed of the speed she could make (M139), while that is known.
+  const speed = el('span', {
+    class: 'sails-speed',
+    'data-testid': 'sails-speed',
+    title: t('trim.speedHint'),
+    hidden: '',
+  });
+  strip.prepend(speed);
+  const speedingUp = createSpeedingUp();
+  const speedText = (state: AppState): string => {
+    const { possibleKn: possible, settledKn } = zones?.now() ?? NO_ZONES;
+    const now = mpsToKn(state.boat.speedMps);
+    const rising = speedingUp(now, settledKn, state.rig.timeS);
+    // An exercise may want her slower: no race for the last knot beside it.
+    if (possible === null || state.exercise !== null || state.boat.speedMps < 0) return '';
+    // A wave or a gust just gone can carry her past what she settles at.
+    const text = t('trim.speedOf', {
+      now: now.toFixed(1),
+      possible: Math.max(now, possible).toFixed(1),
+    });
+    return rising ? `${text}, ${t('trim.speedingUp')}` : text;
+  };
+  /** A strip with no room leaves out the sails' names, the speed, then the sail that can wait. */
+  const cut = (node: Element) => node.scrollWidth > node.clientWidth + 1;
   const fit = () => {
     if (strip.hidden) return;
     delete strip.dataset.compact;
-    if (strip.scrollWidth > strip.clientWidth + 1) strip.dataset.compact = 'true';
+    for (const level of ['names', 'speed', 'waiting']) {
+      if (!cut(strip) && ![...strip.querySelectorAll('.sails-item, .sails-word')].some(cut)) return;
+      strip.dataset.compact = level;
+    }
   };
   let changed = false;
-  const refreshStrip = (state: Parameters<typeof sailsStatus>[0]) => {
+  const refreshStrip = (state: AppState) => {
     changed = false;
-    const list = sailsStatus(state);
+    const list = sailsStatus(state, zones?.now());
+    const speedNow = speedText(state);
+    if (speed.textContent !== speedNow) {
+      // The figures are all as wide, so only a longer or shorter text needs a new fit.
+      changed = speed.textContent?.length !== speedNow.length;
+      speed.textContent = speedNow;
+      speed.hidden = speedNow === '';
+    }
     for (const [key, button] of sailButtons) {
       if (!list.some((entry) => entry.sail === key)) {
         button.remove();
@@ -222,18 +259,25 @@ export function createConsole(
           el('span', { class: 'sails-dot', 'aria-hidden': 'true' }),
           el('span', { class: 'sails-name' }),
           el('span', { class: 'sails-word' }),
+          el('kbd', { class: 'key-cap', 'aria-hidden': 'true', hidden: '' }),
         );
         sailButtons.set(entry.sail, button);
         strip.insertBefore(button, more);
       }
       button.dataset.tone = entry.tone;
-      const [, nameNode, wordNode] = Array.from(button.children);
+      button.dataset.waits = String(entry.waits ?? false);
+      const [, nameNode, wordNode, keyNode] = Array.from(button.children) as HTMLElement[];
       if (nameNode && nameNode.textContent !== entry.name) {
         nameNode.textContent = entry.name;
         changed = true;
       }
       if (wordNode && wordNode.textContent !== entry.word) {
         wordNode.textContent = entry.word;
+        changed = true;
+      }
+      if (keyNode && keyNode.textContent !== (entry.key ?? '')) {
+        keyNode.textContent = entry.key ?? '';
+        keyNode.hidden = entry.key === undefined;
         changed = true;
       }
       button.setAttribute('aria-label', `${entry.name}: ${entry.word}`);
@@ -244,6 +288,7 @@ export function createConsole(
     if (changed) fit();
   };
   store.subscribe(refreshStrip);
+  zones?.onChange(() => refreshStrip(store.getState()));
   refreshStrip(store.getState());
 
   // The harbour block: folded at every load. The band's `data-harbour` (none, folded, open) is what

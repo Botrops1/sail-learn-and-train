@@ -1,20 +1,8 @@
-import { NO_ZONES, type TrimZones, type Zones } from '../app/trimZones';
+import { inZone, NO_ZONES, zoneOf, type TrimZones } from '../app/trimZones';
 import type { ControlId } from '../model/controls';
-import type { TrimZone, ZoneSheet } from '../model/trimZone';
+import type { TrimZone } from '../model/trimZone';
 import { el } from './dom';
 import { t } from './i18n';
-
-/** Pure: the zone of a control: only the two sheets have one, and not where any setting is as good. */
-export function zoneOf(zones: Zones, id: ControlId | null | undefined): TrimZone | null {
-  if (id !== 'ctl_mainsheet' && id !== 'ctl_jib_sheet') return null;
-  const zone = zones[id satisfies ZoneSheet];
-  return zone === null || zone.kind === 'any' ? null : zone;
-}
-
-/** Pure: a setting inside its zone (the ends belong to it). */
-export function inZone(zone: TrimZone | null, value: number): boolean {
-  return zone !== null && value >= zone.from - 0.5 && value <= zone.to + 0.5;
-}
 
 /** Pure: the zone in words, for whoever does not see the picture. */
 export function zoneText(zone: TrimZone): string {

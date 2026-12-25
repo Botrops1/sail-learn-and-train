@@ -504,6 +504,8 @@ export interface SteadyOptions {
   gennaker?: GennakerSetup;
   /** M114: the Training dinghy's seat, centreboard and outhaul (`side` defaults to the windward side). */
   dinghy?: { sit: Sit; side?: 1 | -1; boardPct: number; outhaulPct: number };
+  /** M139: a torn sail gives less. */
+  damage?: SailDamage;
   /** M138: a settled state nearby to start from. */
   from?: { speedMps: number; heelDeg: number };
   /** M138: stop as soon as she has settled closely enough for a search over many settings. */
@@ -544,7 +546,7 @@ export function* settling(
       opts.gennaker,
     );
     const at = (heel: number) =>
-      sailForces(rig, controls, wind.awsKn, wind.awaDeg, heel, data, undefined, mainPower);
+      sailForces(rig, controls, wind.awsKn, wind.awaDeg, heel, data, opts.damage, mainPower);
     capsize = 'none';
     if (opts.heel && dinghy) {
       // The dinghy: walk out from upright until the moments balance (M114, 8.3).

@@ -24,6 +24,7 @@ import { createConsoleFrame } from '../ui/consoleFrame';
 import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
+import { createLearnedCard } from '../ui/learnedCard';
 import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
@@ -140,11 +141,20 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     else if (exercise?.status !== 'running' && exercise?.status !== 'mistake')
       late.panel?.showLearnEntry(id);
   };
-  const consoleView = createConsole(layout.view, store, layout, {
-    openLearn: openLearnFor,
-    openSails: () => late.menu?.open('sails'),
-    openDrawer: (id) => late.menu?.open(id),
-  });
+  // M138: the green zones of the sheets, worked out a little in every frame.
+  const zones = createTrimZones();
+  const consoleView = createConsole(
+    layout.view,
+    store,
+    layout,
+    {
+      openLearn: openLearnFor,
+      openSails: () => late.menu?.open('sails'),
+      openDrawer: (id) => late.menu?.open(id),
+    },
+    zones,
+  );
+  const learned = createLearnedCard(layout.view, store);
   consoleView.root.dataset.boat = isDinghy() ? 'dinghy' : 'hanse508';
   // The wheel and engine blocks are drawn once and stay in their slots on every ropes mode. They
   // are in the page on the console layout only: on the phone the sheet's own sections carry the
@@ -152,8 +162,6 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const wheelBlock = createConsoleWheel(store);
   const engineBlock = createConsoleEngine(store);
   // M121: the port and starboard line blocks (the Ropes section is not in the page on the console).
-  // M138: the green zones of the sheets, worked out a little in every frame.
-  const zones = createTrimZones();
   const lineBlocks = [
     ['port', createConsoleLines(store, 'port', openLearnFor, zones)],
     ['starboard', createConsoleLines(store, 'starboard', openLearnFor, zones)],
@@ -541,9 +549,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       reportError(error);
     }
     last = now;
-    const shown = layout.viewport().mode === 'console' && consoleView.shown();
+    const onConsole = layout.viewport().mode === 'console';
     const { ropesMode } = store.getState().settings;
-    zones.frame(store.getState(), now, shown && teachingOn('zones', ropesMode));
+    zones.frame(store.getState(), now, onConsole && teachingOn('zones', ropesMode));
+    learned.frame(store.getState(), zones.now(), now);
     const stepped = performance.now();
     if (map?.shown()) {
       // The map shows: no 3D drawing (saves the battery), no labels in 3D.

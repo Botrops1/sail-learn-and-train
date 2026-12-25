@@ -1668,3 +1668,18 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | zones.setting | Show the best range | Besten Bereich zeigen |
 | zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | Auf den Balken der beiden Schoten zeigt Grün, wie weit das Segel auf diesem Kurs offen stehen soll. Eine Einstellung für Einfach, eine für Realistisch. |
 | zones.range | Best between {from} and {to} %. | Am besten zwischen {from} und {to} %. |
+| trim.speedOf | {now} of {possible} kn | {now} von {possible} kn |
+| trim.speedingUp | speeding up | wird schneller |
+| trim.speedHint | Her speed now, and the speed she could make with both sails at their best. | Ihre Geschwindigkeit jetzt und die, die sie mit beiden Segeln in bester Stellung erreichen könnte. |
+| trim.now.flaps | Flaps | Killt |
+| trim.now.loose | Too loose | Zu lose |
+| trim.now.tight | Too tight | Zu dicht |
+| trim.advice.flaps | Flaps, pull in | Killt, dichter holen |
+| trim.advice.loose | Too loose, pull in | Zu lose, dichter holen |
+| trim.advice.tight | Too tight, ease | Zu dicht, fieren |
+| trim.advice.noGo | Flaps, turn away from the wind | Killt, vom Wind wegdrehen |
+| trim.advice.heels | Heels too far, ease | Zu viel Lage, fieren |
+| trim.ahead | → {kn} kn | → {kn} kn |
+| zones.learned | You find the green on your own. Hide it? | Sie finden den grünen Bereich allein. Ausblenden? |
+| zones.hide | Hide | Ausblenden |
+| zones.keep | Keep | Behalten |

@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { forgetTeaching, setTeaching, teachingOn } from '../src/app/teaching';
-import { createTrimZones, NO_ZONES, zoneInput, zonesMoved } from '../src/app/trimZones';
+import {
+  createTrimZones,
+  inZone,
+  NO_ZONES,
+  zoneInput,
+  zoneOf,
+  zonesMoved,
+} from '../src/app/trimZones';
 import type { AppState } from '../src/app/store';
 import { parseUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat, type BoatData } from '../src/model/boat';
@@ -16,7 +23,6 @@ import {
   type ZoneInput,
   type ZoneSheet,
 } from '../src/model/trimZone';
-import { inZone, zoneOf } from '../src/ui/zoneMark';
 import { best, trimmed } from './motionHelpers';
 
 const input = (tws: number, twa: number, main: number, jib: number): ZoneInput => ({
@@ -246,7 +252,7 @@ describe('M138: when the zones are worked out', () => {
     }
     expect(frames).toBeGreaterThan(100);
     expect(frames).toBeLessThan(1000);
-    expect(changes).toBe(3);
+    expect(changes).toBe(4);
     const done = zones.now();
     for (let i = 0; i < 50; i += 1) zones.frame(state, 5000 + i * 16, true);
     expect(zones.now()).toBe(done);
