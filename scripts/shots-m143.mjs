@@ -196,6 +196,7 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
 
   {
     const { context, page } = await open(FOLDABLE, 'exercise', EXERCISE);
+    await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(2500);
     const seen = await look(page);
     check(
