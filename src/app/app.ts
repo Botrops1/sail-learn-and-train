@@ -25,6 +25,7 @@ import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
 import { createLearnedCard } from '../ui/learnedCard';
+import { createCloseUpWindow, type CloseUpWindow } from '../ui/closeUpWindow';
 import { createWhyPicture } from '../ui/whyPicture';
 import { onSpotlight } from '../ui/spotlight';
 import { createPointLabel } from '../ui/pointLabel';
@@ -152,8 +153,12 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const why = createWhyPicture(layout.view);
   const smoothPushes = createSmoothPushes();
   let keelHeld = false;
+  // M143: built with the chip row further down; it needs the 3D view.
+  let closeUp: CloseUpWindow | undefined;
   onSpotlight((spotlight) => {
-    if (spotlight) why.set(false);
+    if (!spotlight) return;
+    why.set(false);
+    closeUp?.putBack();
   });
   const consoleView = createConsole(
     layout.view,
@@ -342,6 +347,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // After the step bar, so its key listener runs first and keeps ← → and the number keys in a run.
   createKeyboard(store, keyHelp, {
     toggleConsole: () => consoleView.setShown(!consoleView.shown()),
+    toggleCloseUp: () => closeUp?.toggle(),
     pressPause: timeBar.press,
     toggleMap: map
       ? () => {
@@ -487,7 +493,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     const rightColumn = (viewBox: DOMRect) => {
       let left = viewBox.right;
       for (const node of layout.view.querySelectorAll<HTMLElement>(
-        '.view-top > .step-card, .console-drawer, .rope-map',
+        '.view-top > .step-card, .console-drawer, .rope-map, .close-up[data-swapped]',
       )) {
         if (node.hidden || node.offsetHeight === 0) continue;
         left = Math.min(left, node.getBoundingClientRect().left);
@@ -511,6 +517,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The speaker chip (M87): a computer only (CSS hides it on a phone), before the gear.
   if (sound.supported) createSoundChip(chipRow);
   createConsoleChip(chipRow, consoleView);
+  if (scene) closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
   welcome = createWelcome(store, layout, sheet, scene !== undefined, () =>
@@ -575,6 +582,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     const stepped = performance.now();
     if (map?.shown()) {
       why.set(false);
+      closeUp?.frame(now, store.getState(), false);
       // The map shows: no 3D drawing (saves the battery), no labels in 3D.
       labels?.update([]);
       try {
@@ -592,6 +600,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         // One picture at a time: the ring makes room for the arrows of "Why?".
         scene.showWindRose(roseOn && !why.on() && roseShown(state), roseOn);
         if (!onConsole) why.set(false);
+        // The arrows of "Why?" have a view of their own.
+        if (why.on()) closeUp?.putBack();
+        scene.showCloseUp(closeUp?.frame(now, state, true) ?? null);
         const pushes = smoothPushes(why.on() ? pushesNow(state, keelHeld) : null, state.rig.timeS);
         keelHeld = pushes?.keelHolds ?? false;
         scene.showPushes(pushes);

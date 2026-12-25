@@ -6,6 +6,7 @@ import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
 import { serializeUrlState } from '../app/urlState';
 import { shareLink } from '../app/urlSync';
+import { closeUpWanted } from '../app/closeUp';
 import { onTeachingChange, setTeaching, teachingOn } from '../app/teaching';
 import {
   BUILT_IN_BOATS,
@@ -417,6 +418,19 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     el('p', { class: 'hint' }, [t('rose.settingHint')]),
   ]);
 
+  // M143: the close-up window, the same way; an exercise opens it in Realistic too.
+  const closeUpInput = el('input', { type: 'checkbox', id: 'close-up-toggle' });
+  closeUpInput.addEventListener('change', () =>
+    setTeaching('closeUp', store.getState().settings.ropesMode, closeUpInput.checked),
+  );
+  const closeUpField = el('div', { class: 'field console-only' }, [
+    el('label', { class: 'toggle', for: 'close-up-toggle' }, [
+      closeUpInput,
+      el('span', {}, [t('closeUp.setting')]),
+    ]),
+    el('p', { class: 'hint' }, [t('closeUp.settingHint')]),
+  ]);
+
   const timeBarInput = el('input', { type: 'checkbox', id: 'time-bar-toggle' });
   timeBarInput.addEventListener('change', () =>
     store.dispatch({ type: 'setTimeBar', timeBar: timeBarInput.checked }),
@@ -497,7 +511,12 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
   syncGennaker();
 
   const sync = (state = store.getState(), previous?: typeof state) => {
-    if (previous && state.settings === previous.settings) return;
+    if (
+      previous &&
+      state.settings === previous.settings &&
+      (state.exercise === null) === (previous.exercise === null)
+    )
+      return;
     const { settings } = state;
     for (const { step, input } of stepInputs) input.checked = step === settings.step;
     for (const { detail, input } of detailInputs) input.checked = detail === settings.detail;
@@ -508,6 +527,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     miniMapInput.checked = settings.miniMap;
     zonesInput.checked = teachingOn('zones', settings.ropesMode);
     roseInput.checked = teachingOn('rose', settings.ropesMode);
+    closeUpInput.checked = closeUpWanted(state);
   };
   store.subscribe(sync);
   onTeachingChange(() => sync());
@@ -523,6 +543,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     labelsField,
     zonesField,
     roseField,
+    closeUpField,
     timeBarField,
     clockField,
     miniMapField,

@@ -80,6 +80,7 @@ import { createRest, createRopeGlow } from './pointer';
 import { buildWindRose, roseNames, roseRadiusM } from './windRose';
 import { t, type StringKey } from '../ui/i18n';
 import { NARROW_TENT, useSmoothShadows, WIDE_TENT } from './shadowFilter';
+import { createCloseUp, type CloseUpRequest } from './closeUp';
 import { buildWake } from './wake';
 import { buildWindStreaks } from './wind';
 import { createWorld } from './world';
@@ -103,6 +104,8 @@ export interface SceneView {
     rightInset?: number,
   ): void;
   render(now: number): void;
+  /** M143: the small second picture, or none; called every frame before `render`. */
+  showCloseUp(request: CloseUpRequest | null): void;
   /** The arrows of "Why?" (M142); null: none. The camera goes to where they are seen best, and back. */
   showPushes(pushes: Pushes | null): void;
   /** Where the arrows end on the canvas now, CSS px. */
@@ -1010,8 +1013,46 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   });
   // M142: the camera stands where the arrows are seen best, until a hand moves it.
   let whyView = false;
+  // M143: the close-up window, and whether the two pictures have changed places.
+  const closeUp = createCloseUp();
+  let closeUpNow: CloseUpRequest | null = null;
+  let swapped = false;
+  let homePreset: AppState['camera']['preset'] = 'side-port';
+  const closeUpOn = () => ({
+    renderer,
+    scene,
+    size: { width: size.width, height: canvasHeight },
+    root: boatModel.root,
+    spot: boatModel.telltales.spot,
+    throughCloth: boatModel.telltales.throughCloth,
+    boat: store.getState().boat,
+    hidden: [streaks.object, windRose.object, forces.object, rain.object, gulls?.object],
+    ropes: () =>
+      boatModel.root.children.filter(({ userData }) =>
+        String((userData as { partId?: string }).partId ?? '').startsWith('rope_'),
+      ),
+    follow(eye: THREE.Camera) {
+      dome.object.position.copy(eye.position);
+      horizonLand.object.position.set(eye.position.x, 0, eye.position.z);
+    },
+    home: (aspect: number) => rig.presetFor(homePreset, aspect),
+  });
+  const syncSwap = () => {
+    const wanted = closeUpNow?.swapped === true && !spot;
+    const aim = wanted && closeUpNow ? closeUp.aim(closeUpNow.subject, closeUpOn()) : null;
+    if (wanted && !swapped && aim) {
+      swapped = true;
+      homePreset = rig.preset;
+      rig.focus(aim.box, SCENE.closeUp.swapFill, SCENE.camera.maxDistance, false, aim.direction);
+    } else if (!wanted && swapped) {
+      swapped = false;
+      // A hand has taken the camera, or another view was chosen: that one stays.
+      if (!spot) rig.endFocus(true);
+    } else if (swapped && aim) rig.follow(aim.box, aim.direction);
+  };
   rig.onUserDrag(() => {
     stopSpotlight(false);
+    if (swapped) rig.endFocus(false);
     if (whyView) rig.endFocus(false);
     whyView = false;
   });
@@ -1082,8 +1123,12 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       canvasHeight = height;
       rig.setViewport(width, height, bottomInset, { topBowUp: stacked }, topInset, rightInset);
     },
+    showCloseUp(request) {
+      closeUpNow = request;
+    },
     render(now) {
       const state = store.getState();
+      syncSwap();
       rig.update(now);
       syncHandle(state);
       camera.updateMatrixWorld();
@@ -1363,6 +1408,18 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         .set(SCENE.wind.color)
         .multiplyScalar(dim);
       if (detail === 'high') updateReflections(now, light.skyDirection);
+      // (The first frame makes the shadows both the small picture and the mirror use.)
+      if (!renderer.shadowMap.enabled || !sun.castShadow || sun.shadow.map) {
+        const on = closeUpOn();
+        const mirrorOn = mirror.uniforms.uMirrorOn.value;
+        mirror.uniforms.uMirrorOn.value = 0;
+        closeUp.draw(now, closeUpNow, on);
+        mirror.uniforms.uMirrorOn.value = mirrorOn;
+        on.follow(camera);
+      }
+      if (swapped && closeUpNow?.subject.kind === 'telltales') {
+        boatModel.telltales.throughCloth(closeUpNow.subject.sail);
+      }
       renderer.info.reset();
       // (The first frame makes the shadows the mirror uses.)
       if (!sun.castShadow || sun.shadow.map) mirror.render(renderer, scene, camera);
@@ -1372,6 +1429,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       };
       if (finish) finish.render(renderer, draw);
       else draw();
+      if (swapped) boatModel.telltales.throughCloth(null);
     },
     showPushes(next) {
       const began = next !== null && pushes === null;

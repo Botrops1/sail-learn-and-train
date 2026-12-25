@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TELLTALE_ROW } from '../../app/closeUp';
 import { boat } from '../../model/boat';
 import { requirePartId } from '../../model/registry';
 import type { Side } from '../../model/boomSolver';
@@ -16,14 +17,31 @@ type Motion = 'streaming' | 'lifting' | 'stalled';
 /** What the telltales and the tear mark of one sail are drawn for. */
 export interface SailDraw {
   grid: SailGrid;
-  /** The leeward side of the sail (+1 = starboard): the sail curves towards it. */
-  leeSide: Side;
   /** False while the sail is rolled away. */
   shown: boolean;
 }
 
+/** Where the middle ribbons of a sail are fixed, in the boat's own frame, for the close-up picture. */
+export interface TelltaleSpot {
+  position: THREE.Vector3;
+  /** Along the sail aft, up the sail, and across it towards starboard. */
+  chord: THREE.Vector3;
+  up: THREE.Vector3;
+  normal: THREE.Vector3;
+  /** Metres from the luff (the sail's front edge). */
+  fromLuffM: number;
+  leeSide: Side;
+}
+
 export interface Telltales {
   objects: THREE.Object3D[];
+  /** The middle ribbons as last drawn, or null while the sail is rolled away. */
+  spot(sail: SailName): TelltaleSpot | null;
+  /**
+   * Shows the ribbons on the leeward face through the cloth, as they shine through a real sail, for
+   * a picture taken from the windward side; null puts the ribbons back.
+   */
+  throughCloth(sail: SailName | null): void;
   update(
     rig: RigState,
     awaDeg: number,
@@ -49,6 +67,8 @@ interface SailTelltales {
   ribbons: Ribbon[];
   tear: THREE.Mesh;
   tearPositions: Float32Array;
+  spot: TelltaleSpot;
+  shown: boolean;
 }
 
 const _p = new THREE.Vector3();
@@ -185,8 +205,24 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
       materials.tear,
     );
     objects.push(tear.mesh);
-    return { sail, ribbons, tear: tear.mesh, tearPositions: tear.positions };
+    const spot: TelltaleSpot = {
+      position: new THREE.Vector3(),
+      chord: new THREE.Vector3(),
+      up: new THREE.Vector3(),
+      normal: new THREE.Vector3(),
+      fromLuffM: 0,
+      leeSide: 1,
+    };
+    return {
+      sail,
+      ribbons,
+      tear: tear.mesh,
+      tearPositions: tear.positions,
+      spot,
+      shown: false,
+    };
   });
+  const middle = heights[TELLTALE_ROW] ?? 0.5;
 
   const frame: Frame = {
     position: new THREE.Vector3(),
@@ -195,6 +231,9 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
     normal: new THREE.Vector3(),
   };
   let lastTimeS: number | undefined;
+  // The face away from the wind. A flapping sail curves to either side, and near head to wind the
+  // apparent wind jumps across, so neither decides it alone.
+  let leeFace: Side | null = null;
 
   const placeTear = (entry: SailTelltales, grid: SailGrid) => {
     const t = c.tear;
@@ -252,11 +291,16 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
     const dt = lastTimeS === undefined ? 0 : Math.max(0, Math.min(0.1, timeS - lastTimeS));
     lastTimeS = timeS;
     const follow = 1 - Math.exp(-dt / c.changeTimeS);
+    if (leeFace === null || Math.abs(awaDeg) >= c.changeSideAwaDeg) leeFace = awaDeg >= 0 ? -1 : 1;
     for (const entry of sails) {
       const draw = entry.sail === 'main' ? main : jib;
       const trim = sailTrim(entry.sail, rig, awaDeg);
       const distance = entry.sail === 'main' ? c.mainFromLuffM : c.jibFromLuffM;
       const visible = draw.shown && trim.telltales.length > 0;
+      entry.shown = draw.shown;
+      if (draw.shown) attachment(draw.grid, middle, distance, entry.spot);
+      entry.spot.fromLuffM = distance;
+      entry.spot.leeSide = leeFace;
       for (const ribbon of entry.ribbons) {
         ribbon.mesh.visible = visible;
         if (!visible) continue;
@@ -264,7 +308,7 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
         if (!tell) continue;
         // The windward face shows the windward telltale, the leeward face the leeward one.
         const motion: Motion =
-          ribbon.face === draw.leeSide
+          ribbon.face === leeFace
             ? tell.leeward === 'stalled'
               ? 'stalled'
               : 'streaming'
@@ -299,5 +343,46 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
       if (torn) placeTear(entry, draw.grid);
     }
   };
-  return { objects, update };
+  // The close-up's own materials: a mesh changes to them for one picture, so nothing is rebuilt.
+  const near = new Map<Side, THREE.Material>();
+  const behind = new Map<Side, THREE.Material>();
+  const closeUpMaterial = (face: Side, hidden: boolean): THREE.Material => {
+    const kept = hidden ? behind : near;
+    let material = kept.get(face);
+    if (!material) {
+      material = colors[face].clone();
+      material.transparent = true;
+      // Nothing stands before the sail in that picture, and a flapping sail's folds must not hide them.
+      material.depthTest = false;
+      material.opacity = hidden ? c.throughOpacity : 1;
+      kept.set(face, material);
+    }
+    return material;
+  };
+  let through: { mesh: THREE.Mesh; material: THREE.Material }[] = [];
+  const throughCloth: Telltales['throughCloth'] = (sail) => {
+    for (const { mesh, material } of through) {
+      mesh.material = material;
+      mesh.renderOrder = 0;
+    }
+    through = [];
+    const entry = sails.find((one) => one.sail === sail);
+    if (!entry) return;
+    for (const { mesh, face } of entry.ribbons) {
+      const hidden = face === entry.spot.leeSide;
+      through.push({ mesh, material: mesh.material as THREE.Material });
+      mesh.material = closeUpMaterial(face, hidden);
+      mesh.renderOrder = hidden ? 3 : 4;
+    }
+  };
+
+  return {
+    objects,
+    update,
+    throughCloth,
+    spot(sail) {
+      const entry = sails.find((one) => one.sail === sail);
+      return entry?.shown ? entry.spot : null;
+    },
+  };
 }

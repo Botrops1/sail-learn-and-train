@@ -40,7 +40,7 @@ import { buildSmallFittings } from './smallFittings';
 import { buildLivery } from './livery';
 import { buildNavLamps } from './navLamps';
 import { buildSailMesh } from './sailMesh';
-import { buildTelltales } from './telltales';
+import { buildTelltales, type Telltales } from './telltales';
 import { buildWinchHandle } from './winchHandle';
 import { buildPictures } from '../pictures';
 import type { PictureId } from '../../model/pictures';
@@ -137,6 +137,8 @@ export interface BoatModel {
   setCaptainFrame(frame: THREE.Object3D | null): void;
   /** Once a frame, after the boat has been placed: the soft shade in its corners moves with it. */
   followShade(): void;
+  /** M143: where the telltales are, and how they show in a picture from close by. */
+  telltales: Pick<Telltales, 'spot' | 'throughCloth'>;
   /** Frees what the meshes do not hold themselves. */
   dispose(): void;
 }
@@ -276,8 +278,8 @@ export function buildBoat(
     telltales.update(
       next,
       next.wind.awaDeg,
-      { grid: mainGrid, leeSide: main.side, shown: shown(main.unfurled) },
-      { grid: jibGrid, leeSide: jib.side, shown: jibShown },
+      { grid: mainGrid, shown: shown(main.unfurled) },
+      { grid: jibGrid, shown: jibShown },
       damage,
       next.timeS,
     );
@@ -354,6 +356,7 @@ export function buildBoat(
     setNightLights: (shown, eye) => navLamps?.update(shown, eye),
     setThrusters: thrusters.setState,
     setHandle: handle.set,
+    telltales,
     updatePanel: pedestals.update,
     panelStats: pedestals.stats,
     revealPanels: pedestals.reveal,
