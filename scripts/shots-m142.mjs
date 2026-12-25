@@ -26,7 +26,7 @@ export async function liveM142Checks({ openPage, viewports, problems }) {
       const over = (a, b) =>
         a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       const others =
-        '.console-menu, [data-testid="mini-map"], .why-card, .rig-alerts, .top-right, .console';
+        '.console-menu, [data-testid="mini-map"], .why-card, .rig-alerts > *, .top-right, .console';
       const taken = [...document.querySelectorAll(others)]
         .map((node) => node.getBoundingClientRect())
         .filter((box) => box.width > 0 && box.height > 0);

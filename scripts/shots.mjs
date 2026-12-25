@@ -123,6 +123,7 @@ import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
 import { liveM160Checks } from './shots-m160.mjs';
 import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
+import { liveM163Checks } from './shots-m163.mjs';
 import { liveM162Checks } from './shots-m162.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
@@ -1447,6 +1448,7 @@ try {
       ['m92', () => liveM92Checks(onTestClock)],
       ['m95', () => liveM95Checks(onTestClock)],
       ['m161', () => liveM161Checks(onTestClock)],
+      ['m163', () => liveM163Checks(onTestClock)],
     ),
     // M87 opens some pages on the real clock (the audio context runs in real time): `openPlain`.
     m87: members(

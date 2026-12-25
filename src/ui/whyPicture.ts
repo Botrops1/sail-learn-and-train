@@ -23,7 +23,7 @@ const IN_THE_WAY = [
   '.why-card',
   '.close-up',
   '.console',
-  '.rig-alerts',
+  '.rig-alerts > *',
   '.view-top > *',
   '.view-bottom > *',
 ];

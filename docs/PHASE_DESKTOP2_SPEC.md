@@ -46,8 +46,9 @@ Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.m
 | M160 | Fits every laptop window | M137 | not needed |
 | M161 | First sail | M137, M160 | required |
 | M162 | Own window | M137 | required |
+| M163 | Once more, by yourself | M139, M161 | required |
 
-Later, each after the merge it needs: once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+Later, each after the merge it needs: the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
 
 ## 6. M157: Calm water map
 
@@ -220,7 +221,7 @@ A window of 1280 × 500 shows the computer screen without a cut name and with ev
 ### 9.6 Repaired in the M162 PR
 
 - The wheel's keys stand under its figure (on a large monitor beside it, with more width): a long angle lost its first digit.
-- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both.
+- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both. While the round-up warning stands there, the one about heeling is left out (it says the same), so that the words of *Why?* (M142) find room.
 - *Start* is as wide as its column: in Norwegian it lay over the bow thruster.
 
 ## 10. M161: First sail
@@ -309,3 +310,48 @@ With the internet switched off, the app opens from its own icon.
 
 1. The app saves itself without asking (in the owner's plan since 2026-12-24); its own window comes only on a click.
 2. No "new version" message: the newest version opens by itself when there is internet.
+
+## 12. M163: Once more, by yourself
+
+**Independent review: required** (every exercise under sail gets a mirrored twin, with its checks; the coach, four languages).
+
+### 12.1 What was wrong
+
+An exercise can be passed by setting the numbers from its text: 44 of the 108 steps counted on 2026-12-24 name the exact setting. And every try is the same try: 12 of the yacht's 16 exercises under sail start with the wind from the right.
+
+### 12.2 What the learner gets
+
+After an exercise the summary offers *Once more, by yourself*: the same steps with the wind from the other side, a little lighter; the time after that a little stronger. The setup card of an exercise already done has the button too.
+
+- The step card says the goal, not how. Nothing is outlined, the green zones and the possible speed rest, and there is no *Show me*. A mistake is still explained, but not what to do.
+- **Help** stands where *Show me* does. It counts for the step it is pressed in: the outlines, the green, what to reach and *Show me* (where the app has a scripted learner: with Realistic lines only in the two sail-setting exercises) come back until the next step.
+- The summary says *by yourself*, or in how many steps Help was used. In the list a star stands beside the tick of the best time: it comes only from a try without help.
+- It works the same on a phone, where Help stands in the step card and the bar keeps the step's controls.
+
+### 12.3 How it is made (`src/model/ownTry.ts`)
+
+- `own: { wind: [0.75, 1.25] }` on an exercise gives it one own try per number: the wind times that number, whole knots. Their ids are `tacking.own1` and `tacking.own2`; `exerciseDef` makes them from the exercise, so links, waypoints, the coach and the camera need nothing new.
+- **The mirror** runs along the wind (`axisDeg` where that is not right: First sail's runs from the boat to the buoy, the maestral's start names no wind). Heading, wind, autopilot angle, targets, wind timetable, the gennaker's side, the asked tack and compass course change sides. Ranges of wind angle, trim, heel and speed stay.
+- Two exercises start head to wind (*Getting out of irons*, *Setting the sails*): only their wind's strength changes, and the card says so.
+- Texts: `how` and `fix` are left out, because they name sides and settings for the first wind. The one goal that names a side has an `ownGoal`.
+- The scripted learners sail it too: those that turn by numbers get their turns mirrored.
+
+| Exercise | Wind times | Why not 0.75 and 1.25 |
+|---|---|---|
+| Gusts | 0.85, 1 | At 17 kn she heels too far with full sails, whatever the sheet does |
+| Too much wind | 0.9, 1.1 | At 28 kn the asked sail is still too much |
+| Weather helm | 0.9, 1.1 | In 16 kn she does not heel enough to pull at the wheel |
+| The afternoon maestral | 1 | Its wind is the time of day's own |
+
+### 12.4 Tests
+
+`tests/ownTry.test.ts`: every own try starts from the other side in its own wind, asks for the other tack, and is passed by its scripted learner without a mistake; no text names a side, in four languages; Help. `scripts/shots-m163.mjs` in group `m85`: what the card gives away before and after Help, the count, the star, the next try.
+
+### 12.5 Done when
+
+Every exercise under sail can be passed from both sides and in two wind strengths, each proved by a scripted run.
+
+### 12.6 Decided in the M163 PR (recommended; merging accepts it)
+
+1. A try with help leaves no mark in the list; the summary says how often Help was used.
+2. The harbour and dinghy exercises have no own try yet: the harbour has three levels instead.

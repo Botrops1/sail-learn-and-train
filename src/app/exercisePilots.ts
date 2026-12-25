@@ -2,7 +2,14 @@ import { wrap180 } from '../model/angles';
 import { area, marinaOf } from '../model/area';
 import type { ControlId } from '../model/controls';
 import { atBoard, type DinghyCommand } from '../model/dinghy';
-import { boatPoint, exerciseDef, twaSignedDeg, type ExerciseLevel } from '../model/exercises';
+import {
+  boatPoint,
+  circleFromBoat,
+  exerciseDef,
+  twaSignedDeg,
+  type ExerciseLevel,
+} from '../model/exercises';
+import { baseIdOf, isOwnTry } from '../model/ownTry';
 import { marinaGeometry } from '../model/marina';
 import type { RealisticAction, StationId } from '../model/realistic';
 import type { LineCode } from '../model/mooringLines';
@@ -25,7 +32,19 @@ export type Pilot = (s: AppState, t: number) => AppState;
 
 let recording: Action[] | null = null;
 /** Applies an action; while `pilotActions` records, an action the store accepts is kept (3.2). */
-const A = (s: AppState, a: Action): AppState => {
+let mirrored = false;
+/** M163: the same action seen in the mirror, for a pilot that turns by numbers. */
+function otherSide(a: Action): Action {
+  if (a.type === 'autopilot' && typeof a.command === 'object') {
+    return { ...a, command: { turnDeg: -a.command.turnDeg } };
+  }
+  if (a.type === 'setControls' && a.values.ctl_rudder !== undefined) {
+    return { ...a, values: { ...a.values, ctl_rudder: 0 - a.values.ctl_rudder } };
+  }
+  return a;
+}
+const A = (s: AppState, action: Action): AppState => {
+  const a = mirrored ? otherSide(action) : action;
   const next = reduce(s, a);
   if (recording && next !== s) recording.push(a);
   return next;
@@ -401,10 +420,10 @@ export function tackingPilot(): Pilot {
       case 1:
         return ctl(
           once(s, 'off', (x) => ap(x, 'off')),
-          { ctl_rudder: -25 },
+          { ctl_rudder: isOwnTry(s.exercise.id) ? -30 : -25 },
         );
       case 2:
-        return twaSignedDeg(s) > 35 ? ctl(s, { ctl_rudder: 0 }) : s;
+        return Math.abs(twaSignedDeg(s)) > 35 ? ctl(s, { ctl_rudder: 0 }) : s;
       case 3:
         return once(s, 'w', (x) => ap(ap(x, 'wind'), { turnDeg: -10 }));
       default:
@@ -464,9 +483,12 @@ function holdStepTwa(s: AppState): AppState {
   return holdTwa(s, (side * (check.twaDeg[0] + check.twaDeg[1])) / 2);
 }
 
+const targetOf = (s: AppState, id: string) =>
+  exerciseDef(s.exercise?.id ?? '')?.targets?.find((t) => t.id === id);
+
 /** M161: steers at the middle of the running exercise's circle target. */
 function steerAt(s: AppState, id: string): AppState {
-  const target = exerciseDef(s.exercise?.id ?? '')?.targets?.find((t) => t.id === id);
+  const target = targetOf(s, id);
   if (target?.shape !== 'circle') return s;
   const bearing =
     (Math.atan2(target.eastM - s.boat.eastM, target.northM - s.boat.northM) * 180) / Math.PI;
@@ -486,7 +508,7 @@ export function firstSailPilot(): Pilot {
       case 2:
         return sheet(steerAt(s, 'buoy'), 100);
       default: {
-        const away = Math.hypot(s.boat.eastM + 200, s.boat.northM);
+        const away = circleFromBoat(targetOf(s, 'buoy'), s.boat)?.distanceM ?? 0;
         return sheet(steerAt(s, 'buoy'), away > LET_GO_M ? PULLED_IN : 100);
       }
     }
@@ -642,13 +664,12 @@ export function gennakerDousePilot(): Pilot {
     }
   };
 }
-const GUSTS_EASE_ABOVE_KN = 16.5; // the GUST badge's threshold in this exercise (1.1 × 15 kn)
 /** The GUST badge shows above 1.1 × the mean wind: ease the main while it shows. */
 export function gustsPilot(): Pilot {
   return (s) => {
     switch (s.exercise?.step) {
       case 0:
-        return ctl(s, { ctl_mainsheet: s.wind.twsKn > GUSTS_EASE_ABOVE_KN ? 45 : 25 });
+        return ctl(s, { ctl_mainsheet: s.wind.twsKn > 1.1 * s.controls.ctl_wind_speed ? 45 : 25 });
       case 1:
         return ctl(s, { ctl_mainsheet: 35 });
       default:
@@ -724,6 +745,19 @@ export function buraPilot(): Pilot {
     }
   };
 }
+/** The pilots that turn by numbers written for the wind from starboard: an own try mirrors them. */
+const TURNS_BY_NUMBERS: ReadonlySet<string> = new Set([
+  'points-of-sail',
+  'tacking',
+  'irons',
+  'gybing',
+  'wind-shift',
+  'gennaker-rig',
+  'gennaker-gybe',
+  'gennaker-douse',
+  'set-sails',
+  'furl-sails',
+]);
 export function setSailsPilot(): Pilot {
   const once = onceMaker();
   return (s) => {
@@ -897,6 +931,20 @@ export function furlSailsRealisticPilot(): Pilot {
  * (M82) Setting and Furling the sails also in Realistic ropes.
  */
 export function pilotFor(id: string, level: ExerciseLevel, ropes: RopesMode): Pilot | null {
+  if (!isOwnTry(id)) return listedPilot(id, level, ropes);
+  const pilot = listedPilot(baseIdOf(id), level, ropes);
+  if (pilot === null || !TURNS_BY_NUMBERS.has(baseIdOf(id))) return pilot;
+  return (s, t) => {
+    mirrored = true;
+    try {
+      return pilot(s, t);
+    } finally {
+      mirrored = false;
+    }
+  };
+}
+
+function listedPilot(id: string, level: ExerciseLevel, ropes: RopesMode): Pilot | null {
   if (exerciseDef(id)?.group === 'dinghy') {
     // M118: the dinghy's four exercises run in Easy ropes only.
     if (ropes !== 'easy') return null;

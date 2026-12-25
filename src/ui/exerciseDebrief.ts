@@ -190,7 +190,7 @@ export function createDebrief(
           body.append(
             m?.what ?? entry.mistakeId,
             el('p', {}, [m?.why ?? '']),
-            el('p', {}, [m?.fix ?? '']),
+            ...(m?.fix ? [el('p', {}, [m.fix])] : []),
             el('p', { class: 'debrief-just-before' }, [
               row.causes.length > 0
                 ? t('debrief.justBefore')
