@@ -61,6 +61,7 @@ import { createWindIndicator } from '../ui/windIndicator';
 import { defaultDetail } from '../model/settings';
 import { createStore, MAX_STEP_S } from './store';
 import { teachingOn } from './teaching';
+import { roseShown } from './windRose';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
@@ -567,6 +568,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       }
     } else if (scene) {
       try {
+        const state = store.getState();
+        const roseOn = onConsole && teachingOn('rose', ropesMode);
+        scene.showWindRose(roseOn && roseShown(state), roseOn);
         scene.render(now);
         labels?.update(store.getState().settings.labels ? scene.labelPoints() : []);
       } catch (error) {

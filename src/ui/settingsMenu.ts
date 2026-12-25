@@ -403,6 +403,19 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     el('p', { class: 'hint' }, [t('zones.settingHint')]),
   ]);
 
+  // M140: the ring of courses on the water, the same way.
+  const roseInput = el('input', { type: 'checkbox', id: 'rose-toggle' });
+  roseInput.addEventListener('change', () =>
+    setTeaching('rose', store.getState().settings.ropesMode, roseInput.checked),
+  );
+  const roseField = el('div', { class: 'field console-only' }, [
+    el('label', { class: 'toggle', for: 'rose-toggle' }, [
+      roseInput,
+      el('span', {}, [t('rose.setting')]),
+    ]),
+    el('p', { class: 'hint' }, [t('rose.settingHint')]),
+  ]);
+
   const timeBarInput = el('input', { type: 'checkbox', id: 'time-bar-toggle' });
   timeBarInput.addEventListener('change', () =>
     store.dispatch({ type: 'setTimeBar', timeBar: timeBarInput.checked }),
@@ -493,6 +506,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     clockInput.checked = settings.clock;
     miniMapInput.checked = settings.miniMap;
     zonesInput.checked = teachingOn('zones', settings.ropesMode);
+    roseInput.checked = teachingOn('rose', settings.ropesMode);
   };
   store.subscribe(sync);
   onTeachingChange(() => sync());
@@ -506,6 +520,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     ...(hasFeature('gennaker') ? [gennakerField] : []),
     labelsField,
     zonesField,
+    roseField,
     timeBarField,
     clockField,
     miniMapField,

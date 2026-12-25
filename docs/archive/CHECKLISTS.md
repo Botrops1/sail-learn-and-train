@@ -1398,3 +1398,9 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] A green stretch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — the bar of the Mainsheet has a green stretch near the left. Drag into it: she goes faster and the sail stops flapping.
 - [ ] It moves: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=110&ws=14&hdg=0&ap=wind — with the wind from the side and behind, the green lies further to the right.
 - [ ] Realistic has none until you switch it on in Settings, "Show the best range": https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&ms=60&wd=60&ws=14
+
+#### M139: Trim in words
+
+- [ ] Speed and advice: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — above the panel it says how fast she goes of how fast she could, such as "5.9 of 8.1 kn", and what to do: "Mainsail: Flaps, pull in" with the key W beside it.
+- [ ] See it first: rest the mouse on the − of the Mainsheet: the bar shows where it would go and the speed that gives.
+- [ ] A lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the first step asks you to pull until the sail stops flapping, not for a number.

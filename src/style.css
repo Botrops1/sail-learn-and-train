@@ -493,7 +493,8 @@ html[data-layout='console'] .view[data-mini-map] .view-bottom {
   display: none;
 }
 
-.chip-menu [role='menuitemradio'] {
+.chip-menu [role='menuitemradio'],
+.chip-menu [role='menuitemcheckbox'] {
   display: block;
   width: 100%;
   min-height: var(--touch);
@@ -511,6 +512,21 @@ html[data-layout='console'] .view[data-mini-map] .view-bottom {
 .chip-menu [role='menuitemradio'][aria-checked='true'] {
   background: var(--accent);
   color: #ffffff;
+}
+
+/* A switch among the choices (M140): a tick, not a filled row. */
+.chip-menu [role='menuitemcheckbox'] {
+  border-top: 1px solid var(--line);
+}
+
+.chip-menu [role='menuitemcheckbox']::before {
+  content: '';
+  display: inline-block;
+  width: 1.4em;
+}
+
+.chip-menu [role='menuitemcheckbox'][aria-checked='true']::before {
+  content: '✓';
 }
 
 .chip-menu .hint {
@@ -1060,6 +1076,7 @@ html[data-layout='stacked'] .sheet[data-sheet='peek'] .quick-row {
 input[type='range']:focus-visible,
 .view-chip:focus-visible,
 .chip-menu [role='menuitemradio']:focus-visible,
+.chip-menu [role='menuitemcheckbox']:focus-visible,
 .chip-card-close:focus-visible,
 .card-close:focus-visible,
 .segment:focus-within,
