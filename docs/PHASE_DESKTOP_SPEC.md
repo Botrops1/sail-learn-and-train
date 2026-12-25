@@ -131,36 +131,56 @@ With the welcome card closed, a visitor in Trogir starts an exercise with three 
 
 ### 7.1 Files
 
-Add `src/model/trimZone.ts`, `tests/trimZone.test.ts`, `src/app/trimZones.ts` (when to work them out). Change `src/ui/consoleLines.ts`, `barDrag.ts`, `src/style.css`, settings, strings, PHYSICS_TRUTHS (7.4).
+- **Add** `src/model/trimZone.ts` (the search, pure), `src/app/trimZones.ts` (when it runs), `src/app/teaching.ts` (the switches), `src/ui/zoneMark.ts` (the green on a bar), `tests/trimZone.test.ts`, `scripts/shots-m138.mjs` (group `m121`).
+- **Change** `src/model/motion.ts` (`settling`: `steadyState` one round at a time; `from` starts it from a settled state nearby, `quick` stops it once she has settled closely enough; without them it works as before), `src/ui/consoleLines.ts`, `src/ui/stationCard.ts`, `src/ui/settingsMenu.ts`, `src/app/app.ts`, `src/style.css`, the four `ui.json`, PHYSICS_TRUTHS (PT-89).
 
 ### 7.2 The zone (`src/model/trimZone.ts`, pure)
 
 ```ts
-export interface TrimZone { from: number; to: number; best: number; bestKn: number }
-/** The range of one sheet, 0–100 %, that is good on this course, everything else as it is. */
-export function sheetZone(input: ZoneInput, sheet: 'ctl_mainsheet' | 'ctl_jib_sheet'): TrimZone | null;
-/** The speed she could make on this course with every sheet at its best. */
-export function possibleSpeed(input: ZoneInput): number;
+export interface TrimZone {
+  from: number; to: number; best: number; bestKn: number;
+  kind: 'good' | 'fastest' | 'any';
+}
+/** One sheet, everything else as it is. Yields after every round of settling. */
+export function* searchZone(input: ZoneInput, sheet: ZoneSheet): Generator<undefined, TrimZone | null>;
+/** The speed with both sheets at their best. */
+export function* searchPossibleKn(input: ZoneInput, main: TrimZone | null, jib: TrimZone | null): Generator<undefined, number>;
 ```
 
-- A setting is in the zone when the steady speed is at least 98 % of the best (**tunable**), the sail does not flap, and it is not stalled. Where no setting is free of stall, speed alone decides: in the model the jib is stalled at every setting from about 90° to 150°, and the main from about 135° (measured at 14 kn). There the row's words are "best speed", not "good".
-- The search uses `steadyState` with the present wind, course, reef, heel and gennaker: a coarse pass of 10 % steps, then 2 % steps round the best.
-- `null` (no green): sail furled, no wind, in the no-go zone, engine driving, tied up, aground, capsized.
-- Measured at 14 kn: best main sheet about 16 % at 45°, 24 % at 60°, 32 % at 75°, 44 % at 90°, 68 % at 110°, 96 % from 125°.
+- `good`: a setting belongs to the zone when its steady speed is at least 98 % of the best clean setting's (**tunable**), the sail neither flaps nor stalls, and she heels no more than `heel.overpoweredHeelDeg` (25°, PT-29 and PT-32). In a fresh wind the green so lies further out than the fastest setting.
+- `fastest`: every setting that does not flap stalls, so speed alone decides. In the model that is the jib from about 90° to 150° and the main from about 130° (measured at 14 kn).
+- `any`: the whole length of the sheet is as good (dead downwind, and the jib behind the mainsail). Nothing is drawn.
+- A zone is at least 5 % wide where the sail allows it, so that no press of − or + jumps over it.
+- The search uses `steadyState` with the present wind, course, waves, gennaker and, on the dinghy, seat and centreboard: steps of 10 % (5 % where the dinghy goes over at some of them), then 5 and 2 % round the best and at the ends. Each round of settling costs under 1 ms, a sheet's whole search about 50 ms, on the dinghy up to 200 ms. The dinghy settles from rest at every setting: near a capsize it matters where she starts.
+- `null` (no green): sail furled, no wind, in the no-go zone, or so much wind that she heels too far however the sheet stands (she needs less sail). The app asks for no zone while the engine drives, she is tied up, anchored, touching something or capsized, or below 2 kn of wind.
+- Measured at 14 kn, the main sheet: 12–17 % at 45°, 20–27 % at 60°, 28–37 % at 75°, 42–50 % at 90°, 65–75 % at 110°, from 83 % at 130°.
 
 ### 7.3 When and how it shows
 
-- `src/app/trimZones.ts` works it out when the true wind has changed by 1 kn or 3°, or a sail's area has changed; at most five times a second, one coarse step per frame, so no frame gets longer by more than 5 ms.
-- On the bar: a green stretch behind the knob, glass-green on the console colours, moving over 200 ms. The knob gets a green ring inside it. Colour is not the only sign: the zone has a line at both ends, and the row's `aria-label` ends with "best between 20 and 28 %".
-- Settings: "Show the best range" (`Easy` on, `Realistic` off). Exercises with a trim check hide it only when they say so in their data (`zones: false`).
+- `src/app/trimZones.ts` starts a search when the true wind has changed by 1 kn, the course to the wind by 3° or a sail's rope by 2 %; at most five a second. About a fifth of every frame goes into it, at most 3 ms: a slow machine gets its zones later, not longer frames.
+- On the bar: a green stretch, taller than the bar, with a line at both ends, moving over 200 ms (at once for reduced motion). The knob gets a green ring inside it. The row says it in words for a screen reader: "Best between 20 and 27 %."
+- In Realistic the station card has no bars: with the switch on, a thin one appears under the two sheets, with the green and a mark for the present setting.
+- Settings: "Show the best range", one choice for Easy (on) and one for Realistic (off), kept on the device.
 
 ### 7.4 Rule and tests
 
-A new rule in PHYSICS_TRUTHS, resting on the sources of the trim rules there: *a sheet inside its green zone does not flap, and it stalls only on a course where every setting stalls*. Test over 45°–180° in steps of 15°, both tacks, 6, 14 and 22 kn. Also: the zone moves out as she bears away; the dinghy has a zone for its main; `null` in every case of 7.2.
+PT-89 in PHYSICS_TRUTHS, resting on the sources of the trim rules there: *a sheet inside its green zone does not flap, and it stalls only on a course where every setting stalls*. Test over 45°–180° in steps of 15°, both tacks, 6, 14 and 22 kn. Also: the zone moves out as she bears away; the dinghy has a zone for its main; `null` in every case of 7.2.
 
 ### 7.5 Done when
 
-The green is drawn for the main and the jib on every course outside the no-go zone, moves while she turns, and the frame time stays as before.
+The green is drawn for the main and the jib on every course outside the no-go zone, except with the wind nearly behind (`any` in 7.2), moves while she turns, and the frame time stays as before.
+
+### 7.6 Browser checks (`scripts/shots-m138.mjs`, group `m121`, test clock)
+
+One page at 1440 × 900: the green shows on both sheets; dragging the main sheet into it rings the knob; after a turn away from the wind it has moved out; the switch in Settings takes it away. A second page in Realistic: no green until the switch is on. One scene, `zones`.
+
+### 7.7 Decided in the M138 PR (recommended; merging accepts it)
+
+1. The jib's green is judged beside the mainsail as it stands now: with a flapping main the jib's best range is another one than with a good main.
+2. Where every setting stalls, the green shows the fastest range. The strip still calls the sail "Stalled" there until M139 rewrites its words.
+3. No exercise hides the green: each of them teaches the sheets, and the green shows what "right" looks like.
+4. In gusty wind the green follows the wind as it is now, so it moves with the gusts.
+5. The green keeps her under 25° of heel, although she would be a little faster beyond it: in 20 kn at 60° from the wind 36 to 38 % (8.8 kn, 25°) instead of 22 to 33 % (9.0 kn, 32°).
 
 ## 8. M139: Trim in words
 
@@ -168,7 +188,7 @@ The green is drawn for the main and the jib on every course outside the no-go zo
 
 ### 8.1 Speed against possible speed
 
-The sails strip shows "5.9 of 8.2 kn" (`trim.speedOf`), from `possibleSpeed`; the second number appears only when the zones do. It speaks of the settled speed: while she speeds up after a pull, the words are "speeding up".
+The sails strip shows "5.9 of 8.2 kn" (`trim.speedOf`), from `possibleSpeed`; the second number appears only when the zones do. It speaks of the settled speed: while she speeds up after a pull, the words are "speeding up". From the M138 review: `possibleSpeed` knows nothing of torn sails, and a change of the waves alone starts no new search; both matter from here on, when the number shows.
 
 ### 8.2 Advice
 

@@ -1,4 +1,5 @@
 import { capsized, type AppState, type Store } from '../app/store';
+import type { TrimZones } from '../app/trimZones';
 import { boat, hasFeature, type BoatData } from '../model/boat';
 import { SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
@@ -10,6 +11,7 @@ import { controlView } from './ropeControls';
 import { alertsFor, walkText } from './realisticPanel';
 import { ropeCss } from './ropeColours';
 import { createStationCard, type StationCard } from './stationCard';
+import { createZoneMark, zoneText } from './zoneMark';
 import { shortLineName } from './stationSay';
 import { setText, stepButton } from './stepper';
 
@@ -160,11 +162,11 @@ interface Shared {
 
 const shared = new WeakMap<Store, Shared>();
 
-function sharedFor(store: Store, openEntry: (id: string) => void): Shared {
+function sharedFor(store: Store, openEntry: (id: string) => void, zones: TrimZones | null): Shared {
   let found = shared.get(store);
   if (found) return found;
   const next: Shared = {
-    card: createStationCard(store, openEntry),
+    card: createStationCard(store, openEntry, zones),
     hosts: {},
     lastSide: 'port',
     tab: 'port',
@@ -219,7 +221,13 @@ export function ropeOnSide(entry: PanelEntry, side: Side, data: BoatData = boat)
   );
 }
 
-function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolean): Row {
+function createRow(
+  store: Store,
+  entry: PanelEntry,
+  side: Side,
+  twoSided: boolean,
+  zones: TrimZones | null,
+): Row {
   const id = entry.controlId as ControlId;
   const rope = ropeOnSide(entry, side);
   const view = controlView(id);
@@ -262,7 +270,11 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
   const track = el('span', { class: 'console-line-track' }, [
     el('span', { class: 'console-line-fill' }),
   ]);
+  // The green zone of a sheet (M138), behind the bar, and the same in words.
+  const zone = createZoneMark(zones, id);
+  const zoneWords = el('span', { class: 'visually-hidden' });
   const bar = el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [
+    zone.element,
     track,
     el('span', { class: 'console-line-knob' }),
   ]);
@@ -274,7 +286,14 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
       'data-control': id,
       'data-target': `control:${id}`,
     },
-    [ropeTick(rope), name, value, el('span', { class: 'console-line-steps' }, [less, more]), bar],
+    [
+      ropeTick(rope),
+      name,
+      value,
+      el('span', { class: 'console-line-steps' }, [less, more]),
+      bar,
+      zoneWords,
+    ],
   );
   // The Learn mode with Realistic ropes shows the values but moves nothing (6.3); a boat over
   // cannot be trimmed.
@@ -300,6 +319,8 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
     const now = state.controls[id];
     setText(value, `${Math.round(now)} %`);
     bar.style.setProperty('--at', barFraction(id, now).toFixed(3));
+    const green = zone.refresh(element, now);
+    setText(zoneWords, green ? zoneText(green) : '');
     const selected = entryFor(state.selection)?.key === entry.key;
     element.classList.toggle('is-selected', selected);
     name.setAttribute('aria-pressed', String(selected));
@@ -363,6 +384,7 @@ export function createConsoleLines(
   store: Store,
   side: Side,
   openEntry: (id: string) => void = () => undefined,
+  zones: TrimZones | null = null,
 ): HTMLElement {
   const tabs = el('div', { class: 'console-tabs', role: 'tablist' });
   const tabButtons = {
@@ -393,7 +415,9 @@ export function createConsoleLines(
     const keys = entries.map((entry) => entry.key).join(',');
     if (keys === rowKeys) return;
     rowKeys = keys;
-    rows = entries.map((entry) => createRow(store, entry, side, sidesOfEntry(entry).length > 1));
+    rows = entries.map((entry) =>
+      createRow(store, entry, side, sidesOfEntry(entry).length > 1, zones),
+    );
     list.replaceChildren(...rows.map((row) => row.element));
   };
 
@@ -431,7 +455,7 @@ export function createConsoleLines(
   const wanted = hasFeature('winches');
   let both: Shared | null = null;
   if (wanted) {
-    both = sharedFor(store, openEntry);
+    both = sharedFor(store, openEntry, zones);
     both.hosts[side] = station;
     if (both.lastSide === side) station.append(both.card.element);
   }
@@ -511,6 +535,7 @@ export function createConsoleLines(
   const again = () => refresh(store.getState());
   both?.listeners.add(again);
   store.subscribe(refresh);
+  zones?.onChange(again);
   refresh(store.getState());
 
   // Keep the selected row in view in a block that scrolls.

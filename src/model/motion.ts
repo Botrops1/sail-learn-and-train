@@ -464,6 +464,12 @@ export interface SteadyState {
   leewayDeg: number;
 }
 
+/** Rounds of `steadyState`: each halves what is left of the way to the settled speed and heel. */
+const STEADY_ROUNDS = 40;
+
+/** Settled for a search (`opts.quick`): the last round changed the speed and the heel by less than this. */
+const QUICK = { speedMps: 0.002, heelDeg: 0.02 } as const;
+
 /** M114: the step of the dinghy's heel walk, degrees. */
 const HEEL_WALK_STEP_DEG = 0.25;
 
@@ -479,18 +485,38 @@ export function steadyState(
   controls: Controls,
   headingDeg: number,
   data: BoatData = hanse508,
-  opts: {
-    heel?: boolean;
-    windDirDeg?: number;
-    twsKn?: number;
-    engineThrustN?: number;
-    trains?: readonly WaveTrain[];
-    /** M106: the gennaker's rigging; stowed when missing. */
-    gennaker?: GennakerSetup;
-    /** M114: the Training dinghy's seat, centreboard and outhaul (`side` defaults to the windward side). */
-    dinghy?: { sit: Sit; side?: 1 | -1; boardPct: number; outhaulPct: number };
-  } = {},
+  opts: SteadyOptions = {},
 ): SteadyState {
+  const rounds = settling(controls, headingDeg, data, opts);
+  for (;;) {
+    const round = rounds.next();
+    if (round.done) return round.value;
+  }
+}
+
+export interface SteadyOptions {
+  heel?: boolean;
+  windDirDeg?: number;
+  twsKn?: number;
+  engineThrustN?: number;
+  trains?: readonly WaveTrain[];
+  /** M106: the gennaker's rigging; stowed when missing. */
+  gennaker?: GennakerSetup;
+  /** M114: the Training dinghy's seat, centreboard and outhaul (`side` defaults to the windward side). */
+  dinghy?: { sit: Sit; side?: 1 | -1; boardPct: number; outhaulPct: number };
+  /** M138: a settled state nearby to start from. */
+  from?: { speedMps: number; heelDeg: number };
+  /** M138: stop as soon as she has settled closely enough for a search over many settings. */
+  quick?: boolean;
+}
+
+/** `steadyState` one round at a time, so that a search can be spread over frames (M138). */
+export function* settling(
+  controls: Controls,
+  headingDeg: number,
+  data: BoatData = hanse508,
+  opts: SteadyOptions = {},
+): Generator<undefined, SteadyState, undefined> {
   const dirDeg = opts.windDirDeg ?? controls.ctl_wind_dir;
   const twsKn = opts.twsKn ?? controls.ctl_wind_speed;
   const override =
@@ -500,12 +526,14 @@ export function steadyState(
   const dinghy = opts.dinghy;
   const mainPower = dinghy ? outhaulPower(dinghy.outhaulPct, data) : 1;
   const boardPct = dinghy?.boardPct;
-  let heelDeg = 0;
-  let speed = 0;
+  let heelDeg = opts.from?.heelDeg ?? 0;
+  let speed = opts.from?.speedMps ?? 0;
   let capsize: SteadyState['capsize'] = 'none';
   let lastSideN = 0;
   let wind = apparentWind(twsKn, twaDeg, speed, data);
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < STEADY_ROUNDS; i += 1) {
+    if (i > 0) yield;
+    const before = { speed, heelDeg };
     wind = apparentWind(twsKn, twaDeg, speed, data);
     const rig = initialRig(
       controls,
@@ -586,6 +614,12 @@ export function steadyState(
       else high = mid;
     }
     speed = 0.5 * speed + 0.5 * ((low + high) / 2);
+    if (
+      opts.quick &&
+      Math.abs(speed - before.speed) < QUICK.speedMps &&
+      Math.abs(heelDeg - before.heelDeg) < QUICK.heelDeg
+    )
+      break;
   }
   // M114: how far she slides sideways; the sails' side force against the board's grip and the hull's drag.
   let leewayDeg = 0;

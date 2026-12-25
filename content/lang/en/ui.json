@@ -1661,5 +1661,8 @@
   "capsize.boardUp": "The centreboard is up: push it down first",
   "capsize.boardDown": "Push the centreboard down",
   "capsize.hint": "Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side.",
-  "capsize.locked": "Right the boat first"
+  "capsize.locked": "Right the boat first",
+  "zones.setting": "Show the best range",
+  "zones.settingHint": "On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic.",
+  "zones.range": "Best between {from} and {to} %."
 }

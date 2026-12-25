@@ -1669,3 +1669,6 @@
 | capsize.boardDown | Push the centreboard down | Опустить шверт |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Держитесь за лодку. Отпустите грота-шкот, пока она не встала, потом залезайте через борт. |
 | capsize.locked | Right the boat first | Сначала поставьте лодку |
+| zones.setting | Show the best range | Показывать лучший диапазон |
+| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | На полосках двух шкотов зелёным показано, насколько потравить парус на этом курсе. Отдельно для простого и для реалистичного режима. |
+| zones.range | Best between {from} and {to} %. | Лучше всего от {from} до {to} %. |
