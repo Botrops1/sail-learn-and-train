@@ -96,7 +96,7 @@
     "done": "Das Boot segelt wieder. Rückwärts dreht das Ruder den Bug andersherum: Halten Sie das Steuerrad über und haben Sie Geduld.",
     "steps": {
       "ease-sheets": {
-        "goal": "Fieren Sie beide Schoten auf 40 % oder mehr.",
+        "goal": "Fieren Sie beide Schoten etwa halb aus oder weiter.",
         "how": "Stellen Sie {lines} „Großschot“ und „Fockschot“ auf etwa 60 %."
       },
       "wheel-over": {
@@ -177,7 +177,7 @@
     "summary": "Halten Sie das Boot durch drei Böen aufrecht, indem Sie die Großschot fieren.",
     "see": "Sie segeln am Anlieger bei 15 Knoten Wind mit Böen. Sie erkennen eine Bö auf dem Wasser an einem dunkleren Fleck, der auf Sie zukommt.",
     "happening": "In einer Bö ist der Wind für einige Sekunden stärker: Die Segel drücken härter, das Boot krängt mehr und will in den Wind drehen (Luvgierigkeit). Fieren der Großschot lässt den zusätzlichen Wind aus dem Segel.",
-    "action": "Wenn eine Bö kommt, fieren Sie die Großschot um etwa 20 %; wenn sie durch ist, holen Sie wieder dicht.",
+    "action": "Wenn eine Bö kommt, fieren Sie die Großschot, bis sich das Boot wieder aufrichtet; wenn sie durch ist, holen Sie wieder dicht.",
     "mistake": "Die Großschot in einer Bö dicht halten: Das Boot krängt über 25°, wird langsamer und kann von selbst in den Wind drehen (aufschießen).",
     "done": "Großschot fieren in der Bö hält das Boot aufrecht und steuerbar. Der dunkle Fleck auf dem Wasser warnt Sie einige Sekunden, bevor die Bö da ist.",
     "steps": {
@@ -245,16 +245,16 @@
     "summary": "Bei 22 Knoten rollen Sie einen Teil der Fock und des Großsegels ein, bis das Boot aufrecht segelt.",
     "see": "22 Knoten Wind am Anlieger. Das Großsegel ist gefiert, bis es killt, um das Boot aufrecht zu halten; es krängt etwa 20°.",
     "happening": "Mit vollen Segeln krängt das Boot bei diesem Wind zu stark. Auf diesem Boot rollen sich beide Segel auf (die Fock um das Vorstag, das Großsegel in den Mast), deshalb dauert es eine Minute, sie kleiner zu machen, und niemand muss an Deck.",
-    "action": "Fieren Sie die Fockschot und rollen Sie die Fock auf etwa 40 % ein; rollen Sie das Großsegel auf etwa 60 % ein; holen Sie dann die Großschot dicht, bis das Segel arbeitet.",
+    "action": "Fieren Sie die Fockschot und rollen Sie die Fock auf deutlich weniger als die Hälfte ein; rollen Sie das Großsegel auf etwas mehr als die Hälfte ein; holen Sie dann die Großschot dicht, bis das Segel arbeitet.",
     "mistake": "Die Fock einrollen, während ihre Schot noch dicht ist: Die Fock rollt sich nicht ein. Und Segel, die bei starkem Wind im Killen stehen gelassen werden, verschleißen schnell.",
     "done": "Mit kleineren Segeln krängt das Boot weniger und segelt fast genauso schnell. Rollen Sie früh ein, bevor der Wind zunimmt.",
     "steps": {
       "jib-in": {
-        "goal": "Rollen Sie die Fock auf 45 % oder weniger ein: Fieren Sie vorher ihre Schot.",
+        "goal": "Rollen Sie die Fock auf deutlich weniger als die Hälfte ein: Fieren Sie vorher ihre Schot.",
         "how": "Stellen Sie {lines} die „Fockschot“ auf 100 %, dann „Fock ausrollen“ auf 40 %. Stellen Sie die „Fockschot“ dann auf etwa 75 %, damit die Fock nicht mehr killt. Bei dichter Schot hört die Fock auf zu rollen."
       },
       "main-in": {
-        "goal": "Rollen Sie das Großsegel auf 50 bis 65 % ein.",
+        "goal": "Rollen Sie das Großsegel auf etwas mehr als die Hälfte ein.",
         "how": "Stellen Sie {lines} „Großsegel ausrollen“ auf 60 %."
       },
       "settle": {
@@ -297,7 +297,7 @@
         "how": "Der Motor läuft auf langsam voraus, und der Autopilot hält den Kurs. Noch ist nichts zu tun: Beobachten Sie den Windwinkel in der Leiste."
       },
       "main-out": {
-        "goal": "Rollen Sie das Großsegel aus (90 % oder mehr), während der Bug in den Wind zeigt.",
+        "goal": "Rollen Sie das Großsegel ganz aus, während der Bug in den Wind zeigt.",
         "how": "Gehen Sie an die Steuerbordstation. Öffnen Sie die linke Klemme „Main furling“ (die Leine, die das Segel einrollt), damit sie auslaufen kann. Legen Sie die rechte Leine „Main furling“ auf die Winsch: drei Windungen, in den Selbstholer, dann halten Sie die Winschtaste. Lassen Sie los, wenn das Großsegel draußen ist."
       },
       "bear-away": {
@@ -354,7 +354,7 @@
         "how": "Tippen Sie {engine} auf „Start“. Lassen Sie den Hebel in der Mitte (Neutral)."
       },
       "jib-in": {
-        "goal": "Rollen Sie die Fock ganz ein (5 % oder weniger).",
+        "goal": "Rollen Sie die Fock ganz ein.",
         "how": "An der Steuerbordstation öffnen Sie die Klemme der Genoaschot, damit die Schot auslaufen kann. An der Backbordstation legen Sie JIB ROLL auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis die Fock eingerollt ist."
       },
       "head-to-wind": {
@@ -362,7 +362,7 @@
         "how": "Stellen Sie {engine} den Gashebel auf langsam voraus (etwa 30 %). Stellen Sie {steering} den Autopiloten auf „Kurs“ und tippen Sie sechsmal auf +10 (je 10° nach Steuerbord)."
       },
       "main-in": {
-        "goal": "Rollen Sie das Großsegel in den Mast (5 % oder weniger), mit dem Bug im Wind.",
+        "goal": "Rollen Sie das Großsegel ganz in den Mast, mit dem Bug im Wind.",
         "how": "Nehmen Sie JIB ROLL von der Backbordwinsch und öffnen Sie dort die Klemme des Groß-Unterliekstreckers. An der Steuerbordstation öffnen Sie die rechte Klemme „Main furling“ (die Leine, die das Segel ausrollt), legen die linke Leine „Main furling“ auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis das Großsegel eingerollt ist."
       }
     },
@@ -783,7 +783,7 @@
     "summary": "Im leichten Mittagswind segeln und die Segel einrollen, während der Maestral auffrischt, bevor er stark wird.",
     "see": "Ein Sommertag, 12:20 Uhr: etwa 12 Knoten aus Nordwest und volle Segel auf Halbwind (der Wind von der Seite). In der Adria wird der Wind im Sommer jeden Nachmittag stärker.",
     "happening": "Der Maestral ist ein Seewind: das Land erwärmt sich schneller als das Meer, und Luft vom Meer strömt unter der warmen Luft nach, die über dem Land aufsteigt. Er kommt am späten Vormittag auf, ist gegen zwei Uhr am stärksten und stirbt bei Sonnenuntergang. Heute erreicht er 20 Knoten.",
-    "action": "Die Windgeschwindigkeit beobachten. Bei 15 Knoten die Fock auf etwa 40 % einrollen (zuerst die Schot fieren), dann das Großsegel auf etwa 60 % einrollen. Bis halb zwei weitersegeln.",
+    "action": "Die Windgeschwindigkeit beobachten. Bei 15 Knoten die Fock auf deutlich weniger als die Hälfte einrollen (zuerst die Schot fieren), dann das Großsegel auf etwas mehr als die Hälfte einrollen. Bis halb zwei weitersegeln.",
     "mistake": "Warten, bis das Boot zu weit krängt: Segel einrollen ist bei starkem Wind mühsamer und langsamer. Segel früh verkleinern.",
     "done": "Sie haben die Segel verkleinert, bevor der Maestral am stärksten war. In der Adria den Nachmittag einplanen: um zwei ist der Wind stärker als am Mittag.",
     "steps": {
@@ -792,11 +792,11 @@
         "how": "Noch nichts zu tun: in diesem Schritt läuft die Zeit 16-mal schneller. Beobachten Sie TWS (die wahre Windgeschwindigkeit) in den Zahlen oben. Pause funktioniert wie gewohnt."
       },
       "jib-in": {
-        "goal": "Die Fock auf 45 % oder weniger einrollen: zuerst die Schot fieren.",
+        "goal": "Die Fock auf deutlich weniger als die Hälfte einrollen: zuerst die Schot fieren.",
         "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 40 %."
       },
       "main-in": {
-        "goal": "Das Großsegel auf 50 bis 65 % einrollen.",
+        "goal": "Das Großsegel auf etwas mehr als die Hälfte einrollen.",
         "how": "{lines} die Fockschot auf etwa 75 % stellen, damit die Fock nicht mehr killt, dann Großsegel ausrollen auf 60 % stellen."
       },
       "peak": {
@@ -835,11 +835,11 @@
     "done": "Die Segel waren klein, bevor der Wind kam, deshalb blieb das Boot in den Böen aufrecht. Wenn eine Bora wahrscheinlich ist, Segel in der Ruhe davor verkleinern.",
     "steps": {
       "jib-away": {
-        "goal": "Die Fock auf 25 % oder weniger einrollen, bevor die Bora ankommt.",
+        "goal": "Die Fock wegrollen, bevor die Bora ankommt.",
         "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 0 %."
       },
       "main-small": {
-        "goal": "Das Großsegel auf 30 bis 55 % einrollen.",
+        "goal": "Das Großsegel auf etwas weniger als die Hälfte einrollen.",
         "how": "{lines} Großsegel ausrollen auf 45 % stellen."
       },
       "three-gusts": {

@@ -1664,5 +1664,20 @@
   "capsize.locked": "Erst das Boot aufrichten",
   "zones.setting": "Besten Bereich zeigen",
   "zones.settingHint": "Auf den Balken der beiden Schoten zeigt Grün, wie weit das Segel auf diesem Kurs offen stehen soll. Eine Einstellung für Einfach, eine für Realistisch.",
-  "zones.range": "Am besten zwischen {from} und {to} %."
+  "zones.range": "Am besten zwischen {from} und {to} %.",
+  "trim.speedOf": "{now} von {possible} kn",
+  "trim.speedingUp": "wird schneller",
+  "trim.speedHint": "Ihre Geschwindigkeit jetzt und die, die sie mit beiden Segeln in bester Stellung erreichen könnte.",
+  "trim.now.flaps": "Killt",
+  "trim.now.loose": "Zu lose",
+  "trim.now.tight": "Zu dicht",
+  "trim.advice.flaps": "Killt, dichter holen",
+  "trim.advice.loose": "Zu lose, dichter holen",
+  "trim.advice.tight": "Zu dicht, fieren",
+  "trim.advice.noGo": "Killt, vom Wind wegdrehen",
+  "trim.advice.heels": "Zu viel Lage, fieren",
+  "trim.ahead": "→ {kn} kn",
+  "zones.learned": "Sie finden den grünen Bereich allein. Ausblenden?",
+  "zones.hide": "Ausblenden",
+  "zones.keep": "Behalten"
 }

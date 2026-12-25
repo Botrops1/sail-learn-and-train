@@ -49,6 +49,26 @@ export function setTeaching(id: TeachingId, ropes: RopesMode, on: boolean): void
   for (const listener of listeners) listener();
 }
 
+const GOOD_TRIMS_KEY = 'sail-learn.goodTrims';
+
+/** How often a learner has brought a sheet into the green (M139); after the offer to hide it: null. */
+export function goodTrims(): number | null {
+  try {
+    const kept = storage()?.getItem(GOOD_TRIMS_KEY) ?? '0';
+    return kept === 'offered' ? null : Number.parseInt(kept, 10) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setGoodTrims(count: number | null): void {
+  try {
+    storage()?.setItem(GOOD_TRIMS_KEY, count === null ? 'offered' : String(count));
+  } catch {
+    // Blocked storage: nothing to count, so the offer never comes.
+  }
+}
+
 /** Called after every change of a switch. */
 export function onTeachingChange(listener: () => void): void {
   listeners.add(listener);

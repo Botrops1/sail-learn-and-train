@@ -1664,5 +1664,20 @@
   "capsize.locked": "Rett opp båten først",
   "zones.setting": "Vis det beste området",
   "zones.settingHint": "På linjene til de to skjøtene viser grønt hvor langt seilet skal slippes ut på denne kursen. Ett valg for Enkel, ett for Realistisk.",
-  "zones.range": "Best mellom {from} og {to} %."
+  "zones.range": "Best mellom {from} og {to} %.",
+  "trim.speedOf": "{now} av {possible} kn",
+  "trim.speedingUp": "øker farten",
+  "trim.speedHint": "Farten nå, og farten hun kunne hatt med begge seil på sitt beste.",
+  "trim.now.flaps": "Slår",
+  "trim.now.loose": "For løst",
+  "trim.now.tight": "For stramt",
+  "trim.advice.flaps": "Slår, hal inn",
+  "trim.advice.loose": "For løst, hal inn",
+  "trim.advice.tight": "For stramt, fire",
+  "trim.advice.noGo": "Slår, sving bort fra vinden",
+  "trim.advice.heels": "Krenger for mye, fire",
+  "trim.ahead": "→ {kn} kn",
+  "zones.learned": "Du finner det grønne på egen hånd. Skjule det?",
+  "zones.hide": "Skjul",
+  "zones.keep": "Behold"
 }

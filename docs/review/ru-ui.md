@@ -1672,3 +1672,18 @@
 | zones.setting | Show the best range | Показывать лучший диапазон |
 | zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | На полосках двух шкотов зелёным показано, насколько потравить парус на этом курсе. Отдельно для простого и для реалистичного режима. |
 | zones.range | Best between {from} and {to} %. | Лучше всего от {from} до {to} %. |
+| trim.speedOf | {now} of {possible} kn | {now} из {possible} уз |
+| trim.speedingUp | speeding up | разгоняется |
+| trim.speedHint | Her speed now, and the speed she could make with both sails at their best. | Скорость сейчас и скорость, возможная при лучшем положении обоих парусов. |
+| trim.now.flaps | Flaps | Полощет |
+| trim.now.loose | Too loose | Слабо выбран |
+| trim.now.tight | Too tight | Туго выбран |
+| trim.advice.flaps | Flaps, pull in | Полощет, выбрать |
+| trim.advice.loose | Too loose, pull in | Слабо выбран, выбрать |
+| trim.advice.tight | Too tight, ease | Туго выбран, потравить |
+| trim.advice.noGo | Flaps, turn away from the wind | Полощет, увалиться |
+| trim.advice.heels | Heels too far, ease | Большой крен, потравить |
+| trim.ahead | → {kn} kn | → {kn} уз |
+| zones.learned | You find the green on your own. Hide it? | Вы сами находите зелёный диапазон. Скрыть его? |
+| zones.hide | Hide | Скрыть |
+| zones.keep | Keep | Оставить |

@@ -1,4 +1,5 @@
 import type { AppState, Store } from '../app/store';
+import { NO_ZONES, type Zones } from '../app/trimZones';
 import { boat, hasFeature } from '../model/boat';
 import { exerciseDef } from '../model/exercises';
 import { gennakerTrimState } from '../model/gennaker';
@@ -7,6 +8,7 @@ import { el } from './dom';
 import { t, type StringKey } from './i18n';
 import { controlView, createControl } from './ropeControls';
 import { setText } from './stepper';
+import { sheetNow } from './trimAdvice';
 
 const SAILS: { sail: SailName; partId: string }[] = [
   { sail: 'main', partId: 'sail_main' },
@@ -258,22 +260,51 @@ export interface SailStatus {
   partId: string;
   name: string;
   word: string;
+  /** The key that does what the word says, in Easy ropes. */
+  key?: string;
+  /** Another sail comes first: a strip with little room leaves this one out. */
+  waits?: boolean;
   tone: 'ok' | 'warn' | 'muted';
 }
 
-/** The sails the strip lists now: the boat's trim rows, and the gennaker while it flies. */
-export function sailsStatus(state: AppState): SailStatus[] {
+/** The keys of the sheets (see `KEY_CAPS` in consoleLines.ts): pull in, let out. */
+const SHEET_KEYS = { main: ['W', 'S'], jib: ['R', 'F'] } as const;
+
+/**
+ * The sails the strip lists now: the boat's trim rows, and the gennaker while it flies. Where a
+ * sheet has a best range, the words say what to do (M139): one sheet at a time, the mainsail's first.
+ */
+export function sailsStatus(state: AppState, zones: Zones = NO_ZONES): SailStatus[] {
   const { awaDeg } = state.rig.wind;
+  let told = false;
   const out: SailStatus[] = sailsOfBoat().map(({ sail, partId }) => {
     const trim = sailTrim(sail, state.rig, awaDeg);
     const torn = isTorn(state.sailDamage, sail);
     const label: TrimState | 'torn' = torn && trim.state !== 'furled' ? 'torn' : trim.state;
     const family = tone(label);
+    const name = t(`trim.${sail}`);
+    const now = torn ? null : sheetNow(state, zones, sail);
+    if (now === 'good') return { sail, partId, name, word: t('trim.state.good'), tone: 'ok' };
+    if (now !== null) {
+      const first = !told;
+      told = true;
+      const plain = now === 'noGo' || now === 'heels' ? 'flaps' : now;
+      const word = t(first ? `trim.advice.${now}` : `trim.now.${plain}`);
+      const keyed = first && now !== 'noGo' && state.settings.ropesMode === 'easy';
+      return {
+        sail,
+        partId,
+        name,
+        word,
+        ...(keyed ? { key: SHEET_KEYS[sail][now === 'tight' || now === 'heels' ? 1 : 0] } : {}),
+        tone: 'warn',
+      };
+    }
     return {
       sail,
       partId,
-      name: t(`trim.${sail}`),
-      word: t(`trim.state.${label}`),
+      name,
+      word: label === 'luffing' ? t('trim.now.flaps') : t(`trim.state.${label}`),
       tone: family === 'good' ? 'ok' : family === 'idle' ? 'muted' : 'warn',
     };
   });
@@ -292,5 +323,7 @@ export function sailsStatus(state: AppState): SailStatus[] {
             : 'warn',
     });
   }
-  return out;
+  const advised = out.findIndex((entry) => entry.key !== undefined || entry.tone === 'warn');
+  if (advised < 0) return out;
+  return out.map((entry, i) => (i === advised ? entry : { ...entry, waits: true }));
 }

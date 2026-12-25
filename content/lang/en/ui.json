@@ -1664,5 +1664,20 @@
   "capsize.locked": "Right the boat first",
   "zones.setting": "Show the best range",
   "zones.settingHint": "On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic.",
-  "zones.range": "Best between {from} and {to} %."
+  "zones.range": "Best between {from} and {to} %.",
+  "trim.speedOf": "{now} of {possible} kn",
+  "trim.speedingUp": "speeding up",
+  "trim.speedHint": "Her speed now, and the speed she could make with both sails at their best.",
+  "trim.now.flaps": "Flaps",
+  "trim.now.loose": "Too loose",
+  "trim.now.tight": "Too tight",
+  "trim.advice.flaps": "Flaps, pull in",
+  "trim.advice.loose": "Too loose, pull in",
+  "trim.advice.tight": "Too tight, ease",
+  "trim.advice.noGo": "Flaps, turn away from the wind",
+  "trim.advice.heels": "Heels too far, ease",
+  "trim.ahead": "→ {kn} kn",
+  "zones.learned": "You find the green on your own. Hide it?",
+  "zones.hide": "Hide",
+  "zones.keep": "Keep"
 }

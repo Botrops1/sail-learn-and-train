@@ -151,8 +151,9 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 6. Issue #318: on the 820 px console in German the full name does not fit; the chip reads the
-  // controls alone, uncut, the aria label keeps the full name, and the camera chip keeps its width.
+  // 6. Issue #318: on the 820 px console in German the chip is never cut: it reads the full name
+  // while the sails strip leaves room (M139), else the controls alone; the aria label keeps the full
+  // name, and the camera chip keeps its width.
   {
     const { context, page } = await openPage(
       narrow,
@@ -175,8 +176,8 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
       };
     });
     check(
-      '6: narrow German console: the chip reads "Realistisch" uncut, the aria label has the full name',
-      fit.text === 'Realistisch' &&
+      '6: narrow German console: the chip names the controls uncut, the aria label has the full name',
+      ['Realistisch', 'Frei segeln · Realistisch'].includes(fit.text) &&
         !fit.cut &&
         fit.aria.includes('Frei segeln · Realistisch') &&
         !fit.cameraSquashed,

@@ -6,7 +6,7 @@ import type { GennakerSetup } from './gennaker';
 import { settling, type SteadyState } from './motion';
 import { pointOfSail } from './pointsOfSail';
 import { initialRig } from './sim';
-import { trimState, type SailName, type TrimState } from './trim';
+import { trimState, type SailDamage, type SailName, type TrimState } from './trim';
 import type { WaveTrain } from './waves';
 
 /**
@@ -40,6 +40,8 @@ export interface ZoneInput {
   gennaker?: GennakerSetup;
   trains?: readonly WaveTrain[];
   dinghy?: { sit: Sit; boardPct: number; outhaulPct: number };
+  /** Only when a sail is torn. */
+  damage?: SailDamage;
 }
 
 export interface TrimZone {
@@ -84,6 +86,7 @@ function settle(
     ...(input.trains ? { trains: input.trains } : {}),
     ...(input.gennaker ? { gennaker: input.gennaker } : {}),
     ...(input.dinghy ? { dinghy: input.dinghy } : {}),
+    ...(input.damage ? { damage: input.damage } : {}),
     quick: true,
     ...(near && !input.dinghy ? { from: near } : {}),
   });
@@ -287,6 +290,27 @@ export function* searchPossibleKn(
     }
   }
   return kn >= 0 ? kn : null;
+}
+
+/** The speed she settles at as she is trimmed now, kn; a round at a time, like the searches. */
+export function* searchSettledKn(
+  input: ZoneInput,
+  data: BoatData = boat,
+): Generator<undefined, number, undefined> {
+  const steady = yield* settle(input, input.controls, null, data);
+  return steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0;
+}
+
+/** The speed she settles at with one sheet at another setting, kn; 0 where she would go over. */
+export function speedWith(
+  input: ZoneInput,
+  sheet: ZoneSheet,
+  value: number,
+  data: BoatData = boat,
+): number {
+  return finish(
+    searchSettledKn({ ...input, controls: { ...input.controls, [sheet]: value } }, data),
+  );
 }
 
 /** Runs a search to its end at once (tests, and wherever a few hundred milliseconds do not matter). */
