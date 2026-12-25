@@ -143,6 +143,7 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(300);
     const closed = await look(page);
     await page.reload();
+    await page.getByTestId('close-up').waitFor({ state: 'attached' });
     await page.waitForTimeout(1500);
     const later = await look(page);
     await page.getByTestId('close-up-chip').click();
@@ -156,6 +157,7 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
 
     // No sail set and no berth near: nothing to show, and the choice stays as it is.
     await page.goto(page.url().replace(/([?&])(mf|jf|js)=[^&]*/g, '$1') + '&mf=0&jf=0&js=100');
+    await page.getByTestId('close-up').waitFor({ state: 'attached' });
     await page.waitForTimeout(1500);
     const empty = await page.getByTestId('close-up').isVisible();
     const dimmed = await page.getByTestId('close-up-chip').getAttribute('aria-disabled');
