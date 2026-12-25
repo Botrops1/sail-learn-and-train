@@ -5690,6 +5690,241 @@ html[data-layout='console'] .step-card {
   min-width: var(--touch);
 }
 
+/* Going back in time (M145, PHASE_PRACTISE_SPEC 8). */
+.rewind-open,
+.rewind-undo {
+  order: 3;
+  flex: 0 0 auto;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--console-block);
+  color: var(--console-text);
+  font: inherit;
+  font-size: var(--font-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rewind-open {
+  position: relative;
+  min-width: calc(var(--touch) + 10px);
+  padding: 0 16px 4px 4px;
+}
+
+.rewind-open svg,
+.rewind-undo svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.rewind-open::after {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  color: var(--console-muted);
+  content: attr(data-cap);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rewind-open[aria-expanded='true'] {
+  border-color: var(--console-accent);
+  background: var(--console-accent);
+  color: #06202f;
+}
+
+.rewind-open[aria-expanded='true']::after {
+  color: inherit;
+}
+
+.rewind-open[aria-disabled='true'] {
+  cursor: default;
+}
+
+.rewind-open[aria-disabled='true'] svg {
+  opacity: 0.4;
+}
+
+.rewind-undo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 230px;
+  padding: 4px 12px 4px 8px;
+  border-color: var(--console-need);
+  background: var(--console-need);
+  color: #221300;
+  line-height: 1.15;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.rewind-undo svg {
+  flex: 0 0 auto;
+}
+
+.rewind-open[hidden],
+.rewind-undo[hidden],
+.rewind[hidden] {
+  display: none;
+}
+
+.rewind {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--top-chips-bottom, 54px) + 8px);
+  right: calc(var(--console-right-w) + 8px);
+  left: calc(var(--top-chips-left, 260px) + 8px);
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: 1fr auto;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--console-edge);
+  border-radius: var(--console-radius);
+  background: rgb(10 24 38 / 0.92);
+  color: var(--console-text);
+  pointer-events: auto;
+}
+
+.rewind-words,
+.rewind-slider {
+  grid-column: 1 / -1;
+}
+
+.rewind-words {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--console-muted);
+  font-size: var(--font-small);
+}
+
+.rewind-title {
+  color: var(--console-text);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rewind-slider {
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.rewind-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--console-accent) var(--done, 100%),
+    rgb(150 190 220 / 0.3) var(--done, 100%)
+  );
+}
+
+.rewind-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--console-accent) var(--done, 100%),
+    rgb(150 190 220 / 0.3) var(--done, 100%)
+  );
+}
+
+.rewind-slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border: 2px solid #06202f;
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+
+.rewind-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #06202f;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rewind-hint {
+  align-self: center;
+  margin: 0;
+  color: var(--console-muted);
+  font-size: var(--font-small);
+}
+
+.rewind-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.rewind-buttons button {
+  flex: 1 0 auto;
+  min-height: var(--touch);
+  padding: 4px 16px;
+  white-space: nowrap;
+}
+
+.rewind-sail {
+  border: 0;
+  border-radius: 10px;
+  background: var(--console-accent);
+  color: #06202f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* A narrow middle (a Fold held open): one below the other. */
+@media (max-width: 1100px) {
+  .rewind {
+    grid-template-columns: 1fr;
+  }
+
+  .rewind-undo {
+    position: absolute;
+    top: calc(var(--touch) + 14px);
+  }
+}
+
+/* A low window: no words of help, so that it ends above the strip. */
+@media (max-height: 719px) {
+  .rewind {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 6px 12px 8px;
+  }
+
+  .rewind-hint {
+    display: none;
+  }
+
+  .rewind-buttons {
+    flex-wrap: nowrap;
+  }
+
+  .rewind-buttons button {
+    padding: 4px 8px;
+  }
+}
+
 /* The run as a picture (M164, PHASE_DESKTOP2_SPEC 13). */
 html[data-layout='console'] .console-drawer:has(.run-picture) {
   width: max(var(--console-right-w), min(700px, 52vw));

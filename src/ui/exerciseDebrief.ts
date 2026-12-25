@@ -179,6 +179,9 @@ export function createDebrief(
         case 'back':
           body.append(t('debrief.back', { n: entry.step + 1 }));
           break;
+        case 'rewind':
+          body.append(t('debrief.rewind', { s: Math.round(entry.backS) }));
+          break;
         case 'event':
           body.append(alertText(entry.entry));
           break;

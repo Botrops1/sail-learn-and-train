@@ -1265,6 +1265,7 @@
 | debrief.step | Step {n}: {goal} | Шаг {n}: {goal} |
 | debrief.finish | Finished | Закончено |
 | debrief.back | Went back to the start of step {n} | Вернулись к началу шага {n} |
+| debrief.rewind | Went back {s} s to try again | Вернулись на {s} с назад, чтобы попробовать ещё раз |
 | debrief.justBefore | Just before, you: | Незадолго до этого вы: |
 | debrief.noCause | You did nothing in the {s} seconds before: the wind or the boat's course did it. | За {s} с до этого вы ничего не делали: это сделали ветер или курс лодки. |
 | debrief.control | {name}: {from} → {to} % | {name}: {from} → {to} % |
@@ -1652,6 +1653,7 @@
 | keys.views | The views, in the order of the camera menu | Виды, в порядке меню камеры |
 | keys.map | Open the map, and back | Открыть карту и вернуться |
 | keys.closeUp | Open or close the close-up window | Открыть или закрыть крупный план |
+| keys.rewind | Go back in time, 10 seconds a press | Назад во времени, по 10 секунд за нажатие |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Рычаг двигателя: вперёд / назад, один шаг за нажатие (пока двигатель работает) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Носовое подруливающее влево / вправо (в марине или в бухте) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Кормовое подруливающее влево / вправо (в марине или в бухте) |
@@ -1807,3 +1809,19 @@
 | closeUp.way | {m} m from the stern to your berth | {m} м от кормы до вашего места |
 | closeUp.setting | Show the close-up window | Показывать крупный план |
 | closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Маленькая вторая картинка справа вверху: колдунчики при настройке парусов, ваше место сверху в гавани, якорь под водой, лебёдка, с которой вы работаете. Отдельный выбор для лёгкого и реалистичного режима; клавиша V. |
+| rewind.open | Go back in time | Вернуться назад во времени |
+| rewind.none | Nothing to go back to yet: sail for a few seconds first | Возвращаться пока некуда: сначала пройдите несколько секунд |
+| rewind.label | The last two minutes | Последние две минуты |
+| rewind.slider | Seconds back | Секунд назад |
+| rewind.back | {s} seconds back | {s} с назад |
+| rewind.now | Now | Сейчас |
+| rewind.from | {s} s ago | {s} с назад |
+| rewind.fromMin | 2 minutes ago | 2 минуты назад |
+| rewind.sail | Sail on from here | Плыть дальше отсюда |
+| rewind.cancel | Back to now | Вернуться к текущему моменту |
+| rewind.hint | Drag the dot back and look. Time stands still until you sail on. | Потяните точку назад и смотрите. Время стоит, пока вы не поплывёте дальше. |
+| rewind.before.gybe | {s} s before the accidental gybe | За {s} с до неуправляемого поворота фордевинд |
+| rewind.before.roundUp | {s} s before she turned into the wind by herself | За {s} с до самопроизвольного приведения к ветру |
+| rewind.before.capsized | {s} s before she capsized | За {s} с до опрокидывания |
+| rewind.before.contact | {s} s before the bump | За {s} с до столкновения |
+| rewind.before.exercise | {s} s before the mistake | За {s} с до ошибки |

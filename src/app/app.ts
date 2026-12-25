@@ -57,6 +57,7 @@ import { boat, boatId, hasFeature, isDinghy } from '../model/boat';
 import { startPlaceKey } from './areaStore';
 import { isTimeLapseScale } from '../model/timeScale';
 import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
+import { createRewindBar } from '../ui/rewindBar';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
 import { createExerciseBack } from '../ui/exerciseBack';
@@ -68,6 +69,7 @@ import { createStore, MAX_STEP_S } from './store';
 import { teachingOn } from './teaching';
 import { createSmoothPushes, pushesNow } from './pushes';
 import { roseShown } from './windRose';
+import { createRewind } from './rewind';
 import { createRunRecorder } from './runRecorder';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerciseRun';
@@ -341,6 +343,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The time widget joins the wrapper: on the console the wrapper stands centred at the top with
   // Attention beside or under it (owner, PR #311).
   const timeBar = createTimeBar(topRight, layout.view, store, layout);
+  // M145: the last two minutes, and sailing on from any moment of them.
+  const rewind = createRewind(store);
+  const rewindBar = createRewindBar(topRight, layout.view, store, layout, rewind);
   // M116: the capsize card sits above the step card.
   createCapsizeCard(top, store);
   createStepCard(top, store, layout, () => panel.showSection('exercises'));
@@ -352,7 +357,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   createKeyboard(store, keyHelp, {
     toggleConsole: () => consoleView.setShown(!consoleView.shown()),
     toggleCloseUp: () => closeUp?.toggle(),
-    pressPause: timeBar.press,
+    goBack: rewindBar.press,
+    pressPause: () => {
+      if (!rewindBar.sailOn()) timeBar.press();
+    },
     toggleMap: map
       ? () => {
           const onMap = store.getState().camera.preset === 'map';
@@ -585,8 +593,12 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     // An own try hides the green until Help (M163).
     const green = onConsole && teachingOn('zones', ropesMode) && !recipeHidden(store.getState());
     zones.frame(store.getState(), now, green);
-    recorder.frame(store.getState());
-    learned.frame(store.getState(), zones.now(), now, why.on());
+    rewindBar.frame();
+    // A moment that is only looked at is not sailed.
+    if (!rewind.browsing()) {
+      recorder.frame(store.getState());
+      learned.frame(store.getState(), zones.now(), now, why.on());
+    }
     const stepped = performance.now();
     if (map?.shown()) {
       why.set(false);

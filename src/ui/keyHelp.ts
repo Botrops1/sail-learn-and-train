@@ -27,6 +27,7 @@ const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
   [['1–7'], 'keys.views'],
   [['M'], 'keys.map'],
   [['V'], 'keys.closeUp'],
+  [['B'], 'keys.rewind'],
   [['C'], 'keys.console'],
   [['H', '?'], 'keys.help'],
 ];
@@ -39,6 +40,7 @@ const CONSOLE_KEYS: ReadonlySet<StringKey> = new Set<StringKey>([
   'keys.views',
   'keys.map',
   'keys.closeUp',
+  'keys.rewind',
   'keys.console',
 ]);
 

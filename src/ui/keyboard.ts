@@ -11,11 +11,12 @@ import { layoutModeFor } from './layoutMode';
 /**
  * Keys on a computer (M101, PHASE_FEEDBACK_SPEC 8): ← → steer, W / S the mainsheet, R / F the
  * jib sheet, P the autopilot, ↑ ↓ the engine lever (while the engine runs), H or ? the key list; on
- * the console also Space for Pause, T for Tack, M for the map, V for the close-up window, 1–7 for the views and C for the
+ * the console also Space for Pause, T for Tack, M for the map, V for the close-up window, B to go
+ * back in time, 1–7 for the views and C for the
  * controls away or back (PHASE_DESKTOP_SPEC 6.6). Every key does what a button already does; A, D,
  * J and L stay the thruster keys (`thrusterPanel.ts`).
  */
-export type KeyResult = Action | 'help' | 'console' | 'pause' | 'map' | 'closeUp' | null;
+export type KeyResult = Action | 'help' | 'console' | 'pause' | 'map' | 'closeUp' | 'rewind' | null;
 
 /** The views in the camera menu's order: 1 is the first (the console only; a phone's bar has 1–4). */
 const VIEW_KEY = /^(?:Digit|Numpad)([1-9])$/;
@@ -43,6 +44,7 @@ export function keyAction(
   if (onConsole && code === 'Space') return 'pause';
   if (onConsole && code === 'KeyM') return 'map';
   if (onConsole && code === 'KeyV') return 'closeUp';
+  if (onConsole && code === 'KeyB') return 'rewind';
   const view = onConsole ? VIEW_KEY.exec(code) : null;
   if (view) {
     const preset = CAMERA_PRESETS[Number(view[1]) - 1];
@@ -111,6 +113,7 @@ export function keyAction(
 export interface KeyTargets {
   toggleConsole(): void;
   toggleCloseUp(): void;
+  goBack(): void;
   /** Presses the time widget's button: Pause, Resume or Carry on, whichever it shows. */
   pressPause(): void;
   /** Opens the map, or goes back to the view it was opened from; null without the 3D view. */
@@ -118,7 +121,7 @@ export interface KeyTargets {
 }
 
 /** Keys that act once a press, however long they are held. */
-const ONCE = new Set(['KeyP', 'KeyT', 'KeyC', 'KeyM', 'KeyV', 'Space']);
+const ONCE = new Set(['KeyP', 'KeyT', 'KeyC', 'KeyM', 'KeyV', 'KeyB', 'Space']);
 
 /** What the browser itself presses with Space. */
 const PRESSED_BY_SPACE = 'button, a[href], summary, [role="button"], [role="tab"]';
@@ -186,6 +189,10 @@ export function createKeyboard(store: Store, help: KeyHelp, targets: KeyTargets)
     }
     if (result === 'closeUp') {
       targets.toggleCloseUp();
+      return;
+    }
+    if (result === 'rewind') {
+      targets.goBack();
       return;
     }
     if (result === 'pause') {

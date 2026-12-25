@@ -1428,3 +1428,10 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Close it with the × (or the key V) and load the page again: it stays closed until you open it with its button at the bottom right.
 - [ ] In harbour: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci — the window shows your berth (parking place) from above, with the metres from the stern (her back) to the quay.
 - [ ] In a lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=enter-berth — click Do it myself: the window helps you back into the berth.
+
+#### M144: Close-up of anchor and winch
+
+- [ ] The anchor holds: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=90&ws=15&pl=bay&pe=-1640&pn=0&hdg=90&mf=0&jf=0&an=34&ax=-1606,0&as=1 — the window at the top right shows the anchor under water, its point in the sand and the chain lying flat, and says that it holds.
+- [ ] It drags: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=0&ws=25&wm=gusty&pl=bay&pe=-1560&pn=-70&hdg=0&mf=0&jf=0&an=20&ax=-1560,-50 — too little chain in strong wind: the chain rises steeply from the anchor, and the anchor slides over the ground.
+- [ ] Let it down: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=90&ws=8&pl=bay&pe=-1640&pn=0&hdg=90&mf=0&jf=0&an=2 — the anchor hangs in the water, with the metres it still has to go. Open the harbour gear at the right edge and let the chain out: it comes down and lies on the bottom.
+- [ ] The winch (the drum a rope is wound round), Realistic ropes: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&hdg=0&ms=30&mf=100&js=30&wsb=a5.3.t&st=starboard&ap=wind — press V to open the window, then hold Winch in: the picture changes to the winch with the rope round it, and goes back to the sails 6 seconds after you let go.

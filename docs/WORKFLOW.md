@@ -87,18 +87,18 @@ The review before a PR picks its own model (Opus, medium, for milestones the spe
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M143) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M144) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
 Desktop, stage 2: practise until it sticks ([PHASE_PRACTISE_SPEC](PHASE_PRACTISE_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
 
-#### M144: Close-up of anchor and winch
+#### M145: Rewind
 
-- [ ] The anchor holds: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=90&ws=15&pl=bay&pe=-1640&pn=0&hdg=90&mf=0&jf=0&an=34&ax=-1606,0&as=1 — the window at the top right shows the anchor under water, its point in the sand and the chain lying flat, and says that it holds.
-- [ ] It drags: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=0&ws=25&wm=gusty&pl=bay&pe=-1560&pn=-70&hdg=0&mf=0&jf=0&an=20&ax=-1560,-50 — too little chain in strong wind: the chain rises steeply from the anchor, and the anchor slides over the ground.
-- [ ] Let it down: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=90&ws=8&pl=bay&pe=-1640&pn=0&hdg=90&mf=0&jf=0&an=2 — the anchor hangs in the water, with the metres it still has to go. Open the harbour gear at the right edge and let the chain out: it comes down and lies on the bottom.
-- [ ] The winch (the drum a rope is wound round), Realistic ropes: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&hdg=0&ms=30&mf=100&js=30&wsb=a5.3.t&st=starboard&ap=wind — press V to open the window, then hold Winch in: the picture changes to the winch with the rope round it, and goes back to the sails 6 seconds after you let go.
+- [ ] Go back: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — sail for half a minute, then click the arrow beside Pause (or press B). Time stands still and a bar shows the last seconds; drag its dot: the boat, the sails and the map show that moment. Click Back to now: nothing has changed.
+- [ ] Sail on from there: press B twice, change the Mainsheet, then press Space: she sails on from that moment with your change.
+- [ ] After a mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=-170&ws=14&hdg=0&ms=90&js=60&ap=off&rd=8&tx=4 — after some seconds the boom (the pole under the big sail) crashes across: an accidental gybe. Click the orange button "10 s before the accidental gybe", turn the wheel to the other side with the ← key, click Sail on from here: this time it does not happen.
+- [ ] In a lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — start it, sail some seconds, press B, then Sail on from here: the lesson goes on from there, and its summary at the end says that you went back.
 
 ### Checklists: desktop, part 2
 
