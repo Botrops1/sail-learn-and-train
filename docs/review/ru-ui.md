@@ -1603,6 +1603,7 @@
 | keys.tack | Tack or gybe (while the autopilot steers) | Поворот оверштаг или фордевинд (пока рулит автопилот) |
 | keys.views | The views, in the order of the camera menu | Виды, в порядке меню камеры |
 | keys.map | Open the map, and back | Открыть карту и вернуться |
+| keys.closeUp | Open or close the close-up window | Открыть или закрыть крупный план |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Рычаг двигателя: вперёд / назад, один шаг за нажатие (пока двигатель работает) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Носовое подруливающее влево / вправо (в марине или в бухте) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Кормовое подруливающее влево / вправо (в марине или в бухте) |
@@ -1705,7 +1706,7 @@
 | why.button | Why? | Почему? |
 | why.hint | Show what pushes her | Показать, что толкает лодку |
 | why.forward | Pulls her forward: {kg} kg | Тянет вперёд: {kg} кг |
-| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Сейчас паруса не тянут лодку вперёд. Увалитесь или настройте их и посмотрите снова. |
+| why.backPush | Pushes her back: {kg} kg | Толкает назад: {kg} кг |
 | why.sideways | Pushes her sideways: {kg} kg | Толкает вбок: {kg} кг |
 | why.keel | The keel holds against it: {kg} kg | Киль удерживает: {kg} кг |
 | why.how | The keel holds against the sideways push, so she goes forward. | Киль сопротивляется боковой силе, поэтому лодка идёт вперёд. |
@@ -1714,4 +1715,25 @@
 | why.try | Try it: ease the mainsheet and watch the orange arrow. | Попробуйте: потравите гика-шкот и следите за оранжевой стрелкой. |
 | why.slow | She is still too slow: the keel holds only once she moves faster. | Лодка идёт слишком медленно: киль держит только на большей скорости. |
 | why.behind | The wind is nearly behind her: hardly any sideways push. | Ветер почти с кормы: боковой силы почти нет. |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Сейчас паруса не тянут лодку вперёд. Увалитесь или настройте их и посмотрите снова. |
 | why.astern | She is moving backwards now. Sail forward, and look again. | Сейчас лодка идёт назад. Идите вперёд и посмотрите снова. |
+| closeUp.label | Close-up window | Крупный план |
+| closeUp.open | Open the close-up window | Открыть крупный план |
+| closeUp.close | Close the close-up window | Закрыть крупный план |
+| closeUp.swap | Change places with the view | Поменять местами с основным видом |
+| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Сейчас вблизи смотреть не на что: поставьте парус или подойдите к своему месту |
+| closeUp.jib | Jib telltales | Колдунчики стакселя |
+| closeUp.main | Main telltales | Колдунчики грота |
+| closeUp.berth | Your berth from above | Ваше место сверху |
+| closeUp.good | Both telltales stream straight back: good trim. | Оба колдунчика тянутся прямо назад: парус настроен хорошо. |
+| closeUp.edge | The near telltale lifts: still good, but no looser. | Ближний колдунчик приподнимается: пока хорошо, но больше не травите. |
+| closeUp.tight | A little too tight: ease until both telltales stream. | Чуть туго: потравите, пока оба колдунчика не потянутся назад. |
+| closeUp.lifting | The near telltale flutters up: pull the sheet in. | Ближний колдунчик взлетает вверх: выберите шкот. |
+| closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Колдунчик за парусом повис: потравите шкот. |
+| closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Ветер толкает сзади: колдунчики сейчас ничего не говорят. |
+| closeUp.blanketed | The mainsail takes the jib's wind now. | Грот сейчас закрывает стаксель от ветра. |
+| closeUp.torn | The sail is torn. Roll it away. | Парус порван. Скрутите его. |
+| closeUp.quay | {m} m from the stern to the quay | {m} м от кормы до причала |
+| closeUp.way | {m} m from the stern to your berth | {m} м от кормы до вашего места |
+| closeUp.setting | Show the close-up window | Показывать крупный план |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Маленькая вторая картинка справа вверху: колдунчики при настройке парусов, ваше место сверху в гавани. Отдельный выбор для лёгкого и реалистичного режима; клавиша V. |

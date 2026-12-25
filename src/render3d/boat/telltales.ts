@@ -50,6 +50,8 @@ export interface Telltales {
     damage: SailDamage,
     timeS: number,
   ): void;
+  /** Frees the close-up's own copies of the ribbons' materials. */
+  dispose(): void;
 }
 
 interface Ribbon {
@@ -380,6 +382,9 @@ export function buildTelltales(materials: BoatMaterials): Telltales {
     objects,
     update,
     throughCloth,
+    dispose() {
+      for (const kept of [near, behind]) for (const material of kept.values()) material.dispose();
+    },
     spot(sail) {
       const entry = sails.find((one) => one.sail === sail);
       return entry?.shown ? entry.spot : null;

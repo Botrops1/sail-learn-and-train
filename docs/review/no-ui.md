@@ -1603,6 +1603,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.tack | Tack or gybe (while the autopilot steers) | Slå eller jibbe (mens autopiloten styrer) |
 | keys.views | The views, in the order of the camera menu | Visningene, i samme rekkefølge som i kameramenyen |
 | keys.map | Open the map, and back | Åpne kartet, og tilbake |
+| keys.closeUp | Open or close the close-up window | Åpne eller lukk nærbildet |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Baugpropell til babord / styrbord (i marinaen eller i bukta) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Akterpropell til babord / styrbord (i marinaen eller i bukta) |
@@ -1705,7 +1706,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | why.button | Why? | Hvorfor? |
 | why.hint | Show what pushes her | Vis hva som skyver båten |
 | why.forward | Pulls her forward: {kg} kg | Drar den fremover: {kg} kg |
-| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Seilene drar ikke båten fremover nå. Fall av eller trim dem, og se en gang til. |
+| why.backPush | Pushes her back: {kg} kg | Skyver den bakover: {kg} kg |
 | why.sideways | Pushes her sideways: {kg} kg | Skyver den sidelengs: {kg} kg |
 | why.keel | The keel holds against it: {kg} kg | Kjølen holder imot: {kg} kg |
 | why.how | The keel holds against the sideways push, so she goes forward. | Kjølen holder imot det sidelengs trykket, derfor går båten fremover. |
@@ -1714,4 +1715,25 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | why.try | Try it: ease the mainsheet and watch the orange arrow. | Prøv: fir på storskjøtet og se på den oransje pilen. |
 | why.slow | She is still too slow: the keel holds only once she moves faster. | Båten går for sakte ennå: kjølen holder først når den går raskere. |
 | why.behind | The wind is nearly behind her: hardly any sideways push. | Vinden kommer nesten bakfra: nesten ikke noe sidelengs trykk. |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Seilene drar ikke båten fremover nå. Fall av eller trim dem, og se en gang til. |
 | why.astern | She is moving backwards now. Sail forward, and look again. | Båten går bakover nå. Seil fremover, og se en gang til. |
+| closeUp.label | Close-up window | Nærbilde |
+| closeUp.open | Open the close-up window | Åpne nærbildet |
+| closeUp.close | Close the close-up window | Lukk nærbildet |
+| closeUp.swap | Change places with the view | Bytt plass med hovedbildet |
+| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Ingenting å se på nært hold nå: sett et seil, eller gå nær båtplassen |
+| closeUp.jib | Jib telltales | Tråder på fokken |
+| closeUp.main | Main telltales | Tråder på storseilet |
+| closeUp.berth | Your berth from above | Båtplassen din ovenfra |
+| closeUp.good | Both telltales stream straight back: good trim. | Begge vindtrådene strømmer rett bakover: godt trimmet. |
+| closeUp.edge | The near telltale lifts: still good, but no looser. | Den nærmeste vindtråden løfter seg: fortsatt bra, men ikke slakk mer. |
+| closeUp.tight | A little too tight: ease until both telltales stream. | Litt for stramt: slakk til begge vindtrådene strømmer. |
+| closeUp.lifting | The near telltale flutters up: pull the sheet in. | Den nærmeste vindtråden blafrer opp: hal inn skjøtet. |
+| closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Vindtråden bak seilet henger ned: slakk skjøtet. |
+| closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Vinden skyver bakfra nå: vindtrådene sier ingenting. |
+| closeUp.blanketed | The mainsail takes the jib's wind now. | Storseilet tar vinden fra fokken nå. |
+| closeUp.torn | The sail is torn. Roll it away. | Seilet er revet. Rull det inn. |
+| closeUp.quay | {m} m from the stern to the quay | {m} m fra hekken til kaien |
+| closeUp.way | {m} m from the stern to your berth | {m} m fra hekken til båtplassen din |
+| closeUp.setting | Show the close-up window | Vis nærbildet |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn. Ett valg for Enkel, ett for Realistisk; tast V. |

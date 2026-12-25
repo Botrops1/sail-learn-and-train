@@ -1,0 +1,240 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  berthFrame,
+  closeUpWanted,
+  createCloseUpChooser,
+  sternInBerth,
+  telltaleLine,
+  type CloseUpSubject,
+} from '../src/app/closeUp';
+import { reduce, type AppState } from '../src/app/store';
+import { forgetTeaching, setTeaching } from '../src/app/teaching';
+import { parseUrlState } from '../src/app/urlState';
+import { boat } from '../src/model/boat';
+import { LANGUAGES } from '../src/model/languages';
+import type { SailGrid } from '../src/model/sailShape';
+import { sailTrim } from '../src/model/trim';
+import type { BoatMaterials } from '../src/render3d/boat/materials';
+import { buildTelltales } from '../src/render3d/boat/telltales';
+import { berthRoom } from '../src/render3d/closeUp';
+import { closeUpPlace } from '../src/ui/closeUpWindow';
+import { keyAction } from '../src/ui/keyboard';
+
+const at = (query: string): AppState => parseUrlState(`?sea=flat&hdg=0&${query}`);
+const sheets = (state: AppState, values: Record<string, number>): AppState =>
+  reduce(state, { type: 'setControls', values });
+const saw = (subject: CloseUpSubject | null) =>
+  subject?.kind === 'telltales' ? subject.sail : (subject?.kind ?? null);
+
+describe('M143: what the telltale line says', () => {
+  it('never contradicts the word on the sails strip or the ribbons in the picture', () => {
+    const said = new Set<string>();
+    for (const wd of [35, 45, 60, 80, 100, 130, 170]) {
+      for (let sheet = 0; sheet <= 100; sheet += 10) {
+        const state = at(`wd=${wd}&ws=12&ms=${sheet}&js=${sheet}`);
+        for (const sail of ['main', 'jib'] as const) {
+          const { state: word, telltales } = sailTrim(sail, state.rig, state.rig.wind.awaDeg);
+          const line = telltaleLine(state, sail);
+          const middle = telltales[1];
+          said.add(line);
+          const label = `${sail} wd=${wd} sheet=${sheet}: ${word}, ${line}`;
+          if (word === 'luffing' && middle) expect(line, label).toBe('lifting');
+          if (word === 'stalled' && middle) expect(['stalled', 'tight'], label).toContain(line);
+          if (line === 'good') {
+            expect(middle?.windward, label).toBe('streaming');
+            expect(middle?.leeward, label).toBe('streaming');
+          }
+          if (line === 'lifting' || line === 'edge')
+            expect(middle?.windward, label).toBe('lifting');
+          if (line === 'stalled') expect(middle?.leeward, label).toBe('stalled');
+        }
+      }
+    }
+    for (const line of ['good', 'lifting', 'stalled']) expect(said).toContain(line);
+  });
+
+  it('a torn sail says so', () => {
+    const state = { ...at('wd=60&ws=12'), sailDamage: { main: 1, jib: 0 } };
+    expect(telltaleLine(state, 'main')).toBe('torn');
+    expect(telltaleLine(state, 'jib')).not.toBe('torn');
+  });
+});
+
+describe('M143: what the close-up shows', () => {
+  it('starts with a badly trimmed sail and follows the sheet that was worked last', () => {
+    const chooser = createCloseUpChooser();
+    let state = at('wd=60&ws=14&ms=0&js=30');
+    expect(telltaleLine(state, 'jib')).toBe('good');
+    expect(saw(chooser.now(state))).toBe('main');
+    state = sheets(state, { ctl_jib_sheet: 35 });
+    expect(saw(chooser.now(state))).toBe('jib');
+    expect(saw(chooser.now(state))).toBe('jib');
+    state = sheets(state, { ctl_mainsheet: 10 });
+    expect(saw(chooser.now(state))).toBe('main');
+  });
+
+  it('a picked sail stays until a sheet moves', () => {
+    const chooser = createCloseUpChooser();
+    let state = at('wd=60&ws=14&ms=22&js=30');
+    chooser.now(state);
+    chooser.pick('main');
+    expect(saw(chooser.now(state))).toBe('main');
+    state = sheets(state, { ctl_jib_sheet: 40 });
+    expect(saw(chooser.now(state))).toBe('jib');
+  });
+
+  it('shows only a sail that is set, and nothing with none set at sea', () => {
+    const jibOnly = at('wd=60&ws=14&mf=0&ms=22');
+    const chooser = createCloseUpChooser();
+    chooser.pick('main');
+    expect(saw(chooser.now(jibOnly))).toBe('jib');
+    expect(createCloseUpChooser().now(at('wd=60&ws=14&mf=0&jf=0&js=100'))).toBeNull();
+  });
+
+  it('shows the berth in harbour near it, and not from far off or under sail', () => {
+    const moored = at('pl=marina&eng=1&mf=0&jf=0');
+    const berth = berthFrame(moored);
+    if (!berth) throw new Error('no berth');
+    const place = (outM: number, sailing = false): AppState => ({
+      ...(sailing ? at('pl=marina&wd=60&ws=10&mf=100&jf=100&js=30&eng=0') : moored),
+      boat: { ...moored.boat, eastM: berth.eastM, northM: berth.northM + outM },
+    });
+    const near = place(boat.hull.stemX);
+    expect(saw(createCloseUpChooser().now(near))).toBe('berth');
+    expect(createCloseUpChooser().now(place(300))).toBeNull();
+    expect(saw(createCloseUpChooser().now(place(boat.hull.stemX, true)))).not.toBe('berth');
+  });
+
+  it('measures from the stern to the quay, along the way out of the berth', () => {
+    const moored = at('pl=marina&eng=1&mf=0&jf=0');
+    const berth = berthFrame(moored);
+    if (!berth) throw new Error('no berth');
+    const h = (berth.headingDeg * Math.PI) / 180;
+    const from = (outM: number, acrossM: number): AppState => ({
+      ...moored,
+      boat: {
+        ...moored.boat,
+        headingDeg: berth.headingDeg,
+        eastM: berth.eastM + outM * Math.sin(h) + acrossM * Math.cos(h),
+        northM: berth.northM + outM * Math.cos(h) - acrossM * Math.sin(h),
+      },
+    });
+    const stern = sternInBerth(from(10, 0), berth);
+    const farther = sternInBerth(from(13, 2), berth);
+    expect(farther.outM - stern.outM).toBeCloseTo(3, 6);
+    expect(farther.acrossM - stern.acrossM).toBeCloseTo(2, 6);
+    // The picture always holds the quay, the berth and the whole boat.
+    const room = berthRoom(from(40, 12).boat, berth);
+    expect(room.outMin).toBeLessThan(0);
+    expect(room.outMax).toBeGreaterThan(40);
+    expect(room.acrossMin).toBeLessThanOrEqual(-berth.widthM / 2);
+    expect(room.acrossMax).toBeGreaterThan(12 + boat.dimensions.beam / 2);
+  });
+});
+
+describe('M143: when the window is open', () => {
+  afterEach(forgetTeaching);
+
+  it('by itself in Easy and in exercises; once chosen, the choice stays', () => {
+    forgetTeaching();
+    const easy = at('mode=easy');
+    const real = at('mode=realistic');
+    const exercise = at('mode=realistic&ex=tacking');
+    expect(exercise.exercise).not.toBeNull();
+    expect(closeUpWanted(easy)).toBe(true);
+    expect(closeUpWanted(real)).toBe(false);
+    expect(closeUpWanted({ ...real, exercise: exercise.exercise })).toBe(true);
+    setTeaching('closeUp', 'easy', false);
+    expect(closeUpWanted(easy)).toBe(false);
+    expect(closeUpWanted({ ...easy, exercise: exercise.exercise })).toBe(false);
+  });
+
+  it('V opens and closes it on a computer, not on a phone', () => {
+    const state = at('mode=easy');
+    expect(keyAction('KeyV', 'v', false, state, true)).toBe('closeUp');
+    expect(keyAction('KeyV', 'v', false, state, false)).toBeNull();
+  });
+});
+
+describe('M143: where the window stands', () => {
+  const view = { w: 1440, h: 660 };
+  const box = (left: number, top: number, right: number, bottom: number) => ({
+    left,
+    top,
+    right,
+    bottom,
+  });
+
+  it('at the top right, as wide as the picture needs and no wider', () => {
+    const place = closeUpPlace({ view, scale: 1, floor: 600, taken: [] });
+    expect(place).not.toBeNull();
+    expect(place?.top).toBe(8);
+    expect((place?.left ?? 0) + (place?.width ?? 0)).toBe(1432);
+  });
+
+  it('under the step card, over an open card at the bottom, and ignores what stands left of it', () => {
+    const step = box(950, 8, 1432, 162);
+    const drawer = box(1000, 470, 1432, 600);
+    const menu = box(8, 8, 257, 420);
+    const place = closeUpPlace({ view, scale: 1, floor: 600, taken: [step, drawer, menu] });
+    if (!place) throw new Error('no place');
+    expect(place.top).toBeGreaterThan(step.bottom);
+    expect(place.top + place.picture + 88).toBeLessThan(drawer.top);
+  });
+
+  it('nowhere when the column is full or the window low', () => {
+    expect(
+      closeUpPlace({ view, scale: 1, floor: 600, taken: [box(1000, 8, 1432, 560)] }),
+    ).toBeNull();
+    expect(closeUpPlace({ view: { w: 1152, h: 200 }, scale: 1, floor: 190, taken: [] })).toBeNull();
+  });
+});
+
+describe('M143: the ribbons sit on the faces the wind gives them', () => {
+  /** An upright sail along the boat, bulging `bulgeM` to starboard (a flapping sail: either way). */
+  const grid = (bulgeM: number): SailGrid => {
+    const [rows, columns] = [8, 8];
+    const points: SailGrid['points'] = [];
+    for (let i = 0; i <= rows; i += 1)
+      for (let j = 0; j <= columns; j += 1)
+        points.push([-j * 0.6, 2 + i * 2, bulgeM * Math.sin((Math.PI * j) / columns)]);
+    return { rows, columns, points } as SailGrid;
+  };
+
+  it('a sail that flaps to the wrong side still lifts the ribbon on the windward face', () => {
+    const material = () => new THREE.MeshBasicMaterial();
+    const telltales = buildTelltales({
+      telltalePort: material(),
+      telltaleStarboard: material(),
+      tear: material(),
+    } as unknown as BoatMaterials);
+    // Wind from starboard, the sheets out: both sails flap.
+    const state = at('wd=60&ws=12&ms=100&js=100');
+    expect(sailTrim('main', state.rig, state.rig.wind.awaDeg).state).toBe('luffing');
+    for (const bulge of [0.5, -0.5]) {
+      const draw = { shown: true, grid: grid(bulge) };
+      telltales.update(state.rig, state.rig.wind.awaDeg, draw, draw, { main: 0, jib: 0 }, 1);
+      expect(telltales.spot('main')?.leeSide, `bulge ${bulge}`).toBe(-1);
+    }
+    // Head to wind the side does not jump with every small shift.
+    const draw = { shown: true, grid: grid(0) };
+    telltales.update(state.rig, -1, draw, draw, { main: 0, jib: 0 }, 1.1);
+    expect(telltales.spot('main')?.leeSide).toBe(-1);
+    telltales.update(state.rig, -30, draw, draw, { main: 0, jib: 0 }, 1.2);
+    expect(telltales.spot('main')?.leeSide).toBe(1);
+  });
+});
+
+describe('language files', () => {
+  it('no text stands twice in a file: the second one would silently win', () => {
+    for (const code of LANGUAGES) {
+      const text = readFileSync(`content/lang/${code}/ui.json`, 'utf8');
+      const keys = [...text.matchAll(/^ {2}"([^"]+)":/gm)].map((match) => match[1]);
+      const twice = keys.filter((key, i) => keys.indexOf(key) !== i);
+      expect(keys.length, code).toBeGreaterThan(100);
+      expect(twice, code).toEqual([]);
+    }
+  });
+});

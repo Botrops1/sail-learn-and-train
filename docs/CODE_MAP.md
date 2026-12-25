@@ -53,7 +53,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `offlineBuild.ts` | Pure text for the build: the web app manifest (a name per channel) and the service worker that keeps this build's files and page, so the app opens without internet. `vite.config.ts` writes both. |
 | `ownWindow.ts` | Listens for the browser's offer to install the app, registers the service worker a few seconds after the start, and says how far it is (`offlineState`). Started by `main.ts`. |
 | `exerciseReturn.ts` | What was showing before the exercises: its link (kept for the tab, across a page load) and, in the same waters, the state itself. |
-| `teaching.ts` | The switches of the teaching pictures (the green zones, the ring on the water), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
+| `teaching.ts` | The switches of the teaching pictures (the green zones, the ring on the water, the close-up window), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
+| `closeUp.ts` | What the close-up window shows (which sail's telltales, or the berth), the line under it, where the stern is from the quay, and when the window is open (pure). |
 | `goodTrims.ts` | Counts the sheets a learner brings into the green by hand, for the offer to hide it (pure). |
 | `pushes.ts` | What "Why?" shows: the sails' pushes from the model, the keel's as the sideways push turned round, in kilograms, smoothed, and which line is said (pure). |
 | `windRose.ts` | When the ring of courses lies on the water, how it is turned and which course is lit (pure). |
@@ -177,6 +178,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `seamarks.ts` | The real area's buoys, beacons and light towers (IALA region A) within 1 km of the boat, tappable; their lights shown at night in their rhythm. |
 | `forceArrows.ts` | The three arrows of "Why?" in the boat's frame, and where their tips are. |
+| `closeUp.ts` | The close-up picture: a second camera on the telltales or over the berth, drawn at its own pace into a corner of the canvas and copied into the window; where the main camera looks while the two have changed places. |
 | `pointer.ts` | When the mouse rests on the 3D view, and the glow of a rope that is pointed at. |
 | `windRose.ts` | The ring of courses on the sea: bands, red sector, wind arrow and words painted flat, on the drawn waves. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
@@ -281,6 +283,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
 | `pointing.ts`, `pointRows.ts`, `pointLabel.ts` | What the mouse or the keyboard rests on: the channel between the 3D view and the panel, the rows that light their ropes and are lit by them, and the small label with the name and one line. |
 | `whyPicture.ts` | "Why?" on the sails strip, the words at the arrows' tips and the lines under the picture. |
+| `closeUpWindow.ts` | The close-up window at the top right (tabs, change places, close, the line) and its button in the chip row; where it finds room (`closeUpPlace`, pure). Console only. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |
 | `pictureBanner.ts` | The card over the 3D view that names the picture on the boat (not on this boat), closes it, and for the traveller carries the car slider. |

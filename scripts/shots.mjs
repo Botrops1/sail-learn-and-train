@@ -117,6 +117,7 @@ import { liveM139Checks, M139_SCENES } from './shots-m139.mjs';
 import { liveM140Checks, M140_SCENES } from './shots-m140.mjs';
 import { liveM141Checks } from './shots-m141.mjs';
 import { liveM142Checks } from './shots-m142.mjs';
+import { liveM143Checks, M143_SCENES } from './shots-m143.mjs';
 import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
@@ -339,6 +340,7 @@ const SCENES = [
   ...M136_SCENES.map((scene) => ({ ...scene, name: `m136-${scene.name}` })),
   ...M137_SCENES.map((scene) => ({ ...scene, name: `m137-${scene.name}` })),
   ...M138_SCENES.map((scene) => ({ ...scene, name: `m138-${scene.name}` })),
+  ...M143_SCENES.map((scene) => ({ ...scene, name: `m143-${scene.name}` })),
   ...M139_SCENES.map((scene) => ({ ...scene, name: `m139-${scene.name}` })),
   ...M140_SCENES.map((scene) => ({ ...scene, name: `m140-${scene.name}` })),
   ...M157_SCENES.map((scene) => ({ ...scene, name: `m157-${scene.name}` })),
@@ -564,13 +566,15 @@ async function waitForGpu(page) {
 /**
  * Opens a page. `testClock: true` puts it on the test clock (above). A check that waits for
  * something that does not depend on the app's time (a CSS transition) uses a real wait instead:
- * `page.realWaitForTimeout(ms)`. `welcome: true` leaves the welcome card (M85) unmarked as seen.
+ * `page.realWaitForTimeout(ms)`. `welcome: true` leaves the welcome card (M85) unmarked as seen;
+ * `closeUp: true` lets the close-up window (M143) open by itself. It stands in the corner that the
+ * other checks tap, so they start with it closed.
  */
 async function openPage(
   viewport,
   label,
   query,
-  { testClock = false, welcome = false, touch = false } = {},
+  { testClock = false, welcome = false, touch = false, closeUp = false } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
@@ -587,6 +591,17 @@ async function openPage(
         localStorage.setItem('sail-learn.welcome', '1');
       } catch {
         // Storage blocked: nothing to mark.
+      }
+    });
+  }
+  if (!closeUp) {
+    await context.addInitScript(() => {
+      try {
+        const kept = JSON.parse(localStorage.getItem('sail-learn.teaching') ?? '{}');
+        const closed = { 'closeUp.easy': false, 'closeUp.realistic': false };
+        localStorage.setItem('sail-learn.teaching', JSON.stringify({ ...closed, ...kept }));
+      } catch {
+        // Storage blocked: the window opens by itself.
       }
     });
   }
@@ -1025,7 +1040,9 @@ try {
       if (!inShard(SCENES.indexOf(scene))) continue;
       const label = `${viewport.name}/${scene.name}`;
       log.begin(label);
-      const { context, page } = await openPage(viewport, label, scene.query);
+      const { context, page } = await openPage(viewport, label, scene.query, {
+        closeUp: scene.closeUp,
+      });
       if (scene.mode) await setMode(page, scene.mode);
       if (scene.section) await showSection(page, scene.section);
       // M51: a phone tab (a no-op at the wider sizes).
@@ -1460,6 +1477,7 @@ try {
       ['m108', () => liveM108Checks(onTestClock)],
       ['m141', () => liveM141Checks(onTestClock)],
       ['m142', () => liveM142Checks(onTestClock)],
+      ['m143', () => liveM143Checks(onTestClock)],
       ['m118', () => liveM118Checks(onTestClock)],
     ),
     m119: members(

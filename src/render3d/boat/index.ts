@@ -366,7 +366,10 @@ export function buildBoat(
       if (captain.object.parent !== parent) parent.add(captain.object);
     },
     followShade: () => shade.follow(root),
-    dispose: shade.dispose,
+    dispose: () => {
+      shade.dispose();
+      telltales.dispose();
+    },
     setAnchorStowed: (stowed) => {
       for (const mesh of anchorMeshes) mesh.visible = stowed;
     },
