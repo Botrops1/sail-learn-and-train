@@ -1567,9 +1567,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.own.button | Once more, by yourself | Noch einmal, ganz allein |
 | exercise.own.same | The same steps as before, but no recipe. | Dieselben Schritte wie zuvor, aber ohne Anleitung. |
 | exercise.own.otherSide | The wind comes from the other side. | Der Wind kommt von der anderen Seite. |
-| exercise.own.lighter | It is a little lighter. | Er ist etwas schwächer. |
-| exercise.own.stronger | It is a little stronger. | Er ist etwas stärker. |
-| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need, and the app can show you the step. | Die Karte sagt, was zu tun ist, aber nicht wie. Kommen Sie nicht weiter? Tippen Sie auf „Hilfe“: Sie zeigt, was Sie brauchen, und die App kann Ihnen den Schritt vormachen. |
+| exercise.own.lighter | The wind is a little lighter. | Der Wind ist etwas schwächer. |
+| exercise.own.stronger | The wind is a little stronger. | Der Wind ist etwas stärker. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need. | Die Karte sagt, was zu tun ist, aber nicht wie. Kommen Sie nicht weiter? Tippen Sie auf „Hilfe“: Sie zeigt, was Sie brauchen. |
+| exercise.own.showHint | The app can also show you the step. | Die App kann Ihnen den Schritt auch vormachen. |
 | exercise.own.help | Help | Hilfe |
 | exercise.own.card | By yourself: watch the sails and the wind. | Ganz allein: Achten Sie auf die Segel und den Wind. |
 | exercise.own.helpCard | ▶ Show me does this step once, then it is your turn. | ▶ Zeigen macht diesen Schritt einmal vor, dann sind Sie dran. |

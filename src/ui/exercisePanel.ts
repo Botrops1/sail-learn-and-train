@@ -299,7 +299,10 @@ export function createExercisePanel(
   }
 
   /** M163: what is different in an own try, and what Help does. */
-  function ownIntro({ otherSide, strength }: NonNullable<ExerciseDef['ownTry']>): HTMLElement[] {
+  function ownIntro(
+    { otherSide, strength }: NonNullable<ExerciseDef['ownTry']>,
+    canShow: boolean,
+  ): HTMLElement[] {
     const wind = [
       ...(otherSide ? [t('exercise.own.otherSide')] : []),
       ...(strength === 'same' ? [] : [t(`exercise.own.${strength}`)]),
@@ -308,14 +311,16 @@ export function createExercisePanel(
       el('p', { 'data-testid': 'exercise-own-wind' }, [
         [t('exercise.own.same'), ...wind].join(' '),
       ]),
-      el('p', { class: 'hint' }, [t('exercise.own.helpHint')]),
+      el('p', { class: 'hint' }, [
+        [t('exercise.own.helpHint'), ...(canShow ? [t('exercise.own.showHint')] : [])].join(' '),
+      ]),
     ];
   }
 
-  /** M163: the button that opens the exercise's next own try; nothing where it has none. */
+  /** M163: the button that opens the exercise's next own try; nothing where there is no other. */
   function ownButton(def: ExerciseDef, primary: boolean): HTMLElement[] {
     const base = exerciseDef(baseIdOf(def.id));
-    const next = base ? nextOwnTry(readProgress(), base) : null;
+    const next = base ? nextOwnTry(readProgress(), base, def.id) : null;
     if (next === null) return [];
     const button = el(
       'button',
@@ -345,7 +350,8 @@ export function createExercisePanel(
         ]),
       );
     }
-    if (def.ownTry) card.append(...ownIntro(def.ownTry));
+    const pilot = pilotFor(run.id, run.options.level, state.settings.ropesMode);
+    if (def.ownTry) card.append(...ownIntro(def.ownTry, pilot !== null));
     const parts: [string, string][] = def.ownTry
       ? []
       : [
@@ -488,7 +494,6 @@ export function createExercisePanel(
     // M81: Watch it plays the exercise for the learner; hidden where no pilot exists. A phone shows
     // it first; on a computer the CSS puts it after Do it myself (the layout is not known yet here).
     const buttons: HTMLElement[] = [start];
-    const pilot = pilotFor(run.id, run.options.level, state.settings.ropesMode);
     if (pilot !== null && !def.ownTry) {
       const watch = el(
         'button',
@@ -775,13 +780,14 @@ export function createExercisePanel(
     const learner = run.demo !== 'watch';
     const helped = run.helped.length;
     // The next own try leads on, unless this one still needed help: then the same once more does.
-    const own = learner ? ownButton(def, helped === 0) : [];
-    if (own.length > 0 && helped === 0) again.className = 'exercise-button';
+    const own = learner && helped === 0 ? ownButton(def, true) : [];
+    if (own.length > 0) again.className = 'exercise-button';
     root.append(
       el('div', { class: 'exercise-card', 'data-testid': 'exercise-done' }, [
         el('h3', {}, [t('exercise.finished')]),
         el('p', {}, [t('exercise.time', { time: alertTimeText(run.elapsedS) })]),
-        ...(def.ownTry
+        // A run from a link into the middle was not the whole try.
+        ...(def.ownTry && run.startStep === 0
           ? [
               el('p', { 'data-testid': 'exercise-own-result' }, [
                 helped === 0
@@ -793,7 +799,8 @@ export function createExercisePanel(
         el('p', {}, [text.done]),
         el('div', { class: 'exercise-buttons' }, [
           ...(learner ? [] : [doIt]),
-          ...(helped === 0 ? [...own, again] : [again, ...own]),
+          ...own,
+          again,
           listButton(),
         ]),
         createDebrief(run, def, debriefView, store.getState().settings.ropesMode),

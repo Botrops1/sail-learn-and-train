@@ -516,7 +516,7 @@ export function createStepCard(
       return [
         ...(text?.how
           ? [el('p', { class: 'step-card-how', 'data-testid': 'step-card-how' }, [text.how])]
-          : def.ownTry
+          : def.ownTry && pilotFor(run.id, run.options.level, store.getState().settings.ropesMode)
             ? [
                 el('p', { class: 'step-card-how', 'data-testid': 'step-card-own-help' }, [
                   t('exercise.own.helpCard'),

@@ -317,14 +317,14 @@ With the internet switched off, the app opens from its own icon.
 
 ### 12.1 What was wrong
 
-An exercise can be passed by setting the numbers from its text: 44 of 108 steps name the exact setting. And every try is the same try: 15 of the 17 exercises under sail start with the wind from the right.
+An exercise can be passed by setting the numbers from its text: 44 of the 108 steps counted on 2026-12-24 name the exact setting. And every try is the same try: 12 of the yacht's 16 exercises under sail start with the wind from the right.
 
 ### 12.2 What the learner gets
 
 After an exercise the summary offers *Once more, by yourself*: the same steps with the wind from the other side, a little lighter; the time after that a little stronger. The setup card of an exercise already done has the button too.
 
 - The step card says the goal, not how. Nothing is outlined, the green zones and the possible speed rest, and there is no *Show me*. A mistake is still explained, but not what to do.
-- **Help** stands where *Show me* does. It counts for the step it is pressed in: the outlines, the green, what to reach and *Show me* come back until the next step.
+- **Help** stands where *Show me* does. It counts for the step it is pressed in: the outlines, the green, what to reach and *Show me* (where the app has a scripted learner: with Realistic lines only in the two sail-setting exercises) come back until the next step.
 - The summary says *by yourself*, or in how many steps Help was used. In the list a star stands beside the tick of the best time: it comes only from a try without help.
 - It works the same on a phone, where Help stands in the step card and the bar keeps the step's controls.
 

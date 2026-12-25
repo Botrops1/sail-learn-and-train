@@ -83,10 +83,15 @@ describe('M163 every own try can be passed', () => {
     expect(result.mistakes).toEqual([]);
   });
 
-  it.each(['set-sails.own1', 'furl-sails.own1'])('%s with real ropes', (id) => {
-    const pilot = pilotFor(id, 'easy', 'realistic') as Pilot;
-    expect(goodRun(id, 'easy', pilot, 200, 'realistic').status).toBe('done');
-  });
+  it.each(['set-sails', 'furl-sails'].flatMap((id) => [`${id}.own1`, `${id}.own2`]))(
+    '%s with real ropes',
+    (id) => {
+      const pilot = pilotFor(id, 'easy', 'realistic') as Pilot;
+      const result = goodRun(id, 'easy', pilot, 200, 'realistic');
+      expect(result.status).toBe('done');
+      expect(result.mistakes).toEqual([]);
+    },
+  );
 });
 
 describe('M163 no recipe, and Help', () => {
@@ -141,10 +146,15 @@ describe('M163 no recipe, and Help', () => {
         JSON.stringify({ done: Object.fromEntries(ids.map((id) => [id, { bestS: 60, at: '' }])) }),
       );
     expect(doneAlone(after('tacking'), def)).toBe(false);
-    expect(nextOwnTry(after('tacking'), def)).toBe('tacking.own1');
     expect(doneAlone(after('tacking.own1'), def)).toBe(true);
-    expect(nextOwnTry(after('tacking.own1'), def)).toBe('tacking.own2');
-    expect(nextOwnTry(after('tacking.own1', 'tacking.own2'), def)).toBe('tacking.own1');
-    expect(nextOwnTry(after(), exerciseDef('leave-berth') as ExerciseDef)).toBeNull();
+    const next = (done: string[], open: string) => nextOwnTry(after(...done), def, open);
+    expect(next(['tacking'], 'tacking')).toBe('tacking.own1');
+    expect(next(['tacking.own1'], 'tacking')).toBe('tacking.own2');
+    expect(next(['tacking.own1', 'tacking.own2'], 'tacking')).toBe('tacking.own1');
+    // Never the one that is open: Try again is there for that.
+    expect(next(['tacking.own1', 'tacking.own2'], 'tacking.own1')).toBe('tacking.own2');
+    const only = exerciseDef('maestral') as ExerciseDef;
+    expect(nextOwnTry(after('maestral.own1'), only, 'maestral.own1')).toBeNull();
+    expect(nextOwnTry(after(), exerciseDef('leave-berth') as ExerciseDef, '')).toBeNull();
   });
 });

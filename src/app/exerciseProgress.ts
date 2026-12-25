@@ -71,9 +71,14 @@ export function doneAlone(progress: ExerciseProgress, def: ExerciseDef): boolean
   return ownTryIds(def).some((id) => progress.done[id] !== undefined);
 }
 
-/** M163: the own try to offer: the first not yet done, else the first; null where there is none. */
-export function nextOwnTry(progress: ExerciseProgress, def: ExerciseDef): string | null {
-  const ids = ownTryIds(def);
+/** M163: the own try to offer: the first not yet done, else the first, never the one
+ * that is open; null where there is none. */
+export function nextOwnTry(
+  progress: ExerciseProgress,
+  def: ExerciseDef,
+  open: string,
+): string | null {
+  const ids = ownTryIds(def).filter((id) => id !== open);
   return ids.find((id) => progress.done[id] === undefined) ?? ids[0] ?? null;
 }
 
