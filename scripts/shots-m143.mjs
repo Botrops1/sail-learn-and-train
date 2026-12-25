@@ -126,6 +126,19 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
       JSON.stringify({ swapped: swapped.shows, during, back: back.shows, camera: back.camera }),
     );
 
+    await page.getByTestId('close-up-picture').click();
+    await page.waitForTimeout(1500);
+    const once = await look(page);
+    await page.locator('canvas.scene-canvas').evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('1');
+    await page.waitForTimeout(1500);
+    const chosen = await look(page);
+    check(
+      'choosing the view she had before brings all back too',
+      once.shows === 'home' && chosen.shows === 'main',
+      JSON.stringify({ once: once.shows, chosen: chosen.shows }),
+    );
+
     await page.keyboard.press('v');
     await page.waitForTimeout(300);
     const closed = await look(page);
@@ -139,6 +152,29 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
       'V closes it, it stays closed after a reload, its button opens it',
       !closed.open && !later.open && again.open,
       JSON.stringify({ closed: closed.open, later: later.open, again: again.open }),
+    );
+
+    // No sail set and no berth near: nothing to show, and the choice stays as it is.
+    await page.goto(page.url().replace(/([?&])(mf|jf|js)=[^&]*/g, '$1') + '&mf=0&jf=0&js=100');
+    await page.waitForTimeout(1500);
+    const empty = await page.getByTestId('close-up').isVisible();
+    const dimmed = await page.getByTestId('close-up-chip').getAttribute('aria-disabled');
+    await page.keyboard.press('v');
+    await page.waitForTimeout(300);
+    const why = await page.getByTestId('close-up-line').textContent();
+    const told = await page.getByTestId('close-up').isVisible();
+    await page.waitForTimeout(7000);
+    const gone = !(await page.getByTestId('close-up').isVisible());
+    const kept = await page.evaluate(() => localStorage.getItem('sail-learn.teaching'));
+    check(
+      'nothing to show: the button is dimmed, V says why for a moment, and it stays switched on',
+      !empty &&
+        dimmed === 'true' &&
+        told &&
+        /set a sail/.test(why) &&
+        gone &&
+        /"closeUp.easy":true/.test(kept),
+      JSON.stringify({ empty, dimmed, told, why, gone, kept }),
     );
     await context.close();
   }

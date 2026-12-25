@@ -1726,8 +1726,15 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.main | Main telltales | Fäden am Großsegel |
 | closeUp.berth | Your berth from above | Ihr Liegeplatz von oben |
 | closeUp.good | Both telltales stream straight back: good trim. | Beide Windfäden wehen gerade nach hinten: gut getrimmt. |
+| closeUp.partly | Both stream here, but not at every height of the sail. | Hier wehen beide, aber nicht auf jeder Höhe des Segels. |
+| closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Der Windfaden hinter dem Segel hängt: Die Strömung ist abgerissen. |
+| closeUp.flutters | The near telltale flutters up: the sail flaps. | Der nahe Windfaden flattert hoch: Das Segel killt. |
+| closeUp.noGo | Too close to the wind: turn away from it. | Zu nah am Wind: vom Wind wegdrehen. |
+| closeUp.heels | She leans too far: ease the sheet. | Sie krängt zu stark: Schot fieren. |
+| closeUp.loose | A little too loose: pull the sheet in. | Etwas zu offen: Schot dichtholen. |
+| closeUp.hangs | The telltale behind the sail hangs, yet this is the best the sail can do here: leave the sheet. | Der Windfaden hinter dem Segel hängt, doch besser zieht das Segel hier nicht: Schot so lassen. |
 | closeUp.edge | The near telltale lifts: still good, but no looser. | Der vordere Windfaden hebt sich: noch gut, aber nicht weiter fieren. |
-| closeUp.tight | A little too tight: ease until both telltales stream. | Etwas zu dicht: fieren, bis beide Windfäden wehen. |
+| closeUp.tight | A little too tight: ease the sheet. | Etwas zu dicht: Schot fieren. |
 | closeUp.lifting | The near telltale flutters up: pull the sheet in. | Der vordere Windfaden flattert hoch: Schot dichtholen. |
 | closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Der Windfaden hinter dem Segel hängt herab: Schot fieren. |
 | closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Der Wind schiebt jetzt von hinten: Windfäden sagen nichts. |

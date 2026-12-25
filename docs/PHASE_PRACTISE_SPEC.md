@@ -26,6 +26,7 @@ Planned on 2026-12-24 with [stage 1](PHASE_DESKTOP_SPEC.md) and drawn in the sam
 | Need | Use |
 |---|---|
 | Flapping, good or stalled, and the telltales | `sailTrim` (`src/model/trim.ts`) |
+| What to do with a sheet | `sheetNow` (`src/ui/trimAdvice.ts`), the sails strip's word |
 | Our berth, and where the boat lies in it | `berthFrame`, `pointInBerth` (`src/app/closeUp.ts`) |
 | The learner's own choice for a teaching picture | `teachingChoice`, `setTeaching` (`src/app/teaching.ts`) |
 | The close-up window in a browser check | `openPage(…, { closeUp: true })`; closed for every other check, because it stands in the corner they tap |
@@ -58,24 +59,24 @@ A small window at the top right of the view, on a computer, a tablet held sidewa
 |---|---|---|
 | A sail is set | The middle pair of telltales (short ribbons that show the wind on each side of the sail) of the jib or the mainsail | What the ribbons do and what to do about it |
 | In a marina near her berth, under engine or with no sail set | The berth from above, the quay at the left, outlined in yellow until she is in it, then a white line from the stern to the quay | "2.4 m from the stern to the quay" |
-| Neither | No window; its button is dimmed and says why | – |
+| Neither | No window; its button is dimmed, and a click on it says why | – |
 
-- **Which sail:** the one whose sheet was worked last. At first a sail that is not well trimmed, the jib before the mainsail. Two tabs choose by hand; the choice holds until a sheet moves.
+- **Which sail:** the one whose sheet was worked last. At first a sail that flaps, is stalled or torn, the jib before the mainsail. Two tabs choose by hand; the choice holds until a sheet moves.
 - **Changing places:** a click on the picture (or ⇄) puts the close-up into the large view and the whole boat into the window. A second click, or choosing any view, brings all back.
 - **Open or closed:** it opens by itself in Easy and in every exercise. Once the learner has closed or opened it, that choice holds, one for Easy and one for Realistic, on this device. The button beside the camera's, the key **V**, × and a switch in Settings do the same.
 
 ### 6.2 What it says about a sail (`telltaleLine`, `src/app/closeUp.ts`)
 
-The telltales at 50 % of the sail's height, and the sail's word on the strip, both from `sailTrim`. The line never contradicts either (tested over seven wind angles and eleven sheet settings):
+The ribbons are the pair at 50 % of the sail's height, from `sailTrim`. **What to do comes from the sails strip** (`sheetNow`, the green zones of stage 1), never from the ribbons alone: from a beam reach on the ribbon behind the sail hangs at the best setting too, and "ease" would then be wrong or impossible. Tested on seven courses against the strip's own words.
 
-| Says | When | Line |
-|---|---|---|
-| `good` | both ribbons stream, the strip says Good | both fly level: leave the sheet |
-| `lifting` | the sail flaps | the near one flutters up: pull the sheet in |
-| `edge` | the strip says Good, the near ribbon already lifts | just before it flaps |
-| `stalled` | the ribbon behind the sail hangs | ease the sheet |
-| `tight` | the strip says Stalled, but only a ribbon at another height hangs | ease a little |
-| `pushed`, `blanketed`, `torn` | the wind only pushes; the mainsail takes the jib's wind; the sail is torn | says so |
+| Says | The strip | The ribbons | The line |
+|---|---|---|---|
+| `good`, `edge`, `hangs` | Good | both stream; the near one lifts; the far one hangs | leave the sheet; no looser; the best it can do here |
+| `lifting`, `loose` | Flaps, Too loose | the near one lifts, or not | pull the sheet in |
+| `stalled`, `tight` | Too tight | the far one hangs, or not | ease the sheet |
+| `heels`, `noGo` | Heels too far; turn away | – | ease the sheet; turn away from the wind |
+| `flutters`, `drops`, `partly` | gives no advice (an exercise, Realistic without the green zones) | lifts; hangs; hangs only at another height | only what the ribbons show: the step says what to do |
+| `pushed`, `blanketed`, `torn` | the same | none | says so |
 
 "Near" is the windward side: the picture is always taken from there. Sources: PHYSICS_TRUTHS source 14 and the telltale rules of Phase 2.
 

@@ -11287,11 +11287,28 @@ html:not([data-layout='console']) .close-up-chip,
   content: '';
 }
 
-.close-up:is([data-says='good'], [data-says='edge']) .close-up-line::before {
+.close-up:is([data-says='good'], [data-says='edge'], [data-says='hangs']) .close-up-line::before {
   background: var(--console-ok);
 }
 
-.close-up:is([data-says='lifting'], [data-says='tight'], [data-says='stalled'], [data-says='torn'])
+.close-up:is(
+    [data-says='lifting'],
+    [data-says='loose'],
+    [data-says='stalled'],
+    [data-says='tight'],
+    [data-says='heels'],
+    [data-says='noGo'],
+    [data-says='torn']
+  )
   .close-up-line::before {
   background: var(--console-warn);
+}
+
+.close-up[data-empty] :is(.close-up-picture, [data-testid='close-up-swap']) {
+  display: none;
+}
+
+/* Dimmed, not disabled: a click says why there is nothing to show. */
+.close-up-chip[aria-disabled='true'] svg {
+  opacity: 0.4;
 }

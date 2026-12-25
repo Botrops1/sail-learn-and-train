@@ -46,7 +46,8 @@ export function keyAction(
   const view = onConsole ? VIEW_KEY.exec(code) : null;
   if (view) {
     const preset = CAMERA_PRESETS[Number(view[1]) - 1];
-    if (preset === undefined || preset === state.camera.preset) return null;
+    // The view she has already is chosen too: it takes the close-up out of the large view.
+    if (preset === undefined) return null;
     return { type: 'setCameraPreset', preset };
   }
   const run = state.exercise;

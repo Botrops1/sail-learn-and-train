@@ -7,6 +7,7 @@ import {
   type CloseUpSubject,
 } from '../app/closeUp';
 import type { AppState, Store } from '../app/store';
+import type { Zones } from '../app/trimZones';
 import { onTeachingChange, setTeaching } from '../app/teaching';
 import type { CameraPreset } from '../model/settings';
 import type { CloseUpRequest } from '../render3d/closeUp';
@@ -14,6 +15,7 @@ import { el } from './dom';
 import { t } from './i18n';
 import type { LayoutShell } from './layout';
 import { setText } from './stepper';
+import { sheetNow } from './trimAdvice';
 
 /** A rectangle on the view, px. */
 interface Box {
@@ -76,6 +78,9 @@ export function closeUpPlace(room: {
   };
 }
 
+/** How long the window says why it has nothing to show, once asked, milliseconds. */
+const WHY_NOTHING_MS = 6000;
+
 /** The room is measured this often, milliseconds: the cards beside the window come and go. */
 const PLACE_EVERY_MS = 200;
 
@@ -131,6 +136,8 @@ export function createCloseUpWindow(
   chipRow: HTMLElement,
   store: Store,
   layout: LayoutShell,
+  /** The best ranges of the sheets, for the same advice as on the sails strip. */
+  zones: () => Zones,
   /** The two pictures have changed places: the view is framed beside the window meanwhile. */
   onSwap: () => void,
 ): CloseUpWindow {
@@ -235,17 +242,26 @@ export function createCloseUpWindow(
     setTeaching('closeUp', store.getState().settings.ropesMode, on);
   };
   closeButton.addEventListener('click', () => {
-    choose(false);
+    if (nothing) whyUntil = -Infinity;
+    else choose(false);
     chip.focus();
   });
-  chip.addEventListener('click', () => choose(!wanted()));
   let nothing = false;
+  let asked = false;
+  let whyUntil = -Infinity;
+  /** The button and the key. With nothing to show the choice stays, and the window says why. */
+  const toggle = () => {
+    if (chip.hidden) return;
+    if (nothing) asked = true;
+    else choose(!wanted());
+  };
+  chip.addEventListener('click', toggle);
   const syncChip = () => {
     const on = wanted();
     const label = nothing
       ? t('closeUp.nothing')
       : `${t(on ? 'closeUp.close' : 'closeUp.open')} (V)`;
-    chip.disabled = nothing;
+    chip.setAttribute('aria-disabled', String(nothing));
     chip.setAttribute('aria-pressed', String(on));
     chip.setAttribute('aria-label', label);
     chip.title = label;
@@ -258,8 +274,8 @@ export function createCloseUpWindow(
     )
       syncChip();
     // Another view was chosen: the close-up gives the camera back.
-    const { preset } = state.camera;
-    if (swapped && preset !== previous.camera.preset && preset !== 'free') mark(false);
+    // Also the one she had before: the store makes a new camera on every choice.
+    if (swapped && state.camera !== previous.camera && state.camera.preset !== 'free') mark(false);
   });
   syncChip();
 
@@ -293,11 +309,14 @@ export function createCloseUpWindow(
     roomAtAll = closeUpPlace({ ...room, taken: [] }) !== null;
   };
 
-  const show = (subject: CloseUpSubject, state: AppState, at: NonNullable<typeof place>) => {
+  const stand = (at: NonNullable<typeof place>) => {
     root.style.transform = `translate(${at.left}px, ${at.top}px)`;
     root.style.width = `${at.width}px`;
     canvas.style.height = `${at.picture}px`;
     line.style.minHeight = `${at.foot}px`;
+  };
+  const show = (subject: CloseUpSubject, state: AppState, at: NonNullable<typeof place>) => {
+    stand(at);
     const set = sailsSet(state);
     const sails = subject.kind === 'telltales';
     for (const [sail, tab] of tabs) {
@@ -307,7 +326,7 @@ export function createCloseUpWindow(
     title.hidden = sails && set.length >= 2;
     if (sails) {
       setText(title, t(`closeUp.${subject.sail}` as 'closeUp.jib'));
-      const said = telltaleLine(state, subject.sail);
+      const said = telltaleLine(state, subject.sail, sheetNow(state, zones(), subject.sail));
       root.dataset.says = said;
       setText(line, t(`closeUp.${said}`));
       return;
@@ -321,7 +340,7 @@ export function createCloseUpWindow(
   };
 
   return {
-    toggle: () => choose(!wanted()),
+    toggle,
     putBack: () => setSwapped(false),
     frame(now, state, free) {
       const onConsole = layout.viewport().mode === 'console';
@@ -334,6 +353,21 @@ export function createCloseUpWindow(
       if ((subject === null) !== nothing) {
         nothing = subject === null;
         syncChip();
+      }
+      if (asked) whyUntil = now + WHY_NOTHING_MS;
+      asked = false;
+      const why = nothing && now < whyUntil && onConsole && free && place !== null;
+      root.toggleAttribute('data-empty', why);
+      if (why && place !== null) {
+        setSwapped(false);
+        stand(place);
+        root.hidden = false;
+        for (const [, tab] of tabs) tab.hidden = true;
+        title.hidden = false;
+        setText(title, t('closeUp.label'));
+        root.dataset.says = 'nothing';
+        setText(line, t('closeUp.nothing'));
+        return null;
       }
       const open = onConsole && free && place !== null && wanted();
       root.hidden = !open || subject === null;

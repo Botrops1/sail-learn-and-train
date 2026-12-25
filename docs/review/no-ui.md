@@ -1726,8 +1726,15 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.main | Main telltales | Tråder på storseilet |
 | closeUp.berth | Your berth from above | Båtplassen din ovenfra |
 | closeUp.good | Both telltales stream straight back: good trim. | Begge vindtrådene strømmer rett bakover: godt trimmet. |
+| closeUp.partly | Both stream here, but not at every height of the sail. | Begge står rett her, men ikke i alle høyder av seilet. |
+| closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Vindtråden bak seilet henger ned: seilet er steilet. |
+| closeUp.flutters | The near telltale flutters up: the sail flaps. | Den nære vindtråden flagrer opp: seilet blafrer. |
+| closeUp.noGo | Too close to the wind: turn away from it. | For nær vinden: fall av, bort fra vinden. |
+| closeUp.heels | She leans too far: ease the sheet. | Hun krenger for mye: slakk skjøtet. |
+| closeUp.loose | A little too loose: pull the sheet in. | Litt for løst: hal inn skjøtet. |
+| closeUp.hangs | The telltale behind the sail hangs, yet this is the best the sail can do here: leave the sheet. | Vindtråden bak seilet henger, men bedre blir det ikke her: la skjøtet være. |
 | closeUp.edge | The near telltale lifts: still good, but no looser. | Den nærmeste vindtråden løfter seg: fortsatt bra, men ikke slakk mer. |
-| closeUp.tight | A little too tight: ease until both telltales stream. | Litt for stramt: slakk til begge vindtrådene strømmer. |
+| closeUp.tight | A little too tight: ease the sheet. | Litt for stramt: slakk skjøtet. |
 | closeUp.lifting | The near telltale flutters up: pull the sheet in. | Den nærmeste vindtråden blafrer opp: hal inn skjøtet. |
 | closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Vindtråden bak seilet henger ned: slakk skjøtet. |
 | closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Vinden skyver bakfra nå: vindtrådene sier ingenting. |

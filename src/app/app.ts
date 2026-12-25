@@ -517,7 +517,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The speaker chip (M87): a computer only (CSS hides it on a phone), before the gear.
   if (sound.supported) createSoundChip(chipRow);
   createConsoleChip(chipRow, consoleView);
-  if (scene) closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, () => reframe());
+  if (scene)
+    closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, zones.now, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
   welcome = createWelcome(store, layout, sheet, scene !== undefined, () =>

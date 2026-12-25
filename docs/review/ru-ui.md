@@ -1726,8 +1726,15 @@
 | closeUp.main | Main telltales | Колдунчики грота |
 | closeUp.berth | Your berth from above | Ваше место сверху |
 | closeUp.good | Both telltales stream straight back: good trim. | Оба колдунчика тянутся прямо назад: парус настроен хорошо. |
+| closeUp.partly | Both stream here, but not at every height of the sail. | Здесь оба летят ровно, но не на каждой высоте паруса. |
+| closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Колдунчик за парусом висит: поток сорван. |
+| closeUp.flutters | The near telltale flutters up: the sail flaps. | Ближний колдунчик взлетает: парус полощет. |
+| closeUp.noGo | Too close to the wind: turn away from it. | Слишком круто к ветру: отвернитесь от него. |
+| closeUp.heels | She leans too far: ease the sheet. | Крен слишком велик: потравите шкот. |
+| closeUp.loose | A little too loose: pull the sheet in. | Немного ослаблено: выберите шкот. |
+| closeUp.hangs | The telltale behind the sail hangs, yet this is the best the sail can do here: leave the sheet. | Колдунчик за парусом висит, но лучше здесь не настроить: шкот не трогайте. |
 | closeUp.edge | The near telltale lifts: still good, but no looser. | Ближний колдунчик приподнимается: пока хорошо, но больше не травите. |
-| closeUp.tight | A little too tight: ease until both telltales stream. | Чуть туго: потравите, пока оба колдунчика не потянутся назад. |
+| closeUp.tight | A little too tight: ease the sheet. | Немного перетянуто: потравите шкот. |
 | closeUp.lifting | The near telltale flutters up: pull the sheet in. | Ближний колдунчик взлетает вверх: выберите шкот. |
 | closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Колдунчик за парусом повис: потравите шкот. |
 | closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Ветер толкает сзади: колдунчики сейчас ничего не говорят. |

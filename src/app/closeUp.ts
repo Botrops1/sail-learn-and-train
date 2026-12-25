@@ -4,13 +4,15 @@
  */
 import { area, type AreaData } from '../model/area';
 import { boat, hasFeature } from '../model/boat';
-import { DEG } from '../model/angles';
+import { DEG, wrap180 } from '../model/angles';
 import { pointToMap } from '../model/lowSpeed';
 import { marinaGeometry } from '../model/marina';
 import type { BoatState } from '../model/motion';
 import { placeKind } from '../model/places';
+import { pointOfSail } from '../model/pointsOfSail';
 import { realHarbour } from '../model/realHarbour';
 import { isTorn, sailTrim, type SailName } from '../model/trim';
+import type { SheetNow } from '../ui/trimAdvice';
 import type { AppState } from './store';
 import { teachingChoice } from './teaching';
 
@@ -91,21 +93,64 @@ function berthWatched(state: AppState): BerthFrame | null {
 }
 
 export type TelltaleLine =
-  'good' | 'edge' | 'lifting' | 'tight' | 'stalled' | 'pushed' | 'blanketed' | 'torn';
+  | 'good'
+  | 'edge'
+  | 'hangs'
+  | 'lifting'
+  | 'loose'
+  | 'stalled'
+  | 'tight'
+  | 'heels'
+  | 'noGo'
+  | 'flutters'
+  | 'drops'
+  | 'partly'
+  | 'pushed'
+  | 'blanketed'
+  | 'torn';
 
 /**
- * What the telltales of a sail say at the height the picture shows, never against the sail's word
- * on the strip: a sail still in good trim whose upper ribbons lift is at the `edge`; one just past
- * it, where only the lowest ribbon hangs, is `tight`.
+ * What the telltales of a sail show at the height of the picture, and what to do about it. What to
+ * do is `advice`, the sails strip's own word about the sheet (`sheetNow`), so the two never differ:
+ * far off the wind the ribbon behind the sail hangs at the best setting too. Without it (in an
+ * exercise, whose step says what to do) the line only says what the ribbons show.
  */
-export function telltaleLine(state: AppState, sail: SailName): TelltaleLine {
+export function telltaleLine(
+  state: AppState,
+  sail: SailName,
+  advice: SheetNow | null,
+): TelltaleLine {
   if (isTorn(state.sailDamage, sail)) return 'torn';
   const { state: trim, telltales } = sailTrim(sail, state.rig, state.rig.wind.awaDeg);
   const shown = telltales[TELLTALE_ROW];
   if (!shown) return trim === 'blanketed' ? 'blanketed' : 'pushed';
-  if (trim === 'luffing') return 'lifting';
-  if (trim === 'stalled') return shown.leeward === 'stalled' ? 'stalled' : 'tight';
-  return shown.windward === 'lifting' ? 'edge' : 'good';
+  const lifts = shown.windward === 'lifting';
+  const hangs = shown.leeward === 'stalled';
+  switch (advice) {
+    case 'noGo':
+    case 'heels':
+      return advice;
+    case 'good':
+      return lifts ? 'edge' : hangs ? 'hangs' : 'good';
+    case 'flaps':
+    case 'loose':
+      return lifts ? 'lifting' : 'loose';
+    case 'tight':
+      return hangs ? 'stalled' : 'tight';
+    case null:
+  }
+  if (trim === 'luffing') {
+    const twaDeg = wrap180(state.wind.dirDeg - state.boat.headingDeg);
+    return pointOfSail(twaDeg).id === 'no_go' ? 'noGo' : 'flutters';
+  }
+  if (trim === 'stalled') return hangs ? 'drops' : 'partly';
+  return lifts ? 'edge' : 'good';
+}
+
+/** A sail that plainly is not well trimmed: it flaps, is stalled or torn. */
+function badlyTrimmed(state: AppState, sail: SailName): boolean {
+  const { state: trim } = sailTrim(sail, state.rig, state.rig.wind.awaDeg);
+  return trim === 'luffing' || trim === 'stalled' || isTorn(state.sailDamage, sail);
 }
 
 export interface CloseUpChooser {
@@ -132,7 +177,7 @@ export function createCloseUpChooser(): CloseUpChooser {
       if (berth) return { kind: 'berth', berth };
       const set = sailsSet(state);
       if (sail === null || !set.includes(sail)) {
-        sail = set.find((one) => telltaleLine(state, one) !== 'good') ?? set[0] ?? null;
+        sail = set.find((one) => badlyTrimmed(state, one)) ?? set[0] ?? null;
       }
       return sail === null ? null : { kind: 'telltales', sail };
     },

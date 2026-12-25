@@ -11,16 +11,20 @@ import {
 } from '../src/app/closeUp';
 import { reduce, type AppState } from '../src/app/store';
 import { forgetTeaching, setTeaching } from '../src/app/teaching';
+import { NO_ZONES, zoneInput, type Zones } from '../src/app/trimZones';
 import { parseUrlState } from '../src/app/urlState';
 import { boat } from '../src/model/boat';
 import { LANGUAGES } from '../src/model/languages';
 import type { SailGrid } from '../src/model/sailShape';
 import { sailTrim } from '../src/model/trim';
+import { finish, searchZone } from '../src/model/trimZone';
 import type { BoatMaterials } from '../src/render3d/boat/materials';
 import { buildTelltales } from '../src/render3d/boat/telltales';
 import { berthRoom } from '../src/render3d/closeUp';
 import { closeUpPlace } from '../src/ui/closeUpWindow';
 import { keyAction } from '../src/ui/keyboard';
+import { sailsStatus } from '../src/ui/sailsPanel';
+import { sheetNow } from '../src/ui/trimAdvice';
 
 const at = (query: string): AppState => parseUrlState(`?sea=flat&hdg=0&${query}`);
 const sheets = (state: AppState, values: Record<string, number>): AppState =>
@@ -28,37 +32,70 @@ const sheets = (state: AppState, values: Record<string, number>): AppState =>
 const saw = (subject: CloseUpSubject | null) =>
   subject?.kind === 'telltales' ? subject.sail : (subject?.kind ?? null);
 
+const zonesOf = (state: AppState): Zones => {
+  const input = zoneInput(state);
+  if (!input) throw new Error('no zones');
+  return {
+    ...NO_ZONES,
+    ctl_mainsheet: finish(searchZone(input, 'ctl_mainsheet')),
+    ctl_jib_sheet: finish(searchZone(input, 'ctl_jib_sheet')),
+  };
+};
+/** What the line says, beside the word the sails strip shows for the same sail. */
+const said = (state: AppState, zones: Zones, sail: 'main' | 'jib') => ({
+  line: telltaleLine(state, sail, sheetNow(state, zones, sail)),
+  strip: sailsStatus(state, zones).find((one) => one.sail === sail)?.word ?? '',
+});
+const PULL_IN = ['lifting', 'loose'];
+const EASE = ['stalled', 'tight', 'heels'];
+
 describe('M143: what the telltale line says', () => {
-  it('never contradicts the word on the sails strip or the ribbons in the picture', () => {
-    const said = new Set<string>();
-    for (const wd of [35, 45, 60, 80, 100, 130, 170]) {
-      for (let sheet = 0; sheet <= 100; sheet += 10) {
+  it('never advises against the sails strip, on any course, and is true of the ribbons shown', () => {
+    const seen = new Set<string>();
+    for (const wd of [20, 40, 60, 90, 120, 135, 150]) {
+      const zones = zonesOf(at(`wd=${wd}&ws=12&ms=30&js=30`));
+      const green = [zones.ctl_mainsheet, zones.ctl_jib_sheet].flatMap((zone) =>
+        zone ? [zone.from, zone.to] : [],
+      );
+      for (const sheet of new Set([0, 20, 40, 60, 80, 100, ...green])) {
         const state = at(`wd=${wd}&ws=12&ms=${sheet}&js=${sheet}`);
         for (const sail of ['main', 'jib'] as const) {
-          const { state: word, telltales } = sailTrim(sail, state.rig, state.rig.wind.awaDeg);
-          const line = telltaleLine(state, sail);
-          const middle = telltales[1];
-          said.add(line);
-          const label = `${sail} wd=${wd} sheet=${sheet}: ${word}, ${line}`;
-          if (word === 'luffing' && middle) expect(line, label).toBe('lifting');
-          if (word === 'stalled' && middle) expect(['stalled', 'tight'], label).toContain(line);
-          if (line === 'good') {
-            expect(middle?.windward, label).toBe('streaming');
-            expect(middle?.leeward, label).toBe('streaming');
-          }
+          const { line, strip } = said(state, zones, sail);
+          const label = `${sail} wd=${wd} sheet=${sheet}: "${strip}", ${line}`;
+          seen.add(line);
+          expect(EASE.includes(line), label).toBe(/^Too tight|^Heels/.test(strip));
+          if (line === 'noGo') expect(strip, label).toMatch(/^Flaps(, turn away|$)/);
+          else expect(PULL_IN.includes(line), label).toBe(/^Too loose|^Flaps/.test(strip));
+          if (/turn away/.test(strip)) expect(line, label).toBe('noGo');
+          if (strip === 'Good') expect(['good', 'edge', 'hangs'], label).toContain(line);
+          // Nobody is told to ease a sheet that is all the way out, or to pull in one that is in.
+          if (sheet === 100) expect(EASE, label).not.toContain(line);
+          if (sheet === 0) expect(PULL_IN, label).not.toContain(line);
+          const middle = sailTrim(sail, state.rig, state.rig.wind.awaDeg).telltales[1];
+          if (line === 'good')
+            expect(middle, label).toMatchObject({ windward: 'streaming', leeward: 'streaming' });
           if (line === 'lifting' || line === 'edge')
             expect(middle?.windward, label).toBe('lifting');
-          if (line === 'stalled') expect(middle?.leeward, label).toBe('stalled');
+          if (line === 'stalled' || line === 'hangs')
+            expect(middle?.leeward, label).toBe('stalled');
         }
       }
     }
-    for (const line of ['good', 'lifting', 'stalled']) expect(said).toContain(line);
+    for (const line of ['good', 'hangs', 'lifting', 'stalled', 'noGo'])
+      expect(seen).toContain(line);
+  });
+
+  it('in an exercise it only says what the ribbons show; too close to the wind it says so', () => {
+    const lineOf = (query: string) => telltaleLine(at(query), 'main', null);
+    expect(lineOf('wd=60&ws=12&ms=80')).toBe('flutters');
+    expect(lineOf('wd=60&ws=12&ms=0')).toBe('drops');
+    expect(lineOf('wd=20&ws=12&ms=60')).toBe('noGo');
   });
 
   it('a torn sail says so', () => {
     const state = { ...at('wd=60&ws=12'), sailDamage: { main: 1, jib: 0 } };
-    expect(telltaleLine(state, 'main')).toBe('torn');
-    expect(telltaleLine(state, 'jib')).not.toBe('torn');
+    expect(telltaleLine(state, 'main', null)).toBe('torn');
+    expect(telltaleLine(state, 'jib', null)).not.toBe('torn');
   });
 });
 
@@ -66,13 +103,19 @@ describe('M143: what the close-up shows', () => {
   it('starts with a badly trimmed sail and follows the sheet that was worked last', () => {
     const chooser = createCloseUpChooser();
     let state = at('wd=60&ws=14&ms=0&js=30');
-    expect(telltaleLine(state, 'jib')).toBe('good');
     expect(saw(chooser.now(state))).toBe('main');
     state = sheets(state, { ctl_jib_sheet: 35 });
     expect(saw(chooser.now(state))).toBe('jib');
     expect(saw(chooser.now(state))).toBe('jib');
     state = sheets(state, { ctl_mainsheet: 10 });
     expect(saw(chooser.now(state))).toBe('main');
+  });
+
+  it('starts with the sail that flaps, not with one that is good but at its limit', () => {
+    const state = at('wd=40&ws=12&ms=60&js=40');
+    expect(sailTrim('main', state.rig, state.rig.wind.awaDeg).state).toBe('luffing');
+    expect(sailTrim('jib', state.rig, state.rig.wind.awaDeg).state).toBe('good');
+    expect(saw(createCloseUpChooser().now(state))).toBe('main');
   });
 
   it('a picked sail stays until a sheet moves', () => {
