@@ -76,6 +76,9 @@ export async function liveM160Checks({ openPage, problems }) {
             .filter((n) => n.clientWidth > 0 && n.scrollWidth > n.clientWidth)
             .map((n) => n.textContent),
           hiddenEntries: menu.scrollHeight - menu.clientHeight,
+          low: [...document.querySelectorAll('.console-wheel button')]
+            .filter((n) => n.offsetWidth > 0 && (n.offsetWidth < 44 || n.offsetHeight < 44))
+            .map((n) => n.textContent),
           scrolls: document.documentElement.scrollHeight > window.innerHeight,
         };
       });
@@ -84,6 +87,7 @@ export async function liveM160Checks({ openPage, problems }) {
         `${w}x${h}${map ? ' map' : ''}: computer layout, whole names, every menu entry, nothing on another`,
         now.layout === 'console' &&
           now.cut.length === 0 &&
+          now.low.length === 0 &&
           now.hiddenEntries <= 1 &&
           !now.scrolls &&
           over.length === 0,

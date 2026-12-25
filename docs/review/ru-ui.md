@@ -125,7 +125,7 @@
 | card.boatLabel | On the boat: {labels} | На яхте написано: {labels} |
 | card.close | Close | Закрыть |
 | debug.selection | Selected | Selected |
-| control.mainsheet | Main sheet | Гика-шкот |
+| control.mainsheet | Mainsheet | Гика-шкот |
 | control.vang | Vang | Оттяжка гика |
 | control.kicker | Kicker | Оттяжка гика |
 | control.toppingLift | Topping lift | Топенант гика |
@@ -170,8 +170,8 @@
 | alert.gybe | GYBE! The boom swung across the boat | ФОРДЕВИНД! Гик перекинуло через яхту |
 | alert.byTheLee | By the lee: gybe risk | Ветер с подветренного борта: опасность поворота фордевинд |
 | alert.byTheLeeStrong | By the lee: the boom can come across any moment. | Ветер с подветренного борта: гик может перекинуться в любой момент. |
-| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak main sheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the main sheet before turning (controlled gybe). | Неуправляемый поворот фордевинд! Конец гика: {speed} м/с · энергия {energy} кДж · пиковая нагрузка на гика-шкот {load} кН (в тоннах: около {tonnes}). Любой, кто окажется на пути гика, может получить тяжёлую травму. Безопаснее: выберите гика-шкот перед поворотом (управляемый поворот фордевинд). |
-| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak main sheet load {load} kN. | Управляемый поворот фордевинд: конец гика {speed} м/с · пиковая нагрузка на гика-шкот {load} кН. |
+| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak mainsheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the mainsheet before turning (controlled gybe). | Неуправляемый поворот фордевинд! Конец гика: {speed} м/с · энергия {energy} кДж · пиковая нагрузка на гика-шкот {load} кН (в тоннах: около {tonnes}). Любой, кто окажется на пути гика, может получить тяжёлую травму. Безопаснее: выберите гика-шкот перед поворотом (управляемый поворот фордевинд). |
+| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak mainsheet load {load} kN. | Управляемый поворот фордевинд: конец гика {speed} м/с · пиковая нагрузка на гика-шкот {load} кН. |
 | debug.boom | Boom θ ψ | Boom θ ψ |
 | debug.free | θ free ψ t | θ free ψ t |
 | debug.limits | ψ limits | ψ limits |
@@ -180,8 +180,8 @@
 | debug.ropes | Lines | Ropes |
 | main.calm | No wind: the mainsail hangs loose, boom {angle}° out | Ветра нет: грот висит свободно, гик отведён на {angle}° |
 | main.furled | Mainsail furled (rolled into the mast): no sail for the wind to push, boom {angle}° out | Грот закручен (свёрнут в мачту): ветру нечего толкать, гик отведён на {angle}° |
-| alert.overpowered | Heeling a lot: ease the main sheet or roll some sail away | Сильный крен: потравите гика-шкот или закрутите часть паруса |
-| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the main sheet! | БРОЧИНГ: яхта сама повернула в ветер. Потравите гика-шкот! |
+| alert.overpowered | Heeling a lot: ease the mainsheet or roll some sail away | Сильный крен: потравите гика-шкот или закрутите часть паруса |
+| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the mainsheet! | БРОЧИНГ: яхта сама повернула в ветер. Потравите гика-шкот! |
 | alert.tack | Tack: the boom moved across | Поворот оверштаг: гик перешёл на другой борт |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: проскальзывает на барабане лебёдки. Добавьте шлаг. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Лебёдка {side} борта отключилась: слишком большая нагрузка. |
@@ -192,7 +192,7 @@
 | control.gennakerSheet | Gennaker sheet | Шкот геннакера |
 | control.gennakerSock | Gennaker sock | Чулок геннакера |
 | control.jibFurl | Jib out | Стаксель наружу |
-| main.fightingLift | The topping lift holds the boom up, so the main sheet pulls against it (both red). Ease the topping lift, or the main sheet past {pct} %, before the boom can swing out. | Топенант держит гик наверху, поэтому гика-шкот тянет против него (оба красные). Потравите топенант или гика-шкот дальше отметки {pct} %, прежде чем гик сможет отойти в сторону. |
+| main.fightingLift | The topping lift holds the boom up, so the mainsheet pulls against it (both red). Ease the topping lift, or the mainsheet past {pct} %, before the boom can swing out. | Топенант держит гик наверху, поэтому гика-шкот тянет против него (оба красные). Потравите топенант или гика-шкот дальше отметки {pct} %, прежде чем гик сможет отойти в сторону. |
 | jib.filled | Jib filled, {angle}° out | Стаксель наполнен, отведён на {angle}° |
 | jib.luffing | Jib flapping (luffing), {angle}° out | Стаксель полощет (заполаскивание), отведён на {angle}° |
 | jib.calm | No wind: the jib hangs loose, {angle}° out | Ветра нет: стаксель висит свободно, отведён на {angle}° |
@@ -453,7 +453,7 @@
 | real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Вращать ↺ 2-я скорость (держать) |
 | real.handle.crank | Crank (hold) | Вращать (держать) |
 | real.handle.cranking | Cranking: {speed} m of line a second. | Вращение: {speed} м конца в секунду. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the main sheet so the sail stops pulling. | Слишком тяжело вращать: приведитесь (поверните к ветру) или потравите гика-шкот, чтобы парус перестал тянуть. |
+| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | Слишком тяжело вращать: приведитесь (поверните к ветру) или потравите гика-шкот, чтобы парус перестал тянуть. |
 | real.handleNote.gearboxIn | The main is fully rolled in. | Грот закручен полностью. |
 | real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Грот выпущен полностью. Чтобы закрутить его, поставьте переключатель на IN. |
 | real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | На этой лебёдке нет конца: ручка просто вращает пустой барабан. |
@@ -721,7 +721,7 @@
 | captain.parked.anchor | Parked! She lies safely at anchor. | Готово! Яхта надёжно стоит на якоре. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Готово! Яхта стоит на бочке. |
 | captain.parked.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
-| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Выберите гика-шкот. Скоро поворот фордевинд. |
+| captain.gybePrepare | Pull the mainsheet in. We are about to gybe. | Выберите гика-шкот. Скоро поворот фордевинд. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Гик перейдёт на другой борт. С выбранным шкотом он сдвинется совсем немного. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Поворот фордевинд: проведите корму через ветер, {side}, на курс {hdg}°. |
 | captain.gybe.why | The goal is on the other side of the wind. | Цель по другую сторону от ветра. |
@@ -737,9 +737,9 @@
 | captain.mainOut.why | We need sail to move. | Без парусов мы не пойдём. |
 | captain.jibOut | Roll the jib out. | Раскрутите стаксель. |
 | captain.jibOut.why | Both sails together pull best. | Лучше всего тянут оба паруса вместе. |
-| captain.easeMain | Let the main sheet out. | Потравите гика-шкот. |
+| captain.easeMain | Let the mainsheet out. | Потравите гика-шкот. |
 | captain.easeMain.why | The wind comes from further back now. | Теперь ветер дует больше сзади. |
-| captain.trimMain | Pull the main sheet in. | Выберите гика-шкот. |
+| captain.trimMain | Pull the mainsheet in. | Выберите гика-шкот. |
 | captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Чем круче к ветру мы идём, тем более плоским должен быть парус. |
 | captain.easeJib | Let the jib sheet out. | Потравите стаксель-шкот. |
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Стаксель должен только перестать полоскать, не туже. |

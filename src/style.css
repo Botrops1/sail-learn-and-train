@@ -7490,11 +7490,15 @@ html[data-console='narrow'] .wheel-side {
 
 html[data-console='narrow'] .console-wheel .autopilot-turns {
   flex-wrap: nowrap;
+  gap: 2px;
 }
 
-/* As wide as its word: "Поворот" is the longest. */
+/* The turn buttons keep 44 px; the rest is for its word ("Фордевинд" is the longest). */
 html[data-console='narrow'] .console-wheel .autopilot-tack {
-  flex: 1 0 auto;
+  flex: 1 0 66px;
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: -0.04em;
 }
 
 /* The narrow blocks have no room for the explaining lines; the buttons say it themselves. */
