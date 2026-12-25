@@ -114,6 +114,7 @@ import { liveM136Checks, M136_SCENES } from './shots-m136.mjs';
 import { liveM137Checks, M137_SCENES } from './shots-m137.mjs';
 import { liveM138Checks, M138_SCENES } from './shots-m138.mjs';
 import { liveM139Checks, M139_SCENES } from './shots-m139.mjs';
+import { liveM140Checks, M140_SCENES } from './shots-m140.mjs';
 import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
@@ -334,6 +335,7 @@ const SCENES = [
   ...M137_SCENES.map((scene) => ({ ...scene, name: `m137-${scene.name}` })),
   ...M138_SCENES.map((scene) => ({ ...scene, name: `m138-${scene.name}` })),
   ...M139_SCENES.map((scene) => ({ ...scene, name: `m139-${scene.name}` })),
+  ...M140_SCENES.map((scene) => ({ ...scene, name: `m140-${scene.name}` })),
   ...M157_SCENES.map((scene) => ({ ...scene, name: `m157-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
@@ -1434,6 +1436,7 @@ try {
       ['m109', () => liveM109Checks(onTestClock)],
       ['m116', () => liveM116Checks(onTestClock)],
       ['m137', () => liveM137Checks(onTestClock)],
+      ['m140', () => liveM140Checks(onTestClock)],
     ),
     m103: members(
       ['m103', () => liveM103Checks(onTestClock)],
