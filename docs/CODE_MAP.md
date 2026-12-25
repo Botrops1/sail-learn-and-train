@@ -51,8 +51,9 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `urlSync.ts` | Debounced address-bar updates; Back loads the link (or reloads for another language or boat); `openScene` for Learn's "Show me". |
 | `buildChannel.ts` | The build channel (`release`, `next`, `preview`) and version, the About line and the visitor counter's HTML (release only). Imported by `vite.config.ts`, so it imports nothing from the rest of `src/`. |
 | `exerciseReturn.ts` | What was showing before the exercises: its link (kept for the tab, across a page load) and, in the same waters, the state itself. |
-| `teaching.ts` | The switches of the teaching pictures (the green zones), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
+| `teaching.ts` | The switches of the teaching pictures (the green zones, the ring on the water), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
 | `goodTrims.ts` | Counts the sheets a learner brings into the green by hand, for the offer to hide it (pure). |
+| `windRose.ts` | When the ring of courses lies on the water, how it is turned and which course is lit (pure). |
 | `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel, with the possible speed and the one she settles at. |
 | `buildInfo.ts` | Commit hash, date, channel and version for Settings → About and the debug overlay; `REPO_URL`, `ISSUES_URL`. |
 | `setupFile.ts` | The setup file, pure: `makeSetupFile`, `readSetupFile` (checks it), `setupFileName`, `DeviceSettings`. Holds the link and what this device remembers, never the alert history or damage. |
@@ -172,6 +173,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `seamarks.ts` | The real area's buoys, beacons and light towers (IALA region A) within 1 km of the boat, tappable; their lights shown at night in their rhythm. |
+| `windRose.ts` | The ring of courses on the sea: bands, red sector, wind arrow and words painted flat, on the drawn waves. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
 | `mooringLines.ts` | The mooring lines in 3D: each line that is on as a tube from its cleat (slack ones sag), our berth's lazy line, and the one the crew walks. |
 | `boat/index.ts` | Builds the boat and applies the solved rig each frame; each builder runs only when the boat has its feature. |

@@ -1142,6 +1142,43 @@ export const SCENE = {
     /** A jump larger than this (Reset, a link) starts a new wake, metres. */
     restartDistanceM: 10,
   },
+  /** The ring of courses on the water (PHASE_DESKTOP_SPEC 9). Lengths are shares of its radius unless said. */
+  windRose: {
+    /** The radius, in lengths of the boat. */
+    radiusLengths: 0.88,
+    /** The Top view is far enough away to show this much of it, a share of the radius. */
+    topFit: 1.52,
+    ring: [0.965, 1.035],
+    ringLit: [0.93, 1.07],
+    gapDeg: 1,
+    segmentDeg: 5,
+    /** The red sector: from near the hull to the ring. */
+    noGo: { from: 0.3, rows: 4 },
+    /** The wind's arrow, outside the ring and pointing at the boat: tip, neck, tail; half-widths. */
+    arrow: { tip: 1.09, neck: 1.24, tail: 1.4, headHalf: 0.16, shaftHalf: 0.085, edge: 0.018 },
+    /** The small mark of where the bow points, inside the ring. */
+    bow: { tip: 0.91, base: 0.82, half: 0.04 },
+    /** Letters: their height, the clear space round a name, where the red sector's name lies. */
+    letters: 0.115,
+    lettersLit: 0.15,
+    clear: 0.05,
+    noGoNameAt: 0.66,
+    /** Seen flat, the letters are drawn this much longer at most, as words painted on a road. */
+    maxStretch: 3.2,
+    /** Metres above the water. */
+    aboveM: 0.12,
+    colours: {
+      wind: '#1f7fe0',
+      windEdge: '#ffffff',
+      noGo: '#e2433a',
+      ring: '#ffffff',
+      lit: '#46d08a',
+      bow: '#ffffff',
+    },
+    opacity: { ring: 0.5, lit: 0.97, noGo: 0.26, noGoLit: 0.42, noGoRing: 0.9, name: 0.92 },
+    /** From the deck the ring is all round the eye: this much of its strength. */
+    onDeck: 0.4,
+  },
   /** The boom's danger zone (PHASE2_SPEC 11.3). Presentation only. */
   dangerZone: {
     color: '#ff2d20',

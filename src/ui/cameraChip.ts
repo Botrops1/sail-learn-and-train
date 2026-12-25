@@ -1,4 +1,5 @@
 import type { Store } from '../app/store';
+import { onTeachingChange, setTeaching, teachingOn } from '../app/teaching';
 import { hasFeature } from '../model/boat';
 import { CAMERA_PRESETS, type CameraPreset } from '../model/settings';
 import { createChipMenu } from './chipMenu';
@@ -56,6 +57,18 @@ export function createCameraChip(row: HTMLElement, store: Store, map: MapView): 
       hint: `${t('cam.menuHint')} ${t(touch ? 'cam.moveTouch' : 'cam.moveMouse')}`,
       testId: 'camera-menu',
       hintClass: 'camera-menu-hint',
+      toggle: {
+        label: t('rose.menu'),
+        testId: 'camera-rose',
+        on: () => teachingOn('rose', store.getState().settings.ropesMode),
+        set: (on) => setTeaching('rose', store.getState().settings.ropesMode, on),
+        onChange: (listener) => {
+          onTeachingChange(listener);
+          store.subscribe((state, previous) => {
+            if (state.settings.ropesMode !== previous.settings.ropesMode) listener();
+          });
+        },
+      },
     },
   );
 

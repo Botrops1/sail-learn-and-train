@@ -1679,5 +1679,8 @@
   "trim.ahead": "→ {kn} kn",
   "zones.learned": "You find the green on your own. Hide it?",
   "zones.hide": "Hide",
-  "zones.keep": "Keep"
+  "zones.keep": "Keep",
+  "rose.setting": "Show the courses on the water",
+  "rose.settingHint": "A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic.",
+  "rose.menu": "Courses on the water"
 }

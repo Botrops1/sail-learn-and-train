@@ -222,10 +222,16 @@ Unit tests (`tests/trimAdvice.test.ts`): the advice for each state, one at a tim
 
 **Independent review: not needed.**
 
-- `src/render/windRose.ts`: a flat ring on the sea round the boat, 1.6 boat lengths in radius (**tunable**), that stays with the wind while she turns: a blue arrow from the side the wind comes from, a red sector where she cannot sail, and the courses named along the ring (Close-hauled, Beam reach, Broad reach, Run) on both sides, the present one lit.
+- `src/render3d/windRose.ts` (when it shows and how it lies: `src/app/windRose.ts`, pure): a flat ring on the sea round the boat, 0.88 of her length in radius as in the approved picture (**tunable**, `SCENE.windRose`), that stays with the wind while she turns: a blue arrow from the side the wind comes from, a red sector where she cannot sail, and the courses named along the ring (Close-hauled, Beam reach, Broad reach, Run) on both sides, the present one lit.
 - The angles are those of the small wind compass (one function for both). The names lie flat, readable from the camera's side, never upside down.
-- On in Easy, off in Realistic; a switch in Settings and in the camera menu. Hidden in the harbour (engine under 3 kn between berths), from the helm it is drawn but faint.
+- On in Easy, off in Realistic; a switch in Settings and in the camera menu. Hidden when she is not sailing (tied up, at anchor, held still, a calm, under engine with no sail or slower than 3 kn), on the map and on the phone; from the helm it is drawn but faint.
 - Tests: the sector and the lit course at each angle equal `pointOfSail`'s; after a tack the ring has not turned. Browser check: a scene per camera view. Done when the course can be read from the sea alone with all controls hidden.
+
+### 9.1 Decided in the M140 PR (recommended; merging accepts it)
+
+1. **The Top view stands further back while the ring is switched on** (console only), or the ring would lie outside the picture; the wheel of the mouse still brings her closer, and without the ring the view is as before. It steps back when the ring comes; while the ring only rests (tied up, no wind) the camera stays where it is.
+2. The close reach is named only while she sails it: there is no room between its neighbours.
+3. The words are painted on the water and stretched away from the viewer, like words on a road, so that they can be read from the side. A small white mark shows where the bow points.
 
 ## 10. M141: Point at it
 

@@ -4,7 +4,7 @@
  */
 import type { RopesMode } from '../model/settings';
 
-export const TEACHING_IDS = ['zones'] as const;
+export const TEACHING_IDS = ['zones', 'rose'] as const;
 export type TeachingId = (typeof TEACHING_IDS)[number];
 
 const TEACHING_KEY = 'sail-learn.teaching';

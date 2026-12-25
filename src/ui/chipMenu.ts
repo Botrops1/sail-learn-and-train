@@ -20,6 +20,14 @@ export interface ChipMenuOptions {
   testId?: string;
   /** Extra class of the hint paragraph. */
   hintClass?: string;
+  /** M140: a switch under the choices (console only). */
+  toggle?: {
+    label: string;
+    testId: string;
+    on: () => boolean;
+    set: (on: boolean) => void;
+    onChange: (listener: () => void) => void;
+  };
 }
 
 export interface ChipMenu {
@@ -114,6 +122,24 @@ export function createChipMenu(
   menu.hidden = true;
   if (options.testId) menu.setAttribute('data-testid', options.testId);
   menu.append(...buttons.map(({ button }) => button));
+  // A switch under the choices (M140); it leaves the menu open, so that its effect is seen.
+  const { toggle } = options;
+  let switchButton: HTMLButtonElement | null = null;
+  if (toggle) {
+    const button = el('button', {
+      type: 'button',
+      role: 'menuitemcheckbox',
+      tabindex: '-1',
+      class: 'console-only',
+      'aria-checked': String(toggle.on()),
+      'data-testid': toggle.testId,
+    });
+    button.append(toggle.label);
+    button.addEventListener('click', () => toggle.set(!toggle.on()));
+    toggle.onChange(() => button.setAttribute('aria-checked', String(toggle.on())));
+    menu.append(button);
+    switchButton = button;
+  }
   if (options.hint) {
     menu.append(el('p', { class: `hint ${options.hintClass ?? ''}`.trim() }, [options.hint]));
   }
@@ -138,8 +164,11 @@ export function createChipMenu(
   };
 
   menu.addEventListener('keydown', (event) => {
-    const index = buttons.findIndex(({ button }) => button === document.activeElement);
-    const last = buttons.length - 1;
+    // The switch is not there on the phone (CSS), so the arrow keys pass it by.
+    const all = buttons.map(({ button }) => button);
+    if (switchButton && getComputedStyle(switchButton).display !== 'none') all.push(switchButton);
+    const index = all.findIndex((button) => button === document.activeElement);
+    const last = all.length - 1;
     let next: number | undefined;
     if (event.key === 'ArrowDown') next = index >= last ? 0 : index + 1;
     else if (event.key === 'ArrowUp') next = index <= 0 ? last : index - 1;
@@ -153,7 +182,7 @@ export function createChipMenu(
     }
     if (next === undefined) return;
     event.preventDefault();
-    buttons[next]?.button.focus();
+    all[next]?.focus();
   });
 
   chip.addEventListener('click', () => (isOpen ? close() : open()));

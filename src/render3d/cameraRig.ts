@@ -38,6 +38,11 @@ export interface CameraRig {
     topInset?: number,
     rightInset?: number,
   ): void;
+  /**
+   * M140: how much sea the Top view shows (half its width, metres; 0: the boat fills it) from the
+   * next `goTo` on, and at once when it is standing too close.
+   */
+  setTopSea(halfM: number, animate: boolean): void;
   /** M80: the eased free area now shown, as y in CSS px from the view's top. */
   freeArea(): { top: number; bottom: number };
   /** Call once per frame before rendering. */
@@ -175,6 +180,8 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
     }
   });
 
+  /** M140: taken over by the next `goTo`, so that the view does not jump by itself. */
+  let seaHalfM = 0;
   let viewport = { width: 1, height: 1, inset: 0, top: 0, right: 0 };
   let applied = false;
   type Insets = { inset: number; top: number; right: number };
@@ -305,6 +312,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
       if (focus) focus = undefined;
       else if (currentPreset === 'free' && movedByHand) lastFreePose = currentPose();
       currentPreset = preset;
+      options.seaHalfM = seaHalfM;
       const to = poseFor(preset);
       allowDistanceOf(to);
       if (preset === 'helm') allowCloseHelm(to);
@@ -331,6 +339,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
         helm: options.helm,
         sailor: options.sailor,
         berth: options.berth,
+        seaHalfM: options.seaHalfM,
       };
       if (!applied || width !== viewport.width || height !== viewport.height) {
         ease = undefined;
@@ -349,6 +358,11 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
           start: performance.now(),
         };
       }
+    },
+    setTopSea(halfM, animate) {
+      seaHalfM = halfM;
+      // Shown while the Top view stands too close for it: the camera steps back.
+      if (currentPreset === 'top' && halfM > (options.seaHalfM ?? 0)) this.goTo('top', animate);
     },
     freeArea() {
       return { top: viewport.top, bottom: viewport.height - viewport.inset };

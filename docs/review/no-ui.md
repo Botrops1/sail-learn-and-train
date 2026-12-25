@@ -1687,3 +1687,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | zones.learned | You find the green on your own. Hide it? | Du finner det grønne på egen hånd. Skjule det? |
 | zones.hide | Hide | Skjul |
 | zones.keep | Keep | Behold |
+| rose.setting | Show the courses on the water | Vis kursene på vannet |
+| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk. |
+| rose.menu | Courses on the water | Kurser på vannet |
