@@ -1688,5 +1688,19 @@
   "zones.keep": "Behold",
   "rose.setting": "Vis kursene på vannet",
   "rose.settingHint": "En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk.",
-  "rose.menu": "Kurser på vannet"
+  "rose.menu": "Kurser på vannet",
+  "why.button": "Hvorfor?",
+  "why.hint": "Vis hva som skyver båten",
+  "why.forward": "Drar den fremover: {kg} kg",
+  "why.back": "Skyver den bakover: {kg} kg",
+  "why.sideways": "Skyver den sidelengs: {kg} kg",
+  "why.keel": "Kjølen holder imot: {kg} kg",
+  "why.how": "Kjølen holder imot det sidelengs trykket, derfor går båten fremover.",
+  "why.eased": "Mindre sidelengs trykk: båten retter seg opp.",
+  "why.none": "Seilene drar ikke nå. Trim dem, og se en gang til.",
+  "why.try": "Prøv: fir på storskjøtet og se på den oransje pilen.",
+  "why.slow": "Båten går for sakte ennå: kjølen holder først når den går raskere.",
+  "why.behind": "Vinden kommer nesten bakfra: nesten ikke noe sidelengs trykk.",
+  "why.back": "Seilene drar ikke båten fremover nå. Fall av eller trim dem, og se en gang til.",
+  "why.astern": "Båten går bakover nå. Seil fremover, og se en gang til."
 }

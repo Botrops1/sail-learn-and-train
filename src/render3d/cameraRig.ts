@@ -62,6 +62,8 @@ export interface CameraRig {
     fill: number,
     maxDistanceM: number,
     onlyCloser?: boolean,
+    /** M142: from this side (a unit vector) instead of the side the camera is on. */
+    direction?: Vec3,
   ): void;
   /**
    * M49: ends the focus. glide = true: glides back to the pose of the current preset recomputed for the current lens
@@ -136,7 +138,9 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
   const listeners: (() => void)[] = [];
   const dragListeners: (() => void)[] = [];
   /** M49: set while a spotlight's focus lasts. */
-  let focus: { box: { min: Vec3; max: Vec3 }; fill: number; maxDistanceM: number } | undefined;
+  let focus:
+    | { box: { min: Vec3; max: Vec3 }; fill: number; maxDistanceM: number; direction?: Vec3 }
+    | undefined;
   /** M49: the gesture in progress has not reported its first movement yet. */
   let dragReported = true;
   /** M49: after a drag ended a focus, the orbit's own near limit returns once the camera is that far out. */
@@ -252,6 +256,8 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
   /** The focus pose from the pose the camera would go back to. */
   function focusTarget(from: CameraPose): CameraPose {
     if (!focus) return from;
+    const { direction: d } = focus;
+    if (d) from = { ...from, position: d, target: [0, 0, 0] };
     return focusPose(focus.box, from, lens, focus.fill, focus.maxDistanceM);
   }
   /** Lets the orbit come as close as `to` (M49). */
@@ -417,7 +423,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
     onUserMove(listener) {
       listeners.push(listener);
     },
-    focus(box, fill, maxDistanceM, onlyCloser = false) {
+    focus(box, fill, maxDistanceM, onlyCloser = false, direction) {
       // `from`: the pose the camera is at, or gliding to.
       const from = tween ? tween.to : currentPose();
       if (onlyCloser) {
@@ -431,7 +437,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
         );
       }
       if (!focus && currentPreset === 'free' && movedByHand) lastFreePose = currentPose();
-      focus = { box, fill, maxDistanceM };
+      focus = { box, fill, maxDistanceM, ...(direction ? { direction } : {}) };
       const to = focusTarget(from);
       allowDistanceOf(to);
       allowFocusDistance(to);
