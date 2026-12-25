@@ -154,7 +154,7 @@ Every clutch on the map holds the rope the boat file gives it; a rope pointed at
 
 1. On screen it is called *Line map*, not rope map, because the app says line in English (M100).
 2. The quiz asks six of the eight jobs in a random order and keeps no score between runs.
-3. The browser-check set may grow from 14 to 16 parts in a change of its own: the times measured in December 2026 are above the recorded ones, and new checks no longer fit.
+3. The browser-check set may grow from 14 to 16 parts in a change of its own: the times measured in December 2026 are above the recorded ones, and new checks no longer fit. Done on 2026-12-25: every group's recorded time is now the middle of six full runs on GitHub (24 and 25 December), 18,023 s together instead of 15,258 s, and a part may take 1,250 s (`FULL_CAP_S`, before 1,150 s). That gives 15 parts, and 16 if every time grows by 5 %. A part that was planned at 1,150 s really held up to 1,930 s; now the longest is planned at its true length.
 
 ## 8. M159: Rope map on paper
 
