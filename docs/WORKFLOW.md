@@ -146,8 +146,8 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 
 #### M160: Fits every laptop window
 
-- [ ] A low window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — make the browser window about half as high as your screen (or zoom in with Ctrl and +): the dark panel with the wheel stays, instead of the phone's white list. All six menu entries show, and no rope's name ends in dots.
+- [ ] A low window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — on a laptop zoom in with Ctrl and + to 125 %, or drag the window's lower edge up to about two thirds of its height: the dark panel with the wheel stays, where the phone's white list came before. (Lower than 480 pixels the white list still comes.) All six menu entries show, and no rope's name ends in dots.
 - [ ] The map in the same low window: press M: every button on the right can be clicked, none lies on another. M again brings the boat back.
-- [ ] German names: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=de — a long name like "Reffleine für das Großsegel" is written short; rest the mouse on it to read it whole.
+- [ ] German names, in a window about 1300 wide or less: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=de — a long name like "Reffleine für das Großsegel" is written short; rest the mouse on it to read it whole.
 - [ ] One name: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the exercise and the panel both say Mainsheet, in one word.
 - [ ] Your usual window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — looks as before.

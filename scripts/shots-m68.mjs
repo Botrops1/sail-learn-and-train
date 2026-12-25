@@ -110,7 +110,7 @@ export async function liveM68Checks({ openPage, viewports, outDir, prefix, probl
       const listText = await page.getByTestId('debrief-list').innerText();
       check(
         `actions toggle ${name}`,
-        actionsBefore === 0 && actionCount > 0 && /Main sheet: 30 → 12 %/.test(listText),
+        actionsBefore === 0 && actionCount > 0 && /Mainsheet: 30 → 12 %/.test(listText),
         JSON.stringify({ actionsBefore, actionCount }),
       );
       await shot(page, `live-${name}-m68-actions`);
