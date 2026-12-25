@@ -150,7 +150,22 @@ describe('M146: the marks on the bar', () => {
       moments(60, (s) => both(s > 30 && s < 33 ? 'tight' : 'good')),
       [],
     );
-    expect(marks.filter(({ tone }) => tone === 'warn')).toEqual([]);
+    expect(marks).toEqual([]);
+    // The green is worked out a moment after the start.
+    expect(
+      marksOf(
+        moments(60, (s) => (s < 2 ? both(null, null) : both('good'))),
+        [],
+      ),
+    ).toEqual([]);
+  });
+
+  it('too much wind is no sheet that is too tight', () => {
+    const marks = marksOf(
+      moments(60, (s) => both(s < 20 ? 'good' : 'heels')),
+      [],
+    );
+    expect(marks.map(({ kind, atS }) => [kind, atS])).toEqual([['heels', 20]]);
   });
 
   it('a sail nobody can judge does not stand in the way of "good", none at all does', () => {

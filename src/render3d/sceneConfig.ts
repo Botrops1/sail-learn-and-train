@@ -1174,6 +1174,7 @@ export const SCENE = {
       'fit_sprayhood',
       'sail_main',
       'sail_jib',
+      'sail_gennaker',
     ],
     color: '#e6f6ff',
     opacity: 0.26,

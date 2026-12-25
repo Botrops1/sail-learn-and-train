@@ -1826,6 +1826,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | rewind.before.contact | {s} s before the bump | {s} s vor dem Zusammenstoß |
 | rewind.before.exercise | {s} s before the mistake | {s} s vor dem Fehler |
 | rewind.mark.good | Good trim | Gut getrimmt |
+| rewind.mark.heels | Heels too far | Zu viel Lage |
 | rewind.mark.tack | Tack | Wende |
 | rewind.mark.turned | Gybe | Halse |
 | rewind.mark.gybe | Accidental gybe | Unbeabsichtigte Halse |

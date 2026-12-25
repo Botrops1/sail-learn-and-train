@@ -1826,6 +1826,7 @@
 | rewind.before.contact | {s} s before the bump | За {s} с до столкновения |
 | rewind.before.exercise | {s} s before the mistake | За {s} с до ошибки |
 | rewind.mark.good | Good trim | Хорошая настройка |
+| rewind.mark.heels | Heels too far | Слишком большой крен |
 | rewind.mark.tack | Tack | Оверштаг |
 | rewind.mark.turned | Gybe | Фордевинд |
 | rewind.mark.gybe | Accidental gybe | Неуправляемый фордевинд |

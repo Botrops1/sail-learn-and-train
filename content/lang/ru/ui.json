@@ -1819,6 +1819,7 @@
   "rewind.before.contact": "За {s} с до столкновения",
   "rewind.before.exercise": "За {s} с до ошибки",
   "rewind.mark.good": "Хорошая настройка",
+  "rewind.mark.heels": "Слишком большой крен",
   "rewind.mark.tack": "Оверштаг",
   "rewind.mark.turned": "Фордевинд",
   "rewind.mark.gybe": "Неуправляемый фордевинд",

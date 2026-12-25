@@ -198,20 +198,20 @@ In the column of the time widget, under it, never over the step card or the clos
 ### 9.1 What the learner gets
 
 - **The last try sails beside her.** After sailing on from an earlier moment, the way that was taken back is sailed once more by a see-through boat: same place, same sails, same speed as then. "Last try: 19 m behind" stands at it, and × takes it away. What the change was worth is seen, not told.
-- **Marks on the bar.** Dots on the last two minutes with a few words: "Good trim", "Mainsheet too tight", "Jib sheet too loose", "Tack", "Gybe", and the mistakes of 8.1. A click on the words goes there.
+- **Marks on the bar.** Dots on the last two minutes with a few words: "Good trim", "Mainsheet too tight", "Jib sheet too loose", "Heels too far", "Tack", "Gybe", and the mistakes of 8.1. A click on the words goes there.
 
 ### 9.2 The see-through boat (`src/app/ghost.ts`, `src/render3d/ghostBoat.ts`)
 
-- The last try is the moments after the one she sails on from, up to the now that was left. It runs on the app's time, so both boats are always at the same second; between two moments its place, heading and heel are interpolated.
+- The last try is the moments after the one she sails on from, up to the now that was left. It runs on the app's time, so both boats are always at the same second; between two moments its place, its heading, its heel and its movement on the waves are interpolated.
 - **As long as nothing is done differently both are in one place**: the boat comes in between 3 and 12 m apart (tunable: `GHOST`), and its words with it. "Behind" and "ahead" are measured along her own course; when it lies more to the side, "beside you".
 - After its last moment it stays 6 seconds where it ended and fades in 6 more. Farther than 400 m away it is not shown. Another rewind makes a new last try; what ends a story (8.2) ends it too.
-- Drawn as a second boat of the big shapes only (hull, deck, coachroof, cockpit, sprayhood, mast, boom, sails), pale, without shadow, nothing of it under the water. It is built when it is first needed. It is no part of the boat: nothing points at it or names it.
+- Drawn as a second boat of the big shapes only (hull, deck, coachroof, cockpit, sprayhood, mast, boom, sails with the gennaker), pale, without shadow, nothing of it under the water. It is built when it is first needed. It is no part of the boat: nothing points at it or names it.
 - Its words stand at it, clear of the cards; while it is out of the picture they rest under the time widget. Not on the map and not beside the arrows of "Why?".
 
 ### 9.3 The marks (`src/app/rewindMarks.ts`)
 
-- About a sheet they say what the sails strip said at that moment (`sheetNow`, PHASE_DESKTOP_SPEC 7), in the words of the run's picture (M164). So there are none in an exercise and none while the green zones are off.
-- A stretch counts from 4 seconds on. "Good trim" is marked where it begins, not when it was good all along.
+- About a sheet they say what the sails strip said at that moment (`sheetNow`, PHASE_DESKTOP_SPEC 7), in the words of the run's picture (M164). So there are none in an exercise, none while the green zones are off and none about a torn sail; and in too much wind the mark is "Heels too far", not a sheet that is too tight.
+- A stretch counts from 4 seconds on. "Good trim" is marked where a wrong trim became good, not when it was good all along; moments of which nothing could be said do not count.
 - Where there is no room for all words, those about what went wrong come first; the dot stays, and with the bar's dot on it the title says its words. In a window lower than 720 px there are only the dots.
 
 ### 9.4 Tests and done when

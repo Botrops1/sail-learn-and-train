@@ -54,29 +54,30 @@ export function createGhostBoat(): GhostBoat {
   const rolled = new THREE.Group();
   object.add(rolled);
   const material = ghostMaterial();
+  const done = new WeakSet<THREE.Object3D>();
   let model: BoatModel | null = null;
   let drawn: GhostNow['state'] | null = null;
 
-  const build = (): BoatModel => {
-    const built = buildBoat(undefined, undefined, 'low');
-    built.root.traverse((node) => {
+  /** Pale, and only the big shapes; again after every redraw, for what is drawn for the first time. */
+  const pale = (root: THREE.Object3D) => {
+    root.traverse((node) => {
+      if (done.has(node)) return;
+      done.add(node);
       node.castShadow = false;
       node.receiveShadow = false;
       node.raycast = () => {};
-      if (!(node instanceof THREE.Mesh)) {
-        if (node instanceof THREE.Line || node instanceof THREE.Points) node.layers.disableAll();
-        return;
-      }
       const { partId = '' } = node.userData as { partId?: string };
-      // Not drawn on any layer: `visible` belongs to the boat's own update.
-      if (!SHAPES.has(partId) || node instanceof THREE.SkinnedMesh) node.layers.disableAll();
-      node.material = material;
-      node.renderOrder = SCENE.ghost.renderOrder;
       // It is no part of this boat: nothing points at it.
       node.userData = {};
+      const drawnAt = node instanceof THREE.Mesh && !(node instanceof THREE.SkinnedMesh);
+      if (drawnAt && SHAPES.has(partId)) {
+        node.material = material;
+        node.renderOrder = SCENE.ghost.renderOrder;
+      } else if ('material' in node) {
+        // On no layer: `visible` belongs to the boat's own update.
+        node.layers.disableAll();
+      }
     });
-    rolled.add(built.root);
-    return built;
   };
 
   const top = new THREE.Vector3();
@@ -85,15 +86,21 @@ export function createGhostBoat(): GhostBoat {
     update(ghost, boat) {
       object.visible = ghost !== null && ghost.shown > 0.01;
       if (!ghost || !object.visible) return;
-      model ??= build();
+      if (!model) {
+        model = buildBoat(undefined, undefined, 'low');
+        rolled.add(model.root);
+      }
       if (drawn !== ghost.state) {
         drawn = ghost.state;
-        model.update(drawn.rig, drawn.controls);
+        const { rig, controls, gennaker } = drawn;
+        model.update(rig, controls, undefined, undefined, undefined, undefined, gennaker);
+        pale(model.root);
       }
       material.opacity = SCENE.ghost.opacity * ghost.shown;
       object.position.set(ghost.northM - boat.northM, 0, ghost.eastM - boat.eastM);
       object.rotation.y = -ghost.headingDeg * DEG;
-      rolled.rotation.x = ghost.heelDeg * DEG;
+      rolled.position.y = ghost.heaveM;
+      rolled.rotation.set(ghost.heelDeg * DEG, 0, ghost.pitchDeg * DEG);
     },
     tip() {
       if (!object.visible) return null;

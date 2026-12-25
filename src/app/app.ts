@@ -59,7 +59,7 @@ import { isTimeLapseScale } from '../model/timeScale';
 import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createGhostLabel } from '../ui/ghostLabel';
 import { createRewindBar } from '../ui/rewindBar';
-import { sheetNow } from '../ui/trimAdvice';
+import { sheetWord } from '../ui/sailsPanel';
 import { ghostNow } from './ghost';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
@@ -599,8 +599,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     zones.frame(store.getState(), now, green);
     const sailed = store.getState();
     rewindBar.frame({
-      main: sheetNow(sailed, zones.now(), 'main'),
-      jib: sheetNow(sailed, zones.now(), 'jib'),
+      main: sheetWord(sailed, zones.now(), 'main'),
+      jib: sheetWord(sailed, zones.now(), 'jib'),
     });
     // A moment that is only looked at is not sailed.
     if (!rewind.browsing()) {

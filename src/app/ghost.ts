@@ -11,7 +11,7 @@ export const GHOST = {
   fadeInM: [3, 12],
   /** After the last try's end it stays where it ended, seconds, and is gone after as many again. */
   staysS: 6,
-  /** Nearer than this she is "level". */
+  /** Less than this ahead or behind it counts as beside her. */
   levelM: 3,
   /** Out of sight, metres. */
   farM: 400,
@@ -25,7 +25,10 @@ export interface GhostNow {
   eastM: number;
   northM: number;
   headingDeg: number;
+  /** With the roll of the waves. */
   heelDeg: number;
+  pitchDeg: number;
+  heaveM: number;
   /** How plainly it shows, 0 … 1. */
   shown: number;
   gap: GhostGap;
@@ -64,7 +67,9 @@ export function ghostNow(lastTry: readonly AppState[], state: AppState): GhostNo
     eastM,
     northM,
     headingDeg: a.boat.headingDeg + wrap180(b.boat.headingDeg - a.boat.headingDeg) * u,
-    heelDeg: between(a.boat.heelDeg, b.boat.heelDeg),
+    heelDeg: between(a.boat.heelDeg + a.boat.waves.rollDeg, b.boat.heelDeg + b.boat.waves.rollDeg),
+    pitchDeg: between(a.boat.waves.pitchDeg, b.boat.waves.pitchDeg),
+    heaveM: between(a.boat.waves.heaveM, b.boat.waves.heaveM),
     shown: apart * Math.min(1, Math.max(0, 2 - overS / GHOST.staysS)),
     // How the last try lies seen from her: behind, when she is the one ahead.
     gap: !along ? 'beside' : aheadM > 0 ? 'behind' : 'ahead',

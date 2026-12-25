@@ -1819,6 +1819,7 @@
   "rewind.before.contact": "{s} s before the bump",
   "rewind.before.exercise": "{s} s before the mistake",
   "rewind.mark.good": "Good trim",
+  "rewind.mark.heels": "Heels too far",
   "rewind.mark.tack": "Tack",
   "rewind.mark.turned": "Gybe",
   "rewind.mark.gybe": "Accidental gybe",

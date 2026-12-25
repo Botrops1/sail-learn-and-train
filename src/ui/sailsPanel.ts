@@ -8,7 +8,7 @@ import { el } from './dom';
 import { t, type StringKey } from './i18n';
 import { controlView, createControl } from './ropeControls';
 import { setText } from './stepper';
-import { sheetNow } from './trimAdvice';
+import { sheetNow, type SheetNow } from './trimAdvice';
 
 const SAILS: { sail: SailName; partId: string }[] = [
   { sail: 'main', partId: 'sail_main' },
@@ -270,6 +270,11 @@ export interface SailStatus {
 /** The keys of the sheets (see `KEY_CAPS` in consoleLines.ts): pull in, let out. */
 const SHEET_KEYS = { main: ['W', 'S'], jib: ['R', 'F'] } as const;
 
+/** What the strip says about a sail's sheet now; nothing about a torn sail, whose tear comes first. */
+export function sheetWord(state: AppState, zones: Zones, sail: SailName): SheetNow | null {
+  return isTorn(state.sailDamage, sail) ? null : sheetNow(state, zones, sail);
+}
+
 /**
  * The sails the strip lists now: the boat's trim rows, and the gennaker while it flies. Where a
  * sheet has a best range, the words say what to do (M139): one sheet at a time, the mainsail's first.
@@ -283,7 +288,7 @@ export function sailsStatus(state: AppState, zones: Zones = NO_ZONES): SailStatu
     const label: TrimState | 'torn' = torn && trim.state !== 'furled' ? 'torn' : trim.state;
     const family = tone(label);
     const name = t(`trim.${sail}`);
-    const now = torn ? null : sheetNow(state, zones, sail);
+    const now = sheetWord(state, zones, sail);
     if (now === 'good') return { sail, partId, name, word: t('trim.state.good'), tone: 'ok' };
     if (now !== null) {
       const first = !told;
