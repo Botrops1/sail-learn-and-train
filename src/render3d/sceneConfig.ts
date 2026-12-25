@@ -1285,6 +1285,7 @@ export const SCENE = {
       chainM: 4.8,
       overM: 1.5,
       groundM: 0.7,
+      tallestM: 10,
       fovDeg: 34,
       lookDown: 0.16,
       waterColor: '#2b8796',

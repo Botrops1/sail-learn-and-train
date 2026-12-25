@@ -11475,6 +11475,10 @@ html:not([data-layout='console']) .close-up-chip,
   cursor: pointer;
 }
 
+.close-up-head:has([data-testid='close-up-swap'][hidden]) + .close-up-picture {
+  cursor: default;
+}
+
 .close-up-line {
   display: flex;
   align-items: center;

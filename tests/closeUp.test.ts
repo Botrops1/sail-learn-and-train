@@ -14,8 +14,14 @@ import { reduce, type AppState } from '../src/app/store';
 import { forgetTeaching, setTeaching } from '../src/app/teaching';
 import { NO_ZONES, zoneInput, type Zones } from '../src/app/trimZones';
 import { parseUrlState } from '../src/app/urlState';
-import { anchorAboveBottomM, chainLifted, type AnchorState } from '../src/model/anchor';
+import {
+  anchorAboveBottomM,
+  chainLifted,
+  rollerPoint,
+  type AnchorState,
+} from '../src/model/anchor';
 import { boat } from '../src/model/boat';
+import type { WalkState } from '../src/model/people';
 import { LANGUAGES } from '../src/model/languages';
 import type { SailGrid } from '../src/model/sailShape';
 import { sailTrim } from '../src/model/trim';
@@ -227,25 +233,37 @@ describe('M144: the anchor and the winch in the close-up window', () => {
     // Just dug in it may slide a little on; farther means that it does not hold.
     expect(line({ phase: 'set', dragging: true, draggedM: 1.2 })).toBe('digging');
     expect(line({ phase: 'set', dragging: true, draggedM: 3 })).toBe('drags');
+    // It has stopped; only the alarm has not been silenced yet.
+    expect(line({ phase: 'set', chainOutM: 60, alarm: true, draggedM: 3 })).toBe('holds');
     // 60 m of chain on the bottom of 5 m of water stays there; 20 m so far from the bow does not.
     expect(line({ phase: 'set', chainOutM: 60 })).toBe('holds');
     expect(line({ phase: 'set', chainOutM: 20 })).toBe('lifts');
   });
 
-  it('the chain counts as lifted from the length the catenary gives, not in slack or on land', () => {
+  it('the chain counts as lifted up to the length the catenary gives, not in slack or on land', () => {
     const { anchor, boat: at0 } = parseUrlState(`${BAY}&an=34&ax=-1606,0&as=1`);
     const bottom = (depthM: number) => ({
       depthAt: () => depthM,
       seabedAt: () => 'sand' as const,
     });
-    const lifted = [15, 20, 25, 30, 40, 60].map((chainOutM) =>
-      chainLifted({ ...anchor, chainOutM }, at0, bottom(5)),
-    );
-    // Once enough chain is out, more never lifts it again.
-    expect(lifted[0]).toBe(true);
-    expect(lifted.at(-1)).toBe(false);
-    expect(lifted.lastIndexOf(true)).toBeLessThan(lifted.indexOf(false));
-    expect(chainLifted({ ...anchor, chainOutM: 20 }, at0, bottom(0))).toBe(false);
+    const roller = rollerPoint();
+    const high = 5 + roller.y;
+    const away = Math.hypot(at0.eastM + roller.x - anchor.eastM, at0.northM - anchor.northM);
+    // A chain of length L that only just lies flat at the anchor: its shape has the parameter
+    // a = (L² − D²) / 2D and spans a · asinh(L / a). The longest one the distance still lifts:
+    const spans = (L: number) => {
+      const a = (L * L - high * high) / (2 * high);
+      return a * Math.asinh(L / a);
+    };
+    let longest = high + 0.01;
+    while (spans(longest) < away) longest += 0.01;
+    expect(longest).toBeGreaterThan(away);
+    const lifted = (chainOutM: number, depthM = 5) =>
+      chainLifted({ ...anchor, chainOutM }, at0, bottom(depthM));
+    expect(lifted(longest - 0.1)).toBe(true);
+    expect(lifted(longest + 0.1)).toBe(false);
+    expect(lifted(60)).toBe(false);
+    expect(lifted(20, 0)).toBe(false);
     expect(chainLifted({ ...anchor, phase: 'hanging', chainOutM: 2 }, at0, bottom(5))).toBe(false);
   });
 
@@ -253,10 +271,46 @@ describe('M144: the anchor and the winch in the close-up window', () => {
     const { anchor, boat: at0 } = parseUrlState(`${BAY}&an=2`);
     const env = { depthAt: () => 5, seabedAt: () => 'sand' as const };
     expect(anchor.phase).toBe('hanging');
-    const high = anchorAboveBottomM(anchor, at0, env);
-    const low = anchorAboveBottomM({ ...anchor, chainOutM: 3.5 }, at0, env);
-    expect(high - low).toBeCloseTo(1.5, 6);
+    expect(anchorAboveBottomM(anchor, at0, env)).toBeCloseTo(5 + rollerPoint().y - 2, 6);
     expect(anchorAboveBottomM({ ...anchor, chainOutM: 30 }, at0, env)).toBe(0);
+  });
+
+  it('a winch picked at anchor stays while its sheet is worked', () => {
+    const still = at(STATION);
+    const out = parseUrlState(`${BAY}&an=34&ax=-1606,0&as=1`);
+    const state: AppState = { ...still, anchor: out.anchor };
+    const chooser = createCloseUpChooser();
+    expect(saw(chooser.now(state, 0))).toBe('anchor');
+    chooser.pick('winch');
+    expect(saw(chooser.now(state, 100))).toBe('winch');
+    expect(saw(chooser.now(sheets(state, { ctl_jib_sheet: 45 }), 200))).toBe('winch');
+  });
+
+  it('a turn more, or the self-tailer, is work at the winch too; walking up to it is not', () => {
+    const still = at(STATION);
+    const winch = still.realistic.winches.winch_primary_starboard;
+    if (!winch) throw new Error('no winch');
+    const having = (change: Partial<typeof winch>): AppState => ({
+      ...still,
+      realistic: {
+        ...still.realistic,
+        winches: {
+          ...still.realistic.winches,
+          winch_primary_starboard: { ...winch, ...change },
+        },
+      },
+    });
+    for (const change of [{ turns: 2 }, { selfTailer: false }]) {
+      const chooser = createCloseUpChooser();
+      expect(saw(chooser.now(still, 0))).toBe('main');
+      expect(saw(chooser.now(having(change), 100))).toBe('winch');
+    }
+    const roped = createCloseUpChooser();
+    roped.now(having({ tail: null, turns: 0 }), 0);
+    expect(saw(roped.now(still, 100))).toBe('winch');
+    const arrives = createCloseUpChooser();
+    arrives.now({ ...still, realistic: { ...still.realistic, station: 'helm' } }, 0);
+    expect(saw(arrives.now(still, 100))).toBe('main');
   });
 
   it('Realistic: the winch while it is worked and 6 seconds longer, then the sails again', () => {
@@ -291,6 +345,15 @@ describe('M144: the anchor and the winch in the close-up window', () => {
     expect(topics(at('mode=easy&wd=60&ws=14&ms=22&js=30'))).not.toContain('winch');
     expect(topics(with_({ station: 'helm' }))).not.toContain('winch');
     expect(topics(with_({ winches: {} }))).not.toContain('winch');
+    const walk: WalkState = {
+      to: 'starboard',
+      start: [0, 0, 0],
+      from: 'helm',
+      nodes: ['starboard'],
+      lengthM: 3,
+      doneM: 1,
+    };
+    expect(topics(with_({ walk }))).not.toContain('winch');
     expect(topics(with_({}))).toContain('winch');
   });
 });

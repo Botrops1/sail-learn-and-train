@@ -122,7 +122,7 @@ The window of M143 shows two more things:
 | The anchor is out | The anchor and the last metres of its chain, seen from the side under water, on a bottom coloured by its kind (sand, mud, weed, rock) | How far it still has to go down, or what it does (7.2) |
 | Realistic ropes, at Port or Starboard, a rope on that winch | The winch from above and outboard, so that the captain's arm is never before it: the rope from its clutch, round the drum and off it | Which rope, how many turns, and the winch's own word ("Held by the winch.") |
 
-- **What comes first:** the berth, then the anchor, then the winch **while it is worked and 6 s longer**, then the sails (6.1). With the berth or the anchor the sails are not offered: she is not being trimmed. Everything else that could be shown has a tab, and a choice by hand holds until the window would change by itself.
+- **What comes first:** the berth, then the anchor, then the winch **while it is worked (a rope, a turn or the self-tailer changed, the button, the handle, a rope that moves) and 6 s longer**, then the sails (6.1). With the berth or the anchor the sails are not offered: she is not being trimmed. Everything else that could be shown has a tab, and a choice by hand holds until the window would change by itself, or a sheet moves while it shows a sail by itself.
 - The anchor's picture does not change places with the view: the large view has no camera under water, and the hand could turn it out of the water. The winch's does.
 - In Realistic the window still opens only when the learner opens it, or in an exercise.
 
@@ -136,7 +136,7 @@ From the anchor's own state and pull (`src/model/anchor.ts`), no second judgemen
 | `rock` | on bare rock, not set | the anchor cannot dig in here |
 | `lies` | on the bottom, not set | has not dug in yet |
 | `digging` | slides, not set yet or within its first 2 m | slides over the bottom until it digs in |
-| `drags` | slides farther after it was set, or the anchor alarm is on | does not hold |
+| `drags` | slides farther after it was set, or slides while the anchor alarm is on (once it has stopped, an alarm not yet silenced does not count) | does not hold |
 | `lifts` | set, and the pull lifts the chain all the way to the anchor (`chainLifted`) | holds, but the pull lifts all its chain |
 | `holds` | set | the chain lies on the bottom and pulls it flat |
 
@@ -145,6 +145,7 @@ What to do about it (more chain, astern) stays with the anchor's card in the har
 ### 7.3 How it is drawn
 
 - **Under water** (`underWater` in `scene.ts`): for this one picture the sea's surface, the sky and the far land are hidden, and the haze is the colour of water. All is put back before the large picture.
+- **In deep water** the picture is at most 10 m high and stays with the anchor; the bottom comes into it on the way down.
 - **The bottom** (`showGround` in `anchorChain.ts`): the large view colours the seabed as seen through the water and draws it coarsely. Under the anchor lies a piece of its own, tilted as the bottom is there; its ripples are fixed to the map, so a dragging anchor is seen to slide over them. The chain lies on it, and an anchor that is set has its point in the ground.
 - **The winch:** ropes are drawn thicker the farther the main camera is away, so they can be seen. Within 1.3 m of the winch in the window they keep their own thickness (`RopeView.closeUp`).
 

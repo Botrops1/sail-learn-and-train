@@ -333,6 +333,7 @@ export function createCloseUpWindow(
     // The large view stays above the water.
     swapButton.hidden = subject.kind === 'anchor';
     if (swapButton.hidden) setSwapped(false);
+    canvas.title = swapButton.hidden ? '' : t('closeUp.swap');
     const [says, words] = lineOf(subject, state);
     root.dataset.says = says;
     setText(line, words);

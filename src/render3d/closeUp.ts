@@ -185,12 +185,17 @@ export function createCloseUp(): CloseUp {
     aspect: number,
   ): Shot => {
     const a = c.anchor;
-    // As wide as the anchor and the first metres of its chain; higher while it hangs far above.
+    // As wide as the anchor and the first metres of its chain; higher while it hangs above the
+    // bottom, and without the bottom once that is too far down to see both.
     const above = place[1] - bottomY;
-    const half = Math.max((a.behindM + a.chainM) / 2 / aspect, (above + a.overM) / 2);
+    const half = Math.max(
+      (a.behindM + a.chainM) / 2 / aspect,
+      Math.min(above + a.overM, a.tallestM) / 2,
+    );
+    const low = Math.max(bottomY - a.groundM, place[1] + a.overM - a.groundM - 2 * half);
     const along = above > 0.5 ? 0 : (a.chainM - a.behindM) / 2;
     const [x, , z] = place;
-    shot.target.set(x + toBow[0] * along, bottomY + half - a.groundM, z + toBow[2] * along);
+    shot.target.set(x + toBow[0] * along, low + half, z + toBow[2] * along);
     // Beside the chain, a little above the bottom, the bow to the right.
     const far = half / Math.tan((a.fovDeg * DEG) / 2);
     shot.position.set(

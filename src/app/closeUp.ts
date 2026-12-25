@@ -192,6 +192,16 @@ function winchBusy(state: AppState, { winchId, tail }: { winchId: string; tail: 
   );
 }
 
+/** The rope, its turns and the self-tailer of the winch at hand, or null away from a winch. */
+function winchHolds(state: AppState): { winchId: string; what: string } | null {
+  const { station, walk, winches } = state.realistic;
+  if (state.settings.ropesMode !== 'realistic' || walk !== null) return null;
+  const winchId = stationWinch(station);
+  const winch = winchId === null ? undefined : winches[winchId];
+  if (winchId === null || !winch) return null;
+  return { winchId, what: `${winch.tail} ${winch.turns} ${winch.selfTailer}` };
+}
+
 export type AnchorLine = 'hanging' | 'rock' | 'lies' | 'digging' | 'drags' | 'lifts' | 'holds';
 
 /** What the picture of the anchor shows, in one word. What to do about it stays with the harbour card. */
@@ -230,6 +240,7 @@ export function createCloseUpChooser(): CloseUpChooser {
   let picked: CloseUpTopic | null = null;
   let auto: CloseUpTopic | null = null;
   let workedAt = -Infinity;
+  let held: ReturnType<typeof winchHolds> = null;
   let topics: CloseUpTopic[] = [];
   return {
     now(state, nowMs) {
@@ -243,7 +254,10 @@ export function createCloseUpChooser(): CloseUpChooser {
       const berth = berthWatched(state);
       const anchor = state.anchor.phase !== 'stowed';
       const winch = winchAtHand(state);
-      if (winch && winchBusy(state, winch)) workedAt = nowMs;
+      const holds = winchHolds(state);
+      const changed = held?.winchId === holds?.winchId && held?.what !== holds?.what;
+      held = holds;
+      if (winch && (changed || winchBusy(state, winch))) workedAt = nowMs;
       const set = berth || anchor ? [] : sailsSet(state);
       topics = [
         ...(berth ? (['berth'] as const) : []),
@@ -257,7 +271,7 @@ export function createCloseUpChooser(): CloseUpChooser {
       const worked = winch !== null && nowMs - workedAt < WINCH_STAYS_MS;
       const next: CloseUpTopic | null =
         berth || anchor ? (topics[0] ?? null) : worked ? 'winch' : (sail ?? topics[0] ?? null);
-      if (next !== auto || (moved && next !== 'winch')) picked = null;
+      if (next !== auto || (moved && (next === 'jib' || next === 'main'))) picked = null;
       auto = next;
       const topic = picked !== null && topics.includes(picked) ? picked : auto;
       if (topic === null) return null;
