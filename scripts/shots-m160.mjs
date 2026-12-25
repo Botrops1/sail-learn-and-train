@@ -76,7 +76,7 @@ export async function liveM160Checks({ openPage, problems }) {
             .filter((n) => n.clientWidth > 0 && n.scrollWidth > n.clientWidth)
             .map((n) => n.textContent),
           hiddenEntries: menu.scrollHeight - menu.clientHeight,
-          low: [...document.querySelectorAll('.console-wheel button')]
+          low: [...document.querySelectorAll('.console-wheel button, .harbour-toggle')]
             .filter((n) => n.offsetWidth > 0 && (n.offsetWidth < 44 || n.offsetHeight < 44))
             .map((n) => n.textContent),
           scrolls: document.documentElement.scrollHeight > window.innerHeight,

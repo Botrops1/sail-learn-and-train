@@ -6767,7 +6767,9 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
 }
 
 @media (max-width: 879px) {
-  html[data-console='narrow'] .console:not([data-boat='dinghy']) .console-block {
+  html[data-console='narrow']
+    .console:not([data-boat='dinghy'])
+    .console-block:not([data-block='harbour']) {
     padding-right: 6px;
     padding-left: 6px;
   }
