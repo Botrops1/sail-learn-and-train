@@ -1693,3 +1693,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | zones.learned | You find the green on your own. Hide it? | Sie finden den grünen Bereich allein. Ausblenden? |
 | zones.hide | Hide | Ausblenden |
 | zones.keep | Keep | Behalten |
+| rose.setting | Show the courses on the water | Kurse auf dem Wasser zeigen |
+| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch. |
+| rose.menu | Courses on the water | Kurse auf dem Wasser |

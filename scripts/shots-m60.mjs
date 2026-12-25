@@ -51,7 +51,9 @@ export async function liveM60Checks({ openPage, viewports, outDir, prefix, probl
   };
   const phone = viewports[0];
   const desktop = viewports[2];
-  const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
+  // The high detail on a slow machine takes longer than Playwright's 30 s (as in M60b, M61 and M62).
+  const shot = (page, name) =>
+    page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`), timeout: 120000 });
   const open = async (viewport, what, query) => {
     const opened = await openPage(viewport, `m60 ${what}`, `?${query}&${BASE}`);
     await opened.page.waitForTimeout(800);

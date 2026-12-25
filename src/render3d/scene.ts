@@ -72,6 +72,8 @@ import { coverSky, createWeatherLook } from './weatherLook';
 import { skyKind } from '../model/weather';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
+import { buildWindRose, roseNames, roseRadiusM } from './windRose';
+import { t, type StringKey } from '../ui/i18n';
 import { NARROW_TENT, useSmoothShadows, WIDE_TENT } from './shadowFilter';
 import { buildWake } from './wake';
 import { buildWindStreaks } from './wind';
@@ -96,6 +98,11 @@ export interface SceneView {
     rightInset?: number,
   ): void;
   render(now: number): void;
+  /**
+   * Whether the ring of courses lies on the water now (M140, `app/windRose.ts`), and whether the
+   * learner has it switched on at all: then the Top view stands back far enough to show it.
+   */
+  showWindRose(shown: boolean, on: boolean): void;
   /** Draw calls and triangles of the last frame (debug overlay). */
   stats(): RenderStats;
   /**
@@ -238,6 +245,17 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   holder.add(boatModel.root);
   const dangerZone = buildDangerZone();
   holder.add(dangerZone.object);
+  const windRose = buildWindRose(
+    new Map(
+      roseNames().map(({ word }) => {
+        const key =
+          word === 'wind' ? 'autopilot.wind' : word === 'no_go' ? 'map.noGo' : `pos.${word}`;
+        return [word, t(key as StringKey)] as const;
+      }),
+    ),
+  );
+  let roseWanted = false;
+  let roseOn: boolean | null = null;
   const ripples = rippleNormalMap();
   const mirror = createWaterMirror();
   const water = buildWaterSurface(ripples, mirror.uniforms, fullPicture);
@@ -272,7 +290,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const anchorChain = buildAnchorChain(detail);
   world.group.add(anchorChain.object);
   const wake = buildWake();
-  scene.add(holder, levelHolder, world.group, wake.object, streaks.object);
+  scene.add(holder, levelHolder, world.group, wake.object, streaks.object, windRose.object);
   // Movement for the look alone; left out for someone who asked their device for less motion.
   const lively = fullPicture && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spray = lively ? buildSpray() : undefined;
@@ -396,6 +414,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       __sailDebug: {
         /** M130: how many dots of the way are drawn, and whether the goal's flag is. */
         goalWay: () => goalWay.shown(),
+        /** M140: the course lit on the ring on the water, and where its arrow stands; null when hidden. */
+        windRose: () => windRose.shown(),
         /** M128: how many sea marks are built now. */
         seamarkCount: () => seamarks.count(),
         /** M128: how many sea-mark lights are showing now. */
@@ -1271,6 +1291,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       (wake.object.material as THREE.MeshBasicMaterial).color.setScalar(
         dim * (1 - SCENE.night.wakeDim * light.night),
       );
+      windRose.update(state, roseWanted, camera, water.heightAt, dim);
       spray?.update(state, holder, water.heightAt, dim);
       gulls?.update(state.rig.timeS, boatState.headingDeg, light.night);
       (streaks.object.material as THREE.LineBasicMaterial).color
@@ -1286,6 +1307,17 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       };
       if (finish) finish.render(renderer, draw);
       else draw();
+    },
+    showWindRose(shown, on) {
+      roseWanted = shown;
+      // At the start without a glide.
+      const glide = roseOn !== null;
+      rig.setTopSea(shown ? roseRadiusM() * SCENE.windRose.topFit : 0, glide);
+      if (on === roseOn) return;
+      // Switched off in the Top view: she comes closer again. While the ring only rests (tied up, no
+      // wind), the camera stays where it is.
+      if (!on && roseOn !== null && rig.preset === 'top') rig.goTo('top');
+      roseOn = on;
     },
     stats() {
       return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };

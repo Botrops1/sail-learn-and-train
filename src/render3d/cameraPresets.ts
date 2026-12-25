@@ -24,6 +24,8 @@ export interface PresetOptions {
    * points right, like docs/reference/hanse508-plan.svg (side-by-side layout).
    */
   topBowUp?: boolean;
+  /** M140: half the width of the sea the Top view shows, metres: the ring of courses on it. */
+  seaHalfM?: number;
   /** Tied up in the real marina: the free camera starts on the pier, over our stern. */
   berth?: boolean;
   /**
@@ -182,6 +184,14 @@ export function presetPose(
   if (preset === 'top') {
     // Stay well above the masthead, or the rig right under the camera fills the view.
     distance = Math.max(distance, (data.rig.mast.topY - target[1]) * cam.topAboveMastFactor);
+    const half = options.seaHalfM ?? 0;
+    if (half > 0) {
+      const sea = {
+        min: [target[0] - half, 0, target[2] - half] as Vec3,
+        max: [target[0] + half, 0, target[2] + half] as Vec3,
+      };
+      distance = Math.max(distance, fitDistance(sea, target, direction, lens, 1));
+    }
   }
   return {
     position: add(target, scale(direction, distance)),

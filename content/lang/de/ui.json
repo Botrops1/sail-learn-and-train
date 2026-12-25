@@ -1685,5 +1685,8 @@
   "trim.ahead": "→ {kn} kn",
   "zones.learned": "Sie finden den grünen Bereich allein. Ausblenden?",
   "zones.hide": "Ausblenden",
-  "zones.keep": "Behalten"
+  "zones.keep": "Behalten",
+  "rose.setting": "Kurse auf dem Wasser zeigen",
+  "rose.settingHint": "Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch.",
+  "rose.menu": "Kurse auf dem Wasser"
 }

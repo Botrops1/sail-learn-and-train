@@ -1693,3 +1693,6 @@
 | zones.learned | You find the green on your own. Hide it? | Вы сами находите зелёный диапазон. Скрыть его? |
 | zones.hide | Hide | Скрыть |
 | zones.keep | Keep | Оставить |
+| rose.setting | Show the courses on the water | Показывать курсы на воде |
+| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Кольцо на воде вокруг лодки: синяя стрелка показывает, откуда дует ветер, красным отмечено, куда под парусами не пройти, а название вашего курса светится. Отдельно для простого и для реалистичного режима. |
+| rose.menu | Courses on the water | Курсы на воде |
