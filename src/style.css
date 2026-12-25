@@ -6756,11 +6756,12 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   }
 }
 
-/* The narrowest wide windows: the lines get the block's edges too, so that no name is cut (M160). */
+/* The narrowest wide windows: the lines get the block's edges too, so that no name is cut (M160).
+   A folded strip and the harbour strip have no edge to give: their button fills them. */
 @media (max-width: 1365px) {
   html[data-console='wide']
     .console:not([data-boat='dinghy'])
-    .console-block:has(> .console-lines) {
+    .console-block:has(> .console-lines):not([data-folded='true']) {
     padding-right: 6px;
     padding-left: 6px;
   }
@@ -6769,7 +6770,7 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
 @media (max-width: 879px) {
   html[data-console='narrow']
     .console:not([data-boat='dinghy'])
-    .console-block:not([data-block='harbour']) {
+    .console-block:not([data-block='harbour'], [data-folded='true']) {
     padding-right: 6px;
     padding-left: 6px;
   }

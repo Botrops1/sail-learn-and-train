@@ -58,8 +58,12 @@ export async function liveM5Checks({
     await page.evaluate((v) => window.__sailDebug.setView(v.position, v.target, v.fov), view);
     await page.waitForTimeout(800);
   };
-  const waitUrl = (page, test) =>
-    page.waitForFunction(test, undefined, { timeout: 3000 }).catch(() => undefined);
+  /** Polls, because on the test clock the app's time stands still inside `page.waitForFunction`. */
+  const waitUrl = async (page, test) => {
+    for (let i = 0; i < 30 && !(await page.evaluate(test)); i += 1) await page.waitForTimeout(100);
+  };
+  /** Close-ups at High detail: a slow CI machine fell behind with their frames and no picture came. */
+  const STILL = { testClock: true };
 
   // Labels in 3D: off by default (owner, PR 344); on, a tap on a label selects its part; off again in Settings.
   for (const viewport of [phone, desktop]) {
@@ -102,6 +106,7 @@ export async function liveM5Checks({
       desktop,
       'halyards',
       '?wd=60&ws=12&cam=side-port&debug=1&detail=high&lb=0',
+      STILL,
     );
     await setSheet(page, 'peek');
     await page.waitForTimeout(1000);
@@ -155,6 +160,7 @@ export async function liveM5Checks({
         desktop,
         'halyards console',
         '?wd=60&ws=12&cam=side-port&debug=1&detail=high&lb=0&sel=rope_main_halyard',
+        STILL,
       );
       await closeUp(second.page, CLOSE_UPS.mastFoot);
       const at = await second.page.evaluate(() =>
@@ -186,6 +192,7 @@ export async function liveM5Checks({
       viewport,
       `winch wraps ${viewport.name}`,
       '?mode=realistic&wd=90&ws=12&debug=1&detail=high&sel=rope_vang',
+      STILL,
     );
     await page.waitForTimeout(800);
     // The phone's Ropes panel and the console's station card (M136) share these test ids.
@@ -223,6 +230,7 @@ export async function liveM5Checks({
       phone,
       'winch wrong way',
       '?mode=realistic&st=starboard&wd=90&ws=12&wsb=a5.-2.h&debug=1&detail=high',
+      STILL,
     );
     await page.waitForTimeout(800);
     await closeUp(page, CLOSE_UPS.starboardWinch);
