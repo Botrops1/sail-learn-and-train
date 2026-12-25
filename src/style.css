@@ -5529,10 +5529,14 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
   position: sticky;
   bottom: -12px;
   z-index: 1;
-  margin: 12px -16px -8px;
-  padding: 10px 16px 12px;
+  margin: 12px 0 -8px;
+  padding: 10px 0 12px;
   border-top: 1px solid var(--line);
   background: var(--surface);
+  /* Covers the drawer's side padding too, without making the card wider than its box. */
+  box-shadow:
+    -16px 0 0 var(--surface),
+    16px 0 0 var(--surface);
 }
 
 .console-drawer [data-testid='exercise-setup'] .exercise-start:not(.exercise-watch) {
