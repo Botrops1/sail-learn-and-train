@@ -190,7 +190,7 @@ One page at 1440 × 900: the green shows on both sheets; dragging the main sheet
 
 ### 8.1 Speed against possible speed
 
-The sails strip starts with "5.9 of 8.1 kn" (`trim.speedOf`): her speed now and `possibleKn`, only while the green zones are known. While her speed is clearly below the one she settles at as she is trimmed (0.4 kn, until 0.25 kn) and she gains (0.1 kn in 5 s), it adds "speeding up". A wave or a gust that carries her past the possible speed raises the second number with it.
+The sails strip starts with "5.9 of 8.1 kn" (`trim.speedOf`): her speed now and `possibleKn`, only while the green zones are known. While her speed is clearly below the one she settles at as she is trimmed (0.4 kn, until 0.25 kn) and she gains (0.1 kn in 5 s), it adds "speeding up". A wave or a gust that carries her past the possible speed raises the second number with it. In a narrow window the strip leaves out the sails' names first; then the mode's button beside it shortens ("Easy"), and only then do the speed and the sail that can wait go.
 
 ### 8.2 Advice
 

@@ -5,6 +5,11 @@ import { el } from './dom';
 import { t } from './i18n';
 import type { LayoutShell } from './layout';
 
+export interface ModeChip extends ChipCard {
+  /** Fits the chip together with the strip beside it; `strip` fits that one and says whether it had room. */
+  fitWith(strip: () => boolean): void;
+}
+
 /**
  * The mode chip (PHASE5_SPEC 8.5; M52, PHASE8_SPEC 10.2): first in the chip row, with or without
  * WebGL. A tap opens the mode card, whose body holds the one mode picker (`panel.ts` puts it
@@ -12,9 +17,10 @@ import type { LayoutShell } from './layout';
  * Easy"; M124, PHASE_CONSOLE_SPEC 12.6), on both console widths; on a phone the chip is hidden
  * (the Mode tab does its job). Where "Sail freely · Realistic" does not fit (a narrow console in
  * German or Russian, issue #318), the label reads the controls alone; the aria label and the card
- * keep the full name. Returns the card.
+ * keep the full name. The sails strip beside it goes first: before it would leave out more than
+ * the sails' names, the chip takes its short label. Returns the card.
  */
-export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShell): ChipCard {
+export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShell): ModeChip {
   const label = el('span', { class: 'chip-label' });
   const chip = el(
     'button',
@@ -24,6 +30,7 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
   row.prepend(chip);
   const card = createChipCard(chip, t('mode.label'), 'mode-card', 'mode-card-title');
 
+  let fitStrip = () => true;
   const sync = () => {
     const state = store.getState();
     const name = modeName(state);
@@ -31,12 +38,14 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
     delete chip.dataset.short;
     chip.setAttribute('aria-label', t('mode.chip', { name }));
     // Measured only while the chip shows (on a phone it is hidden). The short label keeps its
-    // width (`data-short`, style.css): the sails strip beside it gives way instead.
-    if (chip.offsetParent !== null && label.scrollWidth > label.clientWidth) {
+    // width (`data-short`, style.css).
+    const room = fitStrip();
+    if (chip.offsetParent !== null && (!room || label.scrollWidth > label.clientWidth)) {
       const short = modeShortName(state);
       if (short !== name) {
         label.textContent = short;
         chip.dataset.short = 'true';
+        fitStrip();
       }
     }
   };
@@ -67,7 +76,13 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
     kind = now;
   });
   sync();
-  return card;
+  return {
+    ...card,
+    fitWith(strip) {
+      fitStrip = strip;
+      sync();
+    },
+  };
 }
 
 /**

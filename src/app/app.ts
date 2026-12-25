@@ -37,7 +37,6 @@ import { createKeyHelp } from '../ui/keyHelp';
 import { createKeyboard } from '../ui/keyboard';
 import { createSettingsContent, createSettingsMenu, takeOpenAfterReload } from '../ui/settingsMenu';
 import { createModePicker } from '../ui/modePicker';
-import type { ChipCard } from '../ui/chipCard';
 import { createCaptainBubble } from '../ui/captainBubble';
 import { createSheet } from '../ui/sheet';
 import { createAlertCentre } from '../ui/alertCentre';
@@ -122,7 +121,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     layout.viewport().mode === 'stacked' ? panel.modeChosen() : modeCard.close(true),
   );
   // The mode chip comes first in the row, with or without WebGL.
-  const modeCard: ChipCard = createModeChip(chipRow, store, layout);
+  const modeCard = createModeChip(chipRow, store, layout);
   const settingsCard = createSettingsMenu(chipRow, layout, reopen);
   // The sound (M87): off until the learner switches it on; the engine starts inside a tap.
   const sound = createSoundEngine(store);
@@ -151,6 +150,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       openLearn: openLearnFor,
       openSails: () => late.menu?.open('sails'),
       openDrawer: (id) => late.menu?.open(id),
+      fitStrip: (strip) => modeCard.fitWith(strip),
     },
     zones,
   );

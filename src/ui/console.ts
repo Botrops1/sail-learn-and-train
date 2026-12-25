@@ -70,6 +70,8 @@ export interface ConsoleHooks {
   openSails?: () => void;
   /** Opens a drawer for an exercise target inside it (M123: the gennaker's steps in Sails). */
   openDrawer?: (id: 'sails') => void;
+  /** Fits the sails strip together with the chip beside it (`modeChip.ts`). */
+  fitStrip?: (strip: () => boolean) => void;
 }
 
 /** The ids a part answers (`data-target`, space-separated); read with getAttribute for SVG too. */
@@ -217,16 +219,21 @@ export function createConsole(
     });
     return rising ? `${text}, ${t('trim.speedingUp')}` : text;
   };
-  /** A strip with no room leaves out the sails' names, the speed, then the sail that can wait. */
+  /**
+   * A strip with no room leaves out the sails' names, the speed, then the sail that can wait; it
+   * had room when no more than the names had to go.
+   */
   const cut = (node: Element) => node.scrollWidth > node.clientWidth + 1;
-  const fit = () => {
-    if (strip.hidden) return;
+  const fitStrip = (): boolean => {
     delete strip.dataset.compact;
+    if (strip.hidden) return true;
     for (const level of ['names', 'speed', 'waiting']) {
-      if (!cut(strip) && ![...strip.querySelectorAll('.sails-item, .sails-word')].some(cut)) return;
+      if (!cut(strip) && ![...strip.querySelectorAll('.sails-item, .sails-word')].some(cut)) break;
       strip.dataset.compact = level;
     }
+    return strip.dataset.compact === undefined || strip.dataset.compact === 'names';
   };
+  const fit = () => (hooks.fitStrip ? hooks.fitStrip(fitStrip) : void fitStrip());
   let changed = false;
   const refreshStrip = (state: AppState) => {
     changed = false;

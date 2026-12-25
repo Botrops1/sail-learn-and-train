@@ -86,12 +86,16 @@ export async function liveM52Checks({ openPage, viewports, outDir, prefix, probl
         );
       }
       const text = (await page.getByTestId('mode-chip').innerText()).replace(/\s+/g, ' ').trim();
-      // At 820 px the row has no room for the full name: the controls alone (#318), the full name
-      // in the label for screen readers.
+      // At 820 px the full name shows while the sails strip beside it leaves room (M139), else the
+      // controls alone (#318), with the full name in the label for screen readers; never a cut name.
+      const cut = await page
+        .locator('.mode-chip .chip-label')
+        .evaluate((label) => label.scrollWidth > label.clientWidth);
       const spoken = (await page.getByTestId('mode-chip').getAttribute('aria-label')) ?? '';
       check(
-        `${name}: the mode chip reads "${wide ? 'Sail freely · Easy' : 'Easy'}" (M124, #318)`,
-        text.startsWith(wide ? 'Sail freely · Easy' : 'Easy') &&
+        `${name}: the mode chip reads "Sail freely · Easy"${wide ? '' : ' or "Easy"'}, uncut (M124, #318)`,
+        (text.startsWith('Sail freely · Easy') || (!wide && text.startsWith('Easy'))) &&
+          !cut &&
           !text.includes('Mode') &&
           spoken.includes('Sail freely · Easy'),
         `${text} / ${spoken}`,
