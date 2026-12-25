@@ -467,7 +467,21 @@ export const SCENE = {
     maxDrawM: 1000,
   },
   /** M74: the magenta outline an exercise step shows (PHASE10_SPEC 16.5). */
-  exerciseTarget: { colour: '#d63cff', opacity: 0.85, lineM: 0.3, aboveM: 0.12 },
+  exerciseTarget: {
+    colour: '#d63cff',
+    opacity: 0.85,
+    lineM: 0.3,
+    aboveM: 0.12,
+    /** M161: the arrow over a circle target that asks for one, seen from 200 m: metres above the water. Orange as the console's "you need this". */
+    arrow: {
+      colour: '#ff9f1c',
+      tipAboveM: 5,
+      headM: 4,
+      headRadiusM: 2,
+      shaftM: 4,
+      shaftRadiusM: 0.7,
+    },
+  },
   /** M130: the dotted way to the goal and its flag (PHASE_GOAL_SPEC 6.6). */
   goal: {
     colour: '#ffd400',
@@ -1277,6 +1291,11 @@ export const SCENE = {
     helmRopesAboveWinchM: 0.05,
     /** The opening view in the real marina: from over the pier, past our stern towards the channel; up to this height above the water is framed. */
     berthView: { azimuthDeg: 146, elevationDeg: 24, topM: 7 },
+    /**
+     * M161 (tunable): the view from behind for a first lesson: so far to the wind's side, so high,
+     * and the lesson's target at most so far from the middle of the picture.
+     */
+    asternView: { offsetDeg: 5, elevationDeg: 9, targetMaxDeg: 11 },
     /** Orbit limits, metres. */
     minDistance: 3,
     maxDistance: 140,

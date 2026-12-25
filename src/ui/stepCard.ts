@@ -6,11 +6,12 @@ import { alertTimeText } from '../model/alerts';
 import { controlView } from './ropeControls';
 import {
   EXERCISE_SETTINGS,
-  checkTargets,
   exerciseDef,
   hourText,
+  stepTargets,
   targetReading,
   type ExerciseDef,
+  type ExerciseText,
   type TargetRow,
 } from '../model/exercises';
 import type { GennakerTrimState } from '../model/gennaker';
@@ -64,6 +65,14 @@ export function targetText(row: TargetRow): string {
       });
     case 'heading':
       return t('exercise.target.heading', { to: pad3(row.to), within: row.within });
+    case 'speed':
+      return row.range[1] >= 99
+        ? t('exercise.target.speedFrom', { min: row.range[0] })
+        : t('exercise.target.speedUnder', { max: row.range[1] });
+    case 'bowTo':
+      return t('exercise.target.bowTo', { max: row.range[1] });
+    case 'distance':
+      return t('exercise.target.distance', { max: row.range[1] });
     case 'quayGap':
       return t('exercise.target.quayGap', { min: row.range[0], max: row.range[1] });
     case 'meanWind':
@@ -109,6 +118,9 @@ function nowText(row: TargetRow, value: number | string): string {
   if (row.kind === 'heading') return t('exercise.target.nowDeg', { value: pad3(Number(value)) });
   if (row.kind === 'quayGap') return t('exercise.target.nowM', { value });
   if (row.kind === 'control') return t('exercise.target.nowPct', { value });
+  if (row.kind === 'speed') return t('exercise.target.nowKnots', { value });
+  if (row.kind === 'bowTo') return t('exercise.target.nowOff', { value });
+  if (row.kind === 'distance') return t('exercise.target.nowM', { value });
   if (row.kind === 'meanWind') return t('exercise.target.nowKn', { value });
   if (row.kind === 'localHour') return t('exercise.target.nowWord', { value });
   if (row.kind === 'gennakerStage') return t('exercise.target.nowWord', { value });
@@ -384,6 +396,17 @@ export function createStepCard(
   const buttonsBox = (...nodes: HTMLElement[]) => el('div', { class: 'exercise-buttons' }, nodes);
   const heading = (text: string) => el('p', { class: 'step-card-heading' }, [text]);
 
+  /** M161: what comes next, on a card shown while time stands still: its goal and how it goes. */
+  const nextStep = (def: ExerciseDef, run: ExerciseRun, texts: ExerciseText): Node[] => {
+    const next = def.steps[run.step];
+    if (!next) return [];
+    const text = texts.steps[next.id];
+    return [
+      heading(t('exercise.card.next', { goal: text?.goal ?? next.id })),
+      el('p', { class: 'step-card-how' }, [text?.how ?? '']),
+    ];
+  };
+
   /** The body of one row, built again when its key changes. */
   const buildBody = (def: ExerciseDef, run: ExerciseRun): Node[] => {
     const texts = exerciseTextHere(def.id, store.getState().settings.ropesMode);
@@ -401,7 +424,14 @@ export function createStepCard(
     if (row === 2) {
       const finished = def.steps[run.step - 1];
       return [
-        el('p', { class: 'step-card-how' }, [(finished && texts.steps[finished.id]?.how) || '']),
+        // Where a step can begin afresh, what comes next matters more than what was just done.
+        ...(def.stopsBetween
+          ? nextStep(def, run, texts)
+          : [
+              el('p', { class: 'step-card-how' }, [
+                (finished && texts.steps[finished.id]?.how) || '',
+              ]),
+            ]),
         buttonsBox(
           button('exercise-demo-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),
@@ -417,7 +447,10 @@ export function createStepCard(
       const next = def.steps[run.step];
       const goal = next ? (texts.steps[next.id]?.goal ?? next.id) : '';
       return [
-        el('p', { class: 'step-card-how' }, [t('exercise.card.next', { goal })]),
+        // M161: where time stops between all steps, it stops to be read: the next step's how too.
+        ...(def.stopsBetween
+          ? nextStep(def, run, texts)
+          : [el('p', { class: 'step-card-how' }, [t('exercise.card.next', { goal })])]),
         buttonsBox(
           button('step-card-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),
@@ -451,7 +484,7 @@ export function createStepCard(
     if (row === 7) {
       const step = def.steps[run.step];
       const text = step ? texts.steps[step.id] : undefined;
-      rows = step ? checkTargets(step.check).map((entry) => ({ row: entry, item: el('li') })) : [];
+      rows = step ? stepTargets(def, step).map((entry) => ({ row: entry, item: el('li') })) : [];
       const list = el('ul', { class: 'step-card-targets', 'data-testid': 'step-card-targets' });
       list.append(...rows.map((entry) => entry.item));
       return [

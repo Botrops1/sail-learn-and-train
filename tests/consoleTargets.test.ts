@@ -92,7 +92,7 @@ describe('consoleTargets (M123, PHASE_CONSOLE_SPEC 11.2)', () => {
   });
 
   it('6: every step of every exercise names valid targets the boat has', () => {
-    expect(EXERCISES.length).toBe(26);
+    expect(EXERCISES.length).toBe(27);
     for (const exercise of EXERCISES) {
       if (exercise.boat === 'dinghy') useBoat(DINGHY.id, DINGHY.name, DINGHY.data);
       else useBoat(HANSE_508.meta.id, HANSE_508.meta.name, HANSE_508);

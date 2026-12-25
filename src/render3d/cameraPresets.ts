@@ -28,6 +28,11 @@ export interface PresetOptions {
   seaHalfM?: number;
   /** Tied up in the real marina: the free camera starts on the pier, over our stern. */
   berth?: boolean;
+  /**
+   * M161: the free camera starts behind the boat, this many degrees to starboard of dead astern
+   * (negative: to port; see `asternAngleDeg`). Left out: it starts from the port side.
+   */
+  asternDeg?: number;
   /** M64: the Helm camera's wheel and direction. */
   helm?: HelmView;
   /**
@@ -167,7 +172,10 @@ export function presetPose(
     // points right and port is at the top, like the plan sketch.
     top: viewDirection(options.topBowUp ? 180 : -90, cam.topElevationDeg),
     bow: viewDirection(0, cam.bowElevationDeg),
-    free: viewDirection(90, cam.sideElevationDeg),
+    free:
+      options.asternDeg !== undefined
+        ? viewDirection(180 + options.asternDeg, cam.asternView.elevationDeg)
+        : viewDirection(90, cam.sideElevationDeg),
     // The map hides the 3D scene; the camera keeps its pose (see scene.ts) and this is only
     // what a link opened on the map starts from.
     map: viewDirection(90, cam.sideElevationDeg),
@@ -190,6 +198,20 @@ export function presetPose(
     target,
     fovDeg: cam.verticalFovDeg,
   };
+}
+
+/**
+ * M161: how far from dead astern the camera of a lesson seen from behind stands (degrees, positive to
+ * starboard): a little to the wind's side, so the sail does not hide what lies ahead, but turned so
+ * that the target, `targetDeg` to starboard of the bow, is not further than `targetMaxDeg` from the
+ * middle of the picture (on a narrow screen it would be behind the step card or outside).
+ */
+export function asternAngleDeg(windSide: -1 | 1, targetDeg: number | undefined): number {
+  const { offsetDeg, targetMaxDeg } = SCENE.camera.asternView;
+  const angle = windSide * offsetDeg;
+  if (targetDeg === undefined) return angle;
+  const seen = targetDeg + angle;
+  return angle + Math.max(-targetMaxDeg, Math.min(targetMaxDeg, seen)) - seen;
 }
 
 /**

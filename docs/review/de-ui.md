@@ -39,7 +39,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | footer.report | Report a problem or suggest an idea | Ein Problem melden oder eine Idee vorschlagen |
 | welcome.title | Welcome aboard | Willkommen an Bord |
 | welcome.body | This app shows a complete beginner what every line, sheet and sail of a cruising yacht does. You work the controls; the 3D boat shows what happens. No sailing knowledge needed. | Diese App zeigt einem Anfänger, was jede Leine, jede Schot und jedes Segel einer Fahrtenyacht tut. Sie bedienen die Steuerung; das 3D-Boot zeigt, was passiert. Segelkenntnisse sind nicht nötig. |
-| welcome.watch | Watch the first exercise | Erste Übung ansehen |
+| welcome.first | Take your first sail (5 minutes) | Zum ersten Mal segeln (5 Minuten) |
 | welcome.look | Look around the boat | Rund um das Boot umsehen |
 | welcome.dinghy | Start on the training dinghy | Auf der Trainingsjolle beginnen |
 | welcome.close | Close | Schließen |
@@ -1210,6 +1210,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.target.nowDeg | now {value}° | jetzt {value}° |
 | exercise.target.nowPct | now {value} % | jetzt {value} % |
 | exercise.target.heading | Heading {to}° (±{within}°) | Kurs {to}° (±{within}°) |
+| exercise.target.speedFrom | Speed {min} knots or more | Fahrt mindestens {min} Knoten |
+| exercise.target.speedUnder | Speed under {max} knots | Fahrt unter {max} Knoten |
+| exercise.target.bowTo | Bow points at the buoy (within {max}°) | Bug zeigt auf die Boje (höchstens {max}° daneben) |
+| exercise.target.distance | Within {max} m of the buoy | Höchstens {max} m bis zur Boje |
+| exercise.target.nowKnots | now {value} knots | jetzt {value} Knoten |
+| exercise.target.nowOff | now {value}° off | jetzt {value}° daneben |
 | exercise.target.quayGap | Stern {min}–{max} m from the quay | Heck {min}–{max} m vom Kai |
 | exercise.target.meanWindFrom | Wind {min} kn or more | Wind {min} kn oder mehr |
 | exercise.target.meanWind | Wind {min}–{max} kn | Wind {min}–{max} kn |

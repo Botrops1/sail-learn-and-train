@@ -10,7 +10,7 @@ A free web app that shows a complete beginner what every rope, sheet and sail of
 
 **Who it is for:** someone who has never sailed (or is about to crew on a yacht) and wants to understand the boat before stepping on it. **How it works:** you set a wind, work the ropes, and see at once what the boat and the sails do. Clarity over realism: it teaches how things behave, it is not a simulator for racing.
 
-On your first visit a short **welcome card** offers to start the first exercise for you, or to look around the boat. Settings → About shows it again.
+On your first visit a short **welcome card** offers to take your first sail (five minutes, and you do it yourself), or to look around the boat. Settings → About shows it again.
 
 | On a phone: an exercise | On a computer: sailing | Harbour: entering a berth |
 |---|---|---|
@@ -62,7 +62,7 @@ On your first visit a short **welcome card** offers to start the first exercise 
 **Exercises**
 - **Exercises mode** gives guided tasks with a coach: a card with what you see, what is happening, the right action and the typical mistake; steps that tick themselves off; mistakes that can pause time and explain themselves; waypoints to go back to; and a **debrief** at the end.
 - Exercises work on a normal phone, where a **step bar** over the 3D view holds the controls the current step needs. On a computer the exact control the step needs gets an **orange outline** on the console and the rest is dimmed. **Watch it** lets the app sail the exercise for you and stops after each step; **Show me** plays one step, then it is your turn.
-- 26 exercises today. **Sailing:** trim through the points of sail, tacking, getting out of irons (head to wind and stuck), gybing (controlled and accidental), weather helm, gusts, too much wind (reduce sail), setting and furling the sails (alone or with crew). **Gennaker:** rig and hoist, gybe, take it down. **Harbour and anchor:** leaving the berth, entering the berth stern-to, turning in her own length, picking up a mooring buoy, anchoring with a line ashore, going stern-to on your own anchor, and a night at anchor. **Wind and weather:** a header and a lift (wind shifts), the afternoon maestral (the Adriatic's summer sea breeze) and a bura coming (its strong, gusty north-east wind). **Dinghy:** go and stop, tack, gybe, capsize and right her.
+- 27 exercises today. **Sailing:** a first sail for someone who has never sailed (go, steer, stop), trim through the points of sail, tacking, getting out of irons (head to wind and stuck), gybing (controlled and accidental), weather helm, gusts, too much wind (reduce sail), setting and furling the sails (alone or with crew). **Gennaker:** rig and hoist, gybe, take it down. **Harbour and anchor:** leaving the berth, entering the berth stern-to, turning in her own length, picking up a mooring buoy, anchoring with a line ashore, going stern-to on your own anchor, and a night at anchor. **Wind and weather:** a header and a lift (wind shifts), the afternoon maestral (the Adriatic's summer sea breeze) and a bura coming (its strong, gusty north-east wind). **Dinghy:** go and stop, tack, gybe, capsize and right her.
 - The full list, with what each one teaches: [`docs/EXERCISES.md`](docs/EXERCISES.md).
 
 **Sound**

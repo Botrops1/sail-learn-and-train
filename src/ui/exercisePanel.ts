@@ -106,7 +106,11 @@ export function loadExercise(
   options?: Partial<ExerciseOptions>,
 ): void {
   const state = store.getState();
-  const link = exerciseStartLink(id, state, ropes, options);
+  // M161: a lesson seen from behind opens in the free view, whichever view was chosen before.
+  const from: AppState = exerciseDef(id)?.fromBehind
+    ? { ...state, camera: { ...state.camera, preset: 'free' } }
+    : state;
+  const link = exerciseStartLink(id, from, ropes, options);
   if (isRealArea()) {
     rememberReturn(serializeUrlState(state));
     window.location.assign(`${window.location.pathname}${link}`);
@@ -129,6 +133,16 @@ export function watchExercise(store: Store, id: string, ropes: ExerciseDef['rope
   if (isRealArea()) openAfterReload(WATCH_AFTER_RELOAD);
   loadExercise(store, id, ropes);
   if (!isRealArea()) playForLearner(store);
+}
+
+/** The mark `openAfterReload` leaves when the welcome's first exercise moved to the practice waters. */
+export const START_AFTER_RELOAD = 'exercise-start';
+
+/** Opens an exercise and starts it at once, for the learner to do: the welcome's first button (M161). */
+export function startExercise(store: Store, id: string, ropes: ExerciseDef['ropes']): void {
+  if (isRealArea()) openAfterReload(START_AFTER_RELOAD);
+  loadExercise(store, id, ropes);
+  if (!isRealArea()) store.dispatch({ type: 'exercise', command: 'start' });
 }
 
 /** "HH:MM" from the start link's `clk` (YYYYMMDDHHmm), or null when the start has none. */
@@ -386,11 +400,16 @@ export function createExercisePanel(
         el('span', {}, [t('exercise.pauseOnMistake')]),
       ]),
       el('p', { class: 'hint' }, [t('exercise.pauseHint')]),
-      el('label', { class: 'exercise-check' }, [
-        stepBox,
-        el('span', {}, [t('exercise.pauseOnStep')]),
-      ]),
-      el('p', { class: 'hint' }, [t('exercise.pauseOnStepHint')]),
+      // M161: an exercise that always stops between its steps has no choice to offer.
+      ...(def.stopsBetween
+        ? []
+        : [
+            el('label', { class: 'exercise-check' }, [
+              stepBox,
+              el('span', {}, [t('exercise.pauseOnStep')]),
+            ]),
+            el('p', { class: 'hint' }, [t('exercise.pauseOnStepHint')]),
+          ]),
       el('p', { class: 'hint', 'data-testid': 'exercise-mistake-list' }, [
         t('exercise.pauseList', {
           list: def.mistakes.map((m) => text.mistakes[m.id]?.name ?? m.id).join(', '),

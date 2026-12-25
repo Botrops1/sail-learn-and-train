@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { AppState, Store } from '../app/store';
+import { circleFromBoat, exerciseDef, twaSignedDeg } from '../model/exercises';
 import { crewAboard } from '../model/crew';
 import { highlightIds } from '../model/panelEntries';
 import { travellerPicture } from '../model/pictures';
@@ -58,7 +59,7 @@ import { buildSkyDome } from './skyDome';
 import { skyColours } from './skyColours';
 import { buildWaterSurface } from './waterSurface';
 import { createCameraRig } from './cameraRig';
-import { helmPose } from './cameraPresets';
+import { asternAngleDeg, helmPose } from './cameraPresets';
 import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
 import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
@@ -327,6 +328,22 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   const camera = rig.camera;
   rig.setHelmView(store.getState().camera.helm, false);
   rig.setBerthView(!madeUp && placeKind(store.getState().harbour.place) === 'marina');
+  let asternKey = '';
+  /** M161: a lesson seen from behind: where the camera stands, decided when a step begins. */
+  const syncAstern = (state: AppState): void => {
+    const run = state.exercise;
+    const key = run === null ? '' : `${run.id}|${run.step}`;
+    if (key === asternKey) return;
+    asternKey = key;
+    const lesson = run === null ? undefined : exerciseDef(run.id);
+    if (!lesson?.fromBehind) {
+      rig.setAsternView(undefined);
+      return;
+    }
+    const target = circleFromBoat(lesson.targets?.[0], state.boat);
+    rig.setAsternView(asternAngleDeg(twaSignedDeg(state) < 0 ? -1 : 1, target?.starboardDeg));
+  };
+  syncAstern(store.getState());
   rig.goTo(store.getState().camera.preset, false);
   rig.onUserMove(() => store.dispatch({ type: 'setCameraPreset', preset: 'free' }));
 
@@ -775,6 +792,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     if (state.harbour.place !== previous.harbour.place) {
       rig.setBerthView(!madeUp && placeKind(state.harbour.place) === 'marina');
     }
+    syncAstern(state);
     // M64: a new Helm view. Coming to Helm from another preset: stored first, the preset's own glide runs;
     // a change that also leaves Helm (reset, load, back): only stored; otherwise it turns on the spot.
     if (state.camera.helm !== previous.camera.helm) {

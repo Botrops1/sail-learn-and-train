@@ -13,7 +13,7 @@ describe('M85 welcome', () => {
   });
 
   it('has its seven strings in en and ru', () => {
-    for (const key of ['title', 'body', 'watch', 'look', 'close', 'later', 'again']) {
+    for (const key of ['title', 'body', 'first', 'look', 'close', 'later', 'again']) {
       const full = `welcome.${key}`;
       expect((en as Record<string, string>)[full], `en ${full}`).toBeTruthy();
       expect((ru as Record<string, string>)[full], `ru ${full}`).toBeTruthy();

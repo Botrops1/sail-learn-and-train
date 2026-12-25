@@ -6,6 +6,43 @@
 
 | key | English | Русский |
 |---|---|---|
+| first-sail.title | First sail | Первый выход |
+| first-sail.summary | Your first five minutes: make her go, steer to a buoy and stop. | Ваши первые пять минут: тронуться, дойти до буя и остановиться. |
+| first-sail.see | A yacht with one sail up, the big one (the mainsail). The line that holds the sail is let right out, so the sail flaps like a flag and she hardly moves. A yellow buoy floats ahead. | Яхта под одним большим парусом (это грот). Снасть, которая держит парус, отпущена до конца, поэтому парус полощет, как флаг, и яхта почти не движется. Впереди плавает жёлтый буй. |
+| first-sail.happening | A sail pushes only while the wind fills it. Pull its line in and the flapping stops: she goes. Let the line go and it flaps again: she slows down. That line is the mainsheet, and it is both the accelerator and the brake. | Парус толкает, только пока ветер его наполняет. Подберите его снасть, и он перестанет полоскать: яхта пойдёт. Отпустите снасть, и он снова заполощет: яхта замедлится. Эта снасть называется гика-шкот, она и газ, и тормоз. |
+| first-sail.action | Five short steps. Time stops after each one, so you can read the next in peace. If you get stuck, Show me does the step for you. | Пять коротких шагов. После каждого время останавливается, чтобы спокойно прочитать следующий. Если не получается, «Покажи» сделает шаг за вас. |
+| first-sail.mistake | Pulling the mainsheet in as hard as it goes. A sail that is too tight stops the wind instead of using it, and she stays slow. | Подобрать гика-шкот до упора. Слишком тугой парус останавливает ветер, а не использует его, и яхта еле идёт. |
+| first-sail.done | You made a yacht go, steered her and stopped her, with the wind from both sides. Remember the most useful part: whenever it gets too much, let the mainsheet go. | Вы тронулись, управляли яхтой и остановили её, с ветром с обеих сторон. Запомните самое полезное: если становится трудно, отпустите гика-шкот. |
+| first-sail.steps.go.goal | Make her go: pull the mainsheet in. | Тронуться: подберите гика-шкот. |
+| first-sail.steps.go.how | The sail flaps, so nothing pushes her. {lines}, press − on Mainsheet until it reads about 30 %. The sail goes quiet and she picks up speed. She weighs as much as ten cars, so give her half a minute. | Парус полощет, и яхту ничто не толкает. {lines}: нажимайте − у гика-шкота, пока не будет около 30 %. Парус успокоится, и яхта наберёт ход. Она весит как десять машин, поэтому дайте ей полминуты. |
+| first-sail.steps.steer.goal | Steer towards the yellow buoy. | Правьте на жёлтый буй. |
+| first-sail.steps.steer.how | It is ahead, a little to the right, under the orange arrow. Turn the wheel to the right. When the bow (her front end) points at the buoy, turn the wheel back to the middle. | Он впереди, немного правее, под оранжевой стрелкой. Поверните штурвал вправо. Когда нос яхты покажет на буй, верните штурвал в середину. |
+| first-sail.steps.let-go.goal | Now the brake: let the mainsheet go. | Теперь тормоз: отпустите гика-шкот. |
+| first-sail.steps.let-go.how | Press + on Mainsheet until it reads 100 %. The sail flaps and pushes no more. She glides on for a while and slows down: a boat has no brake pedal, so think ahead. | Нажимайте + у гика-шкота, пока не будет 100 %. Парус полощет и больше не толкает. Яхта ещё скользит и постепенно замедляется: педали тормоза у неё нет, поэтому думайте заранее. |
+| first-sail.steps.stop-there.goal | Sail to the buoy and stop beside it. | Дойдите до буя и остановитесь рядом. |
+| first-sail.steps.stop-there.how | She is back at the start, standing still. Pull the mainsheet in to about 30 % and steer at the buoy. Let the mainsheet go when you are about 100 metres away: she glides the rest. Too short? Pull it in a little again. | Яхта снова стоит на старте. Подберите гика-шкот примерно до 30 % и правьте на буй. Отпустите гика-шкот метров за 100: остальное яхта пройдёт сама. Не дошли? Подберите его ещё немного. |
+| first-sail.steps.other-side.goal | Once more, with the wind from the other side. | Ещё раз, с ветром с другой стороны. |
+| first-sail.steps.other-side.how | She is back at the start, and now the wind comes from the left. The sail swings to the right side; everything else stays the same. Pull in, steer at the buoy, let go in time. | Яхта снова на старте, но теперь ветер дует слева. Парус переходит на правую сторону, всё остальное так же. Подберите, правьте на буй, вовремя отпустите. |
+| first-sail.mistakes.off-buoy.name | not steering at the buoy | править мимо буя |
+| first-sail.mistakes.off-buoy.what | The bow no longer points anywhere near the buoy. | Нос смотрит далеко в сторону от буя. |
+| first-sail.mistakes.off-buoy.why | She goes where her bow points. The wheel was left in the middle, turned the wrong way or turned too far. | Яхта идёт туда, куда смотрит нос. Штурвал остался посередине, повёрнут не туда или слишком сильно. |
+| first-sail.mistakes.off-buoy.fix | Go back to the start of the step and turn the wheel a little to the right. When the bow points at the buoy, turn it back to the middle. | Вернитесь к началу шага и поверните штурвал немного вправо. Когда нос покажет на буй, верните штурвал в середину. |
+| first-sail.mistakes.past-buoy.name | sailing past the buoy | пройти мимо буя |
+| first-sail.mistakes.past-buoy.what | The buoy is behind you. | Буй остался позади. |
+| first-sail.mistakes.past-buoy.why | She glides much further than a car rolls. The mainsheet was let go too late, or she was not pointing at the buoy. | Яхта скользит намного дальше, чем катится машина. Гика-шкот отпустили слишком поздно, или нос не смотрел на буй. |
+| first-sail.mistakes.past-buoy.fix | Go back to the start of the step and let the mainsheet go earlier, about 100 metres before the buoy. | Вернитесь к началу шага и отпустите гика-шкот раньше, метров за 100 до буя. |
+| first-sail.mistakes.into-wind.name | pointing into the wind | встать против ветра |
+| first-sail.mistakes.into-wind.what | She points into the wind and has stopped. | Яхта смотрит против ветра и остановилась. |
+| first-sail.mistakes.into-wind.why | No sail can push a boat straight into the wind: it only flaps. Without speed she does not answer the wheel either. | Ни один парус не толкает яхту прямо против ветра: он только полощет. Без хода яхта не слушается и штурвала. |
+| first-sail.mistakes.into-wind.fix | Go back to the start of the step and steer only a little, with the wind coming from the side. | Вернитесь к началу шага и поворачивайте понемногу, чтобы ветер дул сбоку. |
+| first-sail.mistakes.too-tight.name | the sail pulled in too hard | парус подобран слишком туго |
+| first-sail.mistakes.too-tight.what | The sail is pulled in too hard. | Парус подобран слишком туго. |
+| first-sail.mistakes.too-tight.why | The wind hits a tight sail from the side and pushes her over instead of forward, so she stays slow. | Ветер бьёт в тугой парус сбоку и кренит яхту, а не толкает вперёд, поэтому она еле идёт. |
+| first-sail.mistakes.too-tight.fix | Let the mainsheet out to about 30 %. The best place is just before the sail starts to flap. | Отпустите гика-шкот примерно до 30 %. Лучше всего парус работает, когда вот-вот начнёт полоскать. |
+| first-sail.mistakes.boom-over.name | the boom swinging across | гик перелетел на другой борт |
+| first-sail.mistakes.boom-over.what | The boom (the pole under the sail) swung across the boat. | Гик (труба под парусом) перелетел через яхту. |
+| first-sail.mistakes.boom-over.why | She turned so far that the wind came from behind and caught the sail on its other side. On a real boat the boom can hurt someone. | Яхта повернула так далеко, что ветер зашёл сзади и подхватил парус с другой стороны. На настоящей яхте гик может ранить. |
+| first-sail.mistakes.boom-over.fix | Go back to the start of the step and turn towards the buoy only. | Вернитесь к началу шага и поворачивайте только к бую. |
 | points-of-sail.title | Trim through the points of sail | Настройка парусов на всех курсах |
 | points-of-sail.summary | Turn from close to the wind to a run, easing the sails as you go. | Поворачивайте от крутого бейдевинда до фордевинда, потравливая паруса. |
 | points-of-sail.see | You are sailing close to the wind (close-hauled) on starboard tack: the wind comes over the right side of the bow. The front edge of the mainsail is flapping. | Вы идёте круто к ветру (крутой бейдевинд) правым галсом: ветер дует с правой стороны носа. Передняя кромка грота полощет. |

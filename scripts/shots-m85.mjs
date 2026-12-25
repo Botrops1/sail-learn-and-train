@@ -19,7 +19,7 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm85-welcome-phone', '', { welcome: true });
     await tid(page, 'welcome').waitFor({ state: 'visible' });
-    for (const id of ['welcome-watch', 'welcome-look', 'welcome-dinghy', 'welcome-close']) {
+    for (const id of ['welcome-first', 'welcome-look', 'welcome-dinghy', 'welcome-close']) {
       const box = await tid(page, id).boundingBox();
       const ok =
         box !== null &&
@@ -58,22 +58,22 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. Watch the first exercise: from the first visit's real area the page reloads into the
-  // practice waters (the exercises' area) and the watch starts there.
+  // 3. The first sail (M161): from the first visit's real area the page reloads into the practice
+  // waters (the exercises' area) and the lesson runs there, for the learner to do.
   {
-    const { context, page } = await openPage(phone, 'm85-watch', '', { welcome: true });
-    await Promise.all([page.waitForEvent('load'), tid(page, 'welcome-watch').click()]);
+    const { context, page } = await openPage(phone, 'm85-first', '', { welcome: true });
+    await Promise.all([page.waitForEvent('load'), tid(page, 'welcome-first').click()]);
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(1000);
-    const link = await waitForLink(page, ['ex=points-of-sail']);
+    const link = await waitForLink(page, ['ex=first-sail']);
     const line = await exerciseLine(page);
     check(
-      'watch address (practice waters)',
-      link.includes('ex=points-of-sail') && !link.includes('ar='),
+      'first sail address (practice waters)',
+      link.includes('ex=first-sail') && !link.includes('ar='),
       link,
     );
-    check('watch line', line !== null && line.startsWith('Watching ·'), String(line));
-    check('watch hides welcome', !(await welcomeShown(page)), 'gone');
+    check('first sail runs', line !== null && line.startsWith('1/5'), String(line));
+    check('first sail hides welcome', !(await welcomeShown(page)), 'gone');
     await context.close();
   }
 

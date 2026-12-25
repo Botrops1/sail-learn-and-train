@@ -10197,6 +10197,18 @@ html[data-layout='console'] [data-dim='true'] {
   opacity: 0.5;
   transition: opacity 200ms;
 }
+/* M161: in a first lesson the other lines of a needed block are dimmed too. */
+html[data-layout='console']
+  .console[data-lesson='true']
+  .console-lines:has([data-need='true'])
+  .console-line:not([data-need='true']) {
+  opacity: 0.35;
+}
+/* The list and the wheel block would cut an outline that stands outside. */
+html[data-layout='console'] .console-line[data-need='true'],
+html[data-layout='console'] .console-wheel [data-need='true']:not(g) {
+  outline-offset: -2px;
+}
 @media (prefers-reduced-motion: reduce) {
   html[data-layout='console'] [data-need='true']:not(g),
   html[data-layout='console'] g[data-need='true'] .need-shape {

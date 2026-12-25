@@ -3,7 +3,7 @@ import type { Store } from '../app/store';
 import { boatId } from '../model/boat';
 import { exercisesForBoat } from '../model/exercises';
 import { el } from './dom';
-import { watchExercise } from './exercisePanel';
+import { startExercise } from './exercisePanel';
 import { t } from './i18n';
 import type { LayoutShell } from './layout';
 import type { Sheet } from './sheet';
@@ -37,14 +37,14 @@ function markSeen(): void {
 
 /**
  * The welcome card (M85, PHASE_LAUNCH_SPEC 9.3): a modal card over the whole window with three
- * ways on: watch the first exercise, look around the boat, start on the training dinghy (M113), or close. Any way of closing it
+ * ways on: sail the first exercise, look around the boat, start on the training dinghy (M113), or close. Any way of closing it
  * remembers that it was seen. `open()` shows it again (Settings → About).
  */
 export function createWelcome(
   store: Store,
   layout: LayoutShell,
   sheet: Sheet,
-  canWatch: boolean,
+  canSail: boolean,
   showLearn: () => void,
 ): { open(): void } {
   let backdrop: HTMLElement | null = null;
@@ -75,21 +75,22 @@ export function createWelcome(
     const button = (testid: string, className: string, text: string): HTMLButtonElement =>
       el('button', { type: 'button', class: className, 'data-testid': testid }, [text]);
 
-    // M113: "Watch the first exercise" is the Hanse's; a boat with no exercises has none to watch.
-    // In the real area (no exercises there) it moves to the practice waters and starts there.
-    const watch =
-      canWatch && exercisesForBoat(boatId).length > 0
-        ? button('welcome-watch', 'exercise-start', t('welcome.watch'))
-        : null;
+    // M161: the first exercise of the boat in use (First sail on the Hanse, Go and stop on the
+    // dinghy), for the learner to do. In the real area (no exercises there) the app moves to the
+    // practice waters and starts it there.
+    const firstExercise = canSail ? exercisesForBoat(boatId)[0] : undefined;
+    const first = firstExercise
+      ? button('welcome-first', 'exercise-start', t('welcome.first'))
+      : null;
     const look = button('welcome-look', 'exercise-start', t('welcome.look'));
     // M113: start on the Training dinghy (not shown when it is the boat in use).
     const dinghy =
       boatId === 'dinghy' ? null : button('welcome-dinghy', 'exercise-button', t('welcome.dinghy'));
     const closeButton = button('welcome-close', 'exercise-button', t('welcome.close'));
 
-    watch?.addEventListener('click', () => {
+    first?.addEventListener('click', () => {
       close();
-      watchExercise(store, 'points-of-sail', 'easy');
+      if (firstExercise) startExercise(store, firstExercise.id, firstExercise.ropes);
       if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
     });
     look.addEventListener('click', () => {
@@ -120,7 +121,7 @@ export function createWelcome(
       [
         el('h2', { class: 'welcome-title', id: 'welcome-title' }, [t('welcome.title')]),
         el('p', { class: 'welcome-body' }, [t('welcome.body')]),
-        ...(watch ? [watch] : []),
+        ...(first ? [first] : []),
         look,
         ...(dinghy ? [dinghy] : []),
         closeButton,
@@ -138,7 +139,7 @@ export function createWelcome(
     document.body.append(overlay);
     layout.root.setAttribute('inert', '');
     document.addEventListener('keydown', onKey, true);
-    (watch ?? look).focus();
+    (first ?? look).focus();
   }
 
   return { open };

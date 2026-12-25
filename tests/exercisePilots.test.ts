@@ -73,6 +73,8 @@ function goodRunStates(id: string, level: ExerciseLevel): { at: AppState[]; end:
   const at: AppState[] = [s];
   let t = 0;
   while (s.exercise?.status === 'running' && t < 900) {
+    // M161: First sail stops between its steps until the learner goes on.
+    if (s.exercise.stepPause && s.paused) s = reduce(s, { type: 'setPaused', paused: false });
     s = dt(pilot(s, t));
     t += 0.05;
     if (s.exercise !== null && s.exercise.step > at.length - 1 && s.exercise.status === 'running') {

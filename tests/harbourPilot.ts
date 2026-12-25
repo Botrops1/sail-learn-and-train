@@ -54,6 +54,8 @@ function goodRunOnBoat(
   const stepAt: number[] = [0];
   let t = 0;
   while (s.exercise !== null && s.exercise.status !== 'done' && t < limitS) {
+    // An exercise that stops between its steps (M161): the learner reads and presses Next step.
+    if (s.exercise.stepPause && s.paused) s = reduce(s, { type: 'setPaused', paused: false });
     s = pilot(s, t);
     s = reduce(s, { type: 'step', dt: 0.05 });
     t += 0.05;

@@ -306,7 +306,7 @@ describe('M113: the dinghy in the link, the modes and the sections', () => {
   });
 
   it('7.8.9. the exercises of each boat', () => {
-    expect(exercisesForBoat('hanse508')).toHaveLength(22);
+    expect(exercisesForBoat('hanse508')).toHaveLength(23);
     expect(exercisesForBoat('dinghy')).toHaveLength(4);
   });
 
