@@ -807,7 +807,7 @@
   "ropemap.hint": "Was wohin läuft, vom Steuerrad aus gesehen. Zeigen Sie auf eine Leine: Ihr ganzer Weg leuchtet hier und am Boot auf, und in der Leiste, wenn sie dort bedient wird.",
   "ropemap.print": "Drucken",
   "ropemap.sheet.title": "Leinenplan: {boat}",
-  "ropemap.sheet.lead": "Was wohin läuft, vom Steuerrad aus gesehen: von der Stelle, an der eine Leine zieht, über den Mastfuß zu ihrer Klemme und ihrer Winsch.",
+  "ropemap.sheet.lead": "Was wohin läuft, vom Steuerrad aus gesehen: von der Stelle, an der eine Leine zieht, bis zu ihrer Klemme und ihrer Winsch.",
   "ropemap.sheet.note": "Gestrichelte Leinen braucht man nicht, solange man mit Großsegel und Fock segelt. Die fetten Wörter stehen an den Klemmen; darunter steht der Name, den die App benutzt. Auf einem anderen Boot können die Leinen anders liegen: Folgen Sie jeder mit den Augen, bevor Sie ziehen.",
   "ropemap.place.bow": "Bug, Fockroller",
   "ropemap.place.masthead": "Mastspitze",

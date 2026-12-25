@@ -169,6 +169,7 @@ Every clutch on the map holds the rope the boat file gives it; a rope pointed at
 - The board (places, foot of the mast, clutches, winches, lines) moves out of `src/ui/ropeMap.ts` into `src/ui/ropeMapBoard.ts`; the screen and the sheet both build theirs from it, so they cannot differ.
 - `src/ui/ropeMapSheet.ts` puts the sheet into the page at `beforeprint` and takes it out at `afterprint`. It has its printed size on the screen already (`.rope-sheet`, 970 × 700 CSS px, out of sight), so the lines are drawn for the paper. The app itself is hidden in print and stays as it was.
 - One page lying down, A4 or Letter, 10 mm margins. Boxes have edges and lines are drawings, so the sheet also reads when the browser leaves out background colours.
+- Checked in Chromium only. Safari may not obey the direction of the page; then the learner turns it in the print window.
 - During the quiz there is no *Print*, and with the map closed the browser's print command is as before.
 
 ### 8.3 Tests
