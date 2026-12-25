@@ -16,6 +16,7 @@ function browser(scope = ROOT) {
     slow: false,
     asked: [] as string[],
     missing: '',
+    broken: false,
   };
   const fetchNow = async (
     what: string | { url: string },
@@ -25,6 +26,7 @@ function browser(scope = ROOT) {
     net.asked.push(how.cache ? `${how.cache} ${url}` : url);
     if (net.slow) return new Promise(() => undefined);
     if (!net.up) throw new TypeError('Failed to fetch');
+    if (net.broken) return new Response('server error', { status: 503 });
     if (net.missing && url.endsWith(net.missing)) return new Response('', { status: 404 });
     return new Response(url === scope || url.startsWith(`${scope}?`) ? net.page : `net ${url}`);
   };
@@ -118,6 +120,17 @@ describe('M162 without internet', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('opens the kept page when the server is in trouble, without one its answer', async () => {
+    const b = browser();
+    b.install();
+    b.net.broken = true;
+    expect(await b.ask('', 'navigate')).toBe('server error');
+    b.net.broken = false;
+    await b.wait('install');
+    b.net.broken = true;
+    expect(await b.ask('', 'navigate')).toContain(ENTRY);
   });
 
   it('keeps nothing when the page still belongs to another version', async () => {

@@ -58,7 +58,7 @@ export function offlineFiles(built: readonly string[]): string[] {
  *   would ask for files this worker does not have. Then nothing is kept and the next visit tries again.
  * - The page comes from the internet first (asked anew: the browser's own copy may be from before a
  *   release, and its files gone), so a new version shows at once; without an answer in
- *   `PAGE_WAIT_MS` the kept one opens.
+ *   `PAGE_WAIT_MS`, or when the server is in trouble, the kept one opens.
  * - The files in `assets/` carry their content in their names, so the kept ones are always right; a
  *   change in the others gives the build another `id`. The version before stays too: for some
  *   minutes after a release the web server may still hand out its page.
@@ -103,7 +103,8 @@ async function openPage(request) {
   const late = new Promise((resolve) => setTimeout(resolve, PAGE_WAIT_MS));
   try {
     const first = await Promise.race([fresh, late]);
-    if (first) return first;
+    // A server in trouble (500 and up) counts as no answer.
+    if (first && first.status < 500) return first;
   } catch {
     // No internet: the kept page.
   }
