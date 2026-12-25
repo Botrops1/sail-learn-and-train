@@ -289,8 +289,13 @@ export function createConsole(
       }
       button.setAttribute('aria-label', `${entry.name}: ${entry.word}`);
     }
-    // A button list in order of the sails.
-    for (const entry of list) strip.insertBefore(sailButtons.get(entry.sail) as HTMLElement, more);
+    // A button list in order of the sails; moved only when it is not, because this runs every frame.
+    let next: Element = more;
+    for (const entry of [...list].reverse()) {
+      const button = sailButtons.get(entry.sail) as HTMLElement;
+      if (button.nextElementSibling !== next) strip.insertBefore(button, next);
+      next = button;
+    }
     // Only a new word can change the width (the check reads the layout).
     if (changed) fit();
   };

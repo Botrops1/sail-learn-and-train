@@ -33,7 +33,7 @@ const SEARCH_GAP_MS = 200;
  * under 1 ms.
  */
 const FRAME_SHARE = 0.2;
-const LONGEST_SLICE_MS = 3;
+const LONGEST_SLICE_MS = 2;
 /** Below this wind the sails hang and no setting is better than another, kn. */
 const MIN_WIND_KN = 2;
 
@@ -175,10 +175,15 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
         doneFor = input;
         search = work(input);
       }
-      const until = clock() + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
-      do {
+      let before = clock();
+      const until = before + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
+      // At least one step, and no further one that would end too late if it takes as long as the last.
+      for (;;) {
         if (search.next().done) search = null;
-      } while (search !== null && clock() < until);
+        const after = clock();
+        if (search === null || after + (after - before) > until) break;
+        before = after;
+      }
     },
     onChange: (listener) => {
       listeners.add(listener);

@@ -273,6 +273,18 @@ describe('M138: when the zones are worked out', () => {
     zones.frame(state, 61000, true);
     expect(ms - slow).toBeLessThan(6);
   });
+
+  it('a slice ends before its limit when one more step would run over it', () => {
+    const state = parseUrlState(LINK);
+    // Every step takes 0.75 ms: two fit into 2 ms, a third would end at 2.25 ms.
+    let ms = 0;
+    const zones = createTrimZones(() => (ms += 0.75));
+    zones.frame(state, 1000, true);
+    const before = ms;
+    zones.frame(state, 1200, true);
+    // One reading of the clock at the start, one after each step.
+    expect((ms - before) / 0.75 - 1).toBe(2);
+  });
 });
 
 describe('M138: the switch', () => {
