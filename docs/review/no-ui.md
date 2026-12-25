@@ -1857,3 +1857,24 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | course.stage.wind | Read the wind | Les vinden |
 | course.stage.harbour | Harbour and anchor | Havn og anker |
 | course.stage.gennaker | The big light sail | Det store lette seilet |
+| find.title | Find it on the boat | Finn det på båten |
+| find.count | {n} of {total} | {n} av {total} |
+| find.ask | Click it on the boat. Drag to turn her. | Klikk på det på båten. Dra for å snu båten. |
+| find.show | Show me | Vis meg |
+| find.next | Next | Neste |
+| find.close | End the quiz | Avslutt quizen |
+| find.right | Yes. {short} | Ja. {short} |
+| find.wrong | That is: {name}. Try once more. {short} | Det er: {name}. Prøv en gang til. {short} |
+| find.shown | Here it is. {short} | Her er det. {short} |
+| find.done | {right} of {total} at the first click | {right} av {total} på første klikk |
+| find.all | You found them all. Ask again in a few days: names fade. | Du kan alle. Spør igjen om noen dager: navn blekner. |
+| find.missed | To repeat: {names}. They come first next time. | Å repetere: {names}. De kommer først neste gang. |
+| find.again | Once more | En gang til |
+| course.find.first | The app says a name, you click the part on the boat. Eight names, about a minute. | Appen sier et navn, du klikker på delen på båten. Åtte navn, omtrent ett minutt. |
+| course.find.repeat | To repeat: {names}. | Å repetere: {names}. |
+| course.find.more | You found the last ones. More names are waiting. | Du fant de siste. Flere navn venter. |
+| course.find.go | Start the quiz | Start quizen |
+| course.repeat | Worth repeating | Verdt å gjenta |
+| course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Ingenting ennå. Det som går galt mer enn én gang i en øvelse, huskes her. |
+| course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, {n} ganger. |
+| course.repeat.go | Try it again | Prøv igjen |

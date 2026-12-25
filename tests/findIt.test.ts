@@ -152,6 +152,15 @@ describe('M148: what this device keeps', () => {
     }
     expect(readMistakes().tacking?.times['in-irons']).toBe(2);
     expect(worthRepeating(readMistakes())).toMatchObject({ id: 'tacking', times: 2 });
+
+    // Looking back over the last minutes, forth and back, counts nothing again.
+    const now = { ...store.getState(), paused: true };
+    const run = now.exercise;
+    if (!run) throw new Error('the exercise runs');
+    store.dispatch({ type: 'load', state: { ...now, exercise: { ...run, log: [] } } });
+    store.dispatch({ type: 'load', state: now });
+    store.dispatch({ type: 'load', state: { ...now, paused: false } });
+    expect(readMistakes().tacking?.times['in-irons']).toBe(2);
   });
 });
 

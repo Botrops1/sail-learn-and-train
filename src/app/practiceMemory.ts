@@ -108,18 +108,12 @@ export function watchMistakes(store: Store): void {
   store.subscribe((state, previous) => {
     const run = state.exercise;
     const before = previous.exercise;
-    if (!run || run.demo) return;
+    // While time stands still the log changes only by looking back (M145): nothing new happened.
+    if (!run || run.demo || previous.paused) return;
     const same = before?.id === run.id ? before.log.length : 0;
-    if (run.log.length === same) return;
+    if (run.log.length <= same) return;
     const memory = readMistakes();
-    const next = withLog(
-      memory,
-      baseIdOf(run.id),
-      run.log,
-      // A new run of the same exercise begins with an empty log.
-      same < run.log.length ? same : 0,
-      new Date().toISOString(),
-    );
+    const next = withLog(memory, baseIdOf(run.id), run.log, same, new Date().toISOString());
     if (next !== memory) write(MISTAKES_KEY, next);
   });
 }

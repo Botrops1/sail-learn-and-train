@@ -1860,7 +1860,7 @@
   "find.wrong": "That is: {name}. Try once more. {short}",
   "find.shown": "Here it is. {short}",
   "find.done": "{right} of {total} at the first click",
-  "find.all": "You know them all. In some days ask again: names fade.",
+  "find.all": "You found them all. Ask again in a few days: names fade.",
   "find.missed": "To repeat: {names}. They come first next time.",
   "find.again": "Once more",
   "course.find.first": "The app says a name, you click the part on the boat. Eight names, about a minute.",

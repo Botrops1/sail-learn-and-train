@@ -240,7 +240,7 @@ In the column of the time widget, under it, never over the step card or the clos
 | 5 Harbour and anchor | Leaving the berth; Turning in her own length; Entering stern-to; Mooring buoy; Line ashore; Stern-to on your own anchor; A night at anchor |
 | 6 The big light sail | Rig and hoist the gennaker; Gybe it; Take it down |
 
-- Every exercise is in exactly one stage (tested). The mockup's first stage also had short tours of the boat; they are not in the app, and new lessons are outside this phase. M148 adds its quiz there.
+- Every exercise is in exactly one stage (tested). The mockup's first stage also had short tours of the boat; they are not in the app, and new lessons are outside this phase. The quiz of M148 is a card of its own at the top of the page.
 - **Next** is the exercise opened last while it is not done; else the first after it that is not done; at the end those left out on the way. So a learner who leaves out the dinghy is not sent back to it every time.
 - Setting and furling the sails come late in stage 3 although a day at sea begins with them: they are sailed with Realistic lines (winches and clutches).
 - Done means done in any way, also as "Once more, by yourself" (M163). Watching is not doing.
@@ -258,4 +258,39 @@ The exercise opened last, on this device only (`sail-learn.lastExercise`), besid
 
 - Unit (`tests/course.test.ts`): every exercise once; what comes next at the start, in the middle, after an exercise left out and at the end; ticks from before this page; own tries.
 - Browser (group m85): the page fresh and with ticks in three window sizes; Escape and the time; Continue starts the exercise; the dinghy and back; the welcome; nothing new on the phone.
+- Done when the checklist in WORKFLOW passes.
+
+## 11. M148: Find it on the boat
+
+**Independent review: required.** PR: `Closes #404`.
+
+### 11.1 The quiz
+
+- A card at the top of Your course starts it. The question card stands at the top right of the view, beside the boat: "Find it on the boat, 1 of 8", the name, and a hint to click it. Eight names, about a minute. Time stands still and runs on afterwards.
+- **A click on the boat answers.** Right: the card says what the part does. Wrong: it says what was clicked, gives the short explanation as a hint, and asks once more. After the second wrong click, or with **Show me**, the camera flies there and the rest fades. The sea and the sky are no answer; turning and zooming work as always.
+- Nothing else tells the name: the label beside the mouse (M141), the names in the 3D view, the close-up window and the part's card are away until the answer.
+- The end: "6 of 8 at the first click", and the names to repeat.
+- Ends with × or Escape, and when an exercise, the map or the phone layout opens. A running exercise is left when the quiz starts.
+- Desktop, a tablet held sideways and the unfolded foldable, as the page of the course.
+
+### 11.2 The names (`content/exercises/find-it.json`, `src/model/findIt.ts`)
+
+- The yacht and the dinghy have a list each, most needed first. Only names with an entry in the dictionary and a part that can be clicked (tested).
+- One name can have several right parts: any winch is a winch; the blocks of the mainsheet count as the mainsheet.
+- **Which eight:** those missed last time, then those never asked, then those asked longest ago; mixed. A name counts as found only at the first click.
+
+### 11.3 Worth repeating (`src/app/practiceMemory.ts`)
+
+- A second card at the top of the page names what went wrong most often in the exercises, from the second time on, with a button that starts that exercise: "Tacking: stopping head to wind, 2 times".
+- A run sailed to its end without a mistake clears its exercise: it is learned. What the app plays (the captain, a picture of a run) and looking back over the last two minutes (M145) count nothing.
+- Without such a mistake the card says what it is for.
+
+### 11.4 What is kept
+
+The names (`sail-learn.names`) and the mistakes (`sail-learn.mistakes`), on this device only. Without storage the quiz works and starts fresh each time.
+
+### 11.5 Tests and done when
+
+- Unit (`tests/findIt.test.ts`): every name has its entry and its part; right and wrong; which eight come; what is worth repeating, cleared and counted once; junk in the storage.
+- Browser (group m85): a whole round with the mouse; nothing tells the name; Escape; both cards on the page.
 - Done when the checklist in WORKFLOW passes.
