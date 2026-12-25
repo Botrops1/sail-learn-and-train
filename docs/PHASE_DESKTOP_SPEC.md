@@ -122,6 +122,8 @@ With the welcome card closed, a visitor in Trogir starts an exercise with three 
 3. Space belongs to Pause after a mouse click, and to the button only when it was reached with Tab.
 4. The text grows to at most 1.3 times; larger covers too much of the sea.
 5. On 2560 px with the harbour gear open, the side blocks fold to strips, as they do at 1920 px.
+6. On a touch screen a tap on a bar selects the line (its name lies under the strip) and only a sideways drag moves it.
+7. `.github/ci-times.json` keeps `m101` at 50 s although the group takes longer: many recorded times are below what the nightly run measures, and correcting one alone breaks the limit of 14 parts. They are corrected together, as its own small job.
 
 ## 7. M138: Green zones
 
