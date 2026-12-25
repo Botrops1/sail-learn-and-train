@@ -244,6 +244,7 @@ export async function liveM5Checks({
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       hasTouch: viewport.width < 1000,
+      serviceWorkers: 'block',
     });
     await context.addInitScript(() => {
       try {
@@ -301,6 +302,7 @@ export async function liveM5Checks({
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
+      serviceWorkers: 'block',
     });
     await context.addInitScript(() => {
       try {

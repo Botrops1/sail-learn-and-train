@@ -1693,6 +1693,12 @@
 | zones.learned | You find the green on your own. Hide it? | Вы сами находите зелёный диапазон. Скрыть его? |
 | zones.hide | Hide | Скрыть |
 | zones.keep | Keep | Оставить |
+| ownWindow.title | Own window | Своё окно |
+| ownWindow.button | Give the app its own window | Дать приложению своё окно |
+| ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Тогда приложение запускается с рабочего стола или из Dock, как обычная программа, без панелей браузера. |
+| ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | У приложения может быть своё окно, без панелей браузера. В Chrome и Edge найдите в меню браузера «Установить», в Safari на Mac — «Добавить в Dock» в меню «Файл». |
+| offline.ready | The app is saved on this computer: it also opens without internet. | Приложение сохранено на этом компьютере: оно открывается и без интернета. |
+| offline.saving | Saving the app on this computer, so that it also opens without internet… | Приложение сохраняется на этом компьютере, чтобы открываться и без интернета… |
 | rose.setting | Show the courses on the water | Показывать курсы на воде |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Кольцо на воде вокруг лодки: синяя стрелка показывает, откуда дует ветер, красным отмечено, куда под парусами не пройти, а название вашего курса светится. Отдельно для простого и для реалистичного режима. |
 | rose.menu | Courses on the water | Курсы на воде |

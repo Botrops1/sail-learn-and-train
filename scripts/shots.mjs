@@ -120,6 +120,7 @@ import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
 import { liveM160Checks } from './shots-m160.mjs';
 import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
+import { liveM162Checks } from './shots-m162.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -574,6 +575,8 @@ async function openPage(
     deviceScaleFactor: 1,
     hasTouch: viewport.width < 1000 || touch,
     isMobile: false,
+    // The worker for use without internet (M162) would load every file once more on every page.
+    serviceWorkers: 'block',
   });
   if (!welcome) {
     // The welcome card (M85) would cover older pages: mark it seen, as a returning visitor.
@@ -595,6 +598,8 @@ async function openPage(
     page.waitForTimeout = (ms) => runTestClock(page, ms);
   }
   page.on('console', (message) => {
+    // Playwright's own word for `serviceWorkers: 'block'` above.
+    if (message.text() === 'Service Worker registration blocked by Playwright') return;
     if (message.type() === 'error' || message.type() === 'warning') {
       problems.push(`${label}: console ${message.type()}: ${message.text()}`);
     }
@@ -1373,6 +1378,7 @@ try {
     m47: members(
       ['m47', () => liveM47Checks(onTestClock)],
       ['m57', () => liveM57Checks(live)],
+      ['m162', () => liveM162Checks(live)],
       ['m59', () => liveM59Checks(onTestClock)],
     ),
     m48: () => liveM48Checks(live),

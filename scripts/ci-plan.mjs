@@ -79,6 +79,7 @@ export const GROUP_ALIASES = {
   m159: 'm130',
   m160: 'm101',
   m161: 'm85',
+  m162: 'm47',
 };
 
 /** The live group that runs a group's checks: the group itself, or the one it was merged into. */

@@ -1,8 +1,12 @@
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { scalePxPlugin } from './scripts/scale-px.mjs';
 import { goatCounterTags, parseBuildEnv } from './src/app/buildChannel';
+import { offlineFiles, offlineWorker, webManifest } from './src/app/offlineBuild';
 
 /** Where GitHub Pages serves the site; the base path (main or a PR preview) is added to it. */
 const SITE_ORIGIN = 'https://botrops1.github.io';
@@ -34,6 +38,39 @@ function siteUrl(): Plugin {
   };
 }
 
+/**
+ * The app's own window and its use without internet (PHASE_DESKTOP2_SPEC 11): once everything is
+ * written, the manifest and a service worker that knows this build's files.
+ */
+function ownWindow(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'own-window',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    transformIndexHtml: () => [
+      { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' }, injectTo: 'head' },
+    ],
+    writeBundle() {
+      const read = (file: string) => readFileSync(path.join(outDir, file), 'utf8');
+      const page = read('index.html');
+      const entry = /src="[^"]*\/(assets\/[^"]+\.js)"/.exec(page)?.[1];
+      if (!entry) throw new Error('own-window: index.html names no script');
+      writeFileSync(path.join(outDir, 'manifest.webmanifest'), webManifest(build.channel));
+      const built = readdirSync(outDir, { recursive: true, withFileTypes: true })
+        .filter((item) => item.isFile())
+        .map((item) =>
+          path.relative(outDir, path.join(item.parentPath, item.name)).split(path.sep).join('/'),
+        );
+      const files = offlineFiles(built);
+      const id = createHash('sha256').update(page).update(files.join()).digest('hex').slice(0, 12);
+      writeFileSync(path.join(outDir, 'sw.js'), offlineWorker({ id, entry, files }));
+    },
+  };
+}
+
 /** Full commit hash of the build: GitHub Actions provides it, locally ask git. */
 function commitHash(): string {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA;
@@ -46,7 +83,7 @@ function commitHash(): string {
 
 export default defineConfig({
   base: '/sail-learn-and-train/',
-  plugins: [siteUrl()],
+  plugins: [siteUrl(), ownWindow()],
   // Every size in the style sheet follows the scale of a large monitor (PHASE_DESKTOP_SPEC 6.8).
   css: { postcss: { plugins: [scalePxPlugin()] } },
   define: {

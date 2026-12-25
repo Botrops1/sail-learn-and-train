@@ -5,10 +5,13 @@ import type { RealHarbourData } from './model/realHarbour';
 import { builtInBoat, useBoat } from './model/boat';
 import { startAreaId } from './app/areaStore';
 import { startBoatId, storedBoats } from './app/boatStore';
+import { startOwnWindow } from './app/ownWindow';
 
 // The boat and the area are put in place before the app's modules are loaded (PHASE8_SPEC 16.3,
 // PHASE_REAL_AREA_SPEC 4.2): several of them read the boat when they load. The real area's file
 // and its land objects' and piers' files are chunks of their own, loaded only there. Nothing else is imported here.
+startOwnWindow(import.meta.env.PROD ? `${import.meta.env.BASE_URL}sw.js` : null);
+
 const host = document.getElementById('app');
 const areaId = startAreaId(window.location.search);
 const id = startBoatId(window.location.search);
