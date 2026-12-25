@@ -24,6 +24,7 @@ const zonesOf = (state: AppState): Zones => {
     ctl_jib_sheet: jib,
     possibleKn: finish(searchPossibleKn(i, main, jib)),
     settledKn: null,
+    sailed: null,
   };
 };
 const sailing = (ms: number, js: number, more = '') =>

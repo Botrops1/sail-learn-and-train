@@ -43,7 +43,7 @@ export interface RunRecorder {
 }
 
 /** A run under sail that the learner sails: the yacht's exercises, and their own tries. */
-function isRecorded(run: ExerciseRun): boolean {
+export function isRecorded(run: ExerciseRun): boolean {
   const def = exerciseDef(run.id);
   return run.demo !== 'watch' && (def?.own ?? def?.ownTry) !== undefined;
 }

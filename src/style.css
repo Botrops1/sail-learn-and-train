@@ -5904,7 +5904,8 @@ html:not([data-layout='console']) .speed-picture {
 }
 
 .speed-picture[data-working='true'] {
-  min-height: 420px;
+  /* As high as the drawer can be, so that the summary's button can bring it to the top. */
+  min-height: 60vh;
 }
 
 .speed-map {

@@ -45,13 +45,15 @@ export function noGoDeg(data: BoatData = boat): number {
   return data.physics.display.pointsOfSail.find((band) => band.id === 'no_go')?.toDeg ?? 0;
 }
 
-/** The share reached on a course: between two sailed ones it runs from the one to the other. */
+/** The share reached on a course: between two sailed ones it runs from the one to the other, and
+ * beside a single one it stays the same for half a step. */
 export function sailedShare(sailed: Sailed, side: WindSide, twaDeg: number): number {
   const at = twaDeg / COURSE_STEP_DEG;
-  const [low, near, high] = [Math.floor(at), Math.round(at), Math.ceil(at)].map(
-    (i) => sailed[side][i] ?? 0,
-  ) as [number, number, number];
-  return low > 0 && high > 0 ? low + (high - low) * (at - Math.floor(at)) : near;
+  const past = at - Math.floor(at);
+  const low = sailed[side][Math.floor(at)] ?? 0;
+  const high = sailed[side][Math.ceil(at)] ?? 0;
+  if (low > 0 && high > 0) return low + (high - low) * past;
+  return Math.max(past <= 0.5 ? low : 0, past >= 0.5 ? high : 0);
 }
 
 /** The speed between two points of the curve; null beside a gap. */
@@ -61,6 +63,12 @@ export function curveKn(curve: readonly CurvePoint[], twaDeg: number): number | 
   const high = curve[Math.ceil(at)]?.kn ?? null;
   if (low === null || high === null) return Number.isInteger(at) ? low : null;
   return low + (high - low) * (at - Math.floor(at));
+}
+
+/** The line breaks off: from the first course on which she sails to the stern there is a gap. */
+export function hasGap(curve: readonly CurvePoint[]): boolean {
+  const first = curve.findIndex((point) => point.kn !== null);
+  return first >= 0 && curve.slice(first).some((point) => point.kn === null);
 }
 
 export interface CurveWords {

@@ -5,6 +5,7 @@ import {
   COURSE_STEP_DEG,
   curveKn,
   curveWords,
+  hasGap,
   noGoDeg,
   sailedShare,
   type CurveWords,
@@ -188,8 +189,7 @@ export function createSpeedPictureView(data: SpeedPictureData): SpeedPictureView
       return;
     }
     const words = curveWords(curve.points);
-    const sails = curve.points.map((p) => p.kn !== null);
-    const broken = sails.slice(sails.indexOf(true)).includes(false);
+    const broken = hasGap(curve.points);
     body.replaceChildren(
       drawing(curve, sailed, now),
       el('ul', { class: 'run-legend' }, [

@@ -14,7 +14,6 @@ import {
 } from '../model/speedPicture';
 import type { ZoneInput } from '../model/trimZone';
 import { waveTrains } from '../model/waves';
-import { wrap180 } from '../model/angles';
 import type { AppState } from './store';
 import { zonesMoved, type Zones } from './trimZones';
 import { workFor } from './workSlice';
@@ -45,7 +44,7 @@ export interface SpeedPictureData {
   onChange(listener: () => void): void;
 }
 
-/** The boat as she is rigged, heading north, with the sheets where they make no difference. */
+/** The boat as she is rigged, heading north; where the sheets stand makes no difference (`searchBest`). */
 export function curveInput(state: AppState): ZoneInput {
   const { controls } = state;
   const rolledIn =
@@ -105,11 +104,7 @@ export function createSpeedPicture(
       lastFrameMs = nowMs;
       if (!boatHasControl('ctl_jib_sheet')) return;
       // Sailing freely counts too, wherever the green zones know the best speed.
-      const { possibleKn, settledKn } = zones;
-      if (state.exercise === null && possibleKn !== null && settledKn !== null && possibleKn > 0) {
-        const twaDeg = wrap180(state.wind.dirDeg - state.boat.headingDeg);
-        add([{ twaDeg, share: settledKn / possibleKn }]);
-      }
+      if (state.exercise === null && zones.sailed) add([zones.sailed]);
       if (!wanted) return;
       const input = curveInput(state);
       if (doneFor === null || moved(doneFor, input)) {

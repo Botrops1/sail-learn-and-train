@@ -409,19 +409,19 @@ Nothing showed at a glance that nobody sails straight into the wind, that the wi
 A round diagram in the *Sails* drawer, with the wind from above; sailors call it a polar diagram. The further from the middle, the faster.
 
 - **Black**: how fast she can sail on every course, in the wind that blows now and with the sails as they are set. Red: no sailing there.
-- **Blue**: what the learner has sailed, on the side it was sailed on. It grows with every finished exercise under sail, and while sailing freely with the green zones on.
+- **Blue**: what the learner has sailed, on the side it was sailed on. It grows with every finished exercise under sail, and while sailing freely with the green zones on. Heeling too far earns none.
 - **Orange**: where she is now.
 - In words: on which course she is fastest and slowest, and that straight into the wind she never sails. Where the line breaks off she heels too far with this much sail.
-- The summary of a run has a button to it. Not on the upright phone, and not for the dinghy.
+- The summary of every run that adds to it has a button to it. Not on the upright phone, and not for the dinghy.
 
 ### 14.3 How it is made
 
-- **The curve** (`searchCurve` in `src/model/speedPicture.ts`): a point every 10°, each found by the search of the green zones (`searchBest`). It is worked out in parts of the frames while the drawer is open (`src/app/speedPicture.ts`), and again when the wind has changed by 2 knots or a sail, the vang or the waves have changed. With both sails rolled in it is that of the full sails.
+- **The curve** (`searchCurve` in `src/model/speedPicture.ts`): a point every 10°, each found by the search of the green zones (`searchBest`). In a fresh wind, where she can heel too far, the search starts from three settings of the sheets and keeps the fastest; the pictures of the runs (13) gain by it too. It is worked out in parts of the frames while the drawer is open (`src/app/speedPicture.ts`), and again when the wind has changed by 2 knots or a sail, the vang or the waves have changed. With both sails rolled in it is that of the full sails.
 - **The blue** is a share of the best speed, not a speed, so it holds in every wind: for each 10° and each side the best one reached. It is what the ropes allowed, as in the run's picture (13.3), and is kept on the device (`sail-learn.sailed`). A run the app sailed adds nothing.
 
 ### 14.4 Tests
 
-`tests/speedPicture.test.ts`: the line agrees with the green zones' possible speed on both sides; PT-21; the gap in strong wind; what is kept and read back; **each of the 16 exercises under sail adds its part**. `scripts/shots-m165.mjs`: a short run, the button in its summary, the blue on one side only, no word cut.
+`tests/speedPicture.test.ts`: the line agrees with the green zones' possible speed on both sides; PT-21; the gap in strong wind; no blue for heeling too far (PT-29, PT-32) or for a course just left; what is kept and read back; **each of the 16 exercises under sail adds its part**. `scripts/shots-m165.mjs`: a short run, the button in its summary, the blue on one side only, no word cut.
 
 ### 14.5 Done when
 

@@ -61,6 +61,5 @@ export async function liveM165Checks({ openPage, problems }) {
     /she is fastest: \d+\.\d knots\..*Straight into the wind she never sails/.test(seen.facts),
     seen.facts,
   );
-  if (process.env.SHOTS_PNG) await page.screenshot({ path: process.env.SHOTS_PNG });
   await context.close();
 }
