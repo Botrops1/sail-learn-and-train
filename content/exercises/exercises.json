@@ -9,7 +9,17 @@
     "causeMax": 3,
     "controlMergeS": 3,
     "logMax": 400,
-    "gust": { "risePct": 20, "rearmPct": 10 }
+    "gust": { "risePct": 20, "rearmPct": 10 },
+    "picture": {
+      "sampleS": 1,
+      "countedFrom": 0.2,
+      "goodFrom": 0.92,
+      "someFrom": 0.7,
+      "findS": 5,
+      "findLostM": 8,
+      "findKn": 0.5,
+      "findMax": 2
+    }
   },
   "exercises": [
     {
@@ -42,6 +52,7 @@
         },
         {
           "id": "let-go",
+          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "showSpeed": true,
@@ -50,6 +61,7 @@
         },
         {
           "id": "stop-there",
+          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "show": "buoy",
@@ -60,6 +72,7 @@
         },
         {
           "id": "other-side",
+          "speedCounts": false,
           "opens": "ropes",
           "holdS": 2,
           "show": "buoy",
@@ -184,7 +197,7 @@
       ] },
       "steps": [
         { "id": "feel-the-helm", "opens": "autopilot", "holdS": 5, "speedUp": 4, "check": { "localHour": [10.0333, 24], "heelDeg": [25, 40] }, "bar": [] },
-        { "id": "ease-main", "opens": "ropes", "holdS": 5, "check": { "heelDeg": [10, 22], "controls": { "ctl_mainsheet": [25, 100] } }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "ease-main", "speedCounts": false, "opens": "ropes", "holdS": 5, "check": { "heelDeg": [10, 22], "controls": { "ctl_mainsheet": [25, 100] } }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "round-up", "serious": false, "on": { "alert": "roundUp" } }
@@ -199,7 +212,7 @@
       "own": { "wind": [0.85, 1] },
       "start": "?wd=0&ws=15&hdg=300&ms=25&js=50&ap=wind&apt=60&sea=flat&wm=gusty&seed=1&wg=40",
       "steps": [
-        { "id": "three-gusts", "opens": "ropes", "holdS": 0, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] },
+        { "id": "three-gusts", "speedCounts": false, "opens": "ropes", "holdS": 0, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] },
         { "id": "trim-back", "opens": "ropes", "holdS": 5, "check": { "twaDeg": [50, 70], "mainTrim": ["good"], "jibTrim": ["good"] }, "bar": ["control:ctl_mainsheet", "control:ctl_jib_sheet"] }
       ],
       "mistakes": [
@@ -227,8 +240,8 @@
       "steps": [
         { "id": "header-comes", "opens": "autopilot", "holdS": 0, "speedUp": 8, "check": { "localHour": [10.05, 24] }, "bar": [] },
         { "id": "bear-away", "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 25, "within": 5 } }, "bar": ["autopilot:turn"] },
-        { "id": "lift-comes", "opens": "autopilot", "holdS": 0, "speedUp": 16, "check": { "localHour": [10.1667, 24] }, "bar": [] },
-        { "id": "head-up", "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 65, "within": 5 } }, "bar": ["autopilot:turn"] }
+        { "id": "lift-comes", "speedCounts": false, "opens": "autopilot", "holdS": 0, "speedUp": 16, "check": { "localHour": [10.1667, 24] }, "bar": [] },
+        { "id": "head-up", "speedCounts": false, "opens": "autopilot", "holdS": 5, "check": { "twaDeg": [40, 52], "tack": "starboard", "mainTrim": ["good"], "headingDeg": { "to": 65, "within": 5 } }, "bar": ["autopilot:turn"] }
       ],
       "mistakes": [
         { "id": "missed-header", "serious": false, "steps": ["bear-away"], "on": { "condition": { "localHour": [10.15, 24] }, "forS": 1 } }
@@ -537,7 +550,7 @@
       "steps": [
         { "id": "jib-away", "opens": "ropes", "holdS": 2, "check": { "jibOutPct": [0, 25] }, "bar": ["control:ctl_jib_sheet", "control:ctl_jib_furl"] },
         { "id": "main-small", "opens": "ropes", "holdS": 2, "check": { "mainOutPct": [30, 55] }, "bar": ["control:ctl_main_furl", "control:ctl_mainsheet"] },
-        { "id": "three-gusts", "opens": "ropes", "holdS": 0, "speedUp": 4, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] }
+        { "id": "three-gusts", "speedCounts": false, "opens": "ropes", "holdS": 0, "speedUp": 4, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] }
       ],
       "mistakes": [
         { "id": "overpowered", "serious": false, "on": { "alert": "overpowered" } },

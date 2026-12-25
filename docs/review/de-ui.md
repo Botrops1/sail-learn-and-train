@@ -1577,6 +1577,40 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.own.mark | ★ by yourself | ★ ganz allein |
 | exercise.own.alone | You did it by yourself, without any help. | Sie haben es allein geschafft, ohne Hilfe. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Sie haben die Hilfe in {n} von {total} Schritten benutzt. Versuchen Sie es noch einmal ohne. |
+| picture.label | Your way, seen from above | Dein Weg von oben |
+| picture.start | start | Start |
+| picture.wind | wind {kn} kn | Wind {kn} kn |
+| picture.good | sails pull well | Segel ziehen gut |
+| picture.some | some speed lost | etwas Fahrt verloren |
+| picture.much | much speed lost | viel Fahrt verloren |
+| picture.none | not counted | nicht gezählt |
+| picture.working | Working out where speed was lost… | Es wird ausgerechnet, wo Fahrt verloren ging … |
+| picture.clean | No fault cost much speed this time. | Kein Fehler hat diesmal viel Fahrt gekostet. |
+| picture.text | {course} she could make only {kn} knots, for {time}. {fix} she makes {possible}. | {course} schaffte die Yacht nur {kn} Knoten, {time} lang. {fix} schafft sie {possible}. |
+| picture.seconds | {n} seconds | {n} Sekunden |
+| picture.minutes | {n} minutes | {n} Minuten |
+| picture.details | All steps and times | Alle Schritte und Zeiten |
+| picture.next | Next: {title} | Weiter: {title} |
+| picture.course.close_hauled | Close to the wind | Hart am Wind |
+| picture.course.close_reach | With the wind diagonally from ahead | Mit Wind schräg von vorn |
+| picture.course.beam_reach | With the wind from the side | Mit Wind von der Seite |
+| picture.course.broad_reach | With the wind diagonally from behind | Mit Wind schräg von hinten |
+| picture.course.run | With the wind from behind | Mit Wind von hinten |
+| picture.tight.main | Mainsheet too tight | Großschot zu dicht |
+| picture.tight.jib | Jib sheet too tight | Fockschot zu dicht |
+| picture.tight.both | Both sheets too tight | Beide Schoten zu dicht |
+| picture.loose.main | Mainsheet too loose | Großschot zu lose |
+| picture.loose.jib | Jib sheet too loose | Fockschot zu lose |
+| picture.loose.both | Both sheets too loose | Beide Schoten zu lose |
+| picture.flaps.main | The mainsail flapped | Das Großsegel killte |
+| picture.flaps.jib | The jib flapped | Die Fock killte |
+| picture.flaps.both | Both sails flapped | Beide Segel killten |
+| picture.fix.ease.main | With the mainsheet let out | Mit gefierter Großschot |
+| picture.fix.ease.jib | With the jib sheet let out | Mit gefierter Fockschot |
+| picture.fix.ease.both | With both sheets let out | Mit gefierten Schoten |
+| picture.fix.pull.main | With the mainsheet pulled in | Mit dichter geholter Großschot |
+| picture.fix.pull.jib | With the jib sheet pulled in | Mit dichter geholter Fockschot |
+| picture.fix.pull.both | With both sheets pulled in | Mit dichter geholten Schoten |
 | exercise.demo.doIt | Now do it myself | Jetzt selbst machen |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | An dieser Station ist für diesen Schritt nichts zu tun. Der Punkt zeigt, wohin. |
 | exercise.bar.clutchOpen | Open: the line can run | Offen: die Leine kann laufen |

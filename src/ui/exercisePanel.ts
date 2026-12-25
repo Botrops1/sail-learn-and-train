@@ -15,6 +15,7 @@ import {
 } from '../app/exerciseRun';
 import { baseIdOf } from '../model/ownTry';
 import { rememberReturn } from '../app/exerciseReturn';
+import type { RunRecorder } from '../app/runRecorder';
 import { exerciseStartLink, parseUrlState, serializeUrlState, waypointLink } from '../app/urlState';
 import type { AppState, Store } from '../app/store';
 import { alertTimeText } from '../model/alerts';
@@ -29,6 +30,7 @@ import {
   type ExerciseStep,
 } from '../model/exercises';
 import { el } from './dom';
+import { createRunPicture } from './runPicture';
 import { createDebrief, type DebriefView } from './exerciseDebrief';
 import { currentLanguage, t } from './i18n';
 import { exerciseTextHere } from './exercisePlaces';
@@ -168,11 +170,14 @@ export function createExercisePanel(
   panel: { showSection(id: SectionId): void },
   layout: () => LayoutKind,
   sheet: Sheet,
+  recorder: RunRecorder,
 ): HTMLElement[] {
   const root = el('div', { class: 'exercise-panel', 'data-testid': 'exercise-panel' });
   let key = '';
   /** "So far" is open, and the debrief's "Show my actions" switch (view states, not in the store). */
   let soFarOpen = false;
+  /** Under the run's picture: "All steps and times" is open. */
+  let detailsOpen = false;
   const debriefView: DebriefView = { showActions: false };
 
   const keyOf = (state: AppState): string => {
@@ -782,10 +787,19 @@ export function createExercisePanel(
     // The next own try leads on, unless this one still needed help: then the same once more does.
     const own = learner && helped === 0 ? ownButton(def, true) : [];
     if (own.length > 0) again.className = 'exercise-button';
+    // The upright phone keeps its summary as it is.
+    const picture =
+      document.documentElement.dataset.layout === 'console' ? recorder.picture(run) : null;
+    const details = [
+      createDebrief(run, def, debriefView, store.getState().settings.ropesMode),
+      waypointsBlock(run, state),
+    ];
     root.append(
       el('div', { class: 'exercise-card', 'data-testid': 'exercise-done' }, [
-        el('h3', {}, [t('exercise.finished')]),
-        el('p', {}, [t('exercise.time', { time: alertTimeText(run.elapsedS) })]),
+        el('div', { class: 'exercise-result' }, [
+          el('h3', {}, [t('exercise.finished')]),
+          el('p', {}, [t('exercise.time', { time: alertTimeText(run.elapsedS) })]),
+        ]),
         // A run from a link into the middle was not the whole try.
         ...(def.ownTry && run.startStep === 0
           ? [
@@ -796,17 +810,49 @@ export function createExercisePanel(
               ]),
             ]
           : []),
-        el('p', {}, [text.done]),
+        ...(picture ? [createRunPicture(picture)] : [el('p', {}, [text.done])]),
         el('div', { class: 'exercise-buttons' }, [
           ...(learner ? [] : [doIt]),
           ...own,
+          ...(picture ? nextButton(def) : []),
           again,
           listButton(),
         ]),
-        createDebrief(run, def, debriefView, store.getState().settings.ropesMode),
+        ...(picture ? [el('p', {}, [text.done]), detailsBlock(details)] : details.slice(0, 1)),
       ]),
-      waypointsBlock(run, state),
+      ...(picture ? [] : details.slice(1)),
     );
+  }
+
+  /** M164: straight on to the next exercise of the list that has a picture. */
+  function nextButton(def: ExerciseDef): HTMLElement[] {
+    const listed = exercisesForBoat(boatId);
+    const here = listed.findIndex((exercise) => exercise.id === baseIdOf(def.id));
+    const next = listed.slice(here + 1).find((exercise) => exercise.own);
+    if (here < 0 || !next) return [];
+    const { title } = exerciseTextHere(next.id, store.getState().settings.ropesMode);
+    const button = el(
+      'button',
+      { type: 'button', class: 'exercise-button', 'data-testid': 'exercise-next' },
+      [t('picture.next', { title })],
+    );
+    button.addEventListener('click', () =>
+      loadExercise(store, next.id, store.getState().settings.ropesMode),
+    );
+    return [button];
+  }
+
+  /** The run's log and waypoints, folded away under the picture. */
+  function detailsBlock(content: HTMLElement[]): HTMLElement {
+    const block = el('details', { class: 'run-details', 'data-testid': 'run-details' }, [
+      el('summary', {}, [t('picture.details')]),
+      ...content,
+    ]);
+    block.open = detailsOpen;
+    block.addEventListener('toggle', () => {
+      detailsOpen = block.open;
+    });
+    return block;
   }
 
   /** The How? text is open (a view state, not in the store); closed again at every new step. */
@@ -839,6 +885,7 @@ export function createExercisePanel(
     }
     if (!run || run.status === 'setup') {
       soFarOpen = false;
+      detailsOpen = false;
       debriefView.showActions = false;
     }
     if (!run || !def) renderList();
@@ -849,6 +896,7 @@ export function createExercisePanel(
   }
 
   render(store.getState(), true);
+  recorder.onReady(() => render(store.getState(), true));
   store.subscribe((state, previous) => {
     // The tick is written once, when the run turns done.
     // A run from a waypoint link did not do every step: it leaves no tick (PHASE10_SPEC 7.3).

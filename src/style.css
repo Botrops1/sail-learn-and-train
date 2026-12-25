@@ -5685,6 +5685,208 @@ html[data-layout='console'] .step-card {
   min-width: var(--touch);
 }
 
+/* The run as a picture (M164, PHASE_DESKTOP2_SPEC 13). */
+html[data-layout='console'] .console-drawer:has(.run-picture) {
+  width: max(var(--console-right-w), min(700px, 52vw));
+}
+
+.run-picture {
+  margin: 10px 0;
+}
+
+/* With the picture the time stands beside the praise, so that the buttons need no scrolling. */
+.exercise-result:has(~ .run-picture) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+}
+
+.run-picture[data-working='true'] {
+  min-height: 200px;
+}
+
+.run-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #d8ebf5;
+  color: #10222e;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.run-map > svg {
+  display: block;
+  width: 100%;
+}
+
+.run-map polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.run-map .way-edge {
+  stroke: #fff;
+  stroke-width: 11;
+}
+
+/* The more was lost, the thicker the line: it does not depend on telling the colours apart. */
+.run-map .way {
+  stroke: var(--run-colour);
+  stroke-width: 4;
+}
+
+.run-map .way.some {
+  stroke-width: 6;
+}
+
+.run-map .way.much {
+  stroke-width: 8;
+}
+
+.run-map .way.none {
+  stroke-width: 3;
+}
+
+.run-picture .good {
+  --run-colour: #17804f;
+}
+
+.run-picture .some {
+  --run-colour: #b76a00;
+}
+
+.run-picture .much {
+  --run-colour: #c62f26;
+}
+
+.run-picture .none {
+  --run-colour: #6d7f8b;
+}
+
+.run-map .start,
+.run-map .boat {
+  fill: #fff;
+  stroke: #10222e;
+  stroke-width: 2.5;
+}
+
+.run-map .wind {
+  fill: none;
+  stroke: #0b5f95;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.run-map > span {
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.run-map > .run-start.left,
+.run-map > .run-wind {
+  transform: translate(-100%, -50%);
+}
+
+.run-wind {
+  color: #0b5f95;
+  font-weight: 600;
+}
+
+.run-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--run-colour);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.run-map > .run-badge {
+  transform: translate(-50%, -50%);
+}
+
+.run-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.run-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.run-swatch {
+  width: 22px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--run-colour);
+}
+
+.run-swatch.some {
+  height: 6px;
+}
+
+.run-swatch.much {
+  height: 8px;
+}
+
+.run-swatch.none {
+  height: 3px;
+}
+
+.run-findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-findings li {
+  display: flex;
+  gap: 10px;
+}
+
+.run-findings p {
+  margin: 2px 0 0;
+}
+
+.run-details > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.run-details > summary::before {
+  content: '▸';
+  margin-right: 8px;
+}
+
+.run-details[open] > summary::before {
+  content: '▾';
+}
+
 /* The debrief (M68, PHASE10_SPEC 8.4). */
 .exercise-debrief {
   margin-top: 12px;

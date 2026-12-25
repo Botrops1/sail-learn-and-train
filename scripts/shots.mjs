@@ -121,6 +121,7 @@ import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
 import { liveM160Checks } from './shots-m160.mjs';
 import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
+import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
 import { liveM162Checks } from './shots-m162.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
@@ -1485,6 +1486,7 @@ try {
       ['m159', () => liveM159Checks(onTestClock)],
     ),
     budget: () => checkBudget(live),
+    m164: () => liveM164Checks(onTestClock),
   };
   // Test-only (not in CI's group list): a group that fails on its first run only, or always, so the
   // retry of scripts/ci-shots.mjs can be tried. Without SHOTS_TEST_FLAKY it does not exist.

@@ -18,6 +18,7 @@ import {
 import { isTorn } from '../model/trim';
 import { waveTrains } from '../model/waves';
 import { capsized, type AppState } from './store';
+import { workFor } from './workSlice';
 
 /** What moves a zone: this much more or less wind, this much of a turn, this much of another rope. */
 const WIND_CHANGE_KN = 1;
@@ -175,15 +176,11 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
         doneFor = input;
         search = work(input);
       }
-      let before = clock();
-      const until = before + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
-      // At least one step, and no further one that would end too late if it takes as long as the last.
-      for (;;) {
-        if (search.next().done) search = null;
-        const after = clock();
-        if (search === null || after + (after - before) > until) break;
-        before = after;
-      }
+      const running = search;
+      workFor(clock, Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE), () => {
+        if (running.next().done) search = null;
+        return search === null;
+      });
     },
     onChange: (listener) => {
       listeners.add(listener);

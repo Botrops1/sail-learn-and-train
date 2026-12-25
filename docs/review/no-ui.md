@@ -1577,6 +1577,40 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.own.mark | ★ by yourself | ★ på egen hånd |
 | exercise.own.alone | You did it by yourself, without any help. | Du klarte det på egen hånd, uten hjelp. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Du brukte Hjelp i {n} av {total} steg. Prøv en gang til uten. |
+| picture.label | Your way, seen from above | Veien din sett ovenfra |
+| picture.start | start | start |
+| picture.wind | wind {kn} kn | vind {kn} kn |
+| picture.good | sails pull well | seilene trekker godt |
+| picture.some | some speed lost | litt fart tapt |
+| picture.much | much speed lost | mye fart tapt |
+| picture.none | not counted | teller ikke |
+| picture.working | Working out where speed was lost… | Regner ut hvor farten gikk tapt … |
+| picture.clean | No fault cost much speed this time. | Ingen feil kostet mye fart denne gangen. |
+| picture.text | {course} she could make only {kn} knots, for {time}. {fix} she makes {possible}. | {course} klarte båten bare {kn} knop, i {time}. {fix} klarer den {possible}. |
+| picture.seconds | {n} seconds | {n} sekunder |
+| picture.minutes | {n} minutes | {n} minutter |
+| picture.details | All steps and times | Alle steg og tider |
+| picture.next | Next: {title} | Neste: {title} |
+| picture.course.close_hauled | Close to the wind | Tett mot vinden |
+| picture.course.close_reach | With the wind diagonally from ahead | Med vinden skrått forfra |
+| picture.course.beam_reach | With the wind from the side | Med vinden fra siden |
+| picture.course.broad_reach | With the wind diagonally from behind | Med vinden skrått bakfra |
+| picture.course.run | With the wind from behind | Med vinden bakfra |
+| picture.tight.main | Mainsheet too tight | Storskjøtet for stramt |
+| picture.tight.jib | Jib sheet too tight | Fokkeskjøtet for stramt |
+| picture.tight.both | Both sheets too tight | Begge skjøtene for stramme |
+| picture.loose.main | Mainsheet too loose | Storskjøtet for løst |
+| picture.loose.jib | Jib sheet too loose | Fokkeskjøtet for løst |
+| picture.loose.both | Both sheets too loose | Begge skjøtene for løse |
+| picture.flaps.main | The mainsail flapped | Storseilet slo |
+| picture.flaps.jib | The jib flapped | Fokken slo |
+| picture.flaps.both | Both sails flapped | Begge seilene slo |
+| picture.fix.ease.main | With the mainsheet let out | Med storskjøtet firt ut |
+| picture.fix.ease.jib | With the jib sheet let out | Med fokkeskjøtet firt ut |
+| picture.fix.ease.both | With both sheets let out | Med begge skjøtene firt ut |
+| picture.fix.pull.main | With the mainsheet pulled in | Med storskjøtet halt inn |
+| picture.fix.pull.jib | With the jib sheet pulled in | Med fokkeskjøtet halt inn |
+| picture.fix.pull.both | With both sheets pulled in | Med begge skjøtene halt inn |
 | exercise.demo.doIt | Now do it myself | Nå gjør jeg det selv |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | Ingenting på denne plassen for dette steget. Prikken viser hvor du skal gå. |
 | exercise.bar.clutchOpen | Open: the line can run | Åpen: tauet kan løpe |

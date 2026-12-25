@@ -47,8 +47,9 @@ Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.m
 | M161 | First sail | M137, M160 | required |
 | M162 | Own window | M137 | required |
 | M163 | Once more, by yourself | M139, M161 | required |
+| M164 | Your run as a picture | M139, M163 | required |
 
-Later, each after the merge it needs: the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+Later: the speed picture (needs M139). It gets a number and a section when its turn comes.
 
 ## 6. M157: Calm water map
 
@@ -355,3 +356,40 @@ Every exercise under sail can be passed from both sides and in two wind strength
 
 1. A try with help leaves no mark in the list; the summary says how often Help was used.
 2. The harbour and dinghy exercises have no own try yet: the harbour has three levels instead.
+
+## 13. M164: Your run as a picture
+
+**Independent review: required** (what it says about a run must be true; four languages).
+
+### 13.1 What was wrong
+
+The summary was a list of steps and times. It said that a run was passed, not how well the boat was sailed, and a sheet left in on a whole leg went unmentioned.
+
+### 13.2 What the learner gets
+
+After an exercise under sail the summary opens with the result and the way she sailed, seen from above: green where the sails pulled well, orange where some speed was lost, red where much was (and thicker, so that it does not hang on the colours). Under it stand the one or two things that cost most, numbered on the track: *Both sheets too tight. With the wind from the side she could make only 7.2 knots, for 42 seconds. With both sheets let out she makes 8.2.* The buttons lead on: once more by yourself, the next exercise, again, the list. The log and the points to go back to fold away under *All steps and times*.
+
+- Only on a computer or a tablet held sideways. The upright phone keeps its summary.
+- A run the app sailed (*Watch it*) has no picture; what *Show me* sailed is left out.
+- *Back* takes away what came after the point it goes to.
+
+### 13.3 How it is made
+
+- **What counts** (`judgeTrim` in `src/model/runPicture.ts`): the speed she settles at with the ropes as they are, against the best speed on that course, which is the green zones' (M139). Not the speed on the log: slowing down in a turn costs nothing.
+- **Not counted** (grey): the bow in the wind, the engine, a stop at something, heeling so far that no speed is worth it, and the steps that ask to give speed away (`"speedCounts": false`: the stops of First sail, easing in gusts and for weather helm, the lift of the wind shift). Less than `countedFrom` of the run counted: no picture. So it is with First sail, Gusts, the bura and Setting the sails.
+- **The cause**: each sheet alone is set to its best; the one that wins more speed is named, and the other with it when it wins at least half as much and is wrong in the same way. Too tight, too loose, or so loose that the sail flapped.
+- **The findings** (`runPicture`): the same cause on the same point of sail is one finding. It is named when it lasted `findS`, cost `findLostM` and `findKn`; the costliest first, at most `findMax`. All numbers: `settings.picture` in `content/exercises/exercises.json`.
+- **When** (`src/app/runRecorder.ts`): a sample every second of app time; the sums take a small part of every frame while she sails, and what is left is done when the run ends.
+
+### 13.4 Tests
+
+`tests/runPicture.test.ts`: the best speed is the green zones'; which sheet and how; two findings at most, the costliest first; **a run with the ropes left in on a beam reach names exactly that**; a recipe followed to the letter is not blamed for what it asks; Back. `scripts/shots-m164.mjs`: the same run in the browser, its words inside the picture, the log folded away, the next exercise.
+
+### 13.5 Done when
+
+A run with the ropes left in on a beam reach names exactly that, in all four languages.
+
+### 13.6 Decided in the M164 PR (recommended; merging accepts it)
+
+1. The upright phone keeps the summary it has.
+2. No picture for the harbour and dinghy exercises: there the ropes do not decide how well it went.

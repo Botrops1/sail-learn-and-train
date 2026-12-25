@@ -64,6 +64,7 @@ import { defaultDetail } from '../model/settings';
 import { createStore, MAX_STEP_S } from './store';
 import { teachingOn } from './teaching';
 import { roseShown } from './windRose';
+import { createRunRecorder } from './runRecorder';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
@@ -145,6 +146,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   };
   // M138: the green zones of the sheets, worked out a little in every frame.
   const zones = createTrimZones();
+  // M164: the run as it is sailed, for the picture in its summary.
+  const recorder = createRunRecorder();
   const consoleView = createConsole(
     layout.view,
     store,
@@ -246,6 +249,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     { mode: modeCard, settings: settingsCard },
     reopenId === 'settings' || reopenId === 'place' ? reopenId : null,
     { console: consoleView, menu },
+    recorder,
     // The map is built further down; without the 3D view there is none and the tap does nothing.
     () => {
       if (!late.map) return;
@@ -562,6 +566,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     // An own try hides the green until Help (M163).
     const green = onConsole && teachingOn('zones', ropesMode) && !recipeHidden(store.getState());
     zones.frame(store.getState(), now, green);
+    recorder.frame(store.getState());
     learned.frame(store.getState(), zones.now(), now);
     const stepped = performance.now();
     if (map?.shown()) {

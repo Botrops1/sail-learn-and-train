@@ -1577,6 +1577,40 @@
 | exercise.own.mark | ★ by yourself | ★ самостоятельно |
 | exercise.own.alone | You did it by yourself, without any help. | Вы справились сами, без помощи. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Вы пользовались помощью в шагах: {n} из {total}. Попробуйте ещё раз без неё. |
+| picture.label | Your way, seen from above | Ваш путь, вид сверху |
+| picture.start | start | старт |
+| picture.wind | wind {kn} kn | ветер {kn} уз |
+| picture.good | sails pull well | паруса тянут хорошо |
+| picture.some | some speed lost | часть скорости потеряна |
+| picture.much | much speed lost | потеряно много скорости |
+| picture.none | not counted | не считается |
+| picture.working | Working out where speed was lost… | Считаем, где потеряна скорость… |
+| picture.clean | No fault cost much speed this time. | В этот раз ни одна ошибка не стоила много скорости. |
+| picture.text | {course} she could make only {kn} knots, for {time}. {fix} she makes {possible}. | {course} яхта могла идти только {kn} уз ({time}). {fix} она идёт {possible} уз. |
+| picture.seconds | {n} seconds | {n} с |
+| picture.minutes | {n} minutes | {n} мин |
+| picture.details | All steps and times | Все шаги и время |
+| picture.next | Next: {title} | Дальше: {title} |
+| picture.course.close_hauled | Close to the wind | Круто к ветру |
+| picture.course.close_reach | With the wind diagonally from ahead | При ветре наискосок спереди |
+| picture.course.beam_reach | With the wind from the side | При ветре сбоку |
+| picture.course.broad_reach | With the wind diagonally from behind | При ветре наискосок сзади |
+| picture.course.run | With the wind from behind | При ветре сзади |
+| picture.tight.main | Mainsheet too tight | Гика-шкот выбран туго |
+| picture.tight.jib | Jib sheet too tight | Стаксель-шкот выбран туго |
+| picture.tight.both | Both sheets too tight | Оба шкота выбраны туго |
+| picture.loose.main | Mainsheet too loose | Гика-шкот выбран слабо |
+| picture.loose.jib | Jib sheet too loose | Стаксель-шкот выбран слабо |
+| picture.loose.both | Both sheets too loose | Оба шкота выбраны слабо |
+| picture.flaps.main | The mainsail flapped | Грот полоскал |
+| picture.flaps.jib | The jib flapped | Стаксель полоскал |
+| picture.flaps.both | Both sails flapped | Оба паруса полоскали |
+| picture.fix.ease.main | With the mainsheet let out | Если потравить гика-шкот, |
+| picture.fix.ease.jib | With the jib sheet let out | Если потравить стаксель-шкот, |
+| picture.fix.ease.both | With both sheets let out | Если потравить оба шкота, |
+| picture.fix.pull.main | With the mainsheet pulled in | Если выбрать гика-шкот, |
+| picture.fix.pull.jib | With the jib sheet pulled in | Если выбрать стаксель-шкот, |
+| picture.fix.pull.both | With both sheets pulled in | Если выбрать оба шкота, |
 | exercise.demo.doIt | Now do it myself | Теперь сам |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | На этом посту в этом шаге делать нечего. Точка показывает, куда идти. |
 | exercise.bar.clutchOpen | Open: the line can run | Открыт: конец может идти |

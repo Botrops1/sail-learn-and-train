@@ -57,6 +57,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `goodTrims.ts` | Counts the sheets a learner brings into the green by hand, for the offer to hide it (pure). |
 | `windRose.ts` | When the ring of courses lies on the water, how it is turned and which course is lit (pure). |
 | `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel, with the possible speed and the one she settles at. |
+| `runRecorder.ts` | The run as it is sailed, for its picture: a sample every second, judged a little in every frame; Back and Show me left out. |
+| `workSlice.ts` | `workFor`: a sum cut into steps gets a part of a frame (the zones, the run's picture). |
 | `buildInfo.ts` | Commit hash, date, channel and version for Settings → About and the debug overlay; `REPO_URL`, `ISSUES_URL`. |
 | `setupFile.ts` | The setup file, pure: `makeSetupFile`, `readSetupFile` (checks it), `setupFileName`, `DeviceSettings`. Holds the link and what this device remembers, never the alert history or damage. |
 
@@ -94,6 +96,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `controls.ts`, `settings.ts`, `steering.ts`, `wind.ts` | Control targets, settings, wheel/rudder, test-wind helpers. |
 | `boomSolver.ts`, `pitchLimits.ts`, `mainsheet.ts`, `mainFurl.ts` | Mainsail and boom: free angle, vang/topping-lift limits, German mainsheet, in-mast furling. |
 | `trimZone.ts` | The best range of a sheet on this course and wind (`searchZone`) and the speed with both sheets at their best (`searchPossibleKn`), a setting at a time. |
+| `runPicture.ts` | A finished run judged: what the ropes allowed against the best speed, which sheet cost it (`judgeTrim`), the coloured parts of the way and the costliest one or two findings (`runPicture`). |
 | `jib.ts` | Self-tacking jib: car, sheet, furling. |
 | `sailShape.ts` | Sail surface grids for the main, the jib and the gennaker. |
 | `ropePaths.ts`, `ropeLengths.ts` | Where each rope runs (polylines), the manual's rope lengths, wraps on winch drums, tails into the rope box, guide blocks on the channel's line. |
@@ -272,6 +275,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `stepCard.ts` | The one card over the 3D view while an exercise runs: Now you, Step done, mistake, stopped, done, the running step with its fold (between the steps of First sail: what comes next and how), the hold ring, the live target rows; on the console it is the right column (from the top down to the chip row; an open drawer stands under it) with ▶ Show me and Stop watching beside the step, and Enter for Show me. |
 | `exerciseDemo.ts` | The pilot of Watch and Show me (a closure, never in `AppState`); `app.ts` calls `frame()` before each part of a frame; lets go of held buttons when a demo ends. |
 | `exercisePanel.ts`, `exerciseDebrief.ts` | The Exercises section: the list (groups, place lines, Watched marks), the setup card (crew, level, start time, Watch it or Do it myself), the step, mistake, failed and done cards, waypoints; `exerciseDebrief.ts` draws the debrief. |
+| `runPicture.ts` | The picture in the summary: the way from above, its legend and the findings in words. |
 | `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing over the chart: harbours, rocks, sea marks, gust bands, points of sail (close up only), anchor, goal, way and goal pins; slide, wheel and two-finger zoom; taps name what they hit or open the bubble with depth, distance and Sail here; `__sailMap` for the checks. |
 | `mapChart.ts` | The chart under both maps, painted into tiles that are kept: water by depth with contour lines and the too-shallow band, land with hills, woods and houses, the veil outside the real map; the depth numbers. |
 | `mapGeometry.ts`, `mapNames.ts` | Map metres to canvas pixels and back, zooming about a point, the wheel's step (pure); the names on the chart and which show at a scale. |
