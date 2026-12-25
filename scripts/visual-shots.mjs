@@ -103,6 +103,7 @@ async function open(viewport, label, query) {
     viewport: { width: viewport.width, height: viewport.height },
     deviceScaleFactor: 1,
     hasTouch: viewport.width < 1000,
+    serviceWorkers: 'block',
   });
   await context.addInitScript(() => {
     try {

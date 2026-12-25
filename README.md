@@ -10,7 +10,7 @@ A free web app that shows a complete beginner what every rope, sheet and sail of
 
 **Who it is for:** someone who has never sailed (or is about to crew on a yacht) and wants to understand the boat before stepping on it. **How it works:** you set a wind, work the ropes, and see at once what the boat and the sails do. Clarity over realism: it teaches how things behave, it is not a simulator for racing.
 
-On your first visit a short **welcome card** offers to take your first sail (five minutes, and you do it yourself), or to look around the boat. Settings → About shows it again.
+On your first visit a short **welcome card** offers to take your first sail (five minutes, and you do it yourself), or to look around the boat. Settings → About shows it again. On a computer the app can have its own window (Settings → Own window), and after the first visit it also opens without internet.
 
 | On a phone: an exercise | On a computer: sailing | Harbour: entering a berth |
 |---|---|---|

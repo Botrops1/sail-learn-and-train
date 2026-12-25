@@ -45,8 +45,9 @@ Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.m
 | M159 | Rope map on paper | M158 | not needed |
 | M160 | Fits every laptop window | M137 | not needed |
 | M161 | First sail | M137, M160 | required |
+| M162 | Own window | M137 | required |
 
-Later, each after the merge it needs: an own window and offline (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+Later, each after the merge it needs: once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
 
 ## 6. M157: Calm water map
 
@@ -216,6 +217,12 @@ A window of 1280 × 500 shows the computer screen without a cut name and with ev
 
 1. In a low window the menu moves beside the instrument card instead of getting buttons too low to hit.
 
+### 9.6 Repaired in the M162 PR
+
+- The wheel's keys stand under its figure (on a large monitor beside it, with more width): a long angle lost its first digit.
+- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both.
+- *Start* is as wide as its column: in Norwegian it lay over the bow thruster.
+
 ## 10. M161: First sail
 
 **Independent review: required** (new checks and a new kind of step in the exercise model, the camera, four languages).
@@ -266,3 +273,39 @@ Someone who has never sailed finishes it in about five minutes without opening L
 1. The welcome card starts this lesson instead of playing the first exercise (in the owner's plan since 2026-12-24).
 2. Steps 4 and 5 put the boat back at the start instead of asking the learner to turn round, which needs a tack or a gybe.
 3. The wind ring of M140 is hidden during this lesson; it is back in every other exercise.
+
+## 11. M162: Own window
+
+**Independent review: required** (a mistake here can leave a learner with an old or a broken app).
+
+### 11.1 What was missing
+
+The app was one tab among others, under the browser's bars, and it needed the internet every time: not in a harbour or on a train.
+
+### 11.2 What it does
+
+- **Own window.** A web app manifest lets the browser give the app its own window and icon. *Settings → Own window* (the console layout) has the button when the browser offers it (Chrome, Edge); elsewhere, on a computer, it says where the browser's own menu has it. Once the app has its own window the field no longer explains it. The test version and the previews have names of their own.
+- **Without internet.** A few seconds after the start the browser keeps this version's files (about 5 MB; the server sends about 1.5 MB). *Settings* then says that the app is saved on this device. On a phone it works the same, without a word on the screen.
+
+### 11.3 The rules of the service worker (`src/app/offlineBuild.ts`)
+
+1. The page comes from the internet first, never from the browser's own copy (it may be from before a release, and its files gone): a release shows at the next opening. The kept page opens only without an answer in 4 s, or when the server is in trouble (an answer of 500 or more).
+2. The files in `assets/` have their content in their names, so the kept ones come first. A change in any other file makes the build another version.
+3. The page and the files are kept together or not at all. A page that names another version's script (the web server may send the old page for some minutes after a release) keeps nothing; the next visit tries again.
+4. The live site's worker lets everything pass that is not its own: the test version and the previews lie below its address and have their own.
+5. It deletes only its own older versions, and keeps the one before: for some minutes after a release the web server may still hand out the old page, whose files are then only here. Nothing the learner made is kept there: settings and boats stay where they were.
+
+The other browser checks block the worker (`serviceWorkers: 'block'`), or every page would load all files once more. `npm run dev` has none.
+
+### 11.4 Tests
+
+`tests/ownWindow.test.ts` runs the worker's text against a made-up browser: each rule above. `scripts/shots-m162.mjs` in group `m47`: the browser finds nothing wrong with the manifest, the button, and the app opened in the real area after the server is gone.
+
+### 11.5 Done when
+
+With the internet switched off, the app opens from its own icon.
+
+### 11.6 Decided in the M162 PR (recommended; merging accepts it)
+
+1. The app saves itself without asking (in the owner's plan since 2026-12-24); its own window comes only on a click.
+2. No "new version" message: the newest version opens by itself when there is internet.

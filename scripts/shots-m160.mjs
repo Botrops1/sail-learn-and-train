@@ -96,4 +96,57 @@ export async function liveM160Checks({ openPage, problems }) {
     }
   }
   await context.close();
+  await wheelAndNotice({ openPage, check });
+}
+
+/** The longest angle in Norwegian fits beside the buttons, Start beside the thrusters, and a warning
+ *  over the boat lies on nothing. */
+async function wheelAndNotice({ openPage, check }) {
+  const { context, page } = await openPage(
+    { name: 'm160-no', width: 1366, height: 560 },
+    'm160 notice',
+    '?mode=easy&ms=22&js=30&wd=60&ws=25&hdg=0&ap=wind&detail=low&lang=no',
+    { testClock: true },
+  );
+  const notice = page.locator('.rig-alert:not([hidden])').first();
+  for (let k = 0; k < 40 && !(await notice.isVisible()); k += 1) await page.waitForTimeout(500);
+  for (const [w, h] of [
+    [1366, 560],
+    [1152, 500],
+    [820, 500],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(400);
+    await page.realWaitForTimeout(400);
+    const tight = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const angle = document.querySelector('.wheel-angle');
+      const was = angle.textContent;
+      angle.textContent = '35,5° styrbord';
+      const shown = ['.wheel-angle', '.wheel-keys'].map(box).filter((r) => r.width > 0);
+      const block = box('.console-wheel');
+      const side = box('.wheel-side');
+      const wide = document.documentElement.dataset.console === 'wide';
+      const found = [];
+      if (Math.min(...shown.map((r) => r.left)) < block.left) found.push('angle cut on the left');
+      if (Math.max(...shown.map((r) => r.bottom)) > block.bottom + 1) found.push('angle cut below');
+      if (wide && Math.max(...shown.map((r) => r.right)) > side.left)
+        found.push('angle on buttons');
+      if (wide && box('.engine-startstop').right > box('.engine-thrusters').left)
+        found.push('Start on the thrusters');
+      angle.textContent = was;
+      return found;
+    });
+    const over =
+      h < 720 ? await overlaps(page, { notice: '.rig-alert:not([hidden])', ...PARTS }) : [];
+    const seen = await notice.isVisible();
+    check(
+      `${w}x${h}: a long angle and Start have their room, the warning lies on nothing`,
+      seen && tight.length === 0 && over.length === 0,
+      JSON.stringify({ seen, tight, over }),
+    );
+  }
+  await context.close();
 }

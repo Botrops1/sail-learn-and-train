@@ -27,6 +27,7 @@ import { el } from './dom';
 import { downloadJson, pickJsonFile } from './files';
 import { t, type StringKey } from './i18n';
 import type { LayoutShell } from './layout';
+import { buildOwnWindowField } from './ownWindowField';
 import { buildSoundField } from './soundSettings';
 
 /** The guide to making a boat profile (M57). */
@@ -516,6 +517,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     languageGroup,
     buildKeysField(keyHelp),
     buildSoundField(),
+    buildOwnWindowField(),
     buildBoatField(store),
     ...(hasFeature('gennaker') ? [gennakerField] : []),
     labelsField,

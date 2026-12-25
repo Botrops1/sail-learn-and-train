@@ -1599,6 +1599,19 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
   bottom: calc(var(--view-bottom-inset, 0px) + 60px + 160px + 8px);
 }
 
+/* A low window has no room there: under the time widget, right of the menu, clear of both (M160). */
+@media (max-height: 719px) {
+  html[data-layout='console'] :is(.view, .view[data-mini-map]) .rig-alerts {
+    top: calc(var(--top-chips-bottom, 54px) + 8px);
+    right: 8px;
+    bottom: auto;
+    left: calc(var(--top-chips-left, 260px) + 16px);
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+}
+
 .rig-alert {
   padding: 4px 12px;
   border-radius: 8px;
@@ -7387,16 +7400,29 @@ html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-note {
 
 @media (min-width: 1840px) {
   html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-main {
-    width: 144px;
+    width: 170px;
+  }
+
+  html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-readout {
+    gap: 4px;
   }
 
   html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-note {
-    left: 154px;
+    left: 180px;
   }
 }
 
 html[data-console='wide'] .console-wheel:has(.wheel-note:not([hidden])) .autopilot-foot {
   display: none;
+}
+
+/* The keys under the figure: beside them an angle like "16.7° port" was cut off (M160). A large monitor
+   has the width for both and a lower band. */
+@media (max-width: 1839px) {
+  html[data-console='wide'] .wheel-row:not(:has(.tiller-grip)) .wheel-readout {
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 
 /* A low band has no line for the key and the status. */
@@ -7771,6 +7797,11 @@ html[data-console='wide'] .console-engine {
 html[data-console='wide'] .engine-thrusters {
   flex: none;
   width: 120px;
+}
+
+/* Start is as wide as its column: in Norwegian it lay over the bow thruster in a low window (M160). */
+html[data-console='wide'] .engine-side .engine-startstop {
+  min-width: 64px;
 }
 
 /* The engine's block title: a dot and "on" while she runs. */

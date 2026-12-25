@@ -143,3 +143,11 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Too much of a good thing: open the lesson again and hold key W until the mainsheet reads 0 %: she stays slow, and after 20 seconds the card says why.
 - [ ] Stuck: press *Show me* in any step: the app does it, then it is your turn.
 - [ ] The next exercise looks as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail
+
+#### M162: Own window
+
+- [ ] Its own window (Chrome or Edge): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — open Settings (the gear), then *Own window*, and press the button. The app opens without the browser's bars, and an icon for "Sail (preview)" is there to start it.
+- [ ] Without internet: wait until Settings says that the app is saved on this device. Switch the Wi-Fi off, close the window and open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: the app starts. Switch the Wi-Fi on.
+- [ ] In the browser as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free
+- [ ] The repaired warning: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=25&hdg=0&ap=wind — make the browser window low (about half the screen's height). After some seconds "Heeling a lot" stands under the *Time* button and covers nothing, and the angle under the wheel shows whole.
+- [ ] Clean up after the test: remove "Sail (preview)" again (in its window: the three dots, *Uninstall*). The preview disappears when the PR closes.
