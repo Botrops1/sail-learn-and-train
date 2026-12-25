@@ -94,3 +94,9 @@ Waves only, along straight lines: real waves bend round corners, and gusts fall 
 ### 6.7 Done when
 
 A bura and a jugo turn the calm side of Šolta round; the heights on the map are those the boat gets there; the card fits at 1440 × 900, 1280 × 600 and 820 × 1000.
+
+### 6.8 Decided in the M157 PR (recommended; merging accepts it)
+
+1. The limits of the four words are 0.2, 0.4 and 0.7 m, an assumption of this project: no guide gives heights for a night at anchor.
+2. The three named winds blow at the top of their strength sliders, because a bay is chosen for the worst wind expected.
+3. The bays' own facts (which guide calls which bay safe in which wind) stay `to-verify` until the guides' sites can be opened; the app quotes none of them.
