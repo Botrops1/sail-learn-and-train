@@ -1569,9 +1569,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.own.otherSide | The wind comes from the other side. | Vinden kommer fra den andre siden. |
 | exercise.own.lighter | It is a little lighter. | Den er litt svakere. |
 | exercise.own.stronger | It is a little stronger. | Den er litt sterkere. |
-| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what to reach, and the app can show you the step. | Kortet sier hva du skal gjøre, ikke hvordan. Står du fast? Trykk på Hjelp: den viser hva du skal nå, og appen kan vise deg steget. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need, and the app can show you the step. | Kortet sier hva du skal gjøre, ikke hvordan. Står du fast? Trykk på Hjelp: den viser hva du trenger, og appen kan vise deg steget. |
 | exercise.own.help | Help | Hjelp |
 | exercise.own.card | By yourself: watch the sails and the wind. | På egen hånd: følg med på seilene og vinden. |
+| exercise.own.helpCard | ▶ Show me does this step once, then it is your turn. | ▶ Vis meg gjør dette steget én gang, så er det din tur. |
 | exercise.own.mark | ★ by yourself | ★ på egen hånd |
 | exercise.own.alone | You did it by yourself, without any help. | Du klarte det på egen hånd, uten hjelp. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Du brukte Hjelp i {n} av {total} steg. Prøv en gang til uten. |

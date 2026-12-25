@@ -516,7 +516,13 @@ export function createStepCard(
       return [
         ...(text?.how
           ? [el('p', { class: 'step-card-how', 'data-testid': 'step-card-how' }, [text.how])]
-          : []),
+          : def.ownTry
+            ? [
+                el('p', { class: 'step-card-how', 'data-testid': 'step-card-own-help' }, [
+                  t('exercise.own.helpCard'),
+                ]),
+              ]
+            : []),
         ...(rows.length > 0 ? [heading(t('exercise.coach.targets')), list] : []),
         buttonsBox(button('step-card-open', t('exercise.card.open'), false, onOpen)),
       ];

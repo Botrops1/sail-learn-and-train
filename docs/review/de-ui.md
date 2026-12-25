@@ -1569,9 +1569,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.own.otherSide | The wind comes from the other side. | Der Wind kommt von der anderen Seite. |
 | exercise.own.lighter | It is a little lighter. | Er ist etwas schwächer. |
 | exercise.own.stronger | It is a little stronger. | Er ist etwas stärker. |
-| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what to reach, and the app can show you the step. | Die Karte sagt, was zu tun ist, aber nicht wie. Kommen Sie nicht weiter? Tippen Sie auf „Hilfe“: Sie zeigt, was zu erreichen ist, und die App kann Ihnen den Schritt vormachen. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need, and the app can show you the step. | Die Karte sagt, was zu tun ist, aber nicht wie. Kommen Sie nicht weiter? Tippen Sie auf „Hilfe“: Sie zeigt, was Sie brauchen, und die App kann Ihnen den Schritt vormachen. |
 | exercise.own.help | Help | Hilfe |
 | exercise.own.card | By yourself: watch the sails and the wind. | Ganz allein: Achten Sie auf die Segel und den Wind. |
+| exercise.own.helpCard | ▶ Show me does this step once, then it is your turn. | ▶ Zeigen macht diesen Schritt einmal vor, dann sind Sie dran. |
 | exercise.own.mark | ★ by yourself | ★ ganz allein |
 | exercise.own.alone | You did it by yourself, without any help. | Sie haben es allein geschafft, ohne Hilfe. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Sie haben die Hilfe in {n} von {total} Schritten benutzt. Versuchen Sie es noch einmal ohne. |

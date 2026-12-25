@@ -1569,9 +1569,10 @@
 | exercise.own.otherSide | The wind comes from the other side. | Ветер дует с другой стороны. |
 | exercise.own.lighter | It is a little lighter. | Он немного слабее. |
 | exercise.own.stronger | It is a little stronger. | Он немного сильнее. |
-| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what to reach, and the app can show you the step. | Карточка говорит, что сделать, но не как. Не получается? Нажмите «Помощь»: она покажет, чего нужно достичь, а приложение может показать весь шаг. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need, and the app can show you the step. | Карточка говорит, что сделать, но не как. Не получается? Нажмите «Помощь»: она покажет, что вам нужно, а приложение может показать весь шаг. |
 | exercise.own.help | Help | Помощь |
 | exercise.own.card | By yourself: watch the sails and the wind. | Самостоятельно: следите за парусами и ветром. |
+| exercise.own.helpCard | ▶ Show me does this step once, then it is your turn. | ▶ Покажи: приложение один раз выполнит этот шаг, затем ваша очередь. |
 | exercise.own.mark | ★ by yourself | ★ самостоятельно |
 | exercise.own.alone | You did it by yourself, without any help. | Вы справились сами, без помощи. |
 | exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Вы пользовались помощью в шагах: {n} из {total}. Попробуйте ещё раз без неё. |
