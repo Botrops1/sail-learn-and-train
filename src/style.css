@@ -10356,16 +10356,32 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
     > .rope-map-open:not([hidden]) {
     display: block;
   }
+
+  /* The button reaches above the block, so that a finger has 44 px without covering a row. */
+  html[data-console='wide']
+    .console-slot:not([data-folded='true'], :has(> .console-lines[data-mode='station'])):has(
+      > .rope-map-open:not([hidden])
+    ) {
+    overflow: visible;
+  }
 }
 
 .console-slot > .rope-map-open {
   position: absolute;
   z-index: 1;
-  top: 2px;
+  top: -17px;
   right: 6px;
-  min-height: 24px;
-  padding: 1px 9px;
-  border-color: var(--console-edge);
+  padding: 17px 9px 0;
+  border: 0;
   color: var(--console-accent);
   font-size: 12.5px;
+}
+
+/* What one sees of it: the lower half, in the title row. */
+.console-slot > .rope-map-open::before {
+  position: absolute;
+  inset: 18px 0 2px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  content: '';
 }
