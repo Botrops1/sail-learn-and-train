@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { GhostNow } from '../app/ghost';
 import type { AppState, Store } from '../app/store';
 import { circleFromBoat, exerciseDef, twaSignedDeg } from '../model/exercises';
 import { crewAboard } from '../model/crew';
@@ -45,6 +46,7 @@ import { buildBayPlants } from './bayPlants';
 import { townNight } from './facade';
 import { buildHarbourDetail } from './harbourDetail';
 import { buildExerciseTarget } from './exerciseTarget';
+import { createGhostBoat } from './ghostBoat';
 import { buildGoalWay } from './goalWay';
 import { buildMarina } from './marina';
 import { realHorizonProfile, REAL, type SeamarkKind } from '../model/realArea';
@@ -110,6 +112,10 @@ export interface SceneView {
   showCloseUp(request: CloseUpRequest | null): void;
   /** The arrows of "Why?" (M142); null: none. The camera goes to where they are seen best, and back. */
   showPushes(pushes: Pushes | null): void;
+  /** M146: the last try as a see-through boat (`app/ghost.ts`), or none. */
+  showGhost(ghost: GhostNow | null): void;
+  /** Where its words belong on the canvas now, CSS px; null: out of the picture. */
+  ghostTip(): { x: number; y: number } | null;
   /** Where the arrows end on the canvas now, CSS px. */
   pushTips(): { id: PushId; x: number; y: number }[];
   /**
@@ -306,6 +312,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   world.group.add(mooringLines.object);
   const anchorChain = buildAnchorChain(detail);
   world.group.add(anchorChain.object);
+  const ghostBoat = createGhostBoat();
+  let ghostNow: GhostNow | null = null;
+  world.group.add(ghostBoat.object);
   const wake = buildWake();
   scene.add(holder, levelHolder, world.group, wake.object, streaks.object, windRose.object);
   // Movement for the look alone; left out for someone who asked their device for less motion.
@@ -1443,6 +1452,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       goalWay.update(state, water.heightAt);
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);
+      ghostBoat.update(ghostNow, boatState);
       wake.update(state, state.rig.timeS, water.heightAt);
       // At night the wake and the wind streaks are dimmed (they ignore the light).
       const dim = 1 - SCENE.daylight.nightLineDim * light.night;
@@ -1500,6 +1510,14 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         if (!spot) rig.endFocus(true);
         whyView = false;
       }
+    },
+    showGhost(ghost) {
+      ghostNow = ghost;
+    },
+    ghostTip() {
+      const tip = ghostBoat.tip()?.project(camera);
+      if (!tip || Math.abs(tip.x) > 1 || Math.abs(tip.y) > 1 || Math.abs(tip.z) > 1) return null;
+      return { x: ((tip.x + 1) / 2) * size.width, y: ((1 - tip.y) / 2) * canvasHeight };
     },
     pushTips() {
       return forces.tips().flatMap(({ id, tip }) => {

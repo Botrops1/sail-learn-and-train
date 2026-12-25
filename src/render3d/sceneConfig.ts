@@ -1160,6 +1160,27 @@ export const SCENE = {
     /** A jump larger than this (Reset, a link) starts a new wake, metres. */
     restartDistanceM: 10,
   },
+  /** The last try as a see-through boat (PHASE_PRACTISE_SPEC 9): its big shapes only. */
+  ghost: {
+    parts: [
+      'part_hull',
+      'part_deck',
+      'part_coachroof',
+      'part_cockpit',
+      'part_stern',
+      'part_bow',
+      'part_mast',
+      'part_boom',
+      'fit_sprayhood',
+      'sail_main',
+      'sail_jib',
+    ],
+    color: '#e6f6ff',
+    opacity: 0.26,
+    renderOrder: 30,
+    /** Its words stand this high above the water, metres. */
+    labelUpM: 7,
+  },
   /** The ring of courses on the water (PHASE_DESKTOP_SPEC 9). Lengths are shares of its radius unless said. */
   windRose: {
     /** The radius, in lengths of the boat. */

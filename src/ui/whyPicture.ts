@@ -17,11 +17,12 @@ const GAP_PX = 12;
 const CLEAR_PX = 4;
 
 /** What stands at the left edge: a word goes beside it. */
-const AT_LEFT = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'];
+export const AT_LEFT = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'];
 /** What else stands on the view: a word goes above or below it. */
-const IN_THE_WAY = [
+export const IN_THE_WAY = [
   '.why-card',
   '.close-up',
+  '.rewind',
   '.console',
   '.rig-alerts > *',
   '.view-top > *',
@@ -34,6 +35,20 @@ export interface Box {
   top: number;
   right: number;
   bottom: number;
+}
+
+/** Where these things stand on the view now; what is hidden is left out. */
+export function boxesOn(view: HTMLElement, selectors: readonly string[]): Box[] {
+  const frame = view.getBoundingClientRect();
+  return [...view.querySelectorAll(selectors.join())]
+    .map((node) => node.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0)
+    .map((box) => ({
+      left: box.left - frame.left,
+      top: box.top - frame.top,
+      right: box.right - frame.left,
+      bottom: box.bottom - frame.top,
+    }));
 }
 
 const meet = (a: Box, b: Box): boolean =>
@@ -157,25 +172,15 @@ export function createWhyPicture(view: HTMLElement): WhyPicture {
       setText(next, said === 'holds' ? '' : t(`why.${said}`));
       card.dataset.line = said;
       const frame = view.getBoundingClientRect();
-      const boxesOf = (selectors: readonly string[]): Box[] =>
-        [...view.querySelectorAll(selectors.join())]
-          .map((node) => node.getBoundingClientRect())
-          .filter((box) => box.width > 0 && box.height > 0)
-          .map((box) => ({
-            left: box.left - frame.left,
-            top: box.top - frame.top,
-            right: box.right - frame.left,
-            bottom: box.bottom - frame.top,
-          }));
-      const atLeft = boxesOf(AT_LEFT);
+      const atLeft = boxesOn(view, AT_LEFT);
       // In a low window (M160) the menu reaches down beside the card: the card takes the room next to it.
       const cardTop = card.getBoundingClientRect().top - frame.top;
       const menuRight = Math.max(
         0,
-        ...boxesOf(['.console-menu']).map((box) => (box.bottom > cardTop ? box.right : 0)),
+        ...boxesOn(view, ['.console-menu']).map((box) => (box.bottom > cardTop ? box.right : 0)),
       );
       card.style.setProperty('--why-from', `${Math.round(menuRight)}px`);
-      const inTheWay = boxesOf(IN_THE_WAY);
+      const inTheWay = boxesOn(view, IN_THE_WAY);
       for (const [id, node] of words) {
         const at = tips.find((tip) => tip.id === id);
         node.hidden = at === undefined;

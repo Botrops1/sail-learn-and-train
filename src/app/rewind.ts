@@ -4,6 +4,7 @@
  * only a reference to it. Nothing of it is stored. The bar that shows it is `ui/rewindBar.ts`.
  */
 import { applyStepSpeed, exercisePauseBlocked, type ExerciseRun } from './exerciseRun';
+import { marksOf, type HappenedKind, type Mark, type SheetWords } from './rewindMarks';
 import type { AppState, Store } from './store';
 import type { AlertEntry } from '../model/alerts';
 import { THRUSTERS_OFF } from '../model/thrusters';
@@ -26,6 +27,12 @@ export type MistakeKind = 'gybe' | 'roundUp' | 'capsized' | 'contact' | 'exercis
 export interface Mistake {
   kind: MistakeKind;
   atS: number;
+}
+
+/** What the bar marks besides: she tacked, or gybed under control. */
+function turnOf(entry: AlertEntry): HappenedKind | null {
+  if (entry.kind === 'tack') return 'tack';
+  return entry.kind === 'gybe' && !entry.report?.accidental ? 'turned' : null;
 }
 
 /** The alerts that a learner would like to undo. */
@@ -128,8 +135,8 @@ export function rewound(now: AppState, past: AppState): AppState {
 }
 
 export interface Rewind {
-  /** Once a frame, after the boat has moved. */
-  frame(): void;
+  /** Once a frame, after the boat has moved; `words`: what the strip says about the sheets now. */
+  frame(words?: SheetWords): void;
   /** So far she can go back now, seconds. */
   lengthS(): number;
   /** The mistake that one click undoes, while it is offered. */
@@ -144,10 +151,22 @@ export interface Rewind {
   cancel(): void;
   /** Time runs on from what shows. */
   sailOn(): void;
+  /** What happened in the time that can be gone back, for the bar. */
+  marks(): Mark[];
+  /** M146: the way that was taken back, moment by moment: the last try. Empty: none. */
+  lastTry(): readonly AppState[];
+  /** Away with the last try. */
+  forgetTry(): void;
 }
+
+const NO_WORDS: SheetWords = { main: null, jib: null };
 
 export function createRewind(store: Store): Rewind {
   let moments: AppState[] = [];
+  /** What the strip said at each moment, and what happened, for the marks. */
+  let said: { atS: number; words: SheetWords }[] = [];
+  let happened: { kind: HappenedKind; atS: number }[] = [];
+  let lastTry: AppState[] = [];
   let story = '';
   let now: AppState | null = null;
   /** The moment that shows, or null for now itself. */
@@ -161,6 +180,9 @@ export function createRewind(store: Store): Rewind {
     run === null ? 0 : run.log.filter((entry) => entry.kind === 'back').length;
   const forget = (state: AppState) => {
     moments = [];
+    said = [];
+    happened = [];
+    lastTry = [];
     mistake = null;
     story = storyOf(state);
     backs = backsIn(state.exercise);
@@ -177,8 +199,12 @@ export function createRewind(store: Store): Rewind {
   /** The learner sails on from what shows: what came after it is gone. */
   const settle = (state: AppState) => {
     const from = shown;
-    if (from !== null) {
-      moments = moments.filter((one) => one.rig.timeS <= from.rig.timeS);
+    if (from !== null && now !== null) {
+      const { timeS } = from.rig;
+      lastTry = [...moments.filter((one) => one.rig.timeS >= timeS), now];
+      said = said.filter(({ atS }) => atS <= timeS);
+      happened = happened.filter(({ atS }) => atS <= timeS);
+      moments = moments.filter((one) => one.rig.timeS <= timeS);
       mistake = null;
       seenN = state.alerts.written;
       seenMistake = state.exercise?.mistake ?? null;
@@ -202,20 +228,26 @@ export function createRewind(store: Store): Rewind {
   const watch = (state: AppState) => {
     const atS = state.rig.timeS;
     for (const entry of state.alerts.entries) {
-      const kind = entry.n > seenN ? mistakeOf(entry) : null;
+      if (entry.n <= seenN) continue;
+      const kind = mistakeOf(entry);
       if (kind) mistake = { kind, atS: entry.atS };
+      const mark = kind ?? turnOf(entry);
+      if (mark) happened.push({ kind: mark, atS: entry.atS });
     }
     seenN = state.alerts.written;
-    const said = state.exercise?.mistake ?? null;
+    const coach = state.exercise?.mistake ?? null;
     // The coach often speaks about what the alert has just said: that word is the clearer one.
     const told = mistake !== null && atS - mistake.atS < 1;
-    if (said !== seenMistake && said !== null && !told) mistake = { kind: 'exercise', atS };
-    seenMistake = said;
+    if (coach !== seenMistake && coach !== null && !told) {
+      mistake = { kind: 'exercise', atS };
+      happened.push(mistake);
+    }
+    seenMistake = coach;
     if (mistake && atS - mistake.atS > REWIND.offerS) mistake = null;
   };
 
   return {
-    frame() {
+    frame(words = NO_WORDS) {
       const state = store.getState();
       if (now !== null) {
         // The exercise was stopped, or another place chosen, while an earlier moment showed.
@@ -241,8 +273,14 @@ export function createRewind(store: Store): Rewind {
       const before = latest();
       if (before && timeS - before.rig.timeS < REWIND.everyS) return;
       moments.push(state);
+      said.push({ atS: timeS, words });
       const from = moments.findIndex((one) => timeS - one.rig.timeS <= REWIND.keepS);
-      if (from > 0) moments.splice(0, from);
+      if (from > 0) {
+        moments.splice(0, from);
+        said.splice(0, from);
+        const firstS = said[0]?.atS ?? timeS;
+        happened = happened.filter(({ atS }) => atS >= firstS);
+      }
     },
     lengthS() {
       const state = now ?? store.getState();
@@ -252,6 +290,11 @@ export function createRewind(store: Store): Rewind {
       return lengthS >= REWIND.leastS ? lengthS : 0;
     },
     mistake: () => (now === null ? mistake : null),
+    marks: () => marksOf(said, happened),
+    lastTry: () => (now === null ? lastTry : []),
+    forgetTry() {
+      lastTry = [];
+    },
     browsing: () => now !== null,
     backS: () => (now && shown ? now.rig.timeS - shown.rig.timeS : 0),
     show(backS) {

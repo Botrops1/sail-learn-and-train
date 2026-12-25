@@ -1817,5 +1817,17 @@
   "rewind.before.roundUp": "{s} s before she turned into the wind by herself",
   "rewind.before.capsized": "{s} s before she capsized",
   "rewind.before.contact": "{s} s before the bump",
-  "rewind.before.exercise": "{s} s before the mistake"
+  "rewind.before.exercise": "{s} s before the mistake",
+  "rewind.mark.good": "Good trim",
+  "rewind.mark.tack": "Tack",
+  "rewind.mark.turned": "Gybe",
+  "rewind.mark.gybe": "Accidental gybe",
+  "rewind.mark.roundUp": "Turned into the wind",
+  "rewind.mark.capsized": "Capsized",
+  "rewind.mark.contact": "Bump",
+  "rewind.mark.exercise": "Mistake",
+  "ghost.behind": "Last try: {m} m behind",
+  "ghost.ahead": "Last try: {m} m ahead",
+  "ghost.beside": "Last try: {m} m beside you",
+  "ghost.close": "Hide the last try"
 }

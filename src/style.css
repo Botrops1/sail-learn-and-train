@@ -5794,8 +5794,110 @@ html[data-layout='console'] .step-card {
 }
 
 .rewind-words,
-.rewind-slider {
+.rewind-rail,
+.rewind-marks {
   grid-column: 1 / -1;
+}
+
+.rewind-rail,
+.rewind-marks {
+  position: relative;
+}
+
+/* On the rail, and never in the way of the hand that drags. */
+.rewind-dots {
+  position: absolute;
+  inset: 0 12px;
+  pointer-events: none;
+}
+
+.rewind-dot:not([hidden]) {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid #06202f;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: #cfe3f2;
+  transform: translate(-50%, -50%);
+}
+
+.rewind-dot[data-tone='good'] {
+  background: #46d08a;
+}
+
+.rewind-dot[data-tone='warn'] {
+  background: #ff9f1c;
+}
+
+/* The words begin close under the rail. */
+.rewind-marks {
+  height: var(--touch);
+  margin: -14px 0 -10px;
+}
+
+.rewind-marks:empty {
+  display: none;
+}
+
+.rewind-mark:not([hidden]) {
+  position: absolute;
+  top: 0;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--console-text);
+  font: inherit;
+  font-size: var(--font-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rewind-mark[data-tone='good'] {
+  color: #8fe6b8;
+}
+
+.rewind-mark[data-tone='warn'] {
+  color: #ffc36b;
+}
+
+.rewind-mark:hover {
+  background: rgb(150 190 220 / 0.18);
+}
+
+/* The last try beside her (M146). */
+.ghost-label:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.94);
+  color: #0b2233;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ghost-close {
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 20px;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .rewind-words {
@@ -5815,6 +5917,7 @@ html[data-layout='console'] .step-card {
 }
 
 .rewind-slider {
+  display: block;
   width: 100%;
   height: var(--touch);
   margin: 0;
@@ -5915,7 +6018,8 @@ html[data-layout='console'] .step-card {
     padding: 6px 12px 8px;
   }
 
-  .rewind-hint {
+  .rewind-hint,
+  .rewind-marks {
     display: none;
   }
 

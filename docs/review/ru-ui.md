@@ -1825,3 +1825,15 @@
 | rewind.before.capsized | {s} s before she capsized | За {s} с до опрокидывания |
 | rewind.before.contact | {s} s before the bump | За {s} с до столкновения |
 | rewind.before.exercise | {s} s before the mistake | За {s} с до ошибки |
+| rewind.mark.good | Good trim | Хорошая настройка |
+| rewind.mark.tack | Tack | Оверштаг |
+| rewind.mark.turned | Gybe | Фордевинд |
+| rewind.mark.gybe | Accidental gybe | Неуправляемый фордевинд |
+| rewind.mark.roundUp | Turned into the wind | Привелась к ветру |
+| rewind.mark.capsized | Capsized | Опрокинулась |
+| rewind.mark.contact | Bump | Столкновение |
+| rewind.mark.exercise | Mistake | Ошибка |
+| ghost.behind | Last try: {m} m behind | Прошлая попытка: {m} м позади |
+| ghost.ahead | Last try: {m} m ahead | Прошлая попытка: {m} м впереди |
+| ghost.beside | Last try: {m} m beside you | Прошлая попытка: {m} м сбоку |
+| ghost.close | Hide the last try | Скрыть прошлую попытку |

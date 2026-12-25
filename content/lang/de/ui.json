@@ -1817,5 +1817,17 @@
   "rewind.before.roundUp": "{s} s bevor sie von selbst in den Wind drehte",
   "rewind.before.capsized": "{s} s vor dem Kentern",
   "rewind.before.contact": "{s} s vor dem Zusammenstoß",
-  "rewind.before.exercise": "{s} s vor dem Fehler"
+  "rewind.before.exercise": "{s} s vor dem Fehler",
+  "rewind.mark.good": "Gut getrimmt",
+  "rewind.mark.tack": "Wende",
+  "rewind.mark.turned": "Halse",
+  "rewind.mark.gybe": "Unbeabsichtigte Halse",
+  "rewind.mark.roundUp": "In den Wind gedreht",
+  "rewind.mark.capsized": "Gekentert",
+  "rewind.mark.contact": "Zusammenstoß",
+  "rewind.mark.exercise": "Fehler",
+  "ghost.behind": "Letzter Versuch: {m} m dahinter",
+  "ghost.ahead": "Letzter Versuch: {m} m voraus",
+  "ghost.beside": "Letzter Versuch: {m} m daneben",
+  "ghost.close": "Letzten Versuch ausblenden"
 }
