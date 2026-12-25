@@ -5897,7 +5897,10 @@ html[data-layout='console'] .step-card {
   .rewind {
     grid-template-columns: 1fr;
   }
+}
 
+/* Beside the time widget only where the middle has room for it, else under it. */
+@media (max-width: 1399px) {
   .rewind-undo {
     position: absolute;
     top: calc(var(--touch) + 14px);
@@ -5914,6 +5917,13 @@ html[data-layout='console'] .step-card {
 
   .rewind-hint {
     display: none;
+  }
+
+  /* The warnings stand under the time widget there (M160): they make room for the button. */
+  html[data-layout='console']
+    :is(.view, .view[data-mini-map]):has(.rewind-undo:not([hidden]))
+    .rig-alerts {
+    top: calc(var(--top-chips-bottom, 54px) + var(--touch) + 16px);
   }
 
   .rewind-buttons {

@@ -170,6 +170,7 @@ What to do about it (more chain, astern) stays with the anchor's card in the har
 
 - The app's state is never changed in place, so a moment is only a reference to it. One every half second of the app's own time, 120 seconds of them; nothing is stored on the device or sent.
 - Showing a moment loads its state with Pause on (`rewound`). The learner's own settings, camera, chosen part and Learn entry stay as they are now. **All that belongs to the boat goes back**, the wind's pattern and the clock too: the same steering gives the same way again (tested).
+- **What a hand held is let go**: a thruster, the windlass, a winch's button, the handle, a rope by hand. At another moment nobody holds it, so nobody would stop it.
 - What was undone also leaves the Attention list; its numbers go on, so a new message counts as new.
 - **One story only:** another place, a link, Reset, held still, another ropes mode, starting or stopping an exercise and "Back" to a step's start forget the moments before.
 - Tunable: `REWIND`.
@@ -182,7 +183,7 @@ What to do about it (more chain, astern) stays with the anchor's card in the har
 
 ### 8.4 Where it stands
 
-In the column of the time widget, under it, never over the step card or the close-up window. In a window lower than 720 px without its line of help. On the console only.
+In the column of the time widget, under it, never over the step card or the close-up window. In a window lower than 720 px without its line of help. The orange button stands beside the time widget from 1400 px on, else under it; in a low window the warnings move down for it. On the console only.
 
 ### 8.5 Tests and done when
 

@@ -137,8 +137,10 @@ export function createRewindBar(
   slider.addEventListener('pointerup', () => slider.blur());
   slider.addEventListener('keydown', (event) => {
     if (event.code === 'Space') sailOn();
-    else if (event.code === 'KeyB') back();
-    else return;
+    else if (event.code === 'KeyB') {
+      back();
+      slider.value = String(-rewind.backS());
+    } else return;
     event.preventDefault();
   });
   document.addEventListener('keydown', (event) => {

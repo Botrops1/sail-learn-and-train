@@ -162,6 +162,101 @@ describe('M145: going back in time', () => {
     expect(app.rewind.browsing()).toBe(false);
   });
 
+  it('Reset begins a new story too, also when she lies still', () => {
+    const app = sailing(at('wd=0&ws=5&ms=100&js=100&mf=0&jf=0'));
+    app.run(12);
+    expect(app.rewind.lengthS()).toBeGreaterThan(11);
+    app.act({ type: 'reset' });
+    app.run(1);
+    expect(app.rewind.lengthS()).toBe(0);
+    app.act({ type: 'setBoatMode', mode: 'sailing' });
+    app.run(10);
+    expect(app.rewind.lengthS()).toBeGreaterThan(8);
+    app.act({ type: 'setRopesMode', mode: 'realistic' });
+    app.run(1);
+    expect(app.rewind.lengthS()).toBe(0);
+  });
+
+  it('what a hand held then is let go: thruster, windlass, winch, handle', () => {
+    const app = sailing(
+      at('mode=realistic&wd=60&ws=14&ms=30&mf=100&js=60&wsb=a5.3.t&co=a5&st=starboard'),
+    );
+    const held = (state: AppState): AppState => ({
+      ...state,
+      thrusters: { bow: 1, stern: -1 },
+      anchor: { ...state.anchor, phase: 'hanging', chainOutM: 2, windlass: 'down' },
+      realistic: {
+        ...state.realistic,
+        handle: { ...state.realistic.handle, crank: 1 },
+        winches: Object.fromEntries(
+          Object.entries(state.realistic.winches).map(([id, one]) => [
+            id,
+            { ...one, button: true },
+          ]),
+        ),
+      },
+    });
+    const holding = ({ thrusters, anchor, realistic }: AppState) => [
+      thrusters.bow,
+      thrusters.stern,
+      anchor.windlass,
+      realistic.handle.crank,
+      ...Object.values(realistic.winches).map(({ button }) => button),
+    ];
+    app.act({ type: 'load', state: held(app.get()) });
+    app.run(1);
+    app.act({ type: 'load', state: held(app.get()) });
+    app.run(5, () => app.act({ type: 'load', state: held(app.get()) }));
+    const nothing = [0, 0, 'off', 0, false, false];
+    expect(holding(app.get())).not.toEqual(nothing);
+    app.rewind.show(3);
+    expect(holding(app.get())).toEqual(nothing);
+    app.rewind.cancel();
+    expect(holding(app.get())).toEqual(nothing);
+    app.rewind.show(3);
+    app.rewind.sailOn();
+    expect(holding(app.get())).toEqual(nothing);
+  });
+
+  it('Learn opened while an earlier moment shows stays open', () => {
+    const app = sailing(at('wd=60&ws=14&ms=22&js=30'));
+    app.run(10);
+    app.rewind.show(5);
+    app.act({ type: 'setAppMode', mode: 'learn' });
+    app.act({ type: 'openLearn', id: 'sail_main' });
+    app.rewind.show(3);
+    expect([app.get().appMode, app.get().learn]).toEqual(['learn', 'sail_main']);
+    app.rewind.cancel();
+    expect([app.get().appMode, app.get().learn]).toEqual(['learn', 'sail_main']);
+  });
+
+  it('what counts as a mistake', () => {
+    const contact = (severity: string) => ({ obstacleId: 'quay', severity });
+    const alerts: [object, string | null][] = [
+      [{ kind: 'gybe', severity: 'danger', report: { accidental: true } }, 'gybe'],
+      [{ kind: 'gybe', severity: 'info', report: { accidental: false } }, null],
+      [{ kind: 'roundUp', severity: 'danger' }, 'roundUp'],
+      [{ kind: 'capsized', severity: 'danger' }, 'capsized'],
+      [{ kind: 'contact', severity: 'warning', contact: contact('bump') }, 'contact'],
+      [{ kind: 'contact', severity: 'info', contact: contact('soft') }, null],
+      [{ kind: 'tack', severity: 'info' }, null],
+      [{ kind: 'sailWorn', severity: 'warning', sail: 'main' }, null],
+    ];
+    for (const [entry, kind] of alerts) {
+      const app = sailing(at('wd=60&ws=14&ms=22&js=30'));
+      app.run(3);
+      const { alerts: log, rig } = app.get();
+      const n = log.written + 1;
+      const added = { ...entry, n, atS: rig.timeS } as (typeof log.entries)[number];
+      app.act({
+        type: 'load',
+        state: { ...app.get(), alerts: { ...log, entries: [...log.entries, added], written: n } },
+      });
+      app.rewind.frame();
+      expect(app.rewind.mistake()?.kind ?? null, JSON.stringify(entry)).toBe(kind);
+    }
+  });
+
   it('B goes back on a computer, not on a phone', () => {
     const state = at('wd=60&ws=14');
     expect(keyAction('KeyB', 'b', false, state, true)).toBe('rewind');
@@ -206,6 +301,45 @@ describe('M145: going back in an exercise', () => {
     app.run(1);
     expect(runOf(app).elapsedS).toBeGreaterThan(now.elapsedS);
     expect(runOf(app).log.filter(({ kind }) => kind === 'rewind')).toHaveLength(1);
+  });
+
+  it('a mistake of the exercise is offered; the word of an alert comes before it', () => {
+    const mistake = { kind: 'mistake', atS: 5, step: 0, mistakeId: 'x', serious: false } as const;
+    for (const gybed of [false, true]) {
+      const app = started('tacking');
+      app.run(6);
+      const state = app.get();
+      const n = state.alerts.written + 1;
+      const report = { accidental: true };
+      const gybe = { kind: 'gybe', severity: 'danger', report, n, atS: state.rig.timeS };
+      const entries = [...state.alerts.entries, gybe] as typeof state.alerts.entries;
+      app.act({
+        type: 'load',
+        state: {
+          ...state,
+          alerts: gybed ? { ...state.alerts, entries, written: n } : state.alerts,
+          exercise: { ...runOf(app), status: 'mistake', mistake },
+        },
+      });
+      app.rewind.frame();
+      expect(app.rewind.mistake()?.kind).toBe(gybed ? 'gybe' : 'exercise');
+      app.rewind.show(4);
+      expect(runOf(app)).toMatchObject({ status: 'running', mistake: null });
+    }
+  });
+
+  it('the summary names the seconds she went back, also the second time', () => {
+    const app = started('tacking');
+    app.run(20);
+    for (const backS of [10, 6]) {
+      app.rewind.show(backS);
+      const went = app.rewind.backS();
+      app.rewind.sailOn();
+      const last = runOf(app).log.at(-1);
+      expect(last?.kind === 'rewind' && last.backS).toBeCloseTo(went, 6);
+      expect(runOf(app).elapsedS - runOf(app).stepStartS).toBeLessThan(20);
+      app.run(1);
+    }
   });
 
   it('no way back while the app shows it, before the start, after the end or without a crew', () => {

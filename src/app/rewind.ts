@@ -6,6 +6,7 @@
 import { applyStepSpeed, exercisePauseBlocked, type ExerciseRun } from './exerciseRun';
 import type { AppState, Store } from './store';
 import type { AlertEntry } from '../model/alerts';
+import { THRUSTERS_OFF } from '../model/thrusters';
 
 /** Tunable. All seconds are the app's own time: Pause stops it, ×4 runs it four times as fast. */
 export const REWIND = {
@@ -58,15 +59,46 @@ export function rewindAllowed(state: AppState): boolean {
   return run.status === 'running' || run.status === 'mistake' || run.status === 'failed';
 }
 
+/**
+ * What runs only while a hand holds it is let go: at another moment no hand is there, and nobody
+ * would stop it. (The thrusters, the windlass, a winch's button, the handle, a rope by hand.)
+ */
+export function letGo(state: AppState): AppState {
+  const { realistic, anchor } = state;
+  const winches = Object.entries(realistic.winches).map(([id, winch]) => [
+    id,
+    winch.button ? { ...winch, button: false } : winch,
+  ]);
+  return {
+    ...state,
+    thrusters: THRUSTERS_OFF,
+    anchor: { ...anchor, windlass: 'off' },
+    realistic: {
+      ...realistic,
+      winches: Object.fromEntries(winches) as typeof realistic.winches,
+      ease: {},
+      pull: null,
+      handle: { ...realistic.handle, crank: 0 },
+      handleReport: null,
+    },
+  };
+}
+
 /** The run as it was, but its clock and its log go on: a try taken back stays in the summary. */
-function runFrom(now: ExerciseRun, past: ExerciseRun, writtenN: number): ExerciseRun {
-  const backS = now.elapsedS - past.elapsedS;
+function runFrom(
+  now: ExerciseRun,
+  past: ExerciseRun,
+  writtenN: number,
+  backS: number,
+): ExerciseRun {
+  // The run's clock goes on, so after a second time it is farther ahead than the boat went back.
+  const aheadS = now.elapsedS - past.elapsedS;
   return {
     ...past,
     options: now.options,
     helped: now.helped,
     elapsedS: now.elapsedS,
-    stepStartS: past.stepStartS + backS,
+    stepStartS: past.stepStartS + aheadS,
     settleFromS: now.elapsedS,
     seenAlertN: writtenN,
     lastMistakeS: {},
@@ -87,7 +119,10 @@ export function rewound(now: AppState, past: AppState): AppState {
     appMode: now.appMode,
     // What is undone is not in the list any more; a number is never used twice.
     alerts: { ...past.alerts, written },
-    exercise: past.exercise && now.exercise && runFrom(now.exercise, past.exercise, written),
+    exercise:
+      past.exercise &&
+      now.exercise &&
+      runFrom(now.exercise, past.exercise, written, now.rig.timeS - past.rig.timeS),
   };
   return applyStepSpeed(now, state);
 }
@@ -132,6 +167,11 @@ export function createRewind(store: Store): Rewind {
     seenN = state.alerts.written;
     seenMistake = state.exercise?.mistake ?? null;
   };
+  /** That state, looked at as the learner does at this moment: the view, the settings, Learn. */
+  const seenAsNow = (state: AppState): AppState => {
+    const { camera, settings, selection, learn, appMode } = store.getState();
+    return { ...state, camera, settings, selection, learn, appMode };
+  };
   const latest = () => moments[moments.length - 1];
 
   /** The learner sails on from what shows: what came after it is gone. */
@@ -147,6 +187,9 @@ export function createRewind(store: Store): Rewind {
     shown = null;
   };
 
+  /** Reset and a link begin a new list of messages, or a new track. */
+  const begunAnew = (state: AppState, last: AppState) =>
+    state.alerts.written < last.alerts.written || state.track.length < last.track.length;
   const jumped = (state: AppState, last: AppState) => {
     const passedS = state.rig.timeS - last.rig.timeS;
     const [east, north] = [
@@ -187,7 +230,7 @@ export function createRewind(store: Store): Rewind {
       if (
         storyOf(state) !== story ||
         backsIn(state.exercise) !== backs ||
-        (last && jumped(state, last))
+        (last && (jumped(state, last) || begunAnew(state, last)))
       ) {
         forget(state);
       }
@@ -216,18 +259,16 @@ export function createRewind(store: Store): Rewind {
         if (this.lengthS() === 0) return;
         now = store.getState();
       }
-      const { camera, settings, selection, learn } = store.getState();
-      const from = { ...now, camera, settings, selection, learn };
+      const from = seenAsNow(now);
       const toS = now.rig.timeS - backS;
       const until = moments.filter((one) => one.rig.timeS <= toS + 1e-6);
       shown = backS <= 0 ? null : (until[until.length - 1] ?? moments[0] ?? null);
       const state = shown ? rewound(from, shown) : from;
-      store.dispatch({ type: 'load', state: { ...state, paused: true } });
+      store.dispatch({ type: 'load', state: letGo({ ...state, paused: true }) });
     },
     cancel() {
       if (now === null) return;
-      const { camera, settings, selection, learn } = store.getState();
-      const state = { ...now, camera, settings, selection, learn };
+      const state = letGo(seenAsNow(now));
       now = null;
       shown = null;
       store.dispatch({ type: 'load', state });

@@ -29,12 +29,15 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
       const seen = (el) => el !== null && box(el).width > 0;
       const bar = node('rewind');
       const open = seen(bar);
+      const undo = node('rewind-undo');
+      const over = open ? bar : seen(undo) ? undo : null;
       const others =
-        '.step-card, .close-up, .instrument-strip, .console-menu, .top-right > *, .view-bottom > *, .mini-map, .console';
-      const on = open
+        '.step-card, .close-up, .instrument-strip, .console-menu, .top-right > *, .rig-alerts > *, .view-bottom > *, .mini-map, .console';
+      const on = over
         ? [...document.querySelectorAll(others)]
             .filter((other) => {
-              const [a, b] = [box(bar), box(other)];
+              if (other === over || (open && other.closest('.rig-alerts'))) return false;
+              const [a, b] = [box(over), box(other)];
               return (
                 b.width > 0 &&
                 b.height > 0 &&
@@ -52,7 +55,7 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
       return {
         open,
         says: open ? node('rewind-title').textContent : '',
-        undo: seen(node('rewind-undo')) ? node('rewind-undo').textContent : '',
+        undo: seen(undo) ? undo.textContent : '',
         button: seen(node('rewind-open')),
         pause: node('pause-button').textContent,
         on,
@@ -111,6 +114,23 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
       await page.waitForTimeout(1000);
       seen = await look(page);
     }
+    const places = {};
+    for (const [width, height] of [
+      [1152, 500],
+      [1280, 800],
+      [820, 1000],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(500);
+      const there = await look(page);
+      places[`${width}x${height}`] = there.undo === '' ? 'not there' : there.on.join() || 'free';
+    }
+    check(
+      'the button for it stands on nothing, in four windows',
+      Object.values(places).every((said) => said === 'free'),
+      JSON.stringify(places),
+    );
     await page.getByTestId('rewind-undo').click();
     await page.waitForTimeout(300);
     const back = await look(page);
