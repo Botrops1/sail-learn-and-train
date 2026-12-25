@@ -11,7 +11,7 @@ import {
 import { exerciseStartLink, parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { createStore, initialState } from '../src/app/store';
 import { scalePx } from '../scripts/scale-px.mjs';
-import { barFraction, barValue } from '../src/ui/barDrag';
+import { barFraction, barValue, fingerDoes } from '../src/ui/barDrag';
 import { leavingNeedsAsking } from '../src/ui/exerciseBack';
 import { keyAction } from '../src/ui/keyboard';
 import { bandScaleFor, viewScaleFor } from '../src/ui/layoutMode';
@@ -95,6 +95,13 @@ describe('M137: exercises from anywhere', () => {
 });
 
 describe('M137: the bars', () => {
+  it('drags with a finger only once it goes sideways: a tap or a scroll moves nothing', () => {
+    expect(fingerDoes(0, 0)).toBe('nothingYet');
+    expect(fingerDoes(3, 1)).toBe('nothingYet');
+    expect(fingerDoes(8, 70)).toBe('nothingYet');
+    expect(fingerDoes(-9, 2)).toBe('drag');
+  });
+
   it('a drag sets whole percent and stops at the ends', () => {
     expect(barValue('ctl_mainsheet', 0.224)).toBe(22);
     expect(barValue('ctl_mainsheet', -0.3)).toBe(0);

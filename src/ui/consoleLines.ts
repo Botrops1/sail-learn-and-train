@@ -284,6 +284,7 @@ function createRow(store: Store, entry: PanelEntry, side: Side, twoSided: boolea
     locked: () => lockedIn(store.getState()),
     value: () => store.getState().controls[id],
     set: (next) => store.dispatch({ type: 'setControls', values: { [id]: next } }),
+    tap: () => name.click(),
   });
   // The mouse wheel: down is the + direction, one step per wheel event.
   element.addEventListener(

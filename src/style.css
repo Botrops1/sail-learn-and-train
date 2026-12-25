@@ -29,6 +29,12 @@
   box-sizing: border-box;
 }
 
+/* A drawing with its own coordinates grows with its box: inside it a px is one of its own units. */
+svg[viewBox] > * {
+  --px: 1px;
+  --band-px: 1px;
+}
+
 html,
 body {
   margin: 0;
@@ -7451,7 +7457,7 @@ html[data-layout='console'] .console-line-step .key-cap {
   left: 5px;
   height: 16px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .console-line-bar.is-dragging {

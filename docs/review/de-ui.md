@@ -1076,7 +1076,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.steps | Steps | Schritte |
 | exercise.start | Do it myself | Selbst machen |
 | exercise.list | Back to the list | Zurück zur Liste |
-| exercise.awayNote | Exercises are held in the practice waters. “Back to Trogir” in the menu then brings you back to where you are now. | Übungen finden im Übungsgewässer statt. „Zurück nach Trogir“ im Menü bringt dich danach dorthin zurück, wo du jetzt bist. |
+| exercise.awayNote | Exercises are held in the practice waters. “Back to Trogir” in the menu then brings you back to where you are now. | Übungen finden im Übungsgewässer statt. „Zurück nach Trogir“ im Menü bringt Sie danach dorthin zurück, wo Sie jetzt sind. |
 | exercise.back.trogir | Back to Trogir | Zurück nach Trogir |
 | exercise.back.sailing | Back to sailing | Zurück zum Segeln |
 | exercise.back.sure | Leave the exercise? | Übung verlassen? |
@@ -1510,7 +1510,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.help | Show or hide this list | Diese Liste ein- oder ausblenden |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R und F bedienen die Schoten im einfachen Modus. Im realistischen Modus bedienen Sie sie an den Winschen. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Die Tasten tun nichts, solange Sie in ein Feld tippen oder die App eine Übung für Sie segelt. |
-| keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Während die App eine Übung für dich segelt, wirken nur die Tasten für die Zeit und die Ansichten. |
+| keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Während die App eine Übung für Sie segelt, wirken nur die Tasten für die Zeit und die Ansichten. |
 | settings.keys.label | Keyboard | Tastatur |
 | settings.keys.hint | Press H or ? at any time to see the keys. | Drücken Sie jederzeit H oder ?, um die Tasten zu sehen. |
 | settings.keys.button | Show the keys | Tasten anzeigen |

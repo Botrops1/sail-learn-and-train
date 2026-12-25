@@ -47,7 +47,7 @@ What the trial found, and what answers it:
 ## 4. Common mistakes
 
 - Calling `steadyState` in a pointer or frame handler: work out the zone when the wind, the course or another sheet has changed, at most five times a second, and in small steps.
-- Showing "best speed" where the sail is stalled: between 95° and 125° a stalled main is within 2 % of the best (7.2).
+- Taking the best speed alone for the zone: between 95° and 125° a stalled main is within 2 % of the best although a setting without stall exists (7.2).
 - Reading `clientX` against a drawn size without the size factor (6.8).
 
 ## 5. Milestones
@@ -84,7 +84,7 @@ In the drawer the setup card's two buttons stick to the bottom edge, "Do it myse
 
 ### 6.5 Bars that drag
 
-A bar on the line blocks is a slider: press anywhere on it or drag, in steps of 1 %. The strip that takes the press is taller than the drawn bar, and a knob shows the place. A finger that moves up or down scrolls as before. Locked (Learn with Realistic ropes, a capsized dinghy) it does nothing and shows no knob. The bar is not a stop for the Tab key: − and + are, and they do the same.
+A bar on the line blocks is a slider: press anywhere on it or drag, in steps of 1 %. The strip that takes the press is taller than the drawn bar, and a knob shows the place. A finger drags only once it moves sideways; a tap is a tap on the line's name, and up or down never moves the line. Locked (Learn with Realistic ropes, a capsized dinghy) it does nothing and shows no knob. The bar is not a stop for the Tab key: − and + are, and they do the same.
 
 ### 6.6 Keys
 
@@ -96,7 +96,7 @@ On the console: Space pauses and goes on, whichever button was clicked last (a b
 
 ### 6.8 Sizes that follow the window
 
-`scripts/scale-px.mjs` turns each `px` in the style sheet into `calc(N * var(--px))`, except in media queries and lines of 1 px. `layout.ts` sets `--px` from `viewScaleFor(width, height)`: 1 up to 1664 × 820, then growing with the smaller of the two sides to 1.3 at most (**tunable**). The bottom band has its own factor, `--band-px`, from 1920 px width, because its four blocks need the width first. The small map and the chart draw in the same enlarged pixels. The phone layout stays at 1.
+`scripts/scale-px.mjs` turns each `px` in the style sheet into `calc(N * var(--px))`, except in media queries. Inside a drawing with its own coordinates (`viewBox`) a px stays one of its units: the drawing already grows with its box. `layout.ts` sets `--px` from `viewScaleFor(width, height)`: 1 up to 1664 × 820, then growing with the smaller of the two sides to 1.3 at most (**tunable**). The bottom band has its own factor, `--band-px`, from 1920 px width, because its four blocks need the width first. The small map and the chart draw in the same enlarged pixels. The phone layout stays at 1.
 
 ### 6.9 Tests (`tests/frontDoor.test.ts`)
 
@@ -141,7 +141,7 @@ export function sheetZone(input: ZoneInput, sheet: 'ctl_mainsheet' | 'ctl_jib_sh
 export function possibleSpeed(input: ZoneInput): number;
 ```
 
-- A setting is in the zone when the steady speed is at least 98 % of the best (**tunable**), the sail does not flap, and its telltales are good. On a run, where telltales do not apply, speed alone decides.
+- A setting is in the zone when the steady speed is at least 98 % of the best (**tunable**), the sail does not flap, and it is not stalled. Where no setting is free of stall, speed alone decides: in the model the jib is stalled at every setting from about 90° to 150°, and the main from about 135° (measured at 14 kn). There the row's words are "best speed", not "good".
 - The search uses `steadyState` with the present wind, course, reef, heel and gennaker: a coarse pass of 10 % steps, then 2 % steps round the best.
 - `null` (no green): sail furled, no wind, in the no-go zone, engine driving, tied up, aground, capsized.
 - Measured at 14 kn: best main sheet about 16 % at 45°, 24 % at 60°, 32 % at 75°, 44 % at 90°, 68 % at 110°, 96 % from 125°.
@@ -154,7 +154,7 @@ export function possibleSpeed(input: ZoneInput): number;
 
 ### 7.4 Rule and tests
 
-A new rule in PHYSICS_TRUTHS, resting on the sources of the trim rules there: *a sheet inside its green zone neither flaps nor stalls, except on a run*. Test over 45°–180° in steps of 15°, both tacks, 6, 14 and 22 kn. Also: the zone moves out as she bears away; the dinghy has a zone for its main; `null` in every case of 7.2.
+A new rule in PHYSICS_TRUTHS, resting on the sources of the trim rules there: *a sheet inside its green zone does not flap, and it stalls only on a course where every setting stalls*. Test over 45°–180° in steps of 15°, both tacks, 6, 14 and 22 kn. Also: the zone moves out as she bears away; the dinghy has a zone for its main; `null` in every case of 7.2.
 
 ### 7.5 Done when
 
@@ -210,7 +210,7 @@ Unit tests: the advice for each state and side; the count of good trims; every c
 
 **Independent review: required** (forces drawn for teaching).
 
-- "Why?" on the sails strip draws three arrows at the boat, from the forces the simulator already works out: the sails' push forward, their push sideways, and the keel's push back. The length follows the force, one scale for all three, with the value in kg ("440 kg") at the tip. A second press takes them away.
+- "Why?" on the sails strip draws three arrows at the boat: the sails' push forward and their push sideways, as the simulator works them out, and the keel's push back. The simulator has no keel force for the Hanse (`motion.ts`: her keel holds her, no leeway), so that arrow is drawn equal and opposite to the sideways push, which is what a keel does once she sails steadily. The length follows the force, one scale for all three, with the value in kg ("440 kg") at the tip. A second press takes them away.
 - One line of text says what the picture shows: "The keel holds against the sideways push, so she goes forward." Easing the main adds: "Less sideways push: she stands up."
 - `src/render/forceArrows.ts` draws; the forces come from the model's present step, smoothed over 0.5 s. Console only.
-- Tests: the arrows equal the model's forces; sideways and keel balance within 5 % when settled; at 14 kn and 60° about 440 kg forward and 710 kg sideways. Done when easing the main sheet visibly shortens the sideways arrow while she stands up, on every course.
+- Tests: the sails' arrows equal the model's forces; the keel's arrow is the sideways push turned round; at 14 kn and 60° about 440 kg forward and 710 kg sideways. Done when easing the main sheet visibly shortens the sideways arrow while she stands up, on every course.
