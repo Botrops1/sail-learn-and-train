@@ -17,7 +17,7 @@ import {
 import { HANSE_508, boatId, builtInBoat, hasFeature, isDinghy } from '../model/boat';
 import { feelItFor, exerciseText } from '../model/exercises';
 import { pilotFor } from '../app/exercisePilots';
-import { loadExercise } from './exercisePanel';
+import { watchExercise } from './exercisePanel';
 import { stageToShow } from '../model/gennaker';
 import { entryFor } from '../model/panelEntries';
 import { el } from './dom';
@@ -285,9 +285,7 @@ export function createLearnTab(
         { class: 'learn-show-me learn-feel-it-block', 'data-hide-in-exercise': '' },
         [
           button('learn-feel-it', t('learn.feelIt'), () => {
-            loadExercise(store, def.id, def.ropes);
-            store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
-            store.dispatch({ type: 'exercise', command: 'start' });
+            watchExercise(store, def.id, def.ropes);
             lowerSheet();
           }),
           el('p', { class: 'hint' }, [

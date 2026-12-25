@@ -1,6 +1,12 @@
 import { el } from './dom';
 import { t } from './i18n';
-import { consoleWidthOf, layoutModeFor, type LayoutMode } from './layoutMode';
+import {
+  bandScaleFor,
+  consoleWidthOf,
+  layoutModeFor,
+  viewScaleFor,
+  type LayoutMode,
+} from './layoutMode';
 
 export interface Viewport {
   width: number;
@@ -8,6 +14,10 @@ export interface Viewport {
   mode: LayoutMode;
   /** On the console layout: a window under 1,280 px is narrow, else wide; null on the phone layout. */
   console: 'narrow' | 'wide' | null;
+  /** How much larger than written the sizes over the 3D view are (a large monitor), else 1. */
+  scale: number;
+  /** The same for the band of controls, which grows less than the rest. */
+  bandScale: number;
 }
 
 export interface LayoutShell {
@@ -37,7 +47,14 @@ export function createLayout(host: HTMLElement): LayoutShell {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const mode = layoutModeFor(width, height);
-    return { width, height, mode, console: mode === 'console' ? consoleWidthOf(width) : null };
+    return {
+      width,
+      height,
+      mode,
+      console: mode === 'console' ? consoleWidthOf(width) : null,
+      scale: viewScaleFor(width, height),
+      bandScale: bandScaleFor(width, height),
+    };
   }
 
   function apply(): void {
@@ -52,6 +69,10 @@ export function createLayout(host: HTMLElement): LayoutShell {
     if (next.console) document.documentElement.dataset.console = next.console;
     else delete document.documentElement.dataset.console;
     delete document.documentElement.dataset.wide;
+    // The style sheet's px are multiples of these two (scripts/scale-px.mjs).
+    const { style } = document.documentElement;
+    style.setProperty('--px', `${next.scale}px`);
+    style.setProperty('--band-px', `${next.bandScale}px`);
     if (changed) listeners.forEach((listener) => listener(next));
   }
 

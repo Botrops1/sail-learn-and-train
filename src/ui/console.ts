@@ -292,7 +292,8 @@ export function createConsole(
       onConsole &&
       harbourIsOpen &&
       !harbourSlot.hidden &&
-      (viewport.console === 'narrow' || viewport.width < HARBOUR_FOLD_BELOW_PX);
+      (viewport.console === 'narrow' ||
+        viewport.width / viewport.bandScale < HARBOUR_FOLD_BELOW_PX);
     const narrow = viewport.console === 'narrow';
     // The unfolded harbour gear wins over the station's columns (section 15).
     const station = onConsole && !squeezed ? here : null;

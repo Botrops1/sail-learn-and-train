@@ -3,6 +3,10 @@
  * <html data-layout="stacked|side">, so CSS and the debug overlay always agree.
  */
 :root {
+  /* Every px below is written for a window of up to 1,664 px and becomes a multiple of this
+     (scripts/scale-px.mjs); src/ui/layout.ts makes it larger on a large monitor (M137). */
+  --px: 1px;
+  --band-px: 1px;
   --bg: #f6f8fa;
   --surface: #ffffff;
   --text: #17222b;
@@ -23,6 +27,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* A drawing with its own coordinates grows with its box: inside it a px is one of its own units. */
+svg[viewBox] > * {
+  --px: 1px;
+  --band-px: 1px;
 }
 
 html,
@@ -2215,17 +2225,13 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   white-space: nowrap;
 }
 
-/* Two invisible lines of no height, as wide as "Pause" and "Resume": the button keeps the wider. */
-.pause-button::before,
-.pause-button::after {
+/* Two invisible lines of no height, "Pause" and "Resume": the button keeps the wider one's width. */
+.pause-button::before {
   height: 0;
   overflow: hidden;
   visibility: hidden;
-  content: attr(data-ghost-pause);
-}
-
-.pause-button::after {
-  content: attr(data-ghost-resume);
+  white-space: pre;
+  content: attr(data-ghost-pause) '\A' attr(data-ghost-resume);
 }
 
 /* The speed keeps the width of "×16" and the clock of "00:00", so the box never changes width. */
@@ -5771,6 +5777,26 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
   order: 2;
 }
 
+/* The start buttons stay in sight at the foot of the drawer while the card scrolls (M137). */
+.console-drawer [data-testid='exercise-setup'] .exercise-buttons {
+  position: sticky;
+  bottom: -12px;
+  z-index: 1;
+  margin: 12px 0 -8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  /* Covers the drawer's side padding too, without making the card wider than its box. */
+  box-shadow:
+    -16px 0 0 var(--surface),
+    16px 0 0 var(--surface);
+}
+
+.console-drawer [data-testid='exercise-setup'] .exercise-start:not(.exercise-watch) {
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .exercise-watched {
   color: var(--muted);
   font-size: 13px;
@@ -6270,71 +6296,71 @@ html[data-layout='console'] {
   --console-warn: #f0b429;
   --console-radius: 12px;
   /* As low as what stands in it allows (`data-console-size`, set by `console.ts`). */
-  --console-h: 240px;
-  --console-pad: 8px;
+  --console-h: calc(240 * var(--band-px));
+  --console-pad: calc(8 * var(--band-px));
   /* The sails strip stands in the chip row, so the row is the only thing over the band. */
   --console-inset: var(--console-h);
-  --console-wheel-w: 350px;
-  --console-engine-w: 370px;
+  --console-wheel-w: calc(350 * var(--band-px));
+  --console-engine-w: calc(370 * var(--band-px));
   /* The right column over the 3D view: the step card and the drawer (owner, PR #311). */
   --console-right-w: min(33.333vw, 480px);
 }
 
 html[data-layout='console'][data-console='narrow'] {
-  --console-wheel-w: 280px;
-  --console-engine-w: 230px;
-  --console-h: 256px;
+  --console-wheel-w: calc(280 * var(--band-px));
+  --console-engine-w: calc(230 * var(--band-px));
+  --console-h: calc(256 * var(--band-px));
 }
 
 html[data-layout='console'][data-console-size='dinghy'] {
-  --console-h: 248px;
+  --console-h: calc(248 * var(--band-px));
 }
 
 html[data-layout='console'][data-console-size='real'] {
-  --console-h: 256px;
+  --console-h: calc(256 * var(--band-px));
 }
 
 /* The tabs over the station card need the taller band (16.3). */
 @media (min-height: 720px) {
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
-    --console-h: 312px;
+    --console-h: calc(312 * var(--band-px));
   }
 }
 
 /* A large monitor: the lines stand two across, so the plain band is lower still. */
 @media (min-width: 1840px) and (min-height: 720px) {
   html[data-layout='console']:is([data-console-size='easy'], [data-console-size='harbour']) {
-    --console-h: 204px;
-    --console-wheel-w: 410px;
-    --console-engine-w: 380px;
+    --console-h: calc(204 * var(--band-px));
+    --console-wheel-w: calc(410 * var(--band-px));
+    --console-engine-w: calc(380 * var(--band-px));
   }
 }
 
 @media (max-height: 719px) {
   html[data-layout='console'][data-console-size] {
-    --console-h: 248px;
-    --console-pad: 6px;
+    --console-h: calc(248 * var(--band-px));
+    --console-pad: calc(6 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='wide'] {
-    --console-wheel-w: 370px;
-    --console-engine-w: 372px;
+    --console-wheel-w: calc(370 * var(--band-px));
+    --console-engine-w: calc(372 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='wide']:is(
       [data-console-size='easy'],
       [data-console-size='harbour']
     ) {
-    --console-h: 210px;
+    --console-h: calc(210 * var(--band-px));
   }
 
   html[data-layout='console'][data-console='narrow'][data-console-size='real'] {
-    --console-h: 298px;
+    --console-h: calc(298 * var(--band-px));
     --mini-map-size: 92px;
   }
 
   html[data-layout='console'][data-console-size='dinghy'] {
-    --console-h: 248px;
+    --console-h: calc(248 * var(--band-px));
   }
 
   /* A short band has no room for the explaining lines; the buttons say it themselves. */
@@ -6381,6 +6407,14 @@ html[data-layout='console'] .view-top {
 }
 
 .console {
+  /* The band grows less than the rest on a large monitor, so its lines keep two columns (M137).
+     The sizes the page declares are declared again here, to follow the band's scale. */
+  --px: var(--band-px);
+  --touch: 44px;
+  --section-head: 44px;
+  --font-label: 16px;
+  --font-small: 14px;
+  --console-radius: 12px;
   position: absolute;
   z-index: 9;
   right: 0;
@@ -6717,6 +6751,18 @@ html[data-console='wide'][data-console-size='real']
   color: var(--console-accent);
 }
 
+/* Back to where she was before the exercises: the last button, apart from the drawers' (M137). */
+.console-menu-back {
+  margin-top: 4px;
+  border: 1px solid var(--console-accent);
+  color: var(--console-accent);
+}
+
+.console-menu-back[data-armed='true'] {
+  border-color: var(--console-warn);
+  color: var(--console-warn);
+}
+
 .console-menu-item:focus-visible,
 .drawer-close:focus-visible {
   outline: 3px solid var(--focus);
@@ -6802,6 +6848,15 @@ html[data-console='wide'][data-console-size='real']
   background: none;
 }
 
+/* The ? of the exercises stands beside the first line, not in a row of its own (M137): the card has
+   little height to spare on a small window. */
+.drawer-pane[data-pane='exercises'] .section-head {
+  position: relative;
+  z-index: 1;
+  float: right;
+  padding: 0 12px 0 0;
+}
+
 /* Key caps: the key that does the same as a control (shown on the console only). */
 .key-cap {
   display: none;
@@ -6823,6 +6878,63 @@ html[data-layout='console'] .key-cap {
 
 html[data-layout='console'] .joystick-half .key-cap {
   margin-left: 6px;
+}
+
+/* The caps on Pause, Tack and the camera menu's views (M137) are drawn from `data-cap`, so the
+   button's text stays its word alone. */
+html[data-layout='console'] [data-cap]::after {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 8px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(150 190 220 / 0.14);
+  color: var(--console-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  content: attr(data-cap);
+}
+
+html[data-layout='console'] .pause-button[data-cap]::after {
+  margin-left: 0;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+html[data-layout='console'] .pause-button.is-paused[data-cap]::after {
+  background: rgb(29 19 0 / 0.14);
+  color: #1d1300;
+}
+
+html[data-layout='console'] .chip-menu [role='menuitemradio'][data-cap] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+html[data-layout='console'] .chip-menu [data-cap]::after {
+  background: rgb(11 95 149 / 0.08);
+  color: var(--muted);
+}
+
+html[data-layout='console'] .chip-menu [aria-checked='true'][data-cap]::after {
+  background: rgb(255 255 255 / 0.18);
+  color: inherit;
+}
+
+html[data-layout='console'] .mini-map-cap {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--view-bottom-inset, 0px) + 8px);
+  left: calc(8px + var(--mini-map-size, 160px) + 4px);
+  background: var(--console-block);
+}
+
+html[data-layout='console'] .mini-map[hidden] + .mini-map-cap {
+  display: none;
 }
 
 /* The wheel block. */
@@ -7117,6 +7229,24 @@ html[data-console='narrow'] .autopilot-foot {
     .autopilot-tack {
     flex: 1.4 1 44px;
   }
+}
+
+/* Where Tack stands beside the turn buttons its key goes under the word: there is no room beside it. */
+.console-wheel .autopilot-tack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+}
+
+html[data-layout='console'] .console-wheel .autopilot-tack[data-cap]::after {
+  margin: 0 4px;
+}
+
+html[data-console='narrow'] .console-wheel .autopilot-tack[data-cap]::after {
+  font-size: 11px;
+  line-height: 13px;
 }
 
 .console-slot
@@ -7575,11 +7705,27 @@ html[data-layout='console'] .console-line-step .key-cap {
   line-height: 14px;
 }
 
+/* The strip that takes the drag (M137): taller and a little wider than the bar drawn in it, so the
+   round handle has its room at both ends. */
 .console-line-bar {
   position: absolute;
-  right: 104px;
+  right: 97px;
+  bottom: 0;
+  left: 5px;
+  height: 16px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.console-line-bar.is-dragging {
+  cursor: grabbing;
+}
+
+.console-line-track {
+  position: absolute;
+  right: 7px;
   bottom: 5px;
-  left: 12px;
+  left: 7px;
   height: 5px;
   overflow: hidden;
   border-radius: 3px;
@@ -7588,9 +7734,44 @@ html[data-layout='console'] .console-line-step .key-cap {
 
 .console-line-fill {
   display: block;
+  width: calc(var(--at, 0) * 100%);
   height: 100%;
   border-radius: 3px;
   background: var(--console-accent);
+}
+
+.console-line-knob {
+  position: absolute;
+  bottom: 2px;
+  left: calc(7px + var(--at, 0) * (100% - 14px));
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: var(--console-text);
+  box-shadow: 0 0 0 1px rgb(10 24 38 / 0.7);
+  pointer-events: none;
+}
+
+.console-line-bar:hover .console-line-knob,
+.console-line-bar.is-dragging .console-line-knob {
+  box-shadow: 0 0 0 4px rgb(79 179 232 / 0.35);
+}
+
+.console-line-bar.is-locked {
+  cursor: default;
+  touch-action: auto;
+}
+
+.console-line-bar.is-locked .console-line-knob {
+  display: none;
+}
+
+/* A finger needs more to press on. */
+@media (pointer: coarse) {
+  .console-line-bar {
+    height: 24px;
+  }
 }
 
 /* A narrow block: the value stands under the name, so the name keeps its room. */
@@ -8341,7 +8522,9 @@ html[data-console='narrow']
 
 .console-band[data-harbour='folded'],
 .console-band[data-harbour='open'] {
-  --console-harbour-w: 46px; /* a 44 px tap target inside the block's 1 px edges */
+  --console-harbour-w: calc(
+    46 * var(--band-px)
+  ); /* a 44 px tap target inside the block's 1 px edges */
 }
 
 .console-block[data-block='harbour'] {

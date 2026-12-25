@@ -12,7 +12,6 @@ import type { LayoutShell } from './layout';
  * - `--top-chips-bottom`: the bottom of the centred time widget and Attention, for their cards.
  */
 export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void {
-  const gap = 8;
   let queued = false;
   // The lowest the card has reached at this view size: its empty heel and AUTO lines fold away
   // (owner, PR #317), and the menu under it should not move each time one comes or goes.
@@ -34,6 +33,8 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
       delete view.dataset.menuPlace;
       return;
     }
+    const { scale } = layout.viewport();
+    const gap = 8 * scale;
     const box = view.getBoundingClientRect();
     const strip = view.querySelector<HTMLElement>('.instrument-strip');
     const menu = view.querySelector<HTMLElement>('.console-menu');
@@ -67,7 +68,7 @@ export function createConsoleFrame(view: HTMLElement, layout: LayoutShell): void
     // the menu moving; below that it scrolls.
     const items = menu.querySelectorAll('.console-menu-item:not([hidden])').length || 1;
     const room = Math.max(0, floor - under);
-    const itemH = Math.max(24, Math.min(44, Math.floor((room - 8) / items)));
+    const itemH = Math.max(24, Math.min(44 * scale, Math.floor((room - 8) / items)));
     view.dataset.menuPlace = 'under';
     view.style.setProperty('--menu-top', `${under}px`);
     view.style.setProperty('--menu-left', `${gap}px`);

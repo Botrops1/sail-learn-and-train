@@ -1369,3 +1369,17 @@ Sail to a goal with advice from the captain, part A ([PHASE_GOAL_SPEC](../PHASE_
 - [ ] Buoy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=bay&pe=-1100&pn=60&hdg=270&bs=3&eng=0&mf=100&jf=100&wd=-90&ws=10&go=bay-buoy — the same up to the buoy: stop with the bow over it and pick it up.
 - [ ] A real bay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=300&pn=-1300&hdg=180&bs=3&eng=0&mf=100&jf=100&wd=90&ws=10&go=saldun — anchor in Saldun bay in the same way.
 - [ ] Sign-off: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=0&ws=10&hdg=50&go=bay-anchor — sail there and park by his advice alone, at any time speed, on the foldable or a computer. Reply on the PR what was unclear, or that part A is good.
+
+## Computer console, lines beside their winch
+
+The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+
+#### M136: Lines beside their winch
+
+- [ ] The card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_jib_sheet&st=starboard — at the right, one row per line with a switch, and the winch beside them. On a computer the wheel and the engine stay in view.
+- [ ] Let the jib sheet (the line that holds the front sail) out: on the same page hold Ease: the text says to free the self-tailer (the grip on the line's end). Tap Self-tailer, hold Ease again: the front sail opens.
+- [ ] Pull it in: tap Self-tailer, hold Winch in: the front sail comes back in, and the buttons do not move.
+- [ ] A mistake: tap Take off: for a moment the text says that the jib sheet runs out, and the front sail flies loose (nothing held the line). To get it back: tap Put on, tap + three times, tap Self-tailer, hold Winch in.
+- [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
+- [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
+- [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100
