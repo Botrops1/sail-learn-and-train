@@ -68,7 +68,7 @@ import { teachingOn } from './teaching';
 import { createSmoothPushes, pushesNow } from './pushes';
 import { roseShown } from './windRose';
 import { createTrimZones } from './trimZones';
-import { DEMO_MAX_SCALE, DEMO_PART_S, stepSpeedUp } from './exerciseRun';
+import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
 import { watchForExercises } from './exerciseReturn';
 import { parseUrlState } from './urlState';
@@ -570,7 +570,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     last = now;
     const onConsole = layout.viewport().mode === 'console';
     const { ropesMode } = store.getState().settings;
-    zones.frame(store.getState(), now, onConsole && teachingOn('zones', ropesMode));
+    // An own try hides the green until Help (M163).
+    const green = onConsole && teachingOn('zones', ropesMode) && !recipeHidden(store.getState());
+    zones.frame(store.getState(), now, green);
     learned.frame(store.getState(), zones.now(), now, why.on());
     const stepped = performance.now();
     if (map?.shown()) {

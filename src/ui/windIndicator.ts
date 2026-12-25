@@ -33,12 +33,14 @@ export function createWindIndicator(host: HTMLElement, store: Store): void {
   ]);
   const roundUp = el(
     'div',
-    { class: 'rig-alert rig-alert-gybe', 'data-testid': 'round-up-label' },
+    { class: 'rig-alert rig-alert-gybe rig-alert-round-up', 'data-testid': 'round-up-label' },
     [t('alert.roundUp')],
   );
-  const overpowered = el('div', { class: 'rig-alert', 'data-testid': 'overpowered-label' }, [
-    t(isDinghy() ? 'alert.overpowered.dinghy' : 'alert.overpowered'),
-  ]);
+  const overpowered = el(
+    'div',
+    { class: 'rig-alert rig-alert-heel', 'data-testid': 'overpowered-label' },
+    [t(isDinghy() ? 'alert.overpowered.dinghy' : 'alert.overpowered')],
+  );
   // M114: the dinghy heeling towards the sailor.
   const windwardHeel = el('div', { class: 'rig-alert', 'data-testid': 'windward-heel-label' }, [
     t('alert.windwardHeel'),

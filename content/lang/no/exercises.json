@@ -129,6 +129,7 @@
       },
       "tack-by-hand": {
         "goal": "Vend nå tilbake for hånd: autopiloten til Standby, rattet hardt mot babord.",
+        "ownGoal": "Vend nå tilbake for hånd: autopiloten til Standby, rattet hardt over mot vinden.",
         "how": "{steering}, trykk Standby (autopiloten slutter å styre), sett så Ratt til −25° (mot babord: vinden kommer nå fra babord, så babord er mot den) og hold det der mens baugen krysser vinden."
       },
       "centre-wheel": {

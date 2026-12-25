@@ -1,3 +1,4 @@
+import { recipeHidden } from '../app/exerciseRun';
 import { barShown } from '../app/exerciseBar';
 import { consoleTargets, type ConsoleTarget } from '../app/consoleTargets';
 import type { AppState, Store } from '../app/store';
@@ -431,7 +432,9 @@ export function createConsole(
   const syncMarks = (state: AppState) => {
     const run = state.exercise;
     const def = run ? exerciseDef(run.id) : undefined;
-    if (layout.viewport().mode !== 'console' || !run || !def || !barShown(state)) {
+    // An own try outlines nothing until Help (M163).
+    const on = layout.viewport().mode === 'console' && barShown(state) && !recipeHidden(state);
+    if (!on || !run || !def) {
       if (marked) markTargets(view, []);
       marked = false;
       // Leaving `mistake` for `running` (or a new step) brings the targets into view again.

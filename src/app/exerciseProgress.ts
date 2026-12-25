@@ -1,6 +1,10 @@
+import type { ExerciseDef } from '../model/exercises';
+import { ownTryIds } from '../model/ownTry';
+
 /**
  * The device's ticks and best times for the exercises (PHASE10_SPEC 6.3): kept in `localStorage`
- * (read and written in try/catch, as boatStore.ts). No scores, only a tick and the best time.
+ * (read and written in try/catch, as boatStore.ts). No scores, only a tick and the best time. An own
+ * try (M163) has an entry under its own id, and only when it was done without help.
  */
 export const PROGRESS_KEY = 'sail-learn.exercises';
 
@@ -60,6 +64,22 @@ export function withDone(
     done: { ...progress.done, [id]: { bestS: elapsedS, at: dateIso } },
     watched: progress.watched,
   };
+}
+
+/** M163: the exercise was done at least once without any help (one of its own tries). */
+export function doneAlone(progress: ExerciseProgress, def: ExerciseDef): boolean {
+  return ownTryIds(def).some((id) => progress.done[id] !== undefined);
+}
+
+/** M163: the own try to offer: the first not yet done, else the first, never the one
+ * that is open; null where there is none. */
+export function nextOwnTry(
+  progress: ExerciseProgress,
+  def: ExerciseDef,
+  open: string,
+): string | null {
+  const ids = ownTryIds(def).filter((id) => id !== open);
+  return ids.find((id) => progress.done[id] === undefined) ?? ids[0] ?? null;
 }
 
 export function readProgress(): ExerciseProgress {

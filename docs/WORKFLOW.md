@@ -151,3 +151,10 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] In the browser as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free
 - [ ] The repaired warning: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=25&hdg=0&ap=wind — make the browser window low (about half the screen's height). After some seconds "Heeling a lot" stands under the *Time* button and covers nothing, and the angle under the wheel shows whole.
 - [ ] Clean up after the test: remove "Sail (preview)" again (in its window: the three dots, *Uninstall*). The preview disappears when the PR closes.
+
+#### M163: Once more, by yourself
+
+- [ ] Do an exercise, then once more: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The summary then has the button *Once more, by yourself*. Press it: the card says what is different.
+- [ ] Without the recipe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — press *Do it myself*. The card says only the goal, and nothing in the panel is outlined or green. Press *Help*: the controls are outlined, the green comes, and *Show me* stands in its place.
+- [ ] Stronger wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=tacking.own2 — the wind comes from the left, 15 knots.
+- [ ] The star: finish one of them without Help, then press *Back to the list*. The exercise has a star, *by yourself*.

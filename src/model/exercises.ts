@@ -26,6 +26,7 @@ import type { BoatState, MotionReport } from './motion';
 import type { RealisticAction } from './realistic';
 import type { RopesMode } from './settings';
 import type { RigState } from './sim';
+import { baseIdOf, isOwnTry, ownTryDef } from './ownTry';
 import { sailTrim, type TrimState } from './trim';
 import type { WindNow } from './windModes';
 
@@ -164,6 +165,13 @@ export interface ExerciseDef {
   wind?: { points: readonly WindKey[] };
   /** M103: registry ids of the Learn entries whose "Feel it" button plays this exercise in Watch mode. */
   feelIt?: readonly string[];
+  /**
+   * M163: the exercise can be done once more, by yourself: in a mirror about `axisDeg` (missing: the
+   * start's wind) and with the wind times each of these (`ownTry.ts`).
+   */
+  own?: { wind: readonly number[]; axisDeg?: number };
+  /** M163: only on an own try: what differs from the exercise it is made from. */
+  ownTry?: { otherSide: boolean; strength: 'lighter' | 'same' | 'stronger' };
   steps: readonly ExerciseStep[];
   mistakes: readonly ExerciseMistake[];
 }
@@ -209,7 +217,8 @@ export interface ExerciseText {
   action: string;
   mistake: string;
   done: string;
-  steps: Readonly<Record<string, { goal: string; how: string }>>;
+  /** `ownGoal` (M163): the goal of an own try, where the goal itself names a side. */
+  steps: Readonly<Record<string, { goal: string; how: string; ownGoal?: string }>>;
   mistakes: Readonly<Record<string, { name: string; what: string; why: string; fix: string }>>;
 }
 
@@ -244,8 +253,14 @@ const file = data as unknown as {
 export const EXERCISES: readonly ExerciseDef[] = file.exercises;
 export const EXERCISE_SETTINGS: ExerciseSettings = file.settings;
 
+const listed = (id: string) => EXERCISES.find((exercise) => exercise.id === id);
+const ownTries = new Map<string, ExerciseDef | undefined>();
+
+/** An exercise of the list, or an own try made from one (`tacking.own1`, `ownTry.ts`). */
 export function exerciseDef(id: string): ExerciseDef | undefined {
-  return EXERCISES.find((exercise) => exercise.id === id);
+  if (!isOwnTry(id)) return listed(id);
+  if (!ownTries.has(id)) ownTries.set(id, ownTryDef(id, listed));
+  return ownTries.get(id);
 }
 
 /** M113: the exercises written for a boat (an exercise with no `boat` is the Hanse 508's). */
@@ -654,11 +669,21 @@ export const EXERCISE_TEXTS: Readonly<Record<string, Record<string, unknown>>> =
   }),
 );
 
-/** The texts of one exercise in a language; English where the language has none. */
+/**
+ * The texts of one exercise in a language; English where the language has none. An own try (M163)
+ * has its exercise's, without `how` and `fix`: they are the recipe, written for the first wind.
+ */
 export function exerciseText(id: string, language: string): ExerciseText {
-  const own = EXERCISE_TEXTS[language]?.[id];
-  const source = own ?? EXERCISE_TEXTS['en']?.[id];
-  return source as ExerciseText;
+  const base = baseIdOf(id);
+  const text = (EXERCISE_TEXTS[language]?.[base] ?? EXERCISE_TEXTS['en']?.[base]) as ExerciseText;
+  if (!isOwnTry(id) || text === undefined) return text;
+  const each = <T>(all: Readonly<Record<string, T>>, change: (one: T) => T) =>
+    Object.fromEntries(Object.entries(all).map(([key, one]) => [key, change(one)]));
+  return {
+    ...text,
+    steps: each(text.steps, ({ goal, ownGoal }) => ({ goal: ownGoal ?? goal, how: '' })),
+    mistakes: each(text.mistakes, (mistake) => ({ ...mistake, fix: '' })),
+  };
 }
 
 /**

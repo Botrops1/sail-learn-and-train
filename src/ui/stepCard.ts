@@ -1,7 +1,7 @@
 import type { AppState, Store } from '../app/store';
 import { demoCardKind } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
-import type { ExerciseRun } from '../app/exerciseRun';
+import { recipeHidden, type ExerciseRun } from '../app/exerciseRun';
 import { alertTimeText } from '../model/alerts';
 import { controlView } from './ropeControls';
 import {
@@ -211,10 +211,23 @@ export function createStepCard(
   stopDemo.addEventListener('click', () =>
     store.dispatch({ type: 'exercise', command: { demo: null } }),
   );
+  // M163: in an own try, Help stands where Show me does, until it is pressed in this step.
+  const helpButton = (testid: string) => {
+    const node = el('button', { type: 'button', class: 'exercise-button', 'data-testid': testid }, [
+      t('exercise.own.help'),
+    ]);
+    node.addEventListener('click', () => {
+      if (!stacked() && !isOpen()) headButton.click();
+      store.dispatch({ type: 'exercise', command: 'help' });
+    });
+    return node;
+  };
+  const help = helpButton('step-card-help');
+  help.hidden = true;
   const demoButtons = el(
     'div',
     { class: 'step-card-demo-buttons', 'data-testid': 'step-card-demo-buttons', hidden: '' },
-    [showMe, stopDemo],
+    [help, showMe, stopDemo],
   );
   const root = el(
     'section',
@@ -235,15 +248,15 @@ export function createStepCard(
     const run = state.exercise;
     const playing = run?.demo != null;
     const onConsole = !stacked() && !root.hidden;
+    const running = onConsole && !playing && run?.status === 'running';
+    const helpOn = running && recipeHidden(state);
     const showMeOn =
-      onConsole &&
-      !playing &&
-      run?.status === 'running' &&
-      pilotFor(run.id, run.options.level, state.settings.ropesMode) !== null;
+      running && !helpOn && pilotFor(run.id, run.options.level, state.settings.ropesMode) !== null;
     const stopOn = onConsole && playing;
     if (showMe.hidden === showMeOn) showMe.hidden = !showMeOn;
+    if (help.hidden === helpOn) help.hidden = !helpOn;
     if (stopDemo.hidden === stopOn) stopDemo.hidden = !stopOn;
-    const any = showMeOn || stopOn;
+    const any = helpOn || showMeOn || stopOn;
     if (demoButtons.hidden === any) demoButtons.hidden = !any;
   };
 
@@ -403,7 +416,7 @@ export function createStepCard(
     const text = texts.steps[next.id];
     return [
       heading(t('exercise.card.next', { goal: text?.goal ?? next.id })),
-      el('p', { class: 'step-card-how' }, [text?.how ?? '']),
+      ...(text?.how ? [el('p', { class: 'step-card-how' }, [text.how])] : []),
     ];
   };
 
@@ -464,8 +477,12 @@ export function createStepCard(
       return [
         el('p', { class: 'step-card-heading' }, [t('exercise.why')]),
         el('p', { class: 'step-card-how' }, [m?.why ?? '']),
-        el('p', { class: 'step-card-heading' }, [t('exercise.fix')]),
-        el('p', { class: 'step-card-how' }, [m?.fix ?? '']),
+        ...(m?.fix
+          ? [
+              el('p', { class: 'step-card-heading' }, [t('exercise.fix')]),
+              el('p', { class: 'step-card-how' }, [m.fix]),
+            ]
+          : []),
         buttonsBox(
           button('step-card-continue', t('exercise.continue'), true, () =>
             store.dispatch({ type: 'exercise', command: 'continue' }),
@@ -481,6 +498,15 @@ export function createStepCard(
         ),
       ];
     }
+    if (row === 7 && recipeHidden(store.getState())) {
+      rows = [];
+      return [
+        el('p', { class: 'step-card-how', 'data-testid': 'step-card-own' }, [
+          t('exercise.own.card'),
+        ]),
+        ...(stacked() ? [buttonsBox(helpButton('step-card-help-phone'))] : []),
+      ];
+    }
     if (row === 7) {
       const step = def.steps[run.step];
       const text = step ? texts.steps[step.id] : undefined;
@@ -488,7 +514,15 @@ export function createStepCard(
       const list = el('ul', { class: 'step-card-targets', 'data-testid': 'step-card-targets' });
       list.append(...rows.map((entry) => entry.item));
       return [
-        el('p', { class: 'step-card-how', 'data-testid': 'step-card-how' }, [text?.how ?? '']),
+        ...(text?.how
+          ? [el('p', { class: 'step-card-how', 'data-testid': 'step-card-how' }, [text.how])]
+          : def.ownTry && pilotFor(run.id, run.options.level, store.getState().settings.ropesMode)
+            ? [
+                el('p', { class: 'step-card-how', 'data-testid': 'step-card-own-help' }, [
+                  t('exercise.own.helpCard'),
+                ]),
+              ]
+            : []),
         ...(rows.length > 0 ? [heading(t('exercise.coach.targets')), list] : []),
         buttonsBox(button('step-card-open', t('exercise.card.open'), false, onOpen)),
       ];
@@ -605,6 +639,7 @@ export function createStepCard(
       row,
       run.id,
       run.step,
+      run.helped.length,
       row === 4 ? `${run.mistake?.mistakeId}|${run.waypoints.length}` : '',
       currentLanguage(),
       // The step texts name the places of this screen (issue #314): rebuilt on a fold or a mode.

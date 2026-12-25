@@ -20,6 +20,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "helm", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25], "axisDeg": 270 },
       "start": "?wd=-30&ws=12&hdg=255&bs=0&ms=100&mf=100&jf=0&js=100&ap=off&sea=flat",
       "targets": [{ "id": "buoy", "shape": "circle", "eastM": -200, "northM": 0, "radiusM": 30, "arrow": true }],
       "steps": [
@@ -99,6 +100,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "helm", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=315&ms=30&js=30&ap=wind&apt=45&sea=flat",
       "feelIt": ["term_close_hauled", "term_close_reach", "term_beam_reach", "term_broad_reach", "term_run"],
       "steps": [
@@ -120,6 +122,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=315&ms=12&js=30&ap=wind&apt=45&sea=flat",
       "steps": [
         { "id": "tack-autopilot", "opens": "autopilot", "holdS": 5, "check": { "event": "tack", "tack": "port", "twaDeg": [38, 55], "speedKn": [4, 99] }, "bar": ["autopilot:tack"] },
@@ -137,6 +140,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=0&bs=0&ms=10&js=10&ap=off&sea=flat",
       "steps": [
         { "id": "ease-sheets", "opens": "ropes", "holdS": 1, "check": { "controls": { "ctl_mainsheet": [40, 100], "ctl_jib_sheet": [40, 100] } }, "bar": ["control:ctl_mainsheet", "control:ctl_jib_sheet"] },
@@ -151,6 +155,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=195&ms=100&js=50&ap=wind&apt=165&sea=flat",
       "steps": [
         { "id": "haul-main", "opens": "ropes", "holdS": 2, "check": { "boomDeg": [0, 16], "tack": "starboard" }, "bar": ["control:ctl_mainsheet"] },
@@ -168,6 +173,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "helm", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.9, 1.1] },
       "start": "?wd=90&ws=10&hdg=40&ms=15&js=20&ap=hdg&sea=flat&clk=202606011000",
       "feelIt": ["term_weather_helm", "term_heel"],
       "wind": { "points": [
@@ -190,6 +196,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.85, 1] },
       "start": "?wd=0&ws=15&hdg=300&ms=25&js=50&ap=wind&apt=60&sea=flat&wm=gusty&seed=1&wg=40",
       "steps": [
         { "id": "three-gusts", "opens": "ropes", "holdS": 0, "check": { "gusts": 3 }, "bar": ["control:ctl_mainsheet"] },
@@ -206,6 +213,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=90&ws=12&hdg=45&ms=12&js=0&ap=hdg&sea=flat&clk=202606011000",
       "feelIt": ["term_wind_shift"],
       "wind": { "points": [
@@ -232,6 +240,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.9, 1.1] },
       "start": "?wd=0&ws=22&hdg=300&ms=40&js=30&ap=wind&apt=60&sea=flat",
       "steps": [
         { "id": "jib-in", "opens": "ropes", "holdS": 2, "check": { "jibOutPct": [0, 45] }, "bar": ["control:ctl_jib_sheet", "control:ctl_jib_furl"] },
@@ -250,6 +259,7 @@
       "ropes": "realistic",
       "crew": true,
       "sections": ["ropes", "helm", "sails", "autopilot", "engine", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=0&bs=0&ms=30&js=100&mf=0&jf=0&eng=1&lv=30&ap=hdg&apt=0&sea=flat&mode=realistic",
       "steps": [
         { "id": "head-to-wind", "opens": "engine", "holdS": 3, "check": { "twaDeg": [0, 20], "engine": { "running": true, "gear": "ahead" }, "speedKn": [0.5, 5] }, "bar": [], "barRealistic": [] },
@@ -271,6 +281,7 @@
       "ropes": "realistic",
       "crew": true,
       "sections": ["ropes", "helm", "sails", "autopilot", "engine", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=300&ms=25&js=50&eng=0&ap=wind&apt=60&sea=flat&mode=realistic",
       "steps": [
         { "id": "engine-on", "opens": "engine", "holdS": 2, "check": { "engine": { "running": true, "gear": "neutral" } }, "bar": ["engine"], "barRealistic": ["engine"] },
@@ -291,6 +302,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=240&ms=80&js=50&gs=15&ap=wind&apt=120&sea=flat",
       "feelIt": ["sail_gennaker", "rope_gennaker_tack_line", "part_gennaker_sock"],
       "steps": [
@@ -314,6 +326,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=225&ms=90&jf=0&gn=4&gx=p&gu=100&gs=40&ap=wind&apt=135&sea=flat",
       "feelIt": ["term_lazy_sheet"],
       "steps": [
@@ -334,6 +347,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?wd=0&ws=12&hdg=240&ms=60&jf=0&gn=4&gx=p&gu=100&gs=30&ap=wind&apt=120&sea=flat",
       "feelIt": ["rope_gennaker_sock_line"],
       "steps": [
@@ -490,6 +504,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [1], "axisDeg": 315 },
       "start": "?hdg=45&ms=40&js=60&ap=wind&apt=-90&sea=flat&wm=summer&wg=20&clk=202606011220",
       "steps": [
         { "id": "wait", "opens": "ropes", "holdS": 0, "speedUp": 16, "check": { "meanWindKn": [15, 99] }, "bar": ["control:ctl_mainsheet"] },
@@ -509,6 +524,7 @@
       "ropes": "easy",
       "crew": false,
       "sections": ["ropes", "sails", "autopilot", "conditions", "learn"],
+      "own": { "wind": [0.75, 1.25] },
       "start": "?hdg=135&ms=50&js=60&ap=wind&apt=-90&sea=sheltered&wd=45&ws=3&clk=202606010800",
       "wind": {
         "points": [

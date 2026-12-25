@@ -129,6 +129,7 @@
       },
       "tack-by-hand": {
         "goal": "Now tack back by hand: autopilot to Standby, wheel hard to port.",
+        "ownGoal": "Now tack back by hand: autopilot to Standby, wheel hard over towards the wind.",
         "how": "{steering}, tap Standby (the autopilot stops steering), then set Wheel to −25° (to port: the wind now comes from port, so port is towards it) and keep it there while the bow crosses the wind."
       },
       "centre-wheel": {

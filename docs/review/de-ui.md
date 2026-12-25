@@ -1563,6 +1563,20 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.demo.nowYouTitle | Now you | Jetzt Sie |
 | exercise.demo.nowYou | The boat goes back to where this step started. Then it is your turn. | Das Boot springt an den Anfang dieses Schritts zurück. Dann sind Sie dran. |
 | exercise.demo.back | Back to the start of the step | Zurück zum Anfang des Schritts |
+| exercise.own.title | {title}: once more, by yourself | {title}: noch einmal, ganz allein |
+| exercise.own.button | Once more, by yourself | Noch einmal, ganz allein |
+| exercise.own.same | The same steps as before, but no recipe. | Dieselben Schritte wie zuvor, aber ohne Anleitung. |
+| exercise.own.otherSide | The wind comes from the other side. | Der Wind kommt von der anderen Seite. |
+| exercise.own.lighter | The wind is a little lighter. | Der Wind ist etwas schwächer. |
+| exercise.own.stronger | The wind is a little stronger. | Der Wind ist etwas stärker. |
+| exercise.own.helpHint | The card says what to do, not how. Stuck? Press Help: it shows what you need. | Die Karte sagt, was zu tun ist, aber nicht wie. Kommen Sie nicht weiter? Tippen Sie auf „Hilfe“: Sie zeigt, was Sie brauchen. |
+| exercise.own.showHint | The app can also show you the step. | Die App kann Ihnen den Schritt auch vormachen. |
+| exercise.own.help | Help | Hilfe |
+| exercise.own.card | By yourself: watch the sails and the wind. | Ganz allein: Achten Sie auf die Segel und den Wind. |
+| exercise.own.helpCard | ▶ Show me does this step once, then it is your turn. | ▶ Zeigen macht diesen Schritt einmal vor, dann sind Sie dran. |
+| exercise.own.mark | ★ by yourself | ★ ganz allein |
+| exercise.own.alone | You did it by yourself, without any help. | Sie haben es allein geschafft, ohne Hilfe. |
+| exercise.own.helped | You used Help in {n} of {total} steps. Try it once more without. | Sie haben die Hilfe in {n} von {total} Schritten benutzt. Versuchen Sie es noch einmal ohne. |
 | exercise.demo.doIt | Now do it myself | Jetzt selbst machen |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | An dieser Station ist für diesen Schritt nichts zu tun. Der Punkt zeigt, wohin. |
 | exercise.bar.clutchOpen | Open: the line can run | Offen: die Leine kann laufen |
