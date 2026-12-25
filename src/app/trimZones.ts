@@ -23,12 +23,12 @@ const ROPE_PCT = 2;
 /** At most five searches a second. */
 const SEARCH_GAP_MS = 200;
 /**
- * Of every frame about this part goes into the search (3 ms at 60 frames a second), more on a slow
- * machine, whose frames are long anyway. A round of settling, the smallest step, takes under 1 ms.
+ * Of every frame this part goes into the search, and never more than `LONGEST_SLICE_MS`: a slow
+ * machine gets its zones later, not longer frames. A round of settling, the smallest step, takes
+ * under 1 ms.
  */
 const FRAME_SHARE = 0.2;
-/** A longer frame than this counts as this long: the browser tab was away, ms. */
-const LONGEST_FRAME_MS = 100;
+const LONGEST_SLICE_MS = 3;
 /** Below this wind the sails hang and no setting is better than another, kn. */
 const MIN_WIND_KN = 2;
 
@@ -122,7 +122,7 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
   return {
     now: () => zones,
     frame(state, nowMs, wanted) {
-      const frameMs = lastFrameMs === null ? 0 : Math.min(LONGEST_FRAME_MS, nowMs - lastFrameMs);
+      const frameMs = lastFrameMs === null ? 0 : nowMs - lastFrameMs;
       lastFrameMs = nowMs;
       const input = wanted ? zoneInput(state) : null;
       if (input === null) {
@@ -138,7 +138,7 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
         doneFor = input;
         search = work(input);
       }
-      const until = clock() + frameMs * FRAME_SHARE;
+      const until = clock() + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
       do {
         if (search.next().done) search = null;
       } while (search !== null && clock() < until);

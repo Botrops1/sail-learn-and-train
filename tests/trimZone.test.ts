@@ -254,15 +254,18 @@ describe('M138: when the zones are worked out', () => {
     expect(zones.now()).toBe(NO_ZONES);
   });
 
-  it('after a minute in another tab it does not do all its work in one frame', () => {
+  it('a long frame gets no long slice of work: a slow machine, or a minute in another tab', () => {
     const state = parseUrlState(LINK);
     // Every step takes 1 ms.
     let ms = 0;
     const zones = createTrimZones(() => (ms += 1));
     zones.frame(state, 1000, true);
     const before = ms;
+    zones.frame(state, 1200, true);
+    expect(ms - before).toBeLessThan(6);
+    const slow = ms;
     zones.frame(state, 61000, true);
-    expect(ms - before).toBeLessThan(30);
+    expect(ms - slow).toBeLessThan(6);
   });
 });
 
