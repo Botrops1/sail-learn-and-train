@@ -473,7 +473,12 @@ html[data-layout='stacked'] .view[data-mini-map] .view-bottom {
 }
 
 html[data-layout='console'] .view[data-mini-map] .view-bottom {
-  left: calc(8px + var(--mini-map-size, 160px) + 8px);
+  left: max(calc(8px + var(--mini-map-size, 160px) + 8px), var(--chip-row-left, 0px));
+}
+
+/* A view too low for the instrument card and the mini-map one above the other (M160). */
+html[data-layout='console'] .view[data-map-room='none'] :is(.mini-map, .mini-map-cap) {
+  visibility: hidden;
 }
 
 /* Chip menus (camera menu M25, mode menu M27). */
@@ -567,6 +572,13 @@ html[data-layout='console'] .view[data-mini-map] .view-bottom {
 html[data-layout='console'] .chip-card {
   right: 8px;
   width: var(--console-right-w);
+}
+
+/* A low window: the card stands beside the instruments, so it may be as high as the view (M160). */
+@media (max-height: 719px) {
+  html[data-layout='console'] .chip-card {
+    max-height: calc(100% - var(--view-bottom-inset, 0px) - 76px);
+  }
 }
 
 html[data-layout='console'][data-console='narrow'] .chip-card[data-testid='mode-card'] {
@@ -3714,6 +3726,62 @@ html[data-layout='console'] .view[data-map] .map-tools .map-pick:not([hidden]) {
   position: static;
 }
 
+/* A low window (M160): the map's right column starts at the top, and + stands beside −, so that they
+   never lie on each other. */
+@media (max-height: 719px) {
+  html[data-layout='console'] .view[data-map] {
+    --map-col: var(--drawer-top, 8px);
+  }
+
+  html[data-layout='console'] .view[data-map] .map-orient-group {
+    top: var(--map-col);
+  }
+
+  html[data-layout='console'] .view[data-map] .map-wind-box {
+    top: calc(var(--map-col) + 52px);
+  }
+
+  html[data-layout='console'] .view[data-map] .map-tools {
+    top: calc(var(--map-col) + 106px);
+  }
+
+  html[data-layout='console'] .view[data-map] .map-zoom[data-testid='map-zoom-in'] {
+    right: 8px;
+    bottom: calc(var(--view-bottom-inset, 0px) + 60px);
+  }
+
+  html[data-layout='console'] .view[data-map] .map-zoom[data-testid='map-zoom-out'] {
+    right: 58px;
+  }
+
+  html[data-layout='console'] .view[data-map] .map-hint {
+    right: 116px;
+  }
+
+  html[data-layout='console'] .view[data-map][data-menu-place='beside'] .map-hint {
+    left: calc(var(--top-chips-left, 260px) + 16px);
+  }
+}
+
+/* The lowest: the card's own wind widget stands in for the wind box, the scale beside the menu. */
+@media (max-height: 519px) {
+  html[data-console='narrow'] .view[data-map] .map-wind-box {
+    display: none;
+  }
+
+  html[data-console='narrow'] .view[data-map] .map-tools {
+    top: calc(var(--map-col) + 52px);
+  }
+
+  html[data-console='narrow'] .view[data-map] .map-scale {
+    left: calc(var(--top-chips-left, 260px) + 16px);
+  }
+
+  html[data-console='narrow'] .view[data-map][data-menu-place] .map-hint {
+    left: calc(var(--top-chips-left, 260px) + 140px);
+  }
+}
+
 html[data-layout='stacked'] .view[data-map] .map-tools .map-calm,
 html[data-layout='stacked'] .calm-card,
 .view:not([data-map]) .calm-card {
@@ -3937,6 +4005,12 @@ html[data-layout='stacked'] .calm-card,
 .calm-card[data-low]:not([hidden]) {
   top: 60px;
   max-height: calc(100% - var(--view-bottom-inset, 0px) - 116px);
+}
+
+.calm-card[data-lowest]:not([hidden]) {
+  top: 8px;
+  z-index: 12;
+  max-height: calc(100% - var(--view-bottom-inset, 0px) - 68px);
 }
 
 .calm-limit {
@@ -4222,7 +4296,7 @@ html[data-layout='console'] .top-right {
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   pointer-events: none;
 }
@@ -5814,6 +5888,27 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
   color: var(--surface);
 }
 
+/* A low window: one row of buttons, so that the card's text keeps some lines (M160). */
+@media (max-height: 559px) {
+  .console-drawer [data-testid='exercise-setup'] .exercise-buttons {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 0 12px;
+  }
+
+  .console-drawer [data-testid='exercise-setup'] .exercise-buttons button {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  html .drawer-head {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 .exercise-watched {
   color: var(--muted);
   font-size: 13px;
@@ -6323,6 +6418,13 @@ html[data-layout='console'] {
   --console-right-w: min(33.333vw, 480px);
 }
 
+/* A low narrow window: a drawer has few lines, so they are longer (M160). */
+@media (max-height: 559px) {
+  html[data-layout='console'][data-console='narrow'] {
+    --console-right-w: 38vw;
+  }
+}
+
 html[data-layout='console'][data-console='narrow'] {
   --console-wheel-w: calc(280 * var(--band-px));
   --console-engine-w: calc(230 * var(--band-px));
@@ -6403,6 +6505,12 @@ html[data-layout='console'][data-console-size='real'] {
 @media (max-height: 719px) {
   html[data-layout='console'] {
     --mini-map-size: 106px;
+  }
+}
+
+@media (max-height: 559px) {
+  html[data-layout='console'] {
+    --mini-map-size: 92px;
   }
 }
 
@@ -6662,6 +6770,58 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
     white-space: nowrap;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
+  }
+}
+
+/* The narrowest wide windows: the lines get the block's edges too, so that no name is cut (M160).
+   A folded strip and the harbour strip have no edge to give: their button fills them. */
+@media (max-width: 1365px) {
+  html[data-console='wide']
+    .console:not([data-boat='dinghy'])
+    .console-block:has(> .console-lines):not([data-folded='true']) {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}
+
+@media (max-width: 879px) {
+  html[data-console='narrow']
+    .console:not([data-boat='dinghy'])
+    .console-block:not([data-block='harbour'], [data-folded='true']) {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  html[data-layout='console'][data-console='narrow'] {
+    --console-wheel-w: calc(272 * var(--band-px));
+    --console-engine-w: calc(222 * var(--band-px));
+  }
+
+  html[data-console='narrow'] .console-band {
+    gap: 6px;
+  }
+
+  html[data-console='narrow'] .console-line {
+    gap: 6px;
+  }
+}
+
+/* A low window up to 1,439 px wide: the names of the lines need the room of the sideways title (M160). */
+@media (max-height: 719px) and (max-width: 1439px) {
+  html[data-console='wide'][data-console-size]:not([data-console-size='real'])
+    .console:not([data-boat='dinghy'])
+    .console-block:has(> .console-lines):not([data-folded='true'])
+    > .console-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  html[data-console='wide'][data-console-size]:not([data-console-size='real'])
+    .console-block:has(> .console-lines):not([data-folded='true'])
+    .console-line {
+    gap: 6px;
   }
 }
 
@@ -7350,10 +7510,15 @@ html[data-console='narrow'] .wheel-side {
 
 html[data-console='narrow'] .console-wheel .autopilot-turns {
   flex-wrap: nowrap;
+  gap: 2px;
 }
 
+/* The turn buttons keep 44 px; the rest is for its word ("Фордевинд" is the longest). */
 html[data-console='narrow'] .console-wheel .autopilot-tack {
-  flex: 1 1 44px;
+  flex: 100 0 66px;
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: -0.04em;
 }
 
 /* The narrow blocks have no room for the explaining lines; the buttons say it themselves. */
@@ -7739,6 +7904,10 @@ html[data-console='wide'] .engine-thrusters {
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.console-line-name.is-tight {
+  font-size: 13px;
 }
 
 .console-line-value {
@@ -9202,6 +9371,13 @@ circle.gear-halo {
   .harbour-content [data-testid='fenders'] {
     flex-direction: column;
     gap: 0;
+  }
+
+  /* A low band: clear of the starboard line's name (M160). */
+  @media (max-height: 719px) {
+    .harbour-content .fenders-block {
+      top: 68px;
+    }
   }
 
   .harbour-content [data-testid='fenders'] > legend {

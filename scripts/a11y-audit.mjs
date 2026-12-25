@@ -10,7 +10,8 @@
 /**
  * Controls that may be smaller than 44 px (owner decisions: the compact clutches after M4a; the
  * 34 px section headers and their "?" buttons on a phone, issue #79; M39: the narrow grip on a
- * panel column's border).
+ * panel column's border; PR #320: the console's menu buttons get lower, 44 px down to 24 px, where
+ * a low window has no room for them between the instrument card and the band).
  */
 const SMALL_OK = [
   '.clutch-drawing .clutch',
@@ -21,6 +22,8 @@ const SMALL_OK = [
   '.col-grip',
   // M51: 27 px handle strip; the tabs row under it also drags the sheet.
   '.sheet-handle',
+  // The menu stays above the band since M160; tests/lowWindow.test.ts keeps it at 44 px elsewhere.
+  '.console-menu-item',
 ];
 
 /** Text that may be smaller than 13 px: none since M5 (owner, PR #19: taller clutches). */

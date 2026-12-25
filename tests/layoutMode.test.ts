@@ -8,12 +8,15 @@ describe('layout rule (PHASE_CONSOLE_SPEC 7.3)', () => {
       [844, 390],
       [699, 600],
       [799, 600],
-      [800, 559],
+      [800, 479],
+      [956, 440],
       [768, 1024],
       [Number.NaN, Number.NaN],
     ];
     const console_: [number, number][] = [
-      [800, 560],
+      [800, 480],
+      [1093, 520],
+      [1280, 500],
       [820, 1000],
       [904, 840],
       [904, 968],
@@ -39,11 +42,11 @@ describe('layout rule (PHASE_CONSOLE_SPEC 7.3)', () => {
     expect(layoutModeFor(1440, 900)).toBe('console');
   });
 
-  it('needs 800 px width and 560 px height', () => {
+  it('needs 800 px width and 480 px height (M160)', () => {
     expect(layoutModeFor(799, 700)).toBe('stacked');
     expect(layoutModeFor(800, 700)).toBe('console');
-    expect(layoutModeFor(1000, 559)).toBe('stacked');
-    expect(layoutModeFor(1000, 560)).toBe('console');
+    expect(layoutModeFor(1000, 479)).toBe('stacked');
+    expect(layoutModeFor(1000, 480)).toBe('console');
   });
 
   it('is stacked when the window is taller than 1.25 times its width', () => {

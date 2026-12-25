@@ -43,8 +43,9 @@ Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.m
 | M157 | Calm water map | – | required |
 | M158 | Rope map | – | required |
 | M159 | Rope map on paper | M158 | not needed |
+| M160 | Fits every laptop window | M137 | not needed |
 
-Later, each after the merge it needs: every laptop window (M137), a first lesson (M137), an own window and offline (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+Later, each after the merge it needs: an own window and offline (M137), a first lesson (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
 
 ## 6. M157: Calm water map
 
@@ -183,3 +184,33 @@ The sheet prints on one page of A4 and of Letter in all four languages without a
 ### 8.5 Decided in the M159 PR (recommended; merging accepts it)
 
 1. The sheet shows the full map only; an empty one to fill in is not part of it.
+
+## 9. M160: Fits every laptop window
+
+**Independent review: not needed** (layout and spelling; no formula, no stored state).
+
+### 9.1 What was wrong
+
+Measured on 25 December 2026, in the browser. A window lower than 560 px got the phone layout: a 1366 × 768 laptop zoomed to 125 % has about 1093 × 520, a full HD one at Windows' 150 % with the bookmarks bar about 1280 × 552 (both estimated). In a window of 1280 × 585 four line names ended in dots and the menu had room for four of its six entries. German and Russian names were cut up to 1366 px wide. On the big map + and − lay on *Boat up* and *Sail here*. The panel said "Mainsheet", the exercises "Main sheet".
+
+### 9.2 What it does
+
+- **The computer layout from 800 × 480** (`CONSOLE_MIN_HEIGHT_PX`; the loading picture in `index.html` follows, a test compares them). A phone held sideways is lower (up to about 440 px) and keeps its layout.
+- **The menu** (`menuSpot` in `src/ui/consoleFrame.ts`): under the instrument card with lower buttons as before (owner, PR #320), as long as every entry gets 24 px. Where it does not fit there it stands beside the card, from the top of the view, with buttons of 26 to 44 px. Nothing scrolls out of sight.
+- **The mini-map** is 92 px in windows under 560 px. Where even that does not fit under the card (800 × 480) it is left out; M opens the map.
+- **Names** (`src/ui/consoleLines.ts`): the whole name where it fits, otherwise the short name the winch card uses ("Main furling" for "Main furling line"), with the whole one on hover and for a screen reader; as a last step 13 px letters. In low windows up to 1,439 px wide the sideways titles "Port lines" and "Starboard lines" give their room to the names. Below 880 px wide the blocks have narrower edges.
+- **The big map** in windows under 720 px: its right column starts at the top, + stands beside −. The calm water card stands beside the menu, and in windows under 560 px over the left column. Under 520 px on a narrow console the wind box is left out: the instrument card has the same button.
+- **Settings and the exercise card** use the height of the view, not only what is left under the instruments; the exercise's three buttons stand in one row.
+- **Mainsheet** is one word everywhere in English. The clutches keep the words printed on the boat: "Main sheet" and "MAIN SHEET".
+
+### 9.3 Tests
+
+`tests/lowWindow.test.ts`: where the menu stands and how high its buttons are at five view heights, the loading picture's limit, the spelling. `tests/layoutMode.test.ts`: the new limit, and a phone held sideways. `scripts/shots-m160.mjs` in group `m101`, one page in Russian, resized to five windows, with the boat and with the map: the computer layout, no name cut, every menu entry in sight, no part on another.
+
+### 9.4 Done when
+
+A window of 1280 × 500 shows the computer screen without a cut name and with every menu entry, in all four languages.
+
+### 9.5 Decided in the M160 PR (recommended; merging accepts it)
+
+1. In a low window the menu moves beside the instrument card instead of getting buttons too low to hit.

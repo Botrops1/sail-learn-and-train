@@ -119,6 +119,7 @@ import { liveM141Checks } from './shots-m141.mjs';
 import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
+import { liveM160Checks } from './shots-m160.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -760,7 +761,7 @@ async function liveM2Checks() {
     check('preset beam', url.includes('wd=90&ws=12'), url);
     await showSection(page, 'ropes');
     await page.locator('[data-select="rope_mainsheet"]').click();
-    await page.getByLabel('Main sheet', { exact: true }).focus();
+    await page.getByLabel('Mainsheet', { exact: true }).focus();
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(500);
     url = await page.evaluate(() => window.location.search);
@@ -1437,6 +1438,7 @@ try {
       ['m109', () => liveM109Checks(onTestClock)],
       ['m116', () => liveM116Checks(onTestClock)],
       ['m137', () => liveM137Checks(onTestClock)],
+      ['m160', () => liveM160Checks(onTestClock)],
       ['m140', () => liveM140Checks(onTestClock)],
     ),
     m103: members(

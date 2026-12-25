@@ -125,7 +125,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | card.boatLabel | On the boat: {labels} | På båten: {labels} |
 | card.close | Close | Lukk |
 | debug.selection | Selected | Selected |
-| control.mainsheet | Main sheet | Storskjøt |
+| control.mainsheet | Mainsheet | Storskjøt |
 | control.vang | Vang | Kicker |
 | control.kicker | Kicker | Kicker |
 | control.toppingLift | Topping lift | Toppenant |
@@ -170,8 +170,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | alert.gybe | GYBE! The boom swung across the boat | JIBB! Bommen svingte over båten |
 | alert.byTheLee | By the lee: gybe risk | Lens på feil side: fare for jibb |
 | alert.byTheLeeStrong | By the lee: the boom can come across any moment. | Lens på feil side: bommen kan komme over når som helst. |
-| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak main sheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the main sheet before turning (controlled gybe). | Utilsiktet jibb! Bomende {speed} m/s · energi {energy} kJ · høyeste belastning på storskjøtet {load} kN (omtrent {tonnes} tonn). Alle som står i veien for bommen, kan bli alvorlig skadet. Tryggere: hal storskjøtet inn før du svinger (kontrollert jibb). |
-| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak main sheet load {load} kN. | Kontrollert jibb: bomende {speed} m/s · høyeste belastning på storskjøtet {load} kN. |
+| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak mainsheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the mainsheet before turning (controlled gybe). | Utilsiktet jibb! Bomende {speed} m/s · energi {energy} kJ · høyeste belastning på storskjøtet {load} kN (omtrent {tonnes} tonn). Alle som står i veien for bommen, kan bli alvorlig skadet. Tryggere: hal storskjøtet inn før du svinger (kontrollert jibb). |
+| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak mainsheet load {load} kN. | Kontrollert jibb: bomende {speed} m/s · høyeste belastning på storskjøtet {load} kN. |
 | debug.boom | Boom θ ψ | Boom θ ψ |
 | debug.free | θ free ψ t | θ free ψ t |
 | debug.limits | ψ limits | ψ limits |
@@ -180,8 +180,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | debug.ropes | Lines | Ropes |
 | main.calm | No wind: the mainsail hangs loose, boom {angle}° out | Ingen vind: storseilet henger slakt, bommen {angle}° ute |
 | main.furled | Mainsail furled (rolled into the mast): no sail for the wind to push, boom {angle}° out | Storseilet er rullet inn (rullet inn i masten): ingen seil for vinden å skyve på, bommen {angle}° ute |
-| alert.overpowered | Heeling a lot: ease the main sheet or roll some sail away | Kraftig krenging: fire storskjøtet eller rull inn litt seil |
-| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the main sheet! | BRODD: båten dreide opp i vinden av seg selv. Fire storskjøtet! |
+| alert.overpowered | Heeling a lot: ease the mainsheet or roll some sail away | Kraftig krenging: fire storskjøtet eller rull inn litt seil |
+| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the mainsheet! | BRODD: båten dreide opp i vinden av seg selv. Fire storskjøtet! |
 | alert.tack | Tack: the boom moved across | Stagvending: bommen gikk over |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: glir på vinsjtrommelen. Legg på et slag. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Vinsjen på {side} koblet ut: for stor belastning. |
@@ -192,7 +192,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | control.gennakerSheet | Gennaker sheet | Gennakerskjøt |
 | control.gennakerSock | Gennaker sock | Gennakerstrømpe |
 | control.jibFurl | Jib out | Fokk ut |
-| main.fightingLift | The topping lift holds the boom up, so the main sheet pulls against it (both red). Ease the topping lift, or the main sheet past {pct} %, before the boom can swing out. | Toppenanten holder bommen oppe, så storskjøtet trekker mot den (begge røde). Fire toppenanten, eller storskjøtet forbi {pct} %, før bommen kan svinge ut. |
+| main.fightingLift | The topping lift holds the boom up, so the mainsheet pulls against it (both red). Ease the topping lift, or the mainsheet past {pct} %, before the boom can swing out. | Toppenanten holder bommen oppe, så storskjøtet trekker mot den (begge røde). Fire toppenanten, eller storskjøtet forbi {pct} %, før bommen kan svinge ut. |
 | jib.filled | Jib filled, {angle}° out | Fokken står full, {angle}° ute |
 | jib.luffing | Jib flapping (luffing), {angle}° out | Fokken slår (luffer), {angle}° ute |
 | jib.calm | No wind: the jib hangs loose, {angle}° out | Ingen vind: fokken henger slakt, {angle}° ute |
@@ -453,7 +453,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Sveiv ↺ 2. gir (hold) |
 | real.handle.crank | Crank (hold) | Sveiv (hold) |
 | real.handle.cranking | Cranking: {speed} m of line a second. | Sveiver: {speed} m tau i sekundet. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the main sheet so the sail stops pulling. | For tungt å sveive: luff opp (sving mot vinden) eller fire storskjøtet slik at seilet slutter å trekke. |
+| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | For tungt å sveive: luff opp (sving mot vinden) eller fire storskjøtet slik at seilet slutter å trekke. |
 | real.handleNote.gearboxIn | The main is fully rolled in. | Storseilet er helt rullet inn. |
 | real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Storseilet er helt ute. For å rulle det inn, sett bryteren til IN. |
 | real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | Ikke noe tau på denne vinsjen: sveiven dreier bare den tomme trommelen. |
@@ -721,7 +721,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.parked.anchor | Parked! She lies safely at anchor. | Framme! Båten ligger trygt for anker. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Framme! Båten ligger i bøyen. |
 | captain.parked.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
-| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Hal inn storskjøtet. Vi skal snart jibbe. |
+| captain.gybePrepare | Pull the mainsheet in. We are about to gybe. | Hal inn storskjøtet. Vi skal snart jibbe. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Bommen kommer til å svinge over. Med skjøtet inne beveger den seg bare litt. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Jibb: sving akterenden gjennom vinden, mot {side}, til {hdg}°. |
 | captain.gybe.why | The goal is on the other side of the wind. | Målet er på den andre siden av vinden. |
@@ -737,9 +737,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.mainOut.why | We need sail to move. | Vi trenger seil for å komme fram. |
 | captain.jibOut | Roll the jib out. | Rull ut fokken. |
 | captain.jibOut.why | Both sails together pull best. | Begge seilene sammen trekker best. |
-| captain.easeMain | Let the main sheet out. | Fir ut storskjøtet. |
+| captain.easeMain | Let the mainsheet out. | Fir ut storskjøtet. |
 | captain.easeMain.why | The wind comes from further back now. | Vinden kommer lenger bakfra nå. |
-| captain.trimMain | Pull the main sheet in. | Hal inn storskjøtet. |
+| captain.trimMain | Pull the mainsheet in. | Hal inn storskjøtet. |
 | captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Jo nærmere vinden vi seiler, desto flatere skal seilet være. |
 | captain.easeJib | Let the jib sheet out. | Fir ut fokkeskjøtet. |
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Fokken skal så vidt slutte å slå, ikke strammere. |

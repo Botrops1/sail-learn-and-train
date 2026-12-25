@@ -62,8 +62,8 @@ const LOOK = {
   fitPx: { left: 64, right: 64, top: 48, bottom: 44 },
   /** The time widget at the top, the zoom buttons at the right and the row at the bottom, px. */
   edgePx: { top: 60, right: 60, bottom: 56 },
-  /** The card: low windows up to this height and from this width (page px); the gap; its narrowest and widest (drawn px). */
-  card: { lowUpTo: 720, lowFrom: 1101, gap: 8, leastPx: 330, mostPx: 464 },
+  /** The card: low windows up to this height and from this width, and the lowest, where it covers the left column (page px); the gap; its narrowest and widest (drawn px). */
+  card: { lowUpTo: 720, lowFrom: 1101, lowestUpTo: 559, gap: 8, leastPx: 330, mostPx: 464 },
 } as const;
 
 type WindChoice = CalmWindId | 'now';
@@ -465,15 +465,19 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
 
   /**
    * Where the card stands: beside the menu, whose width goes with the language, and clear of the
-   * map's own buttons; in a low window beside the numbers, where it can be taller.
+   * map's own buttons; in a low window beside the numbers, where it can be taller; in the lowest
+   * ones over the numbers and the menu, from the top of the view.
    */
   function stand(): void {
-    const { lowUpTo, lowFrom, gap, leastPx, mostPx } = LOOK.card;
+    const { lowUpTo, lowFrom, lowestUpTo, gap, leastPx, mostPx } = LOOK.card;
+    const lowest = window.innerHeight <= lowestUpTo;
+    card.toggleAttribute('data-lowest', lowest);
     const low = window.innerHeight <= lowUpTo && window.innerWidth >= lowFrom;
     card.toggleAttribute('data-low', low);
     const left = host.getBoundingClientRect().left;
-    const beside = host.querySelector(low ? '.instrument-strip' : '.console-menu');
-    const from = (beside?.getBoundingClientRect().right ?? left) - left;
+    const menuBeside = host.dataset.menuPlace === 'beside';
+    const beside = host.querySelector(low && !menuBeside ? '.instrument-strip' : '.console-menu');
+    const from = lowest ? 0 : (beside?.getBoundingClientRect().right ?? left) - left;
     const px = (n: number) => `calc(${n} * var(--px))`;
     const most = low
       ? px(mostPx)

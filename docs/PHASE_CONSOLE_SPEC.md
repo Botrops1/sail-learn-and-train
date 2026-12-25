@@ -26,7 +26,7 @@ Planned with `/plan` on 2026-11-28 from the concept of PR #293 ([`UI_CONCEPT_ANA
 
 ### 2.1 Layouts
 
-- **Console layout**: the window's CSS size `w × h` has `w ≥ 800`, `h ≥ 560` and `w / h ≥ 0.8` (owner: the unfolded Galaxy Z Fold 6, reported at about 904 × 968, must get it). **Phone layout** (today's `stacked`): every other window. Today's `side` and `wide` layouts are gone from M119: a 700–799 px wide window, a phone held sideways (844 × 390) and an upright tablet (768 × 1024, 0.75) get the phone layout.
+- **Console layout**: the window's CSS size `w × h` has `w ≥ 800`, `h ≥ 560` (480 since M160, PHASE_DESKTOP2_SPEC 9) and `w / h ≥ 0.8` (owner: the unfolded Galaxy Z Fold 6, reported at about 904 × 968, must get it). **Phone layout** (today's `stacked`): every other window. Today's `side` and `wide` layouts are gone from M119: a 700–799 px wide window, a phone held sideways (844 × 390) and an upright tablet (768 × 1024, 0.75) get the phone layout.
 - `<html data-layout="console">` or `"stacked"`. `data-wide` is removed. **Narrow console**: a console window under 1,280 px wide, `<html data-console="narrow">`; from 1,280 px `data-console="wide"`. Sizes below differ between the two only where they say so.
 - Viewports the checks use (from M119, `scripts/shots.mjs` `VIEWPORTS`): `phone-390x844` (phone layout), `foldable-820x1000` (narrow console, 0.82), `desktop-1440x900` (wide console), `phone-landscape-844x390` (phone layout now, h < 560). M119 adds `fold6-904x840` (narrow console: the Fold 6 unfolded with the browser's bars) to the resize test only, not to `VIEWPORTS`.
 
