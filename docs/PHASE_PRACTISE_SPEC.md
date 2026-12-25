@@ -204,7 +204,7 @@ In the column of the time widget, under it, never over the step card or the clos
 
 - The last try is the moments after the one she sails on from, up to the now that was left. It runs on the app's time, so both boats are always at the same second; between two moments its place, its heading, its heel and its movement on the waves are interpolated.
 - **As long as nothing is done differently both are in one place**: the boat comes in between 3 and 12 m apart (tunable: `GHOST`), and its words with it. "Behind" and "ahead" are measured along her own course; when it lies more to the side, "beside you".
-- After its last moment it stays 6 seconds where it ended and fades in 6 more. Farther than 400 m away it is not shown. Another rewind makes a new last try; what ends a story (8.2) ends it too.
+- After its last moment it holds its course and speed for 4 seconds and fades in 4 more, so that the metres stay a fair comparison to the end. Farther than 400 m away it is not shown. Another rewind makes a new last try; what ends a story (8.2) ends it too.
 - Drawn as a second boat of the big shapes only (hull, deck, coachroof, cockpit, sprayhood, mast, boom, sails with the gennaker), pale, without shadow, nothing of it under the water. It is built when it is first needed. It is no part of the boat: nothing points at it or names it.
 - Its words stand at it, clear of the cards; while it is out of the picture they rest under the time widget. Not on the map and not beside the arrows of "Why?".
 

@@ -85,7 +85,7 @@ describe('M146: the last try as a see-through boat', () => {
     app.rewind.sailOn();
     app.run(5);
     expect(app.ghost()).not.toBeNull();
-    app.run(5 + 2 * GHOST.staysS + 2);
+    app.run(5 + 2 * GHOST.goesOnS + 2);
     expect(app.ghost()).toBeNull();
 
     app.rewind.show(5);
@@ -94,6 +94,23 @@ describe('M146: the last try as a see-through boat', () => {
     expect(app.ghost()).not.toBeNull();
     app.rewind.forgetTry();
     expect(app.ghost()).toBeNull();
+  });
+
+  it('after its last moment it goes on as it sailed: the metres do not jump', () => {
+    const app = sailing(REACH);
+    app.run(60);
+    app.rewind.show(20);
+    app.act({ type: 'setControls', values: { ctl_mainsheet: 100 } });
+    app.rewind.sailOn();
+    const endS = app.rewind.lastTry().at(-1)?.rig.timeS ?? 0;
+    app.run(endS - app.store.getState().rig.timeS);
+    const atEnd = app.ghost()?.gapM ?? 0;
+    app.run(GHOST.goesOnS - 0.5);
+    const later = app.ghost();
+    expect(later?.shown).toBeGreaterThan(0);
+    // The slower boat falls back a little more, by the difference of two speeds and no more.
+    expect((later?.gapM ?? 0) - atEnd).toBeGreaterThan(0);
+    expect((later?.gapM ?? 0) - atEnd).toBeLessThan(6);
   });
 
   it('another place forgets it', () => {
