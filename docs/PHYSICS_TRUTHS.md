@@ -167,6 +167,14 @@ Planned on 2026-12-24 in [`PHASE_DESKTOP2_SPEC.md`](PHASE_DESKTOP2_SPEC.md) 6. T
 |---|---|---|---|
 | PT-88 | **The calm bay changes with the wind.** Land close by on the side the wind comes from keeps the water calm, because the waves have no room to grow; the same bay is rough when the wind blows in over open water. (M157) | `?ar=trogir&pl=necujam&cam=map` → Calm water… → Bura: Maslinica is calm, Nečujam rolls; then Jugo: Nečujam is calm | source-checked [28] (waves grow with the open water the wind crosses) and [66] (which named bay is sheltered from which wind: Maslinica, Šešula, Rogač, Nečujam, Stomorska, Krknjaši); Saldun: to-verify (no page found) |
 
+## Trim rules (desktop, stage 1)
+
+Planned on 2026-12-24 in [`PHASE_DESKTOP_SPEC.md`](PHASE_DESKTOP_SPEC.md) 7 (M138).
+
+| Id | Rule | How to see it | Status |
+|---|---|---|---|
+| PT-89 | **A sheet has a best range on every course but the ones with the wind nearly behind (there any setting is as good): let out too far the sail flaps, pulled in too far it stalls, and in between she is fastest.** The green zone shows that range; a sail inside it does not flap, does not heel her too far (PT-32), and it stalls only on a course where every setting stalls. (M138) | `?ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind`: drag the mainsheet into the green, the sail stops flapping and she speeds up | source-checked [13], [21] for flapping and stalling (as PT-23); how wide the range is (98 % of the best speed): a teaching choice |
+
 ## Sources
 
 1. Wikipedia, *Point of sail*. https://en.wikipedia.org/wiki/Point_of_sail. No-go zone about 45° (30–50°) either side of the wind; close-hauled about 45°; sails eased progressively when bearing away; gybing defined; "in irons".

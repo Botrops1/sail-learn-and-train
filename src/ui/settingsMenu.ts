@@ -6,6 +6,7 @@ import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
 import { serializeUrlState } from '../app/urlState';
 import { shareLink } from '../app/urlSync';
+import { onTeachingChange, setTeaching, teachingOn } from '../app/teaching';
 import {
   BUILT_IN_BOATS,
   HANSE_508,
@@ -389,6 +390,19 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     el('p', { class: 'hint' }, [t('view.labels.hint')]),
   ]);
 
+  // M138: the green stretch on the sheets, one switch for the ropes in use (console only, CSS).
+  const zonesInput = el('input', { type: 'checkbox', id: 'zones-toggle' });
+  zonesInput.addEventListener('change', () =>
+    setTeaching('zones', store.getState().settings.ropesMode, zonesInput.checked),
+  );
+  const zonesField = el('div', { class: 'field console-only' }, [
+    el('label', { class: 'toggle', for: 'zones-toggle' }, [
+      zonesInput,
+      el('span', {}, [t('zones.setting')]),
+    ]),
+    el('p', { class: 'hint' }, [t('zones.settingHint')]),
+  ]);
+
   const timeBarInput = el('input', { type: 'checkbox', id: 'time-bar-toggle' });
   timeBarInput.addEventListener('change', () =>
     store.dispatch({ type: 'setTimeBar', timeBar: timeBarInput.checked }),
@@ -478,8 +492,10 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     timeBarInput.checked = settings.timeBar;
     clockInput.checked = settings.clock;
     miniMapInput.checked = settings.miniMap;
+    zonesInput.checked = teachingOn('zones', settings.ropesMode);
   };
   store.subscribe(sync);
+  onTeachingChange(() => sync());
   sync();
 
   return [
@@ -489,6 +505,7 @@ function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
     buildBoatField(store),
     ...(hasFeature('gennaker') ? [gennakerField] : []),
     labelsField,
+    zonesField,
     timeBarField,
     clockField,
     miniMapField,

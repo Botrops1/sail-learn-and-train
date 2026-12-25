@@ -1657,5 +1657,8 @@
   "capsize.boardUp": "Das Schwert ist oben: erst nach unten drücken",
   "capsize.boardDown": "Das Schwert nach unten drücken",
   "capsize.hint": "Bleib beim Boot. Lass die Großschot los, bevor sie sich aufrichtet, und steig dann über die Seite ein.",
-  "capsize.locked": "Erst das Boot aufrichten"
+  "capsize.locked": "Erst das Boot aufrichten",
+  "zones.setting": "Besten Bereich zeigen",
+  "zones.settingHint": "Auf den Balken der beiden Schoten zeigt Grün, wie weit das Segel auf diesem Kurs offen stehen soll. Eine Einstellung für Einfach, eine für Realistisch.",
+  "zones.range": "Am besten zwischen {from} und {to} %."
 }

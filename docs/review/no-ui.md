@@ -1665,3 +1665,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | capsize.boardDown | Push the centreboard down | Trykk slepekjølen ned |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Bli ved båten. Slipp storskjøtet før hun reiser seg, og klatre så inn over siden. |
 | capsize.locked | Right the boat first | Rett opp båten først |
+| zones.setting | Show the best range | Vis det beste området |
+| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | På linjene til de to skjøtene viser grønt hvor langt seilet skal slippes ut på denne kursen. Ett valg for Enkel, ett for Realistisk. |
+| zones.range | Best between {from} and {to} %. | Best mellom {from} og {to} %. |
