@@ -17,12 +17,15 @@ const REGISTER_AFTER_MS = 4000;
 
 let offline: OfflineState = 'none';
 let offer: InstallOffer | null = null;
+let installed = false;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
 
 export const offlineState = (): OfflineState => offline;
 export const canInstall = (): boolean => offer !== null;
-export const inOwnWindow = (): boolean => window.matchMedia('(display-mode: standalone)').matches;
+/** This is the app's own window, or it was just made from this tab. */
+export const hasOwnWindow = (): boolean =>
+  installed || window.matchMedia('(display-mode: standalone)').matches;
 
 export function onOwnWindowChange(listener: () => void): void {
   listeners.add(listener);
@@ -65,6 +68,7 @@ export function startOwnWindow(worker: string | null): void {
   });
   window.addEventListener('appinstalled', () => {
     offer = null;
+    installed = true;
     tell();
   });
   if (worker === null || !('serviceWorker' in navigator)) return;

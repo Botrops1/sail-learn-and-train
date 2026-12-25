@@ -1690,8 +1690,8 @@
   "ownWindow.button": "Gi appen et eget vindu",
   "ownWindow.hint": "Da starter appen fra skrivebordet eller Dock som et vanlig program, uten nettleserens linjer.",
   "ownWindow.menu": "Appen kan ha et eget vindu, uten nettleserens linjer. I Chrome og Edge finner du «Installer» i nettleserens meny, i Safari på Mac «Legg til i Dock» i Arkiv-menyen.",
-  "offline.ready": "Appen er lagret på denne datamaskinen: den åpner også uten internett.",
-  "offline.saving": "Lagrer appen på denne datamaskinen, så den også åpner uten internett …",
+  "offline.ready": "Appen er lagret på denne enheten: den åpner også uten internett.",
+  "offline.saving": "Lagrer appen på denne enheten, så den også åpner uten internett …",
   "rose.setting": "Vis kursene på vannet",
   "rose.settingHint": "En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk.",
   "rose.menu": "Kurser på vannet"

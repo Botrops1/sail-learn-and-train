@@ -56,9 +56,12 @@ export function offlineFiles(built: readonly string[]): string[] {
  * - `files` are kept when the worker is installed, together with the page. The page must name
  *   `entry`, this build's first script: a page still kept by the web server from the build before
  *   would ask for files this worker does not have. Then nothing is kept and the next visit tries again.
- * - The page comes from the internet first, so a new version shows at once; without an answer in
- *   `PAGE_WAIT_MS` the kept one opens. The files carry their content in their names, so the kept
- *   ones are always right.
+ * - The page comes from the internet first (asked anew: the browser's own copy may be from before a
+ *   release, and its files gone), so a new version shows at once; without an answer in
+ *   `PAGE_WAIT_MS` the kept one opens.
+ * - The files in `assets/` carry their content in their names, so the kept ones are always right; a
+ *   change in the others gives the build another `id`. The version before stays too: for some
+ *   minutes after a release the web server may still hand out its page.
  * - Everything else passes: the live site's worker also sees the test sites below its address.
  */
 export function offlineWorker(build: { id: string; entry: string; files: string[] }): string {
@@ -70,6 +73,7 @@ const SCOPE = self.registration.scope;
 const OURS = '${CACHE_PREFIX}:' + new URL(SCOPE).pathname + ':';
 const CACHE = OURS + '${build.id}';
 const KEPT = new Set(FILES.map((file) => new URL(file, SCOPE).pathname));
+const ASSETS = new URL('assets/', SCOPE).pathname;
 const PAGES = new Set([new URL(SCOPE).pathname, new URL('index.html', SCOPE).pathname]);
 
 async function keep() {
@@ -81,11 +85,13 @@ async function keep() {
   await cache.put(SCOPE, page);
 }
 
+/** The older versions of this site, the oldest first. */
+async function older() {
+  return (await caches.keys()).filter((name) => name.startsWith(OURS) && name !== CACHE);
+}
+
 async function forgetOlder() {
-  const names = await caches.keys();
-  await Promise.all(
-    names.filter((name) => name.startsWith(OURS) && name !== CACHE).map((name) => caches.delete(name)),
-  );
+  await Promise.all((await older()).slice(0, -1).map((name) => caches.delete(name)));
 }
 
 async function kept(address) {
@@ -93,7 +99,7 @@ async function kept(address) {
 }
 
 async function openPage(request) {
-  const fresh = fetch(request);
+  const fresh = fetch(request, { cache: 'no-cache' });
   const late = new Promise((resolve) => setTimeout(resolve, PAGE_WAIT_MS));
   try {
     const first = await Promise.race([fresh, late]);
@@ -105,7 +111,13 @@ async function openPage(request) {
 }
 
 async function openFile(request, address) {
-  return (await kept(address)) ?? fetch(request);
+  const now = await kept(address);
+  if (now) return now;
+  for (const name of await older()) {
+    const before = await (await caches.open(name)).match(address);
+    if (before) return before;
+  }
+  return fetch(request);
 }
 
 self.addEventListener('install', (event) => event.waitUntil(keep()));
@@ -116,7 +128,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     if (PAGES.has(url.pathname)) event.respondWith(openPage(request));
-  } else if (KEPT.has(url.pathname)) {
+  } else if (KEPT.has(url.pathname) || url.pathname.startsWith(ASSETS)) {
     event.respondWith(openFile(request, url.origin + url.pathname));
   }
 });

@@ -278,16 +278,16 @@ The app was one tab among others, under the browser's bars, and it needed the in
 
 ### 11.2 What it does
 
-- **Own window.** A web app manifest lets the browser give the app its own window and icon. *Settings → Own window* (computer only) has the button when the browser offers it (Chrome, Edge); elsewhere it says where the browser's own menu has it. Once in its own window the field no longer explains it. The test version and the previews have names of their own.
-- **Without internet.** A few seconds after the start the browser keeps this version's files (about 5 MB; the server sends about 1.5 MB). *Settings* then says that the app is saved on this computer. On a phone it works the same, without a word on the screen.
+- **Own window.** A web app manifest lets the browser give the app its own window and icon. *Settings → Own window* (the console layout) has the button when the browser offers it (Chrome, Edge); elsewhere, on a computer, it says where the browser's own menu has it. Once the app has its own window the field no longer explains it. The test version and the previews have names of their own.
+- **Without internet.** A few seconds after the start the browser keeps this version's files (about 5 MB; the server sends about 1.5 MB). *Settings* then says that the app is saved on this device. On a phone it works the same, without a word on the screen.
 
 ### 11.3 The rules of the service worker (`src/app/offlineBuild.ts`)
 
-1. The page comes from the internet first: a release shows at the next opening. The kept page opens only without an answer in 4 s.
-2. The files have their content in their names, so the kept ones come first.
+1. The page comes from the internet first, never from the browser's own copy (it may be from before a release, and its files gone): a release shows at the next opening. The kept page opens only without an answer in 4 s.
+2. The files in `assets/` have their content in their names, so the kept ones come first. A change in any other file makes the build another version.
 3. The page and the files are kept together or not at all. A page that names another version's script (the web server may send the old page for some minutes after a release) keeps nothing; the next visit tries again.
 4. The live site's worker lets everything pass that is not its own: the test version and the previews lie below its address and have their own.
-5. It deletes only its own older versions. Nothing the learner made is kept there: settings and boats stay where they were.
+5. It deletes only its own older versions, and keeps the one before: for some minutes after a release the web server may still hand out the old page, whose files are then only here. Nothing the learner made is kept there: settings and boats stay where they were.
 
 The other browser checks block the worker (`serviceWorkers: 'block'`), or every page would load all files once more. `npm run dev` has none.
 

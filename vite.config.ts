@@ -65,7 +65,12 @@ function ownWindow(): Plugin {
           path.relative(outDir, path.join(item.parentPath, item.name)).split(path.sep).join('/'),
         );
       const files = offlineFiles(built);
-      const id = createHash('sha256').update(page).update(files.join()).digest('hex').slice(0, 12);
+      // The files outside assets/ do not carry their content in their names.
+      const hash = createHash('sha256').update(page).update(files.join());
+      for (const file of files.filter((name) => !name.startsWith('assets/'))) {
+        hash.update(readFileSync(path.join(outDir, file)));
+      }
+      const id = hash.digest('hex').slice(0, 12);
       writeFileSync(path.join(outDir, 'sw.js'), offlineWorker({ id, entry, files }));
     },
   };

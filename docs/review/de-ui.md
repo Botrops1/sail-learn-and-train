@@ -1697,8 +1697,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ownWindow.button | Give the app its own window | Der App ein eigenes Fenster geben |
 | ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Die App startet dann vom Desktop oder vom Dock wie jedes andere Programm, ohne die Leisten des Browsers. |
 | ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | Die App kann ein eigenes Fenster haben, ohne die Leisten des Browsers. In Chrome und Edge steht im Menü des Browsers „Installieren“, in Safari auf dem Mac im Menü „Ablage“ der Punkt „Zum Dock hinzufügen“. |
-| offline.ready | The app is saved on this computer: it also opens without internet. | Die App ist auf diesem Computer gespeichert: Sie öffnet auch ohne Internet. |
-| offline.saving | Saving the app on this computer, so that it also opens without internet… | Die App wird auf diesem Computer gespeichert, damit sie auch ohne Internet öffnet … |
+| offline.ready | The app is saved on this device: it also opens without internet. | Die App ist auf diesem Gerät gespeichert: Sie öffnet auch ohne Internet. |
+| offline.saving | Saving the app on this device, so that it also opens without internet… | Die App wird auf diesem Gerät gespeichert, damit sie auch ohne Internet öffnet … |
 | rose.setting | Show the courses on the water | Kurse auf dem Wasser zeigen |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch. |
 | rose.menu | Courses on the water | Kurse auf dem Wasser |

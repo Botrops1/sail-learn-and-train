@@ -15,12 +15,17 @@ function browser(scope = ROOT) {
     up: true,
     slow: false,
     asked: [] as string[],
+    missing: '',
   };
-  const fetchNow = async (what: string | { url: string }): Promise<Response> => {
+  const fetchNow = async (
+    what: string | { url: string },
+    how: { cache?: string } = {},
+  ): Promise<Response> => {
     const url = typeof what === 'string' ? what : what.url;
-    net.asked.push(url);
+    net.asked.push(how.cache ? `${how.cache} ${url}` : url);
     if (net.slow) return new Promise(() => undefined);
     if (!net.up) throw new TypeError('Failed to fetch');
+    if (net.missing && url.endsWith(net.missing)) return new Response('', { status: 404 });
     return new Response(url === scope || url.startsWith(`${scope}?`) ? net.page : `net ${url}`);
   };
   const open = async (name: string) => {
@@ -30,7 +35,10 @@ function browser(scope = ROOT) {
       match: async (url: string) => store.get(url)?.clone(),
       put: async (url: string, answer: Response) => void store.set(url, answer),
       addAll: async (urls: string[]) => {
-        for (const url of urls) store.set(url, await fetchNow(url));
+        // As a browser: all of them or none.
+        const answers = await Promise.all(urls.map((url) => fetchNow(url)));
+        if (answers.some((answer) => !answer.ok)) throw new TypeError('Request failed');
+        urls.forEach((url, i) => store.set(url, answers[i] as Response));
       },
     };
   };
@@ -85,7 +93,10 @@ describe('M162 without internet', () => {
     b.install();
     await b.wait('install');
     b.net.page = 'a newer page';
-    expect(await b.ask('', 'navigate')).toBe('a newer page');
+    b.net.asked.length = 0;
+    expect(await b.ask('?m=learn', 'navigate')).toBe('a newer page');
+    // Never the browser's own copy, which may be from before a release.
+    expect(b.net.asked).toEqual([`no-cache ${ROOT}?m=learn`]);
     b.net.asked.length = 0;
     await b.ask(ENTRY);
     expect(b.net.asked).toEqual([]);
@@ -98,9 +109,12 @@ describe('M162 without internet', () => {
       b.install();
       await b.wait('install');
       b.net.slow = true;
-      const opened = b.ask('', 'navigate');
-      await vi.advanceTimersByTimeAsync(5000);
-      expect(await opened).toContain(ENTRY);
+      let shown: string | null = null;
+      void b.ask('', 'navigate').then((text) => (shown = text));
+      await vi.advanceTimersByTimeAsync(3900);
+      expect(shown).toBeNull();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(shown).toContain(ENTRY);
     } finally {
       vi.useRealTimers();
     }
@@ -114,9 +128,30 @@ describe('M162 without internet', () => {
     expect(b.caches.size).toBe(0);
   });
 
-  it('forgets its own older version, never another site’s', async () => {
+  it('keeps no page when one of the files does not come', async () => {
+    const b = browser();
+    b.net.missing = 'icon.svg';
+    b.install();
+    await expect(b.wait('install')).rejects.toThrow('Request failed');
+    b.net.up = false;
+    await expect(b.ask('', 'navigate')).rejects.toThrow('Failed to fetch');
+  });
+
+  it('still has the files of the version before, whose page the server may hand out', async () => {
+    const b = browser();
+    const old = `${ROOT}assets/index-OLD.js`;
+    b.caches.set('sail-offline:/sail/:b1', new Map([[old, new Response('old script')]]));
+    b.install('b2');
+    await b.wait('install');
+    await b.wait('activate');
+    b.net.missing = 'index-OLD.js';
+    expect(await b.ask('assets/index-OLD.js')).toBe('old script');
+  });
+
+  it('forgets its own older versions but one, never another site’s', async () => {
     const b = browser();
     for (const name of [
+      'sail-offline:/sail/:b0',
       'sail-offline:/sail/:b1',
       'sail-offline:/sail/next/:b1',
       'something else',
@@ -127,6 +162,7 @@ describe('M162 without internet', () => {
     await b.wait('install');
     await b.wait('activate');
     expect([...b.caches.keys()].sort()).toEqual([
+      'sail-offline:/sail/:b1',
       'sail-offline:/sail/:b2',
       'sail-offline:/sail/next/:b1',
       'something else',

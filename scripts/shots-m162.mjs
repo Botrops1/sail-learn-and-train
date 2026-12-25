@@ -41,6 +41,13 @@ export async function liveM162Checks({ browser, problems }) {
     `before ${before}, asked ${asked}`,
   );
 
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  check(
+    'once installed, Settings no longer explains how',
+    !(await page.getByTestId('own-window-how').isVisible()),
+    'hidden',
+  );
+
   // 3. Saved, then the server goes away: the app opens, also the real area, never opened before.
   const state = page.getByTestId('offline-state');
   await state.filter({ hasText: 'The app is saved' }).waitFor({ timeout: 60000 });

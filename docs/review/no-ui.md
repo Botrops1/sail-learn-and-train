@@ -1697,8 +1697,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ownWindow.button | Give the app its own window | Gi appen et eget vindu |
 | ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Da starter appen fra skrivebordet eller Dock som et vanlig program, uten nettleserens linjer. |
 | ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | Appen kan ha et eget vindu, uten nettleserens linjer. I Chrome og Edge finner du «Installer» i nettleserens meny, i Safari på Mac «Legg til i Dock» i Arkiv-menyen. |
-| offline.ready | The app is saved on this computer: it also opens without internet. | Appen er lagret på denne datamaskinen: den åpner også uten internett. |
-| offline.saving | Saving the app on this computer, so that it also opens without internet… | Lagrer appen på denne datamaskinen, så den også åpner uten internett … |
+| offline.ready | The app is saved on this device: it also opens without internet. | Appen er lagret på denne enheten: den åpner også uten internett. |
+| offline.saving | Saving the app on this device, so that it also opens without internet… | Lagrer appen på denne enheten, så den også åpner uten internett … |
 | rose.setting | Show the courses on the water | Vis kursene på vannet |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk. |
 | rose.menu | Courses on the water | Kurser på vannet |

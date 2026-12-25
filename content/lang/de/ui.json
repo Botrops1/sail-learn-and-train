@@ -1690,8 +1690,8 @@
   "ownWindow.button": "Der App ein eigenes Fenster geben",
   "ownWindow.hint": "Die App startet dann vom Desktop oder vom Dock wie jedes andere Programm, ohne die Leisten des Browsers.",
   "ownWindow.menu": "Die App kann ein eigenes Fenster haben, ohne die Leisten des Browsers. In Chrome und Edge steht im Menü des Browsers „Installieren“, in Safari auf dem Mac im Menü „Ablage“ der Punkt „Zum Dock hinzufügen“.",
-  "offline.ready": "Die App ist auf diesem Computer gespeichert: Sie öffnet auch ohne Internet.",
-  "offline.saving": "Die App wird auf diesem Computer gespeichert, damit sie auch ohne Internet öffnet …",
+  "offline.ready": "Die App ist auf diesem Gerät gespeichert: Sie öffnet auch ohne Internet.",
+  "offline.saving": "Die App wird auf diesem Gerät gespeichert, damit sie auch ohne Internet öffnet …",
   "rose.setting": "Kurse auf dem Wasser zeigen",
   "rose.settingHint": "Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch.",
   "rose.menu": "Kurse auf dem Wasser"

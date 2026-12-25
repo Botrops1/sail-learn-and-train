@@ -157,6 +157,6 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 #### M162: Own window
 
 - [ ] Its own window (Chrome or Edge): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — open Settings (the gear), then *Own window*, and press the button. The app opens without the browser's bars, and an icon for "Sail (preview)" is there to start it.
-- [ ] Without internet: wait until Settings says that the app is saved on this computer. Switch the Wi-Fi off, close the window and open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: the app starts. Switch the Wi-Fi on.
+- [ ] Without internet: wait until Settings says that the app is saved on this device. Switch the Wi-Fi off, close the window and open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: the app starts. Switch the Wi-Fi on.
 - [ ] In the browser as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free
 - [ ] Clean up after the test: remove "Sail (preview)" again (in its window: the three dots, *Uninstall*). The preview disappears when the PR closes.
