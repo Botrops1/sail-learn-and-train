@@ -217,6 +217,12 @@ A window of 1280 × 500 shows the computer screen without a cut name and with ev
 
 1. In a low window the menu moves beside the instrument card instead of getting buttons too low to hit.
 
+### 9.6 Repaired in the M162 PR
+
+- The wheel's keys stand under its figure (on a large monitor beside it, with more width): a long angle lost its first digit.
+- In a low window the warnings over the boat stand under the time widget and right of the menu: they lay on both.
+- *Start* is as wide as its column: in Norwegian it lay over the bow thruster.
+
 ## 10. M161: First sail
 
 **Independent review: required** (new checks and a new kind of step in the exercise model, the camera, four languages).
@@ -283,7 +289,7 @@ The app was one tab among others, under the browser's bars, and it needed the in
 
 ### 11.3 The rules of the service worker (`src/app/offlineBuild.ts`)
 
-1. The page comes from the internet first, never from the browser's own copy (it may be from before a release, and its files gone): a release shows at the next opening. The kept page opens only without an answer in 4 s.
+1. The page comes from the internet first, never from the browser's own copy (it may be from before a release, and its files gone): a release shows at the next opening. The kept page opens only without an answer in 4 s, or when the server is in trouble (an answer of 500 or more).
 2. The files in `assets/` have their content in their names, so the kept ones come first. A change in any other file makes the build another version.
 3. The page and the files are kept together or not at all. A page that names another version's script (the web server may send the old page for some minutes after a release) keeps nothing; the next visit tries again.
 4. The live site's worker lets everything pass that is not its own: the test version and the previews lie below its address and have their own.
