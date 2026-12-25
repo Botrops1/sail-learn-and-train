@@ -96,7 +96,7 @@
     "done": "Båten seiler igjen. Når båten går bakover, dreier roret baugen den andre veien: hold rattet over og ha tålmodighet.",
     "steps": {
       "ease-sheets": {
-        "goal": "Fire begge skjøtene ut til 40 % eller mer.",
+        "goal": "Fire begge skjøtene omtrent halvveis ut eller mer.",
         "how": "{lines}, sett Storskjøt og Fokkeskjøt til omtrent 60 %."
       },
       "wheel-over": {
@@ -177,7 +177,7 @@
     "summary": "Hold båten oppreist gjennom tre vindkast ved å fire storseilet.",
     "see": "Du er på knapp halvvind i 15 knop vind med vindkast. Et vindkast vises på vannet som et mørkere felt som kommer mot deg.",
     "happening": "I et vindkast er vinden sterkere i noen sekunder: seilene presser hardere, båten krenger mer og vil dreie opp i vinden (luvgjerrighet). Å fire storseilet slipper ut den ekstra vinden.",
-    "action": "Når et vindkast treffer, fire storskjøtet omtrent 20 %; når det har passert, hal inn igjen.",
+    "action": "Når et vindkast treffer, fire storskjøtet til båten retter seg opp igjen; når det har passert, hal inn igjen.",
     "mistake": "Å holde storskjøtet stramt i et vindkast: båten krenger over 25°, bremser og kan dreie opp i vinden av seg selv (brodd).",
     "done": "Å fire storseilet i et vindkast holder båten oppreist og styrbar. Det mørke feltet på vannet varsler deg noen sekunder før det kommer.",
     "steps": {
@@ -245,16 +245,16 @@
     "summary": "I 22 knop, rull inn en del av fokken og storseilet til båten seiler oppreist.",
     "see": "22 knop vind på knapp halvvind. Storseilet er fiet til det slår, for å holde båten oppreist; den krenger omtrent 20°.",
     "happening": "Med fulle seil krenger båten for mye i denne vinden. På denne båten ruller begge seilene seg opp (fokken rundt forstaget, storseilet inn i masten), så å gjøre dem mindre tar et minutt og ingen må ut på dekk.",
-    "action": "Fire fokkeskjøtet og rull fokken inn til omtrent 40 %; rull storseilet inn til omtrent 60 %; hal så storskjøtet inn til storseilet virker.",
+    "action": "Fire fokkeskjøtet og rull fokken inn til godt under halvparten; rull storseilet inn til litt over halvparten; hal så storskjøtet inn til storseilet virker.",
     "mistake": "Å dra inn fokken mens skjøtet fortsatt er stramt: fokken ruller ikke. Og seil som får slå i sterk vind, slites fort.",
     "done": "Mindre seil, mindre krenging, og båten seiler nesten like fort. Rull inn tidlig, før vinden tar seg opp.",
     "steps": {
       "jib-in": {
-        "goal": "Rull fokken inn til 45 % eller mindre: fire skjøtet først.",
+        "goal": "Rull fokken inn til godt under halvparten: fire skjøtet først.",
         "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Sett deretter Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå. Med skjøtet stramt slutter fokken å rulle."
       },
       "main-in": {
-        "goal": "Rull storseilet inn til mellom 50 og 65 %.",
+        "goal": "Rull storseilet inn til litt over halvparten.",
         "how": "{lines}, sett Storseil ut til 60 %."
       },
       "settle": {
@@ -297,7 +297,7 @@
         "how": "Motoren går sakte forover og autopiloten holder kursen. Ingenting å gjøre ennå: se på vindvinkelen på stripen."
       },
       "main-out": {
-        "goal": "Rull ut storseilet (90 % eller mer) mens baugen peker mot vinden.",
+        "goal": "Rull storseilet helt ut mens baugen peker mot vinden.",
         "how": "Gå til styrbord plass. Åpne den venstre «Main furling»-stopperen (tauet som ruller seilet inn) slik at det kan løpe ut. Legg det høyre «Main furling»-tauet på vinsjen: tre slag, inn i selvtaileren, og hold så vinsjknappen inne. Slipp når storseilet er ute."
       },
       "bear-away": {
@@ -354,7 +354,7 @@
         "how": "{engine}, trykk Start. La spaken stå i midten (fri)."
       },
       "jib-in": {
-        "goal": "Rull fokken helt inn (5 % eller mindre).",
+        "goal": "Rull fokken helt inn.",
         "how": "På styrbord plass, åpne Genoa sheet-stopperen slik at skjøtet kan løpe. På babord plass, legg JIB ROLL på vinsjen (tre slag, selvtailer) og hold knappen inne til fokken er rullet opp."
       },
       "head-to-wind": {
@@ -362,7 +362,7 @@
         "how": "{engine}, sett motorspaken sakte forover (omtrent 30 %). {steering}, sett autopiloten til Kurs og trykk +10 seks ganger (10° til styrbord hver gang)."
       },
       "main-in": {
-        "goal": "Rull storseilet inn i masten (5 % eller mindre) med baugen mot vinden.",
+        "goal": "Rull storseilet helt inn i masten med baugen mot vinden.",
         "how": "Ta JIB ROLL av babord vinsj og åpne Main outhaul-stopperen der. På styrbord plass, åpne den høyre «Main furling»-stopperen (tauet som lar seilet ut), legg det venstre «Main furling»-tauet på vinsjen (tre slag, selvtailer) og hold knappen inne til storseilet er inne."
       }
     },
@@ -783,7 +783,7 @@
     "summary": "Seil i den svake middagsvinden og rull inn seilene når maestralen tar seg opp, før den blir sterk.",
     "see": "En sommerdag, kl. 12:20: omtrent 12 knop fra nordvest og fulle seil på halvvind (vinden fra siden). På Adriaterhavet om sommeren blir vinden sterkere hver ettermiddag.",
     "happening": "Maestralen er en sjøbris: landet blir varmere enn sjøen, og luft fra havet strømmer inn under den varme luften som stiger over land. Den kommer opp seint på formiddagen, er sterkest rundt klokken to og dør ut ved solnedgang. I dag når den 20 knop.",
-    "action": "Følg med på vindhastigheten. Når den når 15 knop, rull inn fokken til omtrent 40 % (fire skjøtet først), og rull så inn storseilet til omtrent 60 %. Seil videre til halv to.",
+    "action": "Følg med på vindhastigheten. Når den når 15 knop, rull inn fokken til godt under halvparten (fire skjøtet først), og rull så inn storseilet til litt over halvparten. Seil videre til halv to.",
     "mistake": "Å vente til båten krenger for mye: å rulle inn seil er vanskeligere og tregere i sterk vind. Reduser seil tidlig.",
     "done": "Du reduserte seil før maestralen var på det sterkeste. På Adriaterhavet må du planlegge ettermiddagen: vinden klokken to er sterkere enn klokken tolv.",
     "steps": {
@@ -792,11 +792,11 @@
         "how": "Ingenting å gjøre ennå: tiden går 16 ganger raskere i dette steget. Se på TWS (farten til sann vind) i tallene øverst. Pause virker som vanlig."
       },
       "jib-in": {
-        "goal": "Rull fokken inn til 45 % eller mindre: fire skjøtet først.",
+        "goal": "Rull fokken inn til godt under halvparten: fire skjøtet først.",
         "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 40 %. Med skjøtet stramt ruller ikke fokken."
       },
       "main-in": {
-        "goal": "Rull storseilet inn til mellom 50 og 65 %.",
+        "goal": "Rull storseilet inn til litt over halvparten.",
         "how": "{lines}, sett Fokkeskjøt til omtrent 75 % slik at fokken slutter å slå, og sett så Storseil ut til 60 %."
       },
       "peak": {
@@ -835,11 +835,11 @@
     "done": "Små seil før vinden kom, så båten holdt seg oppreist gjennom kastene. Når en bura er sannsynlig, reduser seil i stillheten før den.",
     "steps": {
       "jib-away": {
-        "goal": "Rull fokken inn til 25 % eller mindre, før buraen kommer.",
+        "goal": "Rull bort fokken før buraen kommer.",
         "how": "{lines}, sett Fokkeskjøt til 100 %, så Fokk ut til 0 %."
       },
       "main-small": {
-        "goal": "Rull storseilet inn til mellom 30 og 55 %.",
+        "goal": "Rull storseilet inn til litt under halvparten.",
         "how": "{lines}, sett Storseil ut til 45 %."
       },
       "three-gusts": {

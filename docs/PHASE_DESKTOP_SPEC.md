@@ -186,29 +186,37 @@ One page at 1440 × 900: the green shows on both sheets; dragging the main sheet
 
 **Independent review: required** (teaching text).
 
+**Files.** Add `src/ui/trimAdvice.ts` (what to do with a sheet, pure), `src/app/goodTrims.ts` (counting, pure), `src/ui/learnedCard.ts` (the offer), `tests/trimAdvice.test.ts`, `scripts/shots-m139.mjs` (group `m119`, with the strip's other checks). Change `src/app/trimZones.ts` (torn sails and higher waves move a zone; `settledKn`), `src/model/trimZone.ts` (`searchSettledKn`, `speedWith`), `src/ui/console.ts` and `src/ui/sailsPanel.ts` (the strip), `src/ui/consoleLines.ts` (the look ahead), `src/app/teaching.ts`, the texts.
+
 ### 8.1 Speed against possible speed
 
-The sails strip shows "5.9 of 8.2 kn" (`trim.speedOf`), from `possibleSpeed`; the second number appears only when the zones do. It speaks of the settled speed: while she speeds up after a pull, the words are "speeding up". From the M138 review: `possibleSpeed` knows nothing of torn sails, and a change of the waves alone starts no new search; both matter from here on, when the number shows.
+The sails strip starts with "5.9 of 8.1 kn" (`trim.speedOf`): her speed now and `possibleKn`, only while the green zones are known. While her speed is clearly below the one she settles at as she is trimmed (0.4 kn, until 0.25 kn) and she gains (0.1 kn in 5 s), it adds "speeding up". A wave or a gust that carries her past the possible speed raises the second number with it. In a narrow window the strip leaves out the sails' names first; then the mode's button beside it shortens ("Easy"), and only then do the speed and the sail that can wait go.
 
 ### 8.2 Advice
 
-The strip says what to do instead of a state: "Mainsail flaps: pull in, W", "Mainsail too tight: ease, S", "Mainsail good". The same for the jib with R and F. The order is the main first, one advice at a time. The word "luffing" stays in Learn and in the "?" text.
+Where a sheet has a green zone the strip says what to do instead of a state: "Mainsail: Flaps, pull in" (W), "Too loose, pull in" (W), "Too tight, ease" (S), "Good"; the same for the jib with R and F. One sheet at a time, the mainsail first: the other one is only named ("Jib: Too tight"). The key shows in Easy only; in Realistic the winch does it. In the no-go zone no sheet helps: "Flaps, turn away from the wind". In so much wind that no setting keeps her under 25° of heel: "Heels too far, ease". While an exercise is open the strip names the states and leaves out the speed: the step says what to do, and some lessons (the gusts, less sail) want the sheet out of the green. Where there is no zone the strip names the state as before, but "Flaps" for luffing: that word stays in Learn, in the "?" text and in the Sails section.
 
 ### 8.3 See it before you do it
 
-Resting the mouse on − or + draws the knob's next place and the speed it leads to, as "→ 7.4 kn", after 300 ms. A finger does not get this.
+Resting the mouse on − or + of a sheet for 300 ms draws a ring where the knob would go and the speed she would settle at, as "→ 7.7 kn", beside the setting. A finger does not get this.
 
 ### 8.4 Lessons
 
-Exercise texts that ask for a percentage name the sail and the sign instead ("Pull the mainsail in until its front edge stops flapping"); the number moves to the step's "How" text. Checks stay as they are. This is data, so it holds on the phone too.
+Exercise goals and briefings that asked for a percentage ask for what one sees instead ("Roll the main in to a little over half"); the number stays in the step's "How" text, where the panel shows the same number. Checks stay as they are. This is data, so it holds on the phone too.
 
 ### 8.5 Fading out
 
-After ten good trims (a sheet brought from outside into the green, and left there for 5 s) a card offers once: "You find the green on your own. Hide it?" Hide or Keep; Settings brings it back.
+After ten good trims (a sheet moved by hand from outside into the green, and left there for 5 s; not while the app shows how) a card offers once on this device, and not during an exercise: "You find the green on your own. Hide it?" Hide or Keep; Settings brings it back. With the green hidden the strip names the states again, apart from the advice to turn away from the wind, which needs no green.
 
 ### 8.6 Tests and done when
 
-Unit tests: the advice for each state and side; the count of good trims; every changed text in four languages. A beginner gets within 2 % of the possible speed on any course without reading a number.
+Unit tests (`tests/trimAdvice.test.ts`): the advice for each state, one at a time, the key; the no-go zone; a torn sail lowers the possible speed; the look ahead; "speeding up"; the count of good trims. Browser: the strip says what to do and follows the drag into the green; the look ahead shows and goes; the offer comes after the tenth good trim and Hide hides the green; nothing is cut off on the foldable. Done when a beginner gets within 2 % of the possible speed on any course without reading a number.
+
+### 8.7 Decided in the M139 PR (recommended; merging accepts it)
+
+1. The advice says "pull in" and "ease": "ease" is the sailor's word the app uses everywhere (M100), and the + button beside it shows what it does.
+2. The look ahead is for the two sheets only: only they have a best range.
+3. "Keep" does not ask again.
 
 ## 9. M140: Wind on the water
 

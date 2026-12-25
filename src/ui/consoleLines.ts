@@ -1,9 +1,10 @@
 import { capsized, type AppState, type Store } from '../app/store';
-import type { TrimZones } from '../app/trimZones';
+import { SAIL_CONTROLS, zoneInput, type TrimZones } from '../app/trimZones';
 import { boat, hasFeature, type BoatData } from '../model/boat';
 import { SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
 import { isOpen, tailSpecs, winchOf } from '../model/realistic';
+import { speedWith, type ZoneSheet } from '../model/trimZone';
 import { barFraction, dragBar } from './barDrag';
 import { el } from './dom';
 import { part, t, type StringKey } from './i18n';
@@ -111,6 +112,9 @@ const KEY_CAPS: Readonly<Record<string, readonly [string, string]>> = {
   ctl_mainsheet: ['W', 'S'],
   ctl_jib_sheet: ['R', 'F'],
 };
+
+/** So long the mouse rests on − or + before the look ahead shows, ms. */
+const REST_MS = 300;
 
 /** A wheel notch moves a row when it is at least this far (CSS px). */
 const WHEEL_MIN_DELTA = 4;
@@ -254,7 +258,7 @@ function createRow(
   const full = part(rope)?.name ?? label;
   const name = el('button', { type: 'button', class: 'console-line-name' }, [full]);
   name.addEventListener('click', () => store.dispatch({ type: 'select', partId: rope }));
-  const value = el('span', { class: 'console-line-value' });
+  const value = el('span');
   const less = rowButton(
     '−',
     caps?.[0],
@@ -271,12 +275,65 @@ function createRow(
   const track = el('span', { class: 'console-line-track' }, [
     el('span', { class: 'console-line-fill' }),
   ]);
+  // A mouse resting on − or + shows where the press leads: the knob's next place and the speed (M139).
+  const ghost = el('span', { class: 'console-line-ghost', hidden: '' });
+  const ahead = el('span', { class: 'console-line-ahead' });
+  let resting: 1 | -1 | null = null;
+  let aheadFor = '';
+  const lookAhead = (state: AppState) => {
+    const next =
+      resting === null
+        ? null
+        : snapControl(id, state.controls[id] + resting * state.settings.step, state.settings.step);
+    const input =
+      next === null || next === state.controls[id] || (zones?.now().possibleKn ?? null) === null
+        ? null
+        : zoneInput(state);
+    ghost.hidden = input === null;
+    if (next === null || input === null) {
+      setText(ahead, '');
+      aheadFor = '';
+      return;
+    }
+    // Worked out again for another setting of any rope, wind or course, not for every wave.
+    const key = [
+      next,
+      Math.round(input.twsKn),
+      Math.round(input.windDirDeg - input.headingDeg),
+      ...SAIL_CONTROLS.map((rope) => Math.round(input.controls[rope])),
+    ];
+    if (key.join() === aheadFor) return;
+    aheadFor = key.join();
+    ghost.style.setProperty('--at', barFraction(id, next).toFixed(3));
+    setText(ahead, t('trim.ahead', { kn: speedWith(input, id as ZoneSheet, next).toFixed(1) }));
+  };
+  if (id === 'ctl_mainsheet' || id === 'ctl_jib_sheet') {
+    for (const [button, direction] of [
+      [less, -1],
+      [more, 1],
+    ] as const) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        timer = setTimeout(() => {
+          resting = direction;
+          lookAhead(store.getState());
+        }, REST_MS);
+      });
+      button.addEventListener('pointerleave', () => {
+        clearTimeout(timer);
+        resting = null;
+        lookAhead(store.getState());
+      });
+    }
+  }
   // The green zone of a sheet (M138), behind the bar, and the same in words.
   const zone = createZoneMark(zones, id);
   const zoneWords = el('span', { class: 'visually-hidden' });
   const bar = el('span', { class: 'console-line-bar', 'aria-hidden': 'true' }, [
     zone.element,
     track,
+    ghost,
     el('span', { class: 'console-line-knob' }),
   ]);
   const element = el(
@@ -290,7 +347,7 @@ function createRow(
     [
       ropeTick(rope),
       name,
-      value,
+      el('span', { class: 'console-line-value' }, [value, ahead]),
       el('span', { class: 'console-line-steps' }, [less, more]),
       bar,
       zoneWords,
@@ -322,6 +379,7 @@ function createRow(
     bar.style.setProperty('--at', barFraction(id, now).toFixed(3));
     const green = zone.refresh(element, now);
     setText(zoneWords, green ? zoneText(green) : '');
+    if (resting !== null) lookAhead(state);
     const selected = entryFor(state.selection)?.key === entry.key;
     element.classList.toggle('is-selected', selected);
     name.setAttribute('aria-pressed', String(selected));

@@ -1392,3 +1392,9 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Keys: in the same window click the sea, then press Space (stops and goes on), 1 to 7 (the views), M (the map and back), T (she turns her bow through the wind) and H (the list of all keys).
 - [ ] Loading: open the preview in a new window: a small yacht rocks until the app is there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/
 - [ ] A large monitor: make the window as large as you can: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ms=22&js=30&wd=60&ws=14 — from about 1700 pixels wide all text and buttons are larger, and no name is cut off.
+
+#### M138: Green zones
+
+- [ ] A green stretch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind — the bar of the Mainsheet has a green stretch near the left. Drag into it: she goes faster and the sail stops flapping.
+- [ ] It moves: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=110&ws=14&hdg=0&ap=wind — with the wind from the side and behind, the green lies further to the right.
+- [ ] Realistic has none until you switch it on in Settings, "Show the best range": https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&ms=60&wd=60&ws=14

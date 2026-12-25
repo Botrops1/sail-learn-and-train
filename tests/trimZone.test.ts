@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { forgetTeaching, setTeaching, teachingOn } from '../src/app/teaching';
-import { createTrimZones, NO_ZONES, zoneInput, zonesMoved } from '../src/app/trimZones';
+import {
+  createTrimZones,
+  inZone,
+  NO_ZONES,
+  zoneInput,
+  zoneOf,
+  zonesMoved,
+} from '../src/app/trimZones';
 import type { AppState } from '../src/app/store';
 import { parseUrlState } from '../src/app/urlState';
 import { DINGHY, HANSE_508, useBoat, type BoatData } from '../src/model/boat';
@@ -16,7 +23,6 @@ import {
   type ZoneInput,
   type ZoneSheet,
 } from '../src/model/trimZone';
-import { inZone, zoneOf } from '../src/ui/zoneMark';
 import { best, trimmed } from './motionHelpers';
 
 const input = (tws: number, twa: number, main: number, jib: number): ZoneInput => ({
@@ -246,7 +252,7 @@ describe('M138: when the zones are worked out', () => {
     }
     expect(frames).toBeGreaterThan(100);
     expect(frames).toBeLessThan(1000);
-    expect(changes).toBe(3);
+    expect(changes).toBe(4);
     const done = zones.now();
     for (let i = 0; i < 50; i += 1) zones.frame(state, 5000 + i * 16, true);
     expect(zones.now()).toBe(done);
@@ -266,6 +272,18 @@ describe('M138: when the zones are worked out', () => {
     const slow = ms;
     zones.frame(state, 61000, true);
     expect(ms - slow).toBeLessThan(6);
+  });
+
+  it('a slice ends before its limit when one more step would run over it', () => {
+    const state = parseUrlState(LINK);
+    // Every step takes 0.75 ms: two fit into 2 ms, a third would end at 2.25 ms.
+    let ms = 0;
+    const zones = createTrimZones(() => (ms += 0.75));
+    zones.frame(state, 1000, true);
+    const before = ms;
+    zones.frame(state, 1200, true);
+    // One reading of the clock at the start, one after each step.
+    expect((ms - before) / 0.75 - 1).toBe(2);
   });
 });
 

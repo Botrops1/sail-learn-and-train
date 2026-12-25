@@ -48,7 +48,7 @@
     "mistake": "Trimming hard, or waiting with the wheel in the middle: she stays head to wind.",
     "done": "She is sailing again. Going backwards the rudder turns the bow the other way: hold the wheel over and be patient.",
     "steps": {
-      "ease-sheets": {"goal": "Ease both sheets to 40 % or more.", "how": "{lines}, set Mainsheet and Jib sheet to about 60 %."},
+      "ease-sheets": {"goal": "Ease both sheets about halfway or more.", "how": "{lines}, set Mainsheet and Jib sheet to about 60 %."},
       "wheel-over": {"goal": "Put the wheel hard over and wait until the wind is 35° or more on the bow.", "how": "{steering}, set Wheel to +30° and keep it there. She drifts backwards and the bow slowly falls away from the wind. This takes about a minute."},
       "sail-away": {"goal": "Centre the wheel, trim and sail away at 3 knots or more.", "how": "{steering}, set Wheel to 0°. {lines}, set Mainsheet to about 12 % and Jib sheet to about 30 %. Both sails should read Good."}
     },
@@ -104,7 +104,7 @@
     "summary": "Keep her upright through three gusts by easing the main.",
     "see": "You are on a close reach in 15 knots of wind with gusts. A gust shows on the water as a darker patch coming towards you.",
     "happening": "In a gust the wind is stronger for a few seconds: the sails push harder, she heels more and wants to turn into the wind (weather helm). Easing the main spills the extra wind.",
-    "action": "When a gust hits, ease the mainsheet by about 20 %; when it has passed, trim again.",
+    "action": "When a gust hits, ease the mainsheet until she stands up again; when it has passed, trim again.",
     "mistake": "Holding the mainsheet tight in a gust: she heels past 25°, slows down and can turn into the wind by herself (a round-up).",
     "done": "Easing the main in a gust keeps her upright and steering. The dark patch on the water warns you a few seconds before it arrives.",
     "steps": {
@@ -156,12 +156,12 @@
     "summary": "In 22 knots, roll in part of the jib and the main until she sails upright.",
     "see": "22 knots of wind on a close reach. The main is eased until it flaps, to keep her upright; she heels about 20°.",
     "happening": "With full sails she heels too much in this wind. On this boat both sails roll up (the jib round the forestay, the main into the mast), so making them smaller takes a minute and nobody has to go on deck.",
-    "action": "Ease the jib sheet and roll the jib in to about 40 %; roll the main in to about 60 %; then trim the main until it works.",
+    "action": "Ease the jib sheet and roll the jib in to well under half; roll the main in to a little over half; then trim the main until it works.",
     "mistake": "Pulling the jib in with its sheet still tight: the jib will not roll. And sails left flapping in strong wind wear out quickly.",
     "done": "Smaller sails, less heel, and she sails almost as fast. Roll in early, before the wind gets up.",
     "steps": {
-      "jib-in": { "goal": "Roll the jib in to 45 % or less: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling." },
-      "main-in": { "goal": "Roll the main in to between 50 and 65 %.", "how": "{lines}, set Mainsail out to 60 %." },
+      "jib-in": { "goal": "Roll the jib in to well under half: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling." },
+      "main-in": { "goal": "Roll the main in to a little over half.", "how": "{lines}, set Mainsail out to 60 %." },
       "settle": { "goal": "Trim the main until it reads Good, with less than 20° of heel.", "how": "{lines}, set Mainsheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %." }
     },
     "mistakes": {
@@ -180,7 +180,7 @@
     "done": "The sails are set and the engine is off. The main comes out head to wind; then bear away and set the jib.",
     "steps": {
       "head-to-wind": { "goal": "Motor slowly with the bow into the wind (within 20°).", "how": "The engine runs slow ahead and the autopilot holds the heading. Nothing to do yet: watch the wind angle on the strip." },
-      "main-out": { "goal": "Roll the main out (90 % or more) while the bow points into the wind.", "how": "Go to the starboard station. Open the left “Main furling” clutch (the line that rolls the sail in) so it can run out. Put the right “Main furling” line on the winch: three turns, into the self-tailer, then hold the winch button. Let go when the main is out." },
+      "main-out": { "goal": "Roll the main all the way out while the bow points into the wind.", "how": "Go to the starboard station. Open the left “Main furling” clutch (the line that rolls the sail in) so it can run out. Put the right “Main furling” line on the winch: three turns, into the self-tailer, then hold the winch button. Let go when the main is out." },
       "bear-away": { "goal": "Turn to a close reach (50–75° from the wind) with the main reading Good.", "how": "Close the left “Main furling” clutch and take the line off the winch. {steering}, set the autopilot to Wind and tap −10 six times (10° to port each). The mainsheet at 30 % is about right." },
       "jib-out": { "goal": "Roll the jib out and sheet it to Good.", "how": "At the port station, open the JIB ROLL clutch. At the starboard station, put the Genoa sheet on the winch (three turns, self-tailer) and hold the button: the jib unrolls as the sheet comes in. Let go when the jib reads Good. Close JIB ROLL when the jib has stopped moving." },
       "engine-off": { "goal": "Stop the engine and sail at 4 knots or more.", "how": "{engine}, put the engine lever in neutral, then tap Stop." }
@@ -202,9 +202,9 @@
     "done": "Both sails are rolled up and you are motoring. Jib first, then the main head to wind.",
     "steps": {
       "engine-on": { "goal": "Start the engine and leave it in neutral.", "how": "{engine}, tap Start. Leave the lever in the middle (neutral)." },
-      "jib-in": { "goal": "Roll the jib in completely (5 % or less).", "how": "At the starboard station, open the Genoa sheet clutch so the sheet can run. At the port station, put JIB ROLL on the winch (three turns, self-tailer) and hold the button until the jib is rolled up." },
+      "jib-in": { "goal": "Roll the jib in completely.", "how": "At the starboard station, open the Genoa sheet clutch so the sheet can run. At the port station, put JIB ROLL on the winch (three turns, self-tailer) and hold the button until the jib is rolled up." },
       "head-to-wind": { "goal": "Motor slow ahead and turn the bow into the wind (within 20°).", "how": "{engine}, put the engine lever slow ahead (about 30 %). {steering}, set the autopilot to Heading and tap +10 six times (10° to starboard each)." },
-      "main-in": { "goal": "Roll the main into the mast (5 % or less) with the bow into the wind.", "how": "Take JIB ROLL off the port winch and open the Main outhaul clutch there. At the starboard station, open the right “Main furling” clutch (the line that rolls the sail out), put the left “Main furling” line on the winch (three turns, self-tailer) and hold the button until the main is in." }
+      "main-in": { "goal": "Roll the main completely into the mast with the bow into the wind.", "how": "Take JIB ROLL off the port winch and open the Main outhaul clutch there. At the starboard station, open the right “Main furling” clutch (the line that rolls the sail out), put the left “Main furling” line on the winch (three turns, self-tailer) and hold the button until the main is in." }
     },
     "mistakes": {
       "main-off-wind": { "name": "rolling the main in off the wind", "what": "The main was rolled in with the wind on the side.", "why": "With the bow 35° or more off the wind the sail is loaded while it rolls, which strains the furling gear and can crease the sail inside the mast.", "fix": "Stop winching, turn back into the wind (within 20°), then roll it in the rest of the way." },
@@ -528,13 +528,13 @@
     "summary": "Sail in the light midday wind and roll the sails in as the maestral builds, before it gets strong.",
     "see": "A summer day, 12:20: about 12 knots from the north-west and full sails on a beam reach (the wind from the side). On the Adriatic in summer the wind gets stronger every afternoon.",
     "happening": "The maestral is a sea breeze: the land warms up faster than the sea, and air from the sea flows in under the warm air rising over the land. It comes up in the late morning, is strongest around two o'clock and dies by sunset. Today it reaches 20 knots.",
-    "action": "Watch the wind speed. When it reaches 15 knots, roll the jib in to about 40 % (ease its sheet first), then roll the main in to about 60 %. Sail on until half past one.",
+    "action": "Watch the wind speed. When it reaches 15 knots, roll the jib in to well under half (ease its sheet first), then roll the main in to a little over half. Sail on until half past one.",
     "mistake": "Waiting until she heels too far: rolling sails in is harder and slower in a strong wind. Reduce sail early.",
     "done": "You reduced sail before the maestral was at its strongest. On the Adriatic, plan the afternoon: the wind at two is stronger than at noon.",
     "steps": {
       "wait": { "goal": "Sail on until the wind reaches 15 knots.", "how": "Nothing to do yet: time runs 16 times faster in this step. Watch TWS (the true wind speed) in the numbers at the top. Pause works as usual." },
-      "jib-in": { "goal": "Roll the jib in to 45 % or less: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. With the sheet tight the jib does not roll." },
-      "main-in": { "goal": "Roll the main in to between 50 and 65 %.", "how": "{lines}, set Jib sheet to about 75 % so the jib stops flapping, then set Mainsail out to 60 %." },
+      "jib-in": { "goal": "Roll the jib in to well under half: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. With the sheet tight the jib does not roll." },
+      "main-in": { "goal": "Roll the main in to a little over half.", "how": "{lines}, set Jib sheet to about 75 % so the jib stops flapping, then set Mainsail out to 60 %." },
       "peak": { "goal": "Sail on until 13:30 with less than 22° of heel.", "how": "Time runs 16 times faster again. Set Mainsheet to about 40 %. If she heels too far in a gust, ease the mainsheet." }
     },
     "mistakes": {
@@ -553,11 +553,11 @@
     "done": "Small sails before the wind came, so she stayed upright through the gusts. When a bura is likely, reduce sail in the calm before it.",
     "steps": {
       "jib-away": {
-        "goal": "Roll the jib in to 25 % or less, before the bura arrives.",
+        "goal": "Roll the jib away, before the bura arrives.",
         "how": "{lines}, set Jib sheet to 100 %, then Jib out to 0 %."
       },
       "main-small": {
-        "goal": "Roll the main in to between 30 and 55 %.",
+        "goal": "Roll the main in to a little under half.",
         "how": "{lines}, set Mainsail out to 45 %."
       },
       "three-gusts": {

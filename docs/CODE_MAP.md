@@ -51,8 +51,9 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `urlSync.ts` | Debounced address-bar updates; Back loads the link (or reloads for another language or boat); `openScene` for Learn's "Show me". |
 | `buildChannel.ts` | The build channel (`release`, `next`, `preview`) and version, the About line and the visitor counter's HTML (release only). Imported by `vite.config.ts`, so it imports nothing from the rest of `src/`. |
 | `exerciseReturn.ts` | What was showing before the exercises: its link (kept for the tab, across a page load) and, in the same waters, the state itself. |
-| `teaching.ts` | The switches of the teaching pictures (the green zones), one for Easy and one for Realistic, kept on the device. |
-| `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel. |
+| `teaching.ts` | The switches of the teaching pictures (the green zones), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
+| `goodTrims.ts` | Counts the sheets a learner brings into the green by hand, for the offer to hide it (pure). |
+| `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel, with the possible speed and the one she settles at. |
 | `buildInfo.ts` | Commit hash, date, channel and version for Settings → About and the debug overlay; `REPO_URL`, `ISSUES_URL`. |
 | `setupFile.ts` | The setup file, pure: `makeSetupFile`, `readSetupFile` (checks it), `setupFileName`, `DeviceSettings`. Holds the link and what this device remembers, never the alert history or damage. |
 
@@ -220,6 +221,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel (a line's short name where the whole one has no room), tabs on a narrow console, and in Realistic the station card or the read-only list with a walk button. |
 | `exerciseBack.ts` | The menu's last button during the exercises: back to Trogir or to sailing; asks once during a run. |
 | `barDrag.ts` | Dragging a bar of a line block: the value under the pointer in steps of 1 % (pure) and the mouse, pen and finger handling. |
+| `trimAdvice.ts` | What to do with a sheet beside its green zone (flaps, too loose, too tight, good, too close to the wind), and whether she still speeds up (pure). |
+| `learnedCard.ts` | The one-time offer to hide the green after ten good trims. |
 | `zoneMark.ts` | The green stretch on a sheet's bar or card row, and its words for a screen reader. |
 | `helpPopup.ts` | A small "?" button that opens a closable popup (X, Escape or a tap outside) with explaining text, so the text takes no room until asked for. |
 | `stationCard.ts`, `stationSay.ts` | The console's station card in Realistic: a row with a clutch switch per line, and the winch with its turns, self-tailer and hold buttons. `stationSay.ts` (pure) picks its one line of text, the rows and the short names. |

@@ -6624,8 +6624,25 @@ html[data-layout='console'][data-console='narrow'] .console[data-boat='dinghy'] 
   padding: 0 4px;
 }
 
-.console-block.console-sails[data-compact='true'] .sails-name {
+.console-block.console-sails[data-compact] .sails-name,
+.console-block.console-sails:is([data-compact='speed'], [data-compact='waiting']) .sails-speed,
+.console-block.console-sails[data-compact='waiting'] .sails-item[data-waits='true'] {
   display: none;
+}
+
+/* Her speed of the speed she could make (M139). */
+.sails-speed:not([hidden]) {
+  flex: none;
+  padding: 0 10px 0 8px;
+  border-right: 1px solid var(--console-edge);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sails-item .key-cap {
+  flex: none;
 }
 
 .sails-item,
@@ -7019,7 +7036,7 @@ html[data-console='wide'][data-console-size='real']
   display: none;
 }
 
-html[data-layout='console'] .key-cap {
+html[data-layout='console'] .key-cap:not([hidden]) {
   display: inline-block;
   min-width: 18px;
   padding: 0 4px;
@@ -7975,6 +7992,37 @@ html[data-layout='stacked'] .console-only {
   background: var(--console-text);
   box-shadow: 0 0 0 1px rgb(10 24 38 / 0.7);
   pointer-events: none;
+}
+
+/* Where the knob goes with one press of the button the mouse rests on (M139). */
+.console-line-ghost:not([hidden]) {
+  position: absolute;
+  bottom: 2px;
+  left: calc(7px + var(--at, 0) * (100% - 14px));
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border: 2px solid var(--console-text);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.console-line-ahead:not(:empty) {
+  margin-left: 6px;
+  color: var(--console-text);
+  white-space: nowrap;
+}
+
+/* A narrow block has room for one of the two: where the press leads. */
+html[data-console='narrow']
+  .console-line-value:has(.console-line-ahead:not(:empty))
+  > :first-child {
+  display: none;
+}
+
+html[data-console='narrow'] .console-line-ahead:not(:empty) {
+  margin-left: 0;
 }
 
 .console-line-bar:hover .console-line-knob,
@@ -10890,4 +10938,39 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
     overflow: hidden;
     break-inside: avoid;
   }
+}
+
+/* "You find the green on your own. Hide it?" (M139): once, over the sails strip. */
+.learned-card:not([hidden]) {
+  position: absolute;
+  bottom: calc(var(--view-bottom-inset, 0px) + 64px);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--console-edge);
+  border-radius: 12px;
+  background: rgb(18 36 54 / 0.95);
+  color: var(--console-text);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+
+.learned-card button {
+  min-height: var(--touch);
+  padding: 4px 14px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  background: rgb(38 66 92);
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.learned-card button:hover {
+  background: rgb(50 84 114);
 }

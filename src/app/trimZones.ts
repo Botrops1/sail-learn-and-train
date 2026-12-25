@@ -5,14 +5,17 @@
  */
 import { wrap180 } from '../model/angles';
 import { boatHasControl, isDinghy } from '../model/boat';
+import type { ControlId } from '../model/controls';
 import { engineThrustN } from '../model/engine';
 import {
   searchPossibleKn,
+  searchSettledKn,
   searchZone,
   type TrimZone,
   type ZoneInput,
   type ZoneSheet,
 } from '../model/trimZone';
+import { isTorn } from '../model/trim';
 import { waveTrains } from '../model/waves';
 import { capsized, type AppState } from './store';
 
@@ -20,6 +23,8 @@ import { capsized, type AppState } from './store';
 const WIND_CHANGE_KN = 1;
 const TURN_DEG = 3;
 const ROPE_PCT = 2;
+/** And this much higher or lower waves, as a share. */
+const WAVES_SHARE = 0.1;
 /** At most five searches a second. */
 const SEARCH_GAP_MS = 200;
 /**
@@ -37,8 +42,27 @@ export interface Zones {
   ctl_jib_sheet: TrimZone | null;
   /** The speed with both sheets at their best, kn. */
   possibleKn: number | null;
+  /** The speed she settles at as she is trimmed now, kn. */
+  settledKn: number | null;
 }
-export const NO_ZONES: Zones = { ctl_mainsheet: null, ctl_jib_sheet: null, possibleKn: null };
+export const NO_ZONES: Zones = {
+  ctl_mainsheet: null,
+  ctl_jib_sheet: null,
+  possibleKn: null,
+  settledKn: null,
+};
+
+/** Pure: the zone of a control: only the two sheets have one, and not where any setting is as good. */
+export function zoneOf(zones: Zones, id: ControlId | null | undefined): TrimZone | null {
+  if (id !== 'ctl_mainsheet' && id !== 'ctl_jib_sheet') return null;
+  const zone = zones[id satisfies ZoneSheet];
+  return zone === null || zone.kind === 'any' ? null : zone;
+}
+
+/** Pure: a setting inside its zone (the ends belong to it). */
+export function inZone(zone: TrimZone | null, value: number): boolean {
+  return zone !== null && value >= zone.from - 0.5 && value <= zone.to + 0.5;
+}
 
 /** Pure: what the search needs, or null while the sails do not decide how fast she goes. */
 export function zoneInput(state: AppState): ZoneInput | null {
@@ -47,6 +71,7 @@ export function zoneInput(state: AppState): ZoneInput | null {
   if (state.lines.lines.length > 0 || state.anchor.phase !== 'stowed') return null;
   if (capsized(state) || Object.keys(state.contact.touching).length > 0) return null;
   const { sit, boardPct, outhaulPct } = state.dinghy;
+  const torn = { main: isTorn(state.sailDamage, 'main'), jib: isTorn(state.sailDamage, 'jib') };
   return {
     controls: state.controls,
     headingDeg: state.boat.headingDeg,
@@ -55,8 +80,14 @@ export function zoneInput(state: AppState): ZoneInput | null {
     gennaker: state.gennaker,
     trains: waveTrains(state.sea),
     ...(isDinghy() ? { dinghy: { sit, boardPct, outhaulPct } } : {}),
+    ...(torn.main || torn.jib
+      ? { damage: { main: torn.main ? 1 : 0, jib: torn.jib ? 1 : 0 } }
+      : {}),
   };
 }
+
+const waveHeight = (input: ZoneInput): number =>
+  (input.trains ?? []).reduce((sum, train) => sum + train.amplitudeM, 0);
 
 /** Pure: `now` differs so much from what the zones were worked out for that they may have moved. */
 export function zonesMoved(then: ZoneInput, now: ZoneInput): boolean {
@@ -64,6 +95,9 @@ export function zonesMoved(then: ZoneInput, now: ZoneInput): boolean {
   const twa = (input: ZoneInput) => wrap180(input.windDirDeg - input.headingDeg);
   if (Math.abs(wrap180(twa(then) - twa(now))) >= TURN_DEG) return true;
   if (then.gennaker !== now.gennaker) return true;
+  if (then.damage?.main !== now.damage?.main || then.damage?.jib !== now.damage?.jib) return true;
+  const [before, after] = [waveHeight(then), waveHeight(now)];
+  if (Math.abs(before - after) > WAVES_SHARE * Math.max(before, after)) return true;
   const { sit, boardPct, outhaulPct } = now.dinghy ?? {};
   if (
     then.dinghy?.sit !== sit ||
@@ -74,7 +108,8 @@ export function zonesMoved(then: ZoneInput, now: ZoneInput): boolean {
   return SAIL_CONTROLS.some((id) => Math.abs(then.controls[id] - now.controls[id]) >= ROPE_PCT);
 }
 
-const SAIL_CONTROLS = [
+/** The ropes that shape the sails. */
+export const SAIL_CONTROLS = [
   'ctl_mainsheet',
   'ctl_jib_sheet',
   'ctl_vang',
@@ -111,6 +146,8 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
     function* zone(sheet: ZoneSheet): Generator<undefined, TrimZone | null, undefined> {
       return boatHasControl(sheet) ? yield* searchZone(input, sheet) : null;
     }
+    const settledKn = yield* searchSettledKn(input);
+    show({ ...zones, settledKn });
     const main = yield* zone('ctl_mainsheet');
     show({ ...zones, ctl_mainsheet: main });
     const jib = yield* zone('ctl_jib_sheet');
@@ -138,10 +175,15 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
         doneFor = input;
         search = work(input);
       }
-      const until = clock() + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
-      do {
+      let before = clock();
+      const until = before + Math.min(LONGEST_SLICE_MS, frameMs * FRAME_SHARE);
+      // At least one step, and no further one that would end too late if it takes as long as the last.
+      for (;;) {
         if (search.next().done) search = null;
-      } while (search !== null && clock() < until);
+        const after = clock();
+        if (search === null || after + (after - before) > until) break;
+        before = after;
+      }
     },
     onChange: (listener) => {
       listeners.add(listener);
