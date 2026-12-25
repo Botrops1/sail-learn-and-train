@@ -62,7 +62,7 @@ const LOOK = {
   fitPx: { left: 64, right: 64, top: 48, bottom: 44 },
   /** The time widget at the top, the zoom buttons at the right and the row at the bottom, px. */
   edgePx: { top: 60, right: 60, bottom: 56 },
-  /** The card (page px): low windows up to this height and from this width; the gap; its narrowest and widest. */
+  /** The card: low windows up to this height and from this width (page px); the gap; its narrowest and widest (drawn px). */
   card: { lowUpTo: 720, lowFrom: 1101, gap: 8, leastPx: 330, mostPx: 464 },
 } as const;
 
@@ -473,10 +473,13 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     card.toggleAttribute('data-low', low);
     const left = host.getBoundingClientRect().left;
     const beside = host.querySelector(low ? '.instrument-strip' : '.console-menu');
-    const from = (beside?.getBoundingClientRect().right ?? left) - left + gap;
-    const to = low ? Infinity : button.getBoundingClientRect().left - left - gap;
-    card.style.left = `${Math.round(from)}px`;
-    card.style.maxWidth = `${Math.round(Math.max(leastPx, Math.min(mostPx, to - from)))}px`;
+    const from = (beside?.getBoundingClientRect().right ?? left) - left;
+    const px = (n: number) => `calc(${n} * var(--px))`;
+    const most = low
+      ? px(mostPx)
+      : `min(${px(mostPx)}, ${Math.round(button.getBoundingClientRect().left - left - from)}px - ${px(2 * gap)})`;
+    card.style.left = `calc(${Math.round(from)}px + ${px(gap)})`;
+    card.style.maxWidth = `max(${px(leastPx)}, ${most})`;
   }
 
   function open(): void {

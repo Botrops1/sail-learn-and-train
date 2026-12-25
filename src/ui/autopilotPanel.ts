@@ -88,6 +88,8 @@ export function createAutopilotPanel(store: Store, { heading = true } = {}): HTM
     class: 'segment autopilot-tack',
     'data-testid': 'autopilot-tack',
     'data-target': 'autopilot:tack',
+    // The key that does the same, drawn by CSS on the console (the word changes with the wind).
+    'data-cap': 'T',
   });
   tack.addEventListener('click', () => store.dispatch({ type: 'autopilot', command: 'tack' }));
 

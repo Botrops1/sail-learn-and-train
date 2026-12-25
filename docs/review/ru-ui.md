@@ -1088,7 +1088,7 @@
 | area.label | Sailing area | Район плавания |
 | area.trogir | Trogir and Split (real map) | Трогир и Сплит (реальная карта) |
 | area.adriatic.desc | Practice waters: a made-up marina and bay, used by every exercise. | Учебная акватория: вымышленные марина и бухта, для всех упражнений. |
-| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. Sailing freely only, no exercises. | Реальный берег, глубины, буи и огни между Трогиром, Сплитом и островами, по открытым картографическим данным. Только свободное плавание, без упражнений. |
+| area.trogir.desc | The real coast, depths, buoys and lights between Trogir, Split and the islands, from open map data. The exercises are held in the practice waters. | Реальный берег, глубины, буи и огни между Трогиром, Сплитом и островами, по открытым картографическим данным. Упражнения проходят в учебной акватории. |
 | area.credits | Map data: {credits}. | Картографические данные: {credits}. |
 | area.notForNavigation | For training only, not for navigation: the depths and marks are approximate. | Только для обучения, не для навигации: глубины и знаки приблизительны. |
 | place.trogir.trogir | Trogir | Трогир |
@@ -1168,6 +1168,10 @@
 | exercise.steps | Steps | Шаги |
 | exercise.start | Do it myself | Сделаю сам |
 | exercise.list | Back to the list | К списку |
+| exercise.awayNote | Exercises are held in the practice waters. “Back to Trogir” in the menu then brings you back to where you are now. | Упражнения проходят в учебной акватории. Кнопка «Назад в Трогир» в меню потом вернёт вас туда, где вы сейчас. |
+| exercise.back.trogir | Back to Trogir | Назад в Трогир |
+| exercise.back.sailing | Back to sailing | Назад к плаванию |
+| exercise.back.sure | Leave the exercise? | Выйти из упражнения? |
 | exercise.stepOf | Step {n} of {total} | Шаг {n} из {total} |
 | exercise.how | How? | Как? |
 | exercise.where.section | in the {name} section | в разделе «{name}» |
@@ -1585,6 +1589,10 @@
 | keys.main | Mainsheet: trim / ease | Грота-шкот: выбрать / потравить |
 | keys.jib | Jib sheet: trim / ease | Стаксель-шкот: выбрать / потравить |
 | keys.autopilot | Autopilot on (holds this course) / off | Автопилот включить (держит этот курс) / выключить |
+| keys.pause | Pause and go on | Пауза и продолжить |
+| keys.tack | Tack or gybe (while the autopilot steers) | Поворот оверштаг или фордевинд (пока рулит автопилот) |
+| keys.views | The views, in the order of the camera menu | Виды, в порядке меню камеры |
+| keys.map | Open the map, and back | Открыть карту и вернуться |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Рычаг двигателя: вперёд / назад, один шаг за нажатие (пока двигатель работает) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Носовое подруливающее влево / вправо (в марине или в бухте) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Кормовое подруливающее влево / вправо (в марине или в бухте) |
@@ -1594,6 +1602,7 @@
 | keys.help | Show or hide this list | Показать или скрыть этот список |
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R и F работают со шкотами в простом режиме. В реалистичном режиме шкоты берут на лебёдках. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Клавиши ничего не делают, пока вы печатаете в поле или пока приложение само проводит упражнение. |
+| keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Пока приложение проходит упражнение за вас, работают только клавиши времени и видов. |
 | settings.keys.label | Keyboard | Клавиатура |
 | settings.keys.hint | Press H or ? at any time to see the keys. | Нажмите H или ?, чтобы в любой момент увидеть клавиши. |
 | settings.keys.button | Show the keys | Показать клавиши |

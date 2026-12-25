@@ -1,8 +1,8 @@
 import { sailingInPlace } from '../app/activity';
 import type { AppMode } from '../app/appMode';
 import type { AppState } from '../app/store';
-import { hasFeature, isDinghy } from '../model/boat';
-import { exerciseDef } from '../model/exercises';
+import { boatId, hasFeature, isDinghy } from '../model/boat';
+import { exerciseDef, exercisesForBoat } from '../model/exercises';
 import type { StringKey } from './i18n';
 import type { Viewport } from './layout';
 import type { PanelTab } from './panelTabs';
@@ -303,8 +303,13 @@ export function sectionAvailable(
       return isDinghy();
     case 'helm':
       return state.settings.ropesMode === 'realistic' && hasFeature('winches');
+    // M137: on the console the list is always one click away, whatever the learner is doing and in
+    // whichever waters (PHASE_DESKTOP_SPEC 6.2). A phone shows it in Exercise mode only.
     case 'exercises':
-      return state.appMode === 'exercise';
+      return (
+        state.appMode === 'exercise' ||
+        (layout === 'console' && exercisesForBoat(boatId).length > 0)
+      );
     // M130: a goal is for sailing freely (PHASE_GOAL_SPEC 6.5).
     case 'goal':
       return !isDinghy() && (state.appMode === 'easy' || state.appMode === 'realistic');

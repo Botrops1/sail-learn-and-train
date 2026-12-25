@@ -51,15 +51,18 @@ import { mpsToKn } from '../model/angles';
 import { boat, boatId, hasFeature, isDinghy } from '../model/boat';
 import { startPlaceKey } from './areaStore';
 import { isTimeLapseScale } from '../model/timeScale';
-import { WATCH_AFTER_RELOAD, createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
+import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
+import { createExerciseBack } from '../ui/exerciseBack';
+import { WATCH_AFTER_RELOAD, playForLearner } from '../ui/exercisePanel';
 import { createInstrumentStrip } from '../ui/instrumentStrip';
 import { createWindIndicator } from '../ui/windIndicator';
 import { defaultDetail } from '../model/settings';
 import { createStore, MAX_STEP_S } from './store';
 import { DEMO_MAX_SCALE, DEMO_PART_S, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
+import { watchForExercises } from './exerciseReturn';
 import { parseUrlState } from './urlState';
 import { startUrlSync } from './urlSync';
 
@@ -83,6 +86,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   document.title = t('app.title');
   const store = createStore(initial);
   startUrlSync(store);
+  watchForExercises(store);
 
   removeOldDeviceKeys();
   const layout = createLayout(host);
@@ -94,7 +98,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The settings and the mode picker are built once (M52): a phone shows them in the Settings and
   // Mode tabs, elsewhere the cards of the gear and the mode chip hold them (`panel.ts` moves them).
   // `welcome` is assigned further down, once the panel and the 3D view exist (as `reframe` is).
-  let welcome: { open(): void; startWatch(): void } | undefined = undefined;
+  let welcome: { open(): void } | undefined = undefined;
   const keyHelp = createKeyHelp();
   const settingsContent = createSettingsContent(
     store,
@@ -199,6 +203,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     }),
   );
   late.menu = menu;
+  menu.addButton(createExerciseBack(store, menu.close));
   createConsoleFrame(layout.view, layout);
   const conditionsWidget = createConditionsWidget(store, menu);
   // M158: the rope map stands where the drawer does, so one closes the other.
@@ -270,7 +275,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const bubble = createCaptainBubble(layout.view, store, consoleView);
   // The bird's-eye map (M7) takes the 3D view's place while the camera is on Map. It needs no
   // WebGL, but without the camera chip there is no way back, so it comes with the 3D view.
-  const map = scene ? createMapView(layout.view, store) : undefined;
+  const map = scene ? createMapView(layout.view, store, layout) : undefined;
   if (map) late.map = map;
   // The mini-map (M28) sits over the 3D view while Sailing; it needs the 3D view and the sheet.
   const miniMap: MiniMap | undefined = scene
@@ -297,7 +302,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   top.append(topRight);
   // The time widget joins the wrapper: on the console the wrapper stands centred at the top with
   // Attention beside or under it (owner, PR #311).
-  createTimeBar(topRight, layout.view, store, layout);
+  const timeBar = createTimeBar(topRight, layout.view, store, layout);
   // M116: the capsize card sits above the step card.
   createCapsizeCard(top, store);
   createStepCard(top, store, layout, () => panel.showSection('exercises'));
@@ -306,7 +311,17 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const demo = createExerciseDemo(store);
   createExerciseBar(layout.view, store, layout, sheet, panel, () => reframe(), demo);
   // After the step bar, so its key listener runs first and keeps ← → and the number keys in a run.
-  createKeyboard(store, keyHelp, () => consoleView.setShown(!consoleView.shown()));
+  createKeyboard(store, keyHelp, {
+    toggleConsole: () => consoleView.setShown(!consoleView.shown()),
+    pressPause: timeBar.press,
+    toggleMap: map
+      ? () => {
+          const onMap = store.getState().camera.preset === 'map';
+          const preset = onMap ? (map.before() ?? 'side-port') : 'map';
+          store.dispatch({ type: 'setCameraPreset', preset });
+        }
+      : null,
+  });
   // CSS hides what would load a scene (and end the run) while an exercise exists.
   const markExercise = () => {
     document.documentElement.toggleAttribute('data-exercise', store.getState().exercise !== null);
@@ -473,9 +488,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     panel.showSection('learn'),
   );
   if (shouldWelcome(firstSearch, welcomeSeen())) welcome.open();
-  // The welcome's Watch, chosen in the real area, reloaded into the practice waters: watch there.
-  else if (reopenId === WATCH_AFTER_RELOAD && scene !== undefined && !isRealArea())
-    welcome.startWatch();
+  // Watch, chosen in the real area, moved the boat to the practice waters: play the exercise there.
+  else if (
+    reopenId === WATCH_AFTER_RELOAD &&
+    scene !== undefined &&
+    store.getState().exercise?.status === 'setup'
+  ) {
+    playForLearner(store);
+    if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
+  }
 
   let frames = 0;
   let windowStart = performance.now();

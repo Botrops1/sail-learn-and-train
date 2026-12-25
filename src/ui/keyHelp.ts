@@ -13,26 +13,40 @@ export interface KeyHelp {
 
 /** The key caps (never translated) and what they do, one row each. */
 const ROWS: readonly (readonly [readonly string[], StringKey])[] = [
+  [['Space'], 'keys.pause'],
   [['←', '→'], 'keys.steer'],
   [['W', 'S'], 'keys.main'],
   [['R', 'F'], 'keys.jib'],
   [['P'], 'keys.autopilot'],
+  [['T'], 'keys.tack'],
   [['↑', '↓'], 'keys.engine'],
   [['A', 'D'], 'keys.bowThruster'],
   [['J', 'L'], 'keys.sternThruster'],
   [['1–4', 'Space', 'Enter'], 'keys.bar'],
   [['Enter'], 'keys.showMe'],
+  [['1–7'], 'keys.views'],
+  [['M'], 'keys.map'],
   [['C'], 'keys.console'],
   [['H', '?'], 'keys.help'],
 ];
+
+/** The keys that work on the console only (PHASE_DESKTOP_SPEC 6.6). */
+const CONSOLE_KEYS: ReadonlySet<StringKey> = new Set<StringKey>([
+  'keys.pause',
+  'keys.tack',
+  'keys.showMe',
+  'keys.views',
+  'keys.map',
+  'keys.console',
+]);
 
 /** Whether the boat in use has what a key works (M113: the dinghy has no jib, autopilot or thrusters). */
 function keyApplies(text: StringKey, onConsole: boolean): boolean {
   // M123: the step bar is the phone's; on the console Enter presses the step card's Show me.
   if (text === 'keys.bar') return !onConsole;
-  if (text === 'keys.showMe' || text === 'keys.console') return onConsole;
+  if (CONSOLE_KEYS.has(text) && !onConsole) return false;
   if (text === 'keys.jib') return hasFeature('jib');
-  if (text === 'keys.autopilot') return hasFeature('autopilot');
+  if (text === 'keys.autopilot' || text === 'keys.tack') return hasFeature('autopilot');
   if (text === 'keys.engine') return hasFeature('engine');
   if (text === 'keys.bowThruster' || text === 'keys.sternThruster') {
     return boat.hull.thrusters.length > 0;
@@ -97,7 +111,7 @@ export function createKeyHelp(): KeyHelp {
         el('h2', { class: 'welcome-title', id: 'key-help-title' }, [t('keys.title')]),
         list,
         el('p', { class: 'hint' }, [t('keys.noteRopes')]),
-        el('p', { class: 'hint' }, [t('keys.noteOff')]),
+        el('p', { class: 'hint' }, [t(onConsole ? 'keys.noteDemo' : 'keys.noteOff')]),
         closeButton,
       ],
     );

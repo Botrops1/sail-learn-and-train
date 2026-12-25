@@ -7,6 +7,8 @@ export interface ChipMenuItem {
   content: (string | HTMLElement)[];
   /** A tooltip with a line of help for this item (M115: the Sailor view). */
   title?: string;
+  /** The key that chooses it, shown at the item's right end on the console. */
+  cap?: string;
 }
 
 export interface ChipMenuOptions {
@@ -96,6 +98,7 @@ export function createChipMenu(
         'data-testid': item.testId,
         'data-item': item.id,
         ...(item.title ? { title: item.title } : {}),
+        ...(item.cap ? { 'data-cap': item.cap } : {}),
       },
       item.content,
     );

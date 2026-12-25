@@ -294,11 +294,11 @@ describe('M55: the Status section (13.4)', () => {
 });
 
 describe('Exercises mode (M66)', () => {
-  it('the exercises section is available only in the exercise mode', () => {
+  it('the exercises section is available only in the exercise mode on a phone', () => {
     const easy = initialState();
-    expect(sectionAvailable('exercises', easy)).toBe(false);
+    expect(sectionAvailable('exercises', easy, 'stacked')).toBe(false);
     const exercise = reduce(easy, { type: 'setAppMode', mode: 'exercise' });
-    expect(sectionAvailable('exercises', exercise)).toBe(true);
+    expect(sectionAvailable('exercises', exercise, 'stacked')).toBe(true);
     expect(exercise.settings.ropesMode).toBe('easy');
     expect(exercise.exercise).toBeNull();
   });
