@@ -342,6 +342,7 @@ function createRow(
       'data-testid': testid,
       'data-control': id,
       'data-target': `control:${id}`,
+      'data-rope-line': rope,
     },
     [
       ropeTick(rope),
@@ -414,12 +415,15 @@ function createAwayRow(entry: PanelEntry, side: Side) {
   const name = el('span', { class: 'console-away-name' }, [text]);
   const held = el('span', { class: 'console-away-held' });
   const value = el('span', { class: 'console-away-value' });
-  const element = el('div', { class: 'console-away-row', 'data-control': id }, [
-    ropeTick(ropeOnSide(entry, side)),
-    name,
-    held,
-    value,
-  ]);
+  const element = el(
+    'div',
+    {
+      class: 'console-away-row',
+      'data-control': id,
+      'data-rope-line': ropeOnSide(entry, side),
+    },
+    [ropeTick(ropeOnSide(entry, side)), name, held, value],
+  );
   return {
     element,
     refresh: (state: AppState) => {
