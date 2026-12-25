@@ -593,6 +593,10 @@ async function openPage(
     page.realWaitForTimeout = page.waitForTimeout.bind(page);
     page.waitForTimeout = (ms) => runTestClock(page, ms);
   }
+  // A picture of the high detail can take longer than Playwright's 30 s on a slow GitHub machine. A
+  // ceiling, not a pause: it returns as soon as the picture is there.
+  const takeScreenshot = page.screenshot.bind(page);
+  page.screenshot = (options) => takeScreenshot({ timeout: 120_000, ...options });
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning') {
       problems.push(`${label}: console ${message.type()}: ${message.text()}`);
