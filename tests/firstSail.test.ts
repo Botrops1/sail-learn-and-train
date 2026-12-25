@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { firstSailPilot } from '../src/app/exercisePilots';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { exerciseStartLink, parseUrlState } from '../src/app/urlState';
+import { roseShown } from '../src/app/windRose';
 import { mpsToKn } from '../src/model/angles';
 import { asternAngleDeg } from '../src/render3d/cameraPresets';
 import { SCENE } from '../src/render3d/sceneConfig';
@@ -125,6 +126,12 @@ describe('M161 time stops between the steps, and two steps start afresh', () => 
 });
 
 describe('M161 the view from behind', () => {
+  it('keeps the sailing words of the wind ring off the water', () => {
+    const s = atStep(1);
+    expect(roseShown(s)).toBe(false);
+    expect(roseShown({ ...s, exercise: null })).toBe(true);
+  });
+
   const max = SCENE.camera.asternView.targetMaxDeg;
 
   it('stands a little to the wind’s side of dead astern', () => {

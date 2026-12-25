@@ -246,6 +246,7 @@ The first exercise of the list, in the practice waters: 12 kn of wind, flat wate
 - `stopsBetween`: time stops after every step, whatever the option, and the card shows the next step's *how* as well, in *Watch it* too. The setup card then offers no "pause after each step". On the computer the other lines of a lit block are dimmed too.
 - `fromBehind`: opened from the list or the welcome it uses the free view, which then starts behind the boat, a little to the wind's side so that the sail does not hide the buoy, and turned so that the buoy stays clear of the step card on a narrow screen (`asternAngleDeg`). Left and right on the screen are left and right on board. The learner can move the view; a new step puts it back.
 - Checks `bowToDeg` and `distanceM` (a circle target seen from the boat) and the step's `showSpeed` give the card lines such as "Within 30 m of the buoy · now 140 m".
+- In such a lesson the wind ring on the water (M140) rests: it writes nine sailing words round the boat, and each step should bring one.
 - `arrow` on a circle target: an orange arrow over it, because a buoy 200 m away is six pixels wide.
 
 ### 10.4 The welcome card
@@ -264,3 +265,4 @@ Someone who has never sailed finishes it in about five minutes without opening L
 
 1. The welcome card starts this lesson instead of playing the first exercise (in the owner's plan since 2026-12-24).
 2. Steps 4 and 5 put the boat back at the start instead of asking the learner to turn round, which needs a tack or a gybe.
+3. The wind ring of M140 is hidden during this lesson; it is back in every other exercise.
