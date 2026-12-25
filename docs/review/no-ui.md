@@ -812,6 +812,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ropemap.title | Line map | Taukart |
 | ropemap.close | Close the line map | Lukk taukartet |
 | ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Hva som går hvor, sett fra rattet. Pek på et tau: Hele veien lyser opp her og på båten, og i panelet hvis det kan brukes der. |
+| ropemap.print | Print | Skriv ut |
+| ropemap.sheet.title | Line map: {boat} | Taukart: {boat} |
+| ropemap.sheet.lead | What runs where, seen from the wheel: from the place where a line pulls to its clutch and its winch. | Hva som går hvor, sett fra rattet: fra stedet der et tau drar til stopperen og vinsjen. |
+| ropemap.sheet.note | Dashed lines are not used while you sail with the mainsail and the jib. The words in bold are printed at the clutches; the name below them is the one the app uses. On another boat the lines can lie differently: follow each one with your eyes before you pull. | Stiplede tau brukes ikke mens du seiler med storseil og fokk. Ordene med fet skrift står ved stopperne; navnet under er det appen bruker. På en annen båt kan tauene ligge annerledes: Følg hvert tau med øynene før du drar. |
 | ropemap.place.bow | Bow, jib roller | Baugen, fokkrullen |
 | ropemap.place.masthead | Top of the mast | Mastetoppen |
 | ropemap.place.boomEnd | End of the boom | Enden av bommen |

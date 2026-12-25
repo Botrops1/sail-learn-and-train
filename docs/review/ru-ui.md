@@ -812,6 +812,10 @@
 | ropemap.title | Line map | Схема снастей |
 | ropemap.close | Close the line map | Закрыть схему снастей |
 | ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Что куда идёт, если смотреть от штурвала. Наведите на снасть: весь её путь подсветится здесь и на яхте, а на панели, если ею там управляют. |
+| ropemap.print | Print | Печать |
+| ropemap.sheet.title | Line map: {boat} | Схема снастей: {boat} |
+| ropemap.sheet.lead | What runs where, seen from the wheel: from the place where a line pulls to its clutch and its winch. | Что куда идёт, если смотреть от штурвала: от места, где снасть тянет, до её стопора и лебёдки. |
+| ropemap.sheet.note | Dashed lines are not used while you sail with the mainsail and the jib. The words in bold are printed at the clutches; the name below them is the one the app uses. On another boat the lines can lie differently: follow each one with your eyes before you pull. | Снасти, показанные пунктиром, не нужны, пока вы идёте под гротом и стакселем. Жирным шрифтом даны надписи у стопоров, под ними — название в приложении. На другой яхте снасти могут идти иначе: прежде чем тянуть, проследите каждую взглядом. |
 | ropemap.place.bow | Bow, jib roller | Нос, закрутка стакселя |
 | ropemap.place.masthead | Top of the mast | Верх мачты |
 | ropemap.place.boomEnd | End of the boom | Конец гика |

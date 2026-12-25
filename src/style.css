@@ -10680,6 +10680,97 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
   content: '';
 }
 
+/*
+ * The rope map on paper (M159). The size is given for the page and holds on the screen too, where
+ * the sheet stands out of sight: the lines are drawn before the browser turns to the paper. It fits
+ * A4 and Letter, lying down, inside the margins `ropeMapSheet.ts` sets. Paper does not follow the monitor.
+ */
+.rope-sheet {
+  --px: 1px;
+  --console-block: #ffffff;
+  --console-edge: #8fa3b3;
+  --console-text: #0e1e2e;
+  --console-muted: #3f5365;
+  --console-need: #8a4b00;
+
+  position: absolute;
+  top: 0;
+  left: -2000px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 970px;
+  height: 700px;
+  background: #ffffff;
+  color: var(--console-text);
+  print-color-adjust: exact;
+}
+
+.rope-sheet h1 {
+  margin: 0 0 2px;
+  font-size: 22px;
+  line-height: 26px;
+}
+
+.rope-sheet header p,
+.rope-sheet-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.rope-sheet .rope-map-yacht .hull {
+  fill: #dfe7ee;
+  stroke: #0e1e2e;
+}
+
+.rope-sheet .rope-map-yacht .sail {
+  stroke: #6b8092;
+}
+
+.rope-sheet .rope-map-yacht .spar {
+  stroke: #0e1e2e;
+}
+
+.rope-sheet .rope-map-yacht .ring {
+  fill: rgb(200 16 46 / 0.15);
+  stroke: #c8102e;
+}
+
+.rope-sheet .rope-map-pill {
+  border-color: #0e1e2e;
+  background: #ffffff;
+}
+
+.rope-sheet .rope-map-lines .dot,
+.rope-sheet .rope-map-lines .end {
+  stroke: #0e1e2e;
+}
+
+.rope-sheet .rope-map-winch {
+  background: #e6edf3;
+}
+
+@media print {
+  html[data-sheet],
+  html[data-sheet] body {
+    height: auto;
+    overflow: visible;
+    background: #ffffff;
+  }
+
+  html[data-sheet] body > :not(.rope-sheet) {
+    display: none !important;
+  }
+
+  .rope-sheet {
+    position: static;
+    margin: 0 auto;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+}
+
 /* "You find the green on your own. Hide it?" (M139): once, over the sails strip. */
 .learned-card:not([hidden]) {
   position: absolute;

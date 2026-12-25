@@ -155,3 +155,31 @@ Every clutch on the map holds the rope the boat file gives it; a rope pointed at
 1. On screen it is called *Line map*, not rope map, because the app says line in English (M100).
 2. The quiz asks six of the eight jobs in a random order and keeps no score between runs.
 3. The browser-check set may grow from 14 to 16 parts in a change of its own: the times measured in December 2026 are above the recorded ones, and new checks no longer fit.
+
+## 8. M159: Rope map on paper
+
+**Independent review: not needed** (the map of M158 once more, in print).
+
+### 8.1 What the learner gets
+
+*Print* stands in the title row of the line map. It opens the browser's own print window with one sheet: the whole map in light colours, the boat's name above it, and below it what a dashed line means and that another boat can be laid out differently. The browser's print command does the same while the map is open. From there it goes to a printer or into a PDF file, to learn from at home or to take on board.
+
+### 8.2 How it works
+
+- The board (places, foot of the mast, clutches, winches, lines) moves out of `src/ui/ropeMap.ts` into `src/ui/ropeMapBoard.ts`; the screen and the sheet both build theirs from it, so they cannot differ.
+- `src/ui/ropeMapSheet.ts` puts the sheet into the page at `beforeprint` and takes it out at `afterprint`. It has its printed size on the screen already (`.rope-sheet`, 970 × 700 CSS px, out of sight), so the lines are drawn for the paper. The app itself is hidden in print and stays as it was.
+- One page lying down, A4 or Letter, 10 mm margins. The page rule is in the page only while the sheet is, and has no name: with a named page GitHub's older Chrome (141) printed two pages. Boxes have edges and lines are drawings, so the sheet also reads when the browser leaves out background colours.
+- Checked in Chromium only. Safari may not obey the direction of the page; then the learner turns it in the print window.
+- During the quiz there is no *Print*, and with the map closed the browser's print command is as before.
+
+### 8.3 Tests
+
+`scripts/shots-m159.mjs` in group `m130`, on one page in Russian, the language with the longest words: *Print* asks the browser to print, the sheet has all eleven lines and no cut word, becomes exactly one page lying down, and is gone afterwards with the map still open; no *Print* in the quiz.
+
+### 8.4 Done when
+
+The sheet prints on one page of A4 and of Letter in all four languages without a cut word, and the app is unchanged after the print window closes.
+
+### 8.5 Decided in the M159 PR (recommended; merging accepts it)
+
+1. The sheet shows the full map only; an empty one to fill in is not part of it.
