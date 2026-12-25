@@ -1735,10 +1735,25 @@
 | closeUp.open | Open the close-up window | Открыть крупный план |
 | closeUp.close | Close the close-up window | Закрыть крупный план |
 | closeUp.swap | Change places with the view | Поменять местами с основным видом |
-| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Сейчас вблизи смотреть не на что: поставьте парус или подойдите к своему месту |
+| closeUp.nothing | Nothing to look at closely now: set a sail, let the anchor down, or come near your berth | Сейчас вблизи смотреть не на что: поставьте парус, отдайте якорь или подойдите к своему месту |
 | closeUp.jib | Jib telltales | Колдунчики стакселя |
 | closeUp.main | Main telltales | Колдунчики грота |
 | closeUp.berth | Your berth from above | Ваше место сверху |
+| closeUp.anchor | Anchor under water | Якорь под водой |
+| closeUp.winch | The winch | Лебёдка |
+| closeUp.tab.berth | Berth | Место |
+| closeUp.tab.anchor | Anchor | Якорь |
+| closeUp.tab.winch | Winch | Лебёдка |
+| closeUp.tab.jib | Jib | Стаксель |
+| closeUp.tab.main | Main | Грот |
+| closeUp.hanging | {m} m above the bottom | {m} м над дном |
+| closeUp.rock | Bare rock: the anchor cannot dig in here. | Голая скала: здесь якорь не зароется. |
+| closeUp.lies | It lies on the bottom and has not dug in yet. | Лежит на дне и ещё не зарылся. |
+| closeUp.digging | It slides over the bottom and digs in. | Скользит по дну и зарывается. |
+| closeUp.drags | It slides over the bottom: it does not hold. | Скользит по дну: не держит. |
+| closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Держит, но тяга подняла всю цепь со дна. |
+| closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Держит: цепь лежит на дне и тянет вдоль него. |
+| closeUp.onDrum | {line}, {n} × round the drum. {say} | {line}, {n} × вокруг барабана. {say} |
 | closeUp.good | Both telltales stream straight back: good trim. | Оба колдунчика тянутся прямо назад: парус настроен хорошо. |
 | closeUp.partly | Both stream here, but not at every height of the sail. | Здесь оба летят ровно, но не на каждой высоте паруса. |
 | closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Колдунчик за парусом висит: поток сорван. |
@@ -1757,4 +1772,4 @@
 | closeUp.quay | {m} m from the stern to the quay | {m} м от кормы до причала |
 | closeUp.way | {m} m from the stern to your berth | {m} м от кормы до вашего места |
 | closeUp.setting | Show the close-up window | Показывать крупный план |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Маленькая вторая картинка справа вверху: колдунчики при настройке парусов, ваше место сверху в гавани. Отдельный выбор для лёгкого и реалистичного режима; клавиша V. |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Маленькая вторая картинка справа вверху: колдунчики при настройке парусов, ваше место сверху в гавани, якорь под водой, лебёдка, с которой вы работаете. Отдельный выбор для лёгкого и реалистичного режима; клавиша V. |

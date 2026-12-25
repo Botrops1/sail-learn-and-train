@@ -27,6 +27,7 @@ Planned on 2026-12-24 with [stage 1](PHASE_DESKTOP_SPEC.md) and drawn in the sam
 |---|---|
 | Flapping, good or stalled, and the telltales | `sailTrim` (`src/model/trim.ts`) |
 | What to do with a sheet | `sheetNow` (`src/ui/trimAdvice.ts`), the sails strip's word |
+| What the anchor does, in one word | `anchorLine` (`src/app/closeUp.ts`) |
 | Our berth, and where the boat lies in it | `berthFrame`, `pointInBerth` (`src/app/closeUp.ts`) |
 | The learner's own choice for a teaching picture | `teachingChoice`, `setTeaching` (`src/app/teaching.ts`) |
 | The close-up window in a browser check | `openPage(…, { closeUp: true })`; closed for every other check, because it stands in the corner they tap |
@@ -59,7 +60,7 @@ A small window at the top right of the view, on a computer, a tablet held sidewa
 |---|---|---|
 | A sail is set | The middle pair of telltales (short ribbons that show the wind on each side of the sail) of the jib or the mainsail | What the ribbons do and what to do about it |
 | In a marina near her berth, under engine or with no sail set | The berth from above, the quay at the left, outlined in yellow until she is in it, then a white line from the stern to the quay | "2.4 m from the stern to the quay" |
-| Neither | No window; its button is dimmed, and a click on it says why | – |
+| None of these (since M144 also: no anchor out, section 7) | No window; its button is dimmed, and a click on it says why | – |
 
 - **Which sail:** the one whose sheet was worked last. At first a sail that flaps, is stalled or torn, the jib before the mainsail. Two tabs choose by hand; the choice holds until a sheet moves.
 - **Changing places:** a click on the picture (or ⇄) puts the close-up into the large view and the whole boat into the window. A second click, or choosing any view, brings all back.
@@ -107,3 +108,48 @@ The ribbons are the pair at 50 % of the sail's height, from `sailTrim`. **What t
 - The window opens by itself in Easy and in every exercise, also in Realistic; once the learner has chosen, that holds.
 - The advice is the sails strip's, and in an exercise there is none (6.2).
 - In a harbour the berth comes before the sails while the engine runs or no sail is set.
+
+## 7. M144: Close-up of anchor and winch
+
+**Independent review: required** (what the anchor does is said in words, and the 3D view draws a picture under water). PR: `Closes #400`.
+
+### 7.1 What the learner gets
+
+The window of M143 shows two more things:
+
+| When | Picture | Line under it |
+|---|---|---|
+| The anchor is out | The anchor and the last metres of its chain, seen from the side under water, on a bottom coloured by its kind (sand, mud, weed, rock) | How far it still has to go down, or what it does (7.2) |
+| Realistic ropes, at Port or Starboard, a rope on that winch | The winch from above, with the rope round it | Which rope, how many turns, and the winch's own word ("Held by the winch.") |
+
+- **What comes first:** the berth, then the anchor, then the winch **while it is worked and 6 s longer**, then the sails (6.1). With the berth or the anchor the sails are not offered: she is not being trimmed. Everything else that could be shown has a tab, and a choice by hand holds until the window would change by itself.
+- The anchor's picture does not change places with the view: the large view has no camera under water, and the hand could turn it out of the water. The winch's does.
+- In Realistic the window still opens only when the learner opens it, or in an exercise.
+
+### 7.2 What it says about the anchor (`anchorLine`, `src/app/closeUp.ts`)
+
+From the anchor's own state and pull (`src/model/anchor.ts`), no second judgement: PT-31, PT-54, PT-55 and PT-57.
+
+| Says | When | The line |
+|---|---|---|
+| `hanging` | not at the bottom yet | the metres above the bottom |
+| `rock` | on bare rock, not set | the anchor cannot dig in here |
+| `lies` | on the bottom, not set | has not dug in yet |
+| `digging` | slides, not set yet | slides over the bottom and digs in |
+| `drags` | slides after it was set, or the anchor alarm is on | does not hold |
+| `lifts` | set, and the pull lifts the chain all the way to the anchor (`chainLifted`) | holds, but the pull lifts all its chain |
+| `holds` | set | the chain lies on the bottom and pulls it flat |
+
+What to do about it (more chain, astern) stays with the anchor's card in the harbour drawer.
+
+### 7.3 How it is drawn
+
+- **Under water** (`underWater` in `scene.ts`): for this one picture the sea's surface, the sky and the far land are hidden, and the haze is the colour of water. All is put back before the large picture.
+- **The bottom** (`showGround` in `anchorChain.ts`): the large view colours the seabed as seen through the water and draws it coarsely. Under the anchor lies a piece of its own, tilted as the bottom is there; its ripples are fixed to the map, so a dragging anchor is seen to slide over them. The chain lies on it, and an anchor that is set has its point in the ground.
+- **The winch:** ropes are drawn thicker the farther the main camera is away, so they can be seen. Within 1.3 m of the winch in the window they keep their own thickness (`RopeView.closeUp`).
+
+### 7.4 Tests and done when
+
+- Unit (`tests/closeUp.test.ts`): the order, the tabs and the 6 seconds; no winch in Easy, at the wheel or without a rope; every word of 7.2; from which length of chain it is lifted; the metres of a hanging anchor.
+- Browser (group m103): the anchor on sand is drawn and holds; the winch by its tab, changed with the view and back.
+- Done when the checklist in WORKFLOW passes.

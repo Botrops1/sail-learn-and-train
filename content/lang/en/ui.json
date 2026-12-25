@@ -1728,7 +1728,7 @@
   "closeUp.open": "Open the close-up window",
   "closeUp.close": "Close the close-up window",
   "closeUp.swap": "Change places with the view",
-  "closeUp.nothing": "Nothing to look at closely now: set a sail, or come near your berth",
+  "closeUp.nothing": "Nothing to look at closely now: set a sail, let the anchor down, or come near your berth",
   "closeUp.jib": "Jib telltales",
   "closeUp.main": "Main telltales",
   "closeUp.berth": "Your berth from above",
@@ -1765,5 +1765,5 @@
   "closeUp.quay": "{m} m from the stern to the quay",
   "closeUp.way": "{m} m from the stern to your berth",
   "closeUp.setting": "Show the close-up window",
-  "closeUp.settingHint": "A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V."
+  "closeUp.settingHint": "A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V."
 }

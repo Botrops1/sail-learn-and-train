@@ -1728,7 +1728,7 @@
   "closeUp.open": "Nahansicht öffnen",
   "closeUp.close": "Nahansicht schließen",
   "closeUp.swap": "Mit der großen Ansicht tauschen",
-  "closeUp.nothing": "Jetzt gibt es nichts aus der Nähe zu sehen: ein Segel setzen oder zum Liegeplatz fahren",
+  "closeUp.nothing": "Jetzt gibt es nichts aus der Nähe zu sehen: ein Segel setzen, den Anker fallen lassen oder zum Liegeplatz fahren",
   "closeUp.jib": "Fäden der Fock",
   "closeUp.main": "Fäden am Großsegel",
   "closeUp.berth": "Ihr Liegeplatz von oben",
@@ -1765,5 +1765,5 @@
   "closeUp.quay": "{m} m vom Heck bis zum Kai",
   "closeUp.way": "{m} m vom Heck bis zu Ihrem Liegeplatz",
   "closeUp.setting": "Nahansicht zeigen",
-  "closeUp.settingHint": "Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben. Eine Wahl für Einfach, eine für Realistisch; Taste V."
+  "closeUp.settingHint": "Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben, der Anker unter Wasser, die Winsch, an der Sie arbeiten. Eine Wahl für Einfach, eine für Realistisch; Taste V."
 }

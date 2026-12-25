@@ -1728,7 +1728,7 @@
   "closeUp.open": "Åpne nærbildet",
   "closeUp.close": "Lukk nærbildet",
   "closeUp.swap": "Bytt plass med hovedbildet",
-  "closeUp.nothing": "Ingenting å se på nært hold nå: sett et seil, eller gå nær båtplassen",
+  "closeUp.nothing": "Ingenting å se på nært hold nå: sett et seil, slipp ankeret, eller gå nær båtplassen",
   "closeUp.jib": "Tråder på fokken",
   "closeUp.main": "Tråder på storseilet",
   "closeUp.berth": "Båtplassen din ovenfra",
@@ -1765,5 +1765,5 @@
   "closeUp.quay": "{m} m fra hekken til kaien",
   "closeUp.way": "{m} m fra hekken til båtplassen din",
   "closeUp.setting": "Vis nærbildet",
-  "closeUp.settingHint": "Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn. Ett valg for Enkel, ett for Realistisk; tast V."
+  "closeUp.settingHint": "Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn, ankeret under vann, vinsjen du arbeider ved. Ett valg for Enkel, ett for Realistisk; tast V."
 }

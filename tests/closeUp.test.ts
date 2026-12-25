@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  anchorLine,
   berthFrame,
   closeUpWanted,
   createCloseUpChooser,
@@ -13,6 +14,7 @@ import { reduce, type AppState } from '../src/app/store';
 import { forgetTeaching, setTeaching } from '../src/app/teaching';
 import { NO_ZONES, zoneInput, type Zones } from '../src/app/trimZones';
 import { parseUrlState } from '../src/app/urlState';
+import { anchorAboveBottomM, chainLifted, type AnchorState } from '../src/model/anchor';
 import { boat } from '../src/model/boat';
 import { LANGUAGES } from '../src/model/languages';
 import type { SailGrid } from '../src/model/sailShape';
@@ -174,6 +176,120 @@ describe('M143: what the close-up shows', () => {
     expect(room.outMax).toBeGreaterThan(40);
     expect(room.acrossMin).toBeLessThanOrEqual(-berth.widthM / 2);
     expect(room.acrossMax).toBeGreaterThan(12 + boat.dimensions.beam / 2);
+  });
+});
+
+const BAY = '?sea=flat&wd=90&ws=15&pl=bay&pe=-1640&pn=0&hdg=90&mf=0&jf=0';
+const STATION = 'mode=realistic&wd=60&ws=14&ms=0&mf=100&js=30&wsb=a5.3.t&st=starboard';
+
+describe('M144: the anchor and the winch in the close-up window', () => {
+  it('shows the anchor while it is out, not the sails, and nothing once it is up', () => {
+    const chooser = createCloseUpChooser();
+    const out = parseUrlState(`${BAY}&an=34&ax=-1606,0&as=1`);
+    expect(out.anchor.phase).toBe('set');
+    expect(saw(chooser.now(out, 0))).toBe('anchor');
+    expect(chooser.topics()).toEqual(['anchor']);
+    const sailing: AppState = { ...at('wd=60&ws=14&ms=22&js=30'), anchor: out.anchor };
+    expect(saw(chooser.now(sailing, 0))).toBe('anchor');
+    expect(chooser.topics()).toEqual(['anchor']);
+    expect(chooser.now(parseUrlState(BAY), 0)).toBeNull();
+  });
+
+  it('near her berth the berth comes first, and the anchor has a tab', () => {
+    const moored = at('pl=marina&eng=1&mf=0&jf=0');
+    const berth = berthFrame(moored);
+    if (!berth) throw new Error('no berth');
+    const state: AppState = {
+      ...moored,
+      boat: { ...moored.boat, eastM: berth.eastM, northM: berth.northM + boat.hull.stemX },
+      anchor: { ...moored.anchor, phase: 'hanging', chainOutM: 2 },
+    };
+    const chooser = createCloseUpChooser();
+    expect(saw(chooser.now(state, 0))).toBe('berth');
+    expect(chooser.topics()).toEqual(['berth', 'anchor']);
+    chooser.pick('anchor');
+    expect(saw(chooser.now(state, 0))).toBe('anchor');
+    expect(saw(chooser.now(state, 100))).toBe('anchor');
+  });
+
+  it('says what the anchor does: hangs, lies, slides, holds, and when the chain is lifted', () => {
+    const base = parseUrlState(`${BAY}&an=34&ax=-1606,0&as=1`);
+    const line = (anchor: Partial<AnchorState>, seabed: 'sand' | 'rock' = 'sand') =>
+      anchorLine(
+        { ...base, anchor: { ...base.anchor, dragging: false, alarm: false, ...anchor } },
+        { depthAt: () => 5, seabedAt: () => seabed },
+      );
+    expect(line({ phase: 'hanging', chainOutM: 2 })).toBe('hanging');
+    expect(line({ phase: 'bottom' })).toBe('lies');
+    expect(line({ phase: 'bottom', dragging: true })).toBe('digging');
+    expect(line({ phase: 'bottom', dragging: true, alarm: true })).toBe('drags');
+    expect(line({ phase: 'bottom', dragging: true }, 'rock')).toBe('rock');
+    expect(line({ phase: 'set', dragging: true })).toBe('drags');
+    // 60 m of chain on the bottom of 5 m of water stays there; 20 m so far from the bow does not.
+    expect(line({ phase: 'set', chainOutM: 60 })).toBe('holds');
+    expect(line({ phase: 'set', chainOutM: 20 })).toBe('lifts');
+  });
+
+  it('the chain counts as lifted from the length the catenary gives, not in slack or on land', () => {
+    const { anchor, boat: at0 } = parseUrlState(`${BAY}&an=34&ax=-1606,0&as=1`);
+    const bottom = (depthM: number) => ({
+      depthAt: () => depthM,
+      seabedAt: () => 'sand' as const,
+    });
+    const lifted = [15, 20, 25, 30, 40, 60].map((chainOutM) =>
+      chainLifted({ ...anchor, chainOutM }, at0, bottom(5)),
+    );
+    // Once enough chain is out, more never lifts it again.
+    expect(lifted[0]).toBe(true);
+    expect(lifted.at(-1)).toBe(false);
+    expect(lifted.lastIndexOf(true)).toBeLessThan(lifted.indexOf(false));
+    expect(chainLifted({ ...anchor, chainOutM: 20 }, at0, bottom(0))).toBe(false);
+    expect(chainLifted({ ...anchor, phase: 'hanging', chainOutM: 2 }, at0, bottom(5))).toBe(false);
+  });
+
+  it('counts the metres a hanging anchor still has to go down', () => {
+    const { anchor, boat: at0 } = parseUrlState(`${BAY}&an=2`);
+    const env = { depthAt: () => 5, seabedAt: () => 'sand' as const };
+    expect(anchor.phase).toBe('hanging');
+    const high = anchorAboveBottomM(anchor, at0, env);
+    const low = anchorAboveBottomM({ ...anchor, chainOutM: 3.5 }, at0, env);
+    expect(high - low).toBeCloseTo(1.5, 6);
+    expect(anchorAboveBottomM({ ...anchor, chainOutM: 30 }, at0, env)).toBe(0);
+  });
+
+  it('Realistic: the winch while it is worked and 6 seconds longer, then the sails again', () => {
+    const chooser = createCloseUpChooser();
+    const still = at(STATION);
+    const worked: AppState = {
+      ...still,
+      realistic: { ...still.realistic, ease: { a5: 1 } },
+    };
+    expect(saw(chooser.now(still, 0))).toBe('main');
+    expect(chooser.topics()).toEqual(['winch', 'jib', 'main']);
+    expect(chooser.now(worked, 1000)).toMatchObject({ kind: 'winch', tail: 'a5' });
+    // The sheet moves while it is worked: the picture stays at the winch.
+    const eased = sheets(worked, { ctl_jib_sheet: 45 });
+    expect(saw(chooser.now(eased, 2000))).toBe('winch');
+    const after = sheets(still, { ctl_jib_sheet: 45 });
+    expect(saw(chooser.now(after, 7900))).toBe('winch');
+    expect(saw(chooser.now(after, 8100))).toBe('jib');
+  });
+
+  it('no winch in Easy, at the helm, while walking, or with no rope on it', () => {
+    const topics = (state: AppState) => {
+      const chooser = createCloseUpChooser();
+      chooser.now(state, 0);
+      return chooser.topics();
+    };
+    const still = at(STATION);
+    const with_ = (realistic: Partial<AppState['realistic']>): AppState => ({
+      ...still,
+      realistic: { ...still.realistic, ...realistic },
+    });
+    expect(topics(at('mode=easy&wd=60&ws=14&ms=22&js=30'))).not.toContain('winch');
+    expect(topics(with_({ station: 'helm' }))).not.toContain('winch');
+    expect(topics(with_({ winches: {} }))).not.toContain('winch');
+    expect(topics(with_({}))).toContain('winch');
   });
 });
 

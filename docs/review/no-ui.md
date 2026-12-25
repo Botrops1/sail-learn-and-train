@@ -1735,10 +1735,25 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.open | Open the close-up window | Åpne nærbildet |
 | closeUp.close | Close the close-up window | Lukk nærbildet |
 | closeUp.swap | Change places with the view | Bytt plass med hovedbildet |
-| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Ingenting å se på nært hold nå: sett et seil, eller gå nær båtplassen |
+| closeUp.nothing | Nothing to look at closely now: set a sail, let the anchor down, or come near your berth | Ingenting å se på nært hold nå: sett et seil, slipp ankeret, eller gå nær båtplassen |
 | closeUp.jib | Jib telltales | Tråder på fokken |
 | closeUp.main | Main telltales | Tråder på storseilet |
 | closeUp.berth | Your berth from above | Båtplassen din ovenfra |
+| closeUp.anchor | Anchor under water | Ankeret under vann |
+| closeUp.winch | The winch | Vinsjen |
+| closeUp.tab.berth | Berth | Båtplass |
+| closeUp.tab.anchor | Anchor | Anker |
+| closeUp.tab.winch | Winch | Vinsj |
+| closeUp.tab.jib | Jib | Fokk |
+| closeUp.tab.main | Main | Stor |
+| closeUp.hanging | {m} m above the bottom | {m} m over bunnen |
+| closeUp.rock | Bare rock: the anchor cannot dig in here. | Bart fjell: ankeret kan ikke grave seg ned her. |
+| closeUp.lies | It lies on the bottom and has not dug in yet. | Det ligger på bunnen og har ikke gravd seg ned ennå. |
+| closeUp.digging | It slides over the bottom and digs in. | Det sklir over bunnen og graver seg ned. |
+| closeUp.drags | It slides over the bottom: it does not hold. | Det sklir over bunnen: det holder ikke. |
+| closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Det holder, men draget løfter hele kjettingen fra bunnen. |
+| closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Det holder: kjettingen ligger på bunnen og drar flatt. |
+| closeUp.onDrum | {line}, {n} × round the drum. {say} | {line}, {n} × rundt trommelen. {say} |
 | closeUp.good | Both telltales stream straight back: good trim. | Begge vindtrådene strømmer rett bakover: godt trimmet. |
 | closeUp.partly | Both stream here, but not at every height of the sail. | Begge står rett her, men ikke i alle høyder av seilet. |
 | closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Vindtråden bak seilet henger ned: seilet er steilet. |
@@ -1757,4 +1772,4 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.quay | {m} m from the stern to the quay | {m} m fra hekken til kaien |
 | closeUp.way | {m} m from the stern to your berth | {m} m fra hekken til båtplassen din |
 | closeUp.setting | Show the close-up window | Vis nærbildet |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn. Ett valg for Enkel, ett for Realistisk; tast V. |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn, ankeret under vann, vinsjen du arbeider ved. Ett valg for Enkel, ett for Realistisk; tast V. |

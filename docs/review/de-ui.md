@@ -1735,10 +1735,25 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.open | Open the close-up window | Nahansicht öffnen |
 | closeUp.close | Close the close-up window | Nahansicht schließen |
 | closeUp.swap | Change places with the view | Mit der großen Ansicht tauschen |
-| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Jetzt gibt es nichts aus der Nähe zu sehen: ein Segel setzen oder zum Liegeplatz fahren |
+| closeUp.nothing | Nothing to look at closely now: set a sail, let the anchor down, or come near your berth | Jetzt gibt es nichts aus der Nähe zu sehen: ein Segel setzen, den Anker fallen lassen oder zum Liegeplatz fahren |
 | closeUp.jib | Jib telltales | Fäden der Fock |
 | closeUp.main | Main telltales | Fäden am Großsegel |
 | closeUp.berth | Your berth from above | Ihr Liegeplatz von oben |
+| closeUp.anchor | Anchor under water | Anker unter Wasser |
+| closeUp.winch | The winch | Die Winsch |
+| closeUp.tab.berth | Berth | Liegeplatz |
+| closeUp.tab.anchor | Anchor | Anker |
+| closeUp.tab.winch | Winch | Winsch |
+| closeUp.tab.jib | Jib | Fock |
+| closeUp.tab.main | Main | Groß |
+| closeUp.hanging | {m} m above the bottom | {m} m über dem Grund |
+| closeUp.rock | Bare rock: the anchor cannot dig in here. | Nackter Fels: Hier kann der Anker nicht greifen. |
+| closeUp.lies | It lies on the bottom and has not dug in yet. | Er liegt am Grund und hat sich noch nicht eingegraben. |
+| closeUp.digging | It slides over the bottom and digs in. | Er rutscht über den Grund und gräbt sich ein. |
+| closeUp.drags | It slides over the bottom: it does not hold. | Er rutscht über den Grund: Er hält nicht. |
+| closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Er hält, aber der Zug hebt die ganze Kette vom Grund. |
+| closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Er hält: Die Kette liegt am Grund und zieht flach. |
+| closeUp.onDrum | {line}, {n} × round the drum. {say} | {line}, {n} × um die Trommel. {say} |
 | closeUp.good | Both telltales stream straight back: good trim. | Beide Windfäden wehen gerade nach hinten: gut getrimmt. |
 | closeUp.partly | Both stream here, but not at every height of the sail. | Hier wehen beide, aber nicht auf jeder Höhe des Segels. |
 | closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Der Windfaden hinter dem Segel hängt: Die Strömung ist abgerissen. |
@@ -1757,4 +1772,4 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.quay | {m} m from the stern to the quay | {m} m vom Heck bis zum Kai |
 | closeUp.way | {m} m from the stern to your berth | {m} m vom Heck bis zu Ihrem Liegeplatz |
 | closeUp.setting | Show the close-up window | Nahansicht zeigen |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben. Eine Wahl für Einfach, eine für Realistisch; Taste V. |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben, der Anker unter Wasser, die Winsch, an der Sie arbeiten. Eine Wahl für Einfach, eine für Realistisch; Taste V. |

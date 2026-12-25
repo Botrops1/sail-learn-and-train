@@ -54,7 +54,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `ownWindow.ts` | Listens for the browser's offer to install the app, registers the service worker a few seconds after the start, and says how far it is (`offlineState`). Started by `main.ts`. |
 | `exerciseReturn.ts` | What was showing before the exercises: its link (kept for the tab, across a page load) and, in the same waters, the state itself. |
 | `teaching.ts` | The switches of the teaching pictures (the green zones, the ring on the water, the close-up window), one for Easy and one for Realistic, and the count of good trims, kept on the device. |
-| `closeUp.ts` | What the close-up window shows (which sail's telltales, or the berth), the line under it, where the stern is from the quay, and when the window is open (pure). |
+| `closeUp.ts` | What the close-up window shows (the berth, the anchor, the winch at hand or a sail's telltales), the line under it, where the stern is from the quay, and when the window is open (pure). |
 | `goodTrims.ts` | Counts the sheets a learner brings into the green by hand, for the offer to hide it (pure). |
 | `pushes.ts` | What "Why?" shows: the sails' pushes from the model, the keel's as the sideways push turned round, in kilograms, smoothed, and which line is said (pure). |
 | `windRose.ts` | When the ring of courses lies on the water, how it is turned and which course is lit (pure). |
@@ -175,11 +175,11 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `goalWay.ts` | The dotted way to the goal (instanced dots that stand still on the map, thinned out with distance) and the goal's flag in a ring, green once there; both tappable. |
 | `seabed.ts`, `bay.ts` | The bay in 3D: terrain (shore and bottom as vertex-coloured meshes), the marina basin's bottom, the shore rings and the mooring buoys; in the real area the terrain is a 2 km square that follows the boat. |
 | `landObjects.ts` | The real area's buildings (tile or flat roofs), trees, cypresses, bushes and stones as instanced low-poly meshes on the terrain, rebuilt whenever the terrain is (`seabed.realGround()`). |
-| `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. |
+| `anchorChain.ts` | The anchor chain in 3D (hanging, lying or catenary) and the anchor at its end; the boat's own anchor hides while it is down. For the close-up under water also a piece of sea bottom under it. |
 | `marks.ts` | The four practice buoys (sphere, pole, X topmark) floating on the drawn water, tappable. |
 | `seamarks.ts` | The real area's buoys, beacons and light towers (IALA region A) within 1 km of the boat, tappable; their lights shown at night in their rhythm. |
 | `forceArrows.ts` | The three arrows of "Why?" in the boat's frame, and where their tips are. |
-| `closeUp.ts` | The close-up picture: a second camera on the telltales or over the berth, drawn at its own pace into a corner of the canvas and copied into the window; where the main camera looks while the two have changed places. |
+| `closeUp.ts` | The close-up picture: a second camera on the telltales, over the berth, under water at the anchor or on the winch, drawn at its own pace into a corner of the canvas and copied into the window; where the main camera looks while the two have changed places. |
 | `pointer.ts` | When the mouse rests on the 3D view, and the glow of a rope that is pointed at. |
 | `windRose.ts` | The ring of courses on the sea: bands, red sector, wind arrow and words painted flat, on the drawn waves. |
 | `dangerZone.ts` | The red sector the boom sweeps in a gybe, and its faint outline by the lee. |
