@@ -1194,6 +1194,18 @@ export const SCENE = {
   },
   /** Tint of the part shown in the info card. */
   highlight: { color: '#ff9f1c', intensity: 0.55 },
+  /** The mouse resting on a part (PHASE_DESKTOP_SPEC 10). */
+  pointing: {
+    restMs: 150,
+    /** A hand is never quite still: this much is no move, px. */
+    slackPx: 3,
+    /** Weaker than the tint of a chosen part. */
+    intensity: 0.28,
+    /** Everywhere, so no part: the water and what is under it. */
+    ignored: ['env_water', 'env_seabed'],
+    /** The rope's glow: added to its radius, metres, at least and per metre from the eye; the halo is so many times wider. */
+    glow: { color: '#ffc533', minM: 0.012, perM: 0.0009, halo: 2.6, haloOpacity: 0.24 },
+  },
   /** M49 (issue #77): the spotlight of "Where is it?" and "Show it working". */
   spotlight: {
     /** The veil over everything else. */
