@@ -214,16 +214,16 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 
 | File | What |
 |---|---|
-| `layout.ts`, `layoutMode.ts`, `dom.ts` | Page layout: `console` (from 800 × 560, not taller than 1.25 × wide; narrow or wide from 1,280 px) or `stacked` (phone), `<html data-layout data-console>`; the size factors `--px` and `--band-px` for large windows; DOM helpers. |
+| `layout.ts`, `layoutMode.ts`, `dom.ts` | Page layout: `console` (from 800 × 480, not taller than 1.25 × wide; narrow or wide from 1,280 px) or `stacked` (phone), `<html data-layout data-console>`; the size factors `--px` and `--band-px` for large windows; DOM helpers. |
 | `console.ts`, `consoleMenu.ts` | The console's bottom band of blocks (its height by `data-console-size`) and the sails strip in the chip row beside the mini-map (a button per sail with its trim word, and More; the words drop out when it does not fit); the menu and its one drawer (in the right column); what stays of Wheel and Engine at a side station (`helmAtStation`); the fold strips of the Engine and of the line blocks; during an exercise, the orange outline on the parts the step needs (`data-target`) and the dimming of the other blocks. |
 | `consoleChip.ts` | The small button in the chip row that hides the console's band and brings it back (also C); computer layout only, not stored. |
-| `consoleFrame.ts` | Measures the console's columns over the 3D view: the menu under the instrument card (or beside it on a short screen) and where the centred time widget and Attention stand; CSS places them from the values it sets. |
+| `consoleFrame.ts` | Measures the console's columns over the 3D view: where the menu stands (`menuSpot`, pure: under the instrument card, or beside it in a low window) and where the centred time widget and Attention stand; CSS places them from the values it sets. |
 | `consoleWheel.ts` | The wheel block: a draggable wheel (the dinghy's tiller, drawn from above with the bow up), the autopilot buttons and key caps; `rudderAfterDrag` is the drag's formula. |
 | `consoleEngine.ts` | The engine block: a vertical lever, Start / Stop, rpm, the thruster joysticks (every mode); covered by the helm layer like the wheel. |
 | `consoleHarbour.ts` | The harbour card of the console: a 46 px "Harbour gear" strip that unfolds to the drawing and the controls of the part chosen on it (the harbour and anchor sections, one row shown at a time); follows the next step until the learner chooses; the "?" texts. |
 | `harbourDrawing.ts`, `harbourGauges.ts` | The boat from above with its lines, fenders and anchor, across or upright (names as buttons, `lineLook`); the pull gauge, the reach bar and the chain gauge that `harbourPanel.ts` and `anchorPanel.ts` put into their rows for the console. |
 | `conditionsWidget.ts` | The wind compass inside the instrument card at the top left (opens the Conditions drawer) and the drawer's Set up toggle that lets the controls work. |
-| `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, tabs on a narrow console, and in Realistic the station card or the read-only list with a walk button. |
+| `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel (a line's short name where the whole one has no room), tabs on a narrow console, and in Realistic the station card or the read-only list with a walk button. |
 | `exerciseBack.ts` | The menu's last button during the exercises: back to Trogir or to sailing; asks once during a run. |
 | `barDrag.ts` | Dragging a bar of a line block: the value under the pointer in steps of 1 % (pure) and the mouse, pen and finger handling. |
 | `trimAdvice.ts` | What to do with a sheet beside its green zone (flaps, too loose, too tight, good, too close to the wind), and whether she still speeds up (pure). |

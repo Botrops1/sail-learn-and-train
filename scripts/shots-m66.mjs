@@ -277,7 +277,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       check(
         `hint window shows the step and its targets ${name}`,
         (await coach.isVisible()) &&
-          /Main sheet/.test(howText) &&
+          /Mainsheet/.test(howText) &&
           first.length === 4 &&
           /Wind 38–52° from the bow · now \d+°/.test(first[0] ?? '') &&
           /starboard/.test(first[1] ?? ''),

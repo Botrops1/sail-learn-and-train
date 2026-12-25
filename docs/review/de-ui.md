@@ -125,7 +125,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | card.boatLabel | On the boat: {labels} | Am Boot: {labels} |
 | card.close | Close | Schließen |
 | debug.selection | Selected | Selected |
-| control.mainsheet | Main sheet | Großschot |
+| control.mainsheet | Mainsheet | Großschot |
 | control.vang | Vang | Baumniederholer |
 | control.kicker | Kicker | Baumniederholer |
 | control.toppingLift | Topping lift | Toppnant |
@@ -170,8 +170,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | alert.gybe | GYBE! The boom swung across the boat | HALSE! Der Baum ist über das Boot geschwungen |
 | alert.byTheLee | By the lee: gybe risk | By the lee: Halsegefahr |
 | alert.byTheLeeStrong | By the lee: the boom can come across any moment. | By the lee: Der Baum kann jeden Moment herumschlagen. |
-| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak main sheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the main sheet before turning (controlled gybe). | Unbeabsichtigte Halse! Baumende {speed} m/s · Energie {energy} kJ · Spitzenlast auf der Großschot {load} kN (etwa {tonnes} Tonnen). Wer im Weg des Baumes steht, kann schwer verletzt werden. Sicherer: Holen Sie die Großschot dicht, bevor Sie abdrehen (kontrollierte Halse). |
-| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak main sheet load {load} kN. | Kontrollierte Halse: Baumende {speed} m/s · Spitzenlast auf der Großschot {load} kN. |
+| gybe.accidental | Accidental gybe! Boom end {speed} m/s · energy {energy} kJ · peak mainsheet load {load} kN (about {tonnes} tonnes). Anyone in the boom's way could be badly hurt. Safer: trim the mainsheet before turning (controlled gybe). | Unbeabsichtigte Halse! Baumende {speed} m/s · Energie {energy} kJ · Spitzenlast auf der Großschot {load} kN (etwa {tonnes} Tonnen). Wer im Weg des Baumes steht, kann schwer verletzt werden. Sicherer: Holen Sie die Großschot dicht, bevor Sie abdrehen (kontrollierte Halse). |
+| gybe.controlled | Controlled gybe: boom end {speed} m/s · peak mainsheet load {load} kN. | Kontrollierte Halse: Baumende {speed} m/s · Spitzenlast auf der Großschot {load} kN. |
 | debug.boom | Boom θ ψ | Boom θ ψ |
 | debug.free | θ free ψ t | θ free ψ t |
 | debug.limits | ψ limits | ψ limits |
@@ -180,8 +180,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | debug.ropes | Lines | Ropes |
 | main.calm | No wind: the mainsail hangs loose, boom {angle}° out | Kein Wind: Das Großsegel hängt lose, Baum {angle}° ausgestellt |
 | main.furled | Mainsail furled (rolled into the mast): no sail for the wind to push, boom {angle}° out | Großsegel eingerollt (in den Mast gerollt): keine Segelfläche, gegen die der Wind drücken kann, Baum {angle}° ausgestellt |
-| alert.overpowered | Heeling a lot: ease the main sheet or roll some sail away | Starke Krängung: Fieren Sie die Großschot oder rollen Sie etwas Segel weg |
-| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the main sheet! | AUFSCHIESSEN: Das Boot ist von selbst in den Wind gedreht. Fieren Sie die Großschot! |
+| alert.overpowered | Heeling a lot: ease the mainsheet or roll some sail away | Starke Krängung: Fieren Sie die Großschot oder rollen Sie etwas Segel weg |
+| alert.roundUp | ROUND-UP: she turned into the wind by herself. Ease the mainsheet! | AUFSCHIESSEN: Das Boot ist von selbst in den Wind gedreht. Fieren Sie die Großschot! |
 | alert.tack | Tack: the boom moved across | Wende: Der Baum ist herübergekommen |
 | alert.ropeSlipping | {rope}: slipping on the winch drum. Add a turn. | {rope}: rutscht auf der Winschtrommel. Legen Sie eine Windung auf. |
 | alert.winchCutOut | The {side} winch cut out: too much load. | Die Winsch an {side} hat abgeschaltet: zu große Last. |
@@ -192,7 +192,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | control.gennakerSheet | Gennaker sheet | Gennakerschot |
 | control.gennakerSock | Gennaker sock | Gennaker-Strumpf |
 | control.jibFurl | Jib out | Fock ausrollen |
-| main.fightingLift | The topping lift holds the boom up, so the main sheet pulls against it (both red). Ease the topping lift, or the main sheet past {pct} %, before the boom can swing out. | Der Toppnant hält den Baum hoch, deshalb zieht die Großschot gegen ihn (beide rot). Fieren Sie den Toppnant oder die Großschot über {pct} % hinaus, bevor der Baum ausschwingen kann. |
+| main.fightingLift | The topping lift holds the boom up, so the mainsheet pulls against it (both red). Ease the topping lift, or the mainsheet past {pct} %, before the boom can swing out. | Der Toppnant hält den Baum hoch, deshalb zieht die Großschot gegen ihn (beide rot). Fieren Sie den Toppnant oder die Großschot über {pct} % hinaus, bevor der Baum ausschwingen kann. |
 | jib.filled | Jib filled, {angle}° out | Fock steht, {angle}° ausgestellt |
 | jib.luffing | Jib flapping (luffing), {angle}° out | Fock killt, {angle}° ausgestellt |
 | jib.calm | No wind: the jib hangs loose, {angle}° out | Kein Wind: die Fock hängt lose, {angle}° ausgestellt |
@@ -453,7 +453,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Kurbeln ↺ 2. Gang (halten) |
 | real.handle.crank | Crank (hold) | Kurbeln (halten) |
 | real.handle.cranking | Cranking: {speed} m of line a second. | Kurbeln: {speed} m Leine je Sekunde. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the main sheet so the sail stops pulling. | Zu schwer zum Kurbeln: Luven Sie an (drehen Sie zum Wind) oder fieren Sie die Großschot, damit das Segel nicht mehr zieht. |
+| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | Zu schwer zum Kurbeln: Luven Sie an (drehen Sie zum Wind) oder fieren Sie die Großschot, damit das Segel nicht mehr zieht. |
 | real.handleNote.gearboxIn | The main is fully rolled in. | Das Groß ist ganz eingerollt. |
 | real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Das Groß ist ganz ausgerollt. Um es einzurollen, stellen Sie den Schalter auf IN. |
 | real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | Keine Leine auf dieser Winsch: Die Kurbel dreht nur die leere Trommel. |
@@ -721,7 +721,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.parked.anchor | Parked! She lies safely at anchor. | Geschafft! Sie liegt sicher vor Anker. |
 | captain.parked.buoy | Parked! She hangs on the buoy. | Geschafft! Sie hängt an der Boje. |
 | captain.parked.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
-| captain.gybePrepare | Pull the main sheet in. We are about to gybe. | Holen Sie die Großschot dicht. Gleich halsen wir. |
+| captain.gybePrepare | Pull the mainsheet in. We are about to gybe. | Holen Sie die Großschot dicht. Gleich halsen wir. |
 | captain.gybePrepare.why | The boom will swing across. With the sheet in it moves only a little. | Der Baum wird herüberschwingen. Mit dichter Schot bewegt er sich nur wenig. |
 | captain.gybe | Gybe: turn the stern through the wind, {side}, to {hdg}°. | Halse: Drehen Sie das Heck durch den Wind, nach {side}, auf {hdg}°. |
 | captain.gybe.why | The goal is on the other side of the wind. | Das Ziel liegt auf der anderen Seite des Windes. |
@@ -737,9 +737,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.mainOut.why | We need sail to move. | Ohne Segel kommen wir nicht voran. |
 | captain.jibOut | Roll the jib out. | Rollen Sie die Fock aus. |
 | captain.jibOut.why | Both sails together pull best. | Beide Segel zusammen ziehen am besten. |
-| captain.easeMain | Let the main sheet out. | Fieren Sie die Großschot. |
+| captain.easeMain | Let the mainsheet out. | Fieren Sie die Großschot. |
 | captain.easeMain.why | The wind comes from further back now. | Der Wind kommt jetzt weiter von hinten. |
-| captain.trimMain | Pull the main sheet in. | Holen Sie die Großschot dicht. |
+| captain.trimMain | Pull the mainsheet in. | Holen Sie die Großschot dicht. |
 | captain.trimMain.why | The closer to the wind we sail, the flatter the sail. | Je näher am Wind wir segeln, desto flacher das Segel. |
 | captain.easeJib | Let the jib sheet out. | Fieren Sie die Fockschot. |
 | captain.easeJib.why | The jib should just stop flapping, no tighter. | Die Fock soll gerade aufhören zu flattern, nicht dichter. |
