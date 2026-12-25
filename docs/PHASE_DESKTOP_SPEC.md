@@ -157,7 +157,7 @@ export function* searchPossibleKn(input: ZoneInput, main: TrimZone | null, jib: 
 
 ### 7.3 When and how it shows
 
-- `src/app/trimZones.ts` starts a search when the true wind has changed by 1 kn, the course to the wind by 3° or a sail's rope by 2 %; at most five a second. About a fifth of every frame goes into it, at most 3 ms: a slow machine gets its zones later, not longer frames.
+- `src/app/trimZones.ts` starts a search when the true wind has changed by 1 kn, the course to the wind by 3° or a sail's rope by 2 %; at most five a second. About a fifth of every frame goes into it, at most 2 ms: a slow machine gets its zones later, not longer frames.
 - On the bar: a green stretch, taller than the bar, with a line at both ends, moving over 200 ms (at once for reduced motion). The knob gets a green ring inside it. The row says it in words for a screen reader: "Best between 20 and 27 %."
 - In Realistic the station card has no bars: with the switch on, a thin one appears under the two sheets, with the green and a mark for the present setting.
 - Settings: "Show the best range", one choice for Easy (on) and one for Realistic (off), kept on the device.
