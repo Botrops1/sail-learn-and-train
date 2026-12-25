@@ -10635,7 +10635,7 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
 /*
  * The rope map on paper (M159). The size is given for the page and holds on the screen too, where
  * the sheet stands out of sight: the lines are drawn before the browser turns to the paper. It fits
- * A4 and Letter, lying down, inside the margins below. Paper does not follow the monitor.
+ * A4 and Letter, lying down, inside the margins `ropeMapSheet.ts` sets. Paper does not follow the monitor.
  */
 .rope-sheet {
   --px: 1px;
@@ -10703,11 +10703,6 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
   background: #e6edf3;
 }
 
-@page rope-sheet {
-  size: landscape;
-  margin: 10mm;
-}
-
 @media print {
   html[data-sheet],
   html[data-sheet] body {
@@ -10722,7 +10717,8 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
 
   .rope-sheet {
     position: static;
-    page: rope-sheet;
     margin: 0 auto;
+    overflow: hidden;
+    break-inside: avoid;
   }
 }

@@ -42,13 +42,19 @@ export async function liveM159Checks({ openPage, viewports, problems }) {
     JSON.stringify(sheet),
   );
 
+  // How high the page is in print, to tell an overflow from a break when it is not one page.
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
+  const printPx = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   const pages = pdf.match(/\/Type\s*\/Page\b/g)?.length;
   const [, wide, high] = pdf.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/) ?? [];
   check(
     '2: one page, lying down',
     pages === 1 && Number(wide) > Number(high),
-    `${pages} pages, ${wide} x ${high}`,
+    `${pages} pages, ${wide} x ${high}, ${printPx} px high`,
   );
   const left = await page.locator('.rope-sheet').count();
   const open = await page.getByTestId('rope-map').isVisible();
