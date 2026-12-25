@@ -1742,7 +1742,7 @@
   "closeUp.hanging": "{m} m over bunnen",
   "closeUp.rock": "Bart fjell: ankeret kan ikke grave seg ned her.",
   "closeUp.lies": "Det ligger på bunnen og har ikke gravd seg ned ennå.",
-  "closeUp.digging": "Det sklir over bunnen og graver seg ned.",
+  "closeUp.digging": "Det sklir over bunnen til det graver seg ned.",
   "closeUp.drags": "Det sklir over bunnen: det holder ikke.",
   "closeUp.lifts": "Det holder, men draget løfter hele kjettingen fra bunnen.",
   "closeUp.holds": "Det holder: kjettingen ligger på bunnen og drar flatt.",

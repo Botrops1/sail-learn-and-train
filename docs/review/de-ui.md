@@ -1749,7 +1749,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.hanging | {m} m above the bottom | {m} m über dem Grund |
 | closeUp.rock | Bare rock: the anchor cannot dig in here. | Nackter Fels: Hier kann der Anker nicht greifen. |
 | closeUp.lies | It lies on the bottom and has not dug in yet. | Er liegt am Grund und hat sich noch nicht eingegraben. |
-| closeUp.digging | It slides over the bottom and digs in. | Er rutscht über den Grund und gräbt sich ein. |
+| closeUp.digging | It slides over the bottom until it digs in. | Er rutscht über den Grund, bis er sich eingräbt. |
 | closeUp.drags | It slides over the bottom: it does not hold. | Er rutscht über den Grund: Er hält nicht. |
 | closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Er hält, aber der Zug hebt die ganze Kette vom Grund. |
 | closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Er hält: Die Kette liegt am Grund und zieht flach. |

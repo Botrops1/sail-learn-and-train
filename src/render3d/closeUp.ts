@@ -205,7 +205,7 @@ export function createCloseUp(): CloseUp {
     return shot;
   };
 
-  /** From inboard and above, so the rope is seen coming from its clutch and going round the drum. */
+  /** From outboard and above: the rope from its clutch, round the drum and off it, and no arm before it. */
   const winchView = (id: string, root: THREE.Object3D) => {
     const winch = boat.cockpitHardware.winches.find((one) => one.id === id);
     if (!winch) return null;

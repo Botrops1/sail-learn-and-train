@@ -1749,7 +1749,7 @@
 | closeUp.hanging | {m} m above the bottom | {m} м над дном |
 | closeUp.rock | Bare rock: the anchor cannot dig in here. | Голая скала: здесь якорь не зароется. |
 | closeUp.lies | It lies on the bottom and has not dug in yet. | Лежит на дне и ещё не зарылся. |
-| closeUp.digging | It slides over the bottom and digs in. | Скользит по дну и зарывается. |
+| closeUp.digging | It slides over the bottom until it digs in. | Он скользит по дну, пока не зароется. |
 | closeUp.drags | It slides over the bottom: it does not hold. | Скользит по дну: не держит. |
 | closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Держит, но тяга подняла всю цепь со дна. |
 | closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Держит: цепь лежит на дне и тянет вдоль него. |

@@ -1742,7 +1742,7 @@
   "closeUp.hanging": "{m} m über dem Grund",
   "closeUp.rock": "Nackter Fels: Hier kann der Anker nicht greifen.",
   "closeUp.lies": "Er liegt am Grund und hat sich noch nicht eingegraben.",
-  "closeUp.digging": "Er rutscht über den Grund und gräbt sich ein.",
+  "closeUp.digging": "Er rutscht über den Grund, bis er sich eingräbt.",
   "closeUp.drags": "Er rutscht über den Grund: Er hält nicht.",
   "closeUp.lifts": "Er hält, aber der Zug hebt die ganze Kette vom Grund.",
   "closeUp.holds": "Er hält: Die Kette liegt am Grund und zieht flach.",

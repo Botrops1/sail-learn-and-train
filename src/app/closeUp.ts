@@ -198,7 +198,11 @@ export type AnchorLine = 'hanging' | 'rock' | 'lies' | 'digging' | 'drags' | 'li
 export function anchorLine(state: AppState, env: SeabedEnv = SEABED_ENV): AnchorLine {
   const { anchor } = state;
   if (anchor.phase === 'stowed' || anchor.phase === 'hanging') return 'hanging';
-  if (anchor.dragging && (anchor.phase === 'set' || anchor.alarm)) return 'drags';
+  // It counts as set once it has slid a metre, and may slide a little on before it stops.
+  const digsM = 2 * boat.physics.anchor.setDistanceM;
+  if (anchor.dragging && (anchor.alarm || (anchor.phase === 'set' && anchor.draggedM > digsM)))
+    return 'drags';
+  if (anchor.dragging && anchor.phase === 'set') return 'digging';
   if (anchor.phase === 'bottom') {
     if (env.seabedAt(anchor.eastM, anchor.northM) === 'rock') return 'rock';
     return anchor.dragging ? 'digging' : 'lies';

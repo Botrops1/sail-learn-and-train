@@ -224,7 +224,9 @@ describe('M144: the anchor and the winch in the close-up window', () => {
     expect(line({ phase: 'bottom', dragging: true })).toBe('digging');
     expect(line({ phase: 'bottom', dragging: true, alarm: true })).toBe('drags');
     expect(line({ phase: 'bottom', dragging: true }, 'rock')).toBe('rock');
-    expect(line({ phase: 'set', dragging: true })).toBe('drags');
+    // Just dug in it may slide a little on; farther means that it does not hold.
+    expect(line({ phase: 'set', dragging: true, draggedM: 1.2 })).toBe('digging');
+    expect(line({ phase: 'set', dragging: true, draggedM: 3 })).toBe('drags');
     // 60 m of chain on the bottom of 5 m of water stays there; 20 m so far from the bow does not.
     expect(line({ phase: 'set', chainOutM: 60 })).toBe('holds');
     expect(line({ phase: 'set', chainOutM: 20 })).toBe('lifts');

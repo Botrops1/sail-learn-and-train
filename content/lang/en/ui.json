@@ -1742,7 +1742,7 @@
   "closeUp.hanging": "{m} m above the bottom",
   "closeUp.rock": "Bare rock: the anchor cannot dig in here.",
   "closeUp.lies": "It lies on the bottom and has not dug in yet.",
-  "closeUp.digging": "It slides over the bottom and digs in.",
+  "closeUp.digging": "It slides over the bottom until it digs in.",
   "closeUp.drags": "It slides over the bottom: it does not hold.",
   "closeUp.lifts": "It holds, but the pull lifts all its chain off the bottom.",
   "closeUp.holds": "It holds: the chain lies on the bottom and pulls it flat.",

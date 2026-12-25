@@ -1749,7 +1749,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.hanging | {m} m above the bottom | {m} m over bunnen |
 | closeUp.rock | Bare rock: the anchor cannot dig in here. | Bart fjell: ankeret kan ikke grave seg ned her. |
 | closeUp.lies | It lies on the bottom and has not dug in yet. | Det ligger på bunnen og har ikke gravd seg ned ennå. |
-| closeUp.digging | It slides over the bottom and digs in. | Det sklir over bunnen og graver seg ned. |
+| closeUp.digging | It slides over the bottom until it digs in. | Det sklir over bunnen til det graver seg ned. |
 | closeUp.drags | It slides over the bottom: it does not hold. | Det sklir over bunnen: det holder ikke. |
 | closeUp.lifts | It holds, but the pull lifts all its chain off the bottom. | Det holder, men draget løfter hele kjettingen fra bunnen. |
 | closeUp.holds | It holds: the chain lies on the bottom and pulls it flat. | Det holder: kjettingen ligger på bunnen og drar flatt. |

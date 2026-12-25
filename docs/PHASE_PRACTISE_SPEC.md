@@ -120,7 +120,7 @@ The window of M143 shows two more things:
 | When | Picture | Line under it |
 |---|---|---|
 | The anchor is out | The anchor and the last metres of its chain, seen from the side under water, on a bottom coloured by its kind (sand, mud, weed, rock) | How far it still has to go down, or what it does (7.2) |
-| Realistic ropes, at Port or Starboard, a rope on that winch | The winch from above, with the rope round it | Which rope, how many turns, and the winch's own word ("Held by the winch.") |
+| Realistic ropes, at Port or Starboard, a rope on that winch | The winch from above and outboard, so that the captain's arm is never before it: the rope from its clutch, round the drum and off it | Which rope, how many turns, and the winch's own word ("Held by the winch.") |
 
 - **What comes first:** the berth, then the anchor, then the winch **while it is worked and 6 s longer**, then the sails (6.1). With the berth or the anchor the sails are not offered: she is not being trimmed. Everything else that could be shown has a tab, and a choice by hand holds until the window would change by itself.
 - The anchor's picture does not change places with the view: the large view has no camera under water, and the hand could turn it out of the water. The winch's does.
@@ -135,8 +135,8 @@ From the anchor's own state and pull (`src/model/anchor.ts`), no second judgemen
 | `hanging` | not at the bottom yet | the metres above the bottom |
 | `rock` | on bare rock, not set | the anchor cannot dig in here |
 | `lies` | on the bottom, not set | has not dug in yet |
-| `digging` | slides, not set yet | slides over the bottom and digs in |
-| `drags` | slides after it was set, or the anchor alarm is on | does not hold |
+| `digging` | slides, not set yet or within its first 2 m | slides over the bottom until it digs in |
+| `drags` | slides farther after it was set, or the anchor alarm is on | does not hold |
 | `lifts` | set, and the pull lifts the chain all the way to the anchor (`chainLifted`) | holds, but the pull lifts all its chain |
 | `holds` | set | the chain lies on the bottom and pulls it flat |
 

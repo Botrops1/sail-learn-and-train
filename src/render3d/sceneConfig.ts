@@ -1301,7 +1301,7 @@ export const SCENE = {
       colours: { sand: '#d8c79a', mud: '#9a8f72', weed: '#7f9a5c', rock: '#a3a39b' },
     },
     /** The winch: the eye from the drum (forward, up, towards the boat's middle is minus), metres. */
-    winch: { eye: [-0.35, 1.15, -1.0], targetUpM: 0.12, halfWidthM: 0.5 },
+    winch: { eye: [0.1, 1.3, 0.8], targetUpM: 0.12, halfWidthM: 0.5 },
     /** Pictures a second: as a rule, and once a frame takes longer than each limit (milliseconds). */
     everyMs: 33,
     slower: [
