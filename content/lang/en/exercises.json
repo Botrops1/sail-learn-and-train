@@ -31,6 +31,12 @@
       }
     },
     "mistakes": {
+      "off-buoy": {
+        "name": "not steering at the buoy",
+        "what": "The bow no longer points anywhere near the buoy.",
+        "why": "She goes where her bow points. The wheel was left in the middle, turned the wrong way or turned too far.",
+        "fix": "Go back to the start of the step and turn the wheel a little to the right. When the bow points at the buoy, turn it back to the middle."
+      },
       "past-buoy": {
         "name": "sailing past the buoy",
         "what": "The buoy is behind you.",

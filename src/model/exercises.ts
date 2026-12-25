@@ -347,13 +347,16 @@ function berthOffset(source: CheckSource): number | null {
 export function circleFromBoat(
   target: ExerciseTarget | undefined,
   boat: Pick<BoatState, 'eastM' | 'northM' | 'headingDeg'>,
-): { offBowDeg: number; distanceM: number } | null {
+): { offBowDeg: number; starboardDeg: number; distanceM: number } | null {
   if (target?.shape !== 'circle') return null;
   const east = target.eastM - boat.eastM;
   const north = target.northM - boat.northM;
   const bearing = (Math.atan2(east, north) * 180) / Math.PI;
+  const starboardDeg = wrap180(bearing - boat.headingDeg);
   return {
-    offBowDeg: Math.abs(wrap180(bearing - boat.headingDeg)),
+    offBowDeg: Math.abs(starboardDeg),
+    /** The same with its side: positive to starboard, negative to port. */
+    starboardDeg,
     distanceM: Math.hypot(east, north),
   };
 }

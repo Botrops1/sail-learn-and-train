@@ -67,7 +67,15 @@ export async function liveM161Checks({ openPage, problems }) {
   const row = () => tid('step-card-targets').innerText();
   check('step 1 says the speed to reach', /3 knots.*now 0/.test(await row()), await row());
 
-  // 3. Key W pulls the sheet in; time stops when the step is done and the card shows step 2.
+  // 3. A view moved by hand goes back behind the boat when the next step begins.
+  await page.mouse.move(560, 520);
+  await page.mouse.down();
+  await page.mouse.move(860, 520, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const dragged = await ends();
+
+  // 4. Key W pulls the sheet in; time stops when the step is done and the card shows step 2.
   for (let i = 0; i < 14; i += 1) await page.keyboard.press('KeyW');
   await setSpeed(page, 4);
   await waitForStep(page, 1, 60);
@@ -78,6 +86,18 @@ export async function liveM161Checks({ openPage, problems }) {
     'after step 1 time stands still and the card says how step 2 goes',
     now.step === 1 && now.stepPause && /yellow buoy[\s\S]*Turn the wheel/.test(card),
     card.replace(/\s+/g, ' '),
+  );
+  await page.waitForTimeout(1500);
+  const again = await ends();
+  const buoy = await page.evaluate(() => window.__sailDebug.project(193, 0, 52));
+  const cardBox = await tid('step-card').boundingBox();
+  check(
+    'the view moved by hand is behind her again, the buoy clear of the card',
+    Math.abs(dragged.stern.x - dragged.bow.x) > 100 &&
+      Math.abs(again.stern.x - again.bow.x) < 60 &&
+      buoy.x > again.bow.x &&
+      buoy.x < cardBox.x - 20,
+    JSON.stringify({ dragged, again, buoy, card: cardBox.x }),
   );
   await tid('step-card-next').click();
   await page.waitForTimeout(300);

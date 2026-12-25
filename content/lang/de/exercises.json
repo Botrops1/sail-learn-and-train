@@ -31,6 +31,12 @@
       }
     },
     "mistakes": {
+      "off-buoy": {
+        "name": "nicht auf die Boje zu steuern",
+        "what": "Der Bug zeigt weit an der Boje vorbei.",
+        "why": "Das Boot fährt dorthin, wohin der Bug zeigt. Das Steuerrad blieb in der Mitte, wurde falsch herum oder zu weit gedreht.",
+        "fix": "Gehen Sie an den Anfang des Schritts zurück und drehen Sie das Steuerrad ein wenig nach rechts. Zeigt der Bug auf die Boje, drehen Sie es zurück in die Mitte."
+      },
       "past-buoy": {
         "name": "an der Boje vorbeifahren",
         "what": "Die Boje liegt hinter Ihnen.",

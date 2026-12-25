@@ -3,6 +3,8 @@ import { firstSailPilot } from '../src/app/exercisePilots';
 import { initialState, reduce, type AppState } from '../src/app/store';
 import { exerciseStartLink, parseUrlState } from '../src/app/urlState';
 import { mpsToKn } from '../src/model/angles';
+import { asternAngleDeg } from '../src/render3d/cameraPresets';
+import { SCENE } from '../src/render3d/sceneConfig';
 import {
   circleFromBoat,
   exerciseDef,
@@ -122,7 +124,31 @@ describe('M161 time stops between the steps, and two steps start afresh', () => 
   });
 });
 
+describe('M161 the view from behind', () => {
+  const max = SCENE.camera.asternView.targetMaxDeg;
+
+  it('stands a little to the wind’s side of dead astern', () => {
+    expect(asternAngleDeg(1, undefined)).toBe(-asternAngleDeg(-1, undefined));
+    expect(asternAngleDeg(1, 0)).toBeGreaterThan(0);
+  });
+
+  it('turns so that the buoy is never further than the limit from the middle', () => {
+    for (const side of [-1, 1] as const) {
+      for (const off of [-40, -15, 0, 15, 40]) {
+        expect(Math.abs(off + asternAngleDeg(side, off))).toBeLessThanOrEqual(max + 1e-9);
+      }
+    }
+    // Step 2: the buoy 15° to starboard, the wind from starboard: still to the right of the middle.
+    expect(15 + asternAngleDeg(1, 15)).toBeCloseTo(max);
+  });
+});
+
 describe('M161 the buoy', () => {
+  it('a wheel left alone in step 2 is told to steer, not to let go earlier', () => {
+    const s = run(goOn(atStep(1)), 120, (x) => x);
+    expect(s.exercise).toMatchObject({ status: 'mistake', mistake: { mistakeId: 'off-buoy' } });
+  });
+
   it('sailing past it stops the run and says so', () => {
     const pilot = firstSailPilot();
     let s = goOn(atStep(3));
@@ -138,6 +164,7 @@ describe('M161 the buoy', () => {
     const buoy = def.targets?.find((t) => t.id === BUOY);
     const seen = circleFromBoat(buoy, { eastM: 0, northM: 0, headingDeg: 255 });
     expect(seen?.offBowDeg).toBeCloseTo(15);
+    expect(seen?.starboardDeg).toBeCloseTo(15);
     expect(seen?.distanceM).toBeCloseTo(200);
     expect(circleFromBoat(buoy, { eastM: 0, northM: 0, headingDeg: 90 })?.offBowDeg).toBeCloseTo(
       180,

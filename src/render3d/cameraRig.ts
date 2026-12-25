@@ -78,11 +78,11 @@ export interface CameraRig {
   /** The free camera's own start is the view from the pier (the real marina), not the side view. */
   setBerthView(on: boolean): void;
   /**
-   * M161: the free camera's own start is behind the boat, on the wind's side (1 = starboard, −1 =
-   * port), or no longer (0). A change glides there, also when the learner had moved the camera: a
-   * lesson's step begins with the view it speaks of. Leaving (0) moves nothing.
+   * M161: the free camera's own start is behind the boat, `deg` to starboard of dead astern, or no
+   * longer (undefined). Every call with an angle glides there, also when the learner had moved the
+   * camera: a lesson's step begins with the view it speaks of. Leaving moves nothing.
    */
-  setAsternView(side: -1 | 0 | 1): void;
+  setAsternView(deg: number | undefined): void;
   /**
    * M115: where the dinghy sailor's pelvis is as drawn and his side (−1…1); the Sailor view's eye follows it. While the
    * preset is Helm the camera moves with it (a glide under way is redirected).
@@ -337,7 +337,7 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
         helm: options.helm,
         sailor: options.sailor,
         berth: options.berth,
-        astern: options.astern,
+        asternDeg: options.asternDeg,
       };
       if (!applied || width !== viewport.width || height !== viewport.height) {
         ease = undefined;
@@ -446,10 +446,9 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
     setBerthView(on) {
       options = { ...options, berth: on };
     },
-    setAsternView(side) {
-      if ((options.astern ?? 0) === side) return;
-      options = { ...options, astern: side };
-      if (side === 0) return;
+    setAsternView(deg) {
+      options = { ...options, asternDeg: deg };
+      if (deg === undefined) return;
       lastFreePose = undefined;
       movedByHand = false;
       if (currentPreset !== 'free' || focus) return;

@@ -1242,8 +1242,11 @@ export const SCENE = {
     helmRopesAboveWinchM: 0.05,
     /** The opening view in the real marina: from over the pier, past our stern towards the channel; up to this height above the water is framed. */
     berthView: { azimuthDeg: 146, elevationDeg: 24, topM: 7 },
-    /** M161 (tunable): the view from behind for a first lesson: so far to the wind's side, so high. */
-    asternView: { offsetDeg: 5, elevationDeg: 9 },
+    /**
+     * M161 (tunable): the view from behind for a first lesson: so far to the wind's side, so high,
+     * and the lesson's target at most so far from the middle of the picture.
+     */
+    asternView: { offsetDeg: 5, elevationDeg: 9, targetMaxDeg: 11 },
     /** Orbit limits, metres. */
     minDistance: 3,
     maxDistance: 140,

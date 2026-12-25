@@ -23,6 +23,10 @@
 | first-sail.steps.stop-there.how | She is back at the start, standing still. Pull the mainsheet in to about 30 % and steer at the buoy. Let the mainsheet go when you are about 100 metres away: she glides the rest. Too short? Pull it in a little again. | Яхта снова стоит на старте. Подберите гика-шкот примерно до 30 % и правьте на буй. Отпустите гика-шкот метров за 100: остальное яхта пройдёт сама. Не дошли? Подберите его ещё немного. |
 | first-sail.steps.other-side.goal | Once more, with the wind from the other side. | Ещё раз, с ветром с другой стороны. |
 | first-sail.steps.other-side.how | She is back at the start, and now the wind comes from the left. The sail swings to the right side; everything else stays the same. Pull in, steer at the buoy, let go in time. | Яхта снова на старте, но теперь ветер дует слева. Парус переходит на правую сторону, всё остальное так же. Подберите, правьте на буй, вовремя отпустите. |
+| first-sail.mistakes.off-buoy.name | not steering at the buoy | править мимо буя |
+| first-sail.mistakes.off-buoy.what | The bow no longer points anywhere near the buoy. | Нос смотрит далеко в сторону от буя. |
+| first-sail.mistakes.off-buoy.why | She goes where her bow points. The wheel was left in the middle, turned the wrong way or turned too far. | Яхта идёт туда, куда смотрит нос. Штурвал остался посередине, повёрнут не туда или слишком сильно. |
+| first-sail.mistakes.off-buoy.fix | Go back to the start of the step and turn the wheel a little to the right. When the bow points at the buoy, turn it back to the middle. | Вернитесь к началу шага и поверните штурвал немного вправо. Когда нос покажет на буй, верните штурвал в середину. |
 | first-sail.mistakes.past-buoy.name | sailing past the buoy | пройти мимо буя |
 | first-sail.mistakes.past-buoy.what | The buoy is behind you. | Буй остался позади. |
 | first-sail.mistakes.past-buoy.why | She glides much further than a car rolls. The mainsheet was let go too late, or she was not pointing at the buoy. | Яхта скользит намного дальше, чем катится машина. Гика-шкот отпустили слишком поздно, или нос не смотрел на буй. |

@@ -237,14 +237,14 @@ The first exercise of the list, in the practice waters: 12 kn of wind, flat wate
 | 5 `other-side` | the same with the wind from port | the same |
 
 - Steps 4 and 5 **begin afresh**: the boat stands at rest at the start, bow to the buoy, sheet out (`StepStart`; `enterStepStart` in `src/app/exerciseRun.ts`). *Back* returns to that start. Settings, view and the run's log stay.
-- **Mistakes:** past the buoy (it is more than 110° off the bow for 6 s), into the wind, the sheet pulled in too hard (12 % or less and still under 2 kn after 20 s), the boom across.
+- **Mistakes:** not steering at the buoy in step 2 (it is more than 60° off the bow for 6 s), past the buoy in steps 4 and 5 (more than 110° for 6 s), into the wind, the sheet pulled in too hard (12 % or less and still under 2 kn after 20 s), the boom across.
 - Scripted run: 4 min 24 s. With clumsy steering 5 to 6 minutes. A sheet left at half and let go too early takes longer, but gets there.
 - Rules it shows: PT-03, PT-23, PT-49, and PT-78 on a yacht. No new rule and no change of the sailing model.
 
 ### 10.3 What an exercise can now say of itself
 
-- `stopsBetween`: time stops after every step, whatever the option, and the card shows the next step's *how* as well. The setup card then offers no "pause after each step". On the computer the other lines of a lit block are dimmed too.
-- `fromBehind`: opened from the list or the welcome it uses the free view, which then starts behind the boat, a little to the wind's side so that the sail does not hide the buoy (`setAsternView`). Left and right on the screen are left and right on board. The learner can move the view; a new step puts it back.
+- `stopsBetween`: time stops after every step, whatever the option, and the card shows the next step's *how* as well, in *Watch it* too. The setup card then offers no "pause after each step". On the computer the other lines of a lit block are dimmed too.
+- `fromBehind`: opened from the list or the welcome it uses the free view, which then starts behind the boat, a little to the wind's side so that the sail does not hide the buoy, and turned so that the buoy stays clear of the step card on a narrow screen (`asternAngleDeg`). Left and right on the screen are left and right on board. The learner can move the view; a new step puts it back.
 - Checks `bowToDeg` and `distanceM` (a circle target seen from the boat) and the step's `showSpeed` give the card lines such as "Within 30 m of the buoy · now 140 m".
 - `arrow` on a circle target: an orange arrow over it, because a buoy 200 m away is six pixels wide.
 

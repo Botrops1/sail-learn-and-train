@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AppState, Store } from '../app/store';
-import { exerciseDef, twaSignedDeg } from '../model/exercises';
+import { circleFromBoat, exerciseDef, twaSignedDeg } from '../model/exercises';
 import { crewAboard } from '../model/crew';
 import { highlightIds } from '../model/panelEntries';
 import { travellerPicture } from '../model/pictures';
@@ -58,7 +58,7 @@ import { buildSkyDome } from './skyDome';
 import { skyColours } from './skyColours';
 import { buildWaterSurface } from './waterSurface';
 import { createCameraRig } from './cameraRig';
-import { helmPose } from './cameraPresets';
+import { asternAngleDeg, helmPose } from './cameraPresets';
 import { createPicker, isDoubleTap, type TapMark } from './picking';
 import { createFinish, type Finish } from './finish';
 import { drawnByProcessor, pageWantsFullPicture } from './graphicsPower';
@@ -309,14 +309,19 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   rig.setHelmView(store.getState().camera.helm, false);
   rig.setBerthView(!madeUp && placeKind(store.getState().harbour.place) === 'marina');
   let asternKey = '';
-  /** M161: a lesson seen from behind: which side the camera stands on, decided when a step begins. */
+  /** M161: a lesson seen from behind: where the camera stands, decided when a step begins. */
   const syncAstern = (state: AppState): void => {
     const run = state.exercise;
     const key = run === null ? '' : `${run.id}|${run.step}`;
     if (key === asternKey) return;
     asternKey = key;
-    const lesson = run !== null && exerciseDef(run.id)?.fromBehind === true;
-    rig.setAsternView(!lesson ? 0 : twaSignedDeg(state) < 0 ? -1 : 1);
+    const lesson = run === null ? undefined : exerciseDef(run.id);
+    if (!lesson?.fromBehind) {
+      rig.setAsternView(undefined);
+      return;
+    }
+    const target = circleFromBoat(lesson.targets?.[0], state.boat);
+    rig.setAsternView(asternAngleDeg(twaSignedDeg(state) < 0 ? -1 : 1, target?.starboardDeg));
   };
   syncAstern(store.getState());
   rig.goTo(store.getState().camera.preset, false);

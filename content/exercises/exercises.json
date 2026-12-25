@@ -69,10 +69,11 @@
         }
       ],
       "mistakes": [
-        {
+        {"id":"off-buoy","serious":false,"steps":["steer"],"on":{"condition":{"bowToDeg":{"id":"buoy","range":[60,180]}},"forS":6}},
+{
           "id": "past-buoy",
           "serious": false,
-          "steps": ["steer", "stop-there", "other-side"],
+          "steps": [ "stop-there", "other-side"],
           "on": { "condition": { "bowToDeg": { "id": "buoy", "range": [110, 180] } }, "forS": 6 }
         },
         {

@@ -11,6 +11,7 @@ import {
   stepTargets,
   targetReading,
   type ExerciseDef,
+  type ExerciseText,
   type TargetRow,
 } from '../model/exercises';
 import type { GennakerTrimState } from '../model/gennaker';
@@ -395,6 +396,17 @@ export function createStepCard(
   const buttonsBox = (...nodes: HTMLElement[]) => el('div', { class: 'exercise-buttons' }, nodes);
   const heading = (text: string) => el('p', { class: 'step-card-heading' }, [text]);
 
+  /** M161: what comes next, on a card shown while time stands still: its goal and how it goes. */
+  const nextStep = (def: ExerciseDef, run: ExerciseRun, texts: ExerciseText): Node[] => {
+    const next = def.steps[run.step];
+    if (!next) return [];
+    const text = texts.steps[next.id];
+    return [
+      heading(t('exercise.card.next', { goal: text?.goal ?? next.id })),
+      el('p', { class: 'step-card-how' }, [text?.how ?? '']),
+    ];
+  };
+
   /** The body of one row, built again when its key changes. */
   const buildBody = (def: ExerciseDef, run: ExerciseRun): Node[] => {
     const texts = exerciseTextHere(def.id, store.getState().settings.ropesMode);
@@ -412,7 +424,14 @@ export function createStepCard(
     if (row === 2) {
       const finished = def.steps[run.step - 1];
       return [
-        el('p', { class: 'step-card-how' }, [(finished && texts.steps[finished.id]?.how) || '']),
+        // Where a step can begin afresh, what comes next matters more than what was just done.
+        ...(def.stopsBetween
+          ? nextStep(def, run, texts)
+          : [
+              el('p', { class: 'step-card-how' }, [
+                (finished && texts.steps[finished.id]?.how) || '',
+              ]),
+            ]),
         buttonsBox(
           button('exercise-demo-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),
@@ -427,13 +446,11 @@ export function createStepCard(
     if (row === 3) {
       const next = def.steps[run.step];
       const goal = next ? (texts.steps[next.id]?.goal ?? next.id) : '';
-      // M161: where time stops between all steps, it stops to be read: the next step's how comes too.
-      const how = def.stopsBetween && next ? texts.steps[next.id]?.how : undefined;
       return [
-        el('p', { class: how ? 'step-card-heading' : 'step-card-how' }, [
-          t('exercise.card.next', { goal }),
-        ]),
-        ...(how ? [el('p', { class: 'step-card-how' }, [how])] : []),
+        // M161: where time stops between all steps, it stops to be read: the next step's how too.
+        ...(def.stopsBetween
+          ? nextStep(def, run, texts)
+          : [el('p', { class: 'step-card-how' }, [t('exercise.card.next', { goal })])]),
         buttonsBox(
           button('step-card-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),

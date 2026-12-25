@@ -31,6 +31,12 @@
       }
     },
     "mistakes": {
+      "off-buoy": {
+        "name": "å ikke styre mot bøyen",
+        "what": "Baugen peker langt utenom bøyen.",
+        "why": "Båten går dit baugen peker. Rattet ble stående i midten, vridd feil vei eller vridd for langt.",
+        "fix": "Gå tilbake til starten av steget og vri rattet litt mot høyre. Når baugen peker mot bøyen, vrir du rattet tilbake til midten."
+      },
       "past-buoy": {
         "name": "å seile forbi bøyen",
         "what": "Bøyen ligger bak deg.",
