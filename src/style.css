@@ -6837,7 +6837,6 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   display: grid;
   gap: 10px;
   align-content: start;
-  grid-template-rows: auto minmax(2.6em, auto) auto auto;
   padding: 16px 12px;
   border: 1px solid var(--console-edge);
   border-radius: 14px;
@@ -6854,7 +6853,9 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   justify-content: space-between;
 }
 
+/* Room for two lines, so that the bars stand in one row. */
 .course-stage h3 {
+  min-height: 2.6em;
   font-size: 18px;
   line-height: 1.3;
 }

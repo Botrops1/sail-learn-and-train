@@ -219,3 +219,43 @@ In the column of the time widget, under it, never over the step card or the clos
 - Unit (`tests/ghost.test.ts`): none before going back and none while looking; it sails exactly the way that was taken back; eased sails lose against it; its end and ×; what ends the story; behind, ahead and beside; where marks begin, what is none, and that a gybe that was taken back is off the bar.
 - Browser (group m101): the words on the bar and the click on them in two window sizes; out of sight at first, then behind the better trimmed boat; its words cover nothing; ×.
 - Done when the checklist in WORKFLOW passes.
+
+## 10. M147: Your course
+
+**Independent review: not needed.** PR: `Closes #403`.
+
+### 10.1 What the learner gets
+
+- **One page over the whole window** with all exercises in six stages, a tick at what is done, a bar for each stage and "7 of 27 exercises done". On top the next exercise with one large button, **Continue**, which starts it at once. A click on any other exercise opens its card, as from the list.
+- **Ways in:** at the top of Exercises "Continue: Getting out of irons" and "Your course: 7 of 27 done"; and the welcome card (Settings → About shows it again), which says how to go on once something was sailed. **Ways out:** Back to the boat, or Escape. Time stands still behind the page.
+
+### 10.2 The order (`content/exercises/course.json`, `src/model/course.ts`)
+
+| Stage | Exercises |
+|---|---|
+| 1 Know the boat | First sail; Trim through the points of sail |
+| 2 First steps in the dinghy | Go and stop; Tack; Gybe; Capsize and right her |
+| 3 Sail the yacht | Tacking; Getting out of irons; Gybing; Weather helm; Setting the sails; Furling the sails |
+| 4 Read the wind | Gusts; Header and lift; Too much wind; The afternoon maestral; A bura is coming |
+| 5 Harbour and anchor | Leaving the berth; Turning in her own length; Entering stern-to; Mooring buoy; Line ashore; Stern-to on your own anchor; A night at anchor |
+| 6 The big light sail | Rig and hoist the gennaker; Gybe it; Take it down |
+
+- Every exercise is in exactly one stage (tested). The mockup's first stage also had short tours of the boat; they are not in the app, and new lessons are outside this phase. M148 adds its quiz there.
+- **Next** is the exercise opened last while it is not done; else the first after it that is not done; at the end those left out on the way. So a learner who leaves out the dinghy is not sent back to it every time.
+- Setting and furling the sails come late in stage 3 although a day at sea begins with them: they are sailed with Realistic lines (winches and clutches).
+- Done means done in any way, also as "Once more, by yourself" (M163). Watching is not doing.
+- The button "Next: …" under the picture of a run (M164) follows the same order on the console, without a change of boat.
+
+### 10.3 Two boats
+
+An exercise of the other boat loads the app again with that boat (the page says so before); "Back to sailing" in the menu brings back the boat and the waters she came from.
+
+### 10.4 What is kept
+
+The exercise opened last, on this device only (`sail-learn.lastExercise`), beside the ticks that were kept before. Without storage the course begins at the start.
+
+### 10.5 Tests and done when
+
+- Unit (`tests/course.test.ts`): every exercise once; what comes next at the start, in the middle, after an exercise left out and at the end; ticks from before this page; own tries.
+- Browser (group m85): the page fresh and with ticks in three window sizes; Escape and the time; Continue starts the exercise; the dinghy and back; the welcome; nothing new on the phone.
+- Done when the checklist in WORKFLOW passes.

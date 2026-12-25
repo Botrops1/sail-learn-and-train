@@ -23,7 +23,7 @@ import { isRealArea } from '../model/area';
 import { setChosenBoat } from '../app/boatStore';
 import { courseNow } from '../app/courseProgress';
 import { boatId, HANSE_508 } from '../model/boat';
-import { COURSE_IDS } from '../model/course';
+import { COURSE_IDS, courseNext } from '../model/course';
 import {
   exercisesForBoat,
   EXERCISE_SETTINGS,
@@ -884,8 +884,10 @@ export function createExercisePanel(
   function nextButton(def: ExerciseDef): HTMLElement[] {
     const listed = exercisesForBoat(boatId);
     const here = listed.findIndex((exercise) => exercise.id === baseIdOf(def.id));
-    // On the console the course says what comes next (M147).
-    const onCourse = layout() === 'console' ? courseNow().next : null;
+    // On the console in the order of the course (M147), without a change of boat.
+    const { done } = courseNow();
+    const passed = (id: string) => done.has(id) || boatOf(id) !== boatId;
+    const onCourse = layout() === 'console' ? courseNext(passed, baseIdOf(def.id)) : null;
     const next =
       onCourse === null
         ? listed.slice(here + 1).find((exercise) => exercise.own)
