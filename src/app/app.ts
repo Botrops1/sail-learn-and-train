@@ -58,6 +58,8 @@ import { createInstrumentStrip } from '../ui/instrumentStrip';
 import { createWindIndicator } from '../ui/windIndicator';
 import { defaultDetail } from '../model/settings';
 import { createStore, MAX_STEP_S } from './store';
+import { teachingOn } from './teaching';
+import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
 import { watchForExercises } from './exerciseReturn';
@@ -148,9 +150,11 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const wheelBlock = createConsoleWheel(store);
   const engineBlock = createConsoleEngine(store);
   // M121: the port and starboard line blocks (the Ropes section is not in the page on the console).
+  // M138: the green zones of the sheets, worked out a little in every frame.
+  const zones = createTrimZones();
   const lineBlocks = [
-    ['port', createConsoleLines(store, 'port', openLearnFor)],
-    ['starboard', createConsoleLines(store, 'starboard', openLearnFor)],
+    ['port', createConsoleLines(store, 'port', openLearnFor, zones)],
+    ['starboard', createConsoleLines(store, 'starboard', openLearnFor, zones)],
   ] as const;
   const seatBlocks = () => {
     if (layout.viewport().mode === 'console') {
@@ -526,6 +530,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       reportError(error);
     }
     last = now;
+    const shown = layout.viewport().mode === 'console' && consoleView.shown();
+    const { ropesMode } = store.getState().settings;
+    zones.frame(store.getState(), now, shown && teachingOn('zones', ropesMode));
     const stepped = performance.now();
     if (map?.shown()) {
       // The map shows: no 3D drawing (saves the battery), no labels in 3D.

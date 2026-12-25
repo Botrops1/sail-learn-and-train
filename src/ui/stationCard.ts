@@ -1,4 +1,5 @@
 import type { AppState, Store } from '../app/store';
+import type { TrimZones } from '../app/trimZones';
 import { boat } from '../model/boat';
 import { entryFor } from '../model/panelEntries';
 import {
@@ -19,6 +20,7 @@ import { ropeCss } from './ropeColours';
 import { clutchAriaLabel, leadAriaLabel } from './stationDrawing';
 import { cardLine, cardLines, shortLineName, stationSay } from './stationSay';
 import { setText, stepButton } from './stepper';
+import { createZoneMark, zoneText } from './zoneMark';
 
 /** A drag on a clutch switch opens or closes it from this far (CSS px), like on the big drawing. */
 const DRAG_PX = 14;
@@ -67,7 +69,11 @@ export interface StationCard {
  * (PHASE_CONSOLE_SPEC 16.2): a row with a clutch switch for every line, and the winch with its
  * controls and one line of text beside them. There is one card; `consoleLines.ts` moves it.
  */
-export function createStationCard(store: Store, openEntry: (id: string) => void): StationCard {
+export function createStationCard(
+  store: Store,
+  openEntry: (id: string) => void,
+  zones: TrimZones | null = null,
+): StationCard {
   const dispatch = (action: RealisticAction) => store.dispatch({ type: 'realistic', action });
   let side: Side = 'port';
   let selected: string | null = null;
@@ -156,7 +162,17 @@ export function createStationCard(store: Store, openEntry: (id: string) => void)
       ],
     );
     name.addEventListener('click', () => select(spec.key));
+    // The green zone of a sheet (M138): there is no bar here, so a thin one shows with the zone.
+    const zone = createZoneMark(zones, spec.controlId);
+    const zoneWords = el('span', { class: 'visually-hidden' });
     const element = el('div', { class: 'card-line' }, [name]);
+    if (spec.controlId === 'ctl_mainsheet' || spec.controlId === 'ctl_jib_sheet') {
+      const mark = el('span', { class: 'card-line-zone', 'aria-hidden': 'true' }, [
+        zone.element,
+        el('span', { class: 'card-line-at' }),
+      ]);
+      name.append(mark, zoneWords);
+    }
     const lever = spec.clutch ? createSwitch(spec) : null;
     if (lever) element.append(lever);
     else {
@@ -180,6 +196,11 @@ export function createStationCard(store: Store, openEntry: (id: string) => void)
           'is-running',
           state.realistic.reports[spec.key]?.motion === 'running',
         );
+        const setting = spec.controlId ? state.controls[spec.controlId] : 0;
+        element.style.setProperty('--at', (setting / 100).toFixed(3));
+        const green = zone.refresh(element, setting);
+        element.classList.toggle('has-zone', green !== null);
+        setText(zoneWords, green ? zoneText(green) : '');
         if (!lever) return;
         lever.classList.toggle('is-open', open);
         attr(lever, 'aria-label', clutchAriaLabel(spec, open));

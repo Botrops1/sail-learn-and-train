@@ -51,6 +51,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `urlSync.ts` | Debounced address-bar updates; Back loads the link (or reloads for another language or boat); `openScene` for Learn's "Show me". |
 | `buildChannel.ts` | The build channel (`release`, `next`, `preview`) and version, the About line and the visitor counter's HTML (release only). Imported by `vite.config.ts`, so it imports nothing from the rest of `src/`. |
 | `exerciseReturn.ts` | What was showing before the exercises: its link (kept for the tab, across a page load) and, in the same waters, the state itself. |
+| `teaching.ts` | The switches of the teaching pictures (the green zones), one for Easy and one for Realistic, kept on the device. |
+| `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel. |
 | `buildInfo.ts` | Commit hash, date, channel and version for Settings → About and the debug overlay; `REPO_URL`, `ISSUES_URL`. |
 | `setupFile.ts` | The setup file, pure: `makeSetupFile`, `readSetupFile` (checks it), `setupFileName`, `DeviceSettings`. Holds the link and what this device remembers, never the alert history or damage. |
 
@@ -86,6 +88,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `harbour.ts` | `HarbourState`: fenders out or in, place, marina layout and traffic, fenders lost, and the hints for fenders and fenders-in. |
 | `controls.ts`, `settings.ts`, `steering.ts`, `wind.ts` | Control targets, settings, wheel/rudder, test-wind helpers. |
 | `boomSolver.ts`, `pitchLimits.ts`, `mainsheet.ts`, `mainFurl.ts` | Mainsail and boom: free angle, vang/topping-lift limits, German mainsheet, in-mast furling. |
+| `trimZone.ts` | The best range of a sheet on this course and wind (`searchZone`) and the speed with both sheets at their best (`searchPossibleKn`), a setting at a time. |
 | `jib.ts` | Self-tacking jib: car, sheet, furling. |
 | `sailShape.ts` | Sail surface grids for the main, the jib and the gennaker. |
 | `ropePaths.ts`, `ropeLengths.ts` | Where each rope runs (polylines), the manual's rope lengths, wraps on winch drums, tails into the rope box, guide blocks on the channel's line. |
@@ -216,6 +219,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `consoleLines.ts` | The port and starboard line blocks: which lines sit on which side (pure), Easy rows with steppers and wheel, tabs on a narrow console, and in Realistic the station card or the read-only list with a walk button. |
 | `exerciseBack.ts` | The menu's last button during the exercises: back to Trogir or to sailing; asks once during a run. |
 | `barDrag.ts` | Dragging a bar of a line block: the value under the pointer in steps of 1 % (pure) and the mouse, pen and finger handling. |
+| `zoneMark.ts` | The green stretch on a sheet's bar or card row, and its words for a screen reader. |
 | `helpPopup.ts` | A small "?" button that opens a closable popup (X, Escape or a tap outside) with explaining text, so the text takes no room until asked for. |
 | `stationCard.ts`, `stationSay.ts` | The console's station card in Realistic: a row with a clutch switch per line, and the winch with its turns, self-tailer and hold buttons. `stationSay.ts` (pure) picks its one line of text, the rows and the short names. |
 | `helmAway.ts` | The Realistic "away from the helm" layer over the wheel and engine blocks, and `helmCovered` (the keys use it too). |

@@ -7721,6 +7721,68 @@ html[data-layout='console'] .console-line-step .key-cap {
   cursor: grabbing;
 }
 
+/* Settings that only the console has. */
+html[data-layout='stacked'] .console-only {
+  display: none;
+}
+
+/* The green zone (M138): behind the bar, taller than it, with a line at both ends so that it does not
+   rest on colour alone. `--zone-*` are fractions of the bar. */
+.zone-mark {
+  position: absolute;
+  bottom: 1px;
+  left: calc(7px + var(--zone-from, 0) * (100% - 14px));
+  width: calc((var(--zone-to, 0) - var(--zone-from, 0)) * (100% - 14px));
+  min-width: 6px;
+  height: 13px;
+  border-right: 2px solid var(--console-ok);
+  border-left: 2px solid var(--console-ok);
+  background: color-mix(in srgb, var(--console-ok) 80%, transparent);
+  transition:
+    left 200ms,
+    width 200ms;
+  pointer-events: none;
+}
+
+.console-line.is-in-zone .console-line-knob {
+  box-shadow: 0 0 0 2.5px var(--console-ok);
+}
+
+.card-line-zone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  height: 7px;
+}
+
+.has-zone .card-line-zone {
+  display: block;
+  background: linear-gradient(rgb(150 190 220 / 0.25)) 7px 3px / calc(100% - 14px) 2px no-repeat;
+}
+
+.card-line-zone .zone-mark {
+  bottom: 0;
+  height: 6px;
+}
+
+.card-line-at {
+  position: absolute;
+  bottom: 0;
+  left: calc(7px + var(--at, 0) * (100% - 14px));
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  background: var(--console-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-mark {
+    transition: none;
+  }
+}
+
 .console-line-track {
   position: absolute;
   right: 7px;
@@ -8005,6 +8067,7 @@ html[data-console='narrow']
 }
 
 .card-line-name {
+  position: relative;
   display: flex;
   flex: 1;
   gap: 6px;

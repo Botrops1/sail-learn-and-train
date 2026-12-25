@@ -1383,3 +1383,12 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
 - [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
 - [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100
+
+#### M137: Front door
+
+- [ ] From Trogir into an exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pe=300&pn=-200 — click Exercises in the menu at the left, the first exercise, then Do it myself: it runs, and you never had to scroll.
+- [ ] And back: in the same window click Back to Trogir (last in the menu): it asks once, then the yacht lies where she lay.
+- [ ] Bars: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — drag the bar of the Mainsheet (the rope that lets the big sail out or pulls it in) at the left or right: the sail follows the mouse.
+- [ ] Keys: in the same window click the sea, then press Space (stops and goes on), 1 to 7 (the views), M (the map and back), T (she turns her bow through the wind) and H (the list of all keys).
+- [ ] Loading: open the preview in a new window: a small yacht rocks until the app is there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/
+- [ ] A large monitor: make the window as large as you can: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ms=22&js=30&wd=60&ws=14 — from about 1700 pixels wide all text and buttons are larger, and no name is cut off.

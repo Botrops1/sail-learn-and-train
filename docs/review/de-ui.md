@@ -1611,3 +1611,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | capsize.boardDown | Push the centreboard down | Das Schwert nach unten drücken |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Bleib beim Boot. Lass die Großschot los, bevor sie sich aufrichtet, und steig dann über die Seite ein. |
 | capsize.locked | Right the boat first | Erst das Boot aufrichten |
+| zones.setting | Show the best range | Besten Bereich zeigen |
+| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | Auf den Balken der beiden Schoten zeigt Grün, wie weit das Segel auf diesem Kurs offen stehen soll. Eine Einstellung für Einfach, eine für Realistisch. |
+| zones.range | Best between {from} and {to} %. | Am besten zwischen {from} und {to} %. |

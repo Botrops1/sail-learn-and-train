@@ -1603,5 +1603,8 @@
   "capsize.boardUp": "Slepekjølen er oppe: trykk den ned først",
   "capsize.boardDown": "Trykk slepekjølen ned",
   "capsize.hint": "Bli ved båten. Slipp storskjøtet før hun reiser seg, og klatre så inn over siden.",
-  "capsize.locked": "Rett opp båten først"
+  "capsize.locked": "Rett opp båten først",
+  "zones.setting": "Vis det beste området",
+  "zones.settingHint": "På linjene til de to skjøtene viser grønt hvor langt seilet skal slippes ut på denne kursen. Ett valg for Enkel, ett for Realistisk.",
+  "zones.range": "Best mellom {from} og {to} %."
 }
