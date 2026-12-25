@@ -142,3 +142,9 @@ The gennaker halyard is called parked also while the gennaker is up. The gennake
 ### 7.7 Done when
 
 Every clutch on the map holds the rope the boat file gives it; a rope pointed at lights on the map and the boat, and in the panel if it has a control there; the map fits at 1440 × 900, 1280 × 600 and 820 × 1000 without a cut word.
+
+### 7.8 Decided in the M158 PR (recommended; merging accepts it)
+
+1. On screen it is called *Line map*, not rope map, because the app says line in English (M100).
+2. The quiz asks six of the eight jobs in a random order and keeps no score between runs.
+3. The browser-check set may grow from 14 to 16 parts in a change of its own: the times measured in December 2026 are above the recorded ones, and new checks no longer fit.
