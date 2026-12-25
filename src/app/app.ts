@@ -79,6 +79,8 @@ import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerci
 import { createExerciseDemo } from '../ui/exerciseDemo';
 import { watchCourse } from './courseProgress';
 import { watchForExercises } from './exerciseReturn';
+import { watchMistakes } from './practiceMemory';
+import { createFindIt } from '../ui/findIt';
 import { createCourse } from '../ui/course';
 import { parseUrlState } from './urlState';
 import { startUrlSync } from './urlSync';
@@ -105,6 +107,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   startUrlSync(store);
   watchForExercises(store);
   watchCourse(store);
+  watchMistakes(store);
 
   removeOldDeviceKeys();
   const layout = createLayout(host);
@@ -540,7 +543,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, zones.now, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
-  const course = createCourse(store, layout);
+  const findIt = scene ? createFindIt(layout.view, store, layout, menu.close) : null;
+  const course = createCourse(store, layout, findIt?.start ?? null);
   welcome = createWelcome(
     store,
     layout,

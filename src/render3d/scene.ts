@@ -35,6 +35,7 @@ import type { Vec3 } from '../model/vec3';
 import type { Detail } from '../model/settings';
 import type { RenderStats } from '../ui/debugOverlay';
 import { onPointing, point, pointingNow, unpoint } from '../ui/pointing';
+import { tapTaken } from '../ui/viewTap';
 import { endSpotlight, onSpotlight, spotlightNow, type Spotlight } from '../ui/spotlight';
 import { buildBoat } from './boat';
 import { daylighting } from './daylight';
@@ -400,6 +401,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       stopSpotlight(true);
       const rect = renderer.domElement.getBoundingClientRect();
       const partId = picker.pick(x, y, rect.width, rect.height);
+      // M148: the quiz asks for a part.
+      if (tapTaken(partId)) return;
       const state = store.getState();
       // M50: the first tap on the handle selects it; the second walks to its station (M112: it takes
       // time) and the next one, once he stands there, takes it (not in Learn, where the Ropes

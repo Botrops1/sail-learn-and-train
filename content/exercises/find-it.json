@@ -1,0 +1,49 @@
+{
+  "$comment": "The names the quiz Find it on the boat asks for (M148, PHASE_PRACTISE_SPEC 11), most needed first. `also`: other parts that count as right, because the name covers them or the click cannot tell them apart; `show`: what lights up for a name that no single part carries.",
+  "hanse508": [
+    { "id": "sail_main" },
+    { "id": "sail_jib" },
+    { "id": "part_mast" },
+    { "id": "part_boom" },
+    {
+      "id": "rope_mainsheet",
+      "also": ["fit_mainsheet_boom_blocks", "fit_mainsheet_deck_blocks"]
+    },
+    { "id": "rope_jib_sheet" },
+    { "id": "rope_vang", "also": ["part_vang_strut"] },
+    { "id": "rope_topping_lift" },
+    {
+      "id": "fit_winch",
+      "also": [
+        "winch_primary_port",
+        "winch_primary_starboard",
+        "winch_secondary_port",
+        "winch_secondary_starboard"
+      ],
+      "show": "winch_primary_port"
+    },
+    {
+      "id": "fit_clutch",
+      "also": ["clutch_bank_a", "clutch_bank_b", "clutch_jib_roll"],
+      "show": "clutch_bank_a"
+    },
+    { "id": "part_backstay" },
+    { "id": "part_shroud" },
+    { "id": "part_spreader" },
+    { "id": "part_lifelines" },
+    { "id": "fit_sprayhood" },
+    { "id": "fit_anchor" },
+    { "id": "part_companionway" }
+  ],
+  "dinghy": [
+    { "id": "sail_main" },
+    { "id": "part_mast" },
+    { "id": "part_boom" },
+    { "id": "rope_mainsheet" },
+    { "id": "rope_vang" },
+    { "id": "part_tiller" },
+    { "id": "part_rudder" },
+    { "id": "part_centreboard" },
+    { "id": "fit_toe_straps" }
+  ]
+}
