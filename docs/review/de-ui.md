@@ -1750,3 +1750,16 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | rose.setting | Show the courses on the water | Kurse auf dem Wasser zeigen |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch. |
 | rose.menu | Courses on the water | Kurse auf dem Wasser |
+| why.button | Why? | Warum? |
+| why.hint | Show what pushes her | Zeigen, was das Boot schiebt |
+| why.forward | Pulls her forward: {kg} kg | Zieht es vorwärts: {kg} kg |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Die Segel ziehen das Boot jetzt nicht vorwärts. Fallen Sie ab oder trimmen Sie die Segel und schauen Sie noch einmal. |
+| why.sideways | Pushes her sideways: {kg} kg | Drückt es seitwärts: {kg} kg |
+| why.keel | The keel holds against it: {kg} kg | Der Kiel hält dagegen: {kg} kg |
+| why.how | The keel holds against the sideways push, so she goes forward. | Der Kiel hält gegen den seitlichen Druck, darum fährt das Boot vorwärts. |
+| why.eased | Less sideways push: she stands up. | Weniger seitlicher Druck: Das Boot richtet sich auf. |
+| why.none | The sails do not pull now. Trim them, and look again. | Die Segel ziehen jetzt nicht. Trimmen Sie sie und schauen Sie noch einmal. |
+| why.try | Try it: ease the mainsheet and watch the orange arrow. | Probieren Sie es: Fieren Sie die Großschot und beobachten Sie den orangen Pfeil. |
+| why.slow | She is still too slow: the keel holds only once she moves faster. | Das Boot ist noch zu langsam: Der Kiel hält erst, wenn es schneller fährt. |
+| why.behind | The wind is nearly behind her: hardly any sideways push. | Der Wind kommt fast von hinten: Es gibt kaum seitlichen Druck. |
+| why.astern | She is moving backwards now. Sail forward, and look again. | Das Boot fährt jetzt rückwärts. Segeln Sie vorwärts und schauen Sie noch einmal. |

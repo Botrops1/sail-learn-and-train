@@ -10,9 +10,11 @@ import { t } from './i18n';
  * after ten good trims, and not in the middle of an exercise. Settings brings the green back.
  */
 export function createLearnedCard(view: HTMLElement, store: Store) {
+  let offered = false;
   const button = (key: 'zones.hide' | 'zones.keep', act: () => void) => {
     const node = el('button', { type: 'button', 'data-testid': key.replace('.', '-') }, [t(key)]);
     node.addEventListener('click', () => {
+      offered = false;
       card.hidden = true;
       act();
     });
@@ -33,7 +35,9 @@ export function createLearnedCard(view: HTMLElement, store: Store) {
   const trims = createGoodTrims();
   let count = goodTrims();
   return {
-    frame(state: AppState, zones: Zones, nowMs: number): void {
+    /** `covered`: the card of "Why?" stands in its place; the offer waits. */
+    frame(state: AppState, zones: Zones, nowMs: number, covered: boolean): void {
+      card.hidden = !offered || covered;
       if (count === null) return;
       const more = trims.frame(state, zones, nowMs);
       if (more > 0) {
@@ -43,7 +47,7 @@ export function createLearnedCard(view: HTMLElement, store: Store) {
       if (count < ENOUGH || state.exercise !== null) return;
       count = null;
       setGoodTrims(null);
-      card.hidden = false;
+      offered = true;
     },
   };
 }

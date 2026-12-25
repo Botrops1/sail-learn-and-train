@@ -73,6 +73,9 @@ import { coverSky, createWeatherLook } from './weatherLook';
 import { skyKind } from '../model/weather';
 import { SCENE } from './sceneConfig';
 import { buildDangerZone } from './dangerZone';
+import { buildForceArrows, type PushId } from './forceArrows';
+import { viewDirection } from './cameraPresets';
+import type { Pushes } from '../app/pushes';
 import { createRest, createRopeGlow } from './pointer';
 import { buildWindRose, roseNames, roseRadiusM } from './windRose';
 import { t, type StringKey } from '../ui/i18n';
@@ -100,6 +103,10 @@ export interface SceneView {
     rightInset?: number,
   ): void;
   render(now: number): void;
+  /** The arrows of "Why?" (M142); null: none. The camera goes to where they are seen best, and back. */
+  showPushes(pushes: Pushes | null): void;
+  /** Where the arrows end on the canvas now, CSS px. */
+  pushTips(): { id: PushId; x: number; y: number }[];
   /**
    * Whether the ring of courses lies on the water now (M140, `app/windRose.ts`), and whether the
    * learner has it switched on at all: then the Top view stands back far enough to show it.
@@ -247,6 +254,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   holder.add(boatModel.root);
   const dangerZone = buildDangerZone();
   holder.add(dangerZone.object);
+  const forces = buildForceArrows();
+  holder.add(forces.object);
+  let pushes: Pushes | null = null;
   const windRose = buildWindRose(
     new Map(
       roseNames().map(({ word }) => {
@@ -998,7 +1008,13 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     clearSpot();
     if (request) startSpotlight(request);
   });
-  rig.onUserDrag(() => stopSpotlight(false));
+  // M142: the camera stands where the arrows are seen best, until a hand moves it.
+  let whyView = false;
+  rig.onUserDrag(() => {
+    stopSpotlight(false);
+    if (whyView) rig.endFocus(false);
+    whyView = false;
+  });
 
   /** A frame with the spotlight: the scene, the veil, then the spotlit meshes again (7.4). */
   function renderSpotlit(): void {
@@ -1190,6 +1206,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         );
       }
       dangerZone.update(state.rig);
+      forces.update(pushes);
       // The sails and the streaks feel the apparent wind (PHASE2_SPEC 6.6).
       // They move with the simulation clock, so they stand still while paused (issue #32).
       streaks.update(state.rig.wind.awaDeg, state.rig.wind.awsKn, state.rig.timeS);
@@ -1355,6 +1372,43 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       };
       if (finish) finish.render(renderer, draw);
       else draw();
+    },
+    showPushes(next) {
+      const began = next !== null && pushes === null;
+      const ended = next === null && pushes !== null;
+      pushes = next;
+      // From above the arrows are seen as they are; a spotlight has the camera for itself.
+      if (began && rig.preset !== 'top' && !spot) {
+        const { azimuthDeg, elevationDeg, box, fill, maxDistanceM } = SCENE.forceArrows.view;
+        const leans = next.sidewaysN > 0 ? -1 : 1;
+        rig.focus(
+          { min: [...box.min], max: [...box.max] },
+          fill,
+          maxDistanceM,
+          false,
+          viewDirection(leans * azimuthDeg, elevationDeg),
+        );
+        whyView = true;
+      } else if (ended && whyView) {
+        if (!spot) rig.endFocus(true);
+        whyView = false;
+      }
+    },
+    pushTips() {
+      return forces.tips().flatMap(({ id, tip }) => {
+        projected
+          .set(...tip)
+          .applyMatrix4(holder.matrixWorld)
+          .project(camera);
+        if (projected.z > 1 || projected.z < -1) return [];
+        return [
+          {
+            id,
+            x: ((projected.x + 1) / 2) * size.width,
+            y: ((1 - projected.y) / 2) * canvasHeight,
+          },
+        ];
+      });
     },
     showWindRose(shown, on) {
       roseWanted = shown;
