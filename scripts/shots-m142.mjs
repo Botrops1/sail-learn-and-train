@@ -16,7 +16,7 @@ export async function liveM142Checks({ openPage, viewports, problems }) {
   const size = (name) => viewports.find((v) => v.name === name);
   const kg = async (page, id) =>
     Number(/(\d+) kg/.exec((await page.getByTestId(`why-${id}`).textContent()) ?? '')?.[1]);
-  /** The words that are hidden, cut by the view's edge or under one another. */
+  /** The words that are hidden, cut by the view's edge, on one another or on something else. */
   const bad = (page) =>
     page.evaluate((ids) => {
       const boxes = ids.map((id) => {
@@ -25,9 +25,11 @@ export async function liveM142Checks({ openPage, viewports, problems }) {
       });
       const over = (a, b) =>
         a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      const taken = ['.console-menu', '[data-testid="mini-map"]'].map((selector) =>
-        document.querySelector(selector).getBoundingClientRect(),
-      );
+      const others =
+        '.console-menu, [data-testid="mini-map"], .why-card, .rig-alerts, .top-right, .console';
+      const taken = [...document.querySelectorAll(others)]
+        .map((node) => node.getBoundingClientRect())
+        .filter((box) => box.width > 0 && box.height > 0);
       return boxes
         .filter(
           ({ id, box }) =>
@@ -63,6 +65,11 @@ export async function liveM142Checks({ openPage, viewports, problems }) {
       await page.waitForTimeout(4000);
       const strong = await bad(page);
       check('in 25 knots the words are still readable', !strong.length, JSON.stringify(strong));
+      // The lowest window with the console (M160): little sea is left between the chips and the line.
+      await page.setViewportSize({ width: 1152, height: 500 });
+      await page.waitForTimeout(2000);
+      const low = await bad(page);
+      check('in a low window the words are still readable', !low.length, JSON.stringify(low));
       await context.close();
       continue;
     }

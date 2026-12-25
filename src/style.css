@@ -11107,6 +11107,16 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
   display: none;
 }
 
+/* A low window (M160): a flatter card leaves the arrows and their words some sea. */
+@media (max-height: 599px) {
+  .why-card:not([hidden]) {
+    bottom: calc(var(--view-bottom-inset, 0px) + 56px);
+    gap: 0;
+    padding: 5px 14px;
+    font-size: 14px;
+  }
+}
+
 .why-next {
   color: var(--console-muted);
 }

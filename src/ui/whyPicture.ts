@@ -13,6 +13,56 @@ type PushId = (typeof IDS)[number];
 /** How near a word may come to the view's edge, px. */
 const EDGE_PX = 8;
 const GAP_PX = 12;
+/** Between a word and what it makes way for, px. */
+const CLEAR_PX = 4;
+
+/** What stands at the left edge: a word goes beside it. */
+const AT_LEFT = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'];
+/** What else stands on the view: a word goes above or below it. */
+const IN_THE_WAY = ['.why-card', '.console', '.rig-alerts', '.view-top > *', '.view-bottom > *'];
+
+/** A rectangle on the view, px. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+const meet = (a: Box, b: Box): boolean =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+/**
+ * Pure: where a word stands. Beyond its arrow's tip, on the side of the picture's middle that the tip
+ * is on; never off the view, beside what stands at the left edge, and as near to its tip as it can be
+ * without lying on something else (a low window has little room). Where nothing is free: at its tip.
+ */
+export function placeWord(
+  tip: { x: number; y: number },
+  size: { w: number; h: number },
+  view: { w: number; h: number },
+  atLeft: readonly Box[],
+  inTheWay: readonly Box[],
+): Box {
+  const { w, h } = size;
+  const boxAt = (top: number): Box => {
+    const beside = atLeft.filter((box) => top < box.bottom && top + h > box.top);
+    const from = Math.max(0, ...beside.map((box) => box.right)) + EDGE_PX;
+    const wanted = tip.x < view.w / 2 ? tip.x - w - GAP_PX : tip.x + GAP_PX;
+    const left = Math.max(from, Math.min(wanted, view.w - w - EDGE_PX));
+    return { left, top, right: left + w, bottom: top + h };
+  };
+  const inside = (top: number) => Math.max(EDGE_PX, Math.min(top, view.h - h - EDGE_PX));
+  const wanted = inside(tip.y - h / 2);
+  const tops = [
+    wanted,
+    ...inTheWay.flatMap((box) => [box.top - h - CLEAR_PX, box.bottom + CLEAR_PX]),
+  ]
+    .filter((top) => top === inside(top))
+    .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted));
+  const free = tops.map(boxAt).find((box) => !inTheWay.some((other) => meet(box, other)));
+  return free ?? boxAt(wanted);
+}
 
 export interface WhyPicture {
   button: HTMLButtonElement;
@@ -86,10 +136,18 @@ export function createWhyPicture(view: HTMLElement): WhyPicture {
       setText(next, said === 'holds' ? '' : t(`why.${said}`));
       card.dataset.line = said;
       const frame = view.getBoundingClientRect();
-      // What stands at the left edge: the menu's buttons and the small map.
-      const atLeft = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'].flatMap(
-        (selector) => view.querySelector(selector)?.getBoundingClientRect() ?? [],
-      );
+      const boxesOf = (selectors: readonly string[]): Box[] =>
+        [...view.querySelectorAll(selectors.join())]
+          .map((node) => node.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0)
+          .map((box) => ({
+            left: box.left - frame.left,
+            top: box.top - frame.top,
+            right: box.right - frame.left,
+            bottom: box.bottom - frame.top,
+          }));
+      const atLeft = boxesOf(AT_LEFT);
+      const inTheWay = boxesOf(IN_THE_WAY);
       for (const [id, node] of words) {
         const at = tips.find((tip) => tip.id === id);
         node.hidden = at === undefined;
@@ -98,16 +156,10 @@ export function createWhyPicture(view: HTMLElement): WhyPicture {
           id === 'forward' ? pushes.forwardN : id === 'keel' ? pushes.keelN : pushes.sidewaysN;
         const key = id === 'forward' && force < 0 ? 'back' : id;
         setText(node, t(`why.${key}`, { kg: String(pushKg(force)) }));
-        const [w, h] = [node.offsetWidth, node.offsetHeight];
-        // Beyond the tip, on the side of the picture's middle that the tip is on; never off the view.
-        const left = at.x < frame.width / 2 ? at.x - w - GAP_PX : at.x + GAP_PX;
-        const y = Math.max(EDGE_PX, at.y - h / 2);
-        const beside = atLeft.filter(
-          (box) => y < box.bottom - frame.top && y + h > box.top - frame.top,
-        );
-        const from = Math.max(0, ...beside.map((box) => box.right - frame.left)) + EDGE_PX;
-        const x = Math.max(from, Math.min(left, frame.width - w - EDGE_PX));
-        node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        const size = { w: node.offsetWidth, h: node.offsetHeight };
+        const place = placeWord(at, size, { w: frame.width, h: frame.height }, atLeft, inTheWay);
+        inTheWay.push(place);
+        node.style.transform = `translate(${Math.round(place.left)}px, ${Math.round(place.top)}px)`;
       }
     },
   };
