@@ -142,3 +142,12 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Feel it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — Calm water…, Nečujam, Let this wind blow, then Close at the bottom left: within a few minutes the wind and the waves grow in the bay.
 - [ ] Back again: click the × of the card: the map is where it was before.
 - [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=map — the practice waters have no Calm water button.
+
+#### M158: Rope map
+
+- [ ] Open it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — click Line map in the title row of the port lines (bottom left), or Learn and then Line map: seven places on the boat stand at the top, the eleven clutches (the clamps that hold the ropes) below.
+- [ ] Point at a line: move the mouse over the pink line that ends at Boom lift: its whole way lights up, on the boat at the left the same rope lights up, and in the panel its row.
+- [ ] Keep a rope: click Main sheet: both its clutches stay lit when the mouse moves away. Where is it? closes the map and flies to the rope.
+- [ ] Quiz me: the names and colours go, and the map asks for a rope. Click a wrong one: it says what that rope does. Click the right one: its way lights up. After six questions it counts.
+- [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the words of the app are Russian, the words on the clutches stay English, as on the boat.
+- [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=dinghy — the dinghy has no clutches and no Line map.

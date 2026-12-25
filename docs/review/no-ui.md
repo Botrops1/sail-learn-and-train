@@ -809,6 +809,60 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | calm.blowing | This wind is blowing | Denne vinden blåser |
 | calm.legend | Height of the waves | Høyden på bølgene |
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Bare bølger, regnet ut langs rette linjer. Ekte bølger bøyer seg rundt hjørner, og kast faller ned fra åsene: les havnehåndboken (seilernes guide til kysten) før en ekte natt. |
+| ropemap.title | Line map | Taukart |
+| ropemap.close | Close the line map | Lukk taukartet |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Hva som går hvor, sett fra rattet. Pek på et tau: Hele veien lyser opp her og på båten, og i panelet hvis det kan brukes der. |
+| ropemap.place.bow | Bow, jib roller | Baugen, fokkrullen |
+| ropemap.place.masthead | Top of the mast | Mastetoppen |
+| ropemap.place.boomEnd | End of the boom | Enden av bommen |
+| ropemap.place.boom | The boom | Bommen |
+| ropemap.place.mast | Inside the mast | Inne i masten |
+| ropemap.place.mainHead | Top of the mainsail | Toppen av storseilet |
+| ropemap.place.jibClew | Corner of the jib | Hjørnet av fokken |
+| ropemap.end.in | {name}: in | {name}: inn |
+| ropemap.end.out | {name}: out | {name}: ut |
+| ropemap.does.jibRoll | rolls the jib away | ruller bort fokken |
+| ropemap.does.gennakerUp | holds the gennaker up | holder gennakeren oppe |
+| ropemap.does.boomUp | lifts the boom | løfter bommen |
+| ropemap.does.mainOut | pulls the mainsail out | drar storseilet ut |
+| ropemap.does.mainIn | pulls the mainsail in | drar storseilet inn |
+| ropemap.does.boomDown | holds the boom down | holder bommen nede |
+| ropemap.does.mainRollIn | rolls the mainsail in | ruller storseilet inn |
+| ropemap.does.mainRollOut | rolls the mainsail out | ruller storseilet ut |
+| ropemap.does.mainUp | holds the mainsail up | holder storseilet oppe |
+| ropemap.does.jibIn | pulls the jib in | drar fokken inn |
+| ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Står parkert til gennakeren (et stort, lett seil) brukes. |
+| ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Seilet står oppe hele sesongen, rullet inn i masten: La dette tauet være. |
+| ropemap.foot | Foot of the mast | Mastefoten |
+| ropemap.footNote | every line but one turns here | alle tau unntatt ett snur her |
+| ropemap.sideDeck | Port side deck | Sidedekket på babord |
+| ropemap.clutch | Clutch | Stopper |
+| ropemap.clutches | Two clutches, one for each end | To stoppere, én for hver ende |
+| ropemap.forward | further forward | lenger fram |
+| ropemap.clutchForward | Clutch on the side deck, further forward than the others | Stopper på sidedekket, lenger fram enn de andre |
+| ropemap.three | On the boat the three lines that roll the mainsail light up together. | På båten lyser de tre linene som ruller storseilet. |
+| ropemap.winch.port | Port winch (left) | Babord vinsj (venstre) |
+| ropemap.winch.starboard | Starboard winch (right) | Styrbord vinsj (høyre) |
+| ropemap.winchNote | one line at a time | ett tau om gangen |
+| ropemap.here | You stand here, at the wheel, looking forward | Her står du, ved rattet, og ser framover |
+| ropemap.quiz | Quiz me | Spør meg |
+| ropemap.quiz.back | Back to the map | Tilbake til kartet |
+| ropemap.quiz.which | Which line do you pull? Click its clutch below. | Hvilket tau drar du i? Klikk på stopperen nederst. |
+| ropemap.quiz.wrong | Not that one. {name}: {does}. Try again. | Ikke det. {name}: {does}. Prøv igjen. |
+| ropemap.quiz.right | Right: {name}. | Riktig: {name}. |
+| ropemap.quiz.next | Next | Neste |
+| ropemap.quiz.done | {right} of {total} right at the first try. | {right} av {total} riktig på første forsøk. |
+| ropemap.quiz.all | You know your lines. | Du kan tauene dine. |
+| ropemap.quiz.some | Look at the map once more, or try again: the questions come in a new order. | Se på kartet en gang til, eller prøv igjen: Spørsmålene kommer i ny rekkefølge. |
+| ropemap.quiz.again | Once more | En gang til |
+| ropemap.ask.jibRoll | You want to roll the jib away. | Du vil rulle bort fokken. |
+| ropemap.ask.boomUp | The end of the boom hangs too low. You want to lift it. | Enden av bommen henger for lavt. Du vil løfte den. |
+| ropemap.ask.mainOut | You want to pull the corner of the mainsail out along the boom. | Du vil dra hjørnet av storseilet utover langs bommen. |
+| ropemap.ask.mainIn | The boom is too far out. You want to pull the mainsail in. | Bommen står for langt ute. Du vil dra storseilet inn. |
+| ropemap.ask.boomDown | The boom lifts in the gusts. You want to hold it down. | Bommen løfter seg i kastene. Du vil holde den nede. |
+| ropemap.ask.mainRollIn | You want to roll the mainsail into the mast. | Du vil rulle storseilet inn i masten. |
+| ropemap.ask.mainRollOut | The roller in the mast has to turn so that the mainsail can come out. | Rullen i masten må dreie så storseilet kan komme ut. |
+| ropemap.ask.jibIn | The jib is too far out. You want to pull it in. | Fokken står for langt ute. Du vil dra den inn. |
 | wind.modes.label | Wind changes | Vindendringer |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Skiven og hastigheten setter middelvinden. En modus legger et mønster oppå. |
 | wind.mode.steady | Steady | Jevn |

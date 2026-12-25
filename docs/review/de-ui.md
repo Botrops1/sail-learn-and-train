@@ -809,6 +809,60 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | calm.blowing | This wind is blowing | Dieser Wind weht |
 | calm.legend | Height of the waves | Höhe der Wellen |
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Nur Wellen, auf geraden Linien berechnet. Echte Wellen laufen um Ecken, und Böen fallen von den Hügeln: Lesen Sie vor einer echten Nacht das Hafenhandbuch (den Küstenführer für Segler). |
+| ropemap.title | Line map | Leinenplan |
+| ropemap.close | Close the line map | Leinenplan schließen |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Was wohin läuft, vom Steuerrad aus gesehen. Zeigen Sie auf eine Leine: Ihr ganzer Weg leuchtet hier und am Boot auf, und in der Leiste, wenn sie dort bedient wird. |
+| ropemap.place.bow | Bow, jib roller | Bug, Fockroller |
+| ropemap.place.masthead | Top of the mast | Mastspitze |
+| ropemap.place.boomEnd | End of the boom | Ende des Baums |
+| ropemap.place.boom | The boom | Der Baum |
+| ropemap.place.mast | Inside the mast | Im Mast |
+| ropemap.place.mainHead | Top of the mainsail | Oberkante des Großsegels |
+| ropemap.place.jibClew | Corner of the jib | Ecke der Fock |
+| ropemap.end.in | {name}: in | {name}: ein |
+| ropemap.end.out | {name}: out | {name}: aus |
+| ropemap.does.jibRoll | rolls the jib away | rollt die Fock weg |
+| ropemap.does.gennakerUp | holds the gennaker up | hält den Gennaker oben |
+| ropemap.does.boomUp | lifts the boom | hebt den Baum |
+| ropemap.does.mainOut | pulls the mainsail out | zieht das Großsegel aus |
+| ropemap.does.mainIn | pulls the mainsail in | holt das Großsegel ein |
+| ropemap.does.boomDown | holds the boom down | hält den Baum unten |
+| ropemap.does.mainRollIn | rolls the mainsail in | rollt das Großsegel ein |
+| ropemap.does.mainRollOut | rolls the mainsail out | rollt das Großsegel aus |
+| ropemap.does.mainUp | holds the mainsail up | hält das Großsegel oben |
+| ropemap.does.jibIn | pulls the jib in | holt die Fock ein |
+| ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Bleibt weggehängt, bis der Gennaker (ein großes, leichtes Segel) gebraucht wird. |
+| ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Das Segel bleibt die ganze Saison oben, in den Mast gerollt: Diese Leine nicht anrühren. |
+| ropemap.foot | Foot of the mast | Mastfuß |
+| ropemap.footNote | every line but one turns here | alle Leinen außer einer werden hier umgelenkt |
+| ropemap.sideDeck | Port side deck | Seitendeck an Backbord |
+| ropemap.clutch | Clutch | Klemme |
+| ropemap.clutches | Two clutches, one for each end | Zwei Klemmen, eine je Ende |
+| ropemap.forward | further forward | weiter vorn |
+| ropemap.clutchForward | Clutch on the side deck, further forward than the others | Klemme auf dem Seitendeck, weiter vorn als die anderen |
+| ropemap.three | On the boat the three lines that roll the mainsail light up together. | Am Boot leuchten die drei Leinen auf, die das Großsegel rollen. |
+| ropemap.winch.port | Port winch (left) | Winsch Backbord (links) |
+| ropemap.winch.starboard | Starboard winch (right) | Winsch Steuerbord (rechts) |
+| ropemap.winchNote | one line at a time | eine Leine zur Zeit |
+| ropemap.here | You stand here, at the wheel, looking forward | Hier stehen Sie, am Steuerrad, mit Blick nach vorn |
+| ropemap.quiz | Quiz me | Frag mich ab |
+| ropemap.quiz.back | Back to the map | Zurück zum Plan |
+| ropemap.quiz.which | Which line do you pull? Click its clutch below. | An welcher Leine ziehen Sie? Klicken Sie unten auf ihre Klemme. |
+| ropemap.quiz.wrong | Not that one. {name}: {does}. Try again. | Nicht diese. {name}: {does}. Versuchen Sie es noch einmal. |
+| ropemap.quiz.right | Right: {name}. | Richtig: {name}. |
+| ropemap.quiz.next | Next | Weiter |
+| ropemap.quiz.done | {right} of {total} right at the first try. | {right} von {total} beim ersten Versuch richtig. |
+| ropemap.quiz.all | You know your lines. | Sie kennen Ihre Leinen. |
+| ropemap.quiz.some | Look at the map once more, or try again: the questions come in a new order. | Sehen Sie sich den Plan noch einmal an, oder versuchen Sie es erneut: Die Reihenfolge ist dann eine andere. |
+| ropemap.quiz.again | Once more | Noch einmal |
+| ropemap.ask.jibRoll | You want to roll the jib away. | Sie wollen die Fock wegrollen. |
+| ropemap.ask.boomUp | The end of the boom hangs too low. You want to lift it. | Das Ende des Baums hängt zu tief. Sie wollen es anheben. |
+| ropemap.ask.mainOut | You want to pull the corner of the mainsail out along the boom. | Sie wollen die Ecke des Großsegels am Baum entlang nach außen ziehen. |
+| ropemap.ask.mainIn | The boom is too far out. You want to pull the mainsail in. | Der Baum steht zu weit draußen. Sie wollen das Großsegel einholen. |
+| ropemap.ask.boomDown | The boom lifts in the gusts. You want to hold it down. | Der Baum steigt in den Böen. Sie wollen ihn unten halten. |
+| ropemap.ask.mainRollIn | You want to roll the mainsail into the mast. | Sie wollen das Großsegel in den Mast rollen. |
+| ropemap.ask.mainRollOut | The roller in the mast has to turn so that the mainsail can come out. | Die Rolle im Mast muss sich drehen, damit das Großsegel herauskommen kann. |
+| ropemap.ask.jibIn | The jib is too far out. You want to pull it in. | Die Fock steht zu weit draußen. Sie wollen sie einholen. |
 | wind.modes.label | Wind changes | Windänderungen |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Kompass und Geschwindigkeit stellen den mittleren Wind ein. Ein Modus legt ein Muster darüber. |
 | wind.mode.steady | Steady | Konstant |

@@ -118,6 +118,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `realHarbour.ts` | The real marina at Trogir: the piers from `content/areas/trogir-harbour.json`, the yachts and our berth laid along them by rule, what the hull can bump into, the rings and weight for the lines, the quays and landmarks. |
 | `weather.ts` | The sky setting and the sky that shows: the one chosen, or the wind's own. |
 | `fetch.ts` | How far the wind blows over open water before it reaches the boat, measured on the real map (Automatic waves). |
+| `ropeMap.ts` | The rope map's list: every clutch in its order from the wheel with its rope, side, winch, the place where it pulls and what pulling does; the quiz's jobs. |
 | `calmWater.ts` | The waves over the whole real map in a wind, worked out in slices with the rays of `fetch.ts` over a land map (`newFetchField`, `growFetchField`); the bays, winds and bands, and the waves at one place (`wavesAt`). |
 | `waves.ts`, `waveMotion.ts`, `area.ts` | Wave size from wind and fetch, the wave trains and surface height; heave, pitch and roll and what the rocking does to sails, steering and speed; the area in use (`useArea`) and its data. |
 | `clock.ts`, `sun.ts` | The on-board clock (UTC ms, local and summer time, the `clk` link form) and the sun (height, direction, sunrise and sunset). |
@@ -260,6 +261,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `mapView.ts` | The bird's-eye map (`cam=map`) and the mini-map's drawing over the chart: harbours, rocks, sea marks, gust bands, points of sail (close up only), anchor, goal, way and goal pins; slide, wheel and two-finger zoom; taps name what they hit or open the bubble with depth, distance and Sail here; `__sailMap` for the checks. |
 | `mapChart.ts` | The chart under both maps, painted into tiles that are kept: water by depth with contour lines and the too-shallow band, land with hills, woods and houses, the veil outside the real map; the depth numbers. |
 | `mapGeometry.ts`, `mapNames.ts` | Map metres to canvas pixels and back, zooming about a point, the wheel's step (pure); the names on the chart and which show at a scale. |
+| `ropeMap.ts`, `ropeMapLines.ts` | The rope map over the right of the view (every rope from where it pulls to its clutch and winch, pointing and keeping, the quiz), console only; the lines between its rows without crossings (pure). |
 | `calmWater.ts`, `calmPaint.ts` | The calm water card on the big map (wind, the question, the bays, the answer and why) with its layer and labels, console only; the picture of the bands from a fetch field. |
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |

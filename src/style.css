@@ -10100,3 +10100,471 @@ html[data-layout='console'] .alert-chip[data-new='danger'] {
   background: #c8102e;
   color: #ffffff;
 }
+
+/* The rope map (M158): a card over the right of the view, on the console layout only. */
+.rope-map {
+  --rope-map-top: 8px;
+
+  position: absolute;
+  z-index: 12;
+  top: var(--rope-map-top);
+  right: 8px;
+  height: min(680px, 100% - var(--console-inset) - 60px - var(--rope-map-top));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(860px, calc(100% - 16px));
+  padding: 8px 14px 10px;
+  overflow: auto;
+  border: 1px solid var(--console-edge);
+  border-radius: var(--console-radius);
+  background: rgb(14 30 46 / 0.97);
+  color: var(--console-text);
+}
+
+.rope-map[hidden] {
+  display: none;
+}
+
+.rope-map:focus {
+  outline: none;
+}
+
+/* Where the view over the controls is too low, the map takes the room of the controls too. */
+.rope-map[data-over] {
+  height: min(680px, 100% - 8px - var(--rope-map-top));
+}
+
+.view[data-rope-map] .info-area {
+  display: none;
+}
+
+/* Pause stays in reach: beside the map, or above it where the window is narrower. */
+html[data-layout='console'] .view[data-rope-map] .top-right {
+  right: 876px;
+}
+
+@media (max-width: 1379px) {
+  .rope-map {
+    --rope-map-top: 62px;
+  }
+
+  html[data-layout='console'] .view[data-rope-map] .top-right {
+    right: calc(var(--console-right-w) + 8px);
+  }
+}
+
+.rope-map-head {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+.rope-map-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+
+.rope-map-act,
+.rope-map-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  background: var(--console-block);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rope-map-close {
+  font-size: 18px;
+}
+
+.rope-map-act[hidden] {
+  display: none;
+}
+
+.rope-map-say {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.rope-map-say p {
+  flex: 1;
+  margin: 0;
+}
+
+.rope-map-board {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 0;
+}
+
+.rope-map-lines {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+}
+
+.rope-map-lines path {
+  stroke: var(--rope);
+  stroke-width: 5;
+}
+
+.rope-map-lines .parked .line {
+  stroke-dasharray: 8 5;
+}
+
+.rope-map-lines .halo {
+  stroke: #fff;
+  stroke-width: 11;
+  opacity: 0;
+}
+
+.rope-map-lines .hit {
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.rope-map-lines .dot,
+.rope-map-lines .end {
+  fill: var(--rope);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.rope-map[data-lit] .rope-map-lines g:not([data-on]) {
+  opacity: 0.35;
+}
+
+.rope-map-lines g[data-on] .halo {
+  opacity: 0.85;
+}
+
+.rope-map-places {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rope-map-place {
+  padding: 6px 7px 12px;
+  border: 1px solid var(--console-edge);
+  border-radius: 10px;
+  background: var(--console-block);
+}
+
+.rope-map-place[data-on] {
+  border-color: #fff;
+}
+
+.rope-map-place h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.rope-map-yacht {
+  display: block;
+  height: 66px;
+  margin: 0 auto 4px;
+  fill: none;
+}
+
+.rope-map[data-over] .rope-map-board {
+  gap: 22px;
+}
+
+.rope-map[data-over] .rope-map-yacht {
+  height: 58px;
+}
+
+.rope-map-yacht .hull {
+  fill: #33506b;
+  stroke: #cfdde8;
+  stroke-width: 2;
+}
+
+.rope-map-yacht .sail {
+  fill: rgb(255 255 255 / 0.08);
+  stroke: #9fb3c3;
+  stroke-width: 1.6;
+}
+
+.rope-map-yacht .sail.main {
+  fill: rgb(230 159 0 / 0.45);
+}
+
+.rope-map-yacht .sail.jib {
+  fill: rgb(0 158 115 / 0.5);
+}
+
+.rope-map-yacht .spar {
+  stroke: #eef4f8;
+  stroke-width: 3;
+}
+
+.rope-map-yacht .spar.boom {
+  stroke-width: 5;
+}
+
+.rope-map-yacht .ring {
+  fill: rgb(255 255 255 / 0.25);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.rope-map-place ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rope-map-place li {
+  margin: 0 -3px;
+  padding: 1px 0 1px 5px;
+  border-left: 5px solid var(--rope);
+  border-radius: 3px;
+  font-size: 12.5px;
+  line-height: 15px;
+  cursor: pointer;
+}
+
+.rope-map-place li[data-on] {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.rope-map-foot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 24px;
+}
+
+.rope-map-pill {
+  box-sizing: border-box;
+  height: 24px;
+  border: 2px solid #eef4f8;
+  border-radius: 12px;
+  background: #0e1e2e;
+}
+
+.rope-map-foot p,
+.rope-map-deck {
+  position: absolute;
+  margin: 0;
+  color: var(--console-muted);
+  font-size: 12.5px;
+  line-height: 15px;
+}
+
+.rope-map-foot p {
+  top: 50%;
+  left: calc(50% + 134px);
+  width: min(270px, 50% - 134px);
+  transform: translateY(-50%);
+}
+
+.rope-map-foot strong {
+  color: var(--console-text);
+}
+
+.rope-map-deck {
+  width: min-content;
+  min-width: 84px;
+}
+
+.rope-map-sides {
+  display: grid;
+  grid-template-columns: 6fr 5fr;
+  gap: 16px;
+}
+
+.rope-map-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.rope-map-plates {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.rope-map-plate {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  min-height: 62px;
+  padding: 5px 2px 3px;
+  border: 1px solid var(--console-edge);
+  border-top: 4px solid var(--rope);
+  border-radius: 8px;
+  background: var(--console-block);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 14px;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  cursor: pointer;
+}
+
+/* The words on the boat are English in every language, so they are not split. */
+.rope-map-label {
+  font-weight: 700;
+  hyphens: manual;
+}
+
+.rope-map-app {
+  color: var(--console-muted);
+}
+
+.rope-map-forward {
+  color: var(--console-need);
+}
+
+.rope-map-plate[data-on] {
+  border-color: #fff;
+  background: #2c4f70;
+}
+
+.rope-map-plate[data-wrong] {
+  border-color: var(--console-need);
+}
+
+.rope-map-winch {
+  margin: 5px 0 0;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgb(150 190 220 / 0.14);
+  color: var(--console-muted);
+  font-size: 12.5px;
+}
+
+.rope-map-winch strong {
+  color: var(--console-text);
+}
+
+.rope-map-here {
+  grid-column: 1 / -1;
+  margin: -8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A question: only the words printed on the boat; the colours and names come with the answer. */
+.rope-map[data-mode='quiz']:not([data-lit]) .rope-map-app,
+.rope-map[data-mode='quiz']:not([data-lit]) .rope-map-place ul {
+  visibility: hidden;
+}
+
+.rope-map[data-mode='quiz']:not([data-lit]) :is(.rope-map-lines g, .rope-map-plate) {
+  --rope: #7f93a4 !important;
+}
+
+.rope-map button:focus-visible,
+.rope-map-open:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rope-map-open {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.drawer-pane > .rope-map-open {
+  flex: none;
+  align-self: stretch;
+  margin: 10px 16px 0;
+  background: var(--accent-soft, transparent);
+}
+
+.rope-map-open[hidden] {
+  display: none;
+}
+
+/* In the title row of the port lines, where that row lies across and holds no tabs. */
+.console-slot > .rope-map-open {
+  display: none;
+}
+
+@media (min-height: 720px) {
+  html[data-console='wide']
+    .console-slot:not([data-folded='true'], :has(> .console-lines[data-mode='station']))
+    > .rope-map-open:not([hidden]) {
+    display: block;
+  }
+
+  /* The button reaches above the block, so that a finger has 44 px without covering a row. */
+  html[data-console='wide']
+    .console-slot:not([data-folded='true'], :has(> .console-lines[data-mode='station'])):has(
+      > .rope-map-open:not([hidden])
+    ) {
+    overflow: visible;
+  }
+}
+
+.console-slot > .rope-map-open {
+  position: absolute;
+  z-index: 1;
+  top: -17px;
+  right: 6px;
+  padding: 17px 9px 0;
+  border: 0;
+  color: var(--console-accent);
+  font-size: 12.5px;
+}
+
+/* What one sees of it: the lower half, in the title row. */
+.console-slot > .rope-map-open::before {
+  position: absolute;
+  inset: 18px 0 2px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  content: '';
+}

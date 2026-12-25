@@ -18,6 +18,8 @@ import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
 import { MENU_ORDER, createMenu, type ConsoleMenu } from '../ui/consoleMenu';
+import { hasRopeMap } from '../model/ropeMap';
+import { createRopeMap } from '../ui/ropeMap';
 import { createConsoleFrame } from '../ui/consoleFrame';
 import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
@@ -204,6 +206,13 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   menu.addButton(createExerciseBack(store, menu.close));
   createConsoleFrame(layout.view, layout);
   const conditionsWidget = createConditionsWidget(store, menu);
+  // M158: the rope map stands where the drawer does, so one closes the other.
+  if (hasRopeMap()) {
+    const ropeMap = createRopeMap(layout.view, store, layout, menu.close);
+    menu.onChange((id) => id !== null && ropeMap.close());
+    menu.pane('learn').prepend(ropeMap.button('rope-map-learn'));
+    consoleView.slot('port').append(ropeMap.button('rope-map-lines'));
+  }
   const showWidget = () => {
     conditionsWidget.hidden = layout.viewport().mode !== 'console';
   };
@@ -449,7 +458,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     const rightColumn = (viewBox: DOMRect) => {
       let left = viewBox.right;
       for (const node of layout.view.querySelectorAll<HTMLElement>(
-        '.view-top > .step-card, .console-drawer',
+        '.view-top > .step-card, .console-drawer, .rope-map',
       )) {
         if (node.hidden || node.offsetHeight === 0) continue;
         left = Math.min(left, node.getBoundingClientRect().left);
@@ -461,7 +470,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     observer.observe(layout.view);
     observer.observe(consoleView.root);
     // Built before this point: the step card and the drawer change the framing when they show.
-    for (const node of layout.view.querySelectorAll('.view-top > .step-card, .console-drawer'))
+    for (const node of layout.view.querySelectorAll(
+      '.view-top > .step-card, .console-drawer, .rope-map',
+    ))
       observer.observe(node);
     resize();
   }

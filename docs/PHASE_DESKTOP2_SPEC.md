@@ -72,7 +72,12 @@ Picking another wind asks again, once per wind.
 
 Maslinica, Šešula, Rogač, Nečujam and Stomorska on Šolta, Krknjaši at Drvenik Veli, Saldun at Čiovo. Positions from OpenStreetMap's bays and harbours or the app's goals; Rogač set by hand in the middle of the bay. Every one has water deeper than the draft (tested).
 
-What sailing guides say was found only as search results (the pages could not be opened from the build environment), so the app quotes none of them. They agree with the sums on Nečujam (rolls in north-easterly wind), Stomorska (open to the bura) and Krknjaši (sheltered from the bura, not from the south), and contradict each other on Maslinica in a bura.
+Compared with the sailing guide enavtika.si on 2026-12-25 (PHYSICS_TRUTHS source 66); the app quotes no guide:
+
+- In a bura and a jugo all six bays the guide describes come out as it says. Maslinica lies open to the west, also as it says (tested).
+- **Krknjaši in a maestral:** the guide reports waves, my-sea.com calls the bay sheltered from the west and north-west, and the app says calm. The app's sum looks along straight lines and does not bend waves round an island, so it may be too kind here.
+- **Saldun:** no page found, so it stays `to-verify`.
+- cruiserswiki.org and secret-adriatic.com turn automated readers away, so they were not read.
 
 ### 6.4 The layer (`src/ui/calmWater.ts`, `src/ui/calmPaint.ts`)
 
@@ -99,4 +104,54 @@ A bura and a jugo turn the calm side of Šolta round; the heights on the map are
 
 1. The limits of the four words are 0.2, 0.4 and 0.7 m, an assumption of this project: no guide gives heights for a night at anchor.
 2. The three named winds blow at the top of their strength sliders, because a bay is chosen for the worst wind expected.
-3. The bays' own facts (which guide calls which bay safe in which wind) stay `to-verify` until the guides' sites can be opened; the app quotes none of them.
+3. The bays' own facts stay `to-verify` until the guides' sites can be opened. Opened on 2026-12-25, after the merge: section 6.3.
+
+## 7. M158: Rope map
+
+**Independent review: required** (every rope of the boat in one drawing, a quiz and four languages).
+
+### 7.1 What the learner gets
+
+*Line map* (the app says line, not rope: M100) opens from the Learn drawer and from the title row of the port lines: every rope from the place where it pulls, by the foot of the mast, to its clutch and its winch, as they lie seen from the wheel.
+
+1. Seven places on the boat stand at the top, each with a small yacht, a ring where the rope pulls and what pulling does (*lifts the boom*). The eleven clutches stand below in their order on the boat, with the words printed there and the app's name; under them the two winches.
+2. Pointing at a rope, its clutch or what it does lights its whole way on the map, the rope on the 3D boat and, where it has one, its control in the panel. The outhaul and the two furling ends are one control in the app, so the boat lights all three, and the map says so. A click keeps it, and so does a tap on the rope on the boat; *Where is it?* closes the map and flies to the rope.
+3. *Quiz me* takes the app's names, the jobs and the colours away and asks six times for the rope that does a job. A wrong rope says what it does and the question stays; the right one lights its way. The end counts what was right at the first try.
+
+### 7.2 The data (`src/model/ropeMap.ts`)
+
+Clutches, words, sides, winches and order come from `cockpitHardware` through `tailSpecs`. Written in the module is only the place where a rope pulls and what it does (`PULLS`); a new rope at a clutch without an entry throws. The topping lift and the main halyard run over the top of the mast, which the words name (`via`). The JIB ROLL clutch lies on the side deck about 3 m further forward than the others; its card says so. The two ends of the mainsheet do the same and light together; the two ends of the main furling line do the opposite and are two ropes on the map. The halyards are dashed, *parked*, and the quiz leaves them out.
+
+### 7.3 The drawing (`src/ui/ropeMapLines.ts`, `src/ui/ropeMap.ts`)
+
+- The rows are page elements, the lines are drawn between them where they stand, so longer words and other languages need no numbers of their own.
+- No two lines meet (`crossings`): of the lines going up to the right the one furthest left crosses highest, and the other way round.
+- Each line carries its colour from the 3D view and the two halyards a dash; the words say everything the colour says.
+- Pointing uses the app's own selection, so the boat and the panel need nothing new. Closing takes back only a selection the map made.
+
+### 7.4 Where it stands
+
+- **Console layout only,** not during an exercise, and not on a boat without clutches (the dinghy).
+- At the right, up to 860 px wide and 680 px high; the boat is framed in the room left of it, for which `maxRightInsetShare` goes from 0.45 to 0.62. Where the view over the controls is lower than 560 px it covers the controls too.
+- Pause stays in reach: left of the map from a window of 1380 px, above it below that.
+- It follows the monitor as everything else does (PHASE_DESKTOP_SPEC 6.8): the numbers here are for a window without scaling.
+- One card at a time: a drawer closes it and it closes a drawer. Escape closes it.
+- Its button in the title row of the port lines looks 24 px high and can be pressed on 44 px: the rest reaches above the block, over no row.
+
+### 7.5 Limits
+
+The gennaker halyard is called parked also while the gennaker is up. The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
+
+### 7.6 Tests
+
+`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place and the job of each rope, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, and the dinghy without it; the two other window sizes, in Russian, and the exercise without a button on the pages `shots-m157.mjs` opens anyway.
+
+### 7.7 Done when
+
+Every clutch on the map holds the rope the boat file gives it; a rope pointed at lights on the map and the boat, and in the panel if it has a control there; the map fits at 1440 × 900, 1280 × 600 and 820 × 1000 without a cut word.
+
+### 7.8 Decided in the M158 PR (recommended; merging accepts it)
+
+1. On screen it is called *Line map*, not rope map, because the app says line in English (M100).
+2. The quiz asks six of the eight jobs in a random order and keeps no score between runs.
+3. The browser-check set may grow from 14 to 16 parts in a change of its own: the times measured in December 2026 are above the recorded ones, and new checks no longer fit.
