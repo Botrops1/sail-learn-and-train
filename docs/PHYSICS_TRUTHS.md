@@ -173,7 +173,7 @@ Planned on 2026-12-24 in [`PHASE_DESKTOP_SPEC.md`](PHASE_DESKTOP_SPEC.md) 7 (M13
 
 | Id | Rule | How to see it | Status |
 |---|---|---|---|
-| PT-89 | **A sheet has a best range on every course but the ones with the wind nearly behind (there any setting is as good): let out too far the sail flaps, pulled in too far it stalls, and in between she is fastest.** The green zone shows that range; a sail inside it does not flap, and it stalls only on a course where every setting stalls. (M138) | `?ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind`: drag the mainsheet into the green, the sail stops flapping and she speeds up | source-checked [13], [21] for flapping and stalling (as PT-23); how wide the range is (98 % of the best speed): a teaching choice |
+| PT-89 | **A sheet has a best range on every course but the ones with the wind nearly behind (there any setting is as good): let out too far the sail flaps, pulled in too far it stalls, and in between she is fastest.** The green zone shows that range; a sail inside it does not flap, does not heel her too far (PT-32), and it stalls only on a course where every setting stalls. (M138) | `?ms=60&js=30&wd=60&ws=14&hdg=0&ap=wind`: drag the mainsheet into the green, the sail stops flapping and she speeds up | source-checked [13], [21] for flapping and stalling (as PT-23); how wide the range is (98 % of the best speed): a teaching choice |
 
 ## Sources
 

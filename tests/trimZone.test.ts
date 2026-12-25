@@ -39,7 +39,9 @@ function stateAt(i: ZoneInput, sheet: ZoneSheet, value: number, data: BoatData =
     {},
     { velocity: [steady.speedMps, 0, 0], headingDeg: 0, heelDeg: steady.heelDeg },
   );
-  return trimState(sheet === 'ctl_mainsheet' ? 'main' : 'jib', rig, rig.wind.awaDeg, data);
+  const state = trimState(sheet === 'ctl_mainsheet' ? 'main' : 'jib', rig, rig.wind.awaDeg, data);
+  const tooFar = Math.abs(steady.heelDeg) > data.physics.heel.overpoweredHeelDeg;
+  return tooFar && state !== 'luffing' ? 'heeled' : state;
 }
 
 /** A main sheet near its best for a course, so that the jib is judged beside a working mainsail. */
@@ -67,17 +69,25 @@ describe('M138: the green zone of a sheet', () => {
         for (const side of [1, -1]) {
           const i = input(tws, twa * side, main, 30);
           for (const sheet of ['ctl_mainsheet', 'ctl_jib_sheet'] as const) {
-            const z = zone(i, sheet) as TrimZone;
+            const z = zone(i, sheet);
             const where = `${sheet} at ${tws} kn, ${twa * side}°`;
-            expect(z, where).not.toBeNull();
+            if (z === null) {
+              // Only in a wind so strong that she heels too far however this sheet stands.
+              expect(tws, where).toBe(22);
+              const states = [];
+              for (let value = 0; value <= 100; value += 5) states.push(stateAt(i, sheet, value));
+              expect(states, where).toContain('heeled');
+              for (const state of ['good', 'pushed']) expect(states, where).not.toContain(state);
+              continue;
+            }
             for (let value = z.from; value <= z.to; value += z.kind === 'any' ? 10 : 1) {
               const state = stateAt(i, sheet, value);
-              expect(state, `${where}, ${value} %`).not.toBe('luffing');
+              expect(['luffing', 'heeled'], `${where}, ${value} %`).not.toContain(state);
               if (z.kind === 'good') expect(state, `${where}, ${value} %`).not.toBe('stalled');
             }
             if (z.kind !== 'fastest') continue;
             for (let value = 0; value <= 100; value += 5)
-              expect(['stalled', 'luffing'], `${where}, ${value} %`).toContain(
+              expect(['stalled', 'luffing', 'heeled'], `${where}, ${value} %`).toContain(
                 stateAt(i, sheet, value),
               );
           }
@@ -112,7 +122,7 @@ describe('M138: the green zone of a sheet', () => {
           for (let value = z.from; value <= z.to; value += 1) {
             const state = stateAt(i, 'ctl_mainsheet', value, DINGHY.data);
             const where = `${sit}, ${tws} kn, ${twa}°, ${value} %`;
-            expect(['luffing', 'capsized'], where).not.toContain(state);
+            expect(['luffing', 'capsized', 'heeled'], where).not.toContain(state);
             if (z.kind === 'good') expect(state, where).not.toBe('stalled');
           }
         }
@@ -133,6 +143,22 @@ describe('M138: the green zone of a sheet', () => {
       const mirror = zone(input(14, -twa, main, 30), 'ctl_mainsheet') as TrimZone;
       expect(Math.abs(mirror.best - z.best)).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('PT-32: in 20 kn it lies where she stays upright enough, not where she is fastest', () => {
+    const i = input(20, 60, 27, 40);
+    const heelAt = (value: number) =>
+      Math.abs(
+        steadyState({ ...i.controls, ctl_mainsheet: value }, 0, undefined, { heel: true }).heelDeg,
+      );
+    const z = zone(i, 'ctl_mainsheet') as TrimZone;
+    const limit = HANSE_508.physics.heel.overpoweredHeelDeg;
+    // 27 % is the fastest setting, and heels her 32 degrees.
+    expect(heelAt(27)).toBeGreaterThan(limit);
+    expect(z.from).toBeGreaterThan(27);
+    expect(heelAt(z.from)).toBeLessThanOrEqual(limit);
+    // In 26 kn no sheet helps any more: she needs less sail.
+    expect(zone(input(26, 60, 27, 40), 'ctl_mainsheet')).toBeNull();
   });
 
   it('is where the measurements were: 14 kn, 60°, and what a loose sheet costs', () => {

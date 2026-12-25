@@ -62,6 +62,8 @@ const SAIL_OF: Record<ZoneSheet, SailName> = { ctl_mainsheet: 'main', ctl_jib_sh
 interface Trial {
   kn: number;
   steady: SteadyState;
+  /** She heels too far. */
+  tooFar: boolean;
   state: TrimState;
 }
 
@@ -111,15 +113,24 @@ function* tryOut(
   return {
     kn: steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0,
     steady,
+    tooFar: heelsTooFar(steady, data),
     state: trimState(SAIL_OF[sheet], rig, rig.wind.awaDeg, data),
   };
 }
 
-const flaps = (t: Trial): boolean => t.state === 'luffing';
-/** Neither flapping nor stalled, and she sails. */
-const clean = (t: Trial): boolean => !flaps(t) && t.state !== 'stalled' && t.kn >= SAILS_FROM_KN;
+/** Heeled so far that the rudder begins to lose its grip (PT-29, PT-32): fast perhaps, but not right. */
+const heelsTooFar = (steady: SteadyState, data: BoatData): boolean =>
+  Math.abs(steady.heelDeg) > data.physics.heel.overpoweredHeelDeg;
 
-/** The search for one sheet, a setting at a time. Null: no zone (sail furled, no way to sail here). */
+const flaps = (t: Trial): boolean => t.state === 'luffing';
+const draws = (t: Trial): boolean => !flaps(t) && t.state !== 'stalled' && t.kn >= SAILS_FROM_KN;
+/** Neither flapping nor stalled, she sails, and stays upright enough. */
+const clean = (t: Trial): boolean => draws(t) && !t.tooFar;
+
+/**
+ * The search for one sheet, a setting at a time. Null: no zone (sail furled, no way to sail here, or
+ * so much wind that she heels too far however the sheet stands).
+ */
 export function* searchZone(
   input: ZoneInput,
   sheet: ZoneSheet,
@@ -151,7 +162,8 @@ export function* searchZone(
   if ([...tried.values()].some((t) => t.steady.capsize !== 'none')) {
     for (let v = COARSE_STEP_PCT / 2; v < 100; v += COARSE_STEP_PCT) yield* at(v);
   }
-  // The good settings may all lie between two coarse ones: one stalled, the next one flapping.
+  // The good settings may all lie between two coarse ones: one stalled or heeled too far, the next
+  // one flapping. In a fresh wind they may be few, so this goes down to single percents.
   if (![...tried.values()].some(clean)) {
     const all = values();
     const i = all.findIndex((v, k) => {
@@ -161,7 +173,7 @@ export function* searchZone(
     });
     let low = all[i] ?? 0;
     let high = all[i + 1] ?? 0;
-    while (high - low > FINE_STEP_PCT) {
+    while (high - low > 1) {
       const mid = Math.round((low + high) / 2);
       const t = yield* at(mid);
       if (clean(t)) break;
@@ -171,8 +183,10 @@ export function* searchZone(
   }
 
   const kind = [...tried.values()].some(clean) ? 'good' : 'fastest';
+  // Every setting at which the sail works heels her too far: no sheet helps, she needs less sail.
+  if (kind === 'fastest' && [...tried.values()].some(draws)) return null;
   const allowed = (t: Trial): boolean =>
-    kind === 'good' ? clean(t) : !flaps(t) && t.kn >= SAILS_FROM_KN;
+    kind === 'good' ? clean(t) : !flaps(t) && !t.tooFar && t.kn >= SAILS_FROM_KN;
   const bestOf = (): number | null => {
     let found: number | null = null;
     for (const v of values()) {
@@ -231,7 +245,8 @@ export function* searchZone(
 }
 
 /**
- * The speed she could make on this course with both sheets at their best, kn: from the best of each
+ * The speed she could make on this course with both sheets at their best and without heeling too far,
+ * kn; null where she heels too far in any case. From the best of each
  * sheet alone it climbs, one sheet at a time, until neither helps any more.
  */
 export function* searchPossibleKn(
@@ -239,7 +254,7 @@ export function* searchPossibleKn(
   main: TrimZone | null,
   jib: TrimZone | null,
   data: BoatData = boat,
-): Generator<undefined, number, undefined> {
+): Generator<undefined, number | null, undefined> {
   const setting = {
     ctl_mainsheet: main?.best ?? input.controls.ctl_mainsheet,
     ctl_jib_sheet: jib?.best ?? input.controls.ctl_jib_sheet,
@@ -250,7 +265,9 @@ export function* searchPossibleKn(
   let steady: SteadyState | null = null;
   function* speed(at: typeof setting): Generator<undefined, number, undefined> {
     steady = yield* settle(input, { ...input.controls, ...at }, steady, data);
-    return steady.capsize === 'none' ? mpsToKn(steady.speedMps, data) : 0;
+    if (steady.capsize !== 'none') return -Infinity;
+    // Below zero while she heels too far, and higher the less she does: the climb leads out of it.
+    return heelsTooFar(steady, data) ? -Math.abs(steady.heelDeg) : mpsToKn(steady.speedMps, data);
   }
   let kn = yield* speed(setting);
   yield;
@@ -269,7 +286,7 @@ export function* searchPossibleKn(
       }
     }
   }
-  return kn;
+  return kn >= 0 ? kn : null;
 }
 
 /** Runs a search to its end at once (tests, and wherever a few hundred milliseconds do not matter). */

@@ -147,12 +147,12 @@ export function* searchZone(input: ZoneInput, sheet: ZoneSheet): Generator<undef
 export function* searchPossibleKn(input: ZoneInput, main: TrimZone | null, jib: TrimZone | null): Generator<undefined, number>;
 ```
 
-- `good`: a setting belongs to the zone when its steady speed is at least 98 % of the best clean setting's (**tunable**) and the sail neither flaps nor stalls.
+- `good`: a setting belongs to the zone when its steady speed is at least 98 % of the best clean setting's (**tunable**), the sail neither flaps nor stalls, and she heels no more than `heel.overpoweredHeelDeg` (25°, PT-29 and PT-32). In a fresh wind the green so lies further out than the fastest setting.
 - `fastest`: every setting that does not flap stalls, so speed alone decides. In the model that is the jib from about 90° to 150° and the main from about 130° (measured at 14 kn).
 - `any`: the whole length of the sheet is as good (dead downwind, and the jib behind the mainsail). Nothing is drawn.
 - A zone is at least 5 % wide where the sail allows it, so that no press of − or + jumps over it.
 - The search uses `steadyState` with the present wind, course, waves, gennaker and, on the dinghy, seat and centreboard: steps of 10 % (5 % where the dinghy goes over at some of them), then 5 and 2 % round the best and at the ends. Each round of settling costs under 1 ms, a sheet's whole search about 50 ms, on the dinghy up to 200 ms. The dinghy settles from rest at every setting: near a capsize it matters where she starts.
-- `null` (no green): sail furled, no wind, in the no-go zone. The app asks for no zone while the engine drives, she is tied up, anchored, touching something or capsized, or below 2 kn of wind.
+- `null` (no green): sail furled, no wind, in the no-go zone, or so much wind that she heels too far however the sheet stands (she needs less sail). The app asks for no zone while the engine drives, she is tied up, anchored, touching something or capsized, or below 2 kn of wind.
 - Measured at 14 kn, the main sheet: 12–17 % at 45°, 20–27 % at 60°, 28–37 % at 75°, 42–50 % at 90°, 65–75 % at 110°, from 83 % at 130°.
 
 ### 7.3 When and how it shows
@@ -180,6 +180,7 @@ One page at 1440 × 900: the green shows on both sheets; dragging the main sheet
 2. Where every setting stalls, the green shows the fastest range. The strip still calls the sail "Stalled" there until M139 rewrites its words.
 3. No exercise hides the green: each of them teaches the sheets, and the green shows what "right" looks like.
 4. In gusty wind the green follows the wind as it is now, so it moves with the gusts.
+5. The green keeps her under 25° of heel, although she would be a little faster beyond it: in 20 kn at 60° from the wind 36 to 38 % (8.8 kn, 25°) instead of 22 to 33 % (9.0 kn, 32°).
 
 ## 8. M139: Trim in words
 
