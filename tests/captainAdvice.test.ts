@@ -495,8 +495,8 @@ describe('the texts, the switch and the link', () => {
         autopilot: { ...s.autopilot, mode },
       }).text;
     };
-    expect(text('easy', 'heading')).toBe('Pull the main sheet in. Set it to about 40 %.');
-    expect(text('realistic', 'off')).toBe('Pull the main sheet in.');
+    expect(text('easy', 'heading')).toBe('Pull the mainsheet in. Set it to about 40 %.');
+    expect(text('realistic', 'off')).toBe('Pull the mainsheet in.');
     const steer = advice({ headingDeg: 20 });
     expect(text('easy', 'off', steer)).toBe('Turn 20° to port (left), to 000°.');
     expect(text('easy', 'heading', steer)).toContain('Use the autopilot');

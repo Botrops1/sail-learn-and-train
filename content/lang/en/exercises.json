@@ -9,10 +9,10 @@
     "mistake": "Turning away without easing: the sails stall (the air stops flowing smoothly over them), she heels and slows. Turning too far on a run: the wind gets behind the main and throws the boom across (an accidental gybe).",
     "done": "You sailed every point of sail from close-hauled to a run. The rule: the further from the wind, the further out the sails.",
     "steps": {
-      "close-hauled": { "goal": "Close-hauled: trim the main until it stops flapping.", "how": "{lines}, tap − on Main sheet until it reads about 12 %. Watch the sails {sails}: both read Good when they are trimmed." },
-      "close-reach": { "goal": "Close reach: turn 20° away from the wind, then ease the main.", "how": "{steering}, tap −10 twice (the autopilot's buttons). Each tap turns her 10° to port (left), away from the wind, which comes over the starboard side. Then, {lines}, ease Main sheet to about 25 %." },
-      "beam-reach": { "goal": "Beam reach: wind from the side. Ease the main and ease the jib sheet right out.", "how": "{steering}, tap −10 three more times. Then, {lines}, ease Main sheet to about 50 % and Jib sheet to 100 %. On a reach the self-tacking jib (it changes sides by itself) cannot go out far enough to read Good: ease its sheet right out." },
-      "broad-reach": { "goal": "Broad reach: wind from behind the side. Ease the main right out.", "how": "{steering}, tap −10 four more times. {lines}, ease Main sheet to 85 % or more: the boom stops at the shrouds (the wires that hold the mast up), so the main cannot go further out." },
+      "close-hauled": { "goal": "Close-hauled: trim the main until it stops flapping.", "how": "{lines}, tap − on Mainsheet until it reads about 12 %. Watch the sails {sails}: both read Good when they are trimmed." },
+      "close-reach": { "goal": "Close reach: turn 20° away from the wind, then ease the main.", "how": "{steering}, tap −10 twice (the autopilot's buttons). Each tap turns her 10° to port (left), away from the wind, which comes over the starboard side. Then, {lines}, ease Mainsheet to about 25 %." },
+      "beam-reach": { "goal": "Beam reach: wind from the side. Ease the main and ease the jib sheet right out.", "how": "{steering}, tap −10 three more times. Then, {lines}, ease Mainsheet to about 50 % and Jib sheet to 100 %. On a reach the self-tacking jib (it changes sides by itself) cannot go out far enough to read Good: ease its sheet right out." },
+      "broad-reach": { "goal": "Broad reach: wind from behind the side. Ease the main right out.", "how": "{steering}, tap −10 four more times. {lines}, ease Mainsheet to 85 % or more: the boom stops at the shrouds (the wires that hold the mast up), so the main cannot go further out." },
       "run": { "goal": "Run: wind from behind. Hold the course for 10 seconds without a gybe.", "how": "{steering}, tap −10 three more times, to about 165° from the wind. Do not go further: with the wind dead behind or on the other side, the boom can swing across by itself." }
     },
     "mistakes": {
@@ -48,9 +48,9 @@
     "mistake": "Trimming hard, or waiting with the wheel in the middle: she stays head to wind.",
     "done": "She is sailing again. Going backwards the rudder turns the bow the other way: hold the wheel over and be patient.",
     "steps": {
-      "ease-sheets": {"goal": "Ease both sheets to 40 % or more.", "how": "{lines}, set Main sheet and Jib sheet to about 60 %."},
+      "ease-sheets": {"goal": "Ease both sheets to 40 % or more.", "how": "{lines}, set Mainsheet and Jib sheet to about 60 %."},
       "wheel-over": {"goal": "Put the wheel hard over and wait until the wind is 35° or more on the bow.", "how": "{steering}, set Wheel to +30° and keep it there. She drifts backwards and the bow slowly falls away from the wind. This takes about a minute."},
-      "sail-away": {"goal": "Centre the wheel, trim and sail away at 3 knots or more.", "how": "{steering}, set Wheel to 0°. {lines}, set Main sheet to about 12 % and Jib sheet to about 30 %. Both sails should read Good."}
+      "sail-away": {"goal": "Centre the wheel, trim and sail away at 3 knots or more.", "how": "{steering}, set Wheel to 0°. {lines}, set Mainsheet to about 12 % and Jib sheet to about 30 %. Both sails should read Good."}
     },
     "mistakes": {}
   },
@@ -61,12 +61,12 @@
     "happening": "In a gybe the stern crosses the wind and the boom swings to the other side. With the main eased, the boom crosses the whole cockpit fast and stops with a bang. Trimmed first, it only moves a little.",
     "action": "Trim the main until the boom is near the centre, turn until the wind is on the other side, then ease the main again.",
     "mistake": "Turning through the wind with the main still out, or steering past dead downwind without meaning to: the boom slams across (an accidental gybe). This boat has no preventer (a line that would hold the boom out).",
-    "done": "A controlled gybe moves the boom a short way, slowly. An accidental one swings it across fast, with a big load on the main sheet and on anyone in its way. Trim first.",
+    "done": "A controlled gybe moves the boom a short way, slowly. An accidental one swings it across fast, with a big load on the mainsheet and on anyone in its way. Trim first.",
     "steps": {
-      "haul-main": {"goal": "Trim the main until the boom is near the centre.", "how": "{lines}, set Main sheet to 5 %. The boom comes within 16° of the centre line."},
+      "haul-main": {"goal": "Trim the main until the boom is near the centre.", "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line."},
       "gybe": {"goal": "Gybe: turn until the wind is on the other side.", "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way."},
-      "ease-main": {"goal": "Ease the main right out on the new side.", "how": "{lines}, set Main sheet to 85 % or more."},
-      "accidental": {"goal": "Now see an accidental gybe on purpose: turn 30° further from the wind, past dead downwind.", "how": "{steering}, tap Heading, then +10 three times (10° to starboard each): she turns from 15° short of dead downwind to 15° past it. At first the wind still holds the boom out; at sea a roll, a wave or a small turn starts it across (the app gives it that start), and once the boom is past the line of the wind (pointing straight at where the wind comes from), the wind throws it the rest of the way. Watch the gybe report: the boom’s speed and the load on the main sheet."}
+      "ease-main": {"goal": "Ease the main right out on the new side.", "how": "{lines}, set Mainsheet to 85 % or more."},
+      "accidental": {"goal": "Now see an accidental gybe on purpose: turn 30° further from the wind, past dead downwind.", "how": "{steering}, tap Heading, then +10 three times (10° to starboard each): she turns from 15° short of dead downwind to 15° past it. At first the wind still holds the boom out; at sea a roll, a wave or a small turn starts it across (the app gives it that start), and once the boom is past the line of the wind (pointing straight at where the wind comes from), the wind throws it the rest of the way. Watch the gybe report: the boom’s speed and the load on the mainsheet."}
     },
     "mistakes": {
       "accidental-gybe": {"name": "an accidental gybe", "what": "The boom crossed by itself (an accidental gybe).", "why": "The main was still out when the stern crossed the wind, or she was steered past dead downwind.", "fix": "Trim the main before you gybe. On a run keep the wind on the side away from the boom: never sail by the lee."}
@@ -77,8 +77,8 @@
     "summary": "Feel the wheel pull as she heels, and ease the main to make it light again.",
     "see": "You are sailing upwind on starboard tack in 10 knots, the autopilot steering. Choose the Helm camera (the camera chip) to watch the wheel.",
     "happening": "When she heels, the boat wants to turn into the wind. To hold her course the wheel must stay turned away from the wind: that pull is weather helm. More wind, more heel, more helm.",
-    "action": "Watch the wheel as the wind rises to 20 knots, then ease the main sheet until she heels less than about 20°.",
-    "mistake": "Keeping the main sheet tight: she heels past 30°, the rudder works hard and she can turn into the wind by herself (a round-up).",
+    "action": "Watch the wheel as the wind rises to 20 knots, then ease the mainsheet until she heels less than about 20°.",
+    "mistake": "Keeping the mainsheet tight: she heels past 30°, the rudder works hard and she can turn into the wind by herself (a round-up).",
     "done": "Easing the main took the heel off and the wheel came back towards the middle. A light helm means the boat is balanced; a heavy one means too much heel.",
     "steps": {
       "feel-the-helm": {
@@ -87,7 +87,7 @@
       },
       "ease-main": {
         "goal": "Ease the main until she heels less than 22°.",
-        "how": "{lines}, ease Main sheet to about 30 %. The heel drops to about 18° and the wheel comes back to only a few degrees."
+        "how": "{lines}, ease Mainsheet to about 30 %. The heel drops to about 18° and the wheel comes back to only a few degrees."
       }
     },
     "mistakes": {
@@ -95,7 +95,7 @@
         "name": "a round-up",
         "what": "She turned into the wind by herself (a round-up).",
         "why": "Too much heel with a tight main: the rudder could not hold her against the weather helm.",
-        "fix": "Ease the main sheet: with less heel the wheel holds her again."
+        "fix": "Ease the mainsheet: with less heel the wheel holds her again."
       }
     }
   },
@@ -104,15 +104,15 @@
     "summary": "Keep her upright through three gusts by easing the main.",
     "see": "You are on a close reach in 15 knots of wind with gusts. A gust shows on the water as a darker patch coming towards you.",
     "happening": "In a gust the wind is stronger for a few seconds: the sails push harder, she heels more and wants to turn into the wind (weather helm). Easing the main spills the extra wind.",
-    "action": "When a gust hits, ease the main sheet by about 20 %; when it has passed, trim again.",
-    "mistake": "Holding the main sheet tight in a gust: she heels past 25°, slows down and can turn into the wind by herself (a round-up).",
+    "action": "When a gust hits, ease the mainsheet by about 20 %; when it has passed, trim again.",
+    "mistake": "Holding the mainsheet tight in a gust: she heels past 25°, slows down and can turn into the wind by herself (a round-up).",
     "done": "Easing the main in a gust keeps her upright and steering. The dark patch on the water warns you a few seconds before it arrives.",
     "steps": {
-      "three-gusts": { "goal": "Get through three gusts: ease the main in each one, trim after.", "how": "Watch the strip: GUST shows while a gust blows (from about 16.5 knots). {lines}, set Main sheet to about 45 % when it shows, and back to about 25 % when it has gone. Three strong gusts take about two and a half minutes." },
-      "trim-back": { "goal": "Trim both sails to Good.", "how": "When GUST has gone from the strip, set Main sheet to about 25 % and Jib sheet to about 50 %. Both sails should read Good; ease the main again if a gust comes." }
+      "three-gusts": { "goal": "Get through three gusts: ease the main in each one, trim after.", "how": "Watch the strip: GUST shows while a gust blows (from about 16.5 knots). {lines}, set Mainsheet to about 45 % when it shows, and back to about 25 % when it has gone. Three strong gusts take about two and a half minutes." },
+      "trim-back": { "goal": "Trim both sails to Good.", "how": "When GUST has gone from the strip, set Mainsheet to about 25 % and Jib sheet to about 50 %. Both sails should read Good; ease the main again if a gust comes." }
     },
     "mistakes": {
-      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "The main sheet was too tight for the wind: the sails pushed harder than the keel could hold her upright.", "fix": "Ease the main sheet as soon as the gust hits; trim again when it has passed." },
+      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "The mainsheet was too tight for the wind: the sails pushed harder than the keel could hold her upright.", "fix": "Ease the mainsheet as soon as the gust hits; trim again when it has passed." },
       "round-up": { "name": "a round-up", "what": "She turned into the wind by herself (a round-up).", "why": "Too much heel with a tight main: the rudder lost its grip and the sails turned her into the wind.", "fix": "Ease the main straight away and she comes back under control. In the next gust, ease earlier." }
     }
   },
@@ -162,10 +162,10 @@
     "steps": {
       "jib-in": { "goal": "Roll the jib in to 45 % or less: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling." },
       "main-in": { "goal": "Roll the main in to between 50 and 65 %.", "how": "{lines}, set Mainsail out to 60 %." },
-      "settle": { "goal": "Trim the main until it reads Good, with less than 20° of heel.", "how": "{lines}, set Main sheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %." }
+      "settle": { "goal": "Trim the main until it reads Good, with less than 20° of heel.", "how": "{lines}, set Mainsheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %." }
     },
     "mistakes": {
-      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "Too much sail for this wind, or the main sheet trimmed too far.", "fix": "Ease the main sheet now, then roll in more sail." },
+      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "Too much sail for this wind, or the mainsheet trimmed too far.", "fix": "Ease the mainsheet now, then roll in more sail." },
       "round-up": { "name": "a round-up", "what": "She turned into the wind by herself (a round-up).", "why": "Too much heel: the rudder lost its grip and the sails turned her into the wind.", "fix": "Ease the main straight away, then roll in more sail." },
       "sail-worn": { "name": "a worn sail", "what": "A sail is worn from flapping.", "why": "A sail left flapping (flogging) in strong wind wears out fast.", "fix": "Trim the flapping sail until it stops, or roll it in." }
     }
@@ -181,7 +181,7 @@
     "steps": {
       "head-to-wind": { "goal": "Motor slowly with the bow into the wind (within 20°).", "how": "The engine runs slow ahead and the autopilot holds the heading. Nothing to do yet: watch the wind angle on the strip." },
       "main-out": { "goal": "Roll the main out (90 % or more) while the bow points into the wind.", "how": "Go to the starboard station. Open the left “Main furling” clutch (the line that rolls the sail in) so it can run out. Put the right “Main furling” line on the winch: three turns, into the self-tailer, then hold the winch button. Let go when the main is out." },
-      "bear-away": { "goal": "Turn to a close reach (50–75° from the wind) with the main reading Good.", "how": "Close the left “Main furling” clutch and take the line off the winch. {steering}, set the autopilot to Wind and tap −10 six times (10° to port each). The main sheet at 30 % is about right." },
+      "bear-away": { "goal": "Turn to a close reach (50–75° from the wind) with the main reading Good.", "how": "Close the left “Main furling” clutch and take the line off the winch. {steering}, set the autopilot to Wind and tap −10 six times (10° to port each). The mainsheet at 30 % is about right." },
       "jib-out": { "goal": "Roll the jib out and sheet it to Good.", "how": "At the port station, open the JIB ROLL clutch. At the starboard station, put the Genoa sheet on the winch (three turns, self-tailer) and hold the button: the jib unrolls as the sheet comes in. Let go when the jib reads Good. Close JIB ROLL when the jib has stopped moving." },
       "engine-off": { "goal": "Stop the engine and sail at 4 knots or more.", "how": "{engine}, put the engine lever in neutral, then tap Stop." }
     },
@@ -232,7 +232,7 @@
     },
     "mistakes": {
       "jib-still-out": {"name": "The jib was still out with the gennaker up", "what": "The gennaker was up and the jib was still out.", "why": "The jib takes the wind the gennaker needs.", "fix": "Roll the jib away before you hoist: {lines}, set Jib out to 0 %."},
-      "overpowered": {"name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "The main sheet was too tight for the wind: the sails pushed harder than the keel could hold her upright.", "fix": "Ease the main sheet as soon as the gust hits; trim again when it has passed."},
+      "overpowered": {"name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "The mainsheet was too tight for the wind: the sails pushed harder than the keel could hold her upright.", "fix": "Ease the mainsheet as soon as the gust hits; trim again when it has passed."},
       "round-up": {"name": "a round-up", "what": "She turned into the wind by herself (a round-up).", "why": "Too much heel with a tight main: the rudder lost its grip and the sails turned her into the wind.", "fix": "Ease the main straight away and she comes back under control. In the next gust, ease earlier."}
     }
   },
@@ -246,10 +246,10 @@
     "done": "Both sails are on the new side. The boat gybed first, with the main trimmed in; then the gennaker followed: the lazy sheet took over, the old one was let go, and the sail went round the front.",
     "steps": {
       "bear-away": {"goal": "Bear away towards a run.", "how": "{steering}, tap −10 three times (10° to port each): she turns from a broad reach towards a run (wind 160–175° from the bow)."},
-      "haul-main": {"goal": "Trim the main until the boom is near the centre.", "how": "{lines}, set Main sheet to 5 %. The boom comes within 16° of the centre line."},
+      "haul-main": {"goal": "Trim the main until the boom is near the centre.", "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line."},
       "gybe-main": {"goal": "Gybe: turn the stern through the wind.", "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way."},
       "gybe-gennaker": {"goal": "Gybe the gennaker: the new sheet takes over and the sail goes round the front.", "how": "Tap Gybe the gennaker ({gennaker}). The new sheet takes over and the sail goes round the front of the boat to the new side."},
-      "come-up": {"goal": "Come up to a broad reach on the new side, ease the main and trim the gennaker.", "how": "{steering}, tap +10 three times (towards the wind). Then, {lines}, set Main sheet to about 90 % and Gennaker sheet to about 40 % until the gennaker reads “Drawing well” {sails}."}
+      "come-up": {"goal": "Come up to a broad reach on the new side, ease the main and trim the gennaker.", "how": "{steering}, tap +10 three times (towards the wind). Then, {lines}, set Mainsheet to about 90 % and Gennaker sheet to about 40 % until the gennaker reads “Drawing well” {sails}."}
     },
     "mistakes": {
       "backed": {"name": "The gennaker stayed on the wrong side", "what": "The boat had gybed but the gennaker was still on its old side, backed against the boat.", "why": "Only the boat gybed: the gennaker's sheets did not change over.", "fix": "Tap Gybe the gennaker right after the boat gybes: the sail goes round the front to the new side."},
@@ -535,10 +535,10 @@
       "wait": { "goal": "Sail on until the wind reaches 15 knots.", "how": "Nothing to do yet: time runs 16 times faster in this step. Watch TWS (the true wind speed) in the numbers at the top. Pause works as usual." },
       "jib-in": { "goal": "Roll the jib in to 45 % or less: ease its sheet first.", "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. With the sheet tight the jib does not roll." },
       "main-in": { "goal": "Roll the main in to between 50 and 65 %.", "how": "{lines}, set Jib sheet to about 75 % so the jib stops flapping, then set Mainsail out to 60 %." },
-      "peak": { "goal": "Sail on until 13:30 with less than 22° of heel.", "how": "Time runs 16 times faster again. Set Main sheet to about 40 %. If she heels too far in a gust, ease the main sheet." }
+      "peak": { "goal": "Sail on until 13:30 with less than 22° of heel.", "how": "Time runs 16 times faster again. Set Mainsheet to about 40 %. If she heels too far in a gust, ease the mainsheet." }
     },
     "mistakes": {
-      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "Too much sail for this wind, or the main sheet trimmed too far.", "fix": "Ease the main sheet now, then roll in more sail." },
+      "overpowered": { "name": "heeling too far", "what": "She heeled too far (more than 25°).", "why": "Too much sail for this wind, or the mainsheet trimmed too far.", "fix": "Ease the mainsheet now, then roll in more sail." },
       "round-up": { "name": "a round-up", "what": "She turned into the wind by herself (a round-up).", "why": "Too much heel: the rudder lost its grip and the sails turned her into the wind.", "fix": "Ease the main straight away, then roll in more sail." },
       "sail-worn": { "name": "a worn sail", "what": "A sail is worn from flapping.", "why": "A sail left flapping (flogging) in strong wind wears out fast.", "fix": "Trim the flapping sail until it stops, or roll it in." }
     }
@@ -548,7 +548,7 @@
     "summary": "A calm morning, then a bura hits with gusts near 30 knots. Make the sails small before it arrives.",
     "see": "08:00, almost calm: 3 knots from the north-east and full sails. In about four minutes a bura will pour down from the mountains to the north-east.",
     "happening": "The bura is a cold north-east wind that falls from the mountains onto the sea. It can start suddenly on a calm, clear day and comes in hard gusts, here up to about 30 knots. Rolling the sails in takes a moment in a calm, and is hard and slow once the wind has come.",
-    "action": "Roll the jib in completely now, then roll the main in to about half. When the gusts come, ease the main sheet in each gust and trim it again after it.",
+    "action": "Roll the jib in completely now, then roll the main in to about half. When the gusts come, ease the mainsheet in each gust and trim it again after it.",
     "mistake": "Waiting to see how strong it gets: with full sails the first gust lays her over.",
     "done": "Small sails before the wind came, so she stayed upright through the gusts. When a bura is likely, reduce sail in the calm before it.",
     "steps": {
@@ -562,15 +562,15 @@
       },
       "three-gusts": {
         "goal": "Keep her upright through three gusts.",
-        "how": "Time runs 4 times faster in this step. In each gust set Main sheet to about 70 %, and back to about 45 % when it has passed."
+        "how": "Time runs 4 times faster in this step. In each gust set Mainsheet to about 70 %, and back to about 45 % when it has passed."
       }
     },
     "mistakes": {
       "overpowered": {
         "name": "heeling too far",
         "what": "She heeled too far (more than 25°).",
-        "why": "Too much sail for this wind, or the main sheet trimmed too far.",
-        "fix": "Ease the main sheet now, then roll in more sail."
+        "why": "Too much sail for this wind, or the mainsheet trimmed too far.",
+        "fix": "Ease the mainsheet now, then roll in more sail."
       },
       "round-up": {
         "name": "a round-up",

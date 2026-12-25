@@ -149,3 +149,11 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Back in the app: after you close the print window, the line map stands there as before, and pointing at a line still lights it.
 - [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the same page in Russian, no word cut off.
 - [ ] Not in the quiz: click Quiz me on the map: Print is gone until you go back to the map.
+
+#### M160: Fits every laptop window
+
+- [ ] A low window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — make the browser window about half as high as your screen (or zoom in with Ctrl and +): the dark panel with the wheel stays, instead of the phone's white list. All six menu entries show, and no rope's name ends in dots.
+- [ ] The map in the same low window: press M: every button on the right can be clicked, none lies on another. M again brings the boat back.
+- [ ] German names: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=de — a long name like "Reffleine für das Großsegel" is written short; rest the mouse on it to read it whole.
+- [ ] One name: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the exercise and the panel both say Mainsheet, in one word.
+- [ ] Your usual window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — looks as before.

@@ -209,6 +209,8 @@ interface Row {
   value: HTMLElement;
   buttons: HTMLButtonElement[];
   refresh(state: AppState): void;
+  /** Shows the line's short name where the whole one has no room, and the whole one again. */
+  fitName(): void;
 }
 
 /** The rope an entry's row names and selects on a side: the gennaker sheet led to that side's winch. */
@@ -249,9 +251,8 @@ function createRow(
     });
   };
   const caps = KEY_CAPS[id];
-  const name = el('button', { type: 'button', class: 'console-line-name' }, [
-    part(rope)?.name ?? label,
-  ]);
+  const full = part(rope)?.name ?? label;
+  const name = el('button', { type: 'button', class: 'console-line-name' }, [full]);
   name.addEventListener('click', () => store.dispatch({ type: 'select', partId: rope }));
   const value = el('span', { class: 'console-line-value' });
   const less = rowButton(
@@ -329,7 +330,22 @@ function createRow(
     more.disabled = locked;
     bar.classList.toggle('is-locked', locked);
   };
-  return { entry, element, name, value, buttons: [less, more], refresh };
+  const fitName = () => {
+    if (name.clientWidth === 0) return;
+    const short = shortNameOf(entry, side);
+    const cut = () => name.scrollWidth > name.clientWidth;
+    name.classList.remove('is-tight');
+    setText(name, full);
+    name.removeAttribute('aria-label');
+    name.removeAttribute('title');
+    if (!cut()) return;
+    setText(name, short);
+    name.setAttribute('aria-label', full);
+    name.title = full;
+    // The longest Russian ones, in the narrowest wide window: a size smaller.
+    if (cut()) name.classList.add('is-tight');
+  };
+  return { entry, element, name, value, buttons: [less, more], refresh, fitName };
 }
 
 /** The tick in the rope's own colour, the same as in the 3D view. */
@@ -339,6 +355,17 @@ function ropeTick(rope: string): HTMLElement {
   return tick;
 }
 
+/** The short name of an entry's line on a side; the whole one if it has none. */
+function shortNameOf(entry: PanelEntry, side: Side): string {
+  const id = entry.controlId as ControlId;
+  if (id === 'ctl_main_furl') return t('lines.short.mainFurl');
+  const tail = hasFeature('winches')
+    ? tailSpecs().find((spec) => spec.station === side && spec.controlId === id)
+    : undefined;
+  if (tail) return shortLineName(tail.key);
+  return part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name);
+}
+
 /**
  * One read-only row of the list a side shows while the captain is away: the short name (the list can
  * be 176 px wide), whether the line is on the winch or its clutch is open, and the value.
@@ -346,14 +373,7 @@ function ropeTick(rope: string): HTMLElement {
 function createAwayRow(entry: PanelEntry, side: Side) {
   const id = entry.controlId as ControlId;
   const tails = tailSpecs().filter((spec) => spec.station === side && spec.controlId === id);
-  const tail = tails[0]?.key;
-  const text =
-    id === 'ctl_main_furl'
-      ? t('lines.short.mainFurl')
-      : tail
-        ? shortLineName(tail)
-        : (part(ropeOnSide(entry, side))?.name ?? t(controlView(id).name));
-  const name = el('span', { class: 'console-away-name' }, [text]);
+  const name = el('span', { class: 'console-away-name' }, [shortNameOf(entry, side)]);
   const held = el('span', { class: 'console-away-held' });
   const value = el('span', { class: 'console-away-value' });
   const element = el('div', { class: 'console-away-row', 'data-control': id }, [
@@ -419,7 +439,20 @@ export function createConsoleLines(
       createRow(store, entry, side, sidesOfEntry(entry).length > 1, zones),
     );
     list.replaceChildren(...rows.map((row) => row.element));
+    fitNames();
   };
+  // A name is measured again when the block's width changes.
+  const fitNames = () => {
+    for (const row of rows) row.fitName();
+  };
+  if (typeof ResizeObserver !== 'undefined') {
+    let width = -1;
+    new ResizeObserver(() => {
+      if (list.clientWidth === width) return;
+      width = list.clientWidth;
+      fitNames();
+    }).observe(list);
+  }
 
   // Realistic ropes, away: the read-only list and the walk button.
   const awayList = el('div', { class: 'console-away-list', 'data-testid': `away-list-${side}` });
