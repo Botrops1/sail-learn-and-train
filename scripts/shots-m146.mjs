@@ -2,7 +2,6 @@
 // (GROUP_ALIASES), on the test clock at four times the speed. Where the last try is and which marks there are is a unit test
 // (tests/ghost.test.ts); here the words on the bar, the see-through boat and its label.
 const DESKTOP = 'desktop-1440x900';
-const FOLDABLE = 'foldable-820x1000';
 const SAILING = '?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=hdg&tx=4&sea=flat&detail=low';
 
 export async function liveM146Checks({ openPage, viewports, problems }) {
@@ -61,49 +60,48 @@ export async function liveM146Checks({ openPage, viewports, problems }) {
       return { says: node.innerText.split('\n')[0], on: on.map((one) => one.className) };
     });
 
-  for (const name of [DESKTOP, FOLDABLE]) {
-    const { context, page } = await open(name, `marks ${name}`, SAILING);
-    await page.waitForTimeout(3000);
-    await eased(page, 6);
-    // (The big window sails on for longer, so that the last try can fall well behind.)
-    await page.waitForTimeout(name === DESKTOP ? 8500 : 3500);
-    await page.keyboard.press('b');
-    await page.waitForTimeout(300);
-    const first = await marks(page);
-    check(
-      `${name}: the sheet that was let out too far is marked`,
-      first.words.includes('Mainsheet too loose') && first.wrong === 0 && first.dots >= 1,
-      JSON.stringify(first),
-    );
-    await page.getByRole('button', { name: 'Mainsheet too loose' }).click();
-    await page.waitForTimeout(300);
-    const there = await marks(page);
-    check(
-      `${name}: a click on the words goes there`,
-      /^(1[2-5]|3[2-5]) seconds back · Mainsheet too loose$/.test(there.title),
-      there.title,
-    );
-    if (name === FOLDABLE) {
-      await context.close();
-      continue;
-    }
-
-    // Back to before the sheet was let out, and this time it stays where it was: the last try falls
-    // behind.
-    await page.getByTestId('rewind-slider').fill('-42');
-    await page.keyboard.press('Space');
+  const { context, page } = await open(DESKTOP, 'marks', SAILING);
+  await page.waitForTimeout(3000);
+  await eased(page, 6);
+  await page.waitForTimeout(8500);
+  await page.keyboard.press('b');
+  for (const [width, height] of [
+    [820, 1000],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
     await page.waitForTimeout(500);
-    const near = await label(page);
-    await page.waitForTimeout(10000);
-    const away = await label(page);
+    const seen = await marks(page);
     check(
-      'the last try is out of sight while both sail the same water, then behind the better trimmed boat',
-      near === null && /^Last try: \d+ m behind$/.test(away?.says ?? '') && away.on.length === 0,
-      JSON.stringify({ near, away }),
+      `${width} x ${height}: the sheet that was let out too far is marked`,
+      seen.words.includes('Mainsheet too loose') && seen.wrong === 0 && seen.dots >= 1,
+      JSON.stringify(seen),
     );
-    await page.getByTestId('ghost-close').click();
-    await page.waitForTimeout(300);
-    check('× takes it away', (await label(page)) === null, 'gone');
-    await context.close();
   }
+  await page.getByRole('button', { name: 'Mainsheet too loose' }).click();
+  await page.waitForTimeout(300);
+  const there = await marks(page);
+  check(
+    'a click on the words goes there',
+    /^3[2-5] seconds back · Mainsheet too loose$/.test(there.title),
+    there.title,
+  );
+
+  // Back to before the sheet was let out, and this time it stays where it was: the last try falls
+  // behind.
+  await page.getByTestId('rewind-slider').fill('-42');
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(500);
+  const near = await label(page);
+  await page.waitForTimeout(10000);
+  const away = await label(page);
+  check(
+    'the last try is out of sight while both sail the same water, then behind the better trimmed boat',
+    near === null && /^Last try: \d+ m behind$/.test(away?.says ?? '') && away.on.length === 0,
+    JSON.stringify({ near, away }),
+  );
+  await page.getByTestId('ghost-close').click();
+  await page.waitForTimeout(300);
+  check('× takes it away', (await label(page)) === null, 'gone');
+  await context.close();
 }

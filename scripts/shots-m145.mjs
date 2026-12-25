@@ -4,7 +4,7 @@
 const DESKTOP = 'desktop-1440x900';
 const FOLDABLE = 'foldable-820x1000';
 const PHONE = 'phone-390x844';
-const SAILING = '?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind&sea=flat&detail=low';
+const SAILING = '?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind&tx=4&sea=flat&detail=low';
 // Turning slowly past dead before the wind, the mainsail far out: it comes over by itself.
 const GYBE = '?mode=easy&wd=-170&ws=14&hdg=0&ms=90&js=60&ap=off&rd=8&tx=4&sea=flat&detail=low';
 const EXERCISE = '?ex=tacking&mode=easy&detail=low&sea=flat';
@@ -66,7 +66,7 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
 
   {
     const { context, page } = await open(DESKTOP, 'bar', SAILING);
-    await page.waitForTimeout(15000);
+    await page.waitForTimeout(3750);
     await page.keyboard.press('b');
     await page.waitForTimeout(300);
     const first = await look(page);
@@ -146,7 +146,7 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await open(FOLDABLE, 'exercise', EXERCISE);
     await page.getByTestId('exercise-start').click();
-    await page.waitForTimeout(8000);
+    await page.waitForTimeout(4000);
     await page.getByTestId('rewind-open').click();
     await page.waitForTimeout(500);
     const seen = await look(page);
@@ -162,7 +162,7 @@ export async function liveM145Checks({ openPage, viewports, problems }) {
   }
 
   const { context, page } = await open(PHONE, 'phone', SAILING);
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(1000);
   await page.keyboard.press('b');
   const phone = await look(page);
   check('the phone has none of it', !phone.button && !phone.open, JSON.stringify(phone));
