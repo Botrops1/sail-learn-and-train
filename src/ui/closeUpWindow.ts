@@ -30,7 +30,10 @@ const SIZE = {
   mostW: 400,
   share: 0.27,
   head: 44,
+  /** The line under the picture: two lines of text, and three in a window narrower than `slim`. */
   foot: 44,
+  slim: 320,
+  slimFoot: 64,
   /** The picture: as high as this share of its width, and never lower than this. */
   shape: 0.66,
   leastPicture: 120,
@@ -46,7 +49,7 @@ export function closeUpPlace(room: {
   /** Where the chip row or the panel begins. */
   floor: number;
   taken: readonly Box[];
-}): { left: number; top: number; width: number; picture: number } | null {
+}): { left: number; top: number; width: number; picture: number; foot: number } | null {
   const { view, scale } = room;
   const px = (value: number) => value * scale;
   const width = Math.round(
@@ -61,9 +64,16 @@ export function closeUpPlace(room: {
       top = Math.max(top, box.bottom + px(SIZE.gap));
     } else bottom = Math.min(bottom, box.top - px(SIZE.gap));
   }
-  const picture = Math.min(width * SIZE.shape, bottom - top - px(SIZE.head) - px(SIZE.foot));
+  const foot = px(width < px(SIZE.slim) ? SIZE.slimFoot : SIZE.foot);
+  const picture = Math.min(width * SIZE.shape, bottom - top - px(SIZE.head) - foot);
   if (picture < px(SIZE.leastPicture)) return null;
-  return { left: Math.round(left), top: Math.round(top), width, picture: Math.floor(picture) };
+  return {
+    left: Math.round(left),
+    top: Math.round(top),
+    width,
+    picture: Math.floor(picture),
+    foot,
+  };
 }
 
 /** The room is measured this often, milliseconds: the cards beside the window come and go. */
@@ -287,6 +297,7 @@ export function createCloseUpWindow(
     root.style.transform = `translate(${at.left}px, ${at.top}px)`;
     root.style.width = `${at.width}px`;
     canvas.style.height = `${at.picture}px`;
+    line.style.minHeight = `${at.foot}px`;
     const set = sailsSet(state);
     const sails = subject.kind === 'telltales';
     for (const [sail, tab] of tabs) {

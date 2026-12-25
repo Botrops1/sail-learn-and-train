@@ -174,6 +174,13 @@ describe('M143: where the window stands', () => {
     expect((place?.left ?? 0) + (place?.width ?? 0)).toBe(1432);
   });
 
+  it('leaves a narrow window one more line of text', () => {
+    const wide = closeUpPlace({ view, scale: 1, floor: 600, taken: [] });
+    const slim = closeUpPlace({ view: { w: 820, h: 740 }, scale: 1, floor: 680, taken: [] });
+    expect(slim?.width).toBe(240);
+    expect(slim?.foot).toBeGreaterThan((wide?.foot ?? 0) + 15);
+  });
+
   it('under the step card, over an open card at the bottom, and ignores what stands left of it', () => {
     const step = box(950, 8, 1432, 162);
     const drawer = box(1000, 470, 1432, 600);

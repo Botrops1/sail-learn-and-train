@@ -70,8 +70,10 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
       const small = [...root.querySelectorAll('button')]
         .map((node) => node.getBoundingClientRect())
         .filter((b) => b.width > 0 && (b.width < 43.5 || b.height < 43.5)).length;
+      const line = root.querySelector('[data-testid="close-up-line"]');
       return {
         open: true,
+        cut: line.scrollHeight > line.clientHeight + 1 || root.scrollHeight > root.clientHeight + 1,
         shows: picture.dataset.shows,
         says: root.dataset.says,
         colours: colours.size,
@@ -85,7 +87,8 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
     seen.says === says &&
     seen.colours > 8 &&
     seen.on.length === 0 &&
-    seen.small === 0;
+    seen.small === 0 &&
+    !seen.cut;
   const camera = (page) => page.evaluate(() => new URLSearchParams(location.search).get('cam'));
 
   {
@@ -159,7 +162,7 @@ export async function liveM143Checks({ openPage, viewports, problems }) {
     const seen = await look(page);
     check(
       'an exercise in Realistic, foldable: it opens under the step card',
-      seen.open && seen.on.length === 0 && seen.colours > 8 && seen.small === 0,
+      fine(seen, seen.shows, seen.says),
       JSON.stringify(seen),
     );
     // The lowest window with the console (M160): it fits, or it is not there; never on a card.

@@ -11178,7 +11178,7 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
   /* Under the cards that open over the view; over its labels. */
   z-index: 3;
   display: grid;
-  grid-template-rows: 44px auto 44px;
+  grid-template-rows: 44px auto auto;
   box-sizing: border-box;
   overflow: hidden;
   border-radius: 12px;
@@ -11271,7 +11271,6 @@ html:not([data-layout='console']) .close-up-chip,
   display: flex;
   align-items: center;
   gap: 10px;
-  align-self: center;
   margin: 0;
   padding: 0 14px;
   font-size: 14px;
