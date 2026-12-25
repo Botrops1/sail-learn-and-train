@@ -84,6 +84,30 @@ describe('M158 the rope map says what the boat file says', () => {
     ]);
   });
 
+  it('gives every clutch the job and the place of its rope', () => {
+    // BOAT_REFERENCE sections 3 and 4; the owner confirmed that the left furling clutch rolls in.
+    expect(Object.fromEntries(ropes.map((rope) => [rope.key, [rope.place, rope.deed]]))).toEqual({
+      r1: ['bow', 'jibRoll'],
+      b1: ['masthead', 'gennakerUp'],
+      b2: ['boomEnd', 'boomUp'],
+      b3: ['boomEnd', 'mainOut'],
+      b4: ['boom', 'mainIn'],
+      b5: ['boom', 'boomDown'],
+      a1: ['boom', 'mainIn'],
+      a2: ['mast', 'mainRollIn'],
+      a3: ['mast', 'mainRollOut'],
+      a4: ['mainHead', 'mainUp'],
+      a5: ['jibClew', 'jibIn'],
+    });
+    const over = ropes.filter((rope) => rope.via === 'masthead').map((rope) => rope.key);
+    expect(over).toEqual(['b2', 'a4']);
+  });
+
+  it('says that the jib roll clutch lies further forward than the others', () => {
+    const { clutchBanks, jibRollClutch } = boat.cockpitHardware;
+    expect(jibRollClutch.x).toBeGreaterThan(Math.max(...clutchBanks.map((bank) => bank.x)) + 2);
+  });
+
   it('names the place where each rope is drawn to pull', () => {
     const { mast, boom } = boat.rig;
     const points = (rope: MapRope) => strandsOf(rope).flatMap((strand) => strand.points);

@@ -87,6 +87,11 @@ export async function liveM158Checks({ openPage, viewports, problems }) {
     await page.waitForTimeout(200);
     const plates = await page.locator('.rope-map-plate[data-on]').count();
     check('3: a click keeps the main sheet, both its ends', plates === 2, String(plates));
+    // As a tap on the boat does it.
+    await page.locator('.console-line-name:visible', { hasText: 'Vang' }).click();
+    const tapped = await lit(page);
+    check('3: a rope chosen elsewhere is kept on the map', tapped === 'boomDown', String(tapped));
+    await tid(page, 'rope-map-a1').click();
     await tid(page, 'rope-map-act').click();
     await page.waitForTimeout(300);
     const card = await tid(page, 'info-card').getAttribute('data-part-id');

@@ -37,16 +37,18 @@ export type RopeDeed =
 export type QuizDeed = Exclude<RopeDeed, 'gennakerUp' | 'mainUp'>;
 
 /** Per rope, or per end where the two ends do different things. */
-const PULLS: Readonly<Record<string, { place: RopePlace; deed: RopeDeed }>> = {
+const PULLS: Readonly<
+  Record<string, { place: RopePlace; deed: RopeDeed; via?: 'masthead'; three?: true }>
+> = {
   rope_jib_furling_line: { place: 'bow', deed: 'jibRoll' },
   rope_spi_halyard: { place: 'masthead', deed: 'gennakerUp' },
-  rope_topping_lift: { place: 'boomEnd', deed: 'boomUp' },
-  rope_outhaul: { place: 'boomEnd', deed: 'mainOut' },
+  rope_topping_lift: { place: 'boomEnd', deed: 'boomUp', via: 'masthead' },
+  rope_outhaul: { place: 'boomEnd', deed: 'mainOut', three: true },
   rope_mainsheet: { place: 'boom', deed: 'mainIn' },
   rope_vang: { place: 'boom', deed: 'boomDown' },
-  'rope_main_furling_line/furl': { place: 'mast', deed: 'mainRollIn' },
-  'rope_main_furling_line/unfurl': { place: 'mast', deed: 'mainRollOut' },
-  rope_main_halyard: { place: 'mainHead', deed: 'mainUp' },
+  'rope_main_furling_line/furl': { place: 'mast', deed: 'mainRollIn', three: true },
+  'rope_main_furling_line/unfurl': { place: 'mast', deed: 'mainRollOut', three: true },
+  rope_main_halyard: { place: 'mainHead', deed: 'mainUp', via: 'masthead' },
   rope_jib_sheet: { place: 'jibClew', deed: 'jibIn' },
 };
 
@@ -61,6 +63,10 @@ export interface MapRope {
   winchId: string;
   place: RopePlace;
   deed: RopeDeed;
+  /** It runs over the top of the mast before it comes down to its foot. */
+  via?: 'masthead';
+  /** The outhaul and the furling line's two ends: they move together, and light together on the boat. */
+  three?: true;
   /** False for the one rope that runs along the side deck. */
   mastFoot: boolean;
   /** A halyard that stays as it is while sailing (no control of its own). */

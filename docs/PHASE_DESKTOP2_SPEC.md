@@ -110,12 +110,12 @@ A bura and a jugo turn the calm side of Šolta round; the heights on the map are
 *Line map* (the app says line, not rope: M100) opens from the Learn drawer and from the title row of the port lines: every rope from the place where it pulls, by the foot of the mast, to its clutch and its winch, as they lie seen from the wheel.
 
 1. Seven places on the boat stand at the top, each with a small yacht, a ring where the rope pulls and what pulling does (*lifts the boom*). The eleven clutches stand below in their order on the boat, with the words printed there and the app's name; under them the two winches.
-2. Pointing at a rope, its clutch or what it does lights its whole way on the map, the rope on the 3D boat and its row in the panel. A click keeps it; *Where is it?* closes the map and flies to the rope.
+2. Pointing at a rope, its clutch or what it does lights its whole way on the map, the rope on the 3D boat and, where it has one, its control in the panel. The outhaul and the two furling ends are one control in the app, so the boat lights all three, and the map says so. A click keeps it, and so does a tap on the rope on the boat; *Where is it?* closes the map and flies to the rope.
 3. *Quiz me* takes the app's names, the jobs and the colours away and asks six times for the rope that does a job. A wrong rope says what it does and the question stays; the right one lights its way. The end counts what was right at the first try.
 
 ### 7.2 The data (`src/model/ropeMap.ts`)
 
-Clutches, words, sides, winches and order come from `cockpitHardware` through `tailSpecs`. Written in the module is only the place where a rope pulls and what it does (`PULLS`); a new rope at a clutch without an entry throws. The two ends of the mainsheet do the same and light together; the two ends of the main furling line do the opposite and are two ropes on the map. The halyards are dashed, *parked*, and the quiz leaves them out.
+Clutches, words, sides, winches and order come from `cockpitHardware` through `tailSpecs`. Written in the module is only the place where a rope pulls and what it does (`PULLS`); a new rope at a clutch without an entry throws. The topping lift and the main halyard run over the top of the mast, which the words name (`via`). The JIB ROLL clutch lies on the side deck about 3 m further forward than the others; its card says so. The two ends of the mainsheet do the same and light together; the two ends of the main furling line do the opposite and are two ropes on the map. The halyards are dashed, *parked*, and the quiz leaves them out.
 
 ### 7.3 The drawing (`src/ui/ropeMapLines.ts`, `src/ui/ropeMap.ts`)
 
@@ -133,12 +133,12 @@ Clutches, words, sides, winches and order come from `cockpitHardware` through `t
 
 ### 7.5 Limits
 
-The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
+The gennaker halyard is called parked also while the gennaker is up. The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
 
 ### 7.6 Tests
 
-`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place where each rope pulls, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, three window sizes, two of them in Russian, and that an exercise and the dinghy have no button.
+`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place and the job of each rope, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, three window sizes, two of them in Russian, and that an exercise and the dinghy have no button.
 
 ### 7.7 Done when
 
-Every clutch on the map holds the rope the boat file gives it; a rope pointed at lights on the map, the boat and the panel; the map fits at 1440 × 900, 1280 × 600 and 820 × 1000 without a cut word.
+Every clutch on the map holds the rope the boat file gives it; a rope pointed at lights on the map and the boat, and in the panel if it has a control there; the map fits at 1440 × 900, 1280 × 600 and 820 × 1000 without a cut word.

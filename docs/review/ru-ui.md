@@ -811,7 +811,7 @@
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Только волны, рассчитанные по прямым линиям. Настоящие волны огибают мысы, а с холмов падают порывы: перед настоящей ночёвкой прочтите лоцию (описание берегов для моряков). |
 | ropemap.title | Line map | Схема снастей |
 | ropemap.close | Close the line map | Закрыть схему снастей |
-| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here, on the boat and in the panel. | Что куда идёт, если смотреть от штурвала. Наведите на снасть: весь её путь подсветится здесь, на яхте и на панели. |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Что куда идёт, если смотреть от штурвала. Наведите на снасть: весь её путь подсветится здесь и на яхте, а на панели, если ею там управляют. |
 | ropemap.place.bow | Bow, jib roller | Нос, закрутка стакселя |
 | ropemap.place.masthead | Top of the mast | Верх мачты |
 | ropemap.place.boomEnd | End of the boom | Конец гика |
@@ -838,6 +838,9 @@
 | ropemap.sideDeck | Port side deck | Левый борт, вдоль палубы |
 | ropemap.clutch | Clutch | Стопор |
 | ropemap.clutches | Two clutches, one for each end | Два стопора, по одному на каждый конец |
+| ropemap.forward | further forward | ближе к носу |
+| ropemap.clutchForward | Clutch on the side deck, further forward than the others | Стопор на боковой палубе, ближе к носу, чем остальные |
+| ropemap.three | On the boat the three lines that roll the mainsail light up together. | На яхте подсветятся сразу три снасти закрутки грота. |
 | ropemap.winch.port | Port winch (left) | Лебёдка левого борта |
 | ropemap.winch.starboard | Starboard winch (right) | Лебёдка правого борта |
 | ropemap.winchNote | one line at a time | одна снасть за раз |

@@ -192,6 +192,10 @@ export function createRopeMap(
       [
         el('span', { class: 'rope-map-label' }, [rope.label]),
         el('span', { class: 'rope-map-app' }, [appName(rope)]),
+        // The one clutch that is not beside the others.
+        ...(rope.mastFoot
+          ? []
+          : [el('span', { class: 'rope-map-forward' }, [t('ropemap.forward')])]),
       ],
     );
     plate.style.setProperty('--rope', colour(rope));
@@ -329,10 +333,10 @@ export function createRopeMap(
     if (!opened) return;
     const partId = now ? firstOf(now).ropeId : null;
     if (partId === chose) return;
-    if (partId !== null || store.getState().selection === chose) {
-      store.dispatch({ type: 'select', partId });
-    }
+    const own = store.getState().selection === chose;
+    // Noted before it is sent: the map listens to the selection too.
     chose = partId;
+    if (partId !== null || own) store.dispatch({ type: 'select', partId });
   }
 
   function words(): void {
@@ -382,7 +386,8 @@ export function createRopeMap(
     }
     const rope = firstOf(now);
     setText(strong, `${nameOf(rope)}: ${t(`ropemap.does.${now}`)}.`);
-    setText(text, rope.parked ? t(`ropemap.parked.${now}` as 'ropemap.parked.mainUp') : wayOf(now));
+    const way = rope.three ? `${wayOf(now)}. ${t('ropemap.three')}` : wayOf(now);
+    setText(text, rope.parked ? t(`ropemap.parked.${now}` as 'ropemap.parked.mainUp') : way);
   }
 
   /** The stops of a rope, from where it pulls to the winch; both winches for the main sheet. */
@@ -391,8 +396,11 @@ export function createRopeMap(
     const rope = same[0] as MapRope;
     return [
       t(`ropemap.place.${rope.place}`),
+      ...(rope.via && rope.via !== rope.place ? [t(`ropemap.place.${rope.via}`)] : []),
       t(rope.mastFoot ? 'ropemap.foot' : 'ropemap.sideDeck'),
-      t(same.length > 1 ? 'ropemap.clutches' : 'ropemap.clutch'),
+      !rope.mastFoot
+        ? t('ropemap.clutchForward')
+        : t(same.length > 1 ? 'ropemap.clutches' : 'ropemap.clutch'),
       ...same.map((end) => t(`ropemap.winch.${end.side}`)),
     ].join(' › ');
   }
@@ -455,6 +463,9 @@ export function createRopeMap(
   board.addEventListener('pointerleave', () => point(null));
   board.addEventListener('focusin', (event) => {
     if ((event.target as Element).matches(':focus-visible')) point(deedAt(event.target));
+  });
+  board.addEventListener('focusout', (event) => {
+    if (!board.contains(event.relatedTarget as Node | null)) point(null);
   });
   // A click on a line or on what it does counts as one on its clutch.
   board.addEventListener('click', (event) => {
@@ -544,6 +555,14 @@ export function createRopeMap(
     if (opened) place();
   });
   store.subscribe((state, previous) => {
+    // A rope tapped on the boat while the map is open is kept on the map, as if clicked here.
+    if (opened && !quiz && state.selection !== previous.selection && state.selection !== chose) {
+      const rope = ropes.find((candidate) => candidate.ropeId === state.selection);
+      chose = state.selection;
+      pointed = null;
+      kept = rope?.deed ?? null;
+      refresh();
+    }
     if ((state.exercise === null) !== (previous.exercise === null)) syncButtons();
   });
   new ResizeObserver(() => draw()).observe(board);

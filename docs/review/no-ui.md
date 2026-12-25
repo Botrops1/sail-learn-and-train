@@ -811,7 +811,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Bare bølger, regnet ut langs rette linjer. Ekte bølger bøyer seg rundt hjørner, og kast faller ned fra åsene: les havnehåndboken (seilernes guide til kysten) før en ekte natt. |
 | ropemap.title | Line map | Taukart |
 | ropemap.close | Close the line map | Lukk taukartet |
-| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here, on the boat and in the panel. | Hva som går hvor, sett fra rattet. Pek på et tau: Hele veien lyser opp her, på båten og i panelet. |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Hva som går hvor, sett fra rattet. Pek på et tau: Hele veien lyser opp her og på båten, og i panelet hvis det kan brukes der. |
 | ropemap.place.bow | Bow, jib roller | Baugen, fokkrullen |
 | ropemap.place.masthead | Top of the mast | Mastetoppen |
 | ropemap.place.boomEnd | End of the boom | Enden av bommen |
@@ -838,6 +838,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ropemap.sideDeck | Port side deck | Sidedekket på babord |
 | ropemap.clutch | Clutch | Stopper |
 | ropemap.clutches | Two clutches, one for each end | To stoppere, én for hver ende |
+| ropemap.forward | further forward | lenger fram |
+| ropemap.clutchForward | Clutch on the side deck, further forward than the others | Stopper på sidedekket, lenger fram enn de andre |
+| ropemap.three | On the boat the three lines that roll the mainsail light up together. | På båten lyser de tre linene som ruller storseilet. |
 | ropemap.winch.port | Port winch (left) | Babord vinsj (venstre) |
 | ropemap.winch.starboard | Starboard winch (right) | Styrbord vinsj (høyre) |
 | ropemap.winchNote | one line at a time | ett tau om gangen |

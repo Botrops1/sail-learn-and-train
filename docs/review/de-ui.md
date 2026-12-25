@@ -809,9 +809,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | calm.blowing | This wind is blowing | Dieser Wind weht |
 | calm.legend | Height of the waves | Höhe der Wellen |
 | calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Nur Wellen, auf geraden Linien berechnet. Echte Wellen laufen um Ecken, und Böen fallen von den Hügeln: Lesen Sie vor einer echten Nacht das Hafenhandbuch (den Küstenführer für Segler). |
-| ropemap.title | Line map | Seilplan |
-| ropemap.close | Close the line map | Seilplan schließen |
-| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here, on the boat and in the panel. | Was wohin läuft, vom Steuerrad aus gesehen. Zeigen Sie auf eine Leine: Ihr ganzer Weg leuchtet hier, am Boot und in der Leiste auf. |
+| ropemap.title | Line map | Leinenplan |
+| ropemap.close | Close the line map | Leinenplan schließen |
+| ropemap.hint | What runs where, seen from the wheel. Point at a line: its whole way lights up here and on the boat, and in the panel if it has a control there. | Was wohin läuft, vom Steuerrad aus gesehen. Zeigen Sie auf eine Leine: Ihr ganzer Weg leuchtet hier und am Boot auf, und in der Leiste, wenn sie dort bedient wird. |
 | ropemap.place.bow | Bow, jib roller | Bug, Fockroller |
 | ropemap.place.masthead | Top of the mast | Mastspitze |
 | ropemap.place.boomEnd | End of the boom | Ende des Baums |
@@ -838,6 +838,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ropemap.sideDeck | Port side deck | Seitendeck an Backbord |
 | ropemap.clutch | Clutch | Klemme |
 | ropemap.clutches | Two clutches, one for each end | Zwei Klemmen, eine je Ende |
+| ropemap.forward | further forward | weiter vorn |
+| ropemap.clutchForward | Clutch on the side deck, further forward than the others | Klemme auf dem Seitendeck, weiter vorn als die anderen |
+| ropemap.three | On the boat the three lines that roll the mainsail light up together. | Am Boot leuchten die drei Leinen auf, die das Großsegel rollen. |
 | ropemap.winch.port | Port winch (left) | Winsch Backbord (links) |
 | ropemap.winch.starboard | Starboard winch (right) | Winsch Steuerbord (rechts) |
 | ropemap.winchNote | one line at a time | eine Leine zur Zeit |
