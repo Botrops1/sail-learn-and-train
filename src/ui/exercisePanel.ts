@@ -250,7 +250,17 @@ export function createExercisePanel(
       [t('course.open', { done: done.size, total: COURSE_IDS.length })],
     );
     all.addEventListener('click', () => askCourse());
-    return el('div', { class: 'exercise-buttons course-row' }, [go, all]);
+    const other = next !== null && boatOf(next) !== boatId;
+    return el('div', { class: 'course-row' }, [
+      el('div', { class: 'exercise-buttons' }, [go, all]),
+      ...(other
+        ? [
+            el('p', { class: 'hint' }, [
+              t(boatOf(next) === 'dinghy' ? 'course.toDinghy' : 'course.toYacht'),
+            ]),
+          ]
+        : []),
+    ]);
   }
 
   function renderList(): void {
@@ -880,13 +890,13 @@ export function createExercisePanel(
     );
   }
 
-  /** M164: straight on to the next exercise of the list that has a picture. */
+  /** M164: straight on to the next exercise: on the console by the course (M147), else by the list. */
   function nextButton(def: ExerciseDef): HTMLElement[] {
     const listed = exercisesForBoat(boatId);
     const here = listed.findIndex((exercise) => exercise.id === baseIdOf(def.id));
     // On the console in the order of the course (M147), without a change of boat.
     const { done } = courseNow();
-    const passed = (id: string) => done.has(id) || boatOf(id) !== boatId;
+    const passed = (id: string) => id === baseIdOf(def.id) || done.has(id) || boatOf(id) !== boatId;
     const onCourse = layout() === 'console' ? courseNext(passed, baseIdOf(def.id)) : null;
     const next =
       onCourse === null

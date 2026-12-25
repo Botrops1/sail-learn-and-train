@@ -84,7 +84,7 @@ export function createWelcome(
     // M147: once something was sailed it goes on with the course, on the console.
     const course = courseNow();
     const goOn =
-      canSail && course.begun && course.next !== null && layout.viewport().mode === 'console'
+      firstExercise && course.begun && course.next !== null && layout.viewport().mode === 'console'
         ? exerciseDef(course.next)
         : undefined;
     const first = firstExercise

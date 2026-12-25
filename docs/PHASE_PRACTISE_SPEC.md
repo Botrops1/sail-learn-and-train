@@ -248,7 +248,7 @@ In the column of the time widget, under it, never over the step card or the clos
 
 ### 10.3 Two boats
 
-An exercise of the other boat loads the app again with that boat (the page says so before); "Back to sailing" in the menu brings back the boat and the waters she came from.
+An exercise of the other boat loads the app again with that boat (the page and the drawer say so before); "Back to sailing" in the menu brings back the boat and the waters she came from.
 
 ### 10.4 What is kept
 
