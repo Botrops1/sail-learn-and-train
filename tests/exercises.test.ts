@@ -44,6 +44,8 @@ const FIELDS = [
   'engine',
   'target',
   'headingDeg',
+  'bowToDeg',
+  'distanceM',
   'quayGapM',
   'berthOffsetM',
   'linesOn',
@@ -186,6 +188,9 @@ describe('exercise data (PHASE10_SPEC 6.7 test 1)', () => {
         const targets = (exercise.targets ?? []).map((t) => t.id);
         if (s.show !== undefined) expect(targets).toContain(s.show);
         if (s.check.target) expect(targets).toContain(s.check.target.id);
+        for (const aim of [s.check.bowToDeg, s.check.distanceM]) {
+          if (aim) expect(targets).toContain(aim.id);
+        }
       }
       for (const key of Object.keys(exercise.levels ?? {})) {
         expect(['normal', 'hard']).toContain(key);

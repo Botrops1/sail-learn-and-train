@@ -26,6 +26,11 @@ export interface PresetOptions {
   topBowUp?: boolean;
   /** Tied up in the real marina: the free camera starts on the pier, over our stern. */
   berth?: boolean;
+  /**
+   * M161: the free camera starts behind the boat, a little to the wind's side, so the sail does not
+   * hide what lies ahead: 1 = wind from starboard, −1 = from port, 0 = not from behind.
+   */
+  astern?: -1 | 0 | 1;
   /** M64: the Helm camera's wheel and direction. */
   helm?: HelmView;
   /**
@@ -157,6 +162,7 @@ export function presetPose(
   }
   const box = framingBox(data, preset === 'top');
   const target: Vec3 = scale(add(box.min, box.max), 0.5);
+  const { offsetDeg, elevationDeg: asternElevationDeg } = cam.asternView;
   const direction = {
     'side-port': viewDirection(90, cam.sideElevationDeg),
     'side-starboard': viewDirection(-90, cam.sideElevationDeg),
@@ -165,7 +171,9 @@ export function presetPose(
     // points right and port is at the top, like the plan sketch.
     top: viewDirection(options.topBowUp ? 180 : -90, cam.topElevationDeg),
     bow: viewDirection(0, cam.bowElevationDeg),
-    free: viewDirection(90, cam.sideElevationDeg),
+    free: options.astern
+      ? viewDirection(180 + options.astern * offsetDeg, asternElevationDeg)
+      : viewDirection(90, cam.sideElevationDeg),
     // The map hides the 3D scene; the camera keeps its pose (see scene.ts) and this is only
     // what a link opened on the map starts from.
     map: viewDirection(90, cam.sideElevationDeg),

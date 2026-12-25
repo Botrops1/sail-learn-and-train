@@ -464,6 +464,35 @@ function holdStepTwa(s: AppState): AppState {
   return holdTwa(s, (side * (check.twaDeg[0] + check.twaDeg[1])) / 2);
 }
 
+/** M161: steers at the middle of the running exercise's circle target. */
+function steerAt(s: AppState, id: string): AppState {
+  const target = exerciseDef(s.exercise?.id ?? '')?.targets?.find((t) => t.id === id);
+  if (target?.shape !== 'circle') return s;
+  const bearing =
+    (Math.atan2(target.eastM - s.boat.eastM, target.northM - s.boat.northM) * 180) / Math.PI;
+  return rudder(s, Math.round(clamp(1.5 * wrap180(bearing - s.boat.headingDeg), -30, 30)));
+}
+
+/** First sail (M161): sheet in, steer at the buoy, let go; then twice sail to the buoy and let go in time. */
+export function firstSailPilot(): Pilot {
+  const PULLED_IN = 25;
+  const LET_GO_M = 95;
+  return (s) => {
+    switch (s.exercise?.step) {
+      case 0:
+        return sheet(s, PULLED_IN);
+      case 1:
+        return steerAt(s, 'buoy');
+      case 2:
+        return sheet(steerAt(s, 'buoy'), 100);
+      default: {
+        const away = Math.hypot(s.boat.eastM + 200, s.boat.northM);
+        return sheet(steerAt(s, 'buoy'), away > LET_GO_M ? PULLED_IN : 100);
+      }
+    }
+  };
+}
+
 /**
  * Go and stop: beam reach, the sheet at 50, 100, 50 %. (The spec says 40, but on this beam reach
  * the sail reads Stalled there and Good starts at about 45: decided in the M118 PR.)
@@ -912,6 +941,8 @@ export function pilotFor(id: string, level: ExerciseLevel, ropes: RopesMode): Pi
   }
   if (ropes !== 'easy') return null;
   switch (id) {
+    case 'first-sail':
+      return firstSailPilot();
     case 'points-of-sail':
       return pointsOfSailPilot();
     case 'tacking':

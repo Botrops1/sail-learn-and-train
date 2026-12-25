@@ -118,6 +118,7 @@ import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
 import { liveM160Checks } from './shots-m160.mjs';
+import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
 import { liveM59Checks, M59_SCENES } from './shots-m59.mjs';
 import { liveM60Checks, M60_SCENES } from './shots-m60.mjs';
 import { liveM60bChecks, M60B_SCENES } from './shots-m60b.mjs';
@@ -336,6 +337,7 @@ const SCENES = [
   ...M138_SCENES.map((scene) => ({ ...scene, name: `m138-${scene.name}` })),
   ...M139_SCENES.map((scene) => ({ ...scene, name: `m139-${scene.name}` })),
   ...M157_SCENES.map((scene) => ({ ...scene, name: `m157-${scene.name}` })),
+  ...M161_SCENES.map((scene) => ({ ...scene, name: `m161-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
   ...M27_SCENES.map((scene) => ({ ...scene, name: `m27-${scene.name}` })),
@@ -1413,6 +1415,7 @@ try {
       ['m91', () => liveM91Checks(onTestClock)],
       ['m92', () => liveM92Checks(onTestClock)],
       ['m95', () => liveM95Checks(onTestClock)],
+      ['m161', () => liveM161Checks(onTestClock)],
     ),
     // M87 opens some pages on the real clock (the audio context runs in real time): `openPlain`.
     m87: members(

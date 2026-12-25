@@ -39,7 +39,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | footer.report | Report a problem or suggest an idea | Rapporter et problem eller foreslå en idé |
 | welcome.title | Welcome aboard | Velkommen ombord |
 | welcome.body | This app shows a complete beginner what every line, sheet and sail of a cruising yacht does. You work the controls; the 3D boat shows what happens. No sailing knowledge needed. | Denne appen viser en helt nybegynner hva hvert tau, hvert skjøt og hvert seil på en cruisingbåt gjør. Du bruker kontrollene, og 3D-båten viser hva som skjer. Du trenger ingen seilkunnskap. |
-| welcome.watch | Watch the first exercise | Se den første øvelsen |
+| welcome.first | Take your first sail (5 minutes) | Ta din første seiltur (5 minutter) |
 | welcome.look | Look around the boat | Se deg rundt på båten |
 | welcome.dinghy | Start on the training dinghy | Start på treningsjollen |
 | welcome.close | Close | Lukk |
@@ -1210,6 +1210,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.target.nowDeg | now {value}° | nå {value}° |
 | exercise.target.nowPct | now {value} % | nå {value} % |
 | exercise.target.heading | Heading {to}° (±{within}°) | Kurs {to}° (±{within}°) |
+| exercise.target.speedFrom | Speed {min} knots or more | Fart {min} knop eller mer |
+| exercise.target.speedUnder | Speed under {max} knots | Fart under {max} knop |
+| exercise.target.bowTo | Bow points at the buoy (within {max}°) | Baugen peker mot bøyen (innen {max}°) |
+| exercise.target.distance | Within {max} m of the buoy | Høyst {max} m fra bøyen |
+| exercise.target.nowKnots | now {value} knots | nå {value} knop |
+| exercise.target.nowOff | now {value}° off | nå {value}° ved siden av |
 | exercise.target.quayGap | Stern {min}–{max} m from the quay | Hekk {min}–{max} m fra kaien |
 | exercise.target.meanWindFrom | Wind {min} kn or more | Vind {min} kn eller mer |
 | exercise.target.meanWind | Wind {min}–{max} kn | Wind {min}–{max} kn |

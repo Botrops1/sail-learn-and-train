@@ -1,5 +1,62 @@
 {
   "$status": "draft",
+  "first-sail": {
+    "title": "Første seiltur",
+    "summary": "De første fem minuttene: få båten i gang, styr mot en bøye og stopp.",
+    "see": "En seilbåt med bare ett seil oppe, det store (storseilet). Tauet som holder seilet, er sluppet helt ut, så seilet slår som et flagg og båten beveger seg nesten ikke. En gul bøye flyter foran.",
+    "happening": "Et seil skyver bare mens vinden fyller det. Trekk inn tauet, så slutter det å slå: båten går. Slipp tauet, så slår det igjen: båten bremser. Tauet heter storskjøtet, og det er både gass og brems.",
+    "action": "Fem korte steg. Tiden stopper etter hvert av dem, så du kan lese det neste i ro. Står du fast, gjør «Vis meg» steget for deg.",
+    "mistake": "Å trekke storskjøtet så hardt inn det går. Et seil som er for stramt, stopper vinden i stedet for å bruke den, og båten forblir treg.",
+    "done": "Du fikk en seilbåt i gang, styrte den og stoppet den, med vinden fra begge sider. Husk det nyttigste: blir det for mye, slipp storskjøtet.",
+    "steps": {
+      "go": {
+        "goal": "Få båten i gang: trekk inn storskjøtet.",
+        "how": "Seilet slår, så ingenting skyver. {lines}: trykk − på Storskjøt til det viser omtrent 30 %. Seilet blir rolig, og båten tar fart. Den veier like mye som ti biler, så gi den et halvt minutt."
+      },
+      "steer": {
+        "goal": "Styr mot den gule bøyen.",
+        "how": "Den ligger foran, litt til høyre, under den oransje pilen. Vri rattet mot høyre. Når baugen (den fremste delen av båten) peker mot bøyen, vrir du rattet tilbake til midten."
+      },
+      "let-go": {
+        "goal": "Nå bremsen: slipp storskjøtet.",
+        "how": "Trykk + på Storskjøt til det viser 100 %. Seilet slår og skyver ikke lenger. Båten glir videre en stund og bremser: den har ingen bremsepedal, så tenk fremover."
+      },
+      "stop-there": {
+        "goal": "Seil til bøyen og stopp ved siden av den.",
+        "how": "Båten ligger i ro ved starten igjen. Trekk storskjøtet inn til omtrent 30 % og styr mot bøyen. Slipp storskjøtet når du er omtrent 100 meter unna: båten glir resten. For kort? Trekk det litt inn igjen."
+      },
+      "other-side": {
+        "goal": "Én gang til, med vinden fra den andre siden.",
+        "how": "Båten er ved starten igjen, og nå kommer vinden fra venstre. Seilet svinger over til høyre side; alt annet er likt. Trekk inn, styr mot bøyen, slipp i tide."
+      }
+    },
+    "mistakes": {
+      "past-buoy": {
+        "name": "å seile forbi bøyen",
+        "what": "Bøyen ligger bak deg.",
+        "why": "En båt glir mye lenger enn en bil ruller. Storskjøtet ble sluppet for sent, eller båten pekte ikke mot bøyen.",
+        "fix": "Gå tilbake til starten av steget og slipp storskjøtet tidligere, omtrent 100 meter før bøyen."
+      },
+      "into-wind": {
+        "name": "å peke mot vinden",
+        "what": "Båten peker mot vinden og har stoppet.",
+        "why": "Ingen seil kan skyve en båt rett mot vinden: det bare slår. Uten fart svarer båten heller ikke på rattet.",
+        "fix": "Gå tilbake til starten av steget og styr bare litt, med vinden fra siden."
+      },
+      "too-tight": {
+        "name": "seilet trukket for hardt inn",
+        "what": "Seilet er trukket for hardt inn.",
+        "why": "Vinden treffer et stramt seil fra siden og legger båten over i stedet for å skyve den fremover, så den forblir treg.",
+        "fix": "Slipp storskjøtet ut til omtrent 30 %. Seilet står best like før det begynner å slå."
+      },
+      "boom-over": {
+        "name": "bommen svinger over",
+        "what": "Bommen (stangen under seilet) svingte over båten.",
+        "why": "Båten svingte så langt at vinden kom bakfra og tok seilet fra den andre siden. På en ekte båt kan bommen skade noen.",
+        "fix": "Gå tilbake til starten av steget og sving bare mot bøyen."
+      }
+    }
+  },
   "points-of-sail": {
     "title": "Trim gjennom kursene",
     "summary": "Sving fra bidevind til lens, og fire seilene underveis.",
@@ -402,18 +459,54 @@
     "mistake": "Å heise gennakeren mens fokken fortsatt er ute: fokken tar vinden gennakeren trenger. Eller å trimme den for hardt (seilet stalles) eller for lite (forkanten fortsetter å krølle seg).",
     "done": "Gennakeren er rigget, heist og trekker. Rekkefølgen er alltid den samme: halslin, skjøter, fall, heis; fokken går bort først. Fire til forkanten begynner å krølle seg, og trim så litt inn.",
     "steps": {
-      "tack-line": {"goal": "Ta sekken til baugen og fest halslinen i gennakerens hals.", "how": "Trykk Neste trinn ({gennaker}). Sekken går til baugen, og halslinen festes i seilets hals (det nedre fremre hjørnet)."},
-      "sheets": {"goal": "Legg begge skjøtene utenfor alt (vant, rekkverksstolper, rekkverk) til blokkene akterut.", "how": "Trykk Neste trinn. Begge skjøtene legges utenfor alt, så gjennom blokkene akterut til vinsjene."},
-      "halyard": {"goal": "Fest fallet i toppen, foran forstaget.", "how": "Trykk Neste trinn. Fallet festes i toppen (det øverste hjørnet), foran forstaget (wiren fra masten til baugen)."},
-      "furl-jib": {"goal": "Rull inn fokken: den ville tatt vinden fra gennakeren.", "how": "{lines}, fire fokkeskjøtet til 100 % (fokken ruller seg bare inn når skjøtet er slakt), og sett så Fokk ut til 0 %: fokken ruller seg inn."},
-      "hoist": {"goal": "Heis gennakeren i strømpen.", "how": "Trykk Neste trinn: gennakeren heises, fortsatt lukket i strømpen."},
-      "sock-up": {"goal": "Trekk strømpen opp: seilet åpner seg.", "how": "{lines}, sett Gennaker-strømpe til 100 %: strømpen går opp og seilet åpner seg."},
-      "trim": {"goal": "Fire skjøtet til forkanten begynner å krølle seg, trim så litt inn og hold det der.", "how": "Fire gennakerskjøtet ({lines}) til forkanten begynner å krølle seg, og trim så litt inn til gennakeren viser «Trekker godt» {sails}. Hold det der."}
+      "tack-line": {
+        "goal": "Ta sekken til baugen og fest halslinen i gennakerens hals.",
+        "how": "Trykk Neste trinn ({gennaker}). Sekken går til baugen, og halslinen festes i seilets hals (det nedre fremre hjørnet)."
+      },
+      "sheets": {
+        "goal": "Legg begge skjøtene utenfor alt (vant, rekkverksstolper, rekkverk) til blokkene akterut.",
+        "how": "Trykk Neste trinn. Begge skjøtene legges utenfor alt, så gjennom blokkene akterut til vinsjene."
+      },
+      "halyard": {
+        "goal": "Fest fallet i toppen, foran forstaget.",
+        "how": "Trykk Neste trinn. Fallet festes i toppen (det øverste hjørnet), foran forstaget (wiren fra masten til baugen)."
+      },
+      "furl-jib": {
+        "goal": "Rull inn fokken: den ville tatt vinden fra gennakeren.",
+        "how": "{lines}, fire fokkeskjøtet til 100 % (fokken ruller seg bare inn når skjøtet er slakt), og sett så Fokk ut til 0 %: fokken ruller seg inn."
+      },
+      "hoist": {
+        "goal": "Heis gennakeren i strømpen.",
+        "how": "Trykk Neste trinn: gennakeren heises, fortsatt lukket i strømpen."
+      },
+      "sock-up": {
+        "goal": "Trekk strømpen opp: seilet åpner seg.",
+        "how": "{lines}, sett Gennaker-strømpe til 100 %: strømpen går opp og seilet åpner seg."
+      },
+      "trim": {
+        "goal": "Fire skjøtet til forkanten begynner å krølle seg, trim så litt inn og hold det der.",
+        "how": "Fire gennakerskjøtet ({lines}) til forkanten begynner å krølle seg, og trim så litt inn til gennakeren viser «Trekker godt» {sails}. Hold det der."
+      }
     },
     "mistakes": {
-      "jib-still-out": {"name": "Fokken var fortsatt ute med gennakeren oppe", "what": "Gennakeren var oppe, og fokken var fortsatt ute.", "why": "Fokken tar vinden gennakeren trenger.", "fix": "Rull inn fokken før du heiser: {lines}, sett Fokk ut til 0 %."},
-      "overpowered": {"name": "å krenge for mye", "what": "Båten krenget for mye (mer enn 25°).", "why": "Storskjøtet var for stramt for vinden: seilene presset hardere enn kjølen kunne holde båten oppreist.", "fix": "Fire storskjøtet så snart kastet treffer; hal inn igjen når det har passert."},
-      "round-up": {"name": "en brodd", "what": "Båten dreide opp i vinden av seg selv (en brodd).", "why": "For mye krenging med stramt storseil: roret mistet grepet og seilene dreide båten opp i vinden.", "fix": "Fire storseilet med en gang, så kommer båten under kontroll igjen. Fire tidligere i neste vindkast."}
+      "jib-still-out": {
+        "name": "Fokken var fortsatt ute med gennakeren oppe",
+        "what": "Gennakeren var oppe, og fokken var fortsatt ute.",
+        "why": "Fokken tar vinden gennakeren trenger.",
+        "fix": "Rull inn fokken før du heiser: {lines}, sett Fokk ut til 0 %."
+      },
+      "overpowered": {
+        "name": "å krenge for mye",
+        "what": "Båten krenget for mye (mer enn 25°).",
+        "why": "Storskjøtet var for stramt for vinden: seilene presset hardere enn kjølen kunne holde båten oppreist.",
+        "fix": "Fire storskjøtet så snart kastet treffer; hal inn igjen når det har passert."
+      },
+      "round-up": {
+        "name": "en brodd",
+        "what": "Båten dreide opp i vinden av seg selv (en brodd).",
+        "why": "For mye krenging med stramt storseil: roret mistet grepet og seilene dreide båten opp i vinden.",
+        "fix": "Fire storseilet med en gang, så kommer båten under kontroll igjen. Fire tidligere i neste vindkast."
+      }
     }
   },
   "gennaker-gybe": {
@@ -425,15 +518,40 @@
     "mistake": "Å la gennakeren bli på den gamle siden etter at båten har gybbet: den blir bakket (vinden presser den mot båten). Eller å gybbe mens storseilet fortsatt er ute.",
     "done": "Begge seilene er på den nye siden. Båten gybbet først, med storseilet trimmet inn; så fulgte gennakeren: det slakke skjøtet tok over, det gamle ble sluppet, og seilet gikk rundt fronten.",
     "steps": {
-      "bear-away": {"goal": "Gå mot lens.", "how": "{steering}, trykk −10 tre ganger (10° til babord hver gang): båten svinger fra en slør mot lens (vind 160–175° fra baugen)."},
-      "haul-main": {"goal": "Trim storseilet til bommen er nær midten.", "how": "{lines}, sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."},
-      "gybe-main": {"goal": "Gybb: sving hekken gjennom vinden.", "how": "{steering}, trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."},
-      "gybe-gennaker": {"goal": "Gybb gennakeren: det nye skjøtet tar over, og seilet går rundt fronten.", "how": "Trykk Gybb gennakeren ({gennaker}). Det nye skjøtet tar over, og seilet går rundt fronten av båten til den nye siden."},
-      "come-up": {"goal": "Gå opp til en slør på den nye siden, fire storseilet og trim gennakeren.", "how": "{steering}, trykk +10 tre ganger (mot vinden). Sett så Storskjøt til omtrent 90 % og gennakerskjøtet til omtrent 40 % {lines}, til gennakeren viser «Trekker godt» {sails}."}
+      "bear-away": {
+        "goal": "Gå mot lens.",
+        "how": "{steering}, trykk −10 tre ganger (10° til babord hver gang): båten svinger fra en slør mot lens (vind 160–175° fra baugen)."
+      },
+      "haul-main": {
+        "goal": "Trim storseilet til bommen er nær midten.",
+        "how": "{lines}, sett Storskjøt til 5 %. Bommen kommer innenfor 16° fra midtlinjen."
+      },
+      "gybe-main": {
+        "goal": "Gybb: sving hekken gjennom vinden.",
+        "how": "{steering}, trykk Jibb (Vend-knappen heter Jibb på lens). Båten svinger gjennom vinden og bommen krysser et kort stykke."
+      },
+      "gybe-gennaker": {
+        "goal": "Gybb gennakeren: det nye skjøtet tar over, og seilet går rundt fronten.",
+        "how": "Trykk Gybb gennakeren ({gennaker}). Det nye skjøtet tar over, og seilet går rundt fronten av båten til den nye siden."
+      },
+      "come-up": {
+        "goal": "Gå opp til en slør på den nye siden, fire storseilet og trim gennakeren.",
+        "how": "{steering}, trykk +10 tre ganger (mot vinden). Sett så Storskjøt til omtrent 90 % og gennakerskjøtet til omtrent 40 % {lines}, til gennakeren viser «Trekker godt» {sails}."
+      }
     },
     "mistakes": {
-      "backed": {"name": "Gennakeren ble på feil side", "what": "Båten hadde gybbet, men gennakeren var fortsatt på sin gamle side, bakket mot båten.", "why": "Bare båten gybbet: gennakerens skjøter ble ikke byttet.", "fix": "Trykk Gybb gennakeren rett etter at båten gybber: seilet går rundt fronten til den nye siden."},
-      "accidental-gybe": {"name": "en utilsiktet jibb", "what": "Bommen krysset av seg selv (en utilsiktet jibb).", "why": "Storseilet var fortsatt ute da hekken krysset vinden, eller båten ble styrt forbi rett medvind.", "fix": "Hal storseilet inn før du jibber. På lens, hold vinden på siden bort fra bommen: seil aldri på feil side (by the lee)."}
+      "backed": {
+        "name": "Gennakeren ble på feil side",
+        "what": "Båten hadde gybbet, men gennakeren var fortsatt på sin gamle side, bakket mot båten.",
+        "why": "Bare båten gybbet: gennakerens skjøter ble ikke byttet.",
+        "fix": "Trykk Gybb gennakeren rett etter at båten gybber: seilet går rundt fronten til den nye siden."
+      },
+      "accidental-gybe": {
+        "name": "en utilsiktet jibb",
+        "what": "Bommen krysset av seg selv (en utilsiktet jibb).",
+        "why": "Storseilet var fortsatt ute da hekken krysset vinden, eller båten ble styrt forbi rett medvind.",
+        "fix": "Hal storseilet inn før du jibber. På lens, hold vinden på siden bort fra bommen: seil aldri på feil side (by the lee)."
+      }
     }
   },
   "gennaker-douse": {
@@ -445,15 +563,40 @@
     "mistake": "Å trekke strømpen ned mens seilet fortsatt har vind i seg: strømpen må samle et seil som trekker.",
     "done": "Gennakeren er nede og stuet bort, og fokken er ute igjen. Ta den ned bak storseilet med skjøtet firt, og rigg så ned i omvendt rekkefølge.",
     "steps": {
-      "bear-away": {"goal": "Gå medvind til storseilet skjuler gennakeren.", "how": "{steering}, sving til babord (noen trykk på −10) til vinden er 170° eller mer fra baugen. {sails} viser gennakeren da at den er skjult bak storseilet."},
-      "ease": {"goal": "Fire skjøtet.", "how": "{lines}, sett gennakerskjøtet til 70 % eller mer."},
-      "sock-down": {"goal": "Trekk strømpen ned over seilet.", "how": "{lines}, sett Gennaker-strømpe til 0 %: strømpen kommer ned over seilet."},
-      "lower": {"goal": "Fire det ned og løsne alt, i omvendt rekkefølge.", "how": "Trykk Angre et trinn fire ganger: fallet løsnes, skjøtene og halslinen løsnes, og gennakeren stues bort."},
-      "jib-out": {"goal": "Rull ut fokken.", "how": "{lines}, sett Fokk ut til 100 %: fokken ruller seg ut igjen."}
+      "bear-away": {
+        "goal": "Gå medvind til storseilet skjuler gennakeren.",
+        "how": "{steering}, sving til babord (noen trykk på −10) til vinden er 170° eller mer fra baugen. {sails} viser gennakeren da at den er skjult bak storseilet."
+      },
+      "ease": {
+        "goal": "Fire skjøtet.",
+        "how": "{lines}, sett gennakerskjøtet til 70 % eller mer."
+      },
+      "sock-down": {
+        "goal": "Trekk strømpen ned over seilet.",
+        "how": "{lines}, sett Gennaker-strømpe til 0 %: strømpen kommer ned over seilet."
+      },
+      "lower": {
+        "goal": "Fire det ned og løsne alt, i omvendt rekkefølge.",
+        "how": "Trykk Angre et trinn fire ganger: fallet løsnes, skjøtene og halslinen løsnes, og gennakeren stues bort."
+      },
+      "jib-out": {
+        "goal": "Rull ut fokken.",
+        "how": "{lines}, sett Fokk ut til 100 %: fokken ruller seg ut igjen."
+      }
     },
     "mistakes": {
-      "douse-in-wind": {"name": "Strømpen kom ned mens seilet fortsatt hadde vind", "what": "Du trakk strømpen ned mens gennakeren fortsatt trakk.", "why": "Et seil med vind i er vanskelig å samle; bak storseilet har det ingen.", "fix": "Gå medvind til storseilet skjuler det, og fire skjøtet; trekk så strømpen ned."},
-      "accidental-gybe": {"name": "en utilsiktet jibb", "what": "Bommen krysset av seg selv (en utilsiktet jibb).", "why": "Storseilet var fortsatt ute da hekken krysset vinden, eller båten ble styrt forbi rett medvind.", "fix": "Hal storseilet inn før du jibber. På lens, hold vinden på siden bort fra bommen: seil aldri på feil side (by the lee)."}
+      "douse-in-wind": {
+        "name": "Strømpen kom ned mens seilet fortsatt hadde vind",
+        "what": "Du trakk strømpen ned mens gennakeren fortsatt trakk.",
+        "why": "Et seil med vind i er vanskelig å samle; bak storseilet har det ingen.",
+        "fix": "Gå medvind til storseilet skjuler det, og fire skjøtet; trekk så strømpen ned."
+      },
+      "accidental-gybe": {
+        "name": "en utilsiktet jibb",
+        "what": "Bommen krysset av seg selv (en utilsiktet jibb).",
+        "why": "Storseilet var fortsatt ute da hekken krysset vinden, eller båten ble styrt forbi rett medvind.",
+        "fix": "Hal storseilet inn før du jibber. På lens, hold vinden på siden bort fra bommen: seil aldri på feil side (by the lee)."
+      }
     }
   },
   "leave-berth": {

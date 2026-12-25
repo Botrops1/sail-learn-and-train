@@ -44,8 +44,9 @@ Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.m
 | M158 | Rope map | – | required |
 | M159 | Rope map on paper | M158 | not needed |
 | M160 | Fits every laptop window | M137 | not needed |
+| M161 | First sail | M137, M160 | required |
 
-Later, each after the merge it needs: an own window and offline (M137), a first lesson (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+Later, each after the merge it needs: an own window and offline (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
 
 ## 6. M157: Calm water map
 
@@ -214,3 +215,52 @@ A window of 1280 × 500 shows the computer screen without a cut name and with ev
 ### 9.5 Decided in the M160 PR (recommended; merging accepts it)
 
 1. In a low window the menu moves beside the instrument card instead of getting buttons too low to hit.
+
+## 10. M161: First sail
+
+**Independent review: required** (new checks and a new kind of step in the exercise model, the camera, four languages).
+
+### 10.1 What was wrong
+
+The welcome card played *Trim through the points of sail*: 14 sailing words in its first 142, then five courses in a row, and only to watch. The first thing a beginner should feel is that they can make a yacht go and stop.
+
+### 10.2 The lesson (`first-sail` in `content/exercises/exercises.json`)
+
+The first exercise of the list, in the practice waters: 12 kn of wind, flat water, the mainsail alone, steered by hand, a practice buoy 200 m away. Five steps; each brings one new word or thing.
+
+| Step | The learner | Done when |
+|---|---|---|
+| 1 `go` | pulls the mainsheet in | 3 kn for 2 s |
+| 2 `steer` | turns the bow to the buoy | within 10° for 3 s |
+| 3 `let-go` | lets the mainsheet go | sheet at 90 % or more and under 2 kn |
+| 4 `stop-there` | sails to the buoy and stops beside it | within 30 m and under 2 kn |
+| 5 `other-side` | the same with the wind from port | the same |
+
+- Steps 4 and 5 **begin afresh**: the boat stands at rest at the start, bow to the buoy, sheet out (`StepStart`; `enterStepStart` in `src/app/exerciseRun.ts`). *Back* returns to that start. Settings, view and the run's log stay.
+- **Mistakes:** past the buoy (it is more than 110° off the bow for 6 s), into the wind, the sheet pulled in too hard (12 % or less and still under 2 kn after 20 s), the boom across.
+- Scripted run: 4 min 24 s. With clumsy steering 5 to 6 minutes. A sheet left at half and let go too early takes longer, but gets there.
+- Rules it shows: PT-03, PT-23, PT-49, and PT-78 on a yacht. No new rule and no change of the sailing model.
+
+### 10.3 What an exercise can now say of itself
+
+- `stopsBetween`: time stops after every step, whatever the option, and the card shows the next step's *how* as well. The setup card then offers no "pause after each step". On the computer the other lines of a lit block are dimmed too.
+- `fromBehind`: opened from the list or the welcome it uses the free view, which then starts behind the boat, a little to the wind's side so that the sail does not hide the buoy (`setAsternView`). Left and right on the screen are left and right on board. The learner can move the view; a new step puts it back.
+- Checks `bowToDeg` and `distanceM` (a circle target seen from the boat) and the step's `showSpeed` give the card lines such as "Within 30 m of the buoy · now 140 m".
+- `arrow` on a circle target: an orange arrow over it, because a buoy 200 m away is six pixels wide.
+
+### 10.4 The welcome card
+
+Its first button is *Take your first sail (5 minutes)* and starts the lesson at once, for the learner to do. In the real area the app moves to the practice waters first, as Watch did. On the dinghy it starts *Go and stop*. *Watch it* stays on the setup card and *Show me* on every step.
+
+### 10.5 Tests
+
+`tests/firstSail.test.ts`: still with the sheet out, going at 25 to 50 %, slow and explained at 0 %, the glide, the stop between steps, the two fresh starts and Back, sailing past the buoy, the rows of the card. `tests/exercisePilots.test.ts`: the scripted run and Show me from every step. `scripts/shots-m161.mjs` in group `m85`: from behind, only the mainsheet lit, key W, the stop, the next step. The M85 check covers the welcome button on a phone.
+
+### 10.6 Done when
+
+Someone who has never sailed finishes it in about five minutes without opening Learn.
+
+### 10.7 Decided in the M161 PR (recommended; merging accepts it)
+
+1. The welcome card starts this lesson instead of playing the first exercise (in the owner's plan since 2026-12-24).
+2. Steps 4 and 5 put the boat back at the start instead of asking the learner to turn round, which needs a tack or a gybe.

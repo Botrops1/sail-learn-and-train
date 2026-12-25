@@ -436,6 +436,8 @@ export function createConsole(
       return;
     }
     const targets = consoleTargets(def, run.step, state.settings.ropesMode);
+    // M161: a first lesson also dims the lines beside the one it needs.
+    root.dataset.lesson = String(def.stopsBetween === true);
     // A clutch or winch at a station the captain is not at: walking there is the first move.
     const here = atLineStation(state);
     const extra: ConsoleTarget[] = [];

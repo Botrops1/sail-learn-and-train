@@ -151,3 +151,11 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] German names, in a window about 1300 wide or less: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=de — a long name like "Reffleine für das Großsegel" is written short; rest the mouse on it to read it whole.
 - [ ] One name: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the exercise and the panel both say Mainsheet, in one word.
 - [ ] Your usual window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — looks as before.
+
+#### M161: First sail
+
+- [ ] The lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free — press *Do it myself* and follow the card, five short steps. Each time the card must be enough to know what to do. Tell me which sentence was not.
+- [ ] The welcome card: open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ in a private window: *Take your first sail (5 minutes)* starts the lesson straight away.
+- [ ] Too much of a good thing: open the lesson again and hold key W until the mainsheet reads 0 %: she stays slow, and after 20 seconds the card says why.
+- [ ] Stuck: press *Show me* in any step: the app does it, then it is your turn.
+- [ ] The next exercise looks as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail

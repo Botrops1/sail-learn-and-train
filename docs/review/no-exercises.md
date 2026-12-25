@@ -6,6 +6,39 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 
 | nøkkel | English | Norsk |
 |---|---|---|
+| first-sail.title | First sail | Første seiltur |
+| first-sail.summary | Your first five minutes: make her go, steer to a buoy and stop. | De første fem minuttene: få båten i gang, styr mot en bøye og stopp. |
+| first-sail.see | A yacht with one sail up, the big one (the mainsail). The line that holds the sail is let right out, so the sail flaps like a flag and she hardly moves. A yellow buoy floats ahead. | En seilbåt med bare ett seil oppe, det store (storseilet). Tauet som holder seilet, er sluppet helt ut, så seilet slår som et flagg og båten beveger seg nesten ikke. En gul bøye flyter foran. |
+| first-sail.happening | A sail pushes only while the wind fills it. Pull its line in and the flapping stops: she goes. Let the line go and it flaps again: she slows down. That line is the mainsheet, and it is both the accelerator and the brake. | Et seil skyver bare mens vinden fyller det. Trekk inn tauet, så slutter det å slå: båten går. Slipp tauet, så slår det igjen: båten bremser. Tauet heter storskjøtet, og det er både gass og brems. |
+| first-sail.action | Five short steps. Time stops after each one, so you can read the next in peace. If you get stuck, Show me does the step for you. | Fem korte steg. Tiden stopper etter hvert av dem, så du kan lese det neste i ro. Står du fast, gjør «Vis meg» steget for deg. |
+| first-sail.mistake | Pulling the mainsheet in as hard as it goes. A sail that is too tight stops the wind instead of using it, and she stays slow. | Å trekke storskjøtet så hardt inn det går. Et seil som er for stramt, stopper vinden i stedet for å bruke den, og båten forblir treg. |
+| first-sail.done | You made a yacht go, steered her and stopped her, with the wind from both sides. Remember the most useful part: whenever it gets too much, let the mainsheet go. | Du fikk en seilbåt i gang, styrte den og stoppet den, med vinden fra begge sider. Husk det nyttigste: blir det for mye, slipp storskjøtet. |
+| first-sail.steps.go.goal | Make her go: pull the mainsheet in. | Få båten i gang: trekk inn storskjøtet. |
+| first-sail.steps.go.how | The sail flaps, so nothing pushes her. {lines}, press − on Mainsheet until it reads about 30 %. The sail goes quiet and she picks up speed. She weighs as much as ten cars, so give her half a minute. | Seilet slår, så ingenting skyver. {lines}: trykk − på Storskjøt til det viser omtrent 30 %. Seilet blir rolig, og båten tar fart. Den veier like mye som ti biler, så gi den et halvt minutt. |
+| first-sail.steps.steer.goal | Steer towards the yellow buoy. | Styr mot den gule bøyen. |
+| first-sail.steps.steer.how | It is ahead, a little to the right, under the orange arrow. Turn the wheel to the right. When the bow (her front end) points at the buoy, turn the wheel back to the middle. | Den ligger foran, litt til høyre, under den oransje pilen. Vri rattet mot høyre. Når baugen (den fremste delen av båten) peker mot bøyen, vrir du rattet tilbake til midten. |
+| first-sail.steps.let-go.goal | Now the brake: let the mainsheet go. | Nå bremsen: slipp storskjøtet. |
+| first-sail.steps.let-go.how | Press + on Mainsheet until it reads 100 %. The sail flaps and pushes no more. She glides on for a while and slows down: a boat has no brake pedal, so think ahead. | Trykk + på Storskjøt til det viser 100 %. Seilet slår og skyver ikke lenger. Båten glir videre en stund og bremser: den har ingen bremsepedal, så tenk fremover. |
+| first-sail.steps.stop-there.goal | Sail to the buoy and stop beside it. | Seil til bøyen og stopp ved siden av den. |
+| first-sail.steps.stop-there.how | She is back at the start, standing still. Pull the mainsheet in to about 30 % and steer at the buoy. Let the mainsheet go when you are about 100 metres away: she glides the rest. Too short? Pull it in a little again. | Båten ligger i ro ved starten igjen. Trekk storskjøtet inn til omtrent 30 % og styr mot bøyen. Slipp storskjøtet når du er omtrent 100 meter unna: båten glir resten. For kort? Trekk det litt inn igjen. |
+| first-sail.steps.other-side.goal | Once more, with the wind from the other side. | Én gang til, med vinden fra den andre siden. |
+| first-sail.steps.other-side.how | She is back at the start, and now the wind comes from the left. The sail swings to the right side; everything else stays the same. Pull in, steer at the buoy, let go in time. | Båten er ved starten igjen, og nå kommer vinden fra venstre. Seilet svinger over til høyre side; alt annet er likt. Trekk inn, styr mot bøyen, slipp i tide. |
+| first-sail.mistakes.past-buoy.name | sailing past the buoy | å seile forbi bøyen |
+| first-sail.mistakes.past-buoy.what | The buoy is behind you. | Bøyen ligger bak deg. |
+| first-sail.mistakes.past-buoy.why | She glides much further than a car rolls. The mainsheet was let go too late, or she was not pointing at the buoy. | En båt glir mye lenger enn en bil ruller. Storskjøtet ble sluppet for sent, eller båten pekte ikke mot bøyen. |
+| first-sail.mistakes.past-buoy.fix | Go back to the start of the step and let the mainsheet go earlier, about 100 metres before the buoy. | Gå tilbake til starten av steget og slipp storskjøtet tidligere, omtrent 100 meter før bøyen. |
+| first-sail.mistakes.into-wind.name | pointing into the wind | å peke mot vinden |
+| first-sail.mistakes.into-wind.what | She points into the wind and has stopped. | Båten peker mot vinden og har stoppet. |
+| first-sail.mistakes.into-wind.why | No sail can push a boat straight into the wind: it only flaps. Without speed she does not answer the wheel either. | Ingen seil kan skyve en båt rett mot vinden: det bare slår. Uten fart svarer båten heller ikke på rattet. |
+| first-sail.mistakes.into-wind.fix | Go back to the start of the step and steer only a little, with the wind coming from the side. | Gå tilbake til starten av steget og styr bare litt, med vinden fra siden. |
+| first-sail.mistakes.too-tight.name | the sail pulled in too hard | seilet trukket for hardt inn |
+| first-sail.mistakes.too-tight.what | The sail is pulled in too hard. | Seilet er trukket for hardt inn. |
+| first-sail.mistakes.too-tight.why | The wind hits a tight sail from the side and pushes her over instead of forward, so she stays slow. | Vinden treffer et stramt seil fra siden og legger båten over i stedet for å skyve den fremover, så den forblir treg. |
+| first-sail.mistakes.too-tight.fix | Let the mainsheet out to about 30 %. The best place is just before the sail starts to flap. | Slipp storskjøtet ut til omtrent 30 %. Seilet står best like før det begynner å slå. |
+| first-sail.mistakes.boom-over.name | the boom swinging across | bommen svinger over |
+| first-sail.mistakes.boom-over.what | The boom (the pole under the sail) swung across the boat. | Bommen (stangen under seilet) svingte over båten. |
+| first-sail.mistakes.boom-over.why | She turned so far that the wind came from behind and caught the sail on its other side. On a real boat the boom can hurt someone. | Båten svingte så langt at vinden kom bakfra og tok seilet fra den andre siden. På en ekte båt kan bommen skade noen. |
+| first-sail.mistakes.boom-over.fix | Go back to the start of the step and turn towards the buoy only. | Gå tilbake til starten av steget og sving bare mot bøyen. |
 | points-of-sail.title | Trim through the points of sail | Trim gjennom kursene |
 | points-of-sail.summary | Turn from close to the wind to a run, easing the sails as you go. | Sving fra bidevind til lens, og fire seilene underveis. |
 | points-of-sail.see | You are sailing close to the wind (close-hauled) on starboard tack: the wind comes over the right side of the bow. The front edge of the mainsail is flapping. | Du seiler tett inntil vinden (bidevind) på styrbord hals: vinden kommer over høyre side av baugen. Forkanten av storseilet slår. |

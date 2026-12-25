@@ -42,7 +42,15 @@ export type ExerciseLevel = 'easy' | 'normal' | 'hard';
 export type BoatPoint = 'bow' | 'stern' | 'centre';
 export type ObstacleKind = 'yacht' | 'harbour' | 'ground' | 'propeller' | 'fender' | 'lazy-line';
 export type ExerciseTarget =
-  | { id: string; shape: 'circle'; eastM: number; northM: number; radiusM: number }
+  | {
+      id: string;
+      shape: 'circle';
+      eastM: number;
+      northM: number;
+      radiusM: number;
+      /** M161: an arrow floats over its middle, to be seen from far away. */
+      arrow?: boolean;
+    }
   | { id: string; shape: 'fairway' }
   | { id: string; shape: 'berth' };
 export type ExerciseEvent = 'tack' | 'tackByHand' | 'controlledGybe' | 'accidentalGybe';
@@ -62,6 +70,10 @@ export interface ExerciseCheck {
   jibOutPct?: Range;
   engine?: { running?: boolean; gear?: 'ahead' | 'neutral' | 'astern' };
   target?: { id: string; point: BoatPoint; inside?: boolean };
+  /** M161: the angle between the bow and the middle of a circle target, 0 (straight ahead) to 180. */
+  bowToDeg?: { id: string; range: Range };
+  /** M161: metres from the boat's middle to the middle of a circle target. */
+  distanceM?: { id: string; range: Range };
   headingDeg?: { to: number; within: number };
   quayGapM?: Range;
   berthOffsetM?: Range;
@@ -81,11 +93,20 @@ export interface ExerciseCheck {
   /** M118: where the sailor sits, the centreboard and the capsize phase; false without `dinghy` in the source. */
   dinghy?: { sit?: readonly Sit[]; boardPct?: Range; capsize?: readonly CapsizePhase[] };
 }
+/** M161: a step that begins afresh: the boat back where the exercise started, at rest, sails settled. */
+export interface StepStart {
+  headingDeg: number;
+  /** The controls that differ from the exercise's current ones (the wind from the other side). */
+  controls: Partial<Controls>;
+}
 export interface ExerciseStep {
   id: string;
   opens: ExerciseOpens;
   holdS: number;
   show?: string;
+  /** M161: "what to reach" also names the speed of `speedKn` (the other exercises say it in words). */
+  showSpeed?: boolean;
+  start?: StepStart;
   check: ExerciseCheck;
   /** M79 (PHASE10_PHONE_SPEC 4.4): the rows of the step bar (row ids as strings; `isBarRowId` checks them). */
   bar: readonly string[];
@@ -127,6 +148,10 @@ export interface ExerciseDef {
   /** The built-in boat the exercise is for (M113); missing = the Hanse 508. */
   boat?: string;
   group: ExerciseGroup;
+  /** M161: time always stops after a step, and the card then shows what to do next, to read in peace. */
+  stopsBetween?: boolean;
+  /** M161: opens with the free camera behind the boat, so left and right on the screen are hers. */
+  fromBehind?: boolean;
   ropes: RopesMode;
   crew: boolean;
   /** Owner, PR 144: the sections the exercise shows; every other section is hidden while it runs. */
@@ -269,7 +294,7 @@ export function obstacleKind(obstacleId: string): ObstacleKind {
 }
 
 export type ResolvedTarget =
-  | { shape: 'circle'; eastM: number; northM: number; radiusM: number }
+  | { shape: 'circle'; eastM: number; northM: number; radiusM: number; arrow?: boolean }
   | { shape: 'rect'; rect: Rect };
 
 export function resolveTarget(
@@ -278,7 +303,8 @@ export function resolveTarget(
   areaData: AreaData = area,
 ): ResolvedTarget {
   if (target.shape === 'circle') {
-    return { shape: 'circle', eastM: target.eastM, northM: target.northM, radiusM: target.radiusM };
+    const { eastM, northM, radiusM, arrow } = target;
+    return { shape: 'circle', eastM, northM, radiusM, ...(arrow ? { arrow } : {}) };
   }
   const geometry = marinaGeometry(harbour.layout, harbour.traffic, areaData);
   if (target.shape === 'fairway') return { shape: 'rect', rect: geometry.fairway };
@@ -317,6 +343,21 @@ function berthOffset(source: CheckSource): number | null {
   return Math.abs(boatPoint(source.boat, 'stern')[0] - geometry.ourBerth.centreEastM);
 }
 
+/** M161: a circle target seen from the boat: degrees off the bow and metres away; null for another shape. */
+export function circleFromBoat(
+  target: ExerciseTarget | undefined,
+  boat: Pick<BoatState, 'eastM' | 'northM' | 'headingDeg'>,
+): { offBowDeg: number; distanceM: number } | null {
+  if (target?.shape !== 'circle') return null;
+  const east = target.eastM - boat.eastM;
+  const north = target.northM - boat.northM;
+  const bearing = (Math.atan2(east, north) * 180) / Math.PI;
+  return {
+    offBowDeg: Math.abs(wrap180(bearing - boat.headingDeg)),
+    distanceM: Math.hypot(east, north),
+  };
+}
+
 function harbourFieldsPass(
   check: ExerciseCheck,
   source: CheckSource,
@@ -330,6 +371,17 @@ function harbourFieldsPass(
     if (insideTarget(resolveTarget(entry, harbour), e, n) !== (check.target.inside ?? true)) {
       return false;
     }
+  }
+  for (const [want, key] of [
+    [check.bowToDeg, 'offBowDeg'],
+    [check.distanceM, 'distanceM'],
+  ] as const) {
+    if (!want) continue;
+    const seen = circleFromBoat(
+      context.targets?.find((t) => t.id === want.id),
+      source.boat,
+    );
+    if (seen === null || !inRange(seen[key], want.range)) return false;
   }
   if (check.headingDeg) {
     if (Math.abs(wrap180(source.boat.headingDeg - check.headingDeg.to)) > check.headingDeg.within) {
@@ -463,6 +515,9 @@ export type TargetRow =
   | { kind: 'trim'; sail: 'main' | 'jib'; states: readonly TrimState[] }
   | { kind: 'control'; id: ControlId; range: Range }
   | { kind: 'heading'; to: number; within: number }
+  | { kind: 'speed'; range: Range }
+  | { kind: 'bowTo'; target: ExerciseTarget | undefined; range: Range }
+  | { kind: 'distance'; target: ExerciseTarget | undefined; range: Range }
   | { kind: 'quayGap'; range: Range }
   | { kind: 'meanWind'; range: Range }
   | { kind: 'localHour'; range: Range }
@@ -485,6 +540,22 @@ export function checkTargets(check: ExerciseCheck): TargetRow[] {
   if (check.localHour) rows.push({ kind: 'localHour', range: check.localHour });
   if (check.gennakerStage) rows.push({ kind: 'gennakerStage', range: check.gennakerStage });
   if (check.gennakerTrim) rows.push({ kind: 'gennakerTrim', states: check.gennakerTrim });
+  return rows;
+}
+
+/** M161: the rows of a step: its check's, then the buoy to steer at or stop beside, then the speed. */
+export function stepTargets(def: ExerciseDef, step: ExerciseStep): TargetRow[] {
+  const { check } = step;
+  const rows = checkTargets(check);
+  const targetOf = (id: string) => def.targets?.find((t) => t.id === id);
+  if (check.bowToDeg) {
+    rows.push({ kind: 'bowTo', target: targetOf(check.bowToDeg.id), range: check.bowToDeg.range });
+  }
+  if (check.distanceM) {
+    const { id, range } = check.distanceM;
+    rows.push({ kind: 'distance', target: targetOf(id), range });
+  }
+  if (step.showSpeed && check.speedKn) rows.push({ kind: 'speed', range: check.speedKn });
   return rows;
 }
 
@@ -520,6 +591,17 @@ export function targetReading(row: TargetRow, source: CheckSource): TargetReadin
         ok: Math.abs(wrap180(heading - row.to)) <= row.within,
         value: Math.round(((heading % 360) + 360) % 360),
       };
+    }
+    case 'speed': {
+      const kn = mpsToKn(source.boat.speedMps);
+      return { ok: inRange(kn, row.range), value: Math.max(0, Math.round(kn * 10) / 10) };
+    }
+    case 'bowTo':
+    case 'distance': {
+      const seen = circleFromBoat(row.target, source.boat);
+      if (seen === null) return null;
+      const value = row.kind === 'bowTo' ? seen.offBowDeg : seen.distanceM;
+      return { ok: inRange(value, row.range), value: Math.round(value) };
     }
     case 'quayGap': {
       const gap = quayGap(source);

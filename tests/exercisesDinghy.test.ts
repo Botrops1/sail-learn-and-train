@@ -155,10 +155,10 @@ describe('the dinghy exercises (M118, 12.4)', () => {
     });
   });
 
-  it('5. exercisesForBoat: the four for the dinghy, the 22 for the Hanse 508', () => {
+  it('5. exercisesForBoat: the four for the dinghy, the 23 for the Hanse 508', () => {
     expect(exercisesForBoat('dinghy').map((e) => e.id)).toEqual(IDS);
-    expect(exercisesForBoat('hanse508')).toHaveLength(22);
-    expect(EXERCISES).toHaveLength(26);
+    expect(exercisesForBoat('hanse508')).toHaveLength(23);
+    expect(EXERCISES).toHaveLength(27);
   });
 
   it('the dinghy check reads the sit, the board and the capsize phase', () => {

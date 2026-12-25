@@ -27,7 +27,7 @@ describe('exerciseItemTestIds (the list the browser checks expect)', () => {
     }
     // The Hanse's list is the default and never holds a dinghy exercise (M118).
     expect(exerciseItemTestIds()).toEqual(exerciseItemTestIds('hanse508'));
-    expect(exerciseItemTestIds()).toHaveLength(22);
+    expect(exerciseItemTestIds()).toHaveLength(23);
     expect(exerciseItemTestIds('dinghy')).toHaveLength(4);
   });
 });

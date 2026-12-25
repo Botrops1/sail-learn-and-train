@@ -39,7 +39,7 @@
 | footer.report | Report a problem or suggest an idea | Сообщить об ошибке или предложить идею |
 | welcome.title | Welcome aboard | Добро пожаловать на борт |
 | welcome.body | This app shows a complete beginner what every line, sheet and sail of a cruising yacht does. You work the controls; the 3D boat shows what happens. No sailing knowledge needed. | Это приложение показывает новичку, что делает каждый трос, шкот и парус прогулочной яхты. Вы управляете снастями, а 3D-яхта показывает, что происходит. Знать парусный спорт не нужно. |
-| welcome.watch | Watch the first exercise | Посмотреть первое упражнение |
+| welcome.first | Take your first sail (5 minutes) | Первый выход под парусом (5 минут) |
 | welcome.look | Look around the boat | Осмотреть яхту |
 | welcome.dinghy | Start on the training dinghy | Начать на учебном динги |
 | welcome.close | Close | Закрыть |
@@ -1210,6 +1210,12 @@
 | exercise.target.nowDeg | now {value}° | сейчас {value}° |
 | exercise.target.nowPct | now {value} % | сейчас {value} % |
 | exercise.target.heading | Heading {to}° (±{within}°) | Курс {to}° (±{within}°) |
+| exercise.target.speedFrom | Speed {min} knots or more | Скорость не меньше {min} уз |
+| exercise.target.speedUnder | Speed under {max} knots | Скорость меньше {max} уз |
+| exercise.target.bowTo | Bow points at the buoy (within {max}°) | Нос смотрит на буй (в пределах {max}°) |
+| exercise.target.distance | Within {max} m of the buoy | До буя не больше {max} м |
+| exercise.target.nowKnots | now {value} knots | сейчас {value} уз |
+| exercise.target.nowOff | now {value}° off | сейчас {value}° в стороне |
 | exercise.target.quayGap | Stern {min}–{max} m from the quay | Корма в {min}–{max} м от причала |
 | exercise.target.meanWindFrom | Wind {min} kn or more | Ветер {min} уз и больше |
 | exercise.target.meanWind | Wind {min}–{max} kn | Ветер {min}–{max} уз |

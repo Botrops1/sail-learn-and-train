@@ -55,7 +55,7 @@ import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
 import { createExerciseBack } from '../ui/exerciseBack';
-import { WATCH_AFTER_RELOAD, playForLearner } from '../ui/exercisePanel';
+import { START_AFTER_RELOAD, WATCH_AFTER_RELOAD, playForLearner } from '../ui/exercisePanel';
 import { createInstrumentStrip } from '../ui/instrumentStrip';
 import { createWindIndicator } from '../ui/windIndicator';
 import { defaultDetail } from '../model/settings';
@@ -500,13 +500,15 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     panel.showSection('learn'),
   );
   if (shouldWelcome(firstSearch, welcomeSeen())) welcome.open();
-  // Watch, chosen in the real area, moved the boat to the practice waters: play the exercise there.
+  // An exercise chosen to watch or to do in the real area moved the boat to the practice waters:
+  // it starts there.
   else if (
-    reopenId === WATCH_AFTER_RELOAD &&
+    (reopenId === WATCH_AFTER_RELOAD || reopenId === START_AFTER_RELOAD) &&
     scene !== undefined &&
     store.getState().exercise?.status === 'setup'
   ) {
-    playForLearner(store);
+    if (reopenId === WATCH_AFTER_RELOAD) playForLearner(store);
+    else store.dispatch({ type: 'exercise', command: 'start' });
     if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
   }
 

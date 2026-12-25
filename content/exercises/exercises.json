@@ -13,6 +13,86 @@
   },
   "exercises": [
     {
+      "id": "first-sail",
+      "group": "sailing",
+      "stopsBetween": true,
+      "fromBehind": true,
+      "ropes": "easy",
+      "crew": false,
+      "sections": ["ropes", "helm", "sails", "autopilot", "conditions", "learn"],
+      "start": "?wd=-30&ws=12&hdg=255&bs=0&ms=100&mf=100&jf=0&js=100&ap=off&sea=flat",
+      "targets": [{ "id": "buoy", "shape": "circle", "eastM": -200, "northM": 0, "radiusM": 30, "arrow": true }],
+      "steps": [
+        {
+          "id": "go",
+          "opens": "ropes",
+          "holdS": 2,
+          "showSpeed": true,
+          "check": { "speedKn": [3, 99] },
+          "bar": ["control:ctl_mainsheet"]
+        },
+        {
+          "id": "steer",
+          "opens": "autopilot",
+          "holdS": 3,
+          "show": "buoy",
+          "check": { "bowToDeg": { "id": "buoy", "range": [0, 10] } },
+          "bar": ["control:ctl_rudder"]
+        },
+        {
+          "id": "let-go",
+          "opens": "ropes",
+          "holdS": 2,
+          "showSpeed": true,
+          "check": { "controls": { "ctl_mainsheet": [90, 100] }, "speedKn": [-99, 2] },
+          "bar": ["control:ctl_mainsheet"]
+        },
+        {
+          "id": "stop-there",
+          "opens": "ropes",
+          "holdS": 2,
+          "show": "buoy",
+          "showSpeed": true,
+          "start": { "headingDeg": 270, "controls": { "ctl_mainsheet": 100 } },
+          "check": { "distanceM": { "id": "buoy", "range": [0, 30] }, "speedKn": [-99, 2] },
+          "bar": ["control:ctl_mainsheet", "control:ctl_rudder"]
+        },
+        {
+          "id": "other-side",
+          "opens": "ropes",
+          "holdS": 2,
+          "show": "buoy",
+          "showSpeed": true,
+          "start": { "headingDeg": 270, "controls": { "ctl_mainsheet": 100, "ctl_wind_dir": -150 } },
+          "check": { "distanceM": { "id": "buoy", "range": [0, 30] }, "speedKn": [-99, 2] },
+          "bar": ["control:ctl_mainsheet", "control:ctl_rudder"]
+        }
+      ],
+      "mistakes": [
+        {
+          "id": "past-buoy",
+          "serious": false,
+          "steps": ["steer", "stop-there", "other-side"],
+          "on": { "condition": { "bowToDeg": { "id": "buoy", "range": [110, 180] } }, "forS": 6 }
+        },
+        {
+          "id": "into-wind",
+          "serious": false,
+          "on": { "condition": { "twaDeg": [0, 30], "speedKn": [-99, 1] }, "forS": 5 }
+        },
+        {
+          "id": "too-tight",
+          "serious": false,
+          "steps": ["go", "stop-there", "other-side"],
+          "on": {
+            "condition": { "controls": { "ctl_mainsheet": [0, 12] }, "speedKn": [-99, 2] },
+            "forS": 20
+          }
+        },
+        { "id": "boom-over", "serious": false, "on": { "alert": "gybe" } }
+      ]
+    },
+    {
       "id": "points-of-sail",
       "group": "sailing",
       "ropes": "easy",

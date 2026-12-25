@@ -13,13 +13,14 @@ export interface ExerciseTargetView {
 
 function keyOf(target: ResolvedTarget): string {
   return target.shape === 'circle'
-    ? `c|${target.eastM}|${target.northM}|${target.radiusM}`
+    ? `c|${target.eastM}|${target.northM}|${target.radiusM}|${target.arrow === true}`
     : `r|${target.rect.west}|${target.rect.east}|${target.rect.south}|${target.rect.north}`;
 }
 
 /**
  * The magenta outline of the step's target (PHASE10_SPEC 16.5): a flat ring for a circle, four flat
- * strips for a rectangle, just above the still water. Hidden when no step shows one. The world
+ * strips for a rectangle, just above the still water; over a circle that asks for one an arrow points
+ * down at its middle (M161). Hidden when no step shows one. The world
  * group's local x is north and z is east (as marina.ts).
  */
 export function buildExerciseTarget(): ExerciseTargetView {
@@ -34,6 +35,12 @@ export function buildExerciseTarget(): ExerciseTargetView {
     opacity: c.opacity,
     depthWrite: false,
     side: THREE.DoubleSide,
+  });
+  // Solid and not hazed over, so the arrow stands out against the sea and the far land.
+  const arrowMaterial = new THREE.MeshBasicMaterial({
+    color: c.arrow.colour,
+    fog: false,
+    toneMapped: false,
   });
   let shownKey = '';
 
@@ -63,6 +70,19 @@ export function buildExerciseTarget(): ExerciseTargetView {
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(target.northM, c.aboveM, target.eastM);
       flat(ring);
+      if (target.arrow) {
+        const { tipAboveM, headM, headRadiusM, shaftM, shaftRadiusM } = c.arrow;
+        const head = new THREE.Mesh(new THREE.ConeGeometry(headRadiusM, headM, 16), arrowMaterial);
+        head.rotation.x = Math.PI;
+        head.position.set(target.northM, tipAboveM + headM / 2, target.eastM);
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(shaftRadiusM, shaftRadiusM, shaftM, 12),
+          arrowMaterial,
+        );
+        shaft.position.set(target.northM, tipAboveM + headM + shaftM / 2, target.eastM);
+        flat(head);
+        flat(shaft);
+      }
       return;
     }
     const { west, east, south, north } = target.rect;

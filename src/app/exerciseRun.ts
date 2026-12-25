@@ -10,6 +10,7 @@ import {
   type ExerciseLogEntry,
   type LoggedAction,
   type ResolvedTarget,
+  type StepStart,
 } from '../model/exercises';
 import type { ControlId } from '../model/controls';
 import type { RealisticAction } from '../model/realistic';
@@ -426,7 +427,7 @@ export function stepExercise(
   if (nextStep < def.steps.length) {
     const wp = { step: nextStep, atS: elapsedS, state: snapshot(next) };
     // M81: time stops after every step the app played (the learner's own option is untouched).
-    const stopTime = run.options.pauseOnStep || run.demo !== null;
+    const stopTime = run.options.pauseOnStep || def.stopsBetween === true || run.demo !== null;
     return {
       ...next,
       paused: stopTime ? true : next.paused,
@@ -442,6 +443,40 @@ export function stepExercise(
       log: [...log, { kind: 'finish', atS: elapsedS }],
     },
   };
+}
+
+/** M161: the start of the step that has just begun, when that step has its own (`StepStart`), else null. */
+export function newStepStart(previous: AppState, next: AppState): StepStart | null {
+  const run = next.exercise;
+  if (run === null || run.status !== 'running') return null;
+  if (previous.exercise === null || run.step <= previous.exercise.step) return null;
+  return exerciseDef(run.id)?.steps[run.step]?.start ?? null;
+}
+
+/**
+ * M161: puts the boat at a step's own start. `fresh` is the boat there, just opened; the viewer's
+ * settings and camera, the alerts, the clock and the run stay, and app time runs on. Time stops
+ * until the learner goes on, so the jump is seen and read about; Back returns to this start.
+ */
+export function enterStepStart(next: AppState, fresh: AppState): AppState {
+  const run = next.exercise;
+  if (run === null) return next;
+  const placed: AppState = {
+    ...fresh,
+    rig: { ...fresh.rig, timeS: next.rig.timeS },
+    windMode: { ...fresh.windMode, startS: next.rig.timeS },
+    settings: next.settings,
+    camera: next.camera,
+    learn: next.learn,
+    appMode: 'exercise',
+    alerts: next.alerts,
+    clock: next.clock,
+    paused: true,
+  };
+  const waypoints = run.waypoints.map((wp) =>
+    wp.step === run.step ? { ...wp, state: snapshot(placed) } : wp,
+  );
+  return { ...placed, exercise: { ...run, stepPause: true, waypoints } };
 }
 
 /** Whole-number copy of a control value, so a drag of 0.3 % is not an action. */

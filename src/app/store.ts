@@ -3,6 +3,8 @@ import { keepsRopesMode, type AppMode } from './appMode';
 import {
   applyStepSpeed,
   continueRun,
+  enterStepStart,
+  newStepStart,
   restoreWaypoint,
   setDemo,
   setRunOptions,
@@ -13,7 +15,7 @@ import {
   type ExerciseCommand,
   type ExerciseRun,
 } from './exerciseRun';
-import { exerciseDef } from '../model/exercises';
+import { exerciseDef, type StepStart } from '../model/exercises';
 import {
   gennakerCommand,
   stepGennaker,
@@ -677,6 +679,19 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
     : state;
 }
 
+/** M161: the boat at rest at a step's own start, in steady wind and the same sea, steered by hand. */
+function stateAtStepStart(now: AppState, start: StepStart): AppState {
+  return initialState({
+    controls: { ...now.controls, ctl_rudder: 0, ...start.controls },
+    boat: { headingDeg: start.headingDeg, speedMps: 0 },
+    autopilot: { mode: 'off', targetDeg: start.headingDeg, integralDeg: 0 },
+    settings: now.settings,
+    clockUtcMs: now.clock.utcMs,
+    sea: now.sea.setting,
+    harbour: now.harbour,
+  });
+}
+
 /** M116: the controls that do nothing while the dinghy is over. */
 const CAPSIZE_LOCKED: readonly ControlId[] = ['ctl_mainsheet', 'ctl_vang', 'ctl_rudder'];
 
@@ -814,6 +829,9 @@ function reduceUnlogged(state: AppState, action: Action): AppState {
   // The coach reads the state of this frame (PHASE10_SPEC 4.2).
   if (action.type === 'step' && next.exercise?.status === 'running') {
     next = stepExercise(state, next);
+    // M161: a step with its own start puts the boat back there.
+    const start = newStepStart(state, next);
+    if (start !== null) next = enterStepStart(next, stateAtStepStart(next, start));
   }
   if (
     action.type === 'step' &&
