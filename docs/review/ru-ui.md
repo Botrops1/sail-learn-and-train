@@ -771,6 +771,43 @@
 | map.spot.land | Land | Суша |
 | map.spot.where | {distance} away, bearing {compass}° | До этого места {distance}, пеленг {compass}° |
 | map.spot.go | Sail here | Идти сюда |
+| calm.open | Calm water… | Тихая вода… |
+| calm.title | Where will it be calm? | Где будет тихо? |
+| calm.winds | The wind that is coming | Какой ветер ожидается |
+| calm.bays | Bays to anchor in | Бухты для стоянки |
+| calm.wind.bura | Bura | Бора |
+| calm.wind.jugo | Jugo | Юго |
+| calm.wind.summer | Maestral | Маэстрал |
+| calm.wind.now | Now | Сейчас |
+| calm.wind.from | {compass} {kn} kn | {compass} {kn} уз |
+| calm.compass.0 | N | С |
+| calm.compass.1 | NE | СВ |
+| calm.compass.2 | E | В |
+| calm.compass.3 | SE | ЮВ |
+| calm.compass.4 | S | Ю |
+| calm.compass.5 | SW | ЮЗ |
+| calm.compass.6 | W | З |
+| calm.compass.7 | NW | СЗ |
+| calm.question | This wind is coming. In which bay would you anchor? Pick one here, or tap the water. | Ожидается этот ветер. В какой бухте вы встанете на якорь? Выберите её здесь или коснитесь воды. |
+| calm.show | Just show the colours | Просто показать цвета |
+| calm.metres | {m} m | {m} м |
+| calm.spot | Your spot | Ваше место |
+| calm.legend.calm | calm | тихо |
+| calm.legend.some | moving | зыбь |
+| calm.legend.rolling | rolling | качает |
+| calm.legend.rough | rough | волны |
+| calm.verdict.calm | {name}: {height}, calm. | {name}: {height}, тихо. |
+| calm.verdict.some | {name}: {height}, some movement. | {name}: {height}, немного качает. |
+| calm.verdict.rolling | {name}: {height}, a rolling night. | {name}: {height}, ночью будет качать. |
+| calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, слишком сильное волнение для стоянки. |
+| calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | С той стороны, откуда дует ветер, близко берег, и волнам негде вырасти. |
+| calm.why.light | This wind is too light to raise waves anywhere. | Этот ветер слишком слабый, чтобы где-нибудь поднять волну. |
+| calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | По пути сюда ветер проходит около {km} км открытой воды, и волны всё время растут. |
+| calm.why.calmer | Calmer in this wind: {names}. | Тише при этом ветре: {names}. |
+| calm.blow | Let this wind blow | Включить этот ветер |
+| calm.blowing | This wind is blowing | Этот ветер уже дует |
+| calm.legend | Height of the waves | Высота волн |
+| calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Только волны, рассчитанные по прямым линиям. Настоящие волны огибают мысы, а с холмов падают порывы: перед настоящей ночёвкой прочтите лоцию (описание берегов для моряков). |
 | wind.modes.label | Wind changes | Изменения ветра |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Круг и скорость задают средний ветер. Режим добавляет к нему узор. |
 | wind.mode.steady | Steady | Ровный |

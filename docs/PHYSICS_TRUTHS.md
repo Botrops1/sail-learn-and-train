@@ -159,6 +159,14 @@ Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133
 | PT-86 | **To a place upwind the way is a zigzag.** A yacht cannot sail straight into the wind, so she sails first on one side of it, then on the other, tacking in between. (M130; sailed by the captain's advice in M131) | `?wd=0&ws=12&hdg=50&go=sea`: the dotted line zigzags, each part about 50° off the wind | source-checked [1], [64] (50°: a teaching choice inside PT-21) |
 | PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for going gently astern to dig the anchor in; that she stands still against the wind first: to-verify (the page says it only about an emergency manoeuvre); for the buoy: assumption (the same reason) |
 
+## Calm water rule (M157)
+
+Planned on 2026-12-24 in [`PHASE_DESKTOP2_SPEC.md`](PHASE_DESKTOP2_SPEC.md) 6. The "How to see it" link works once M157 is merged.
+
+| Id | Rule | How to see it | Status |
+|---|---|---|---|
+| PT-88 | **The calm bay changes with the wind.** Land close by on the side the wind comes from keeps the water calm, because the waves have no room to grow; the same bay is rough when the wind blows in over open water. (M157) | `?ar=trogir&pl=necujam&cam=map` → Calm water… → Bura: Maslinica is calm, Nečujam rolls; then Jugo: Nečujam is calm | source-checked [66] (waves grow with the open water the wind crosses); which named bay is calm in which wind: to-verify (candidates: a Croatian pilot book; cruiserswiki.org *Maslinica*, my-sea.com, enavtika.si, total-croatia-sailing.com, not reachable from the build environment on 2026-12-24) |
+
 ## Sources
 
 1. Wikipedia, *Point of sail*. https://en.wikipedia.org/wiki/Point_of_sail. No-go zone about 45° (30–50°) either side of the wind; close-hauled about 45°; sails eased progressively when bearing away; gybing defined; "in irons".
@@ -211,7 +219,7 @@ When you add a source, add it here and point the rule's status to it. Prefer sai
 Read on 2026-10-13 for Phase 3 (planning):
 
 27. Wikipedia, *Wind wave*. https://en.wikipedia.org/wiki/Wind_wave. Waves are limited by wind speed, duration, fetch and depth; a fully developed sea is the largest possible for a wind; significant wave height is the average of the highest third, and the largest single waves are somewhat less than twice it.
-28. Wikipedia, *Wind fetch*. https://en.wikipedia.org/wiki/Wind_fetch. The longer the fetch and the stronger the wind, the larger the resulting sea state.
+28. Wikipedia, *Wind fetch*. https://en.wikipedia.org/wiki/Fetch_(geography). The longer the fetch and the stronger the wind, the larger the resulting sea state.
 29. Wikipedia, *Significant wave height*. https://en.wikipedia.org/wiki/Significant_wave_height. Mean height of the highest third of the waves, usually four times the standard deviation of the surface elevation.
 30. Wikipedia, *Beaufort scale*. https://en.wikipedia.org/wiki/Beaufort_scale. Force 3 (7–10 kn): perhaps scattered white horses; 4 (11–16 kn): fairly frequent; 5 (17–21 kn): many; 6 (22–27 kn): white foam crests more extensive; 7: foam blown in streaks. Wave heights in the table are for the open ocean.
 31. Wikipedia, *Ship motions*. https://en.wikipedia.org/wiki/Ship_motions. Heave (up and down), roll (about the fore-and-aft axis), pitch (about the athwartships axis), yaw.
@@ -258,3 +266,4 @@ Not reachable on 2026-10-15/16 (DNS failure from the build environment): sailmag
 63. Wikipedia, *Reefing*. https://en.wikipedia.org/wiki/Reefing. Reefing is "reducing the area of a sail to preserve a sailing vessel's stability in strong winds". Read 2026-12-22.
 64. Wikipedia, *Tacking (sailing)*. https://en.wikipedia.org/wiki/Tacking_(sailing). Sailing vessels cannot sail higher than a certain angle towards the wind, so beating to windward in a zig-zag with a series of tacks lets them reach a destination that is closer to the wind. Read 2026-12-22.
 65. Wikipedia, *Anchor*. https://en.wikipedia.org/wiki/Anchor. An anchor is let go when the vessel is head to wind and has lost headway; once the scope is out she is gently forced astern, usually with the engine. Read 2026-12-22.
+66. Wikipedia, *Wind fetch*. https://en.wikipedia.org/wiki/Fetch_(geography). Fetch is the length of water over which a given wind has blown without obstruction; with the wind's speed and duration it sets the size of the waves. Read 2026-12-24.

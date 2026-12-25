@@ -1,0 +1,95 @@
+# Desktop, part 2: calm water, the ropes on a map, a first lesson (M157 onwards)
+
+Planned on 2026-12-24, beside stage 1 ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.md), M137–M142; numbers up to M156 belong to that plan). The owner asked in chat for more improvements for the computer and then for their implementation. The plan with pictures is private to the owner; what is built is written here.
+
+## 0. How to use this spec
+
+- One PR per milestone, titled `M<N>: <name>` (names in section 5). A milestone's section is written before it is built and arrives in its own PR; merging the PR accepts it.
+- Read sections 0–5, then your milestone's section. General rules are in CLAUDE.md. Numbers are final unless marked **tunable**.
+- **The phone layout does not change.** A phone check that fails is a bug of the milestone.
+- No formula of the sailing model changes in M157–M159. Every PHYSICS_TRUTHS test keeps passing untouched.
+- English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
+
+## 1. Goal and scope
+
+**Goal.** The learner thinks before the app answers: which bay is calm, which rope does it, what happens if I let go.
+
+**Out of scope:** the upright phone's layout; wind bent or slowed by hills; waves that bend round corners (diffraction) or pile up over shallow water; a second window; an account.
+
+## 2. Conventions
+
+- Console layout and look: PHASE_CONSOLE_SPEC sections 2 and 3, with the `--console-*` colours.
+- What a tool on the map says about the water comes from the same formulas as the waves under the boat, never from a second model.
+- A real place is named only with its limits: the app is a teacher, not a pilot book.
+
+## 3. Shared helpers
+
+| Need | Use |
+|---|---|
+| Map metres to canvas px and back | `mapToScreen`, `screenToMap` (`src/ui/mapGeometry.ts`) |
+| Fetch at a place, wave size | `mapFetchKm` (`src/model/fetch.ts`), `seaSize` (`src/model/waves.ts`) |
+| The area's own winds | `localWinds` of the area file |
+
+## 4. Rules and sources
+
+| Id | Rule | Milestone |
+|---|---|---|
+| PT-88 | The calm bay changes with the wind: land upwind keeps the water calm | M157 |
+
+## 5. Milestones
+
+| M | Name | Needs | Review |
+|---|---|---|---|
+| M157 | Calm water map | – | required |
+| M158 | Rope map | – | required |
+| M159 | Rope map on paper | M158 | not needed |
+
+Later, each after the merge it needs: every laptop window (M137), a first lesson (M137), an own window and offline (M137), once more by yourself (M139), the run as a picture (M139), the speed picture (M139). They get numbers and sections when their turn comes.
+
+## 6. M157: Calm water map
+
+**Independent review: required** (new sums over the whole chart, a new layer in the map and four languages).
+
+### 6.1 What the learner gets
+
+On the big map of the Trogir area a button, *Calm water…*, opens a card, *Where will it be calm?*:
+
+1. The learner picks a wind: bura, jugo, maestral, or the wind blowing now.
+2. The card asks in which bay they would anchor. The bays carry their names, nothing else. They pick one on the card or tap any water. *Just show the colours* skips the question.
+3. The water takes its colour, every bay shows its wave height, and the card says in two sentences how the chosen place does and why: land close by on the wind's side, or so many kilometres of open water. It names the calmer bays.
+4. *Let this wind blow* starts that wind in the app; *Sail here* makes the place the goal. So the night at anchor can be tried.
+
+Picking another wind asks again, once per wind.
+
+### 6.2 The sum (`src/model/calmWater.ts`)
+
+- The fetch at the middle of every 50 m cell of the sail box, with the rays, steps, weights and the rounded direction of `mapFetchKm` (`raySteps`, `fanWeights` and `fetchDirDeg` are shared). Instead of the exact coast it asks a land map of 25 m cells, filled from the coast rings by scan lines, and outside the near grid one of 200 m cells from the far depth grid. The whole box takes about 0.6 s, done in slices of at most 8 ms per frame while the learner thinks.
+- **It must agree with the boat's waves:** at 95 of 100 places within 0.02 m of `seaSize(wind, mapFetchKm(…))`, tested for all three winds. The heights written at the bays and in the card are not read from the field: they are `mapFetchKm` itself.
+- Bands (`CALM.bandsM`, **tunable**, assumptions in BOAT_REFERENCE 5): calm under 0.2 m, moving to 0.4 m, rolling to 0.7 m, rough above.
+- Winds: `localWinds` of the area, each at the top of its strength slider (bura 45° 24 kn, jugo 135° 28 kn, maestral 315° 22 kn), because a place for the night is chosen for the worst of it.
+
+### 6.3 The bays (`content/areas/bays.json`)
+
+Maslinica, Šešula, Rogač, Nečujam and Stomorska on Šolta, Krknjaši at Drvenik Veli, Saldun at Čiovo. Positions from OpenStreetMap's bays and harbours or the app's goals; Rogač set by hand in the middle of the bay. Every one has water deeper than the draft (tested).
+
+What sailing guides say was found only as search results (the pages could not be opened from the build environment), so the app quotes none of them. They agree with the sums on Nečujam (rolls in north-easterly wind), Stomorska (open to the bura) and Krknjaši (sheltered from the bura, not from the south), and contradict each other on Maslinica in a bura.
+
+### 6.4 The layer (`src/ui/calmWater.ts`, `src/ui/calmPaint.ts`)
+
+- Drawn between the chart and everything else, clipped to the water by the coast rings, twice: blended by colour at 0.9, which keeps the depth lines, and as a thin coat at 0.34. Every bay's number is written, so colour is not the only cue.
+- The map is fitted to the five bays of Šolta in the room beside the card or under it, whichever shows them larger. Closing the card gives the map back as it was.
+- While the card is open, a tap on the map belongs to it; the goal pins and *Back to the boat* are away.
+- **Console layout only.** In the phone's layout, in Learn mode, during an exercise and in the practice waters the button is not there.
+- `prefers-reduced-motion` needs nothing special: the colour fades in within 0.6 s, nothing moves.
+
+### 6.5 Limits, said on the card
+
+Waves only, along straight lines: real waves bend round corners, and gusts fall from the hills even into a calm bay. The card says so and sends the learner to the pilot book.
+
+### 6.6 Tests
+
+`tests/calmWater.test.ts`: the winds, the bands and their limits, the bays' depth, the agreement with the boat's waves, the slices, the spread over the shore, and PT-88. `scripts/shots-m157.mjs` in group `m130`: the question before the answer, the colours, another wind, a tap on the water, starting the wind, sailing there, closing, and no button in an exercise or on a phone.
+
+### 6.7 Done when
+
+A bura and a jugo turn the calm side of Šolta round; the heights on the map are those the boat gets there; the card fits at 1440 × 900, 1280 × 600 and 820 × 1000.
