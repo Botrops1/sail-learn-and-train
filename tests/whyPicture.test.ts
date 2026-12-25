@@ -39,6 +39,14 @@ describe('M142: where the words of the arrows stand', () => {
     for (const other of [card, chips, word]) expect(meet(second, other)).toBe(false);
   });
 
+  it('goes to the side where there is no room above or below', () => {
+    const low = { w: 1152, h: 100 };
+    const card = box(350, 0, 800, 100);
+    const word = placeWord({ x: 560, y: 50 }, SIZE, low, [], [card]);
+    expect(meet(word, card)).toBe(false);
+    expect(word.right).toBeLessThan(low.w);
+  });
+
   it('stays at its tip where nothing is free', () => {
     const all = box(0, 0, VIEW.w, VIEW.h);
     const word = placeWord({ x: 600, y: 200 }, SIZE, VIEW, [], [all]);

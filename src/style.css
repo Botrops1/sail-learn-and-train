@@ -11086,12 +11086,13 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
 .why-card:not([hidden]) {
   position: absolute;
   bottom: calc(var(--view-bottom-inset, 0px) + 64px);
-  left: 50%;
+  /* The middle of what the menu leaves free. */
+  left: calc(50% + var(--why-from, 0px) / 2);
   z-index: 2;
   display: grid;
   gap: 2px;
   width: max-content;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - var(--why-from, 0px) - 16px);
   padding: 10px 16px;
   box-sizing: border-box;
   border: 1px solid var(--console-edge);

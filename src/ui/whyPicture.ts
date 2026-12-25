@@ -45,23 +45,37 @@ export function placeWord(
   inTheWay: readonly Box[],
 ): Box {
   const { w, h } = size;
-  const boxAt = (top: number): Box => {
+  const between = (least: number, value: number, most: number) =>
+    Math.max(least, Math.min(value, most));
+  const boxAt = (left: number, top: number): Box => {
     const beside = atLeft.filter((box) => top < box.bottom && top + h > box.top);
     const from = Math.max(0, ...beside.map((box) => box.right)) + EDGE_PX;
-    const wanted = tip.x < view.w / 2 ? tip.x - w - GAP_PX : tip.x + GAP_PX;
-    const left = Math.max(from, Math.min(wanted, view.w - w - EDGE_PX));
-    return { left, top, right: left + w, bottom: top + h };
+    const x = Math.max(from, Math.min(left, view.w - w - EDGE_PX));
+    return { left: x, top, right: x + w, bottom: top + h };
   };
-  const inside = (top: number) => Math.max(EDGE_PX, Math.min(top, view.h - h - EDGE_PX));
-  const wanted = inside(tip.y - h / 2);
+  const wanted = boxAt(
+    tip.x < view.w / 2 ? tip.x - w - GAP_PX : tip.x + GAP_PX,
+    between(EDGE_PX, tip.y - h / 2, view.h - h - EDGE_PX),
+  );
+  const isFree = (box: Box) => !inTheWay.some((other) => meet(box, other));
+  if (isFree(wanted)) return wanted;
+  const lefts = [
+    wanted.left,
+    ...inTheWay.flatMap((box) => [box.left - w - CLEAR_PX, box.right + CLEAR_PX]),
+  ];
   const tops = [
-    wanted,
+    wanted.top,
     ...inTheWay.flatMap((box) => [box.top - h - CLEAR_PX, box.bottom + CLEAR_PX]),
-  ]
-    .filter((top) => top === inside(top))
-    .sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted));
-  const free = tops.map(boxAt).find((box) => !inTheWay.some((other) => meet(box, other)));
-  return free ?? boxAt(wanted);
+  ].filter((top) => top >= EDGE_PX && top + h <= view.h - EDGE_PX);
+  const farFrom = (box: Box) => Math.hypot(box.left - wanted.left, box.top - wanted.top);
+  let nearest: Box | null = null;
+  for (const top of tops) {
+    for (const left of lefts) {
+      const box = boxAt(left, top);
+      if ((!nearest || farFrom(box) < farFrom(nearest)) && isFree(box)) nearest = box;
+    }
+  }
+  return nearest ?? wanted;
 }
 
 export interface WhyPicture {
@@ -147,6 +161,13 @@ export function createWhyPicture(view: HTMLElement): WhyPicture {
             bottom: box.bottom - frame.top,
           }));
       const atLeft = boxesOf(AT_LEFT);
+      // In a low window (M160) the menu reaches down beside the card: the card takes the room next to it.
+      const cardTop = card.getBoundingClientRect().top - frame.top;
+      const menuRight = Math.max(
+        0,
+        ...boxesOf(['.console-menu']).map((box) => (box.bottom > cardTop ? box.right : 0)),
+      );
+      card.style.setProperty('--why-from', `${Math.round(menuRight)}px`);
       const inTheWay = boxesOf(IN_THE_WAY);
       for (const [id, node] of words) {
         const at = tips.find((tip) => tip.id === id);
