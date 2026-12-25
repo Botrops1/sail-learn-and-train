@@ -137,7 +137,7 @@ The gennaker halyard is called parked also while the gennaker is up. The gennake
 
 ### 7.6 Tests
 
-`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place and the job of each rope, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, three window sizes, two of them in Russian, and that an exercise and the dinghy have no button.
+`tests/ropeMap.test.ts`: the clutches and their order against the boat file and against the ropes as drawn, side and winch, the turn at the mast, the place and the job of each rope, the quiz's ropes, the dinghy, the words, and that no two lines meet at four widths. `scripts/shots-m158.mjs` in group `m130`: opening and closing, a line pointed at, a rope kept, the quiz to its end, and the dinghy without it; the two other window sizes, in Russian, and the exercise without a button on the pages `shots-m157.mjs` opens anyway.
 
 ### 7.7 Done when
 

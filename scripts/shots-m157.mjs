@@ -1,6 +1,8 @@
 // M157 (Calm water map, PHASE_DESKTOP2_SPEC section 6): the card on the big map: first the
 // question, then the colours, the winds, a tap on the water, starting the wind, sailing there, and
 // where the button is missing. The sums are unit tests (tests/calmWater.test.ts).
+import { lineMapFits, openLineMap } from './shots-m158.mjs';
+
 const MAP = '?ar=trogir&pl=necujam&wd=45&ws=10&cam=map&debug=1';
 const DESKTOP = 'desktop-1440x900';
 const FOLDABLE = 'foldable-820x1000';
@@ -111,10 +113,10 @@ export async function liveM157Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // The foldable in Russian, whose answers are the longest.
+  // In Russian, whose words are the longest; the line map (M158) uses the same two pages.
   for (const [viewport, query] of [
     [size(FOLDABLE), `${MAP}&lang=ru`],
-    [LOW, MAP],
+    [LOW, `${MAP}&lang=ru`],
   ]) {
     const { context, page } = await openPage(viewport, `m157 ${viewport.name}`, query, {
       testClock: true,
@@ -155,6 +157,8 @@ export async function liveM157Checks({ openPage, viewports, problems }) {
       result.y >= card.y && result.y + result.height <= card.y + card.height,
       JSON.stringify([result.y, card.y + card.height].map(Math.round)),
     );
+    await openLineMap(page);
+    await lineMapFits(page, check, viewport.name);
     await context.close();
   }
 
@@ -169,8 +173,8 @@ export async function liveM157Checks({ openPage, viewports, problems }) {
   ]) {
     const { context, page } = await openPage(viewport, `m157 ${what}`, query, { testClock: true });
     await page.waitForTimeout(300);
-    const there = await tid(page, 'map-calm').isVisible();
-    check(`8: no button: ${what}`, !there, String(there));
+    const there = await page.locator('.map-calm:visible, .rope-map-open:visible').count();
+    check(`8: no button for calm water or the line map: ${what}`, there === 0, String(there));
     await context.close();
   }
 }
