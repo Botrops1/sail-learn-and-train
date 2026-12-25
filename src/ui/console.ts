@@ -150,6 +150,7 @@ export function createConsole(
   layout: LayoutShell,
   hooks: ConsoleHooks = {},
   zones: TrimZones | null = null,
+  why: HTMLElement | null = null,
 ): ConsoleView {
   const slots = new Map<BlockId, HTMLElement>();
   const hiddenAtStart: readonly BlockId[] = ['harbour'];
@@ -197,6 +198,8 @@ export function createConsole(
   );
   more.addEventListener('click', () => hooks.openSails?.());
   strip.append(more);
+  // M142: "Why?" stands before it, on a boat that has the picture.
+  if (why) strip.insertBefore(why, more);
   // Her speed of the speed she could make (M139), while that is known.
   const speed = el('span', {
     class: 'sails-speed',
@@ -269,7 +272,7 @@ export function createConsole(
           el('kbd', { class: 'key-cap', 'aria-hidden': 'true', hidden: '' }),
         );
         sailButtons.set(entry.sail, button);
-        strip.insertBefore(button, more);
+        strip.insertBefore(button, why ?? more);
       }
       button.dataset.tone = entry.tone;
       button.dataset.waits = String(entry.waits ?? false);
@@ -290,7 +293,7 @@ export function createConsole(
       button.setAttribute('aria-label', `${entry.name}: ${entry.word}`);
     }
     // A button list in order of the sails; moved only when it is not, because this runs every frame.
-    let next: Element = more;
+    let next: Element = why ?? more;
     for (const entry of [...list].reverse()) {
       const button = sailButtons.get(entry.sail) as HTMLElement;
       if (button.nextElementSibling !== next) strip.insertBefore(button, next);

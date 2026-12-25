@@ -1690,3 +1690,16 @@
 | rose.setting | Show the courses on the water | Показывать курсы на воде |
 | rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Кольцо на воде вокруг лодки: синяя стрелка показывает, откуда дует ветер, красным отмечено, куда под парусами не пройти, а название вашего курса светится. Отдельно для простого и для реалистичного режима. |
 | rose.menu | Courses on the water | Курсы на воде |
+| why.button | Why? | Почему? |
+| why.hint | Show what pushes her | Показать, что толкает лодку |
+| why.forward | Pulls her forward: {kg} kg | Тянет вперёд: {kg} кг |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Сейчас паруса не тянут лодку вперёд. Увалитесь или настройте их и посмотрите снова. |
+| why.sideways | Pushes her sideways: {kg} kg | Толкает вбок: {kg} кг |
+| why.keel | The keel holds against it: {kg} kg | Киль удерживает: {kg} кг |
+| why.how | The keel holds against the sideways push, so she goes forward. | Киль сопротивляется боковой силе, поэтому лодка идёт вперёд. |
+| why.eased | Less sideways push: she stands up. | Боковая сила меньше: лодка выпрямляется. |
+| why.none | The sails do not pull now. Trim them, and look again. | Сейчас паруса не тянут. Настройте их и посмотрите снова. |
+| why.try | Try it: ease the mainsheet and watch the orange arrow. | Попробуйте: потравите гика-шкот и следите за оранжевой стрелкой. |
+| why.slow | She is still too slow: the keel holds only once she moves faster. | Лодка идёт слишком медленно: киль держит только на большей скорости. |
+| why.behind | The wind is nearly behind her: hardly any sideways push. | Ветер почти с кормы: боковой силы почти нет. |
+| why.astern | She is moving backwards now. Sail forward, and look again. | Сейчас лодка идёт назад. Идите вперёд и посмотрите снова. |

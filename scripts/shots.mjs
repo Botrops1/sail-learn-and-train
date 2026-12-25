@@ -116,6 +116,7 @@ import { liveM138Checks, M138_SCENES } from './shots-m138.mjs';
 import { liveM139Checks, M139_SCENES } from './shots-m139.mjs';
 import { liveM140Checks, M140_SCENES } from './shots-m140.mjs';
 import { liveM141Checks } from './shots-m141.mjs';
+import { liveM142Checks } from './shots-m142.mjs';
 import { liveM157Checks, M157_SCENES } from './shots-m157.mjs';
 import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
@@ -1443,6 +1444,7 @@ try {
       ['m103', () => liveM103Checks(onTestClock)],
       ['m108', () => liveM108Checks(onTestClock)],
       ['m141', () => liveM141Checks(onTestClock)],
+      ['m142', () => liveM142Checks(onTestClock)],
       ['m118', () => liveM118Checks(onTestClock)],
     ),
     m119: members(

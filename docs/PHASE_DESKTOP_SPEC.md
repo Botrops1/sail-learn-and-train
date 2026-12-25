@@ -256,5 +256,15 @@ Unit tests (`tests/trimAdvice.test.ts`): the advice for each state, one at a tim
 
 - "Why?" on the sails strip draws three arrows at the boat: the sails' push forward and their push sideways, as the simulator works them out, and the keel's push back. The simulator has no keel force for the Hanse (`motion.ts`: her keel holds her, no leeway), so that arrow is drawn equal and opposite to the sideways push, which is what a keel does once she sails steadily. The length follows the force, one scale for all three, with the value in kg ("440 kg") at the tip. A second press takes them away.
 - One line of text says what the picture shows: "The keel holds against the sideways push, so she goes forward." Easing the main adds: "Less sideways push: she stands up."
-- `src/render/forceArrows.ts` draws; the forces come from the model's present step, smoothed over 0.5 s. Console only.
+- `src/render3d/forceArrows.ts` draws; the forces come from the model's present step (`src/app/pushes.ts`, pure), smoothed over 0.5 s; `src/ui/whyPicture.ts` has the button and the words. Console only.
 - Tests: the sails' arrows equal the model's forces; the keel's arrow is the sideways push turned round; at 14 kn and 60° about 440 kg forward and 710 kg sideways. Done when easing the main sheet visibly shortens the sideways arrow while she stands up, on every course.
+
+### 11.1 Decided in the M142 PR (recommended; merging accepts it)
+
+1. **"Why?" moves the camera** to over the quarter (behind and to the side) on the side she leans to, because from the side the sideways arrow points at the eye and looks like a dot. A second press brings the old view back; a hand on the camera keeps it where the hand put it. In the Top view the camera stays.
+2. The arrows have one fixed scale in every wind, so a stronger push is always a longer arrow; the hardest sideways push the simulator gives (about 1160 kg) just fits the picture.
+3. The ring of courses (M140) makes room while the arrows show.
+4. Not on the Training dinghy: she slides sideways, more with the centreboard up, so "the keel holds" would be wrong there.
+5. Slower than about two knots the keel has no arrow, and the line says that it holds only once she moves faster (PT-47). Once it holds it lets go only at 80 % of that speed, so that nothing blinks in light wind.
+6. "Less sideways push: she stands up" comes only when the learner has let the mainsheet out and both have really become smaller, not in a lull. "Try it: ease the mainsheet" comes only where easing shows: with the main set, full and not nearly all the way out. On a run there is hardly any sideways push, so nothing to shorten, and the line says so; when the sails push her back, or she goes astern, the line says that instead of "so she goes forward".
+7. While the card of "Why?" is open, the offer to hide the green (8.5) waits: both stand in the same place.

@@ -25,6 +25,8 @@ import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
 import { createLearnedCard } from '../ui/learnedCard';
+import { createWhyPicture } from '../ui/whyPicture';
+import { onSpotlight } from '../ui/spotlight';
 import { createPointLabel } from '../ui/pointLabel';
 import { connectRows } from '../ui/pointRows';
 import { createConsoleLines } from '../ui/consoleLines';
@@ -63,6 +65,7 @@ import { createWindIndicator } from '../ui/windIndicator';
 import { defaultDetail } from '../model/settings';
 import { createStore, MAX_STEP_S } from './store';
 import { teachingOn } from './teaching';
+import { createSmoothPushes, pushesNow } from './pushes';
 import { roseShown } from './windRose';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, stepSpeedUp } from './exerciseRun';
@@ -145,6 +148,13 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   };
   // M138: the green zones of the sheets, worked out a little in every frame.
   const zones = createTrimZones();
+  // M142: what pushes her, drawn at the boat; the dinghy has no keel to draw.
+  const why = createWhyPicture(layout.view);
+  const smoothPushes = createSmoothPushes();
+  let keelHeld = false;
+  onSpotlight((spotlight) => {
+    if (spotlight) why.set(false);
+  });
   const consoleView = createConsole(
     layout.view,
     store,
@@ -156,6 +166,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       fitStrip: (strip) => modeCard.fitWith(strip),
     },
     zones,
+    isDinghy() ? null : why.button,
   );
   const learned = createLearnedCard(layout.view, store);
   // M141: the mouse names what it rests on, and rows and ropes light each other.
@@ -558,9 +569,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     const onConsole = layout.viewport().mode === 'console';
     const { ropesMode } = store.getState().settings;
     zones.frame(store.getState(), now, onConsole && teachingOn('zones', ropesMode));
-    learned.frame(store.getState(), zones.now(), now);
+    learned.frame(store.getState(), zones.now(), now, why.on());
     const stepped = performance.now();
     if (map?.shown()) {
+      why.set(false);
       // The map shows: no 3D drawing (saves the battery), no labels in 3D.
       labels?.update([]);
       try {
@@ -575,8 +587,14 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       try {
         const state = store.getState();
         const roseOn = onConsole && teachingOn('rose', ropesMode);
-        scene.showWindRose(roseOn && roseShown(state), roseOn);
+        // One picture at a time: the ring makes room for the arrows of "Why?".
+        scene.showWindRose(roseOn && !why.on() && roseShown(state), roseOn);
+        if (!onConsole) why.set(false);
+        const pushes = smoothPushes(why.on() ? pushesNow(state, keelHeld) : null, state.rig.timeS);
+        keelHeld = pushes?.keelHolds ?? false;
+        scene.showPushes(pushes);
         scene.render(now);
+        why.frame(state, pushes, scene.pushTips());
         labels?.update(store.getState().settings.labels ? scene.labelPoints() : []);
       } catch (error) {
         // A 3D view that fails while running stops; the panel keeps working (M5).

@@ -10871,3 +10871,71 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
 .learned-card button:hover {
   background: rgb(50 84 114);
 }
+
+/* "Why?" (M142): the words at the arrows' tips and the lines under the picture. */
+.sails-why + .sails-more {
+  margin-left: 0;
+}
+
+.sails-why[aria-pressed='true'] {
+  background: rgb(79 179 232 / 0.22);
+  color: var(--console-text);
+}
+
+.why-word:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #46d08a;
+  color: #06281a;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.why-word[data-push='sideways'] {
+  background: #ff9f1c;
+  color: #2b1700;
+}
+
+.why-word[data-push='keel'] {
+  background: #7cc7f2;
+  color: #06233a;
+}
+
+.why-card:not([hidden]) {
+  position: absolute;
+  bottom: calc(var(--view-bottom-inset, 0px) + 64px);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--console-edge);
+  border-radius: 12px;
+  background: rgb(18 36 54 / 0.95);
+  color: var(--console-text);
+  font-size: 15px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.why-card [hidden] {
+  display: none;
+}
+
+.why-next {
+  color: var(--console-muted);
+}
+
+.why-card[data-line='eased'] .why-next {
+  color: var(--console-ok);
+  font-weight: 700;
+}
