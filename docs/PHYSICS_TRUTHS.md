@@ -159,6 +159,14 @@ Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133
 | PT-86 | **To a place upwind the way is a zigzag.** A yacht cannot sail straight into the wind, so she sails first on one side of it, then on the other, tacking in between. (M130; sailed by the captain's advice in M131) | `?wd=0&ws=12&hdg=50&go=sea`: the dotted line zigzags, each part about 50° off the wind | source-checked [1], [64] (50°: a teaching choice inside PT-21) |
 | PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for going gently astern to dig the anchor in; that she stands still against the wind first: to-verify (the page says it only about an emergency manoeuvre); for the buoy: assumption (the same reason) |
 
+## Calm water rule (M157)
+
+Planned on 2026-12-24 in [`PHASE_DESKTOP2_SPEC.md`](PHASE_DESKTOP2_SPEC.md) 6. The "How to see it" link works once M157 is merged.
+
+| Id | Rule | How to see it | Status |
+|---|---|---|---|
+| PT-88 | **The calm bay changes with the wind.** Land close by on the side the wind comes from keeps the water calm, because the waves have no room to grow; the same bay is rough when the wind blows in over open water. (M157) | `?ar=trogir&pl=necujam&cam=map` → Calm water… → Bura: Maslinica is calm, Nečujam rolls; then Jugo: Nečujam is calm | source-checked [28] (waves grow with the open water the wind crosses); which named bay is calm in which wind: to-verify (candidates: a Croatian pilot book; cruiserswiki.org *Maslinica*, my-sea.com, enavtika.si, total-croatia-sailing.com, not reachable from the build environment on 2026-12-24) |
+
 ## Sources
 
 1. Wikipedia, *Point of sail*. https://en.wikipedia.org/wiki/Point_of_sail. No-go zone about 45° (30–50°) either side of the wind; close-hauled about 45°; sails eased progressively when bearing away; gybing defined; "in irons".

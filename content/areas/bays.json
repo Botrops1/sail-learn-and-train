@@ -1,0 +1,14 @@
+{
+  "$comment": "Bays to choose from on the calm water map (PHASE_DESKTOP2_SPEC 6). Metres east and north of the area's origin: a place in the bay where a yacht would lie, from the bays and harbours of OpenStreetMap (Maslinica, Šešula, Stomorska, Krknjaši), the goals (Nečujam, Saldun) or set by hand (Rogač); not surveyed anchorages. Names as on Croatian charts, the same in every language. inCard: has a button on the card. inView: the map is fitted to these when the card opens.",
+  "trogir": {
+    "bays": [
+      { "id": "maslinica", "name": "Maslinica", "eastM": -2879, "northM": -12940, "inCard": true, "inView": true },
+      { "id": "sesula", "name": "Šešula", "eastM": -2355, "northM": -13463, "inCard": true, "inView": true },
+      { "id": "rogac", "name": "Rogač", "eastM": 5050, "northM": -13250, "inCard": true, "inView": true },
+      { "id": "necujam", "name": "Nečujam", "eastM": 6576, "northM": -13859, "inCard": true, "inView": true },
+      { "id": "stomorska", "name": "Stomorska", "eastM": 9003, "northM": -15814, "inCard": true, "inView": true },
+      { "id": "krknjasi", "name": "Krknjaši", "eastM": -5489, "northM": -8434, "inCard": true, "inView": false },
+      { "id": "saldun", "name": "Saldun", "eastM": 550, "northM": -2025, "inCard": false, "inView": false }
+    ]
+  }
+}

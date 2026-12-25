@@ -3674,6 +3674,259 @@ html[data-layout='stacked'] .view[data-map] .map-pick:not([hidden]) {
   bottom: calc(var(--view-bottom-inset, 0px) + var(--exercise-stack-h, 0px) + 130px);
 }
 
+/* The map's two tools stand in one row on the console; on the phone's layout only the older one shows. */
+.map-tools {
+  display: contents;
+}
+
+html[data-layout='console'] .view[data-map] .map-tools {
+  position: absolute;
+  top: calc(var(--view-top-h, 64px) + 112px);
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+html[data-layout='console'] .view[data-map] .map-tools .map-pick:not([hidden]) {
+  position: static;
+}
+
+html[data-layout='stacked'] .view[data-map] .map-tools .map-calm,
+html[data-layout='stacked'] .calm-card,
+.view:not([data-map]) .calm-card {
+  display: none;
+}
+
+/* Closing the card goes back to where the map was; the way back to the boat would only be in the way. */
+.view[data-map]:has(.calm-card:not([hidden])) .map-recentre {
+  display: none;
+}
+
+/* The calm water card (`calmWater.ts`): beside the menu, dark like it. */
+.calm-card:not([hidden]) {
+  position: absolute;
+  top: calc(var(--view-top-h, 64px) + 8px);
+  left: 112px; /* until the script has measured the menu */
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 336px;
+  max-height: calc(100% - var(--view-bottom-inset, 0px) - var(--view-top-h, 64px) - 64px);
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--console-edge);
+  border-radius: 12px;
+  background: rgb(18 36 54 / 0.95);
+  color: var(--console-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.calm-card [hidden] {
+  display: none !important;
+}
+
+.calm-card p {
+  margin: 0;
+}
+
+.calm-title {
+  margin: 0;
+  padding-right: 36px;
+  font-size: 16px;
+}
+
+.calm-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--touch);
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--console-muted);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calm-winds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.calm-card :is(.calm-wind, .calm-bay, .calm-show, .calm-act) {
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 4px 8px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  background: rgb(38 66 92);
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calm-card .calm-wind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 2px;
+  line-height: 1.25;
+}
+
+.calm-wind-from {
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.calm-card :is(.calm-wind, .calm-bay):hover {
+  background: rgb(50 84 114);
+}
+
+.calm-card :is(.calm-wind, .calm-bay)[aria-pressed='true'] {
+  border-color: var(--console-accent);
+  background: var(--console-accent);
+  color: #0b1f31;
+}
+
+.calm-bays {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.calm-card .calm-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 2px;
+  line-height: 1.25;
+}
+
+.calm-bay-waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.calm-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.calm-card [data-band='calm'] {
+  background: var(--calm-calm);
+}
+
+.calm-card [data-band='some'] {
+  background: var(--calm-some);
+}
+
+.calm-card [data-band='rolling'] {
+  background: var(--calm-rolling);
+}
+
+.calm-card [data-band='rough'] {
+  background: var(--calm-rough);
+}
+
+.calm-legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+}
+
+.calm-legend-band {
+  position: relative;
+  padding: 1px 2px;
+  color: #0b1f31;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calm-legend-band:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.calm-legend-band:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.calm-legend-limit {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  color: var(--console-text);
+  font-weight: 500;
+  transform: translateX(50%);
+}
+
+.calm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.calm-card .calm-act:disabled {
+  background: transparent;
+  color: var(--console-muted);
+  cursor: default;
+}
+
+/* On a narrow screen the bays are shown under the card, so it is wider and lower. */
+@media (max-width: 1100px) {
+  .calm-card:not([hidden]) {
+    width: 464px;
+  }
+
+  /* The room under the card is for the bays: the caution stands beside the question. */
+  .calm-card[data-state='shown'] .calm-limit {
+    display: none;
+  }
+
+  .calm-bays {
+    grid-template-columns: repeat(6, auto);
+    gap: 4px;
+  }
+
+  .calm-card .calm-bay {
+    padding: 3px 1px;
+    font-size: 12.5px;
+  }
+}
+
+/* In a low window it stands beside the numbers, not under them, and scrolls (`calmWater.ts`). */
+.calm-card[data-low]:not([hidden]) {
+  top: 60px;
+  max-height: calc(100% - var(--view-bottom-inset, 0px) - 116px);
+}
+
+.calm-limit {
+  color: var(--console-muted);
+  font-size: 12.5px;
+}
+
+.calm-card button:focus-visible,
+.map-calm:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* The bubble at a tapped spot; the script moves it (`mapView.ts`). */
 .view[data-map] .map-spot:not([hidden]) {
   position: absolute;

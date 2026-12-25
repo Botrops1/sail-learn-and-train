@@ -102,3 +102,17 @@ The computer console ([PHASE_CONSOLE_SPEC](PHASE_CONSOLE_SPEC.md) 16). **Not for
 - [ ] The other side: tap Walk to Port: the card is now at the left, with five lines. Tap Go to the helm: the wheel works again.
 - [ ] A switch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&wd=60&ws=14&ms=30&mf=100&co=a5&wsb=a5.3.t&sel=rope_vang&st=port — tap the switch of the vang (the line that pulls the boom down): it opens with one tap. Pull it down with the finger or the mouse: it closes.
 - [ ] Easy is as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14&ms=30&mf=100
+
+### Checklists: desktop, part 2
+
+New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+
+#### M157: Calm water map
+
+- [ ] The question: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — at the right click Calm water…: the map moves out to the island of Šolta, and a card asks in which bay you would anchor. The bays show only their names.
+- [ ] The answer: click Nečujam (on the card or on the map): the water takes its colour, every bay shows the height of its waves, and the card says why Nečujam rolls in a bura (a strong north-east wind).
+- [ ] The other wind: click Jugo (the south-east wind): the colours go and the card asks again. Click Nečujam once more: now it is calm.
+- [ ] Your own place: click any water on the map: the card tells about that spot.
+- [ ] Feel it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — Calm water…, Nečujam, Let this wind blow, then Close at the bottom left: within a few minutes the wind and the waves grow in the bay.
+- [ ] Back again: click the × of the card: the map is where it was before.
+- [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=map — the practice waters have no Calm water button.

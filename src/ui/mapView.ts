@@ -35,6 +35,7 @@ import {
   type MapViewport,
   type ScreenPoint,
 } from './mapGeometry';
+import { createCalmLayer, type CalmLayer } from './calmWater';
 import { createPlanner, goalDistance, goalName } from './goalPanel';
 import { t, type StringKey } from './i18n';
 import { depthNumbers, depthText, drawChart } from './mapChart';
@@ -719,7 +720,8 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   );
   recentre.hidden = true;
   hint.setAttribute('aria-live', 'polite');
-  host.append(canvas, windBox, orient, scale, hint, zoomIn, zoomOut, pick, recentre);
+  const tools = el('div', { class: 'map-tools' }, [pick]);
+  host.append(canvas, windBox, orient, scale, hint, zoomIn, zoomOut, tools, recentre);
 
   const viewport = (state: AppState): MapViewport => {
     const centreXPx = canvas.clientWidth / 2;
@@ -816,8 +818,10 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     picking = on;
     pick.setAttribute('aria-pressed', String(on));
     canvas.toggleAttribute('data-picking', on);
-    if (on) setHint('map.goal.hint', 'hold');
-    else setHint('map.hint', 'off');
+    if (on) {
+      calm.close();
+      setHint('map.goal.hint', 'hold');
+    } else setHint('map.hint', 'off');
   };
   pick.addEventListener('click', () => setPicking(!picking));
   const syncPick = (state: AppState) => {
@@ -834,6 +838,35 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
       drawNow();
     });
   };
+  /** Where the map looked before `calm.look`: the calm water card gives it back when it closes. */
+  let lookedAt: { offset: [number, number]; metresPerPx: number; boatUp: boolean } | null = null;
+  const calm = createCalmLayer(host, store, {
+    viewport: () => viewport(store.getState()),
+    onCanvas: (point) => onCanvas(point),
+    look: (eastM, northM, scaleM) => {
+      const { boat: at } = store.getState();
+      lookedAt ??= { offset, metresPerPx, boatUp };
+      boatUp = false;
+      metresPerPx = zoomedScale(scaleM, 1);
+      setOffset([eastM - at.eastM, northM - at.northM]);
+      syncButtons();
+    },
+    lookBack: () => {
+      if (!lookedAt) return;
+      ({ metresPerPx, boatUp } = lookedAt);
+      setOffset(lookedAt.offset);
+      lookedAt = null;
+      syncButtons();
+    },
+    sailTo: (target) => sailTo(target),
+    redraw: () => drawNow(),
+  });
+  tools.prepend(calm.button);
+  calm.button.addEventListener('click', () => {
+    setPicking(false);
+    setSpot(null);
+    setHint('map.hint', 'off');
+  });
   const pickAt = (state: AppState, x: number, y: number) => {
     const point = screenToMap(x, y, viewport(state));
     const [eastM, northM] = point.map((metres) => Math.round(metres * 10) / 10) as [number, number];
@@ -862,7 +895,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
   let slid = false;
   /** The fingers (or the mouse) on the map, canvas px. */
   const pointers = new Map<number, ScreenPoint>();
-  const onCanvas = (event: MouseEvent): ScreenPoint => {
+  const onCanvas = (event: { clientX: number; clientY: number }): ScreenPoint => {
     const rect = canvas.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
@@ -890,7 +923,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     drawNow();
   };
   // Also over the map's own buttons: *Back to the boat* can appear right under the pointer.
-  const underWheel: HTMLElement[] = [canvas, recentre, pick, windBox, orient, zoomIn, zoomOut];
+  const underWheel: HTMLElement[] = [canvas, recentre, tools, windBox, orient, zoomIn, zoomOut];
   for (const node of underWheel) {
     node.addEventListener('wheel', onWheel, { passive: false });
   }
@@ -1021,6 +1054,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
       pickAt(state, x, y);
       return;
     }
+    if (calm.tap(x, y)) return;
     const partId = pickMap(state, viewport(state), textWidth, x, y);
     // Nothing to learn about there: say what the place is. A second tap elsewhere moves the spot.
     setSpot(partId === null ? spotAt(state, viewport(state), x, y) : null);
@@ -1047,6 +1081,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     else {
       setPicking(false);
       setSpot(null);
+      calm.close();
     }
   };
   // The view the map was opened from (any path: mini-map, camera chip, a link loaded by `load`).
@@ -1069,7 +1104,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     if (!shown() || !context || canvas.clientWidth === 0) return;
     const state = store.getState();
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawMap(context, state, viewport(state), textWidth, state.rig.timeS);
+    drawMap(context, state, viewport(state), textWidth, state.rig.timeS, calm);
     if (spot) {
       const at = mapToScreen(spot.eastM, spot.northM, viewport(state));
       drawSpot(context, at, spot.goalId === null ? MAP.spotRadiusPx : MAP.pinRadiusPx + 3);
@@ -1150,6 +1185,7 @@ export function createMapView(host: HTMLElement, store: Store): MapView {
     },
     before: () => before,
     update(nowMs) {
+      if (shown()) calm.work();
       if (!shown() || nowMs - lastDrawMs < 1000 / MAP.maxFps) return;
       lastDrawMs = nowMs;
       drawNow();
@@ -1226,6 +1262,7 @@ function drawMap(
   view: MapViewport,
   width: TextWidth,
   timeS: number,
+  calm: CalmLayer,
 ): void {
   const { widthPx: w, heightPx: h } = view;
   ctx.clearRect(0, 0, w, h);
@@ -1238,6 +1275,7 @@ function drawMap(
   step('chart', () => {
     lastTilesMissing = drawChart(ctx, view);
   });
+  if (calm.open()) step('calmWater', () => calm.drawWater(ctx, view));
   // In the real area the coast shows the way she makes, except very close.
   if (!area.real || view.metresPerPx <= MAP.realGridToMetresPerPx) {
     step('grid', () => drawGrid(ctx, view));
@@ -1250,7 +1288,7 @@ function drawMap(
   if (area.real) step('seamarks', () => drawSeamarks(ctx, view, false));
   step('harbour', () => drawHarbour(ctx, state, view));
   const layout = mapLayout(state, view, width);
-  step('names', () => drawWords(ctx, state, view, layout, width));
+  step('names', () => drawWords(ctx, state, view, layout, width, calm.boxes(view)));
   step('exerciseTarget', () => drawExerciseTarget(ctx, state, view));
   step('goal', () => drawGoal(ctx, state, view, false));
   step('track', () => drawTrack(ctx, state.track, state, view));
@@ -1262,6 +1300,7 @@ function drawMap(
   step('apparent', () => drawApparent(ctx, state, layout));
   // The anchor sign goes last so no label or arrow hides it (M59).
   step('anchorMark', () => drawAnchorMark(ctx, state, view, false));
+  if (calm.open()) step('calmLabels', () => calm.drawLabels(ctx, view));
   if (steps !== null) lastDrawOrder = steps;
 }
 
@@ -1373,6 +1412,7 @@ function drawWords(
   view: MapViewport,
   layout: MapLayout,
   width: TextWidth,
+  reserved: readonly NameBox[],
 ): void {
   const taken: NameBox[] = layout.labels.map((label) => ({
     x: label.x,
@@ -1380,6 +1420,7 @@ function drawWords(
     w: width(label.text, label.bold),
     h: MAP.labelHeightPx,
   }));
+  taken.push(...reserved);
   const boatPx = Math.max(MAP.minBoatPx, boat.dimensions.loa * layout.pxPerM);
   taken.push({ ...layout.centre, w: boatPx, h: boatPx });
   const free = (box: NameBox): boolean =>
@@ -1389,7 +1430,8 @@ function drawWords(
     );
   const onCanvas = (p: ScreenPoint) =>
     p.x > -60 && p.y > -20 && p.x < view.widthPx + 60 && p.y < view.heightPx + 20;
-  for (const goal of goalPins(state)) {
+  // With the calm water card open its bays take the pins' place.
+  for (const goal of reserved.length > 0 ? [] : goalPins(state)) {
     const at = mapToScreen(goal.eastM, goal.northM, view);
     if (!onCanvas(at)) continue;
     drawPin(ctx, at, goal.kind);

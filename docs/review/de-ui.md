@@ -771,6 +771,44 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | map.spot.land | Land | Land |
 | map.spot.where | {distance} away, bearing {compass}° | {distance} entfernt, Peilung {compass}° |
 | map.spot.go | Sail here | Hierhin segeln |
+| calm.open | Calm water… | Ruhiges Wasser… |
+| calm.title | Where will it be calm? | Wo bleibt es ruhig? |
+| calm.winds | The wind that is coming | Der Wind, der kommt |
+| calm.bays | Bays to anchor in | Buchten zum Ankern |
+| calm.wind.bura | Bura | Bora |
+| calm.wind.jugo | Jugo | Jugo |
+| calm.wind.summer | Maestral | Maestral |
+| calm.wind.now | Now | Jetzt |
+| calm.wind.from | {compass} {kn} kn | {compass} {kn} kn |
+| calm.compass.0 | N | N |
+| calm.compass.1 | NE | NO |
+| calm.compass.2 | E | O |
+| calm.compass.3 | SE | SO |
+| calm.compass.4 | S | S |
+| calm.compass.5 | SW | SW |
+| calm.compass.6 | W | W |
+| calm.compass.7 | NW | NW |
+| calm.question | This wind is coming. In which bay would you anchor? Pick one here, or tap the water. | Dieser Wind kommt. In welcher Bucht würden Sie ankern? Wählen Sie hier eine oder tippen Sie aufs Wasser. |
+| calm.show | Just show the colours | Nur die Farben zeigen |
+| calm.metres | {m} m | {m} m |
+| calm.spot | Your spot | Ihre Stelle |
+| calm.legend.calm | calm | ruhig |
+| calm.legend.some | moving | bewegt |
+| calm.legend.rolling | rolling | rollig |
+| calm.legend.rough | rough | rau |
+| calm.verdict.calm | {name}: {height}, calm. | {name}: {height}, ruhig. |
+| calm.verdict.some | {name}: {height}, some movement. | {name}: {height}, etwas Bewegung. |
+| calm.verdict.rolling | {name}: {height}, a rolling night. | {name}: {height}, eine rollige Nacht. |
+| calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, zu rau zum Bleiben. |
+| calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | Auf der Seite, von der der Wind kommt, liegt nahes Land. Die Wellen haben keinen Platz zum Wachsen. |
+| calm.why.light | This wind is too light to raise waves anywhere. | Dieser Wind ist zu schwach, um irgendwo Wellen zu machen. |
+| calm.why.small | The wind crosses about {km} km of open water, but it is too light to raise more than small waves. | Der Wind überquert etwa {km} km offenes Wasser, ist aber zu schwach für mehr als kleine Wellen. |
+| calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | Auf dem Weg hierher überquert der Wind etwa {km} km offenes Wasser, und die Wellen wachsen die ganze Strecke. |
+| calm.why.calmer | Calmer in this wind: {names}. | Ruhiger bei diesem Wind: {names}. |
+| calm.blow | Let this wind blow | Diesen Wind wehen lassen |
+| calm.blowing | This wind is blowing | Dieser Wind weht |
+| calm.legend | Height of the waves | Höhe der Wellen |
+| calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Nur Wellen, auf geraden Linien berechnet. Echte Wellen laufen um Ecken, und Böen fallen von den Hügeln: Lesen Sie vor einer echten Nacht das Hafenhandbuch (den Küstenführer für Segler). |
 | wind.modes.label | Wind changes | Windänderungen |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Kompass und Geschwindigkeit stellen den mittleren Wind ein. Ein Modus legt ein Muster darüber. |
 | wind.mode.steady | Steady | Konstant |

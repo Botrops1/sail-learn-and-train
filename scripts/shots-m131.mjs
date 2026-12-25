@@ -22,7 +22,7 @@ export const M131_SCENES = [
 
 /** The controls the bubble may not touch, by their shown boxes. */
 const CONTROLS =
-  '.time-bar, .view-bottom > *, .mini-map, .info-card, .chip-card, .rig-alerts > *, .helm-views, .instrument-strip, .top-right, .console, .console-menu, .console-drawer, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .sheet';
+  '.time-bar, .view-bottom > *, .mini-map, .info-card, .chip-card, .rig-alerts > *, .helm-views, .instrument-strip, .top-right, .console, .console-menu, .console-drawer, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .calm-card, .sheet';
 
 /** The bubble's box, the head it points at, its tail's tip, and the controls it overlaps. */
 const look = (page) =>

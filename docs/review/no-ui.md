@@ -771,6 +771,44 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.spot.land | Land | Land |
 | map.spot.where | {distance} away, bearing {compass}° | {distance} unna, peiling {compass}° |
 | map.spot.go | Sail here | Seil hit |
+| calm.open | Calm water… | Rolig vann… |
+| calm.title | Where will it be calm? | Hvor blir det rolig? |
+| calm.winds | The wind that is coming | Vinden som kommer |
+| calm.bays | Bays to anchor in | Bukter å ankre i |
+| calm.wind.bura | Bura | Bura |
+| calm.wind.jugo | Jugo | Jugo |
+| calm.wind.summer | Maestral | Maestral |
+| calm.wind.now | Now | Nå |
+| calm.wind.from | {compass} {kn} kn | {compass} {kn} kn |
+| calm.compass.0 | N | N |
+| calm.compass.1 | NE | NØ |
+| calm.compass.2 | E | Ø |
+| calm.compass.3 | SE | SØ |
+| calm.compass.4 | S | S |
+| calm.compass.5 | SW | SV |
+| calm.compass.6 | W | V |
+| calm.compass.7 | NW | NV |
+| calm.question | This wind is coming. In which bay would you anchor? Pick one here, or tap the water. | Denne vinden kommer. I hvilken bukt ville du ankret? Velg en her, eller trykk på vannet. |
+| calm.show | Just show the colours | Bare vis fargene |
+| calm.metres | {m} m | {m} m |
+| calm.spot | Your spot | Ditt sted |
+| calm.legend.calm | calm | rolig |
+| calm.legend.some | moving | urolig |
+| calm.legend.rolling | rolling | rulling |
+| calm.legend.rough | rough | røft |
+| calm.verdict.calm | {name}: {height}, calm. | {name}: {height}, rolig. |
+| calm.verdict.some | {name}: {height}, some movement. | {name}: {height}, litt bevegelse. |
+| calm.verdict.rolling | {name}: {height}, a rolling night. | {name}: {height}, en natt med rulling. |
+| calm.verdict.rough | {name}: {height}, too rough to stay. | {name}: {height}, for røft til å bli. |
+| calm.why.land | Land stands close by on the side the wind comes from, so waves have no room to grow. | Det er land like ved på den siden vinden kommer fra, så bølgene har ikke plass til å vokse. |
+| calm.why.light | This wind is too light to raise waves anywhere. | Denne vinden er for svak til å lage bølger noe sted. |
+| calm.why.small | The wind crosses about {km} km of open water, but it is too light to raise more than small waves. | Vinden krysser omtrent {km} km åpent vann, men er for svak til å lage mer enn små bølger. |
+| calm.why.open | On its way here the wind crosses about {km} km of open water, and the waves grow all the way. | På vei hit krysser vinden omtrent {km} km åpent vann, og bølgene vokser hele veien. |
+| calm.why.calmer | Calmer in this wind: {names}. | Roligere i denne vinden: {names}. |
+| calm.blow | Let this wind blow | La denne vinden blåse |
+| calm.blowing | This wind is blowing | Denne vinden blåser |
+| calm.legend | Height of the waves | Høyden på bølgene |
+| calm.limit | Waves only, worked out along straight lines. Real waves bend round corners and gusts fall from the hills: before a real night, read the pilot book (a sailor’s guide to the coast). | Bare bølger, regnet ut langs rette linjer. Ekte bølger bøyer seg rundt hjørner, og kast faller ned fra åsene: les havnehåndboken (seilernes guide til kysten) før en ekte natt. |
 | wind.modes.label | Wind changes | Vindendringer |
 | wind.modes.hint | The dial and the speed set the average wind. A mode adds a pattern on top of it. | Skiven og hastigheten setter middelvinden. En modus legger et mønster oppå. |
 | wind.mode.steady | Steady | Jevn |
