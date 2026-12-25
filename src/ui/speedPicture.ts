@@ -161,7 +161,12 @@ export interface SpeedPictureView {
 
 export function createSpeedPictureView(data: SpeedPictureData): SpeedPictureView {
   const body = el('div', { class: 'speed-body' });
-  const root = el('div', { class: 'speed-picture', 'data-testid': 'speed-picture' }, [
+  const attributes = {
+    class: 'speed-picture',
+    'data-testid': 'speed-picture',
+    'data-working': 'true',
+  };
+  const root = el('div', attributes, [
     el('h4', {}, [t('speedPicture.title')]),
     el('p', { class: 'hint' }, [t('speedPicture.intro')]),
     body,
