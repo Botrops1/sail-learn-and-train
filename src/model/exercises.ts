@@ -113,6 +113,8 @@ export interface ExerciseStep {
   bar: readonly string[];
   /** M82 (PHASE10_PHONE_SPEC 4.4): the rows in Realistic ropes (set-sails and furl-sails only); an empty list is a step that needs nothing. */
   barRealistic?: readonly string[];
+  /** M164: false where the step asks to give speed away: the run's picture does not judge it. */
+  speedCounts?: false;
   /** M96: the time scale the coach sets while this step runs (a value of timeScales or timeLapseScales, > 1). */
   speedUp?: number;
 }
@@ -170,6 +172,8 @@ export interface ExerciseDef {
    * start's wind) and with the wind times each of these (`ownTry.ts`).
    */
   own?: { wind: readonly number[]; axisDeg?: number };
+  /** M164: false where speed is not what the exercise is about: its runs have no picture. */
+  speedCounts?: false;
   /** M163: only on an own try: what differs from the exercise it is made from. */
   ownTry?: { otherSide: boolean; strength: 'lighter' | 'same' | 'stronger' };
   steps: readonly ExerciseStep[];
@@ -184,6 +188,27 @@ export interface ExerciseSettings {
   controlMergeS: number;
   logMax: number;
   gust: { risePct: number; rearmPct: number };
+  /** M164: the run as a picture (`runPicture.ts`). */
+  picture: {
+    /** One sample of the run every so many seconds of app time. */
+    sampleS: number;
+    /** Below this best speed no trim is worth judging, kn. */
+    compareFromKn: number;
+    /** Turning faster than this, a trim that is not right is no fault yet, degrees a second. */
+    turnDegS: number;
+    /** The other sheet shares the blame from this part of the first one's cost on. */
+    sharedBlame: number;
+    /** Shares of the possible speed: green from the first on, red below the second. */
+    goodFrom: number;
+    someFrom: number;
+    /** No picture when less than this share of the run can be judged. */
+    countedFrom: number;
+    /** A loss is named when it lasted so long, cost so many metres and so many knots; at most `findMax`. */
+    findS: number;
+    findLostM: number;
+    findKn: number;
+    findMax: number;
+  };
 }
 /** What the checks read; `AppState` has all of it. */
 export interface CheckSource {

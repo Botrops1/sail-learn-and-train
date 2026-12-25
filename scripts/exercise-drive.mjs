@@ -39,6 +39,12 @@ export async function turn(page, times) {
   }
 }
 
+/** On a computer the summary with a picture (M164) folds its log and waypoints away: opens them. */
+export async function openDetails(page) {
+  const folded = page.locator('[data-testid="run-details"]:not([open]) > summary');
+  if ((await folded.count()) > 0) await folded.click();
+}
+
 /**
  * Waits (app time) until the run is on `step`, at most `limitS` app seconds. Returns the app
  * seconds the run took to start that step (its own `stepStartS`, so a poll that comes late at a

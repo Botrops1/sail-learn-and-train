@@ -160,3 +160,10 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Without the recipe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — press *Do it myself*. The card says only the goal, and nothing in the panel is outlined or green. Press *Help*: the controls are outlined, the green comes, and *Show me* stands in its place.
 - [ ] Stronger wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=tacking.own2 — the wind comes from the left, 15 knots.
 - [ ] The star: finish one of them without Help, then press *Back to the list*. The exercise has a star, *by yourself*.
+
+#### M164: Your run as a picture
+
+- [ ] Leave the ropes in on purpose: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself* and follow the card. In step 3 (the wind from the side) turn as it says, but wait about 40 seconds before you let the ropes out. At the end the summary shows your way from above, that part in orange, and under it "Both sheets too tight".
+- [ ] A run without that mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The way is mostly green.
+- [ ] The buttons: *Next* opens the next exercise, and *All steps and times* opens the list that was there before.
+- [ ] No picture where the sails are not the point: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — the summary is as before.
