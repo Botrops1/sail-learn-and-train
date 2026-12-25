@@ -1275,6 +1275,33 @@ export const SCENE = {
     berthRoomM: 2,
     /** The berth's outline while she is not in it: the yellow of the stripe on its quay. */
     berthColor: '#ffd23f',
+    /**
+     * The anchor from beside its chain: the anchor with this much behind it and of its chain, the
+     * room over a hanging one, the ground at the picture's foot, metres; the camera looks down by
+     * this share. Water as seen from inside: its colour by day, and where things fade.
+     */
+    anchor: {
+      behindM: 1.2,
+      chainM: 4.8,
+      overM: 1.5,
+      groundM: 0.7,
+      fovDeg: 34,
+      lookDown: 0.16,
+      waterColor: '#2b8796',
+      nightShare: 0.35,
+      fadeM: [7, 45],
+    },
+    /** The bottom under it: its size, the pattern's, how its slope is measured, metres; by kind. */
+    ground: {
+      sizeM: 120,
+      tileM: 3,
+      slopeOverM: 5,
+      underM: 0.02,
+      dugInDeg: 14,
+      colours: { sand: '#d8c79a', mud: '#9a8f72', weed: '#7f9a5c', rock: '#a3a39b' },
+    },
+    /** The winch: the eye from the drum (forward, up, towards the boat's middle is minus), metres. */
+    winch: { eye: [-0.35, 1.15, -1.0], targetUpM: 0.12, halfWidthM: 0.5 },
     /** Pictures a second: as a rule, and once a frame takes longer than each limit (milliseconds). */
     everyMs: 33,
     slower: [

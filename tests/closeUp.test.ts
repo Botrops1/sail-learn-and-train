@@ -103,37 +103,37 @@ describe('M143: what the close-up shows', () => {
   it('starts with a badly trimmed sail and follows the sheet that was worked last', () => {
     const chooser = createCloseUpChooser();
     let state = at('wd=60&ws=14&ms=0&js=30');
-    expect(saw(chooser.now(state))).toBe('main');
+    expect(saw(chooser.now(state, 0))).toBe('main');
     state = sheets(state, { ctl_jib_sheet: 35 });
-    expect(saw(chooser.now(state))).toBe('jib');
-    expect(saw(chooser.now(state))).toBe('jib');
+    expect(saw(chooser.now(state, 0))).toBe('jib');
+    expect(saw(chooser.now(state, 0))).toBe('jib');
     state = sheets(state, { ctl_mainsheet: 10 });
-    expect(saw(chooser.now(state))).toBe('main');
+    expect(saw(chooser.now(state, 0))).toBe('main');
   });
 
   it('starts with the sail that flaps, not with one that is good but at its limit', () => {
     const state = at('wd=40&ws=12&ms=60&js=40');
     expect(sailTrim('main', state.rig, state.rig.wind.awaDeg).state).toBe('luffing');
     expect(sailTrim('jib', state.rig, state.rig.wind.awaDeg).state).toBe('good');
-    expect(saw(createCloseUpChooser().now(state))).toBe('main');
+    expect(saw(createCloseUpChooser().now(state, 0))).toBe('main');
   });
 
   it('a picked sail stays until a sheet moves', () => {
     const chooser = createCloseUpChooser();
     let state = at('wd=60&ws=14&ms=22&js=30');
-    chooser.now(state);
+    chooser.now(state, 0);
     chooser.pick('main');
-    expect(saw(chooser.now(state))).toBe('main');
+    expect(saw(chooser.now(state, 0))).toBe('main');
     state = sheets(state, { ctl_jib_sheet: 40 });
-    expect(saw(chooser.now(state))).toBe('jib');
+    expect(saw(chooser.now(state, 0))).toBe('jib');
   });
 
   it('shows only a sail that is set, and nothing with none set at sea', () => {
     const jibOnly = at('wd=60&ws=14&mf=0&ms=22');
     const chooser = createCloseUpChooser();
     chooser.pick('main');
-    expect(saw(chooser.now(jibOnly))).toBe('jib');
-    expect(createCloseUpChooser().now(at('wd=60&ws=14&mf=0&jf=0&js=100'))).toBeNull();
+    expect(saw(chooser.now(jibOnly, 0))).toBe('jib');
+    expect(createCloseUpChooser().now(at('wd=60&ws=14&mf=0&jf=0&js=100'), 0)).toBeNull();
   });
 
   it('shows the berth in harbour near it, and not from far off or under sail', () => {
@@ -145,9 +145,9 @@ describe('M143: what the close-up shows', () => {
       boat: { ...moored.boat, eastM: berth.eastM, northM: berth.northM + outM },
     });
     const near = place(boat.hull.stemX);
-    expect(saw(createCloseUpChooser().now(near))).toBe('berth');
-    expect(createCloseUpChooser().now(place(300))).toBeNull();
-    expect(saw(createCloseUpChooser().now(place(boat.hull.stemX, true)))).not.toBe('berth');
+    expect(saw(createCloseUpChooser().now(near, 0))).toBe('berth');
+    expect(createCloseUpChooser().now(place(300), 0)).toBeNull();
+    expect(saw(createCloseUpChooser().now(place(boat.hull.stemX, true), 0))).not.toBe('berth');
   });
 
   it('measures from the stern to the quay, along the way out of the berth', () => {

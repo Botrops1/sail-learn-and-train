@@ -179,6 +179,27 @@ function pullNow(
   };
 }
 
+/** Whether the pull has lifted the chain off the bottom all the way to the anchor (phases 'bottom' and 'set'). */
+export function chainLifted(
+  state: AnchorState,
+  boat: BoatState,
+  env: SeabedEnv,
+  data: BoatData = hanse508,
+): boolean {
+  const pull = pullNow(state, boat, env, data);
+  return pull !== null && !pull.dead && pull.lifted && pull.pullN > 0;
+}
+
+/** How far a hanging anchor is above the bottom, metres. */
+export function anchorAboveBottomM(
+  state: AnchorState,
+  boat: BoatState,
+  env: SeabedEnv,
+  data: BoatData = hanse508,
+): number {
+  return Math.max(0, geometry(state, boat, env, data).effectiveM - state.chainOutM);
+}
+
 /** The chain's force on the boat now (boat frame, at the roller). */
 export function chainForces(
   state: AnchorState,

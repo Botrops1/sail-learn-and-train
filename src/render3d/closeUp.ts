@@ -79,6 +79,10 @@ export interface CloseUpScene {
   ropes(): readonly THREE.Object3D[];
   /** Puts what follows the camera (sky, far land) round this one. */
   follow(camera: THREE.Camera): void;
+  /** The anchor's place in the scene and the way from it to the bow, or null while it is stowed. */
+  anchor(): { at: Vec3; toBow: Vec3; bottomY: number } | null;
+  /** Under water: no surface and no sky, and what is far off fades into the sea's colour. */
+  underWater(on: boolean): void;
   /** The whole boat as the view showed her before the two changed places. */
   home(aspect: number): CameraPose;
 }
@@ -176,6 +180,58 @@ export function createCloseUp(): CloseUp {
     return shot;
   };
 
+  const anchorShot = (
+    { at: place, toBow, bottomY }: NonNullable<ReturnType<CloseUpScene['anchor']>>,
+    aspect: number,
+  ): Shot => {
+    const a = c.anchor;
+    // As wide as the anchor and the first metres of its chain; higher while it hangs far above.
+    const above = place[1] - bottomY;
+    const half = Math.max((a.behindM + a.chainM) / 2 / aspect, (above + a.overM) / 2);
+    const along = above > 0.5 ? 0 : (a.chainM - a.behindM) / 2;
+    const [x, , z] = place;
+    shot.target.set(x + toBow[0] * along, bottomY + half - a.groundM, z + toBow[2] * along);
+    // Beside the chain, a little above the bottom, the bow to the right.
+    const far = half / Math.tan((a.fovDeg * DEG) / 2);
+    shot.position.set(
+      shot.target.x - toBow[2] * far,
+      shot.target.y + far * a.lookDown,
+      shot.target.z + toBow[0] * far,
+    );
+    shot.up.copy(UP);
+    shot.fovDeg = a.fovDeg;
+    shot.near = 0.1;
+    shot.far = SCENE.camera.far;
+    return shot;
+  };
+
+  /** From inboard and above, so the rope is seen coming from its clutch and going round the drum. */
+  const winchView = (id: string, root: THREE.Object3D) => {
+    const winch = boat.cockpitHardware.winches.find((one) => one.id === id);
+    if (!winch) return null;
+    const side = Math.sign(winch.z);
+    const { eye, targetUpM } = c.winch;
+    const target = new THREE.Vector3(winch.x, winch.y + targetUpM, winch.z);
+    const from = new THREE.Vector3(eye[0], eye[1], eye[2] * side);
+    return {
+      target: root.localToWorld(target),
+      from: from.transformDirection(root.matrixWorld),
+      distanceM: Math.hypot(...eye),
+      up: UP.clone().transformDirection(root.matrixWorld),
+    };
+  };
+  const winchShot = (id: string, root: THREE.Object3D, aspect: number): Shot | null => {
+    const view = winchView(id, root);
+    if (!view) return null;
+    shot.target.copy(view.target);
+    shot.position.copy(view.target).addScaledVector(view.from, view.distanceM);
+    shot.up.copy(view.up);
+    shot.fovDeg = (2 * Math.atan(c.winch.halfWidthM / aspect / view.distanceM)) / DEG;
+    shot.near = 0.05;
+    shot.far = SCENE.camera.far;
+    return shot;
+  };
+
   const homeShot = (pose: CameraPose): Shot => {
     shot.position.set(...pose.position);
     shot.target.set(...pose.target);
@@ -251,7 +307,7 @@ export function createCloseUp(): CloseUp {
       }
       const { subject, canvas, swapped } = request;
       if (subject.kind !== 'berth') room = null;
-      const next = swapped ? 'home' : subject.kind === 'berth' ? 'berth' : subject.sail;
+      const next = swapped ? 'home' : subject.kind === 'telltales' ? subject.sail : subject.kind;
       const pace = c.slower.reduce<number>(
         (ms, limit) => (frameMs > limit.aboveMs ? limit.everyMs : ms),
         c.everyMs,
@@ -259,6 +315,8 @@ export function createCloseUp(): CloseUp {
       if (next === key && now - drawnAt < pace - 2) return;
       const spot = subject.kind === 'telltales' ? on.spot(subject.sail) : null;
       if (subject.kind === 'telltales' && !spot) return;
+      const anchor = subject.kind === 'anchor' ? on.anchor() : null;
+      if (subject.kind === 'anchor' && !anchor) return;
       const { renderer, scene, size } = on;
       const width = Math.min(Math.round(request.widthPx), size.width);
       const height = Math.min(Math.round(request.heightPx), size.height);
@@ -267,13 +325,16 @@ export function createCloseUp(): CloseUp {
       key = next;
       drawnAt = now;
       const aspect = width / height;
-      let set: Shot;
+      let set: Shot | null;
       if (swapped) set = homeShot(on.home(aspect));
       else if (subject.kind === 'berth') set = berthShot(on.boat, subject.berth, aspect, now);
+      else if (subject.kind === 'anchor') set = anchor && anchorShot(anchor, aspect);
+      else if (subject.kind === 'winch') set = winchShot(subject.winchId, on.root, aspect);
       else {
         easeSail(subject.sail, spot as TelltaleSpot, now);
         set = telltaleShot(on.root, spot as TelltaleSpot, aspect);
       }
+      if (!set) return;
       camera.fov = set.fovDeg;
       camera.aspect = aspect;
       camera.near = set.near;
@@ -291,6 +352,8 @@ export function createCloseUp(): CloseUp {
       for (const object of away) if (object) object.visible = false;
       if (telltales) on.throughCloth(subject.sail);
       on.follow(camera);
+      const sunk = !swapped && subject.kind === 'anchor';
+      if (sunk) on.underWater(true);
       const shadowAuto = renderer.shadowMap.autoUpdate;
       renderer.shadowMap.autoUpdate = false;
       renderer.info.reset();
@@ -303,6 +366,7 @@ export function createCloseUp(): CloseUp {
       renderer.setViewport(0, 0, size.width, size.height);
       renderer.shadowMap.autoUpdate = shadowAuto;
       if (telltales) on.throughCloth(null);
+      if (sunk) on.underWater(false);
       for (const object of away) if (object) object.visible = true;
 
       // Copied in the same task, before the main picture takes its place.
@@ -332,6 +396,20 @@ export function createCloseUp(): CloseUp {
             max: centre.clone().add(reach).toArray() as Vec3,
           },
           direction: from.toArray() as Vec3,
+        };
+      }
+      // The large view stays above the water.
+      if (subject.kind === 'anchor') return null;
+      if (subject.kind === 'winch') {
+        const view = winchView(subject.winchId, on.root);
+        if (!view) return null;
+        const reach = new THREE.Vector3().setScalar(c.winch.halfWidthM * 0.6);
+        return {
+          box: {
+            min: view.target.clone().sub(reach).toArray() as Vec3,
+            max: view.target.clone().add(reach).toArray() as Vec3,
+          },
+          direction: view.from.toArray() as Vec3,
         };
       }
       const { berth } = subject;
