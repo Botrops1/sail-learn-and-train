@@ -15,7 +15,7 @@ import {
 } from '../app/exerciseRun';
 import { baseIdOf } from '../model/ownTry';
 import { rememberReturn } from '../app/exerciseReturn';
-import type { RunRecorder } from '../app/runRecorder';
+import { isRecorded, type RunRecorder } from '../app/runRecorder';
 import { exerciseStartLink, parseUrlState, serializeUrlState, waypointLink } from '../app/urlState';
 import type { AppState, Store } from '../app/store';
 import { alertTimeText } from '../model/alerts';
@@ -854,8 +854,8 @@ export function createExercisePanel(
     const own = learner && helped === 0 ? ownButton(def, true) : [];
     if (own.length > 0) again.className = 'exercise-button';
     // The upright phone keeps its summary as it is.
-    const picture =
-      document.documentElement.dataset.layout === 'console' ? recorder.picture(run) : null;
+    const onConsole = document.documentElement.dataset.layout === 'console';
+    const picture = onConsole ? recorder.picture(run) : null;
     const details = [
       createDebrief(run, def, debriefView, store.getState().settings.ropesMode),
       waypointsBlock(run, state),
@@ -883,11 +883,26 @@ export function createExercisePanel(
           ...(picture ? nextButton(def) : []),
           again,
           listButton(),
+          ...(onConsole && isRecorded(run) ? [speedsButton()] : []),
         ]),
         ...(picture ? [el('p', {}, [text.done]), detailsBlock(details)] : details.slice(0, 1)),
       ]),
       ...(picture ? [] : details.slice(1)),
     );
+  }
+
+  /** M165: the speed picture, to which the run has just added its part. */
+  function speedsButton(): HTMLElement {
+    const button = el(
+      'button',
+      { type: 'button', class: 'exercise-button', 'data-testid': 'exercise-speeds' },
+      [t('speedPicture.title')],
+    );
+    button.addEventListener('click', () => {
+      panel.showSection('sails');
+      document.querySelector('.speed-picture')?.scrollIntoView({ block: 'start' });
+    });
+    return button;
   }
 
   /** M164: straight on to the next exercise: on the console by the course (M147), else by the list. */

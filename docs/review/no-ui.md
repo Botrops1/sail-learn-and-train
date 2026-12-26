@@ -1612,6 +1612,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | picture.fix.pull.main | With the mainsheet pulled in | Med storskjøtet halt inn |
 | picture.fix.pull.jib | With the jib sheet pulled in | Med fokkeskjøtet halt inn |
 | picture.fix.pull.both | With both sheets pulled in | Med begge skjøtene halt inn |
+| speedPicture.title | Speed picture | Fartsbilde |
+| speedPicture.intro | How fast she can sail in every direction. The further from the middle, the faster. | Hvor fort båten kan seile i hver retning. Jo lenger fra midten, jo fortere. |
+| speedPicture.can | what she can do | det den kan klare |
+| speedPicture.you | what you have sailed | det du har seilt |
+| speedPicture.noGo | no sailing here | her går det ikke å seile |
+| speedPicture.right | wind from the right | vind fra høyre |
+| speedPicture.left | wind from the left | vind fra venstre |
+| speedPicture.notYet | not sailed yet | ikke seilt ennå |
+| speedPicture.now | now {kn} kn | nå {kn} kn |
+| speedPicture.fastest | {course} she is fastest: {kn} knots. | {course} er den raskest: {kn} knop. |
+| speedPicture.slowest | {course} she is slowest: {kn} knots. | {course} er den tregest: {kn} knop. |
+| speedPicture.never | Straight into the wind she never sails. | Rett mot vinden seiler den aldri. |
+| speedPicture.tooFar | Where the line breaks off she heels too far with this much sail. | Der linjen brytes, krenger den for mye med så mye seil. |
+| speedPicture.polar | Sailors call this a polar diagram. | Seilere kaller dette et polardiagram. |
+| speedPicture.working | Working out how fast she can go… | Regner ut hvor fort den kan gå … |
 | exercise.demo.doIt | Now do it myself | Nå gjør jeg det selv |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | Ingenting på denne plassen for dette steget. Prikken viser hvor du skal gå. |
 | exercise.bar.clutchOpen | Open: the line can run | Åpen: tauet kan løpe |
