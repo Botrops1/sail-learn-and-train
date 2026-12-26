@@ -257,5 +257,5 @@ The exercise opened last, on this device only (`sail-learn.lastExercise`), besid
 ### 10.5 Tests and done when
 
 - Unit (`tests/course.test.ts`): every exercise once; what comes next at the start, in the middle, after an exercise left out and at the end; ticks from before this page; own tries.
-- Browser (group m85): the page fresh and with ticks in three window sizes; Escape and the time; Continue starts the exercise; the dinghy and back; the welcome; nothing new on the phone.
+- Browser (group m85): the page fresh and with ticks in three window sizes; Escape and the time; Continue starts the exercise; the dinghy and back; the welcome; nothing new on the phone. A part of the full set may now take 1300 s instead of 1250, so that it still fits 20 jobs.
 - Done when the checklist in WORKFLOW passes.
