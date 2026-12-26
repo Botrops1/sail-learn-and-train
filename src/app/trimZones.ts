@@ -9,7 +9,7 @@ import type { ControlId } from '../model/controls';
 import { engineThrustN } from '../model/engine';
 import {
   searchPossibleKn,
-  searchSettledKn,
+  searchSettled,
   searchZone,
   type TrimZone,
   type ZoneInput,
@@ -45,12 +45,18 @@ export interface Zones {
   possibleKn: number | null;
   /** The speed she settles at as she is trimmed now, kn. */
   settledKn: number | null;
+  /**
+   * The last search that came to its end: the course, and the share of the possible speed that the
+   * ropes allowed there. Null: she heeled too far, or no speed is possible.
+   */
+  sailed: { twaDeg: number; share: number } | null;
 }
 export const NO_ZONES: Zones = {
   ctl_mainsheet: null,
   ctl_jib_sheet: null,
   possibleKn: null,
   settledKn: null,
+  sailed: null,
 };
 
 /** Pure: the zone of a control: only the two sheets have one, and not where any setting is as good. */
@@ -147,14 +153,18 @@ export function createTrimZones(clock: () => number = () => performance.now()): 
     function* zone(sheet: ZoneSheet): Generator<undefined, TrimZone | null, undefined> {
       return boatHasControl(sheet) ? yield* searchZone(input, sheet) : null;
     }
-    const settledKn = yield* searchSettledKn(input);
+    const { kn: settledKn, tooFar } = yield* searchSettled(input);
     show({ ...zones, settledKn });
     const main = yield* zone('ctl_mainsheet');
     show({ ...zones, ctl_mainsheet: main });
     const jib = yield* zone('ctl_jib_sheet');
     show({ ...zones, ctl_jib_sheet: jib });
     const possibleKn = main || jib ? yield* searchPossibleKn(input, main, jib) : null;
-    show({ ...zones, possibleKn });
+    const sailed =
+      possibleKn !== null && possibleKn > 0 && !tooFar
+        ? { twaDeg: wrap180(input.windDirDeg - input.headingDeg), share: settledKn / possibleKn }
+        : null;
+    show({ ...zones, possibleKn, sailed });
   }
 
   return {
