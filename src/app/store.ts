@@ -155,6 +155,7 @@ import {
   startWait,
   stepTrip,
   tripOff,
+  withLog,
   type TripCommand,
   type TripState,
 } from './trip';
@@ -1002,7 +1003,9 @@ function reduceTrip(state: AppState, command: TripCommand): AppState {
     return startWait(off, (s, utcMs) => reduceAction(s, { type: 'setClock', utcMs }));
   }
   const set = reduceGoal(state, { id: part.goal });
-  return set === state ? state : { ...set, trip: { ...trip, phase: 'sail', quietS: 0 } };
+  return set === state
+    ? state
+    : { ...set, trip: { ...withLog(trip, set), phase: 'sail', quietS: 0 } };
 }
 
 function reduceAction(state: AppState, action: Action): AppState {

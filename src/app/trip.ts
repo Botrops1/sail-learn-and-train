@@ -1,5 +1,6 @@
 import { goalAllowed } from './goal';
 import type { AppState } from './store';
+import { endLog, newPartLog, slippedLog, stepLog, type PartLog } from './tripLog';
 import { nextLocalTime, QUICK, settleFrom, tripPart, type TripDef } from '../model/trips';
 
 /**
@@ -22,6 +23,8 @@ export interface TripState {
   fast: boolean;
   /** Seconds there has been nothing to do. */
   quietS: number;
+  /** What happened in this part; before the next one, in the part that is over (M150). */
+  log: PartLog | null;
 }
 
 export type TripCommand = 'go' | 'stop' | { quick: boolean };
@@ -43,6 +46,7 @@ export function tripFor(s: AppState, partId: string | null): TripState | null {
     quick: true,
     fast: false,
     quietS: 0,
+    log: under ? newPartLog(partId as string, s) : null,
   };
 }
 
@@ -85,31 +89,52 @@ export function startWait(s: AppState, jump: (s: AppState, utcMs: number) => App
   // It holds: an alarm that still rings is about before.
   const quiet = { ...s, anchor: { ...s.anchor, alarm: false } };
   const later = jump(quiet, settleFrom(s.clock.utcMs, untilMs));
-  return { ...withScale(later, QUICK.waitScale), trip: { ...trip, phase: 'wait', untilMs } };
+  return {
+    ...withScale(later, QUICK.waitScale),
+    trip: { ...withLog(trip, later), phase: 'wait', untilMs },
+  };
+}
+
+/** The trip with the notes of the part that starts now; a part that goes on keeps its own. */
+export function withLog(trip: TripState, s: AppState): TripState {
+  const id = trip.def.parts[trip.part]?.id ?? '';
+  return trip.log?.part === id ? trip : { ...trip, log: newPartLog(id, s) };
 }
 
 /** The part is done: the plan of the next one, or the end. */
-function nextPart(s: AppState): AppState {
+function nextPart(s: AppState, how: 'anchored' | 'held'): AppState {
   const slow = slowed(s);
   const trip = slow.trip as TripState;
   const part = trip.part + 1;
-  return { ...slow, trip: { ...trip, part, phase: part < trip.def.parts.length ? 'plan' : 'end' } };
+  const log = trip.log && endLog(trip.log, s, how);
+  return {
+    ...slow,
+    trip: { ...trip, log, part, phase: part < trip.def.parts.length ? 'plan' : 'end' },
+  };
 }
 
 /** After each step of the app (PHASE_DAYOUT_SPEC 4.2). */
 export function stepTrip(prev: AppState, s: AppState): AppState {
-  const { trip, goal } = s;
-  if (!trip) return s;
+  const { trip } = s;
+  if (!trip?.log || trip.phase === 'plan' || trip.phase === 'end') return s;
+  const log = stepLog(trip.log, prev, s);
+  return stepPhase(prev, log === trip.log ? s : { ...s, trip: { ...trip, log } });
+}
+
+function stepPhase(prev: AppState, s: AppState): AppState {
+  const { goal } = s;
+  const trip = s.trip as TripState;
   if (trip.phase === 'wait') {
     // The anchor slips: time goes back to normal, and the captain speaks first.
     if (s.anchor.alarm || s.anchor.phase !== 'set') {
       const slow = slowed(s);
-      return { ...slow, trip: { ...(slow.trip as TripState), phase: 'plan' } };
+      const log = trip.log && slippedLog(trip.log, s);
+      return { ...slow, trip: { ...(slow.trip as TripState), log, phase: 'plan' } };
     }
-    return s.clock.utcMs >= trip.untilMs ? nextPart(s) : s;
+    return s.clock.utcMs >= trip.untilMs ? nextPart(s, 'held') : s;
   }
   if (trip.phase !== 'sail' || !goal) return s;
-  if (goal.done) return nextPart(s);
+  if (goal.done) return nextPart(s, 'anchored');
   const dt = s.rig.timeS - prev.rig.timeS;
   const { timeScale } = s.settings;
   if (!QUIET.has(goal.advice?.id ?? '') || !trip.quick) {

@@ -102,6 +102,13 @@ Desktop, stage 3: a day out from Trogir ([PHASE_DAYOUT_SPEC](PHASE_DAYOUT_SPEC.m
 - [ ] The night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=night — click the green button: it gets light, the boat has swung round with the wind from the land, and the card says good morning.
 - [ ] Without the fast time: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — after Leave the berth take the tick away in the small strip at the right: time stays at ×1.
 
+#### M150: What went well on the way
+
+- [ ] After lunch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=lunch — click the green button and wait a few seconds: under the plan the next card says "How it went", with a green tick for the anchor.
+- [ ] The tick: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=lunch — after the check above click Sail to and "Start with one part of the day": Lunch at anchor has a tick.
+- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — sail this part to its end (about fifteen minutes): the card tells how leaving the berth and anchoring went, and how many miles it was.
+- [ ] Something went wrong: open the link above again, click Leave the berth and drive into another yacht before you anchor: in the end the card has an orange arrow and a button to the exercise "Leaving the berth".
+
 ### Checklists: desktop, part 2
 
 New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.

@@ -83,6 +83,7 @@ import { createExerciseDemo } from '../ui/exerciseDemo';
 import { watchCourse } from './courseProgress';
 import { watchForExercises } from './exerciseReturn';
 import { watchMistakes } from './practiceMemory';
+import { watchTrips } from './tripMemory';
 import { createFindIt } from '../ui/findIt';
 import { createCourse } from '../ui/course';
 import { parseUrlState } from './urlState';
@@ -111,6 +112,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   watchForExercises(store);
   watchCourse(store);
   watchMistakes(store);
+  watchTrips(store);
 
   removeOldDeviceKeys();
   const layout = createLayout(host);
