@@ -267,8 +267,8 @@ The exercise opened last, on this device only (`sail-learn.lastExercise`), besid
 ### 11.1 The quiz
 
 - A card at the top of Your course starts it. The question card stands at the top right of the view, beside the boat: "Find it on the boat, 1 of 8", the name, and a hint to click it. Eight names, about a minute. Time stands still and runs on afterwards.
-- **A click on the boat answers.** Right: the card says what the part does. Wrong: it says what was clicked, gives the short explanation as a hint, and asks once more. After the second wrong click, or with **Show me**, the camera flies there and the rest fades. The sea and the sky are no answer; turning and zooming work as always.
-- Nothing else tells the name: the label beside the mouse (M141), the names in the 3D view, the close-up window and the part's card are away until the answer.
+- **A click on the boat answers.** Right: the card says what the part does. Wrong: it says what was clicked, gives the short explanation as a hint, and asks once more. After the second wrong click, or with **Show me**, the camera flies there and the rest fades. The sea, the land and the sky are no answer; turning and zooming work as always.
+- Nothing else tells the name: the label beside the mouse (M141), the names in the 3D view, the close-up window and the part's card are away during the quiz, and the lines in the panel light nothing on the boat.
 - The end: "6 of 8 at the first click", and the names to repeat.
 - Ends with × or Escape, and when an exercise, the map or the phone layout opens. A running exercise is left when the quiz starts.
 - Desktop, a tablet held sideways and the unfolded foldable, as the page of the course.
@@ -277,6 +277,7 @@ The exercise opened last, on this device only (`sail-learn.lastExercise`), besid
 
 - The yacht and the dinghy have a list each, most needed first. Only names with an entry in the dictionary and a part that can be clicked (tested).
 - One name can have several right parts: any winch is a winch; the blocks of the mainsheet count as the mainsheet.
+- A part that is not drawn now is not asked for (a mainsail rolled into the mast).
 - **Which eight:** those missed last time, then those never asked, then those asked longest ago; mixed. A name counts as found only at the first click.
 
 ### 11.3 Worth repeating (`src/app/practiceMemory.ts`)

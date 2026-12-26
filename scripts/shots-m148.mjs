@@ -44,20 +44,21 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
   await tid('course-find-go').click();
   await page.waitForTimeout(500);
 
-  /** The first place on the view where a click finds each part. */
-  const places = await page.evaluate(() => {
-    const canvas = document.querySelector('.scene-canvas');
-    const box = canvas.getBoundingClientRect();
-    const found = {};
-    for (let y = 8; y < box.height; y += 12) {
-      for (let x = 300; x < box.width - 480; x += 12) {
-        if (document.elementFromPoint(x + box.left, y + box.top) !== canvas) continue;
-        const partId = window.__sailDebug.partAt(x, y);
-        if (partId) found[partId] ??= { x: x + box.left, y: y + box.top };
+  /** The first place on the view where a click finds each part, as the camera stands now. */
+  const look = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector('.scene-canvas');
+      const box = canvas.getBoundingClientRect();
+      const found = {};
+      for (let y = 8; y < box.height; y += 12) {
+        for (let x = 300; x < box.width - 480; x += 12) {
+          if (document.elementFromPoint(x + box.left, y + box.top) !== canvas) continue;
+          const partId = window.__sailDebug.partAt(x, y);
+          if (partId) found[partId] ??= { x: x + box.left, y: y + box.top };
+        }
       }
-    }
-    return found;
-  });
+      return found;
+    });
   const asked = async () => {
     const name = await tid('find-name').innerText();
     return NAMES.find(({ id }) => TEXTS[id].name === name);
@@ -66,9 +67,24 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
   const missed = [];
   for (let i = 0; i < 8; i += 1) {
     const ask = await asked();
+    const places = await look();
     const right = [ask.id, ...(ask.also ?? [])].find((id) => places[id]);
-    const wrong = Object.keys(places).find((id) => id !== ask.id && !ask.also?.includes(id));
+    const wrong = Object.keys(places).find(
+      (id) => id !== ask.id && !ask.also?.includes(id) && !id.startsWith('env_'),
+    );
     if (i === 0) {
+      // A row of the panel lights its rope (M141), but not now; and the sea is no answer.
+      await page.locator('[data-rope-line="rope_mainsheet"]').first().hover();
+      await page.waitForTimeout(200);
+      const lit = await page.evaluate(() => window.__sailDebug.pointedRopes());
+      const sea = places.env_water;
+      await page.mouse.click(sea.x, sea.y);
+      const unanswered = await tid('find-line').innerText();
+      check(
+        'a row of the panel lights nothing, and a click on the sea is no answer',
+        lit.length === 0 && unanswered.startsWith('Click it on the boat'),
+        JSON.stringify({ lit, unanswered }),
+      );
       const at = places[wrong];
       await page.mouse.move(at.x, at.y);
       await page.waitForTimeout(600);
@@ -87,6 +103,7 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
         JSON.stringify({ told, line }),
       );
     }
+    if (i === 0) await page.waitForTimeout(600);
     // The last one is shown, and so is one that lies hidden from this side.
     const shows = i === 7 || !right;
     if (shows) await tid('find-show').click();
@@ -100,7 +117,8 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
       if (!light) seen.push('no light');
     }
     await tid('find-next').click();
-    await page.waitForTimeout(shows ? 2500 : 100);
+    // The camera flies back; and two quick clicks close together are a double click.
+    await page.waitForTimeout(shows ? 2500 : 600);
   }
   const end = await tid('find-it').innerText();
   check(
@@ -134,6 +152,33 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
     '"Try it again" starts that exercise',
     run?.id === 'tacking' && run.status === 'running',
     JSON.stringify({ id: run?.id, status: run?.status }),
+  );
+  await context.close();
+  await rolledCheck({ openPage, viewports, check });
+}
+
+/** The mainsail rolled into the mast: the quiz does not ask for it. */
+async function rolledCheck({ openPage, viewports, check }) {
+  const { context, page } = await openPage(
+    viewports.find((v) => v.name === DESKTOP),
+    'm148 rolled in',
+    `${SAILING}&mf=0&jf=0`,
+    { testClock: true },
+  );
+  await page.waitForTimeout(500);
+  await page.getByTestId('menu-exercises').click();
+  await page.getByTestId('list-course').click();
+  await page.getByTestId('course-find-go').click();
+  const names = [];
+  for (let i = 0; i < 8; i += 1) {
+    names.push(await page.getByTestId('find-name').innerText());
+    await page.getByTestId('find-show').click();
+    await page.getByTestId('find-next').click();
+  }
+  check(
+    'a sail that is rolled into the mast is not asked for',
+    new Set(names).size === 8 && !names.includes('Mainsail'),
+    names.join(', '),
   );
   await context.close();
 }

@@ -6,6 +6,7 @@ import { el } from './dom';
 import { part, t } from './i18n';
 import type { LayoutShell } from './layout';
 import { endSpotlight, requestSpotlight } from './spotlight';
+import { quietPointing } from './pointing';
 import { setText } from './stepper';
 import { takeTaps } from './viewTap';
 
@@ -37,6 +38,7 @@ export function createFindIt(
   store: Store,
   layout: LayoutShell,
   begin: () => void,
+  isDrawn: (partId: string) => boolean,
 ): FindIt {
   let round: Round | null = null;
   const count = el('span', { 'data-testid': 'find-count' });
@@ -109,12 +111,13 @@ export function createFindIt(
 
   function answer(partId: string | null): void {
     const ask = round?.asks[round.index];
-    // A click on the sea or the sky is no answer, and after one the boat can be looked at in peace.
-    if (!round || !ask || round.over || partId === null) return;
+    // A click on the sea, the land or the sky is no answer, and after one the boat can be looked at
+    // in peace.
+    if (!round || !ask || round.over || partId === null || partId.startsWith('env_')) return;
     if (isRight(ask, partId)) {
       say(t('find.right', { short: shortOf(ask.id) }), 'right');
-      store.dispatch({ type: 'select', partId });
       settle(ask, round.wrong === 0);
+      store.dispatch({ type: 'select', partId });
       return;
     }
     round.wrong += 1;
@@ -135,7 +138,11 @@ export function createFindIt(
 
   function newRound(stopped: boolean): void {
     round = {
-      asks: roundOf(findables(boatId), readNames()),
+      // A mainsail rolled into the mast cannot be clicked.
+      asks: roundOf(
+        findables(boatId).filter(({ id, show: lit }) => isDrawn(lit ?? id)),
+        readNames(),
+      ),
       index: 0,
       wrong: 0,
       over: false,
@@ -154,6 +161,7 @@ export function createFindIt(
     store.dispatch({ type: 'select', partId: null });
     card.hidden = true;
     view.removeAttribute('data-find');
+    quietPointing(false);
     if (stopped && store.getState().paused) store.dispatch({ type: 'setPaused', paused: false });
   }
 
@@ -181,7 +189,12 @@ export function createFindIt(
   });
   // Another page of the app (an exercise, the map, a phone's window) ends it.
   store.subscribe((state) => {
-    if (round && (state.exercise !== null || state.camera.preset === 'map')) stop();
+    if (!round) return;
+    if (state.exercise !== null || state.camera.preset === 'map') stop();
+    // A name in the panel selects its rope, which would light up on the boat and tell.
+    else if (!round.over && state.selection !== null) {
+      store.dispatch({ type: 'select', partId: null });
+    }
   });
   layout.onChange(() => {
     if (layout.viewport().mode !== 'console') stop();
@@ -199,6 +212,7 @@ export function createFindIt(
       const stopped = !store.getState().paused;
       if (stopped) store.dispatch({ type: 'setPaused', paused: true });
       view.setAttribute('data-find', '');
+      quietPointing(true);
       card.hidden = false;
       takeTaps(answer);
       newRound(stopped);

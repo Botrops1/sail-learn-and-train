@@ -97,7 +97,7 @@ Desktop, stage 2: practise until it sticks ([PHASE_PRACTISE_SPEC](PHASE_PRACTISE
 
 - [ ] The quiz: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — click Exercises, then "Your course", then Start the quiz. A card asks for a part by its name: click it on the boat. A wrong click says what that was, and you may try once more; "Show me" flies to the part. You can turn and zoom the boat as always.
 - [ ] The end: answer or show all eight. The card says how many you found at the first click and which names to repeat. Close it with × or Escape, open Your course again: the card there names them too.
-- [ ] Worth repeating: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — press Start and turn into the wind with the arrow keys until she stops there, then click Start again and do the same once more. Now open Your course: "Worth repeating" says "Tacking: stopping head to wind, 2 times" with a button that starts it.
+- [ ] Worth repeating: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — press Start and turn into the wind with the arrow keys until she stops there; a card says what went wrong. Click Back to the start and do the same once more. Now open Your course: "Worth repeating" says "Tacking: stopping head to wind, 2 times" with a button that starts it.
 
 ### Checklists: desktop, part 2
 

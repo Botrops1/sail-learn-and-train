@@ -111,6 +111,8 @@ export interface SceneView {
   render(now: number): void;
   /** M143: the small second picture, or none; called every frame before `render`. */
   showCloseUp(request: CloseUpRequest | null): void;
+  /** M148: whether this part is on the boat now; a mainsail rolled into the mast is not. */
+  isDrawn(partId: string): boolean;
   /** The arrows of "Why?" (M142); null: none. The camera goes to where they are seen best, and back. */
   showPushes(pushes: Pushes | null): void;
   /** M146: the last try as a see-through boat (`app/ghost.ts`), or none. */
@@ -489,14 +491,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
           return picker.hitCentres(rect.width, rect.height);
         },
         /** M105: true when a mesh of the boat with this part id is visible together with all its parents. */
-        partVisible: (partId: string) => {
-          let seen = false;
-          boatModel.root.traverse((object) => {
-            if (seen || object.userData.partId !== partId) return;
-            seen = visibleUpTree(object);
-          });
-          return seen;
-        },
+        partVisible: (partId: string) => partDrawn(partId),
         /** M131: his head on the canvas, for the bubble's tail. */
         captainPoint: () => captainPoint(),
         /** M111: the captain's last placement and whether he was hidden; null before the first frame. */
@@ -928,6 +923,14 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     spot = null;
   }
 
+  function partDrawn(partId: string): boolean {
+    let drawn = false;
+    boatModel.root.traverse((object) => {
+      drawn ||= object.userData.partId === partId && visibleUpTree(object);
+    });
+    return drawn;
+  }
+
   function visibleUpTree(object: THREE.Object3D): boolean {
     for (let o: THREE.Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
     return true;
@@ -1185,6 +1188,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     showCloseUp(request) {
       closeUpNow = request;
     },
+    isDrawn: partDrawn,
     render(now) {
       const state = store.getState();
       syncSwap();

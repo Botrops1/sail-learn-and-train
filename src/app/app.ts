@@ -543,7 +543,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, zones.now, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
-  const findIt = scene ? createFindIt(layout.view, store, layout, menu.close) : null;
+  const findIt = scene ? createFindIt(layout.view, store, layout, menu.close, scene.isDrawn) : null;
   const course = createCourse(store, layout, findIt?.start ?? null);
   welcome = createWelcome(
     store,

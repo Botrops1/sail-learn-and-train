@@ -14,7 +14,7 @@ import { createStore } from '../src/app/store';
 import { parseUrlState } from '../src/app/urlState';
 import type { ExerciseLogEntry } from '../src/model/exercises';
 import { FIND_IT_COUNT, findables, isRight, roundOf, toRepeat } from '../src/model/findIt';
-import { learnEntry, NOT_DRAWN, PICTURE_ONLY } from '../src/model/glossary';
+import { glossaryText, NOT_DRAWN, partOnBoat, PICTURE_ONLY } from '../src/model/glossary';
 
 // M148 (PHASE_PRACTISE_SPEC section 11): the quiz's names, and what is remembered.
 const YACHT = findables('hanse508');
@@ -31,10 +31,11 @@ describe('M148: the names of the quiz', () => {
         const lit = show ?? id;
         expect(NOT_DRAWN.has(lit) || PICTURE_ONLY.has(lit), lit).toBe(false);
         expect(show === undefined || also.includes(show), id).toBe(true);
+        expect(partOnBoat(id, boat), id).toBe(true);
+        for (const one of [id, ...also]) {
+          expect(glossaryText(one, 'en'), one).toBeDefined();
+        }
       }
-    }
-    for (const { id, also = [] } of YACHT) {
-      for (const one of [id, ...also]) expect(learnEntry(one, 'en'), one).toBeDefined();
     }
   });
 
@@ -43,6 +44,10 @@ describe('M148: the names of the quiz', () => {
     const vang = YACHT.find(({ id }) => id === 'rope_vang');
     expect(winch && isRight(winch, 'winch_primary_starboard')).toBe(true);
     expect(vang && isRight(vang, 'rope_topping_lift')).toBe(false);
+    for (const boat of ['hanse508', 'dinghy']) {
+      const sheet = findables(boat).find(({ id }) => id === 'rope_mainsheet');
+      expect(sheet && isRight(sheet, 'fit_mainsheet_boom_blocks'), boat).toBe(true);
+    }
   });
 
   it('asks eight, each once, and the most needed ones first', () => {

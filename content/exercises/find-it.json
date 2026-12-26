@@ -39,7 +39,7 @@
     { "id": "sail_main" },
     { "id": "part_mast" },
     { "id": "part_boom" },
-    { "id": "rope_mainsheet" },
+    { "id": "rope_mainsheet", "also": ["fit_mainsheet_boom_blocks", "fit_ratchet_block"] },
     { "id": "rope_vang" },
     { "id": "part_tiller" },
     { "id": "part_rudder" },
