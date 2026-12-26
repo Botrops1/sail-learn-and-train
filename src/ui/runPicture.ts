@@ -1,6 +1,7 @@
 import type { RunColour, RunFinding, RunPicture, RunSample } from '../model/runPicture';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
+import { placeAt, svg, type Spot } from './overlay';
 
 /**
  * The picture of a finished run (PHASE_DESKTOP2_SPEC 13): the way she sailed from above, coloured by
@@ -20,15 +21,6 @@ const BADGE_APART = 34;
 
 const COLOURS = ['good', 'some', 'much', 'none'] as const satisfies readonly RunColour[];
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-function svg(tag: string, attributes: Record<string, string | number>): SVGElement {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
-  return node;
-}
-
-type Spot = readonly [x: number, y: number];
-
 /** North up, the whole track in the middle of its room. */
 function project(samples: readonly RunSample[]): (sample: RunSample) => Spot {
   const range = (values: number[]) => {
@@ -45,12 +37,8 @@ function project(samples: readonly RunSample[]): (sample: RunSample) => Spot {
   ];
 }
 
-/** Words or a number on the picture, at a spot of the drawing. */
-function place(node: HTMLElement, [x, y]: Spot): HTMLElement {
-  node.style.left = `${(100 * x) / WIDTH}%`;
-  node.style.top = `${(100 * y) / HEIGHT}%`;
-  return node;
-}
+const place = (node: HTMLElement, spot: Spot): HTMLElement =>
+  placeAt(node, spot, { width: WIDTH, height: HEIGHT });
 
 function drawing({ samples, parts, findings, wind }: RunPicture): HTMLElement {
   const at = project(samples);

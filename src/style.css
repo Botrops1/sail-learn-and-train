@@ -6137,6 +6137,133 @@ html[data-layout='console'] .console-drawer:has(.run-picture) {
   content: '▾';
 }
 
+/* The speed picture in the Sails drawer (M165, PHASE_DESKTOP2_SPEC 14): not on the upright phone. */
+html:not([data-layout='console']) .speed-picture {
+  display: none;
+}
+
+.speed-picture {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.speed-picture h4,
+.speed-picture .hint {
+  margin: 4px 0;
+}
+
+.speed-picture[data-working='true'] {
+  /* As high as the drawer can be, so that the summary's button can bring it to the top. */
+  min-height: 60vh;
+}
+
+.speed-map {
+  position: relative;
+  max-width: 420px;
+  margin: 8px auto 0;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.speed-map > svg {
+  display: block;
+  width: 100%;
+}
+
+.speed-map path,
+.speed-map circle {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.speed-map .ring {
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+
+.speed-map .no-go {
+  fill: rgb(198 47 38 / 0.12);
+}
+
+.speed-map .sailed {
+  fill: #7cc0ea;
+  stroke: #7cc0ea;
+}
+
+.speed-map .can {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.speed-map .wind {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.speed-map .now {
+  fill: #f59a1b;
+  stroke: #10222e;
+  stroke-width: 2.5;
+}
+
+.speed-words > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+  /* Words on the lines and the blue stay readable. */
+  text-shadow:
+    0 0 3px var(--surface),
+    0 0 3px var(--surface),
+    0 0 3px var(--surface);
+}
+
+.speed-words > .wind-kn {
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.speed-words > .corner.left {
+  transform: translateY(-50%);
+}
+
+.speed-words > .corner.right {
+  transform: translate(-100%, -50%);
+}
+
+.speed-words > .no-go-words {
+  color: #a3231b;
+}
+
+.speed-words > .ring-kn,
+.speed-words > .not-yet {
+  color: var(--muted);
+}
+
+.speed-words > .now-kn {
+  font-weight: 700;
+}
+
+.speed-swatch {
+  width: 22px;
+  height: 12px;
+  border-radius: 3px;
+  background: #7cc0ea;
+}
+
+.speed-swatch.can {
+  height: 3px;
+  background: var(--text);
+}
+
+.speed-facts {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
 /* The debrief (M68, PHASE10_SPEC 8.4). */
 .exercise-debrief {
   margin-top: 12px;

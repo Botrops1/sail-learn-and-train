@@ -1612,6 +1612,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | picture.fix.pull.main | With the mainsheet pulled in | Mit dichter geholter Großschot |
 | picture.fix.pull.jib | With the jib sheet pulled in | Mit dichter geholter Fockschot |
 | picture.fix.pull.both | With both sheets pulled in | Mit dichter geholten Schoten |
+| speedPicture.title | Speed picture | Fahrtbild |
+| speedPicture.intro | How fast she can sail in every direction. The further from the middle, the faster. | Wie schnell die Yacht in jede Richtung segeln kann. Je weiter von der Mitte, desto schneller. |
+| speedPicture.can | what she can do | was sie schafft |
+| speedPicture.you | what you have sailed | was Sie gesegelt sind |
+| speedPicture.noGo | no sailing here | hier kann man nicht segeln |
+| speedPicture.right | wind from the right | Wind von rechts |
+| speedPicture.left | wind from the left | Wind von links |
+| speedPicture.notYet | not sailed yet | noch nicht gesegelt |
+| speedPicture.now | now {kn} kn | jetzt {kn} kn |
+| speedPicture.fastest | {course} she is fastest: {kn} knots. | {course} ist sie am schnellsten: {kn} Knoten. |
+| speedPicture.slowest | {course} she is slowest: {kn} knots. | {course} ist sie am langsamsten: {kn} Knoten. |
+| speedPicture.never | Straight into the wind she never sails. | Genau gegen den Wind segelt sie nie. |
+| speedPicture.tooFar | Where the line breaks off she heels too far with this much sail. | Wo die Linie abbricht, neigt sie sich mit so viel Segel zu stark. |
+| speedPicture.polar | Sailors call this a polar diagram. | Segler nennen das ein Polardiagramm. |
+| speedPicture.working | Working out how fast she can go… | Es wird ausgerechnet, wie schnell sie sein kann … |
 | exercise.demo.doIt | Now do it myself | Jetzt selbst machen |
 | exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | An dieser Station ist für diesen Schritt nichts zu tun. Der Punkt zeigt, wohin. |
 | exercise.bar.clutchOpen | Open: the line can run | Offen: die Leine kann laufen |
