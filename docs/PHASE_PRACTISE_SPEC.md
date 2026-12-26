@@ -293,5 +293,5 @@ The names (`sail-learn.names`) and the mistakes (`sail-learn.mistakes`), on this
 ### 11.5 Tests and done when
 
 - Unit (`tests/findIt.test.ts`): every name has its entry and its part; right and wrong; which eight come; what is worth repeating, cleared and counted once; junk in the storage.
-- Browser (group m85): a whole round with the mouse; nothing tells the name; Escape; both cards on the page; a mainsail rolled in is not asked for. A part of the full set may now take 1300 s instead of 1250, so that it still fits 20 jobs.
+- Browser (group m85): a whole round with the mouse; nothing tells the name; Escape; both cards on the page; a mainsail rolled in is not asked for.
 - Done when the checklist in WORKFLOW passes.
