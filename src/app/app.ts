@@ -37,6 +37,7 @@ import { createLayout } from '../ui/layout';
 import { createMapView, type MapView } from '../ui/mapView';
 import { createMiniMap, type MiniMap } from '../ui/miniMap';
 import { createModeChip } from '../ui/modeChip';
+import { createSpeedPictureView } from '../ui/speedPicture';
 import { createPanel, type Panel } from '../ui/panel';
 import { createKeyHelp } from '../ui/keyHelp';
 import { createKeyboard } from '../ui/keyboard';
@@ -74,6 +75,7 @@ import { createSmoothPushes, pushesNow } from './pushes';
 import { roseShown } from './windRose';
 import { createRewind } from './rewind';
 import { createRunRecorder } from './runRecorder';
+import { createSpeedPicture } from './speedPicture';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
@@ -163,6 +165,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const zones = createTrimZones();
   // M164: the run as it is sailed, for the picture in its summary.
   const recorder = createRunRecorder();
+  // M165: how fast she can sail on every course, and what the learner has reached of it.
+  const speeds = createSpeedPicture();
+  recorder.onSailed(speeds.add);
+  const speedPicture = createSpeedPictureView(speeds);
   // M142: what pushes her, drawn at the boat; the dinghy has no keel to draw.
   const why = createWhyPicture(layout.view);
   const smoothPushes = createSmoothPushes();
@@ -276,7 +282,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     { mode: modeCard, settings: settingsCard },
     reopenId === 'settings' || reopenId === 'place' ? reopenId : null,
     { console: consoleView, menu },
-    recorder,
+    { recorder, speedPicture: speedPicture.root },
     // The map is built further down; without the 3D view there is none and the tap does nothing.
     () => {
       if (!late.map) return;
@@ -615,6 +621,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       main: sheetWord(sailed, zones.now(), 'main'),
       jib: sheetWord(sailed, zones.now(), 'jib'),
     });
+    const speedsShown = onConsole && late.menu?.openId() === 'sails';
+    speeds.frame(store.getState(), zones.now(), speedsShown);
+    if (speedsShown) speedPicture.update(store.getState());
     // A moment that is only looked at is not sailed.
     if (!rewind.browsing()) {
       recorder.frame(store.getState());

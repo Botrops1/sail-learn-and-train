@@ -99,7 +99,8 @@ export function createPanel(
   /** What opens again after a reload: Settings (a new language) or Location (a new area). */
   reopen: 'settings' | 'place' | null,
   consoleParts: { console: ConsoleView; menu: ConsoleMenu },
-  recorder: RunRecorder,
+  /** M164, M165: the finished run's picture, and the speed picture in the Sails section. */
+  pictures: { recorder: RunRecorder; speedPicture: HTMLElement },
   /** Sail to, Choose on the map: opens the map and starts picking (M130). */
   onPickOnMap: () => void,
 ): Panel {
@@ -129,14 +130,14 @@ export function createPanel(
         { showSection },
         () => layoutKindOf(layout.viewport()),
         sheet,
-        recorder,
+        pictures.recorder,
       ),
       explain: true,
     },
     ropes: { content: createRopesTab(store, openLearnEntry, showSection), explain: true },
     dinghy: { content: createDinghyPanel(store), explain: true },
     helm: { content: [createHelmStation(store)], explain: true },
-    sails: { content: [createSailsPanel(store)], explain: true },
+    sails: { content: [createSailsPanel(store), pictures.speedPicture], explain: true },
     autopilot: { content: createSteeringPanel(store), explain: false },
     engine: { content: [createEnginePanel(store), createThrusterPanel(store)], explain: true },
     conditions: { content: createWindPanel(store), explain: true },

@@ -21,6 +21,7 @@ Every exercise uses the same format (ROADMAP Phase 10): **what you see → what 
 - First sail: make her go with the mainsheet, steer to a buoy, stop beside it (M161, built).
 - Every exercise under sail once more by yourself, in a mirror and in another wind (M163, built).
 - The summary of an exercise under sail shows the way she sailed and what cost most speed (M164, built).
+- The speed picture (polar diagram) fills with every finished exercise under sail (M165, built).
 - Trim through the points of sail: close-hauled → reach → run, sheets eased progressively (PT-22).
 - Tacking (self-tacking jib: just the wheel) and the no-go zone (PT-21).
 - Controlled gybe (main sheet hauled in first) vs. accidental gybe (PT-05, PT-24). The reference boat carries no preventer (owner, 2026-10-10).
