@@ -1,5 +1,5 @@
 {
-  "$comment": "Goals offered in the list (PHASE_GOAL_SPEC 3.2). Metres east and north of the area's origin. kind: point = arrive; anchor = drop the anchor there; buoy = pick up a mooring buoy; berth = our berth in the marina `place`, whose position comes from the marina itself (its 0, 0 here is not used). place: the place whose rules apply there. exits: the way out of a marina, in order. entries: the way in from open water, as far as it is the same for every berth (PHASE_GOAL_B_SPEC 3).",
+  "$comment": "Goals offered in the list (PHASE_GOAL_SPEC 3.2). Metres east and north of the area's origin. kind: point = arrive; anchor = drop the anchor there; buoy = pick up a mooring buoy; berth = our berth in the marina `place`, whose position comes from the marina itself (its 0, 0 here is not used). place: the place whose rules apply there. exits: the way out of a marina, in order; empty: the way into our berth the other way round. entries: the way in from open water, as far as it is the same for every berth (PHASE_GOAL_B_SPEC 3).",
   "adriatic": {
     "goals": [
       { "id": "sea", "kind": "point", "eastM": 300, "northM": 1100 },
@@ -8,7 +8,7 @@
       { "id": "bay-buoy", "kind": "buoy", "eastM": -1450, "northM": 0, "place": "bay" },
       { "id": "berth", "kind": "berth", "eastM": 0, "northM": 0, "place": "marina" }
     ],
-    "exits": { "marina": [[-300, 1380]] },
+    "exits": { "marina": [] },
     "entries": { "marina": [[-300, 1465]] }
   },
   "trogir": {

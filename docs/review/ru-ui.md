@@ -645,8 +645,6 @@
 | captain.arrived.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
 | captain.noWay | I see no way there. | Я не вижу туда пути. |
 | captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Вода туда не доходит, или там слишком узко. Выберите другую цель. |
-| captain.leaveMarina | Motor out of the marina first, to the west. | Сначала выйдите из марины под двигателем, на запад. |
-| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Оттуда я смогу показать путь. Носовое и кормовое подруливающие разворачивают яхту на месте. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | На винт намотался конец. Сначала освободите винт (Швартовное снаряжение). |
 | captain.clearPropeller.why | The engine cannot run with a line round the propeller. | С концом на винте двигатель работать не может. |
 | captain.engineOn | Start the engine. | Запустите двигатель. |
@@ -716,7 +714,8 @@
 | captain.neutral | Lever to the middle. | Поставьте рукоятку в среднее положение. |
 | captain.neutral.why | We are held now. | Теперь яхта закреплена. |
 | captain.neutral.why.still | She stands still. | Яхта остановилась. |
-| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или выберите другую цель. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или встаньте на якорь в бухте. |
+| captain.offer | Sail to · {goal} | Идти к цели · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Верните время на ×1 вверху экрана. |
 | captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Отсюда важна каждая секунда: толчки я называю в секундах. |

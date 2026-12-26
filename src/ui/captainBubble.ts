@@ -28,6 +28,8 @@ const TEXT_MS = 2500;
 const MEASURE_MS = 300;
 /** The head moves this far before the bubble is placed anew, CSS px. */
 const HEAD_MOVED_PX = 6;
+/** The other goal's button stands this far inside the bubble, CSS px. */
+const OFFER_IN_PX = 12;
 /** Time constant of its move to a new place, seconds. */
 const MOVE_TAU_S = 0.12;
 
@@ -130,7 +132,21 @@ export function createCaptainBubble(
   );
   // A copy of the instruction for screen readers, who hear each new one once.
   const live = el('span', { class: 'visually-hidden', 'aria-live': 'polite' });
-  view.append(bubble, live);
+  // Where he will not help on, another goal with one tap: it stands on the bubble's lower edge.
+  const offer = el('button', {
+    type: 'button',
+    class: 'captain-offer',
+    'data-testid': 'captain-offer',
+    hidden: '',
+  });
+  offer.addEventListener('click', () => {
+    const id = store.getState().goal?.advice?.params.goal;
+    if (typeof id !== 'string') return;
+    // The button goes away with the click: the keyboard stays with the captain.
+    bubble.focus();
+    store.dispatch({ type: 'setGoal', target: { id } });
+  });
+  view.append(bubble, offer, live);
 
   let folded = false;
   /** In the smallest size: the reason stands in the instruction's place. */
@@ -192,18 +208,34 @@ export function createCaptainBubble(
         : edge('.view-bottom', 'top')) ?? origin.height;
     const bottom = floor - 8;
     const blocked = measureBoxes(view, BUBBLE_BLOCKING);
-    const own = [text.textContent, why.textContent, folded, whyInstead, goalLine.offsetHeight];
+    const own = [
+      text.textContent,
+      why.textContent,
+      folded,
+      whyInstead,
+      goalLine.offsetHeight,
+      offer.hidden,
+    ];
     const key = JSON.stringify([top, bottom, blocked, own, origin.width]);
     room = { key, top, bottom, blocked };
   };
 
+  /** The other goal's button as wide as the bubble, which leaves room for its one or two lines. */
+  const fitOffer = () => {
+    if (offer.hidden) return;
+    offer.style.width = `${bubble.offsetWidth - 2 * OFFER_IN_PX}px`;
+    bubble.style.setProperty('--offer-height', `${offer.offsetHeight}px`);
+  };
+
   const measureSize = (size: BubbleSize) => {
     bubble.dataset.size = size;
+    fitOffer();
     return { width: bubble.offsetWidth, height: bubble.offsetHeight };
   };
 
   const hide = () => {
     bubble.hidden = true;
+    offer.hidden = true;
     live.textContent = '';
     shown = null;
     at = null;
@@ -235,6 +267,16 @@ export function createCaptainBubble(
       goal.target.northM - state.boat.northM,
     );
     setText(goalLine, `${goalName(goal.target)} · ${goalDistance(metres)}`);
+    // With the words it belongs to, which stay a moment longer than the advice.
+    const other = shown?.id === advice.id ? advice.params.goal : undefined;
+    offer.hidden = typeof other !== 'string';
+    if (typeof other === 'string') {
+      setText(offer, t('captain.offer', { goal: goalName({ id: other }) }));
+    }
+    if (bubble.hasAttribute('data-offer') === offer.hidden) {
+      bubble.toggleAttribute('data-offer', !offer.hidden);
+      measuredAt = -Infinity;
+    }
   };
 
   return {
@@ -274,6 +316,7 @@ export function createCaptainBubble(
         });
         place = steady;
         bubble.dataset.size = steady.size;
+        fitOffer();
         syncExpanded();
         headAt = head;
         placedKey = room.key;
@@ -286,6 +329,10 @@ export function createCaptainBubble(
       at = { x: from.x + (place.x - from.x) * k, y: from.y + (place.y - from.y) * k };
       const transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
       if (bubble.style.transform !== transform) bubble.style.transform = transform;
+      if (!offer.hidden) {
+        const down = at.y + bubble.offsetHeight - offer.offsetHeight - OFFER_IN_PX;
+        offer.style.transform = `translate(${Math.round(at.x) + OFFER_IN_PX}px, ${Math.round(down)}px)`;
+      }
     },
   };
 }

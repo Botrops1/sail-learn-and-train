@@ -3,10 +3,18 @@ import { mpsToKn, wrap180, wrap360 } from '../model/angles';
 import { boat } from '../model/boat';
 import type { ControlId, Controls } from '../model/controls';
 import { boatPoint } from '../model/exercises';
-import { bearing, clearWay, distance, goPoint, waterOk, type Point } from '../model/route';
+import {
+  areaExits,
+  bearing,
+  clearWay,
+  distance,
+  goPoint,
+  waterOk,
+  type Point,
+} from '../model/route';
 import type { LineCode } from '../model/mooringLines';
 import { depthAt } from '../model/seabed';
-import { berthDraft } from './berthAdvice';
+import { berthDraft, turnRound } from './berthAdvice';
 import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
 import type { AppState } from './store';
 
@@ -19,7 +27,6 @@ export const ADVICE_IDS = [
   'arrived',
   'noWay',
   'castOff',
-  'leaveMarina',
   'clearPropeller',
   'engineOn',
   'letGoLazy',
@@ -259,7 +266,6 @@ export function turnOnSpot(s: AppState, steer: number): Draft {
 
 /** Out of the marina under engine, point by point (PHASE_GOAL_SPEC 8.4). */
 function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
-  if (exit.length === 1) return { id: 'leaveMarina', act: {}, params: {} };
   if (s.lines.fouled) return CLEAR_PROPELLER;
   if (!s.engine.running) return engineOn('marina');
   for (const [code, id] of LET_GO) {
@@ -269,6 +275,10 @@ function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
   const steer = bearing(at(s), exit[g.memo.exit] as Point);
   const e = wrap180(steer - s.boat.headingDeg);
   const { speedMps } = s.boat;
+  // Between the made-up yachts there is no room to move on while she turns.
+  const round =
+    exit !== areaExits()[s.harbour.place] && g.memo.exit > 0 ? turnRound(s, g, e, 35) : null;
+  if (round) return round;
   if (g.memo.exit > 0 && Math.abs(e) > (g.memo.last === 'turnOnSpot' ? 8 : 35)) {
     return turnOnSpot(s, steer);
   }

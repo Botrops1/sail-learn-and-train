@@ -4,6 +4,7 @@ import { adviseCaptain, type Advice } from '../src/app/captainAdvice';
 import { nextGear, nextPush } from '../src/app/harbourGuide';
 import { reduce, type AppState } from '../src/app/store';
 import { parseUrlState } from '../src/app/urlState';
+import { berthOf, berthView, type Berth } from '../src/model/berth';
 import { boat } from '../src/model/boat';
 import { clearWay } from '../src/model/route';
 import { adviceText } from '../src/ui/captainBubble';
@@ -27,6 +28,39 @@ describe('into the berth of the made-up marina by the captain’s advice', () =>
     expect(r.order.slice(0, 2)).toEqual(['fendersOut', 'motorIn']);
     expect(r.ids.sternToBerth).toBeGreaterThanOrEqual(1);
     expect(r.ids.outAgain ?? 0).toBeLessThanOrEqual(1);
+  });
+
+  // PHASE_GOAL_B_SPEC 6.4: up to the limit from every direction; a third of them bump gently at most.
+  it.each([0, 45, 90, 135, 180, -135, -90, -45])('at the limit, wind from %i°', (wd) => {
+    const { maxWindKn } = boat.captain.berth;
+    const link = `${IN_FAIRWAY}&wd=${wd}&ws=${maxWindKn}`;
+    const r = sailToGoal(link, 'berth', { maxS: 600, slow: true });
+    expectInBerth(r, 'marina');
+    expect(r.ids.outAgain ?? 0).toBeLessThanOrEqual(2);
+  });
+
+  it.each([90, 180])('at the limit of the tight marina, wind from %i°', (wd) => {
+    const { maxWindTightKn } = boat.captain.berth;
+    const link = `${IN_FAIRWAY}&ml=tight&wd=${wd}&ws=${maxWindTightKn}`;
+    expectInBerth(sailToGoal(link, 'berth', { maxS: 600, slow: true }), 'marina');
+  });
+
+  it('too much wind for the berth: from inside the marina he brings her out and to the bay', () => {
+    const { ws, start } = { ws: boat.captain.berth.maxWindKn + 1, start: IN_FAIRWAY };
+    const r = sailToGoal(`${start}&wd=90&ws=${ws}`, 'bay-anchor', { maxS: 2400, slow: true });
+    expect(r.done).toBe(true);
+    expect(r.state.contact.reports.filter((c) => c.severity !== 'fender')).toEqual([]);
+  });
+
+  it('PT-91 in a side wind she stops to windward of the berth', () => {
+    const b = berthOf('marina', parseUrlState('?pl=marina').harbour) as Berth;
+    const stopAt = (wd: number) => {
+      const r = sailToGoal(`${IN_FAIRWAY}&wd=${wd}&ws=10`, 'berth', { maxS: 600, slow: true });
+      return berthView(b, (r.firstAt.sternToBerth as AppState).boat).middleM;
+    };
+    // The bow points out of the berth, to the south: a wind from the east comes from port.
+    expect(stopAt(90)).toBeGreaterThan(2);
+    expect(stopAt(-90)).toBeLessThan(-2);
   });
 
   it.each([
@@ -117,12 +151,35 @@ describe('the rules of the berth, one by one', () => {
   it('too much wind: he says so, and that is all', () => {
     const at = (ws: number) => say({ link: `pe=-150&pn=1468&hdg=90&bs=1&ws=${ws}` });
     // In the tight marina the limit is lower.
-    const tight = say({ link: 'pe=-150&pn=1468&hdg=90&bs=1&ws=7&ml=tight' });
-    expect(tight).toMatchObject({ id: 'berthWind', params: { kn: 5 } });
+    const tight = say({ link: 'pe=-150&pn=1468&hdg=90&bs=1&ws=10&ml=tight' });
+    expect(tight).toMatchObject({
+      id: 'berthWind',
+      params: { kn: boat.captain.berth.maxWindTightKn },
+    });
     // Also when she waits in front of the berth already.
     expect(say({ link: `${AT_SPOT}&ws=20`, memo: { stage: 'turn' } }).id).toBe('berthWind');
-    expect(at(12)).toMatchObject({ id: 'berthWind', params: { kn: boat.captain.berth.maxWindKn } });
+    // In front of it with the stern to it already: he does not begin. Between the yachts he goes on.
+    const round = (pn: number) =>
+      say({ link: `pe=2.8&pn=${pn}&hdg=180&bs=0&wd=90&ws=20`, memo: { stage: 'back' } }).id;
+    expect(round(1468)).toBe('berthWind');
+    expect(round(1484)).toBe('backIn');
+    // One knot over the limit: the bay instead, with one tap.
+    const kn = boat.captain.berth.maxWindKn;
+    expect(at(kn + 1)).toMatchObject({ id: 'berthWind', params: { kn, goal: 'bay-anchor' } });
     expect(at(boat.captain.berth.maxWindKn).id).toBe('motorIn');
+  });
+
+  it('at rest far beside the berth: she motors up to it, not turn and way in by turns', () => {
+    let s = parseUrlState(
+      '?pl=marina&eng=1&fd=1&mf=0&jf=0&bs=0&wd=90&ws=6&pe=18&pn=1466&hdg=90&go=berth',
+    );
+    const stages: string[] = [];
+    for (let i = 0; i < 100; i += 1) {
+      s = reduce(s, { type: 'step', dt: 0.1 });
+      const stage = s.goal?.memo.stage as string;
+      if (stage !== stages[stages.length - 1]) stages.push(stage);
+    }
+    expect(stages.length).toBeLessThanOrEqual(2);
   });
 
   it('no fenders out: those first', () => {
@@ -174,7 +231,7 @@ describe('the rules of the berth, one by one', () => {
       });
     expect(at(1475)).toMatchObject({ id: 'backIn', act: { lever: -25 } });
     expect(at(1475).act.stern).toBeUndefined();
-    expect(at(1486, { speedMps: -0.5 }).act.lever).toBe(25);
+    expect(at(1486, { speedMps: -0.6 }).act.lever).toBe(25);
     // First the lever, then the push.
     expect(at(1475, { headingDeg: 186 }).act.stern).toBeUndefined();
     const push = at(1475, { headingDeg: 186 }, -25);

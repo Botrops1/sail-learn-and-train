@@ -1,4 +1,5 @@
 import { wrap180, wrap360 } from '../model/angles';
+import { berthOf } from '../model/berth';
 import { boat, isDinghy } from '../model/boat';
 import {
   areaExits,
@@ -136,8 +137,15 @@ export function goalAllowed(s: Pick<AppState, 'exercise' | 'appMode'>): boolean 
 
 const findWay = (from: Point, to: Point): Point[] => around(from, to) ?? [];
 
-/** The way out of the marina she is in, point by point; none in any other place. */
-export const exitOf = (s: AppState): Point[] | undefined => areaExits()[s.harbour.place];
+/**
+ * The way out of the marina she is in, point by point; none in any other place. The made-up marina has
+ * several layouts: there it is the way into our berth the other way round.
+ */
+export function exitOf(s: AppState): Point[] | undefined {
+  const exit = areaExits()[s.harbour.place];
+  if (exit?.length !== 0) return exit;
+  return [...(berthOf(s.harbour.place, s.harbour)?.way ?? [])].reverse();
+}
 
 const nowCalm = (before: boolean, twsKn: number): boolean => {
   const { belowKn, aboveKn } = boat.captain.calm;
@@ -347,9 +355,7 @@ function stepExit(s: AppState, g: GoalState): GoalState {
     Math.abs(wrap180(bearing(next, here) - bearing(before, next))) < 90;
   const passed = beyond || (next !== undefined && distance(here, next) < EXIT_PASSED_M);
   const index = g.memo.exit + (passed ? 1 : 0);
-  const out =
-    index >= exit.length ||
-    (exit.length === 1 && waterOk(here[0], here[1], boat.captain.tightClearM));
+  const out = index >= exit.length;
   if (out) return replan(s, { ...g, memo: { ...g.memo, exit: index, out } });
   if (!passed) return g;
   return { ...g, leg: g.legs.length > 0 ? index : 0, memo: { ...g.memo, exit: index } };

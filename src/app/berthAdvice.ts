@@ -92,6 +92,13 @@ const maxWindKn = (b: Berth): number => {
 const tooWindy = (s: AppState, g: GoalState, b: Berth): boolean =>
   Math.min(g.twsKn, s.controls.ctl_wind_speed) > maxWindKn(b);
 
+/** The nearest goal where she can lie at anchor instead, or null. */
+function nearestBay(s: AppState): string | null {
+  const bays = areaGoals().filter((goal) => goal.kind === 'anchor');
+  const far = (goal: GoalTarget) => distance(at(s), [goal.eastM, goal.northM]);
+  return bays.sort((a, b) => far(a) - far(b))[0]?.id ?? null;
+}
+
 /** Whether she lies between the yachts of the row, crooked: no room to turn there. */
 function crookedInRow(s: AppState, b: Berth): boolean {
   const C = boat.captain.berth;
@@ -113,13 +120,49 @@ function firstStage(s: AppState, b: Berth): BerthStage {
   return 'in';
 }
 
+/** The wind across a boat that points to `headingDeg`, knots (+ = from starboard). */
+const crossKnOf = (wind: AppState['wind'], headingDeg: number): number =>
+  Math.sin(wrap180(wind.dirDeg - headingDeg) * DEG) * wind.twsKn;
+
 /**
  * How far she must go sideways to lie in front of the berth, metres (+ = to starboard), a little to
  * windward of it: on the way back the wind sets her down.
  */
 function besideM(s: AppState, b: Berth): number {
-  const side = Math.sin(wrap180(s.wind.dirDeg - b.headingDeg) * DEG) * s.wind.twsKn;
-  return berthView(b, s.boat).middleM + side * boat.captain.berth.upwindMPerKn;
+  const C = boat.captain.berth;
+  const drift = C.driftMpsPerKn * crossKnOf(s.wind, b.headingDeg);
+  return berthView(b, s.boat).middleM + drift * C.upwindS;
+}
+
+/** How far to windward of the berth's middle he brings her stern, metres (+ = to starboard). */
+function leeM(crossKn: number): number {
+  const C = boat.captain.berth;
+  return Math.min(C.leeMaxM, C.driftMpsPerKn * Math.abs(crossKn) * C.linesS) * signOf(crossKn);
+}
+
+/** How far beside the berth she may start back: on the way she steers this much sideways, less against the wind. */
+function besideOkM(s: AppState, b: Berth): number {
+  const C = boat.captain.berth;
+  const cross = crossKnOf(s.wind, b.headingDeg);
+  const upwind = besideM(s, b) * cross > 0 ? C.driftMpsPerKn * Math.abs(cross) : 0;
+  return C.besideOkM + Math.max(0, C.backAsideMps - upwind) * C.backS;
+}
+
+/**
+ * Where she stops to turn: to windward of the spot in front of the berth, by what the wind sets her
+ * while she turns and starts back. Across the open water there is little room for that.
+ */
+function stopSpot(s: AppState, b: Berth): Point {
+  const C = boat.captain.berth;
+  const m = C.driftMpsPerKn * crossKnOf(s.wind, b.headingDeg) * (C.turnS + C.upwindS);
+  const ahead = Math.cos(wrap180(s.wind.dirDeg - b.headingDeg) * DEG) * s.wind.twsKn;
+  const wanted = C.driftMpsPerKn * ahead * C.turnS;
+  const out = Math.max(-C.outMaxM, Math.min(C.outMaxM, wanted));
+  const h = b.headingDeg * DEG;
+  return [
+    b.spot[0] + m * Math.cos(h) + out * Math.sin(h),
+    b.spot[1] - m * Math.sin(h) + out * Math.cos(h),
+  ];
 }
 
 /**
@@ -134,6 +177,13 @@ function acrossM(s: AppState, b: Berth): number {
   return -Math.sin(v.turnDeg * DEG) * off;
 }
 
+/** How far her stern is off the berth's middle, or off the place to windward he aims at, metres. */
+function missedM(s: AppState, b: Berth): number {
+  const { asideM } = berthView(b, s.boat);
+  const lee = leeM(crossKnOf(s.wind, b.headingDeg));
+  return Math.min(Math.abs(asideM), Math.abs(asideM + lee));
+}
+
 /** The stage after this one, or the same. */
 function nextStage(s: AppState, g: GoalState, b: Berth, stage: BerthStage): BerthStage {
   const C = boat.captain.berth;
@@ -143,17 +193,26 @@ function nextStage(s: AppState, g: GoalState, b: Berth, stage: BerthStage): Bert
       if (sailsOut(s)) return 'in';
       if (crookedInRow(s, b)) return 'out';
       if (g.memo.wayIn < b.way.length - 1) return 'in';
-      const past = Math.abs(wrap180(bearing(at(s), b.spot) - s.boat.headingDeg)) > 90;
+      const stop = stopSpot(s, b);
+      const leftM = distance(at(s), stop);
+      const past = Math.abs(wrap180(bearing(at(s), stop) - s.boat.headingDeg)) > 90;
       // She glides on: the lever goes back this far before the spot.
       const speed = Math.max(0, s.boat.speedMps);
       const stopM = speed * C.stopReactS + (speed * speed) / (2 * C.stopMps2);
-      return v.spotM < stopM || (past && v.spotM < C.lostM / 2) ? 'turn' : 'in';
+      // At rest too far beside the berth she motors on: `turn` would send her back here at once.
+      const aside = Math.abs(besideM(s, b)) > C.farAsideM - 1 && speed < C.lostMps;
+      return !aside && (leftM < stopM || (past && leftM < C.lostM / 2)) ? 'turn' : 'in';
     }
     case 'turn':
       // Stopped too early, or drifted away: a little further. While she moves, he only stops her.
       if ((v.spotM > C.lostM || sailsOut(s)) && Math.abs(s.boat.speedMps) < C.lostMps) return 'in';
       if (crookedInRow(s, b)) return 'out';
-      return Math.abs(v.turnDeg) < C.turnedDeg && atRest(s) && Math.abs(besideM(s, b)) < C.besideOkM
+      // Set far past the berth: she motors back up along the row, no push brings her that far.
+      if (Math.abs(besideM(s, b)) > C.farAsideM && Math.abs(s.boat.speedMps) < C.lostMps)
+        return 'in';
+      return Math.abs(v.turnDeg) < C.turnedDeg &&
+        atRest(s) &&
+        Math.abs(besideM(s, b)) < besideOkM(s, b)
         ? 'back'
         : 'turn';
     case 'back':
@@ -164,7 +223,8 @@ function nextStage(s: AppState, g: GoalState, b: Berth, stage: BerthStage): Bert
       if (v.spotM > C.lostM && v.gapM > C.spotM) return 'in';
       if (
         v.gapM < C.outsideM &&
-        (Math.abs(v.asideM) > C.missM || Math.abs(v.turnDeg) > C.missDeg)
+        (missedM(s, b) > (v.gapM < C.nearGapM ? C.missNearM : C.missM) ||
+          Math.abs(v.turnDeg) > C.missDeg)
       ) {
         return 'out';
       }
@@ -172,6 +232,8 @@ function nextStage(s: AppState, g: GoalState, b: Berth, stage: BerthStage): Bert
     case 'out':
       return v.outM > C.outsideM - boat.hull.transomX ? 'turn' : 'out';
     case 'lines':
+      // The wind has set her aside before a line was on: no pushing about there, once more.
+      if (!tied(s) && Math.abs(v.asideM) > C.roundAgainM) return 'out';
       return !tied(s) && v.gapM > C.stopGapM + C.stopKeepM ? 'back' : 'lines';
   }
 }
@@ -306,15 +368,20 @@ function sidewaysPush(
   const asked = pushAsked(g, 'sideways');
   if (asked && offM * asked.dir > 0) return pushOf('sideways', asked.dir, asked.seconds);
   if (Math.abs(offM) < fromM || !atRest(s)) return NO_PUSH;
-  const seconds = Math.max(
-    2,
-    Math.min(C.maxSidewaysS, Math.round(Math.abs(offM) / C.sidewaysMPerS)),
+  // Against the wind a push first has to stop her drift.
+  const against = Math.max(
+    0,
+    C.driftMpsPerKn * crossKnOf(s.wind, s.boat.headingDeg) * signOf(offM),
   );
+  const metres = Math.abs(offM) / (C.sidewaysMPerS - against);
+  const seconds = Math.max(2, Math.min(C.maxSidewaysS, Math.round(metres)));
   return pushOf('sideways', offM > 0 ? 1 : -1, seconds);
 }
-const atRest = ({ boat: b }: AppState): boolean => {
+/** She moves no more than the wind sets her: in a side wind she never lies quite still. */
+const atRest = ({ boat: b, wind }: AppState): boolean => {
   const C = boat.captain.berth;
-  return Math.abs(b.swayMps) < C.swayOkMps && Math.abs(b.yawRateDegS) < C.turnedDegS;
+  const drift = -C.driftMpsPerKn * crossKnOf(wind, b.headingDeg);
+  return Math.abs(b.swayMps - drift) < C.swayOkMps && Math.abs(b.yawRateDegS) < C.turnedDegS;
 };
 
 /** Counts the seconds of the push asked for, and the pause after it (`dt` seconds on). */
@@ -352,6 +419,21 @@ function stopHere(v: number, why: 'turn' | 'berth' | 'quay'): Draft {
   };
 }
 
+/** Pointing more than `fromDeg` off in the narrow water: she stops, and turns without moving on. */
+export function turnRound(s: AppState, g: GoalState, e: number, fromDeg: number): Draft | null {
+  const { last } = g.memo;
+  const v = s.boat.speedMps;
+  const begun = last === 'stop' && Math.abs(e) > fromDeg / 2;
+  if (Math.abs(e) <= (last === 'turnRound' ? 10 : begun ? 0 : fromDeg)) return null;
+  if (Math.abs(v) > (last === 'stop' ? 0.12 : 0.3)) return stopHere(v, 'turn');
+  if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
+  return {
+    id: 'turnRound',
+    act: { lever: 0, rudder: 0, bow: signOf(e), stern: signOf(-e) },
+    params: { side: e >= 0 ? 'starboard' : 'port' },
+  };
+}
+
 const FENDERS_OUT: Draft = { id: 'fendersOut', act: { fenders: true }, params: {} };
 
 /** The next short push that turns her stern to the berth, or the wait after one. */
@@ -383,34 +465,36 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
   if (near && !s.goal?.done && s.settings.timeScale > 1) {
     return { id: 'normalTime', act: { normalTime: true }, params: {} };
   }
-  if ((stage === 'in' || stage === 'turn') && tooWindy(s, g, b)) {
-    return { id: 'berthWind', act: { lever: 0 }, params: { kn: maxWindKn(b) } };
+  // Once she is between the yachts he brings her in all the same.
+  const outside =
+    stage === 'in' || stage === 'turn' || (stage === 'back' && view.gapM > C.outsideM);
+  if (outside && tooWindy(s, g, b)) {
+    const bay = nearestBay(s);
+    return {
+      id: 'berthWind',
+      act: { lever: 0 },
+      params: { kn: maxWindKn(b), ...(bay ? { goal: bay } : {}) },
+    };
   }
   if (stage !== 'in' && narrow && !tied(s) && !s.harbour.fendersOut) return FENDERS_OUT;
 
   if (stage === 'in') {
-    const next = b.way[wayIn] as Point;
+    const lastLeg = wayIn === b.way.length - 1;
+    const next = lastLeg ? stopSpot(s, b) : (b.way[wayIn] as Point);
     const steer = bearing(at(s), next);
     const e = wrap180(steer - s.boat.headingDeg);
     const first = underEngine(s, g, steer, 'park');
     if (first) return first;
     if (narrow && !s.harbour.fendersOut) return FENDERS_OUT;
-    // Pointing the wrong way in the narrow water: she stops, and turns without moving on.
-    const round = last === 'turnRound' || (last === 'stop' && Math.abs(e) > C.roundDeg / 2);
-    if (wayIn > 0 && Math.abs(e) > (last === 'turnRound' ? 10 : round ? 0 : C.roundDeg)) {
-      if (Math.abs(v) > (last === 'stop' ? 0.12 : 0.3)) return stopHere(v, 'turn');
-      if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
-      return {
-        id: 'turnRound',
-        act: { lever: 0, rudder: 0, bow: signOf(e), stern: signOf(-e) },
-        params: { side: e >= 0 ? 'starboard' : 'port' },
-      };
-    }
+    const round = wayIn > 0 ? turnRound(s, g, e, C.roundDeg) : null;
+    if (round) return round;
     if (wayIn > 0 && Math.abs(e) > (last === 'turnOnSpot' ? 8 : 35)) return turnOnSpot(s, steer);
     // Far off she motors; from `glideM` before the spot she glides, and he only keeps her moving.
-    const glide = wayIn === b.way.length - 1 && view.spotM < C.glideM;
+    const glide = lastLeg && distance(at(s), next) < C.glideM;
     const slow = v < ((g.advice?.params.how === 'ahead' ? C.glideMps[1] : C.glideMps[0]) as number);
-    const lever = !glide ? C.leverInPct : slow ? C.slowLeverPct : 0;
+    // With the wind behind her she runs faster than that lever drives her: then it goes to the middle.
+    const fast = narrow && v > (g.advice?.params.how === 'coast' ? C.inOnMps : C.inOffMps);
+    const lever = !glide ? (fast ? 0 : C.leverInPct) : slow ? C.slowLeverPct : 0;
     return {
       id: 'motorIn',
       act: { steer, lever },
@@ -421,10 +505,15 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
   if (!s.engine.running && !(stage === 'lines' && held)) return engineOn('park');
 
   if (stage === 'turn') {
-    if (Math.abs(v) > (last === 'stop' || last === null ? 0.12 : 0.35)) return stopHere(v, 'berth');
-    if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
     const beside = Math.abs(view.turnDeg) < C.sidewaysDeg + (pushAsked(g, 'sideways') ? 15 : 0);
-    const push = sidewaysPush(s, g, beside ? besideM(s, b) : acrossM(s, b));
+    // Straight already, she must not glide on across the open water.
+    const glides = beside ? C.straightMps : C.turnMps;
+    if (Math.abs(v) > (last === 'stop' || last === null ? 0.12 : glides))
+      return stopHere(v, 'berth');
+    if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
+    const push = beside
+      ? sidewaysPush(s, g, besideM(s, b), besideOkM(s, b))
+      : sidewaysPush(s, g, acrossM(s, b));
     if (push !== NO_PUSH) {
       const params = { ...push.params, why: 'berth' };
       return { id: 'sideways', act: { lever: 0, rudder: 0, ...push.act }, params };
@@ -441,14 +530,20 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
   }
   if (stage === 'back') {
     // She goes where her stern points: it points at the berth, and straight once she is in it.
-    const aim = Math.atan2(view.asideM, Math.max(C.aimM, view.gapM)) / DEG;
+    // A little to windward of the middle: until the lines hold her she drifts back.
+    const cross = crossKnOf(s.wind, b.headingDeg);
+    const aim = Math.atan2(view.asideM + leeM(cross), Math.max(C.aimM, view.gapM)) / DEG;
     const off = view.turnDeg - Math.max(-C.aimDeg, Math.min(C.aimDeg, aim * C.aimGain));
     const wanted = -speedAt(C.speedBack, view.gapM);
     const next = leverFor(g, v, wanted, C.backLeverPct, 0.1);
     // One thing at a time: a push only once the lever is where he asked, and then the lever stays.
     const set = Math.abs(s.engine.leverPct - next) < C.leverOkPct;
-    const asked = g.advice?.id === 'backIn' && pushAsked(g, 'stern') !== null;
-    const push = next > 0 || !(set || asked) ? NO_PUSH : turnPush(s, g, 'stern', off, C.backRate);
+    // Between the yachts the wind blows the bow aside: the bow thruster holds it.
+    const holdBow = view.gapM < C.holdBowM && Math.abs(cross) > C.holdBowKn;
+    const kind = holdBow ? 'bow' : 'stern';
+    const turn = holdBow ? view.turnDeg : off;
+    const asked = g.advice?.id === 'backIn' && pushAsked(g, kind) !== null;
+    const push = next > 0 || !(set || asked) ? NO_PUSH : turnPush(s, g, kind, turn, C.backRate);
     const lever = push !== NO_PUSH && asked ? (g.advice?.act.lever ?? next) : next;
     return {
       id: 'backIn',
@@ -464,27 +559,42 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
 
   // Tying up: she stands still, the stern lines first, then the lazy line to the bow.
   const { engine, lines } = s;
-  if (!tied(s) && Math.abs(v) > (last === 'stop' ? 0.05 : last === 'takePort' ? 0.3 : 0.12)) {
-    return stopHere(v, 'quay');
-  }
-  if (engine.leverPct !== 0) return LEVER_MIDDLE;
+  const cross = crossKnOf(s.wind, b.headingDeg);
+  const hard = Math.abs(cross) > C.holdBowKn;
   const inputs = linesInputs(s);
+  // In a hard side wind the first line goes over while the engine still brakes her.
+  const first = cross > 0 ? 'ss' : 'sp';
+  const braking = v > -C.takeMps && v < 0.05 && engine.leverPct > 0;
+  const atOnce = hard && !tied(s) && braking && canTake(first, inputs).ok;
+  const slowEnough = last === 'stop' ? 0.05 : last === 'takePort' ? 0.3 : 0.12;
+  if (!tied(s) && !atOnce && Math.abs(v) > slowEnough) return stopHere(v, 'quay');
+  // Too far out for the next stern line, and nothing to pull on: a little astern.
+  const on = hasLine(s, 'sp') ? 'sp' : hasLine(s, 'ss') ? 'ss' : null;
+  const want = on === null ? first : on === 'sp' ? 'ss' : 'sp';
+  const farOut = view.gapM > C.stopKeepM + 1 && Math.abs(view.asideM) < C.missM;
+  const stuck = farOut && !hasLine(s, want) && !(on && canTighten(on, inputs));
+  const still = v > -C.takeMps && Math.abs(view.turnDeg) < C.missDeg;
+  if (stuck && still && !canTake(want, inputs).ok && lines.crew === null) {
+    const params = { push: 0, how: 'astern', pct: C.slowLeverPct, m: Math.round(view.gapM) };
+    return { id: 'backIn', act: { lever: -C.slowLeverPct, rudder: 0 }, params };
+  }
+  if (engine.leverPct !== 0 && !atOnce) return LEVER_MIDDLE;
   const stern: [LineCode, AdviceId][] = [
     ['sp', 'takePort'],
     ['ss', 'takeStarboard'],
   ];
   // The side the wind comes from first: that line keeps her off the yacht to leeward.
-  const cross = Math.sin(wrap180(s.wind.dirDeg - b.headingDeg) * DEG) * s.wind.twsKn;
   const windy = Math.abs(cross) > C.crossKn;
   if (last === 'takeStarboard' || (last !== 'takePort' && windy && cross > 0)) stern.reverse();
   const free = stern.filter(([code]) => !hasLine(s, code));
   const reached = free.find(([code]) => canTake(code, inputs).ok) ?? free[0];
   if (reached) {
     const [code, id] = reached;
-    const other = code === 'sp' ? 'ss' : 'sp';
+    const held = code === 'sp' ? 'ss' : 'sp';
     const out = !canTake(code, inputs).ok;
     // The bow has swung away: straight again first, or the pushes sideways lead nowhere.
-    if (out && Math.abs(view.turnDeg) > (last === 'sternToBerth' ? C.turnedDeg : C.missDeg)) {
+    const crooked = last === 'sternToBerth' ? C.turnedDeg : C.missDeg;
+    if (out && Math.abs(view.turnDeg) > crooked) {
       return turnToBerth(s, g, view.turnDeg);
     }
     const push = out ? sidewaysPush(s, g, view.asideM, C.asideM[0]) : NO_PUSH;
@@ -493,11 +603,11 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
       return { id: 'sideways', act: { lever: 0, rudder: 0, ...push.act }, params };
     }
     // The one line that is on brings the stern to the quay, so that the other one can be reached.
-    if (out && canTighten(other, inputs)) {
-      const side = other === 'sp' ? 'port' : 'starboard';
+    if (out && canTighten(held, inputs)) {
+      const side = held === 'sp' ? 'port' : 'starboard';
       return {
         id: 'pullIn',
-        act: { lever: 0, tighten: other },
+        act: { lever: 0, tighten: held },
         params: { side, how: side, why: 'reach' },
       };
     }
@@ -507,11 +617,17 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
     }
     const windward = windy && cross > 0 === (code === 'ss');
     const why = free.length === 1 ? 'second' : windward ? 'wind' : 'first';
-    return { id, act: { lever: 0, take: code }, params: { why } };
+    return { id, act: { ...(atOnce ? {} : { lever: 0 }), take: code }, params: { why } };
   }
   if (lines.crew?.code === 'll') {
     // Nothing holds the bow yet: the bow thruster does.
     const off = Math.abs(view.turnDeg) > C.bowOffDeg ? view.turnDeg : 0;
+    // A hard side wind sets the whole boat aside: both thrusters hold her against it.
+    const side = hard && off === 0 ? sidewaysPush(s, g, view.asideM, C.walkAsideM) : NO_PUSH;
+    if (side !== NO_PUSH) {
+      const params = { ...side.params, why: 'lines' };
+      return { id: 'sideways', act: { lever: 0, rudder: 0, ...side.act }, params };
+    }
     const push = turnPush(s, g, 'bow', off, C.backRate);
     return { id: 'lazyWalk', act: { lever: 0, ...push.act }, params: push.params };
   }
