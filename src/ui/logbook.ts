@@ -61,6 +61,7 @@ export function createLogbook(store: Store, layout: LayoutShell): void {
     const chart = chartOf(book);
     const wind = windOf(trips[0] as TripDef, book.moments);
     const { day, month } = localParts(book.moments[0]?.utcMs ?? store.getState().clock.utcMs);
+    const miles = milesText(book);
     const list = book.moments.map((moment, i) => {
       const item = el('li', { 'data-ok': String(moment.ok) }, [
         el('span', { class: 'log-n' }, [String(i + 1)]),
@@ -68,7 +69,10 @@ export function createLogbook(store: Store, layout: LayoutShell): void {
         el('span', {}, [momentText(moment)]),
       ]);
       item.addEventListener('pointerenter', () => chart.point(i));
-      item.addEventListener('pointerleave', () => chart.point(null));
+      // A finger has no way to point without lifting: its number stays until the next tap.
+      item.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') chart.point(null);
+      });
       return item;
     });
     const page = el(
@@ -89,7 +93,7 @@ export function createLogbook(store: Store, layout: LayoutShell): void {
               el('h2', { id: 'logbook-title' }, [
                 t('logbook.title', { day, month: t(`clock.month.${month}` as StringKey) }),
               ]),
-              el('p', {}, [milesText(book)]),
+              ...(miles ? [el('p', {}, [miles])] : []),
             ]),
             back,
           ]),
@@ -153,7 +157,10 @@ export function createLogbook(store: Store, layout: LayoutShell): void {
 
   onLogbookAsked(() => {
     const trips = tripsHere();
-    const book = logbookOf(trips, readTrips());
+    // The part that just ended counts also where the browser keeps nothing.
+    const { trip } = store.getState();
+    const last = trip?.phase === 'end' && trip.log ? { [trip.log.part]: trip.log } : {};
+    const book = logbookOf(trips, { ...readTrips(), ...last });
     if (book) full.show(() => build(trips, book));
   });
 }
@@ -176,6 +183,8 @@ function chartOf(book: Logbook): {
   root.append(over);
   let badges: SVGElement[] = [];
   let frame = 0;
+  let pointed: number | null = null;
+  const mark = () => badges.forEach((badge, i) => badge.toggleAttribute('data-on', i === pointed));
 
   const draw = () => {
     cancelAnimationFrame(frame);
@@ -244,6 +253,7 @@ function chartOf(book: Logbook): {
       ),
       ...badges,
     );
+    mark();
     // The chart comes in tiles, a few in each frame.
     const paint = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -267,7 +277,10 @@ function chartOf(book: Logbook): {
   return {
     root,
     draw,
-    point: (index) => badges.forEach((badge, i) => badge.toggleAttribute('data-on', i === index)),
+    point: (index) => {
+      pointed = index;
+      mark();
+    },
   };
 }
 
@@ -347,7 +360,7 @@ function windOf(
     const reading = svg('g', { visibility: 'hidden' });
     reading.append(read, said);
     picture.append(reading);
-    picture.addEventListener('pointermove', (event) => {
+    const readOff = (event: Event) => {
       const px = Math.max(
         WIND.left,
         Math.min(right, (event as PointerEvent).clientX - picture.getBoundingClientRect().left),
@@ -362,8 +375,14 @@ function windOf(
         px < WIND.left + 70 ? 'start' : px > right - 70 ? 'end' : 'middle',
       );
       reading.setAttribute('visibility', 'visible');
+    };
+    picture.addEventListener('pointerdown', readOff);
+    picture.addEventListener('pointermove', readOff);
+    picture.addEventListener('pointerleave', (event) => {
+      if ((event as PointerEvent).pointerType === 'mouse') {
+        reading.setAttribute('visibility', 'hidden');
+      }
     });
-    picture.addEventListener('pointerleave', () => reading.setAttribute('visibility', 'hidden'));
     root.replaceChildren(picture);
   };
   return { root, draw };

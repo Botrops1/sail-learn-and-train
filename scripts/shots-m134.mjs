@@ -187,6 +187,17 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
       JSON.stringify(book),
     );
     check('the keyboard is on the page', book.focus === 'log-back', book.focus);
+    const told = await page.evaluate(() => {
+      const wind = document.querySelector('.log-wind svg');
+      wind.scrollIntoView();
+      const { left, width } = wind.getBoundingClientRect();
+      const finger = { pointerType: 'touch', clientX: left + width / 2 };
+      wind.dispatchEvent(new PointerEvent('pointerdown', finger));
+      wind.dispatchEvent(new PointerEvent('pointerleave', finger));
+      const words = wind.querySelector('.log-said');
+      return `${getComputedStyle(words).visibility} ${words.textContent}`;
+    });
+    check('a tap on the wind tells the time and the knots', /^visible .*kn$/.test(told), told);
     await page.screenshot({ path: path.join(outDir, `${prefix}live-m151-logbook.png`) });
     await page.keyboard.press('Escape');
     check('Escape closes it', (await page.getByTestId('logbook').count()) === 0);

@@ -18,6 +18,7 @@ const log = (part: string, moments: Moment[], track: TrackPoint[]): PartLog => (
   moments,
   track,
   lay: false,
+  leaves: false,
   tied: false,
   full: false,
   seenN: 0,
@@ -96,6 +97,6 @@ describe('the logbook of the day out (PHASE_DAYOUT_SPEC 6)', () => {
     const within = { west: -9000, east: 9000, south: -500, north: 9000 };
     expect(fitChart(track, size, 100, within, 30)).toMatchObject({ eastM: 2000, northM: 4300 });
     // An hour at one anchor does not fill the picture.
-    expect(fitChart([[5, 5]], size, 100).metresPerPx).toBeGreaterThanOrEqual(1);
+    expect(fitChart([[5, 5]], size, 100).metresPerPx).toBe(2);
   });
 });

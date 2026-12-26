@@ -140,6 +140,7 @@ Each has its time, place and wind, for the logbook (M151). A line that is counte
 - **Left, the chart**, north up, fitted to the track: white dashed under engine, solid under sails. Each moment of section 5 has a number; numbers at one spot stand beside each other; a moment worth doing again is orange. Pointing at a line of the list makes its number stand out. Where the chart ends, the picture slides away from its edge.
 - **Right, the day in words**: the date, the miles, the moments with number, time, words and ✓ or ↻ (the same words as on the card), then the wind of these hours as a curve, from the app's own summer day at the trip's strength, with the numbers on it; the pointer reads off time and knots. In a low window only this part scrolls, the buttons stay.
 - **What next**: *Worth doing again: …* (the exercise of the worst moment of all parts) and *Sail the way back*, until that is sailed.
+- After hours at one anchor alone (under 200 m) it names no miles. A finger reads the curve with a tap.
 - It shows the last time each part was sailed, so after a second day half of it can be from the first. Accepted: the links give every part its fixed date.
 
 ### 6.2 The way back

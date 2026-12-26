@@ -160,7 +160,10 @@ function keptLog(state: AppState, trip: TripState): PartLog | null {
 export const momentText = ({ kind, ok, kn, n, bad }: Moment): string =>
   t(`trip.log.${kind}.${ok ? 'ok' : 'again'}` as StringKey, { kn, n, bad });
 
-export function milesText({ allM, engineM }: { allM: number; engineM: number }): string {
+/** Null: she hardly moved. */
+export function milesText(length: { allM: number; engineM: number }): string | null {
+  const { allM, engineM } = length;
+  if (allM <= MILES_FROM_M) return null;
   const miles = (m: number) => (m / NM_M).toFixed(1);
   return t('trip.log.miles', { nm: miles(allM), engine: miles(engineM) });
 }
@@ -170,8 +173,8 @@ function partNotes(store: Store, { moments, track }: PartLog): HTMLElement[] {
   const lines = [...moments]
     .sort((a, b) => a.utcMs - b.utcMs)
     .map((moment) => el('li', { 'data-ok': String(moment.ok) }, [momentText(moment)]));
-  const length = trackLength(track);
-  if (length.allM > MILES_FROM_M) lines.push(el('li', {}, [milesText(length)]));
+  const miles = milesText(trackLength(track));
+  if (miles) lines.push(el('li', {}, [miles]));
   const worth = worthAgain(moments);
   const def = exerciseDef((worth && PRACTISE[worth.kind]) ?? '');
   const again: HTMLElement[] = [];

@@ -12769,6 +12769,7 @@ html:has(.map-canvas[data-picking]) .trip-entry,
 
 .log-wind svg {
   display: block;
+  touch-action: pan-y;
 }
 
 .log-wind text {

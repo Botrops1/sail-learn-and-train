@@ -136,6 +136,11 @@ describe('the moments of a part', () => {
     const s = day('home');
     const log = newPartLog('home', s);
     expect(said(endLog(log, s, 'moored'))).toEqual([['moored', true, 1, 0]]);
+    // A line on, off and on again is not leaving a berth.
+    const { lines } = day('leave').lines;
+    const on = (q: AppState): AppState => ({ ...q, lines: { ...q.lines, lines } });
+    expect(said(noted(s, on, linesOff, on))).toEqual([]);
+    expect(said(noted(s, on, alert('contact'), linesOff, on))).toEqual([['bump', false, 1, 1]]);
     const bumped = noted(s, alert('contact'));
     expect(said(bumped)).toEqual([['bump', false, 1, 1]]);
     expect(said(endLog(bumped, s, 'moored'))).toEqual([['moored', false, 1, 1]]);

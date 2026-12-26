@@ -44,6 +44,8 @@ export interface PartLog {
   track: readonly TrackPoint[];
   /** She still lies at the anchor of the part before. */
   lay: boolean;
+  /** The part began tied up in a marina: only then is letting the lines go leaving a berth. */
+  leaves: boolean;
   /** At the last look she was tied up in a marina; the mainsail has been all out. */
   tied: boolean;
   full: boolean;
@@ -87,6 +89,7 @@ export const newPartLog = (part: string, s: AppState): PartLog => ({
   moments: [],
   track: [pointOf(s)],
   lay: s.anchor.phase !== 'stowed',
+  leaves: marinaLines(s),
   tied: marinaLines(s),
   full: s.controls.ctl_main_furl >= SAIL.fullPct,
   seenN: s.alerts.written,
@@ -160,7 +163,7 @@ export function stepLog(log: PartLog, prev: AppState, s: AppState): PartLog {
     }
   }
   const tied = marinaLines(s);
-  if (log.tied && !tied && !moments.some((m) => m.kind === 'leave')) {
+  if (log.leaves && log.tied && !tied && !moments.some((m) => m.kind === 'leave')) {
     // Touched something with a line still on: that belongs to it.
     const bump = moments.find((m) => m.kind === 'bump');
     moments = [...moments.filter((m) => m !== bump), now(s, 'leave', !bump)];
