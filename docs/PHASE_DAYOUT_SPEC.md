@@ -134,7 +134,23 @@ Each has its time, place and wind, for the logbook (M151). A line that is counte
 
 **Independent review: required** (a second trip, a new page). PR title `M151: The logbook and the way back`.
 
-- A page over the whole window like Your course (`src/ui/course.ts`), opened from the last card and from *Sail to*: the chart with her track (dashed under engine, solid under sail), the moments as numbers on it and in a list, the wind of the day as a curve, and two buttons.
-- *Practise*: the exercise for the moment that went worst. *Sail the way back*: a second trip, from Nečujam at 07:30 in the morning calm under engine, into our berth before the maestral comes up. Tried with the simulated learner at 18, 20 and 22 kn: she is tied up at about 09:25.
-- Drawing: the desktop plan's board *A day out*.
-- Tests: the page's data from a finished log; the way back as in 4.7; browser: the page at three sizes.
+### 6.1 The page
+
+- A page over the whole console like Your course; both use `src/ui/fullPage.ts` (the time stands still, the keys belong to the page, Escape closes it, it closes when the window becomes a phone's). Opened by *Logbook* on the last card of a trip, and in *Sail to* once a part was sailed. Only in the waters of the trip, because only their chart is loaded.
+- **Left, the chart**, north up, fitted to the track: white dashed under engine, solid under sails. Each moment of section 5 has a number; numbers at one spot stand beside each other; a moment worth doing again is orange. Pointing at a line of the list makes its number stand out. Where the chart ends, the picture slides away from its edge.
+- **Right, the day in words**: the date, the miles, the moments with number, time, words and ✓ or ↻ (the same words as on the card), then the wind of these hours as a curve, from the app's own summer day at the trip's strength, with the numbers on it; the pointer reads off time and knots. In a low window only this part scrolls, the buttons stay.
+- **What next**: *Worth doing again: …* (the exercise of the worst moment of all parts) and *Sail the way back*, until that is sailed.
+- It shows the last time each part was sailed, so after a second day half of it can be from the first. Accepted: the links give every part its fixed date.
+
+### 6.2 The way back
+
+- A second trip in `trips.json` with one part: at anchor in Nečujam, 07:30, engine, anchor up, across in the calm, into our berth (M134). A trip of one part shows no "1 of 1" and no list of parts.
+- Its end is a new moment `moored`: tied up, with or without touching something on the way in. Practise: *Entering the berth stern-to* (`enter-berth`).
+- The simulated learner is tied up at 09:24 without a bump; the maestral comes up from 10:00.
+
+### 6.3 Tests
+
+- `tests/logbook.test.ts`: the order of the moments, miles, runs of the track, numbers beside each other, the fit of the chart. `tests/trip.test.ts`: the whole way back at 18 and 22 kn. `tests/tripLog.test.ts`: `moored`.
+- Browser (group `m130`): the page in a low window after lunch, Escape, the way back.
+
+**Done when** the checklist passes, the review is answered and CI is green.

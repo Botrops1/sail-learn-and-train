@@ -167,6 +167,35 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(300);
     const done = await page.getByTestId('trip-part-lunch').getAttribute('aria-label');
     check('the part that was sailed has a tick', done === 'Lunch at anchor, done', done);
+    // The logbook (M151): the page over the console, and back.
+    await page.getByTestId('open-logbook').click();
+    await page.realWaitForTimeout(1500);
+    const book = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="logbook"]');
+      const { bottom } = root.querySelector('.log-buttons').getBoundingClientRect();
+      return {
+        badges: root.querySelectorAll('.log-badge').length,
+        items: root.querySelectorAll('.log-list li').length,
+        dots: root.querySelectorAll('.log-dot').length,
+        buttons: bottom <= innerHeight && root.scrollWidth <= innerWidth,
+        focus: document.activeElement?.dataset.testid,
+      };
+    });
+    check(
+      'the logbook has the moment on the chart, in the list and on the wind, its buttons in view',
+      book.badges === 1 && book.items === 1 && book.dots === 1 && book.buttons,
+      JSON.stringify(book),
+    );
+    check('the keyboard is on the page', book.focus === 'log-back', book.focus);
+    await page.screenshot({ path: path.join(outDir, `${prefix}live-m151-logbook.png`) });
+    await page.keyboard.press('Escape');
+    check('Escape closes it', (await page.getByTestId('logbook').count()) === 0);
+    await page.getByTestId('open-logbook').click();
+    await page.getByTestId('log-way-back').click();
+    await page.waitForTimeout(800);
+    const back = await page.getByTestId('trip-card').innerText();
+    check('Sail the way back opens its plan', back.includes('Home to our berth'), back);
+    await page.getByTestId('menu-goal').click();
     await page.getByTestId('trip-day').click();
     await page.waitForTimeout(800);
     check(

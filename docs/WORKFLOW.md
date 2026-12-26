@@ -100,6 +100,13 @@ Desktop, stage 3: a day out from Trogir ([PHASE_DAYOUT_SPEC](PHASE_DAYOUT_SPEC.m
 - [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — sail this part to its end (about fifteen minutes): the card tells how leaving the berth and anchoring went, and how many miles it was.
 - [ ] Something went wrong: open the link above again, click Leave the berth and drive into another yacht before you anchor: in the end the card has an orange arrow and a button to the exercise "Leaving the berth".
 
+#### M151: The logbook and the way back
+
+- [ ] The logbook: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=lunch — click the green button, wait a few seconds, then click End the day, Sail to and Logbook: a page opens with the chart at the left and the day in words at the right. Escape brings you back.
+- [ ] A longer day: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — sail out of the marina to the anchor, then open the logbook the same way: the way under engine is a dashed line, and the numbers on the chart are those of the list. Move the mouse over the wind curve: it tells the time and the knots.
+- [ ] The way back: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=home — Anchor up, then follow the captain (about 25 minutes, less with fast time): you end tied up in our berth, and the last card has the button Logbook.
+- [ ] Your course looks and closes as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?panel=exercises — open Your course, close it with Escape.
+
 ### Checklists: desktop, part 2
 
 New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.

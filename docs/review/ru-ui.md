@@ -687,6 +687,21 @@
 | trip.day.night.go | Sleep until {until} | Спать до {until} |
 | trip.day.end.title | Good morning! | Доброе утро! |
 | trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Якорь держал всю ночь. Так и проходит день в море: под двигателем из марины, с морским бризом к острову и спокойная ночь в бухте. |
+| trip.log.moored.ok | Tied up in our berth without a bump. | Встали на своё место без касаний. |
+| trip.log.moored.again | Tied up in our berth, but touched something on the way in. | Встали на своё место, но по пути чего-то коснулись. |
+| logbook.open | Logbook | Судовой журнал |
+| logbook.title | Logbook, {day} {month} | Журнал, {day} {month} |
+| logbook.wind | The wind of these hours, in knots | Ветер в эти часы, в узлах |
+| logbook.engine | Engine | Двигатель |
+| logbook.sails | Sails | Паруса |
+| logbook.wayBack | Sail the way back | Отправиться обратно |
+| trip.back.name | The way back to Trogir | Обратный путь в Трогир |
+| trip.back.about | Anchor up at half past seven, across under engine in the morning calm, and into our berth. About 25 minutes. | В половине восьмого поднимаем якорь, идём под двигателем по утреннему штилю и встаём на своё место. Около 25 минут. |
+| trip.back.home.title | Home to our berth | Домой, на своё место |
+| trip.back.home.plan | In the early morning the sea is flat: the wind of the night is gone, and the maestral only comes around noon. We go across under engine and are in our berth before it blows. Give the wheel to the autopilot on the open water: then the time can run fast. | Ранним утром море гладкое: ночной ветер стих, а маэстрал приходит только около полудня. Мы идём под двигателем и встаём на своё место до него. На открытой воде отдайте штурвал автопилоту: тогда время может идти быстро. |
+| trip.back.home.go | Anchor up | Поднять якорь |
+| trip.back.end.title | Home again! | Снова дома! |
+| trip.back.end.plan | Tied up before the wind came. In the calm of the morning a berth is easiest: later the maestral pushes her sideways between the other boats. | Встали на место до прихода ветра. В утренний штиль швартоваться легче всего: позже маэстрал сносит яхту боком между другими лодками. |
 | captain.label | The captain says | Капитан говорит |
 | captain.side.port | port (left) | влево (на левый борт) |
 | captain.side.starboard | starboard (right) | вправо (на правый борт) |

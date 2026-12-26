@@ -1,6 +1,6 @@
 import { goalAllowed } from './goal';
 import type { AppState } from './store';
-import { endLog, newPartLog, slippedLog, stepLog, type PartLog } from './tripLog';
+import { endLog, newPartLog, slippedLog, stepLog, type PartEnd, type PartLog } from './tripLog';
 import { nextLocalTime, QUICK, settleFrom, tripPart, type TripDef } from '../model/trips';
 
 /**
@@ -102,7 +102,7 @@ export function withLog(trip: TripState, s: AppState): TripState {
 }
 
 /** The part is done: the plan of the next one, or the end. */
-function nextPart(s: AppState, how: 'anchored' | 'held'): AppState {
+function nextPart(s: AppState, how: PartEnd): AppState {
   const slow = slowed(s);
   const trip = slow.trip as TripState;
   const part = trip.part + 1;
@@ -134,7 +134,9 @@ function stepPhase(prev: AppState, s: AppState): AppState {
     return s.clock.utcMs >= trip.untilMs ? nextPart(s, 'held') : s;
   }
   if (trip.phase !== 'sail' || !goal) return s;
-  if (goal.done) return nextPart(s, 'anchored');
+  if (goal.done) {
+    return nextPart(s, goal.target.kind === 'berth' ? 'moored' : 'anchored');
+  }
   const dt = s.rig.timeS - prev.rig.timeS;
   const { timeScale } = s.settings;
   if (!QUIET.has(goal.advice?.id ?? '') || !trip.quick) {

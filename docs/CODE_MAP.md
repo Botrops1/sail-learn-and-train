@@ -45,6 +45,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `captainAdvice.ts` | What the captain says on the way to the goal, pure: `adviseCaptain` (one instruction as id, data and parameters, by rules in a fixed order, from the sails to parking), `sheetFor`, `reefFor`; `gateFor`, `parkView` (the approach against the wind). |
 | `trip.ts` | The day out, pure: which part she is in (`TripState`), the hours at anchor (`startWait`), the fast time while the captain asks for nothing, and what comes next after each step (`stepTrip`). |
 | `tripLog.ts` | What happened in a part of the day out, pure: the moments with whether each went well, her track with engine or sails, the miles, and the one thing to repeat. |
+| `logbook.ts` | The logbook's data, pure: the moments of all parts in order, the miles, the track in runs of engine and sails, where the numbers stand, and the chart's scale. |
 | `tripMemory.ts` | The notes of each part sailed to its end, kept on this device (`readTrips`, `watchTrips`). |
 | `goal.ts` | The goal, pure: `GoalState`, `newGoal`, `replan`, `stepGoal` (out of a marina, along `exitOf`, calm, next leg, off the plan, there, parking, watching the anchor), `tiedGoal`, `parkingPlace`, `goalAllowed`, `goalProblem`, and what the line and the texts read (`wayAhead`, `wayShown`, `turnsLeft`). |
 | `exerciseBar.ts` | The step bar's pure part: which control rows a step shows (`barRowsFor`), which row an action works (`barRowOf`), the gennaker rows, the dinghy's rows (sit, centreboard, capsize steps), Realistic-ropes rows and stations. |
@@ -281,6 +282,8 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
 | `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes, the button for another goal; and, pure, where it stands (above or beside him, or docked at the top). |
 | `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance`, `goalStatus`, and `createPlanner` (shows the planning text before the search). |
+| `fullPage.ts` | A page over the whole console (Your course, the logbook): stops the time, takes the keys, closes with Escape or when the window becomes a phone's. |
+| `logbook.ts` | The logbook page: the chart with the track and numbers, the day in words, the curve of the wind, and what to do next. |
 | `tripCard.ts` | The day out on screen: the card with the captain's plan before each part and how the last one went, and the strip on the way (`createTripCard`), and its buttons at the top of Sail to (`createTripEntry`). |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |
