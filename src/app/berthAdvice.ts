@@ -199,7 +199,9 @@ function nextStage(s: AppState, g: GoalState, b: Berth, stage: BerthStage): Bert
       // She glides on: the lever goes back this far before the spot.
       const speed = Math.max(0, s.boat.speedMps);
       const stopM = speed * C.stopReactS + (speed * speed) / (2 * C.stopMps2);
-      return leftM < stopM || (past && leftM < C.lostM / 2) ? 'turn' : 'in';
+      // At rest too far beside the berth she motors on: `turn` would send her back here at once.
+      const aside = Math.abs(besideM(s, b)) > C.farAsideM - 1 && speed < C.lostMps;
+      return !aside && (leftM < stopM || (past && leftM < C.lostM / 2)) ? 'turn' : 'in';
     }
     case 'turn':
       // Stopped too early, or drifted away: a little further. While she moves, he only stops her.
@@ -417,6 +419,21 @@ function stopHere(v: number, why: 'turn' | 'berth' | 'quay'): Draft {
   };
 }
 
+/** Pointing more than `fromDeg` off in the narrow water: she stops, and turns without moving on. */
+export function turnRound(s: AppState, g: GoalState, e: number, fromDeg: number): Draft | null {
+  const { last } = g.memo;
+  const v = s.boat.speedMps;
+  const begun = last === 'stop' && Math.abs(e) > fromDeg / 2;
+  if (Math.abs(e) <= (last === 'turnRound' ? 10 : begun ? 0 : fromDeg)) return null;
+  if (Math.abs(v) > (last === 'stop' ? 0.12 : 0.3)) return stopHere(v, 'turn');
+  if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
+  return {
+    id: 'turnRound',
+    act: { lever: 0, rudder: 0, bow: signOf(e), stern: signOf(-e) },
+    params: { side: e >= 0 ? 'starboard' : 'port' },
+  };
+}
+
 const FENDERS_OUT: Draft = { id: 'fendersOut', act: { fenders: true }, params: {} };
 
 /** The next short push that turns her stern to the berth, or the wait after one. */
@@ -448,7 +465,10 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
   if (near && !s.goal?.done && s.settings.timeScale > 1) {
     return { id: 'normalTime', act: { normalTime: true }, params: {} };
   }
-  if ((stage === 'in' || stage === 'turn') && tooWindy(s, g, b)) {
+  // Once she is between the yachts he brings her in all the same.
+  const outside =
+    stage === 'in' || stage === 'turn' || (stage === 'back' && view.gapM > C.outsideM);
+  if (outside && tooWindy(s, g, b)) {
     const bay = nearestBay(s);
     return {
       id: 'berthWind',
@@ -466,17 +486,8 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
     const first = underEngine(s, g, steer, 'park');
     if (first) return first;
     if (narrow && !s.harbour.fendersOut) return FENDERS_OUT;
-    // Pointing the wrong way in the narrow water: she stops, and turns without moving on.
-    const round = last === 'turnRound' || (last === 'stop' && Math.abs(e) > C.roundDeg / 2);
-    if (wayIn > 0 && Math.abs(e) > (last === 'turnRound' ? 10 : round ? 0 : C.roundDeg)) {
-      if (Math.abs(v) > (last === 'stop' ? 0.12 : 0.3)) return stopHere(v, 'turn');
-      if (s.engine.leverPct !== 0) return LEVER_MIDDLE;
-      return {
-        id: 'turnRound',
-        act: { lever: 0, rudder: 0, bow: signOf(e), stern: signOf(-e) },
-        params: { side: e >= 0 ? 'starboard' : 'port' },
-      };
-    }
+    const round = wayIn > 0 ? turnRound(s, g, e, C.roundDeg) : null;
+    if (round) return round;
     if (wayIn > 0 && Math.abs(e) > (last === 'turnOnSpot' ? 8 : 35)) return turnOnSpot(s, steer);
     // Far off she motors; from `glideM` before the spot she glides, and he only keeps her moving.
     const glide = lastLeg && distance(at(s), next) < C.glideM;
@@ -523,10 +534,7 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
     const cross = crossKnOf(s.wind, b.headingDeg);
     const aim = Math.atan2(view.asideM + leeM(cross), Math.max(C.aimM, view.gapM)) / DEG;
     const off = view.turnDeg - Math.max(-C.aimDeg, Math.min(C.aimDeg, aim * C.aimGain));
-    // The faster she goes, the less the wind sets her aside; the last metres stay slow.
-    const faster =
-      view.gapM > C.fastGapM ? C.fastMpsPerKn * Math.abs(crossKnOf(s.wind, b.headingDeg)) : 0;
-    const wanted = -speedAt(C.speedBack, view.gapM) - faster;
+    const wanted = -speedAt(C.speedBack, view.gapM);
     const next = leverFor(g, v, wanted, C.backLeverPct, 0.1);
     // One thing at a time: a push only once the lever is where he asked, and then the lever stays.
     const set = Math.abs(s.engine.leverPct - next) < C.leverOkPct;

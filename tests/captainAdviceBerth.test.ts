@@ -39,6 +39,19 @@ describe('into the berth of the made-up marina by the captain’s advice', () =>
     expect(r.ids.outAgain ?? 0).toBeLessThanOrEqual(2);
   });
 
+  it.each([90, 180])('at the limit of the tight marina, wind from %i°', (wd) => {
+    const { maxWindTightKn } = boat.captain.berth;
+    const link = `${IN_FAIRWAY}&ml=tight&wd=${wd}&ws=${maxWindTightKn}`;
+    expectInBerth(sailToGoal(link, 'berth', { maxS: 600, slow: true }), 'marina');
+  });
+
+  it('too much wind for the berth: from inside the marina he brings her out and to the bay', () => {
+    const { ws, start } = { ws: boat.captain.berth.maxWindKn + 1, start: IN_FAIRWAY };
+    const r = sailToGoal(`${start}&wd=90&ws=${ws}`, 'bay-anchor', { maxS: 2400, slow: true });
+    expect(r.done).toBe(true);
+    expect(r.state.contact.reports.filter((c) => c.severity !== 'fender')).toEqual([]);
+  });
+
   it('PT-91 in a side wind she stops to windward of the berth', () => {
     const b = berthOf('marina', parseUrlState('?pl=marina').harbour) as Berth;
     const stopAt = (wd: number) => {
@@ -145,10 +158,28 @@ describe('the rules of the berth, one by one', () => {
     });
     // Also when she waits in front of the berth already.
     expect(say({ link: `${AT_SPOT}&ws=20`, memo: { stage: 'turn' } }).id).toBe('berthWind');
+    // In front of it with the stern to it already: he does not begin. Between the yachts he goes on.
+    const round = (pn: number) =>
+      say({ link: `pe=2.8&pn=${pn}&hdg=180&bs=0&wd=90&ws=20`, memo: { stage: 'back' } }).id;
+    expect(round(1468)).toBe('berthWind');
+    expect(round(1484)).toBe('backIn');
     // One knot over the limit: the bay instead, with one tap.
     const kn = boat.captain.berth.maxWindKn;
     expect(at(kn + 1)).toMatchObject({ id: 'berthWind', params: { kn, goal: 'bay-anchor' } });
     expect(at(boat.captain.berth.maxWindKn).id).toBe('motorIn');
+  });
+
+  it('at rest far beside the berth: she motors up to it, not turn and way in by turns', () => {
+    let s = parseUrlState(
+      '?pl=marina&eng=1&fd=1&mf=0&jf=0&bs=0&wd=90&ws=6&pe=18&pn=1466&hdg=90&go=berth',
+    );
+    const stages: string[] = [];
+    for (let i = 0; i < 100; i += 1) {
+      s = reduce(s, { type: 'step', dt: 0.1 });
+      const stage = s.goal?.memo.stage as string;
+      if (stage !== stages[stages.length - 1]) stages.push(stage);
+    }
+    expect(stages.length).toBeLessThanOrEqual(2);
   });
 
   it('no fenders out: those first', () => {

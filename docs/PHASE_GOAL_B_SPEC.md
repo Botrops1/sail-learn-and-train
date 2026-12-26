@@ -72,7 +72,7 @@ PR title `M134: Into our berth in calm weather`. `CI groups: m130, m40, m44, m12
 3. In `in` and `turn`: more wind than he helps in (`maxWindKn`; `maxWindTightKn` where the fairway is narrower than `tightM`, the made-up marina's *tight* layout) → he says so and asks for nothing else. The smaller of the goal's smoothed wind and the wind set counts.
 4. The fenders out, in every stage from the first point of the way in until she is tied.
 5. `in`: part A's engine and sails; pointing the wrong way in the marina: stop, then turn on the spot; round a corner with both thrusters; slowly ahead at `leverInPct`; the lever to the middle from `glideM` before the spot.
-6. `turn`: stop; lever to the middle; a push sideways when she points straight out but lies beside the berth (a little to windward of it, `upwindMPerKn`), or lies across the fairway and the wind has set her `acrossOffM` off its middle; else pushes that turn her.
+6. `turn`: stop; lever to the middle; a push sideways when she points straight out but lies beside the berth (a little to windward of it, `upwindS`), or lies across the fairway and the wind has set her `acrossOffM` off its middle; else pushes that turn her.
 7. `back`: lever astern, middle or a little ahead for the speed of `speedBack`; the stern thruster in short pushes, so that her stern points at the berth. One thing at a time: a push only once the lever is where he asked for it, never while he brakes, and the lever stays during a push. (Before this rule a slow reader heard about the brake too late and hit the quay in 9 of 16 runs.)
 8. `lines`: stop at the quay; lever to the middle; the stern line on the side the wind comes from (over `crossKn` across), then the other. One out of reach: straighten her, push her sideways, or tighten the one that is on. The lazy line; wait while the crew walks it to the bow, with the bow thruster if the bow swings off; tighten it; more than `asideM` off the middle: tighten the stern line on the other side; engine off; parked.
 
@@ -127,16 +127,18 @@ The captain helps in up to 10 knots of wind (8 in the made-up marina's tight lay
 4. **She starts back** a little beside the berth, as far as she can steer sideways on the way (`backAsideMps`, `backS`; less against the wind). More than `farAsideM` beside it she motors back up along the row.
 5. **`back`**: the stern aims to windward of the middle by the drift of `linesS` seconds, at most `leeMaxM`. Nearer than `holdBowM`, with more than `holdBowKn` across, the bow thruster holds the bow in place of the stern thruster. Nearer than `nearGapM` she may lie `missNearM` off before he goes out again.
 6. **`lines`**: with more than `holdBowKn` across he asks for the windward line while the engine still brakes her (under `takeMps`). More than `roundAgainM` aside with no line on: out again. A line out of reach because she lies too far out: a little astern. While the crew walks the lazy line, both thrusters hold her within `walkAsideM`.
-7. **Over the limit** `params.goal` names the nearest goal of kind `anchor`; the bubble shows it as a button (`captain-offer`) on its lower edge.
+7. **Over the limit** `params.goal` names the nearest goal of kind `anchor`; the bubble shows it as a button (`captain-offer`) on its lower edge. He also refuses in `back` while she is still outside the row (`outsideM`); between the yachts he brings her in all the same.
+8. **Out of the made-up marina** (found in the review: with the bay as the new goal he had no way out of it for her). Its list in `content/areas/goals.json` is empty, which means: the way into our berth the other way round (`exitOf`). Between the yachts she turns round as on the way in: stop, lever to the middle, both thrusters (`turnRound`); moving on during the turn hit them in every run. The advice `leaveMarina` ("motor out first, to the west") is gone.
 
 Tried and left out, because it changed nothing or made it worse: more speed on the way back, the lazy line before the second stern line, a stop short of the quay counted as arrived.
 
 ### 6.4 Tests, bands and browser check
 
 - The plan's band at 12 kn was: 28 of 32 parked, 28 without a contact harder than a touch. Measured at 12 kn: 32 of 32 parked, 26 without; and a reader of 4 s failed 4 of 8 in the made-up marina. So 12 kn is not reached, and the limit is what the runs show, as the plan says.
-- **At the limit and below**, a reader of 2 s, 600 s, both marinas, all layouts and traffic, 8 directions: 126 of 128 parked, 120 without a bump. At 10 kn alone 46 of 48 parked, 41 without a bump. The two that did not finish are one case (Trogir, wind from the west, 10 kn; the traffic setting changes nothing there): on the last line when the time ran out.
-- A reader of 4 s, 900 s: 47 of 48 parked at 6, 8 and 10 kn, 41 without a bump.
-- `tests/captainAdviceBerth.test.ts`: 8 directions at the limit, PT-91, one knot over it he refuses and names the bay; `tests/captainAdviceBerthReal.test.ts`: two at 10 kn. M134's runs stay as they are.
+- **At the limit and below** (3, 6, 8, 10 kn), a reader of 2 s, 700 s, both marinas, 8 directions, in the made-up one also empty, busy and spacious: 160 of 160 parked, 156 without a bump (at 10 kn 36 of 40). Tight layout at 5 and 8 kn: 16 of 16, 15 without.
+- A reader of 4 s, 900 s: 48 of 48 parked at 6, 8 and 10 kn, 41 without a bump.
+- **From inside the made-up marina to the bay**, four starts (in the berth, in front of it, in the lane, at the entrance), 4 directions: medium layout at 5, 11, 14 and 20 kn 64 of 64 arrive, 59 without a bump (all five at 20 kn); tight and spacious at 9 kn 32 of 32, 28 without (all four tight). Before: from the lane none.
+- `tests/captainAdviceBerth.test.ts`: 8 directions at the limit, PT-91, two at the tight limit, one knot over it he refuses and names the bay, from the lane out to the bay without a bump, no switching between `turn` and `in`; `tests/captainAdviceBerthReal.test.ts`: two at 10 kn. M134's runs stay as they are.
 - Browser check: in M134's file (`scripts/shots-m134.mjs`): the offer stands inside his words, and one click makes the bay the goal.
 
 ### 6.5 Not in this milestone

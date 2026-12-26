@@ -76,7 +76,7 @@ The learner picks a goal; a dotted line on the water shows a way a yacht can rea
       { "id": "bay-anchor", "kind": "anchor", "eastM": -1565, "northM": 10, "place": "bay" },
       { "id": "bay-buoy", "kind": "buoy", "eastM": -1450, "northM": 0, "place": "bay" }
     ],
-    "exits": { "marina": [[-300, 1380]] }
+    "exits": { "marina": [] }
   },
   "trogir": {
     "goals": [
@@ -661,11 +661,11 @@ export function around(from: Point, to: Point, areaData: AreaData = area): Point
 
 `findWay` in `goal.ts` becomes `around(from, to) ?? []`. In `replan` the test of the next corner becomes `clearWay(at, next, tightClearM)` (it was `boardClearM`): `around` runs again only when that fails, once at most in every tested sail. Measured on a computer: at most 0.36 s for the longest way in the real area (62,000 cells), once, when the goal is chosen; a tablet or foldable may stop for about 1.5 s. So `setGoal` from the UI first shows `goal.status.planning` and dispatches in the next frame (`requestAnimationFrame` twice). In `goalPanel.ts` a local `planning` flag, true until the dispatch, makes `sync` write that text instead of `goalStatus`; a second tap meanwhile replaces the target. On the map, after `goalProblem` gave null, `map-hint` shows the same text by `setHint(…, 'hold')`, and `setPicking(false)` after the dispatch takes it away.
 
-**Out of a marina.** `areaExits(areaId?)` gives `Record<string, Point[]>` by place id; `exit` = the present place's list, `X`.
+**Out of a marina.** `areaExits(areaId?)` gives `Record<string, Point[]>` by place id; `exit` = the present place's list, `X`; for the made-up marina see [PHASE_GOAL_B_SPEC](PHASE_GOAL_B_SPEC.md) 6.3, rule 8 (M135).
 
 - **`newGoal`:** `memo.out` = no `X`, or (`waterOk(at, tightClearM)` and further than 60 m from every point of `X` but the last). When not out: `memo.exit` = 0 with a line on, else the end index of the piece of `X` nearest to the boat (0 for the first point itself; a tie takes the lower).
 - **Legs while not out:** one `motor` leg per point of `X`, all of them (the first from the boat, the others from point to point), with `way: -1`; then the legs from the last point of `X` along `around(last point, target)`, `way` from 0. `g.way` holds only the corners of `around`. `leg` = `memo.exit`, so the drawn way starts at the boat and passed pieces are not drawn. Tacks left count as always.
-- **Each step (4.4 line 4):** within 14 m of `X[memo.exit]`: `memo.exit + 1`. Out when `memo.exit = X.length`, or in the made-up marina as soon as `waterOk(at, tightClearM)`. Then `memo.out = true` and `replan` from the boat, now without exit legs. Line 4 does no other replanning. When `around` finds nothing, `legs` is `[]` (no way), without the exit legs.
+- **Each step (4.4 line 4):** within 14 m of `X[memo.exit]`: `memo.exit + 1`. Out when `memo.exit = X.length`. Then `memo.out = true` and `replan` from the boat, now without exit legs. Line 4 does no other replanning. When `around` finds nothing, `legs` is `[]` (no way), without the exit legs.
 - 6.3's step 4 drops a corner only between legs whose `way` is 0 or more.
 
 ### 8.4 Advice: the engine
@@ -676,7 +676,6 @@ Right after `noWay`, while `memo.out` is false:
 
 | Id | When | `act` |
 |---|---|---|
-| `leaveMarina` | the made-up marina (its exit has one point) | — |
 | `clearPropeller` | `s.lines.fouled` (also as the first row of `motor` and of parking) | — |
 | `engineOn` | engine stopped | `engine: 'start'` |
 | `letGoLazy`, `letGoPort`, `letGoStarboard` | the line `ll`, then `sp`, then `ss` is still on | `letGo` the code |
@@ -701,7 +700,6 @@ Then, with an exit in this place and the fenders still out: `fendersIn`. Then:
 
 | Id | Instruction | Reason |
 |---|---|---|
-| `leaveMarina` | Motor out of the marina first, to the west. | From there I can show you the way. The bow and stern thrusters turn her on the spot. |
 | `engineOn` | Start the engine. | by cause: `.why.marina` "In a marina we always move under engine." · `.why.calm` "Too little wind to sail." · `.why.narrow` "Too narrow here to zigzag under sail." · `.why.park` "We park under engine: she can stop and go astern." |
 | `clearPropeller` | A line is round the propeller. Clear it first (Harbour gear). | The engine cannot run with a line round the propeller. |
 | `letGoLazy` | Let go of the lazy line. | It holds the bow and must be clear of the propeller. |

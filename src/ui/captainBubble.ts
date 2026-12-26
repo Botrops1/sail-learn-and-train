@@ -141,7 +141,10 @@ export function createCaptainBubble(
   });
   offer.addEventListener('click', () => {
     const id = store.getState().goal?.advice?.params.goal;
-    if (typeof id === 'string') store.dispatch({ type: 'setGoal', target: { id } });
+    if (typeof id !== 'string') return;
+    // The button goes away with the click: the keyboard stays with the captain.
+    bubble.focus();
+    store.dispatch({ type: 'setGoal', target: { id } });
   });
   view.append(bubble, offer, live);
 
@@ -217,8 +220,16 @@ export function createCaptainBubble(
     room = { key, top, bottom, blocked };
   };
 
+  /** The other goal's button as wide as the bubble, which leaves room for its one or two lines. */
+  const fitOffer = () => {
+    if (offer.hidden) return;
+    offer.style.width = `${bubble.offsetWidth - 2 * OFFER_IN_PX}px`;
+    bubble.style.setProperty('--offer-height', `${offer.offsetHeight}px`);
+  };
+
   const measureSize = (size: BubbleSize) => {
     bubble.dataset.size = size;
+    fitOffer();
     return { width: bubble.offsetWidth, height: bubble.offsetHeight };
   };
 
@@ -305,6 +316,7 @@ export function createCaptainBubble(
         });
         place = steady;
         bubble.dataset.size = steady.size;
+        fitOffer();
         syncExpanded();
         headAt = head;
         placedKey = room.key;
@@ -319,7 +331,6 @@ export function createCaptainBubble(
       if (bubble.style.transform !== transform) bubble.style.transform = transform;
       if (!offer.hidden) {
         const down = at.y + bubble.offsetHeight - offer.offsetHeight - OFFER_IN_PX;
-        offer.style.width = `${bubble.offsetWidth - 2 * OFFER_IN_PX}px`;
         offer.style.transform = `translate(${Math.round(at.x) + OFFER_IN_PX}px, ${Math.round(down)}px)`;
       }
     },

@@ -645,8 +645,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.arrived.why | Choose the next goal under Sail to. | Wählen Sie das nächste Ziel unter „Segeln nach“. |
 | captain.noWay | I see no way there. | Ich sehe keinen Weg dorthin. |
 | captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Das Wasser reicht nicht bis dorthin oder es ist zu eng. Wählen Sie ein anderes Ziel. |
-| captain.leaveMarina | Motor out of the marina first, to the west. | Fahren Sie zuerst unter Motor aus der Marina, nach Westen. |
-| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Von dort kann ich Ihnen den Weg zeigen. Bug- und Heckstrahlruder drehen sie auf der Stelle. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | Eine Leine ist um den Propeller gewickelt. Machen Sie ihn zuerst frei (Hafenausrüstung). |
 | captain.clearPropeller.why | The engine cannot run with a line round the propeller. | Mit einer Leine um den Propeller kann der Motor nicht laufen. |
 | captain.engineOn | Start the engine. | Starten Sie den Motor. |

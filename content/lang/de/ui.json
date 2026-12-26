@@ -638,8 +638,6 @@
   "captain.arrived.why": "Wählen Sie das nächste Ziel unter „Segeln nach“.",
   "captain.noWay": "Ich sehe keinen Weg dorthin.",
   "captain.noWay.why": "Das Wasser reicht nicht bis dorthin oder es ist zu eng. Wählen Sie ein anderes Ziel.",
-  "captain.leaveMarina": "Fahren Sie zuerst unter Motor aus der Marina, nach Westen.",
-  "captain.leaveMarina.why": "Von dort kann ich Ihnen den Weg zeigen. Bug- und Heckstrahlruder drehen sie auf der Stelle.",
   "captain.clearPropeller": "Eine Leine ist um den Propeller gewickelt. Machen Sie ihn zuerst frei (Hafenausrüstung).",
   "captain.clearPropeller.why": "Mit einer Leine um den Propeller kann der Motor nicht laufen.",
   "captain.engineOn": "Starten Sie den Motor.",

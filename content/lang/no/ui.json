@@ -638,8 +638,6 @@
   "captain.arrived.why": "Velg neste mål under «Seil til».",
   "captain.noWay": "Jeg ser ingen vei dit.",
   "captain.noWay.why": "Vannet når ikke dit, eller det er for trangt. Velg et annet mål.",
-  "captain.leaveMarina": "Kjør først ut av marinaen for motor, mot vest.",
-  "captain.leaveMarina.why": "Derfra kan jeg vise deg veien. Baug- og hekkpropellen dreier båten på stedet.",
   "captain.clearPropeller": "En line er viklet rundt propellen. Fjern den først (Havneutstyr).",
   "captain.clearPropeller.why": "Motoren kan ikke gå med et tau rundt propellen.",
   "captain.engineOn": "Start motoren.",

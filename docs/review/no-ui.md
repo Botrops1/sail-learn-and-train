@@ -645,8 +645,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.arrived.why | Choose the next goal under Sail to. | Velg neste mål under «Seil til». |
 | captain.noWay | I see no way there. | Jeg ser ingen vei dit. |
 | captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Vannet når ikke dit, eller det er for trangt. Velg et annet mål. |
-| captain.leaveMarina | Motor out of the marina first, to the west. | Kjør først ut av marinaen for motor, mot vest. |
-| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Derfra kan jeg vise deg veien. Baug- og hekkpropellen dreier båten på stedet. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | En line er viklet rundt propellen. Fjern den først (Havneutstyr). |
 | captain.clearPropeller.why | The engine cannot run with a line round the propeller. | Motoren kan ikke gå med et tau rundt propellen. |
 | captain.engineOn | Start the engine. | Start motoren. |

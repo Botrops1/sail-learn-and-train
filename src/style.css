@@ -11417,7 +11417,7 @@ html[data-layout='console'] .captain-bubble {
 
 /* Another goal with one tap, on the lower edge of the bubble, which leaves room for it. */
 .captain-bubble[data-offer] {
-  padding-bottom: calc(var(--touch) + 22px);
+  padding-bottom: calc(var(--offer-height, var(--touch)) + 22px);
 }
 
 .captain-offer {
@@ -11425,9 +11425,8 @@ html[data-layout='console'] .captain-bubble {
   top: 0;
   left: 0;
   z-index: 3;
-  height: var(--touch);
-  padding: 0 10px;
-  overflow: hidden;
+  min-height: var(--touch);
+  padding: 4px 10px;
   border: 0;
   border-radius: 10px;
   background: var(--accent);
@@ -11435,8 +11434,7 @@ html[data-layout='console'] .captain-bubble {
   font: inherit;
   font-size: 15px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
   cursor: pointer;
 }
 

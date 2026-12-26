@@ -645,8 +645,6 @@
 | captain.arrived.why | Choose the next goal under Sail to. | Выберите следующую цель в разделе «Идти к цели». |
 | captain.noWay | I see no way there. | Я не вижу туда пути. |
 | captain.noWay.why | The water does not reach there, or it is too narrow. Choose another goal. | Вода туда не доходит, или там слишком узко. Выберите другую цель. |
-| captain.leaveMarina | Motor out of the marina first, to the west. | Сначала выйдите из марины под двигателем, на запад. |
-| captain.leaveMarina.why | From there I can show you the way. The bow and stern thrusters turn her on the spot. | Оттуда я смогу показать путь. Носовое и кормовое подруливающие разворачивают яхту на месте. |
 | captain.clearPropeller | A line is round the propeller. Clear it first (Harbour gear). | На винт намотался конец. Сначала освободите винт (Швартовное снаряжение). |
 | captain.clearPropeller.why | The engine cannot run with a line round the propeller. | С концом на винте двигатель работать не может. |
 | captain.engineOn | Start the engine. | Запустите двигатель. |

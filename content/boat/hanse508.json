@@ -2242,7 +2242,7 @@
       "slowLeverPct": 15, "stopLeverPct": 30, "roundDeg": 100, "stopGapM": 3.2, "stopKeepM": 1.2, "turnedDeg": 8, "turnedDegS": 1.5,
       "leadS": 3, "settleS": 6, "turnRate": 4, "backRate": 1.5, "rateOff": 0.45, "restS": 1.5, "ratePerS": { "turn": 1.8, "stern": 0.8, "bow": 1.0 }, "maxPushS": 3,
       "aimM": 6, "aimDeg": 15, "aimGain": 2, "missM": 1.5, "missDeg": 15, "bowOffDeg": 4, "crossKn": 2, "acrossDeg": 75, "acrossOffM": 4, "rowM": 23, "rowAsideM": 14, "outMps": 0.5, "leverOkPct": 8, "gentleMps": 0.35, "normalTimeM": 90, "asideM": [0.8, 0.4],
-      "besideOkM": 1.5, "swayOkMps": 0.2, "sidewaysMPerS": 0.5, "maxSidewaysS": 9, "sidewaysDeg": 10, "driftMpsPerKn": 0.021, "upwindS": 8, "turnS": 30, "farAsideM": 9, "holdBowM": 12, "holdBowKn": 6, "leeMaxM": 1.6, "backAsideMps": 0.15, "backS": 18, "linesS": 10, "takeMps": 0.25, "fastGapM": 9, "fastMpsPerKn": 0
+      "besideOkM": 1.5, "swayOkMps": 0.2, "sidewaysMPerS": 0.5, "maxSidewaysS": 9, "sidewaysDeg": 10, "driftMpsPerKn": 0.021, "upwindS": 8, "turnS": 30, "farAsideM": 9, "holdBowM": 12, "holdBowKn": 6, "leeMaxM": 1.6, "backAsideMps": 0.15, "backS": 18, "linesS": 10, "takeMps": 0.25
     }
   }
 }

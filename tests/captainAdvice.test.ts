@@ -440,11 +440,19 @@ describe('the rules, one by one', () => {
     expect(out({}, 0)).toMatchObject({ id: 'engineOff', act: { engine: 'stop' } });
   });
 
-  it('out of the made-up marina: only that she has to go out first', () => {
+  it('out of the made-up marina: the way in, the other way round', () => {
     const s = parseUrlState('?pl=marina&go=sea');
     expect(s.goal?.memo.out).toBe(false);
-    expect(s.goal?.advice?.id).toBe('leaveMarina');
-    expect(s.goal?.legs[0]).toMatchObject({ kind: 'motor', way: -1 });
+    expect(s.goal?.legs.slice(0, 3).every((l) => l.kind === 'motor' && l.way === -1)).toBe(true);
+    // In the lane between the yachts she turns round without moving on.
+    const lane = '?pl=marina&go=sea&pe=-50&pn=1468&hdg=90&eng=1&mf=0&jf=0';
+    expect(parseUrlState(`${lane}&bs=1`).goal?.advice).toMatchObject({
+      id: 'stop',
+      params: { why: 'turn' },
+    });
+    expect(parseUrlState(`${lane}&bs=0`).goal?.advice?.id).toBe('turnRound');
+    // Outside the entrance she is out.
+    expect(parseUrlState('?pl=marina&go=sea&pe=-250&pn=1466').goal?.memo.out).toBe(true);
   });
 
   it('the same instruction is the same object', () => {
