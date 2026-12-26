@@ -64,6 +64,39 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
+  // More wind than he helps in: he offers the bay, and one click goes there (M135).
+  {
+    const link = `${MARINA.replace('ws=4', 'ws=20')}&pn=1468&hdg=90`;
+    const { context, page } = await openPage(wide, 'm135 too much wind', link, { testClock: true });
+    const offer = page.getByTestId('captain-offer');
+    await page.waitForTimeout(1500);
+    const said = await page.getByTestId('captain-text').innerText();
+    const bubble = await page.getByTestId('captain-bubble').boundingBox();
+    const box = await offer.boundingBox();
+    const inside =
+      bubble !== null &&
+      box !== null &&
+      box.x >= bubble.x &&
+      box.y >= bubble.y &&
+      box.x + box.width <= bubble.x + bubble.width &&
+      box.y + box.height <= bubble.y + bubble.height;
+    check(
+      'too much wind: he offers the bay inside his words',
+      said.startsWith('Too much wind') && inside,
+      `${said} ${JSON.stringify([bubble, box])}`,
+    );
+    await page.screenshot({ path: path.join(outDir, `${prefix}live-m135-wind.png`) });
+    await offer.click();
+    await page.waitForTimeout(3500);
+    const goal = await page.getByTestId('captain-goal').innerText();
+    check(
+      'one click and the bay is the goal',
+      goal.startsWith('The bay: anchor') && !(await offer.isVisible()),
+      goal,
+    );
+    await context.close();
+  }
+
   // At the quay: the folded harbour gear glows, then the line inside it.
   {
     const { context, page } = await open('m134 lines', 'pn=1489&hdg=180');

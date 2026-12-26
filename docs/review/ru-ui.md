@@ -716,7 +716,8 @@
 | captain.neutral | Lever to the middle. | Поставьте рукоятку в среднее положение. |
 | captain.neutral.why | We are held now. | Теперь яхта закреплена. |
 | captain.neutral.why.still | She stands still. | Яхта остановилась. |
-| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или выберите другую цель. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или встаньте на якорь в бухте. |
+| captain.offer | Sail to · {goal} | Идти к цели · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Верните время на ×1 вверху экрана. |
 | captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Отсюда важна каждая секунда: толчки я называю в секундах. |

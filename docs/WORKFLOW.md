@@ -104,9 +104,9 @@ Desktop, stage 3: into our berth ([PHASE_GOAL_B_SPEC](PHASE_GOAL_B_SPEC.md)). **
 
 #### M135: Into our berth in wind
 
-- [ ] A side wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=12&go=berth — follow the captain: he stops a little to the side the wind comes from, and she is parked in the end.
-- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=0&ws=12&go=berth — the same in the real marina.
-- [ ] Too much: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=20&go=berth — he says that it is too much and offers the bay instead.
+- [ ] A side wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=10&go=berth — follow the captain: he lets her run on past the berth, towards the wind, before she turns, and she is parked in the end. It takes about five minutes.
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=45&ws=10&go=berth — the same in the real marina.
+- [ ] Too much: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=20&go=berth — he says that it is too much and offers the bay instead; click the blue button: the bay is the new goal.
 
 ### Checklists: desktop, part 2
 

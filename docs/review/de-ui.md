@@ -716,7 +716,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.neutral | Lever to the middle. | Stellen Sie den Hebel in die Mitte. |
 | captain.neutral.why | We are held now. | Jetzt sind wir fest. |
 | captain.neutral.why.still | She stands still. | Sie steht still. |
-| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder wählen Sie ein anderes Ziel. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder ankern Sie lieber in einer Bucht. |
+| captain.offer | Sail to · {goal} | Segeln nach · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mehr Wind drückt sie schneller zur Seite, als kurze Stöße sie zurückbringen. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Stellen Sie die Zeit oben am Bildschirm wieder auf ×1. |
 | captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Ab hier zählt jede Sekunde: Meine Schübe sind in Sekunden angegeben. |

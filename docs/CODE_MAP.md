@@ -274,7 +274,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list; on the console also Space pause, T tack, M map, 1–7 views) and the one `keydown` listener; the key list dialog. |
 | `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
-| `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes; and, pure, where it stands (above or beside him, or docked at the top). |
+| `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes, the button for another goal; and, pure, where it stands (above or beside him, or docked at the top). |
 | `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance`, `goalStatus`, and `createPlanner` (shows the planning text before the search). |
 | `harbourPanel.ts` | The Harbour gear section: fenders, the fender hints, the mooring Lines block (take, tighten, ease, let go), clear the propeller, the bay's bow and shore lines. |
 | `damageReport.ts` | The damage alert in the alert stack and the damage list (`damageText`). |

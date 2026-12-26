@@ -24,6 +24,8 @@ describe('into our berth in the Trogir marina by the captain’s advice', () => 
     [90, 8, true],
     [180, 7, false],
     [-90, 8, true],
+    [90, 10, true],
+    [-45, 10, true],
   ])('from the channel, wind from %i°, %i kn, reading everything: %s', (wd, ws, slow) => {
     const r = sailToGoal(`${IN_CHANNEL}&wd=${wd}&ws=${ws}`, 'berth', { maxS: 600, slow });
     expectInBerth(r, 'aci');
