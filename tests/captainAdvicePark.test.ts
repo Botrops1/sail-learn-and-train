@@ -231,10 +231,10 @@ describe('the parking rules, one by one', () => {
   it('the anchor dropped on the way, or on the way to a buoy: take it up first', () => {
     const early = { phase: 'bottom', eastM: -1200, northM: 10, chainOutM: 68 } as const;
     const boat = { eastM: -1190 };
-    expect(say({ boat, anchor: early }).id).toBe('castOff');
-    expect(say({ boat, anchor: { phase: 'hanging', chainOutM: 5 } }).id).toBe('castOff');
+    expect(say({ boat, anchor: early }).id).toBe('weigh');
+    expect(say({ boat, anchor: { phase: 'hanging', chainOutM: 5 } }).id).toBe('weigh');
     const near = { phase: 'bottom', eastM: -1450, northM: 0, chainOutM: 65 } as const;
-    expect(say({ go: 'bay-buoy', anchor: near }).id).toBe('castOff');
+    expect(say({ go: 'bay-buoy', anchor: near }).id).toBe('weigh');
   });
 
   it('with land near she is not turned into the wind to roll the mainsail away', () => {

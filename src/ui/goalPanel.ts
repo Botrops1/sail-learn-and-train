@@ -7,6 +7,7 @@ import { areaGoals } from '../model/route';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
 import { setText } from './stepper';
+import { createTripEntry } from './tripCard';
 
 /** The goal's name: from the area's list, or "Your point" for one tapped on the map. */
 export function goalName(target: Pick<GoalTarget, 'id'>): string {
@@ -161,5 +162,14 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
   };
   store.subscribe(sync);
   sync(store.getState());
-  return [hint, ...goals.map((entry) => entry.button), onMap, status, way, captain, stop];
+  return [
+    ...createTripEntry(store),
+    hint,
+    ...goals.map((entry) => entry.button),
+    onMap,
+    status,
+    way,
+    captain,
+    stop,
+  ];
 }

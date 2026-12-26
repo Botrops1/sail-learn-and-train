@@ -1462,3 +1462,18 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] The quiz: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — click Exercises, then "Your course", then Start the quiz. A card asks for a part by its name: click it on the boat. A wrong click says what that was, and you may try once more; "Show me" flies to the part. You can turn and zoom the boat as always.
 - [ ] The end: answer or show all eight. The card says how many you found at the first click and which names to repeat. Close it with × or Escape, open Your course again: the card there names them too.
 - [ ] Worth repeating: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — press Start and turn into the wind with the arrow keys until she stops there; a card says what went wrong. Click Back to the start and do the same once more. Now open Your course: "Worth repeating" says "Tacking: stopping head to wind, 2 times" with a button that starts it.
+
+#### M134: Into our berth in calm weather
+
+- [ ] The whole way: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=45&ws=5&go=berth — do only what the captain says in his bubble, until he says "Parked!". It takes about five minutes.
+- [ ] The turn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=2.8&pn=1468&hdg=90&bs=0&eng=1&fd=1&mf=0&jf=0&wd=0&ws=4&go=berth — the sides of the two thrusters (small propellers that push the bow or the stern sideways) he asks for are orange. Hold D and J together for about 2 seconds: he says at once to let go, and the boat goes on turning.
+- [ ] The lines: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=2.8&pn=1489&hdg=180&bs=0&eng=1&fd=1&mf=0&jf=0&wd=0&ws=4&go=berth — he asks for a stern line (a rope from the back of the boat to the quay), and the button Harbour gear at the right edge is orange. Click it, then the orange button inside, and go on until she is parked.
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=-90&ws=5&go=berth — the dotted line leads along the marina to the berth.
+- [ ] Too much wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=14&go=berth — he says that it is too much wind for our berth.
+- [ ] From the list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=-90&ws=7 — click Sail to: "The marina: our berth" is the last goal.
+
+#### M135: Into our berth in wind
+
+- [ ] A side wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=10&go=berth — follow the captain: he lets her run on past the berth, towards the wind, before she turns, and she is parked in the end. It takes about five minutes.
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=45&ws=10&go=berth — the same in the real marina.
+- [ ] Too much: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=20&go=berth — he says that it is too much and offers the bay instead; click the blue button: the bay is the new goal, and he has her turned round and leads her out of the marina.

@@ -1,0 +1,37 @@
+{
+  "$comment": "Trips in several parts (PHASE_DAYOUT_SPEC 3). area: where it is sailed. start: the link that opens a part by itself. goal: a part she sails, its goal in goals.json. until: a part at anchor, local time; the clock jumps to settleMin minutes before it and runs on at waitScale from there. quickScale: how fast time runs after quickAfterS seconds with nothing to do. Times and wind are teaching values, assumptions.",
+  "quickScale": 16,
+  "quickAfterS": 3,
+  "settleMin": 20,
+  "waitScale": 240,
+  "trips": [
+    {
+      "id": "day",
+      "area": "trogir",
+      "wind": "wm=summer&wg=18",
+      "parts": [
+        { "id": "leave", "goal": "saldun", "start": "pl=aci&clk=202606010930" },
+        {
+          "id": "lunch",
+          "until": "12:30",
+          "start": "pl=saldun&eng=0&mf=0&jf=0&js=100&hdg=353&bs=0&pe=546.5&pn=-2089.9&an=59&ax=538.5,-2026.6&as=1&clk=202606011000"
+        },
+        {
+          "id": "sail",
+          "goal": "necujam",
+          "start": "pl=saldun&eng=0&mf=0&jf=0&js=100&hdg=308&bs=0&pe=583.5&pn=-2063.7&an=59&ax=538.5,-2026.6&as=1&clk=202606011230"
+        },
+        {
+          "id": "evening",
+          "until": "20:45",
+          "start": "pl=necujam&eng=0&mf=0&jf=0&js=100&hdg=315&bs=0&pe=6622&pn=-13902&an=50&ax=6585.2,-13861.8&as=1&clk=202606011430"
+        },
+        {
+          "id": "night",
+          "until": "06:00",
+          "start": "pl=necujam&eng=0&mf=0&jf=0&js=100&hdg=59&bs=0&pe=6598.9&pn=-13861.9&an=50&ax=6585.2,-13861.8&as=1&clk=202606012045"
+        }
+      ]
+    }
+  ]
+}

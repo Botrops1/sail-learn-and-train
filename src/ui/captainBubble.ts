@@ -34,7 +34,7 @@ const OFFER_IN_PX = 12;
 const MOVE_TAU_S = 0.12;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
-const BUBBLE_BLOCKING = `${BLOCKING}, .close-up:not([hidden]), .harbour-content:not([hidden]), .calm-card:not([hidden]), .rope-map:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
+const BUBBLE_BLOCKING = `${BLOCKING}, .close-up:not([hidden]), .harbour-content:not([hidden]), .calm-card:not([hidden]), .rope-map:not([hidden]), .step-card:not([hidden]), .trip-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
 
 const SAIL_OUT: ReadonlySet<string> = new Set(['reefMain', 'reefJib', 'mainOut', 'jibOut']);
 const SHEET_SET: ReadonlySet<string> = new Set([
@@ -45,7 +45,7 @@ const SHEET_SET: ReadonlySet<string> = new Set([
   'trimJib',
 ]);
 /** Done at the windlass buttons, which stand elsewhere in Realistic ropes. */
-const AT_WINDLASS: ReadonlySet<string> = new Set(['anchorDown', 'payOut']);
+const AT_WINDLASS: ReadonlySet<string> = new Set(['anchorDown', 'payOut', 'weigh']);
 /** They name a course, which the autopilot's buttons set while it steers. */
 const BY_AUTOPILOT: ReadonlySet<string> = new Set([
   'steer',
@@ -57,6 +57,7 @@ const BY_AUTOPILOT: ReadonlySet<string> = new Set([
   'headUp',
   'toGate',
   'approach',
+  'wayOn',
 ]);
 
 /** Beside the lever or the wait they may ask for a short push on one thruster. */
@@ -84,7 +85,7 @@ export function adviceText(
   if (WITH_PUSH.has(id) && Number(params.push) > 0) {
     text += t(`captain.push.${params.kind}` as StringKey, words);
   }
-  if (state.settings.ropesMode === 'realistic' && AT_WINDLASS.has(id)) {
+  if (state.settings.ropesMode === 'realistic' && AT_WINDLASS.has(id) && params.how !== 'tight') {
     text = t('captain.atWindlass') + text;
   }
   if (state.settings.ropesMode === 'easy') {

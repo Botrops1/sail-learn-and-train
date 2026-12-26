@@ -149,6 +149,15 @@ import {
   type GoalState,
   type GoalTarget,
 } from './goal';
+import {
+  slowed,
+  speedByHand,
+  startWait,
+  stepTrip,
+  tripOff,
+  type TripCommand,
+  type TripState,
+} from './trip';
 import { rigMotion } from '../model/waveMotion';
 import {
   capsizeCommand,
@@ -250,6 +259,8 @@ export interface AppState {
   dinghy: DinghyState;
   /** M130: the place she sails to and the way there, or null. In the link as `go` (the goal only). */
   goal: GoalState | null;
+  /** M149: the day out and the part she is in, or null. In the link as `day` (the part). */
+  trip: TripState | null;
 }
 
 /** Engine commands (PHASE2_SPEC 12.3): start, stop, or the lever (−100 … 100, whole numbers). */
@@ -316,6 +327,8 @@ export type Action =
    * already. In Held still she sails first.
    */
   | { type: 'setGoal'; target: { id: string } | { eastM: number; northM: number } | null }
+  /** M149: the day out: on with the part whose plan shows, stop the day, or run fast while there is nothing to do. */
+  | { type: 'trip'; command: TripCommand }
   /** M130: the dotted way to the goal on or off, for the ropes mode in use. */
   | { type: 'setShowWay'; on: boolean }
   /** M131: the captain's advice on the way to the goal on or off. */
@@ -674,6 +687,7 @@ export function initialState(overrides: InitialOverrides = {}): AppState {
         }
       : (overrides.dinghy ?? initialDinghy()),
     goal: null,
+    trip: null,
   });
   return overrides.goal && goalAllowed(state)
     ? whereSheParks({ ...state, goal: newGoal(state, overrides.goal) })
@@ -810,6 +824,14 @@ const NO_OBSTACLES: readonly Obstacle[] = [];
 /** How long "Autopilot on Standby: you took the wheel" shows, seconds. */
 const AUTOPILOT_NOTICE_S = 3;
 
+/** Another goal, place or exercise ends the day out; `load` brings its own. */
+const ENDS_TRIP: ReadonlySet<Action['type']> = new Set<Action['type']>([
+  'setGoal',
+  'goToPlace',
+  'setMarinaLayout',
+  'setTraffic',
+]);
+
 /**
  * One action on the state. Whatever it does, a message that starts because of it (a step, the
  * wheel turned, Sailing chosen with the fenders out) is written to the alert history (M36).
@@ -842,6 +864,11 @@ function reduceUnlogged(state: AppState, action: Action): AppState {
   ) {
     const goal = stepGoal(state, next);
     if (goal !== next.goal) next = whereSheParks({ ...next, goal });
+  }
+  if (next.trip !== null) {
+    if (action.type === 'step') next = stepTrip(state, next);
+    else if (action.type === 'setTimeScale') next = speedByHand(next);
+    else if (ENDS_TRIP.has(action.type) || !goalAllowed(next)) next = tripOff(next);
   }
   return next;
 }
@@ -955,6 +982,27 @@ function reduceGoal(
   if (goalProblem(state, target.eastM, target.northM, target.kind) !== null) return state;
   const sailing = reduceAction(state, { type: 'setBoatMode', mode: 'sailing' });
   return whereSheParks({ ...sailing, goal: newGoal(sailing, target) });
+}
+
+function reduceTrip(state: AppState, command: TripCommand): AppState {
+  const { trip } = state;
+  if (trip === null) return state;
+  if (command === 'stop') return tripOff(state);
+  if (command !== 'go') {
+    const slow = command.quick ? state : slowed(state);
+    return { ...slow, trip: { ...(slow.trip as TripState), quick: command.quick, quietS: 0 } };
+  }
+  const part = trip.def.parts[trip.part];
+  if (trip.phase !== 'plan' || !part) return state;
+  if (part.goal === undefined) {
+    // Nobody leaves the engine running for hours at anchor.
+    const off = state.engine.running
+      ? reduceAction(state, { type: 'engine', command: 'stop' })
+      : state;
+    return startWait(off, (s, utcMs) => reduceAction(s, { type: 'setClock', utcMs }));
+  }
+  const set = reduceGoal(state, { id: part.goal });
+  return set === state ? state : { ...set, trip: { ...trip, phase: 'sail', quietS: 0 } };
 }
 
 function reduceAction(state: AppState, action: Action): AppState {
@@ -1337,6 +1385,8 @@ function reduceAction(state: AppState, action: Action): AppState {
         : { ...state, harbour: { ...state.harbour, berthArrow: action.on } };
     case 'setGoal':
       return reduceGoal(state, action.target);
+    case 'trip':
+      return reduceTrip(state, action.command);
     case 'setShowWay': {
       const { ropesMode, showWay } = state.settings;
       return action.on === showWay[ropesMode]

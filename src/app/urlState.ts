@@ -1,3 +1,5 @@
+import { slowed, tripFor } from './trip';
+import { tripPart, type TripDef, type TripPart } from '../model/trips';
 import { keepsRopesMode, type AppMode } from './appMode';
 import { exerciseDef, type ExerciseDef } from '../model/exercises';
 import {
@@ -140,6 +142,7 @@ const DINGHY_IGNORED_KEYS: readonly string[] = [
   'hl',
   'jr',
   'go',
+  'day',
   'wy',
   'ca',
 ];
@@ -190,6 +193,9 @@ export function parseUrlState(
   const found = exerciseId === null ? undefined : exerciseDef(exerciseId);
   const exercise = found && (found.boat ?? HANSE_508.meta.id) === boatId ? found : undefined;
   if (exercise) return parseExercise(params, exercise, fallbackDetail);
+  // A day out (M149): the part's own start where the link says nothing of where she is.
+  const day = tripPart(params.get('day'));
+  if (day) return parseTrip(params, day.trip, day.part, fallbackDetail);
 
   const controls: Partial<Controls> = {};
   for (const [key, id] of URL_CONTROLS) {
@@ -485,6 +491,22 @@ const VIEWER_KEYS = [
 function levelOf(value: string | null, def: ExerciseDef): ExerciseOptions['level'] {
   if ((value === 'normal' || value === 'hard') && def.levels?.[value] !== undefined) return value;
   return 'easy';
+}
+
+/** `day=<part>` (PHASE_DAYOUT_SPEC 4.4): the part's start keys under the link's own, then the trip. */
+function parseTrip(
+  params: URLSearchParams,
+  trip: TripDef,
+  part: number,
+  fallbackDetail: Detail,
+): AppState {
+  const { id, start } = trip.parts[part] as TripPart;
+  const own = ['pl', 'pe', 'pn'].some((key) => params.has(key));
+  const merged = new URLSearchParams(own ? '' : `${start}&${trip.wind}`);
+  for (const [key, value] of params) merged.set(key, value);
+  merged.delete('day');
+  const state = parseUrlState(`?${merged.toString()}`, fallbackDetail);
+  return { ...state, trip: tripFor(state, id) };
 }
 
 /**
@@ -1139,7 +1161,9 @@ export function jibReachedParam(state: AppState): number | null {
 }
 
 /** Writes the state as a readable query string (with the leading `?`). */
-export function serializeUrlState(state: AppState): string {
+export function serializeUrlState(now: AppState): string {
+  // The speed the day out sets by itself is not in the link.
+  const state = slowed(now);
   const run = state.exercise;
   if (run !== null) {
     const last = run.waypoints[run.waypoints.length - 1];
@@ -1209,6 +1233,8 @@ export function serializeUrlState(state: AppState): string {
   if (state.picture === 'traveller' && state.travellerCarPct !== 0)
     params.set('tv', String(state.travellerCarPct));
   for (const [name, value] of goalParams(state.goal, state.settings)) params.set(name, value);
+  const part = state.trip?.def.parts[state.trip.part];
+  if (part) params.set('day', part.id);
   if (state.settings.debug) params.set('debug', '1');
   for (const [name, value] of dinghyParams(state)) params.set(name, value);
   // The dinghy has none of these things (M113): its link never carries their keys.

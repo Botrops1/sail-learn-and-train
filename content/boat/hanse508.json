@@ -2217,7 +2217,7 @@
   "captain": {
     "$comment": "PHASE_GOAL_SPEC: how the way to a goal is planned and what the captain advises. Teaching values, assumptions, tuned with the planning prototype against the model.",
     "upwindTwaDeg": 50, "downwindTwaDeg": 155,
-    "maxBoardM": 800, "minBoardM": 120, "boardsPerLeg": 5,
+    "maxBoardM": 800, "minBoardM": 120, "boardsPerLeg": 5, "maxRunM": 3000, "runsPerLeg": 2,
     "clearM": 60, "boardClearM": 40, "tightClearM": 25, "hugClearM": 18, "cellM": 50, "sampleM": 15, "mapEdgeM": 60,
     "passM": 25, "passLeadS": 3, "arriveM": 50,
     "windLagS": 20, "replanWindDeg": 12, "replanCrossM": 80, "replanAngleDeg": 6, "replanAfterS": 6,
@@ -2235,6 +2235,7 @@
       "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
       "digLeverPct": -40, "digS": 12, "holdS": 10, "turnRoomM": 100, "chainSpareM": 2
     },
+    "weigh": { "leverPct": 20, "minMps": 0.3, "maxMps": 0.6, "overM": 10, "looseShare": 0.1, "wayOnPct": 30, "wayOnWindyPct": 60 },
     "berth": {
       "$comment": "PHASE_GOAL_B_SPEC: into our berth. Metres, m/s, degrees; speeds as [from metres, m/s].",
       "maxWindKn": 10, "tightM": 25, "maxWindTightKn": 8, "spotM": 30, "passM": 14, "besideM": 40, "beyondM": 105, "lostM": 25, "lostMps": 0.3, "outsideM": 18,

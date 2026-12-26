@@ -638,6 +638,35 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | goal.status.straight | {name}: {distance} to go. | {name}: {distance} igjen. |
 | goal.status.park | {name}: parking, {distance} to go. | {name}: legger til, {distance} igjen. |
 | goal.status.done | You are there: {name}. | Du er framme: {name}. |
+| trip.day.name | A day out from Trogir | En dag på sjøen fra Trogir |
+| trip.day.about | Out of the marina, lunch at anchor, under sail to Šolta, a night at anchor. About an hour. | Ut av marinaen, lunsj for anker, for seil til Šolta, en natt for anker. Omtrent en time. |
+| trip.parts | Start with one part of the day | Begynn med en del av dagen |
+| trip.step | {name} · {n} of {of} | {name} · {n} av {of} |
+| trip.now | {time} · wind {kn} kn | {time} · vind {kn} kn |
+| trip.quick | Fast while there is nothing to do | Raskt når det ikke er noe å gjøre |
+| trip.running | ×{x} now | nå ×{x} |
+| trip.waiting | At anchor until {until}. The clock runs fast. | For anker til {until}. Klokken går fort. |
+| trip.stop | End the day | Avslutt dagen |
+| trip.stopShort | End | Avslutt |
+| trip.close | Close | Lukk |
+| trip.notHeld | First the anchor must hold again. Then the day goes on. | Først må ankeret holde igjen. Så går dagen videre. |
+| trip.day.leave.title | Out of the marina | Ut av marinaen |
+| trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Om morgenen er det nesten ingen vind. Vi forlater plassen vår for motor, går ut gjennom kanalen og ankrer i Saldun-bukta til lunsj. Jeg sier fra om hvert steg. |
+| trip.day.leave.go | Leave the berth | Legg fra kai |
+| trip.day.lunch.title | Lunch at anchor | Lunsj for anker |
+| trip.day.lunch.plan | The anchor holds. We eat and swim, and we wait for the wind: on a fine summer day the maestral (the sea breeze from the north-west) comes up around noon. | Ankeret holder. Vi spiser, bader og venter på vinden: på en fin sommerdag kommer maestralen (sjøbrisen fra nordvest) rundt middagstid. |
+| trip.day.lunch.go | Have lunch until {until} | Lunsj til {until} |
+| trip.day.sail.title | Under sail to Šolta | For seil til Šolta |
+| trip.day.sail.plan | The wind is here. Anchor up, sails out, first in zigzags against the wind to the open water, then with the wind from behind to Nečujam bay. Give the wheel to the autopilot when I am content: then the time can run fast. | Vinden er her. Opp med ankeret, ut med seilene, først i sikksakk mot vinden til åpent vann, så med vinden bakfra til Nečujam-bukta. La autopiloten styre når jeg er fornøyd: da kan tiden gå fort. |
+| trip.day.sail.go | Anchor up | Opp med ankeret |
+| trip.day.evening.title | Afternoon in Nečujam | Ettermiddag i Nečujam |
+| trip.day.evening.plan | Well sailed! Now the wind is at its strongest. Towards sunset it falls asleep, and we have supper on board. | Godt seilt! Nå er vinden på sitt sterkeste. Mot solnedgang dør den ut, og vi spiser kveldsmat om bord. |
+| trip.day.evening.go | Rest until {until} | Hvil til {until} |
+| trip.day.night.title | The night at anchor | Natten for anker |
+| trip.day.night.plan | At night the wind turns and blows gently from the land. She swings round her anchor with it. If the anchor slips, the alarm rings and I wake you. | Om natten snur vinden og blåser svakt fra land. Båten svinger rundt ankeret med den. Hvis ankeret glir, går alarmen, og jeg vekker deg. |
+| trip.day.night.go | Sleep until {until} | Sov til {until} |
+| trip.day.end.title | Good morning! | God morgen! |
+| trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Ankeret holdt hele natten. Slik er en dag på sjøen: for motor ut av marinaen, med sjøbrisen over til en øy og en rolig natt i en bukt. |
 | captain.label | The captain says | Kapteinen sier |
 | captain.side.port | port (left) | babord (venstre) |
 | captain.side.starboard | starboard (right) | styrbord (høyre) |
@@ -652,6 +681,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.engineOn.why.calm | Too little wind to sail. | For lite vind til å seile. |
 | captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | For trangt her til å krysse for seil. |
 | captain.engineOn.why.park | We park under engine: she can stop and go astern. | Vi legger til for motor: da kan båten stoppe og rygge. |
+| captain.engineOn.why.anchor | The engine brings her to the anchor. The windlass is not made to pull her. | Motoren bringer båten til ankeret. Ankervinsjen er ikke laget for å trekke den. |
 | captain.letGoLazy | Let go of the lazy line. | Slipp lazylinen. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Den holder baugen og må være klar av propellen. |
 | captain.letGoPort | Let go of the port (left) stern line. | Slipp hekkfortøyningen på babord (venstre) side. |
@@ -685,8 +715,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.mainAway.why | Under engine the sails only flap. | For motor bare blafrer seilene. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Forover med spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Følg den prikkede linjen. |
-| captain.castOff | First take the anchor up, or let go of the buoy. | Ta først opp ankeret, eller slipp bøyen. |
 | captain.castOff.why | Then I can show you the way. | Så kan jeg vise deg veien. |
+| captain.castOff.shore | Let go of the shore line. | Slipp landfestet. |
+| captain.castOff.buoy | Let go of the buoy. | Slipp bøyen. |
 | captain.toGate | Steer {hdg}°, lever about {pct} %. | Styr {hdg}°, spaken på omtrent {pct} %. |
 | captain.toGate.coast | Steer {hdg}°, lever to the middle. | Styr {hdg}°, spaken i midten. |
 | captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Vi går rundt til den siden vinden blåser mot, og kommer så sakte opp mot vinden. |
@@ -714,6 +745,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.neutral | Lever to the middle. | Sett spaken i midten. |
 | captain.neutral.why | We are held now. | Nå ligger vi fast. |
 | captain.neutral.why.still | She stands still. | Båten ligger stille. |
+| captain.weigh.ahead | Anchor up: slowly ahead towards it, lever about {pct} %. Steer {hdg}° and hold Chain in. | Opp med ankeret: sakte forover mot det, spaken på omtrent {pct} %. Styr {hdg}°, og hold Kjetting inn. |
+| captain.weigh.coast | Lever to the middle: she glides to the anchor. Go on holding Chain in. | Spaken i midten: båten glir mot ankeret. Fortsett å holde Kjetting inn. |
+| captain.weigh.tight | Let go of Chain in: it pulls too hard. Steer {hdg}° towards the anchor until the chain hangs loose. | Slipp Kjetting inn: den trekker for hardt. Styr {hdg}° mot ankeret til kjettingen henger løst. |
+| captain.weigh.up | The anchor is off the bottom. Lever to the middle, and hold Chain in until it is up. | Ankeret er løst fra bunnen. Spaken i midten, og hold Kjetting inn til det er oppe. |
+| captain.weigh.why | The engine moves her. The windlass (the anchor winch) only takes in the loose chain. | Motoren flytter båten. Ankervinsjen tar bare inn løs kjetting. |
+| captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Når båten ligger stille, svarer den ikke på rattet. Med litt fart kommer storseilet lett ut. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | For mye vind for plassen vår. Sett den til {kn} knop eller mindre, eller ankre i en bukt i stedet. |
 | captain.offer | Sail to · {goal} | Seil til · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mer vind skyver båten til siden raskere enn korte støt får den tilbake. |
