@@ -152,12 +152,13 @@ Planned on 2026-11-23 in [`PHASE_DINGHY_SPEC.md`](PHASE_DINGHY_SPEC.md) (M113–
 
 ## Goal rules (issue #352)
 
-Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133). The captain's advice also relies on PT-22, PT-26, PT-31, PT-58, PT-84 and PT-85. The "How to see it" links work once their milestone is merged.
+Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133) and on 2026-12-26 in [`PHASE_GOAL_B_SPEC.md`](PHASE_GOAL_B_SPEC.md) (M134–M135). The captain's advice also relies on PT-22, PT-26, PT-31, PT-58, PT-84 and PT-85, into a berth on PT-33, PT-47, PT-49, PT-50, PT-51 and PT-52. The "How to see it" links work once their milestone is merged.
 
 | Id | Rule | How to see it | Status |
 |---|---|---|---|
 | PT-86 | **To a place upwind the way is a zigzag.** A yacht cannot sail straight into the wind, so she sails first on one side of it, then on the other, tacking in between. (M130; sailed by the captain's advice in M131) | `?wd=0&ws=12&hdg=50&go=sea`: the dotted line zigzags, each part about 50° off the wind | source-checked [1], [64] (50°: a teaching choice inside PT-21) |
 | PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for going gently astern to dig the anchor in; that she stands still against the wind first: to-verify (the page says it only about an emergency manoeuvre); for the buoy: assumption (the same reason) |
+| PT-90 | **Backwards into a berth the stern line on the side the wind comes from goes first.** It keeps her off the yacht on the other side while the crew does the rest. (M134) | `?pl=marina&pe=2.8&pn=1489&hdg=180&bs=0&eng=1&fd=1&mf=0&jf=0&wd=90&ws=7&go=berth`: he asks for the port line, with `wd=-90` for the starboard one | to-verify (candidates: RYA, *Med mooring stern-to*, and Motor Boat & Yachting, *Stern-to Mooring: How to*; seen only as a search result, the pages cannot be opened from the build environment) |
 
 ## Calm water rule (M157)
 

@@ -1,4 +1,5 @@
 import { sailingInPlace } from '../app/activity';
+import { nextPush } from '../app/harbourGuide';
 import type { AppState, Store } from '../app/store';
 import { thrusterEnds, thrusterSpeedFactor, type ThrustDir } from '../model/thrusters';
 import { el, isTypingTarget } from './dom';
@@ -202,9 +203,18 @@ export function createThrusterJoystick(
     if (root.getAttribute('data-dir') !== String(dir)) root.setAttribute('data-dir', String(dir));
     port.setAttribute('aria-pressed', String(dir === -1));
     starboard.setAttribute('aria-pressed', String(dir === 1));
+    // The side the captain asks for now glows until it is pushed.
+    const next = nextPush(state, which);
+    port.toggleAttribute('data-next', next === -1);
+    starboard.toggleAttribute('data-next', next === 1);
   };
   store.subscribe((state, previous) => {
-    if (state.thrusters[which] !== previous.thrusters[which]) refresh(state);
+    if (
+      state.thrusters[which] !== previous.thrusters[which] ||
+      nextPush(state, which) !== nextPush(previous, which)
+    ) {
+      refresh(state);
+    }
   });
   refresh(store.getState());
   return root;

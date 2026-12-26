@@ -618,10 +618,12 @@
 | goal.adriatic.offshore | Out at sea, south-east | В море, на юго-востоке |
 | goal.adriatic.bay-anchor | The bay: anchor | Бухта: якорь |
 | goal.adriatic.bay-buoy | The bay: mooring buoy | Бухта: швартовная бочка |
+| goal.adriatic.berth | The marina: our berth | Марина: наше место |
 | goal.trogir.saldun | Saldun bay (Čiovo) | Бухта Салдун (Чиово) |
 | goal.trogir.necujam | Nečujam bay (Šolta) | Бухта Нечуям (Шолта) |
 | goal.trogir.channel | Split channel | Сплитский канал |
 | goal.trogir.split | Off Split | У Сплита |
+| goal.trogir.berth | Trogir marina: our berth | Марина Трогира: наше место |
 | goal.tapped | Your point | Ваша точка |
 | goal.distance.nm | {nm} nm | {nm} мор. мили |
 | goal.distance.m | {m} m | {m} м |
@@ -713,6 +715,57 @@
 | captain.digIn.why | The engine pulls the anchor into the bottom. | Двигатель зарывает якорь в грунт. |
 | captain.neutral | Lever to the middle. | Поставьте рукоятку в среднее положение. |
 | captain.neutral.why | We are held now. | Теперь яхта закреплена. |
+| captain.neutral.why.still | She stands still. | Яхта остановилась. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или выберите другую цель. |
+| captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |
+| captain.normalTime | Set the time back to ×1, at the top of the screen. | Верните время на ×1 вверху экрана. |
+| captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Отсюда важна каждая секунда: толчки я называю в секундах. |
+| captain.fendersOut | Put the fenders out. | Вывесите кранцы. |
+| captain.fendersOut.why | They protect the hull between the other yachts. | Они защищают корпус между соседними яхтами. |
+| captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Рукоятку в среднее положение, пусть яхта идёт по инерции. Держите курс {hdg}°. |
+| captain.motorIn.why | Follow the dotted line to our berth. | Идите вдоль пунктира к нашему месту. |
+| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Разверните яхту на месте {side}: носовое подруливающее {side}, кормовое в другую сторону. |
+| captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Яхта смотрит не туда, а для широкого разворота нет места. |
+| captain.stop.why.turn | She must stand still before she turns round. | Перед разворотом яхта должна остановиться. |
+| captain.stop.why.berth | She must stand still in front of the berth before she turns. | Яхта должна остановиться перед местом стоянки, а потом разворачиваться. |
+| captain.stop.why.quay | The stern is close enough to the quay for the lines. | Корма достаточно близко к причалу, чтобы подать швартовы. |
+| captain.sternToBerth.push | Turn her stern to the berth: bow thruster {bow}, stern thruster {stern}, for about {push} s. | Разверните яхту кормой к месту: носовое подруливающее {bow}, кормовое {stern}, примерно на {push} с. |
+| captain.sternToBerth.push.why | Only a short push: she goes on turning by herself. | Только короткий толчок: дальше яхта разворачивается сама. |
+| captain.sternToBerth.wait | Let go of the thrusters and wait. | Отпустите подруливающие и подождите. |
+| captain.sternToBerth.wait.why | She goes on moving by herself for a while. Then I tell you the next push. | Яхта ещё некоторое время движется сама. Потом я скажу, каким будет следующий толчок. |
+| captain.sideways | Move her sideways: both thrusters {bow}, for about {push} s. | Сдвиньте яхту боком: оба подруливающих {bow}, примерно на {push} с. |
+| captain.sideways.why.berth | She must lie right in front of the berth. | Яхта должна стоять точно перед своим местом. |
+| captain.sideways.why.lines | The stern must lie in the middle, so that the lines reach the quay. | Корма должна стоять посередине, чтобы швартовы достали до причала. |
+| captain.backIn.astern | Slowly astern, lever about {pct} % back. | Малый назад, рукоятка примерно на {pct} % назад. |
+| captain.backIn.coast | Lever to the middle: she glides back by herself. | Рукоятку в среднее положение: яхта идёт назад по инерции. |
+| captain.backIn.ahead | A little ahead, lever about {pct} %, to slow her down. | Немного вперёд, рукоятка примерно на {pct} %, чтобы сбавить ход. |
+| captain.backIn.why | {m} m to the quay. | До причала {m} м. |
+| captain.push.stern |  Stern thruster {stern} for about {push} s. |  Кормовое подруливающее {stern} примерно на {push} с. |
+| captain.push.bow |  Bow thruster {bow} for about {push} s. |  Носовое подруливающее {bow} примерно на {push} с. |
+| captain.outAgain.ahead | Slowly ahead, out of the berth again. We try once more. | Малый вперёд, снова выйдите из места. Попробуем ещё раз. |
+| captain.outAgain.ahead.why | She came in crooked. That is normal, and going out again is good seamanship. | Яхта зашла криво. Это нормально, а выйти и зайти снова — хорошая морская практика. |
+| captain.outAgain.astern | Slowly astern, out of the row again. Then we turn. | Малый назад, снова выйдите из ряда яхт. Потом развернёмся. |
+| captain.outAgain.astern.why | Between the other yachts there is no room to turn. | Между другими яхтами нет места для разворота. |
+| captain.takePort | Take the port (left) stern line. | Подайте левый кормовой швартов. |
+| captain.takePort.why.first | The crew throws it to the quay. It holds the stern. | Экипаж бросает его на причал. Он держит корму. |
+| captain.takePort.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Ветер дует с этой стороны, поэтому этот швартов первый: он не даёт навалиться на соседнюю яхту. |
+| captain.takePort.why.second | Between two lines the stern stays in the middle. | Между двумя швартовами корма остаётся посередине. |
+| captain.takeStarboard | Take the starboard (right) stern line. | Подайте правый кормовой швартов. |
+| captain.takeStarboard.why.first | The crew throws it to the quay. It holds the stern. | Экипаж бросает его на причал. Он держит корму. |
+| captain.takeStarboard.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Ветер дует с этой стороны, поэтому этот швартов первый: он не даёт навалиться на соседнюю яхту. |
+| captain.takeStarboard.why.second | Between two lines the stern stays in the middle. | Между двумя швартовами корма остаётся посередине. |
+| captain.pullIn.port | Tighten the stern line on the port (left) side. | Подтяните левый кормовой швартов. |
+| captain.pullIn.starboard | Tighten the stern line on the starboard (right) side. | Подтяните правый кормовой швартов. |
+| captain.pullIn.why.reach | It pulls the stern in, so that the other line reaches the quay. | Он подтянет корму, и второй швартов достанет до причала. |
+| captain.pullIn.why.aside | The wind has set us to one side. This line brings the stern back to the middle. | Ветер снёс нас в сторону. Этот швартов вернёт корму на середину. |
+| captain.takeLazy | Pick up the lazy line. | Поднимите муринг. |
+| captain.takeLazy.why | It lies on the bottom in front of the berth and will hold the bow. | Он лежит на дне перед местом и будет держать нос. |
+| captain.lazyWalk | Wait: the crew walks the lazy line to the bow. | Подождите: экипаж несёт муринг на нос. |
+| captain.lazyWalk.why | Leave the lever in the middle: the line must not get into the propeller. | Оставьте рукоятку в среднем положении: конец не должен попасть на винт. |
+| captain.tightenLazy | Tighten the lazy line until it is tight. | Подтягивайте муринг, пока он не натянется. |
+| captain.tightenLazy.why | It pulls her off the quay and holds the bow straight. | Он оттягивает яхту от причала и держит нос ровно. |
+| captain.parked.berth | Parked! She lies tied up in her berth. | Готово! Яхта стоит на своём месте, швартовы заведены. |
 | captain.dragging | The anchor is slipping. Wait a moment. | Якорь ползёт. Подождите немного. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Если он продолжит ползти, поднимите его и попробуйте в другом месте. |
 | captain.silence | It holds. Switch the anchor alarm off. | Якорь держит. Выключите якорную тревогу. |

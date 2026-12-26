@@ -236,7 +236,7 @@ export async function liveM130Checks({ openPage, viewports, outDir, prefix, prob
     const goals = await page.locator('[data-testid="section-goal"] .goal-name').allInnerTexts();
     check(
       'the menu item opens the drawer with the Trogir goals',
-      title === 'Sail to' && goals.length === 4 && goals[0] === 'Saldun bay (Čiovo)',
+      title === 'Sail to' && goals.length === 5 && goals[0] === 'Saldun bay (Čiovo)',
       `${title}: ${goals.join(', ')}`,
     );
     await shot(page, 'console');

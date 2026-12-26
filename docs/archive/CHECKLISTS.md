@@ -1456,3 +1456,9 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Continue: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — open the page again and click the large Continue: the next exercise starts at once.
 - [ ] It remembers: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=irons — click Exercises, then Back to the list: "Continue" now names Getting out of irons, where you stopped.
 - [ ] The other boat: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — in Your course click Tack in stage 2: the app changes to the small dinghy. Click "Back to sailing" in the menu: the yacht is back.
+
+#### M148: Find it on the boat
+
+- [ ] The quiz: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — click Exercises, then "Your course", then Start the quiz. A card asks for a part by its name: click it on the boat. A wrong click says what that was, and you may try once more; "Show me" flies to the part. You can turn and zoom the boat as always.
+- [ ] The end: answer or show all eight. The card says how many you found at the first click and which names to repeat. Close it with × or Escape, open Your course again: the card there names them too.
+- [ ] Worth repeating: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — press Start and turn into the wind with the arrow keys until she stops there; a card says what went wrong. Click Back to the start and do the same once more. Now open Your course: "Worth repeating" says "Tacking: stopping head to wind, 2 times" with a button that starts it.

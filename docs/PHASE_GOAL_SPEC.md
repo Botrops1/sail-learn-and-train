@@ -1,6 +1,6 @@
 # Sail to a goal with advice from the captain, part A (M130–M133)
 
-The learner picks a goal; a dotted line on the water shows a way a yacht can really sail; the captain's speech bubble gives one instruction at a time until she is parked. Issue #352, planned with `/plan issue 352` on 2026-12-22 (owner's answers: section 10). Part B (parking in a marina berth, M134–M135) is planned later with `/plan goal b`.
+The learner picks a goal; a dotted line on the water shows a way a yacht can really sail; the captain's speech bubble gives one instruction at a time until she is parked. Issue #352, planned with `/plan issue 352` on 2026-12-22 (owner's answers: section 10). Part B (parking in a marina berth, M134–M135): [PHASE_GOAL_B_SPEC](PHASE_GOAL_B_SPEC.md).
 
 ## 0. How to use this spec
 

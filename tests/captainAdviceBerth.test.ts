@@ -1,0 +1,291 @@
+import { describe, expect, it } from 'vitest';
+import type { GoalMemo, GoalState } from '../src/app/goal';
+import { adviseCaptain, type Advice } from '../src/app/captainAdvice';
+import { nextGear, nextPush } from '../src/app/harbourGuide';
+import { reduce, type AppState } from '../src/app/store';
+import { parseUrlState } from '../src/app/urlState';
+import { boat } from '../src/model/boat';
+import { clearWay } from '../src/model/route';
+import { adviceText } from '../src/ui/captainBubble';
+import { expectInBerth } from './berthHelpers';
+import { sailToGoal } from './goalLearner';
+
+/** PHASE_GOAL_B_SPEC 5.4: into our berth by the captain's advice alone, in the made-up marina. */
+
+const IN_FAIRWAY = '?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2';
+
+describe('into the berth of the made-up marina by the captain’s advice', () => {
+  it.each([
+    // Wind from, kn, and whether the learner reads every new sentence for 2 s before acting.
+    [0, 5, true],
+    [90, 5, false],
+    [180, 8, true],
+    [-90, 8, true],
+  ])('wind from %i°, %i kn, reading everything: %s', (wd, ws, slow) => {
+    const r = sailToGoal(`${IN_FAIRWAY}&wd=${wd}&ws=${ws}`, 'berth', { maxS: 420, slow });
+    expectInBerth(r, 'marina');
+    expect(r.order.slice(0, 2)).toEqual(['fendersOut', 'motorIn']);
+    expect(r.ids.sternToBerth).toBeGreaterThanOrEqual(1);
+    expect(r.ids.outAgain ?? 0).toBeLessThanOrEqual(1);
+  });
+
+  it.each([
+    // Marina, traffic, wind from, kn: the cases of the review that went wrong at first.
+    ['tight', 'busy', 0, 5],
+    ['tight', 'busy', -45, 5],
+    ['tight', 'empty', 90, 5],
+    ['spacious', 'empty', 90, 8],
+  ])('the %s marina, %s, wind from %i°, %i kn', (layout, traffic, wd, ws) => {
+    const link = `${IN_FAIRWAY}&ml=${layout}&tr=${traffic}&wd=${wd}&ws=${ws}`;
+    expectInBerth(sailToGoal(link, 'berth', { maxS: 420, slow: true }), 'marina');
+  });
+
+  it('time at ×4: he asks for the normal speed before the berth, then she comes in as always', () => {
+    const r = sailToGoal(`${IN_FAIRWAY}&wd=0&ws=6&tx=4`, 'berth', { maxS: 420, slow: true });
+    expectInBerth(r, 'marina');
+    expect(r.ids.normalTime).toBe(1);
+    expect(r.order.indexOf('normalTime')).toBeLessThan(r.order.indexOf('sternToBerth'));
+  });
+
+  it.each([
+    ['no fenders out', 'hdg=90&fd=0&mf=0&jf=0', 'fendersOut'],
+    ['the sails out', 'hdg=180&fd=1&mf=100&jf=100', 'mainAway'],
+  ])('set right in front of the berth with %s', (_name, rest, id) => {
+    const link = `?pl=marina&wd=0&ws=5&eng=1&pe=2.8&pn=1468&bs=0&${rest}`;
+    const r = sailToGoal(link, 'berth', { maxS: 600, slow: true });
+    expectInBerth(r, 'marina');
+    expect(r.order.indexOf(id)).toBeGreaterThanOrEqual(0);
+    expect(r.order.indexOf(id)).toBeLessThan(r.order.indexOf('backIn'));
+    expect(r.state.controls.ctl_main_furl).toBeLessThan(5);
+  });
+
+  it('bow first in the berth: out astern before she turns', () => {
+    const link = '?pl=marina&tr=busy&wd=0&ws=5&eng=1&fd=1&mf=0&jf=0&pe=2.8&pn=1482&hdg=0&bs=0';
+    const r = sailToGoal(link, 'berth', { maxS: 600, slow: true });
+    expectInBerth(r, 'marina', 1);
+    expect(r.order[0]).toBe('outAgain');
+    const turning = r.firstAt.sternToBerth as AppState;
+    expect(turning.boat.northM).toBeLessThan(1478);
+  });
+
+  it('from the sea under sail: over open water, the sails away, then in', () => {
+    const link = '?pl=sea&hdg=20&bs=2&mf=100&jf=100&eng=0&wd=-90&ws=7';
+    const r = sailToGoal(link, 'berth', { maxS: 1200 });
+    expectInBerth(r, 'marina');
+    expect(r.order).toContain('mainAway');
+    // No word comes and goes: each of the two is said a few times at most.
+    expect((r.ids.motorIn ?? 0) + (r.ids.stop ?? 0)).toBeLessThan(12);
+  });
+}, 60_000);
+
+interface Case {
+  link?: string;
+  boat?: Partial<AppState['boat']>;
+  leverPct?: number;
+  memo?: Partial<GoalMemo>;
+  goal?: Partial<GoalState>;
+}
+const AT_SPOT = 'pe=2.8&pn=1468&hdg=90&bs=0';
+const open = (rest: string) =>
+  parseUrlState(
+    `?pl=marina&fd=1&eng=1&mf=0&jf=0&wd=0&go=berth${/ws=/.test(rest) ? '' : '&ws=5'}&${rest}`,
+  );
+/** What he says in this moment, with nothing said before. */
+function say(change: Case = {}): Advice {
+  const s = open(change.link ?? AT_SPOT);
+  const g = s.goal as GoalState;
+  return adviseCaptain(
+    {
+      ...s,
+      boat: { ...s.boat, ...change.boat },
+      engine: { ...s.engine, leverPct: change.leverPct ?? 0 },
+    },
+    { ...g, advice: null, ...change.goal, memo: { ...g.memo, ...change.memo } },
+  ).advice;
+}
+const text = (a: Advice) => adviceText(a, parseUrlState('')).text;
+
+describe('the rules of the berth, one by one', () => {
+  it('on the way in: slowly ahead, and near the berth she glides', () => {
+    const far = say({ link: 'pe=-150&pn=1468&hdg=90&bs=1' });
+    expect(far).toMatchObject({ id: 'motorIn', act: { lever: 20 }, params: { how: 'ahead' } });
+    const near = say({ link: 'pe=-30&pn=1468&hdg=90&bs=1.2' });
+    expect(near).toMatchObject({ id: 'motorIn', act: { lever: 0 }, params: { how: 'coast' } });
+  });
+
+  it('too much wind: he says so, and that is all', () => {
+    const at = (ws: number) => say({ link: `pe=-150&pn=1468&hdg=90&bs=1&ws=${ws}` });
+    // In the tight marina the limit is lower.
+    const tight = say({ link: 'pe=-150&pn=1468&hdg=90&bs=1&ws=7&ml=tight' });
+    expect(tight).toMatchObject({ id: 'berthWind', params: { kn: 5 } });
+    // Also when she waits in front of the berth already.
+    expect(say({ link: `${AT_SPOT}&ws=20`, memo: { stage: 'turn' } }).id).toBe('berthWind');
+    expect(at(12)).toMatchObject({ id: 'berthWind', params: { kn: boat.captain.berth.maxWindKn } });
+    expect(at(boat.captain.berth.maxWindKn).id).toBe('motorIn');
+  });
+
+  it('no fenders out: those first', () => {
+    const s = open('pe=-150&pn=1468&hdg=90&bs=1&fd=0');
+    const bare = { ...s, harbour: { ...s.harbour, fendersOut: false } };
+    const { advice } = adviseCaptain(bare, s.goal as GoalState);
+    expect(advice).toMatchObject({ id: 'fendersOut', act: { fenders: true } });
+  });
+
+  it('the wrong way round in the marina: stop, then turn on the spot', () => {
+    const wrong = 'pe=-60&pn=1468&hdg=270&bs=0';
+    expect(say({ link: wrong }).id).toBe('turnRound');
+    expect(say({ link: wrong, boat: { speedMps: 1 } })).toMatchObject({
+      id: 'stop',
+      params: { why: 'turn' },
+    });
+  });
+
+  it('PT-27: in front of the berth both thrusters go opposite ways, and it is a short push', () => {
+    const memo = { stage: 'turn' as const };
+    const turn = say({ memo });
+    expect(turn).toMatchObject({ id: 'sternToBerth', act: { bow: 1, stern: -1, lever: 0 } });
+    expect(turn.act.pushS).toBeLessThanOrEqual(boat.captain.berth.maxPushS);
+    expect(text(turn)).toMatch(/bow thruster starboard \(right\), stern thruster port \(left\)/);
+    // Turning fast already: the other way, before she is round.
+    const counter = say({ memo, boat: { headingDeg: 172, yawRateDegS: 4 } });
+    expect(counter.act).toMatchObject({ bow: -1, stern: 1 });
+    // Moving: first she stops.
+    expect(say({ memo, boat: { speedMps: 0.8 } })).toMatchObject({
+      id: 'stop',
+      params: { why: 'berth' },
+    });
+  });
+
+  it('beside the berth: both thrusters the same way', () => {
+    const at = (eastM: number) =>
+      say({ memo: { stage: 'turn' }, boat: { eastM, headingDeg: 180 } });
+    // Her bow points south: a berth further east lies to her port side.
+    expect(at(-2)).toMatchObject({ id: 'sideways', act: { bow: -1, stern: -1 } });
+    expect(at(8)).toMatchObject({ id: 'sideways', act: { bow: 1, stern: 1 } });
+  });
+
+  it('on the way back: astern, slower near the quay, the stern thruster points her', () => {
+    const at = (northM: number, more: Partial<AppState['boat']> = {}, leverPct = 0) =>
+      say({
+        leverPct,
+        memo: { stage: 'back' },
+        boat: { eastM: 2.75, northM, headingDeg: 180, ...more },
+      });
+    expect(at(1475)).toMatchObject({ id: 'backIn', act: { lever: -25 } });
+    expect(at(1475).act.stern).toBeUndefined();
+    expect(at(1486, { speedMps: -0.5 }).act.lever).toBe(25);
+    // First the lever, then the push.
+    expect(at(1475, { headingDeg: 186 }).act.stern).toBeUndefined();
+    const push = at(1475, { headingDeg: 186 }, -25);
+    expect(push).toMatchObject({ act: { stern: 1, lever: -25 } });
+    expect(text(push)).toMatch(/astern.*Stern thruster starboard/);
+  });
+
+  it('a push stays asked for until it is done, then he pauses; "let go" comes at once', () => {
+    let s = open(AT_SPOT);
+    s = reduce(s, { type: 'step', dt: 0.1 });
+    const asked = s.goal?.advice as Advice;
+    expect(asked).toMatchObject({ id: 'sternToBerth', params: { how: 'push' } });
+    for (let t = 0; t < 8; t += 0.1) s = reduce(s, { type: 'step', dt: 0.1 });
+    expect(s.goal?.advice?.act).toEqual(asked.act);
+    expect([nextPush(s, 'bow'), nextPush(s, 'stern')]).toEqual([1, -1]);
+
+    s = reduce(s, { type: 'thruster', which: 'bow', dir: 1 });
+    s = reduce(s, { type: 'thruster', which: 'stern', dir: -1 });
+    expect([nextPush(s, 'bow'), nextPush(s, 'stern')]).toEqual([0, 0]);
+    for (let t = 0; t < (asked.act.pushS ?? 0) + 0.2; t += 0.1) {
+      s = reduce(s, { type: 'step', dt: 0.1 });
+    }
+    expect(s.goal?.advice).toMatchObject({ params: { how: 'wait' } });
+    expect(s.goal?.memo.restS).toBeGreaterThan(0);
+  });
+
+  it('crooked in the berth: out again', () => {
+    let s = open('pe=5.8&pn=1484&hdg=180&bs=0');
+    const g = s.goal as GoalState;
+    s = { ...s, goal: { ...g, memo: { ...g.memo, stage: 'back' } } };
+    s = reduce(s, { type: 'step', dt: 0.1 });
+    expect(s.goal?.advice?.id).toBe('outAgain');
+  });
+
+  it('at the quay: the lines one by one, and the harbour gear lights the same one', () => {
+    let s = open('pe=2.8&pn=1489.2&hdg=180&bs=0&ws=0');
+    const seen: string[] = [];
+    for (let t = 0; t < 120 && !s.goal?.done; t += 0.1) {
+      const { id, act } = s.goal?.advice as Advice;
+      if (seen[seen.length - 1] !== id) seen.push(id);
+      const line = act.take ?? act.tighten;
+      if (line) {
+        expect(nextGear(s)).toEqual([line]);
+        s = reduce(s, { type: 'line', code: line, command: act.take ? 'take' : 'tighten' });
+      }
+      if (act.engine === 'stop') s = reduce(s, { type: 'engine', command: 'stop' });
+      s = reduce(s, { type: 'step', dt: 0.1 });
+    }
+    expect(seen).toEqual(expect.arrayContaining(['takePort', 'takeStarboard', 'takeLazy']));
+    expect(seen.indexOf('takeLazy')).toBeGreaterThan(seen.indexOf('takeStarboard'));
+    expect(s.goal).toMatchObject({ done: true, advice: { id: 'parked' } });
+  });
+
+  it('set aside by the wind while tying up: the line on the other side brings the stern back', () => {
+    const s = open('pe=2.8&pn=1489.2&hdg=180&bs=0&ws=0&ln=sp:6,ss:6,ll:12.33');
+    const g = s.goal as GoalState;
+    const memo = { ...g.memo, stage: 'lines' as const, last: 'pullIn' as const };
+    const at = (eastM: number) =>
+      adviseCaptain({ ...s, boat: { ...s.boat, eastM } }, { ...g, memo }).advice;
+    // The bow points south, so west of the berth is too far to starboard: the port line pulls.
+    expect(at(1.2)).toMatchObject({
+      id: 'pullIn',
+      act: { tighten: 'sp' },
+      params: { why: 'aside' },
+    });
+    expect(at(4.4)).toMatchObject({ id: 'pullIn', act: { tighten: 'ss' } });
+    expect(at(2.8).id).toBe('engineOff');
+  });
+
+  it('PT-90: the stern line on the side the wind comes from goes first', () => {
+    // She lies with her bow to the south: wind from the west comes over her starboard side.
+    const first = (wd: number) => {
+      const s = open(`pe=2.8&pn=1489.2&hdg=180&bs=0&ws=7`);
+      const g = s.goal as GoalState;
+      const wind = { ...s.wind, dirDeg: wd, twsKn: 7 };
+      return adviseCaptain({ ...s, wind }, { ...g, memo: { ...g.memo, last: null } }).advice;
+    };
+    expect(first(270)).toMatchObject({ id: 'takeStarboard', params: { why: 'wind' } });
+    expect(first(90)).toMatchObject({ id: 'takePort', params: { why: 'wind' } });
+    expect(first(180)).toMatchObject({ id: 'takePort', params: { why: 'first' } });
+  });
+
+  it('already tied up in the berth: the lazy line tight, then parked', () => {
+    const link = '?pl=marina&pe=2.8&pn=1489.2&hdg=180&bs=0&eng=0&ws=3&ln=sp:4,ss:4,ll:12.33';
+    const r = sailToGoal(link, 'berth', { maxS: 60 });
+    expect(r.done).toBe(true);
+    expect(r.order).not.toContain('castOff');
+    expect(r.order).not.toContain('engineOn');
+  });
+
+  it('one line on, the other out of reach, nothing to tighten: both thrusters bring her back', () => {
+    let s = open('pe=2.8&pn=1490&hdg=180&bs=0&ws=0&ln=sp:9');
+    // Seven metres west of the berth's middle: too far to throw the other line.
+    s = { ...s, boat: { ...s.boat, eastM: -4.2 } };
+    const g = s.goal as GoalState;
+    const memo = { ...g.memo, stage: 'lines' as const, last: null };
+    const { advice } = adviseCaptain(s, { ...g, advice: null, memo });
+    expect(advice).toMatchObject({
+      id: 'sideways',
+      act: { bow: -1, stern: -1 },
+      params: { why: 'lines' },
+    });
+  });
+
+  it('out at sea again: the way over open water, not a course through the breakwater', () => {
+    const s = open(AT_SPOT);
+    expect(s.goal?.memo.park).toBe(true);
+    const away = { ...s, boat: { ...s.boat, eastM: -700, northM: 1000 } };
+    const next = reduce(away, { type: 'step', dt: 0.1 });
+    const legs = next.goal?.legs ?? [];
+    expect(legs.length).toBeGreaterThan(0);
+    for (const { from, to } of legs.slice(0, 1)) expect(clearWay(from, to, 5)).toBe(true);
+    expect(next.goal?.memo.wayIn).toBe(0);
+  });
+});

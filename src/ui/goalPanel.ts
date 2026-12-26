@@ -1,4 +1,5 @@
 import type { AppState, Store } from '../app/store';
+import { goalsHere } from '../app/berthAdvice';
 import { turnsLeft, type GoalTarget } from '../app/goal';
 import { area } from '../model/area';
 import { boat } from '../model/boat';
@@ -138,19 +139,21 @@ export function createGoalPanel(store: Store, onPickOnMap: () => void): HTMLElem
     if (
       previous &&
       state.goal === previous.goal &&
+      state.harbour === previous.harbour &&
       state.settings === previous.settings &&
       state.boat.eastM === previous.boat.eastM &&
       state.boat.northM === previous.boat.northM
     ) {
       return;
     }
-    for (const { goal, button, distance } of goals) {
-      setText(distance, goalDistance(distanceTo(state, goal)));
+    const here = goalsHere(state);
+    goals.forEach(({ goal, button, distance }, i) => {
+      setText(distance, goalDistance(distanceTo(state, here[i] ?? goal)));
       const pressed = String(state.goal?.target.id === goal.id);
       if (button.getAttribute('aria-pressed') !== pressed) {
         button.setAttribute('aria-pressed', pressed);
       }
-    }
+    });
     setText(status, planner.waiting() ? t('goal.status.planning') : goalStatus(state));
     wayBox.checked = state.settings.showWay[state.settings.ropesMode];
     captainBox.checked = state.settings.captain;

@@ -15,7 +15,7 @@ import { depthAt } from './seabed';
 /** `[eastM, northM]` in the area's map frame. */
 export type Point = [number, number];
 
-export type GoalKind = 'point' | 'anchor' | 'buoy';
+export type GoalKind = 'point' | 'anchor' | 'buoy' | 'berth';
 /** A goal offered in the list (content/areas/goals.json). */
 export interface AreaGoal {
   id: string;
@@ -28,6 +28,7 @@ export interface AreaGoal {
 interface AreaGoalData {
   goals: AreaGoal[];
   exits: Record<string, Point[]>;
+  entries: Record<string, Point[]>;
 }
 
 const { $comment: _comment, ...GOALS } = goalsFile;
@@ -40,6 +41,9 @@ export const areaGoals = (areaId: string = area.id): AreaGoal[] => goalData(area
 /** The way out of each marina of an area, by place id. */
 export const areaExits = (areaId: string = area.id): Record<string, Point[]> =>
   goalData(areaId)?.exits ?? {};
+/** The way into each marina of an area with a berth goal, as far as it is the same for every berth. */
+export const areaEntries = (areaId: string = area.id): Record<string, Point[]> =>
+  goalData(areaId)?.entries ?? {};
 
 export const bearing = (a: Point, b: Point): number =>
   (Math.atan2(b[0] - a[0], b[1] - a[1]) / DEG + 360) % 360;

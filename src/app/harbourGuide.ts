@@ -146,7 +146,7 @@ export function nextGear(state: AppState, memo: GuideMemo = NO_MEMO): GearPart[]
   if (goal?.advice && !goal.done) {
     const { act } = goal.advice;
     if (act.fenders !== undefined && act.fenders !== harbour.fendersOut) return ['fenders'];
-    const line = act.letGo ?? act.take;
+    const line = act.letGo ?? act.take ?? act.tighten;
     if (line) return [line];
     return act.windlass === 'down' ? ['anchor'] : [];
   }
@@ -219,4 +219,10 @@ export function chainGauge(state: AppState): {
     aimM,
     all: aim !== null && aim < needM,
   };
+}
+
+/** The way the captain asks that thruster to push now, on the way to a goal; 0 once it does. */
+export function nextPush({ goal, thrusters }: AppState, which: 'bow' | 'stern'): -1 | 0 | 1 {
+  const asked = goal && !goal.done ? (goal.advice?.act[which] ?? 0) : 0;
+  return asked === thrusters[which] ? 0 : asked;
 }
