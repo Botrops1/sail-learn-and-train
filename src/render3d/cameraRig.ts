@@ -65,6 +65,10 @@ export interface CameraRig {
     /** M142: from this side (a unit vector) instead of the side the camera is on. */
     direction?: Vec3,
   ): void;
+  /** M143: the box of the focus has moved (a heeling sail, the berth as she turns): the camera keeps to it. */
+  follow(box: { min: Vec3; max: Vec3 }, direction: Vec3): void;
+  /** M143: where the camera would stand for its preset in a picture of this shape (the close-up window). */
+  presetFor(preset: CameraPreset, aspect: number): CameraPose;
   /**
    * M49: ends the focus. glide = true: glides back to the pose of the current preset recomputed for the current lens
    * (presetPose, or lastFreePose for a free camera), then puts the orbit limits back. glide = false (the user dragged):
@@ -442,6 +446,19 @@ export function createCameraRig(domElement: HTMLElement): CameraRig {
       allowDistanceOf(to);
       allowFocusDistance(to);
       tween = { from: currentPose(), to, start: performance.now(), mode: 'orbit' };
+    },
+    follow(box, direction) {
+      if (!focus || interacting) return;
+      focus = { ...focus, box, direction };
+      const to = focusTarget(poseFor(currentPreset));
+      allowDistanceOf(to);
+      allowFocusDistance(to);
+      if (tween) tween.to = to;
+      else apply(to);
+    },
+    presetFor(preset, aspect) {
+      if (preset === 'free' && lastFreePose) return lastFreePose;
+      return presetPose(preset, { verticalFovDeg: cam.verticalFovDeg, aspect }, options);
     },
     endFocus(glide) {
       if (!focus) return;

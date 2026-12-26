@@ -121,7 +121,8 @@ describe('M137: the keys', () => {
     expect(press('KeyM')).toBe('map');
     expect(press('Digit1')).toEqual({ type: 'setCameraPreset', preset: 'side-port' });
     expect(press('Numpad5')).toEqual({ type: 'setCameraPreset', preset: 'helm' });
-    expect(press('Digit3')).toBeNull(); // The view that shows.
+    // The view that shows too: the pictures of the close-up window change back (M143).
+    expect(press('Digit3')).toEqual({ type: 'setCameraPreset', preset: 'top' });
     expect(press('Digit8')).toBeNull();
     for (const code of ['Space', 'KeyM', 'Digit1', 'KeyT'])
       expect(press(code, sailing, false), code).toBeNull();

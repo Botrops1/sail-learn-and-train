@@ -11376,3 +11376,146 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
   color: var(--console-ok);
   font-weight: 700;
 }
+
+/* M143: the close-up window at the top right of the view (console only). */
+.close-up:not([hidden]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Under the cards that open over the view; over its labels. */
+  z-index: 3;
+  display: grid;
+  grid-template-rows: 44px auto auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(18 36 54 / 0.95);
+  box-shadow: 0 0 0 1px var(--console-edge);
+  color: var(--console-text);
+}
+
+html:not([data-layout='console']) .close-up,
+html:not([data-layout='console']) .close-up-chip,
+.close-up-chip[hidden],
+.close-up-tab[hidden],
+.close-up-title[hidden] {
+  display: none;
+}
+
+.close-up-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.close-up-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  margin: 0;
+  padding-left: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close-up-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--console-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.close-up-tab[aria-pressed='true'] {
+  border-bottom-color: var(--console-accent);
+  color: var(--console-text);
+}
+
+.close-up-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close-up-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.close-up-button[aria-pressed='true'] {
+  color: var(--console-accent);
+}
+
+.close-up-tab:hover,
+.close-up-button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.close-up-picture {
+  display: block;
+  width: 100%;
+  background: #7fb2c8;
+  cursor: pointer;
+}
+
+.close-up-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.close-up-line::before {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--console-muted);
+  content: '';
+}
+
+.close-up:is([data-says='good'], [data-says='edge'], [data-says='hangs']) .close-up-line::before {
+  background: var(--console-ok);
+}
+
+.close-up:is(
+    [data-says='lifting'],
+    [data-says='loose'],
+    [data-says='stalled'],
+    [data-says='tight'],
+    [data-says='heels'],
+    [data-says='noGo'],
+    [data-says='torn']
+  )
+  .close-up-line::before {
+  background: var(--console-warn);
+}
+
+.close-up[data-empty] :is(.close-up-picture, [data-testid='close-up-swap']) {
+  display: none;
+}
+
+/* Dimmed, not disabled: a click says why there is nothing to show. */
+.close-up-chip[aria-disabled='true'] svg {
+  opacity: 0.4;
+}

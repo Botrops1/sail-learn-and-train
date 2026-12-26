@@ -87,16 +87,20 @@ The review before a PR picks its own model (Opus, medium, for milestones the spe
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M141) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M142) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
-Desktop, stage 1: the boat shows you ([PHASE_DESKTOP_SPEC](PHASE_DESKTOP_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+Desktop, stage 2: practise until it sticks ([PHASE_PRACTISE_SPEC](PHASE_PRACTISE_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
 
-#### M142: Show why
+#### M143: Close-up window
 
-- [ ] Arrows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — press Why? above the panel: three arrows with kilograms: forward, sideways, and the keel holding against it.
-- [ ] Let the Mainsheet out slowly: the sideways arrow gets shorter and she stands up.
+- [ ] The sail from close by: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=0&js=30&wd=60&ws=14&hdg=0&ap=wind — a small window at the top right shows two short ribbons on the big sail, and the line under it says to ease the sheet (let the rope out).
+- [ ] Do it: press S (or + at Mainsheet) until the line says that both stream straight back. Then press F a few times: the window changes to the front sail.
+- [ ] Change places: click the small picture: the ribbons fill the large view and the boat is in the window. Click again: all is back.
+- [ ] Close it with the × (or the key V) and load the page again: it stays closed until you open it with its button at the bottom right.
+- [ ] In harbour: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci — the window shows your berth (parking place) from above, with the metres from the stern (her back) to the quay.
+- [ ] In a lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=enter-berth — click Do it myself: the window helps you back into the berth.
 
 ### Checklists: desktop, part 2
 

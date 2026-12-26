@@ -21,6 +21,7 @@ const AT_LEFT = ['.console-menu', '[data-testid="mini-map"]:not([hidden])'];
 /** What else stands on the view: a word goes above or below it. */
 const IN_THE_WAY = [
   '.why-card',
+  '.close-up',
   '.console',
   '.rig-alerts > *',
   '.view-top > *',
@@ -181,7 +182,7 @@ export function createWhyPicture(view: HTMLElement): WhyPicture {
         if (!at) continue;
         const force =
           id === 'forward' ? pushes.forwardN : id === 'keel' ? pushes.keelN : pushes.sidewaysN;
-        const key = id === 'forward' && force < 0 ? 'back' : id;
+        const key = id === 'forward' && force < 0 ? 'backPush' : id;
         setText(node, t(`why.${key}`, { kg: String(pushKg(force)) }));
         const size = { w: node.offsetWidth, h: node.offsetHeight };
         const place = placeWord(at, size, { w: frame.width, h: frame.height }, atLeft, inTheWay);
