@@ -149,7 +149,15 @@ import {
   type GoalState,
   type GoalTarget,
 } from './goal';
-import { slowed, startWait, stepTrip, tripOff, type TripCommand, type TripState } from './trip';
+import {
+  slowed,
+  speedByHand,
+  startWait,
+  stepTrip,
+  tripOff,
+  type TripCommand,
+  type TripState,
+} from './trip';
 import { rigMotion } from '../model/waveMotion';
 import {
   capsizeCommand,
@@ -859,6 +867,7 @@ function reduceUnlogged(state: AppState, action: Action): AppState {
   }
   if (next.trip !== null) {
     if (action.type === 'step') next = stepTrip(state, next);
+    else if (action.type === 'setTimeScale') next = speedByHand(next);
     else if (ENDS_TRIP.has(action.type) || !goalAllowed(next)) next = tripOff(next);
   }
   return next;

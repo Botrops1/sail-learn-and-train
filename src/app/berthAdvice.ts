@@ -11,7 +11,7 @@ import {
 import { area } from '../model/area';
 import { areaGoals, bearing, clearWay, distance, type Point } from '../model/route';
 import {
-  CAST_OFF,
+  castOff,
   CLEAR_PROPELLER,
   engineOn,
   signOf,
@@ -453,7 +453,7 @@ const LEVER_MIDDLE: Draft = { id: 'neutral', act: { lever: 0 }, params: { why: '
 /** What the captain says on the way into the berth. */
 export function berthDraft(s: AppState, g: GoalState): Draft {
   const b = berthOfGoal(s, g.target);
-  if (!b || s.anchor.phase !== 'stowed') return CAST_OFF;
+  if (!b || s.anchor.phase !== 'stowed') return castOff(s);
   const C = boat.captain.berth;
   const { last, stage, wayIn } = g.memo;
   const { speedMps: v } = s.boat;

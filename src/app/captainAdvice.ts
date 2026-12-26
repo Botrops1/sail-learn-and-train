@@ -1,4 +1,4 @@
-import { scopeNeededM, type WindlassMotion } from '../model/anchor';
+import { chainForces, scopeNeededM, type WindlassMotion } from '../model/anchor';
 import { mpsToKn, wrap180, wrap360 } from '../model/angles';
 import { boat } from '../model/boat';
 import type { ControlId, Controls } from '../model/controls';
@@ -13,6 +13,7 @@ import {
   type Point,
 } from '../model/route';
 import type { LineCode } from '../model/mooringLines';
+import { SEABED_ENV } from '../model/harbourForces';
 import { depthAt } from '../model/seabed';
 import { berthDraft, turnRound } from './berthAdvice';
 import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
@@ -248,7 +249,6 @@ const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
   ['ss', 'letGoStarboard'],
 ];
 export const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
-export const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
 const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
 export const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow' | 'anchor'): Draft => ({
   id: 'engineOn',
@@ -402,7 +402,7 @@ function anchored(s: AppState, g: GoalState): Draft {
   const P = boat.captain.park;
   const { anchor, engine } = s;
   // Dropped on the way, perhaps where it is too deep for her chain: not here.
-  if (!anchorAtGoal(s, g.target)) return CAST_OFF;
+  if (!anchorAtGoal(s, g.target)) return castOff(s);
   const need = chainNeededM(s, g);
   // A little more than needed: digging in, the anchor slides, often into deeper water.
   const enough = Math.min(boat.captain.maxChainM, need + P.chainSpareM);
@@ -433,7 +433,7 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
   const P = C.park;
   const { engine } = s;
   const { speedMps: v, swayMps } = s.boat;
-  if (s.anchor.phase !== 'stowed') return kind === 'anchor' ? anchored(s, g) : CAST_OFF;
+  if (s.anchor.phase !== 'stowed') return kind === 'anchor' ? anchored(s, g) : castOff(s);
   if (kind === 'buoy' && s.lines.lines.some((l) => l.code === 'bl')) {
     if (engine.leverPct !== 0) return { id: 'neutral', act: { lever: 0 }, params: {} };
     if (engine.running) return { id: 'engineOff', act: { engine: 'stop' }, params: {} };
@@ -482,6 +482,25 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
   };
 }
 
+/** What holds her off the way goes first: the line ashore or on the buoy, then the anchor. */
+export function castOff(s: AppState): Draft {
+  const line = (['sl', 'bl'] as const).find((code) => s.lines.lines.some((l) => l.code === code));
+  if (line) {
+    return {
+      id: 'castOff',
+      act: { letGo: line },
+      params: { how: line === 'sl' ? 'shore' : 'buoy' },
+    };
+  }
+  return s.anchor.phase === 'stowed' ? { id: 'noWay', act: {}, params: {} } : weigh(s);
+}
+
+/** How hard the chain pulls, as a share of what the windlass can. */
+function chainPullShare(s: AppState): number {
+  const { surgeN, sideN } = chainForces(s.anchor, s.boat, SEABED_ENV);
+  return Math.hypot(surgeN, sideN) / boat.physics.anchor.windlassMaxPullN;
+}
+
 /**
  * The anchor up (PT-92): the engine brings her to it, slowly, and the windlass only takes in the
  * chain that hangs loose. Off the bottom it comes up by itself, with the engine in neutral.
@@ -500,8 +519,8 @@ function weigh(s: AppState): Draft {
   const over = distance(at(s), there) < W.overM;
   const lever = over || v > W.maxMps ? 0 : engine.leverPct > 0 || v < W.minMps ? W.leverPct : 0;
   const params = { hdg: String(to5(steer) % 360).padStart(3, '0'), pct: lever };
-  // Pulled too hard it switched itself off: she has to come closer first.
-  if (anchor.cutOut) {
+  // Pulled too hard it switched itself off: the chain has to hang loose before he asks for it again.
+  if (anchor.cutOut && chainPullShare(s) > W.looseShare) {
     return {
       id: 'weigh',
       act: { steer, lever, windlass: 'off' },
@@ -534,7 +553,7 @@ function choose(s: AppState, g: GoalState): Draft {
   }
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
-  if (g.memo.tied) return s.anchor.phase === 'stowed' ? CAST_OFF : weigh(s);
+  if (g.memo.tied) return castOff(s);
   if (g.memo.park && g.target.kind === 'berth') return berthDraft(s, g);
   const exit = exitOf(s);
   if (exit && !g.memo.out) return leaveMarina(s, g, exit);
@@ -612,7 +631,8 @@ function choose(s: AppState, g: GoalState): Draft {
   // Lying still she does not answer the wheel: a little speed before the mainsail comes out.
   if (engine.running && bare && v < (last === 'wayOn' ? 2 : 1) && !(pushing && last !== 'wayOn')) {
     const steer = wrap360(wind - Math.sign(twa) * 25);
-    const lever = boat.captain.weigh.wayOnPct;
+    const W = boat.captain.weigh;
+    const lever = g.twsKn >= C.strongWindKn ? W.wayOnWindyPct : W.wayOnPct;
     return {
       id: 'wayOn',
       act: { steer, lever },

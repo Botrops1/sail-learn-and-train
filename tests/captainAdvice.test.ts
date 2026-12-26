@@ -536,6 +536,7 @@ describe('the texts, the switch and the link', () => {
       sternToBerth: ['.push', '.wait'],
       outAgain: ['.ahead', '.astern'],
       pullIn: ['.port', '.starboard'],
+      castOff: ['.shore', '.buoy'],
       weigh: ['.ahead', '.coast', '.tight', '.up'],
     };
     const has = (id: AdviceId) => {

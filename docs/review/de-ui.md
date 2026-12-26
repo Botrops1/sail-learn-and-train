@@ -715,8 +715,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.mainAway.why | Under engine the sails only flap. | Unter Motor schlagen die Segel nur. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Folgen Sie der gepunkteten Linie. |
-| captain.castOff | First take the anchor up, or let go of the buoy. | Holen Sie zuerst den Anker auf oder werfen Sie die Boje los. |
 | captain.castOff.why | Then I can show you the way. | Dann kann ich Ihnen den Weg zeigen. |
+| captain.castOff.shore | Let go of the shore line. | Werfen Sie die Landleine los. |
+| captain.castOff.buoy | Let go of the buoy. | Werfen Sie die Boje los. |
 | captain.toGate | Steer {hdg}°, lever about {pct} %. | Steuern Sie {hdg}°, Hebel auf etwa {pct} %. |
 | captain.toGate.coast | Steer {hdg}°, lever to the middle. | Steuern Sie {hdg}°, Hebel in die Mitte. |
 | captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Wir fahren herum auf die Seite, zu der der Wind weht, und kommen dann langsam gegen den Wind heran. |
@@ -746,7 +747,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.neutral.why.still | She stands still. | Sie steht still. |
 | captain.weigh.ahead | Anchor up: slowly ahead towards it, lever about {pct} %. Steer {hdg}° and hold Chain in. | Anker auf: langsam voraus auf ihn zu, Hebel auf etwa {pct} %. Steuern Sie {hdg}° und halten Sie „Kette ein“ gedrückt. |
 | captain.weigh.coast | Lever to the middle: she glides to the anchor. Go on holding Chain in. | Hebel in die Mitte: Sie gleitet zum Anker. Halten Sie „Kette ein“ weiter gedrückt. |
-| captain.weigh.tight | Let go of Chain in: it pulls too hard. Steer {hdg}° towards the anchor until the chain hangs loose. | Lassen Sie „Kette ein“ los: Sie zieht zu stark. Steuern Sie {hdg}° auf den Anker zu, bis die Kette lose hängt. |
+| captain.weigh.tight | Let go of Chain in: it pulls too hard. Steer {hdg}° towards the anchor until the chain hangs loose. | Lassen Sie „Kette ein“ los: Die Winsch zieht zu stark. Steuern Sie {hdg}° auf den Anker zu, bis die Kette lose hängt. |
 | captain.weigh.up | The anchor is off the bottom. Lever to the middle, and hold Chain in until it is up. | Der Anker ist vom Grund los. Hebel in die Mitte, und halten Sie „Kette ein“ gedrückt, bis er oben ist. |
 | captain.weigh.why | The engine moves her. The windlass (the anchor winch) only takes in the loose chain. | Der Motor bewegt die Yacht. Die Ankerwinsch holt nur die lose Kette ein. |
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |

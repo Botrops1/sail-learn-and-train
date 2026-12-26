@@ -12491,12 +12491,28 @@ html:has(.map-canvas[data-picking]) .trip-entry,
   cursor: default;
 }
 
-.trip-quick {
+.trip-quick,
+.trip-quick label {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.trip-quick label {
   min-height: var(--touch);
   cursor: pointer;
+}
+
+.trip-running {
+  flex: none;
+  width: 4.5em;
+  color: #46d08a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.trip-title:focus {
+  outline: none;
 }
 
 .trip-card:is([data-phase='sail'], [data-phase='wait']) {

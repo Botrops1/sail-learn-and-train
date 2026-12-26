@@ -307,6 +307,7 @@ describe('parking', () => {
     const buoy = open('?pl=bay&pe=-1454&pn=0&hdg=90&wd=90&ws=10&eng=0&ln=bl1:3.00&go=sea');
     expect(buoy.lines.lines).toHaveLength(1);
     expect(goalOf(buoy).advice).toMatchObject({ id: 'castOff', urgent: true });
+    expect(goalOf(buoy).advice?.act.letGo).toBe('bl');
     const free = moved({ ...buoy, lines: { ...buoy.lines, lines: [] } }, [-1454, 0]);
     expect(goalOf(free).memo.tied).toBe(false);
     expect(goalOf(free).advice?.id).not.toBe('castOff');
@@ -316,6 +317,11 @@ describe('parking', () => {
     expect(goalOf(anchored).advice).toMatchObject({ id: 'engineOn', params: { why: 'anchor' } });
     const other = reduce(open(`?${at}`), { type: 'setGoal', target: { id: 'bay-buoy' } });
     expect(goalOf(other).advice?.id).toBe('engineOn');
+    // A line ashore goes before the anchor.
+    const shore = open(
+      '?pl=bay&pe=-1665&pn=0&hdg=90&wd=0&ws=8&an=60&ax=-1605,0&as=1&ln=sl1:28.08&go=sea',
+    );
+    expect(goalOf(shore).advice).toMatchObject({ id: 'castOff', act: { letGo: 'sl' } });
     // Lying at the goal's own place she is parked, also after the link is opened again.
     expect(goalOf(open(`?${at}&go=bay-anchor`))).toMatchObject({
       done: true,

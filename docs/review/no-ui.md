@@ -715,8 +715,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.mainAway.why | Under engine the sails only flap. | For motor bare blafrer seilene. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Forover med spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Følg den prikkede linjen. |
-| captain.castOff | First take the anchor up, or let go of the buoy. | Ta først opp ankeret, eller slipp bøyen. |
 | captain.castOff.why | Then I can show you the way. | Så kan jeg vise deg veien. |
+| captain.castOff.shore | Let go of the shore line. | Slipp landfestet. |
+| captain.castOff.buoy | Let go of the buoy. | Slipp bøyen. |
 | captain.toGate | Steer {hdg}°, lever about {pct} %. | Styr {hdg}°, spaken på omtrent {pct} %. |
 | captain.toGate.coast | Steer {hdg}°, lever to the middle. | Styr {hdg}°, spaken i midten. |
 | captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Vi går rundt til den siden vinden blåser mot, og kommer så sakte opp mot vinden. |

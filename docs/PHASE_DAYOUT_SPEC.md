@@ -55,8 +55,8 @@ Every single thing the day needs exists already: the berth, the channel, anchori
 
 ### 4.3 Time
 
-- **On the way:** when the captain has had nothing to ask for `quickAfterS` seconds (his advice is `good` or `motorOn`), time runs at `quickScale`. As soon as he asks for something it is ×1 again. A speed the learner chooses stays. With the autopilot steering, the quiet stretches are longer; the plan of the third part says so.
-- **At anchor:** the engine goes off, the clock jumps to `settleMin` minutes before the part's end, and the last minutes run at `waitScale` (five seconds), so that she swings to the new wind and the light changes before the eyes. When the anchor alarm rings, time is normal at once and the card says that the anchor must hold first.
+- **On the way:** when the captain has had nothing to ask for `quickAfterS` seconds (his advice is `good` or `motorOn`), time runs at `quickScale`. As soon as he asks for something it is ×1 again. A speed the learner chooses stays; choosing ×1 takes the tick away. Going back in time (rewind) ends the fast time, and lands before the hours at anchor, not in them. With the autopilot steering, the quiet stretches are longer; the plan of the third part says so.
+- **At anchor:** the engine goes off, the clock jumps to `settleMin` minutes before the part's end, and the last minutes run at `waitScale` (five seconds), so that she swings to the new wind and the light changes before the eyes. When the anchor alarm rings, time is normal at once; the button works again as soon as the anchor holds.
 - Not chosen: running all the hours fast (the night would take two and a half minutes, with nothing to see).
 
 ### 4.4 The link
@@ -65,7 +65,7 @@ Every single thing the day needs exists already: the berth, the channel, anchori
 
 ### 4.5 The captain gets the anchor up (`weigh`, `wayOn` in `captainAdvice.ts`)
 
-Before, he only said "First take the anchor up". Now: start the engine; slowly ahead towards the anchor with *Chain in* held; lever to the middle over `maxMps`, ahead again under `minMps`; if the windlass cuts out, let go of the button and come closer first; off the bottom, lever to the middle until it is up. Then a little speed ahead (`wayOnPct`), because lying still she does not answer the wheel, and the mainsail. With no sail out he no longer talks about being stuck in the wind (`irons`): it let her drift ashore. Both of the anchor's buttons can glow now. These rules hold for every goal, not only on the day out.
+Before, he only said "First take the anchor up". Now: start the engine; a line ashore or on a buoy goes first (`castOff`, which names it); slowly ahead towards the anchor with *Chain in* held; lever to the middle over `maxMps`, ahead again under `minMps`; if the windlass cuts out, let go of the button and come closer until the chain pulls less than `looseShare` of what the windlass can; off the bottom, lever to the middle until it is up. Then a little speed ahead (`wayOnPct`, from 16 kn of wind `wayOnWindyPct`: against 30 kn the smaller one never gets her to 2 kn), because lying still she does not answer the wheel, and the mainsail. With no sail out he no longer talks about being stuck in the wind (`irons`): it let her drift ashore. Both of the anchor's buttons can glow now. These rules hold for every goal, not only on the day out.
 
 ### 4.6 Longer runs before the wind
 
@@ -82,7 +82,7 @@ The way to Nečujam had about 15 gybes in 5 nautical miles. Before the wind the 
 
 ### 4.8 Tests and done when
 
-- `tests/trip.test.ts`: the data; each part's start; the link there and back; the hours at anchor; the alarm; the fast time; what ends the trip; PT-92 with the learner until the sails are out; the gybes.
+- `tests/trip.test.ts`: the data; each part's start; the link there and back; the hours at anchor; the alarm; the fast time; what ends the trip; PT-92 with the learner until the sails are out, also after the windlass has switched itself off, in 12 and 30 kn; the gybes.
 - Browser (in `scripts/shots-m134.mjs`, group m130): from *Sail to* to the plan, *Have lunch*, the next plan, the strip clear of the close-up window in a low window.
 - Done when these and `npm run check` pass and the checklist works.
 

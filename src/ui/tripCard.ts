@@ -15,27 +15,36 @@ const partText = (trip: TripDef, id: string, what: 'title' | 'plan' | 'go', valu
   t(`trip.${trip.id}.${id}.${what}` as StringKey, values);
 
 /**
- * The day out's card (PHASE_DAYOUT_SPEC 4.5), at the right of the view above the console: before
+ * The day out's card (PHASE_DAYOUT_SPEC 4.1), at the right of the view above the console: before
  * each part the captain's plan and one button, on the way a slim strip with the part, the switch
  * for the fast time and the way out. Not in the upright phone layout.
  */
 export function createTripCard(view: HTMLElement, store: Store): void {
   const step = el('p', { class: 'trip-step' });
-  const title = el('h2', { class: 'trip-title', tabindex: '-1' });
+  const title = el('h2', { class: 'trip-title', tabindex: '-1', 'aria-live': 'polite' });
   const now = el('p', { class: 'trip-now' });
-  const plan = el('p', { class: 'trip-plan', 'data-testid': 'trip-plan' });
+  const plan = el('p', { class: 'trip-plan', 'data-testid': 'trip-plan', 'aria-live': 'polite' });
   const quickBox = el('input', { type: 'checkbox', 'data-testid': 'trip-quick' });
-  const quickText = el('span', {}, [t('trip.quick')]);
-  const quick = el('label', { class: 'trip-quick' }, [quickBox, quickText]);
+  const running = el('span', { class: 'trip-running' });
+  const quick = el('div', { class: 'trip-quick' }, [
+    el('label', {}, [quickBox, el('span', {}, [t('trip.quick')])]),
+    running,
+  ]);
   const go = button('trip-go', 'trip-go');
   const stop = button('trip-stop', 'trip-stop');
-  const card = el(
-    'section',
-    { class: 'trip-card', 'data-testid': 'trip-card', 'aria-live': 'polite', hidden: '' },
-    [step, title, now, plan, quick, el('div', { class: 'trip-buttons' }, [go, stop])],
-  );
+  const card = el('section', { class: 'trip-card', 'data-testid': 'trip-card', hidden: '' }, [
+    step,
+    title,
+    now,
+    plan,
+    quick,
+    el('div', { class: 'trip-buttons' }, [go, stop]),
+  ]);
   go.addEventListener('click', () => store.dispatch({ type: 'trip', command: 'go' }));
-  stop.addEventListener('click', () => store.dispatch({ type: 'trip', command: 'stop' }));
+  stop.addEventListener('click', () => {
+    store.dispatch({ type: 'trip', command: 'stop' });
+    view.querySelector<HTMLElement>('[data-testid="menu-goal"]')?.focus();
+  });
   quickBox.addEventListener('change', () =>
     store.dispatch({ type: 'trip', command: { quick: quickBox.checked } }),
   );
@@ -57,7 +66,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     setText(title, open ? heading : `${trip.part + 1}/${def.parts.length} · ${heading}`);
     now.hidden = !open;
     // At anchor the hours only pass while it holds.
-    const held = until === '' || (state.anchor.phase === 'set' && !state.anchor.alarm);
+    const held = until === '' || state.anchor.phase === 'set';
     plan.hidden = !open && phase !== 'wait';
     setText(
       plan,
@@ -69,10 +78,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     );
     quick.hidden = phase !== 'sail';
     quickBox.checked = trip.quick;
-    setText(
-      quickText,
-      trip.fast ? t('trip.running', { x: state.settings.timeScale }) : t('trip.quick'),
-    );
+    setText(running, trip.fast ? t('trip.running', { x: state.settings.timeScale }) : '');
     go.hidden = phase !== 'plan';
     go.disabled = !held;
     if (part) setText(go, partText(def, id, 'go', { until }));
@@ -99,9 +105,13 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     ) {
       return;
     }
+    // The button that was pressed goes away: the keyboard stays in the card.
+    const inside = card.contains(document.activeElement);
+    const turned = shown !== null && (shown.phase !== trip.phase || shown.part !== trip.part);
     shown = trip;
     show(state, trip);
     card.hidden = false;
+    if (inside && turned) title.focus();
   };
   store.subscribe(sync);
   sync(store.getState());

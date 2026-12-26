@@ -2235,7 +2235,7 @@
       "approach": [[50, 1.2, 0.25], [20, 0.7, 0.25], [8, 0.4, 0.25], [0, 0.2, 0.08]], "slowLeverPct": 15, "slowLeverWindyPct": 25, "stopLeverPct": -20,
       "digLeverPct": -40, "digS": 12, "holdS": 10, "turnRoomM": 100, "chainSpareM": 2
     },
-    "weigh": { "leverPct": 20, "minMps": 0.3, "maxMps": 0.6, "overM": 10, "wayOnPct": 30 },
+    "weigh": { "leverPct": 20, "minMps": 0.3, "maxMps": 0.6, "overM": 10, "looseShare": 0.1, "wayOnPct": 30, "wayOnWindyPct": 60 },
     "berth": {
       "$comment": "PHASE_GOAL_B_SPEC: into our berth. Metres, m/s, degrees; speeds as [from metres, m/s].",
       "maxWindKn": 10, "tightM": 25, "maxWindTightKn": 8, "spotM": 30, "passM": 14, "besideM": 40, "beyondM": 105, "lostM": 25, "lostMps": 0.3, "outsideM": 18,

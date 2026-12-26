@@ -1,5 +1,5 @@
 {
-  "$comment": "Trips of several days' parts (PHASE_DAYOUT_SPEC 3). area: where it is sailed. start: the link that opens a part by itself. goal: a part she sails, its goal in goals.json. until: a part at anchor, local time; the clock jumps to settleMin minutes before it and runs on at waitScale from there. quickScale: how fast time runs after quickAfterS seconds with nothing to do. Times and wind are teaching values, assumptions.",
+  "$comment": "Trips in several parts (PHASE_DAYOUT_SPEC 3). area: where it is sailed. start: the link that opens a part by itself. goal: a part she sails, its goal in goals.json. until: a part at anchor, local time; the clock jumps to settleMin minutes before it and runs on at waitScale from there. quickScale: how fast time runs after quickAfterS seconds with nothing to do. Times and wind are teaching values, assumptions.",
   "quickScale": 16,
   "quickAfterS": 3,
   "settleMin": 20,

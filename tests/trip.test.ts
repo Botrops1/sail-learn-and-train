@@ -4,7 +4,8 @@ import trogirFile from '../content/areas/trogir.json';
 import { adviseCaptain, type Advice, type AdviceId } from '../src/app/captainAdvice';
 import { turnsLeft, type GoalState } from '../src/app/goal';
 import { reduce, type Action, type AppState } from '../src/app/store';
-import { stepTrip } from '../src/app/trip';
+import { rewound } from '../src/app/rewind';
+import { stepTrip, type TripState } from '../src/app/trip';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { AREAS, useArea, type AreaData } from '../src/model/area';
 import { boat } from '../src/model/boat';
@@ -140,9 +141,33 @@ describe('time on the day out', () => {
     // A speed chosen by hand stays.
     const byHand = reduce(s, { type: 'setTimeScale', scale: 4 });
     expect(says(says(byHand, 'good', 9), 'steer', 1).settings.timeScale).toBe(4);
+    const slow = reduce(s, { type: 'setTimeScale', scale: 1 });
+    expect(slow.trip?.quick).toBe(false);
+    expect(says(slow, 'good', 9).settings.timeScale).toBe(1);
     // Switched off, it goes back at once and stays slow.
     const off = reduce(s, { type: 'trip', command: { quick: false } });
     expect(says(off, 'good', 60).settings.timeScale).toBe(1);
+  });
+
+  it('going back in time ends the fast time', () => {
+    const before = go(day('sail'));
+    const fast: AppState = {
+      ...before,
+      settings: { ...before.settings, timeScale: QUICK.scale },
+      trip: { ...(before.trip as TripState), fast: true },
+    };
+    expect(rewound(fast, before)).toMatchObject({
+      settings: { timeScale: 1 },
+      trip: { phase: 'sail', fast: false },
+    });
+    const plan = day('lunch');
+    const waiting = go(plan);
+    for (const past of [plan, waiting]) {
+      expect(rewound(waiting, past)).toMatchObject({
+        settings: { timeScale: 1 },
+        trip: { part: 1, phase: 'plan' },
+      });
+    }
   });
 
   it('another goal, another place or the end of the day leaves it, at the normal speed', () => {
@@ -189,12 +214,33 @@ describe('the anchor up (PT-92)', () => {
   it('pulled too hard the windlass stops, and he asks to come closer first', () => {
     const s = go(day('sail'));
     const running = reduce(s, { type: 'engine', command: 'start' });
-    const cut = { ...running, anchor: { ...running.anchor, cutOut: true } };
+    // A little farther from the anchor than the chain likes: it is tight.
+    const { eastM, northM } = running.anchor;
+    const { boat: hull } = running;
+    const off = Math.hypot(hull.eastM - eastM, hull.northM - northM);
+    const out = (bow: number, there: number) => there + ((bow - there) * (off + 7)) / off;
+    const taut = { ...hull, eastM: out(hull.eastM, eastM), northM: out(hull.northM, northM) };
+    const cut = { ...running, boat: taut, anchor: { ...running.anchor, cutOut: true } };
+    // Close enough again, he asks for the button once more.
+    expect(adviseCaptain({ ...cut, boat: hull }, cut.goal as GoalState).advice).toMatchObject({
+      act: { windlass: 'up' },
+    });
     expect(adviseCaptain(cut, cut.goal as GoalState).advice).toMatchObject({
       id: 'weigh',
       params: { how: 'tight' },
       act: { windlass: 'off', lever: boat.captain.weigh.leverPct },
     });
+  });
+});
+
+describe('the anchor up in other places and winds', () => {
+  const lie = 'pl=necujam&mf=0&jf=0&bs=0&eng=1&an=50&ax=6585.2,-13861.8&as=1&go=saldun';
+  it.each([12, 30])('in %i kn, also after the windlass has switched itself off', (kn) => {
+    const start = parseUrlState(`?ar=trogir&${lie}&hdg=315&pe=6622&pn=-13902&wd=-45&ws=${kn}`);
+    const cut = { ...start, anchor: { ...start.anchor, cutOut: true } };
+    const r = sailToGoal(cut, null, { maxS: 420 });
+    expect(r.state.anchor.phase).toBe('stowed');
+    expect(r.order).toContain('mainOut');
   });
 });
 

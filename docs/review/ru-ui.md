@@ -659,7 +659,7 @@
 | trip.day.sail.title | Under sail to Šolta | Под парусами к Шолте |
 | trip.day.sail.plan | The wind is here. Anchor up, sails out, first in zigzags against the wind to the open water, then with the wind from behind to Nečujam bay. Give the wheel to the autopilot when I am content: then the time can run fast. | Ветер пришёл. Поднимаем якорь, ставим паруса: сначала зигзагами против ветра на открытую воду, потом с ветром сзади в бухту Нечуям. Когда я доволен, отдайте руль автопилоту: тогда время может идти быстро. |
 | trip.day.sail.go | Anchor up | Поднять якорь |
-| trip.day.evening.title | Afternoon in Nečujam | Вечер в Нечуяме |
+| trip.day.evening.title | Afternoon in Nečujam | После полудня в Нечуяме |
 | trip.day.evening.plan | Well sailed! Now the wind is at its strongest. Towards sunset it falls asleep, and we have supper on board. | Отлично прошли! Сейчас ветер сильнее всего. К закату он стихнет, и мы поужинаем на борту. |
 | trip.day.evening.go | Rest until {until} | Отдых до {until} |
 | trip.day.night.title | The night at anchor | Ночь на якоре |
@@ -715,8 +715,9 @@
 | captain.mainAway.why | Under engine the sails only flap. | Под двигателем паруса только полощут. |
 | captain.motorOn | Ahead with the lever at about {pct} %. Steer {hdg}°. | Вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.motorOn.why | Follow the dotted line. | Идите вдоль пунктира. |
-| captain.castOff | First take the anchor up, or let go of the buoy. | Сначала поднимите якорь или отдайте конец с бочки. |
 | captain.castOff.why | Then I can show you the way. | Тогда я смогу показать путь. |
+| captain.castOff.shore | Let go of the shore line. | Отдайте береговой швартов. |
+| captain.castOff.buoy | Let go of the buoy. | Отдайте конец с бочки. |
 | captain.toGate | Steer {hdg}°, lever about {pct} %. | Держите курс {hdg}°, рукоятка примерно на {pct} %. |
 | captain.toGate.coast | Steer {hdg}°, lever to the middle. | Держите курс {hdg}°, рукоятка в среднем положении. |
 | captain.toGate.why | We go round to the side the wind blows to, then come up slowly against the wind. | Обходим место с той стороны, куда дует ветер, а затем медленно подходим против ветра. |

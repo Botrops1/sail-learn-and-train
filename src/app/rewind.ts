@@ -5,6 +5,7 @@
  */
 import { applyStepSpeed, exercisePauseBlocked, type ExerciseRun } from './exerciseRun';
 import { marksOf, type HappenedKind, type Mark, type SheetWords } from './rewindMarks';
+import { earlierTrip, slowed } from './trip';
 import type { AppState, Store } from './store';
 import type { AlertEntry } from '../model/alerts';
 import { THRUSTERS_OFF } from '../model/thrusters';
@@ -119,7 +120,8 @@ export function rewound(now: AppState, past: AppState): AppState {
   const { written } = now.alerts;
   const state: AppState = {
     ...past,
-    settings: now.settings,
+    settings: slowed(now).settings,
+    trip: earlierTrip(past.trip, now.trip),
     camera: now.camera,
     selection: now.selection,
     learn: now.learn,

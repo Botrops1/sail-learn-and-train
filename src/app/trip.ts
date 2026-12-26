@@ -55,6 +55,24 @@ export function slowed(s: AppState): AppState {
   return { ...withScale(s, 1), trip: { ...s.trip, fast: false, quietS: 0 } };
 }
 
+/**
+ * A speed chosen by hand stays (PHASE_DAYOUT_SPEC 4.3): x1 while it runs fast switches the fast
+ * time off.
+ */
+export function speedByHand(s: AppState): AppState {
+  const { trip } = s;
+  if (!trip?.fast) return s;
+  const quick = s.settings.timeScale !== 1;
+  return { ...s, trip: { ...trip, quick, fast: false, quietS: 0 } };
+}
+
+/** The trip of an earlier moment she goes back to: at the normal speed, before the hours at anchor. */
+export function earlierTrip(past: TripState | null, now: TripState | null): TripState | null {
+  if (!past) return null;
+  const phase = past.phase === 'wait' ? 'plan' : past.phase;
+  return { ...past, phase, quick: now?.quick ?? past.quick, fast: false, quietS: 0 };
+}
+
 /** The trip is over before its end; she stays where she is. */
 export const tripOff = (s: AppState): AppState => ({ ...slowed(s), trip: null });
 
@@ -64,7 +82,9 @@ export function startWait(s: AppState, jump: (s: AppState, utcMs: number) => App
   const until = trip?.def.parts[trip.part]?.until;
   if (!trip || until === undefined || s.anchor.phase !== 'set') return s;
   const untilMs = nextLocalTime(s.clock.utcMs, until);
-  const later = jump(s, settleFrom(s.clock.utcMs, untilMs));
+  // It holds: an alarm that still rings is about before.
+  const quiet = { ...s, anchor: { ...s.anchor, alarm: false } };
+  const later = jump(quiet, settleFrom(s.clock.utcMs, untilMs));
   return { ...withScale(later, QUICK.waitScale), trip: { ...trip, phase: 'wait', untilMs } };
 }
 

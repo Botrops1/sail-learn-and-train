@@ -152,8 +152,12 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
       strip !== null && box !== null && box.y + box.height <= strip.y,
       JSON.stringify([strip, box]),
     );
-    const said = await page.getByTestId('captain-text').innerText();
+    const text = page.getByTestId('captain-text');
+    for (let i = 0; i < 10 && !(await text.isVisible()); i += 1) await page.waitForTimeout(500);
+    const said = await text.innerText();
     check('he starts with the engine', said === 'Start the engine.', said);
+    const focused = await page.evaluate(() => document.activeElement?.className);
+    check('the keyboard stays in the card', focused === 'trip-title', focused);
     await page.screenshot({ path: path.join(outDir, `${prefix}live-m149-day.png`) });
     await page.getByTestId('trip-stop').click();
     await page.getByTestId('menu-goal').click();
