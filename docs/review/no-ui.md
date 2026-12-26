@@ -687,6 +687,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | trip.day.night.go | Sleep until {until} | Sov til {until} |
 | trip.day.end.title | Good morning! | God morgen! |
 | trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Ankeret holdt hele natten. Slik er en dag på sjøen: for motor ut av marinaen, med sjøbrisen over til en øy og en rolig natt i en bukt. |
+| trip.log.moored.ok | Tied up in our berth without a bump. | Fortøyd på plassen vår uten å treffe noe. |
+| trip.log.moored.again | Tied up in our berth, but touched something on the way in. | Fortøyd på plassen vår, men traff noe på vei inn. |
+| logbook.open | Logbook | Loggbok |
+| logbook.title | Logbook, {day} {month} | Loggbok, {day}. {month} |
+| logbook.wind | The wind of these hours, in knots | Vinden i disse timene, i knop |
+| logbook.engine | Engine | Motor |
+| logbook.sails | Sails | Seil |
+| logbook.wayBack | Sail the way back | Ta turen tilbake |
+| trip.back.name | The way back to Trogir | Turen tilbake til Trogir |
+| trip.back.about | Anchor up at half past seven, across under engine in the morning calm, and into our berth. About 25 minutes. | Ankeret opp klokka halv åtte, over for motor i morgenstilla og inn på plassen vår. Omtrent 25 minutter. |
+| trip.back.home.title | Home to our berth | Hjem til plassen vår |
+| trip.back.home.plan | In the early morning the sea is flat: the wind of the night is gone, and the maestral only comes around noon. We go across under engine and are in our berth before it blows. Give the wheel to the autopilot on the open water: then the time can run fast. | Tidlig om morgenen er sjøen flat: nattevinden er borte, og maestralen kommer først rundt middag. Vi går over for motor og ligger på plassen vår før den blåser. La autopiloten styre på åpent vann: da kan tiden gå fort. |
+| trip.back.home.go | Anchor up | Ankeret opp |
+| trip.back.end.title | Home again! | Hjemme igjen! |
+| trip.back.end.plan | Tied up before the wind came. In the calm of the morning a berth is easiest: later the maestral pushes her sideways between the other boats. | Fortøyd før vinden kom. I morgenstilla er det lettest å legge til: senere skyver maestralen båten sidelengs mellom de andre. |
 | captain.label | The captain says | Kapteinen sier |
 | captain.side.port | port (left) | babord (venstre) |
 | captain.side.starboard | starboard (right) | styrbord (høyre) |

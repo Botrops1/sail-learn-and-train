@@ -32,6 +32,18 @@
           "start": "pl=necujam&eng=0&mf=0&jf=0&js=100&hdg=59&bs=0&pe=6598.9&pn=-13861.9&an=50&ax=6585.2,-13861.8&as=1&clk=202606012045"
         }
       ]
+    },
+    {
+      "id": "back",
+      "area": "trogir",
+      "wind": "wm=summer&wg=18",
+      "parts": [
+        {
+          "id": "home",
+          "goal": "berth",
+          "start": "pl=necujam&eng=0&mf=0&jf=0&js=100&hdg=5&bs=0&pe=6556&pn=-13900&an=50&ax=6585.2,-13861.8&as=1&clk=202606020730"
+        }
+      ]
     }
   ]
 }

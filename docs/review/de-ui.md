@@ -687,6 +687,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | trip.day.night.go | Sleep until {until} | Schlafen bis {until} |
 | trip.day.end.title | Good morning! | Guten Morgen! |
 | trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Der Anker hat die ganze Nacht gehalten. So sieht ein Tag auf See aus: unter Motor aus der Marina, mit der Seebrise hinüber zu einer Insel und eine ruhige Nacht in einer Bucht. |
+| trip.log.moored.ok | Tied up in our berth without a bump. | In unserem Liegeplatz festgemacht, ohne Anstoßen. |
+| trip.log.moored.again | Tied up in our berth, but touched something on the way in. | Im Liegeplatz festgemacht, aber beim Anlegen etwas berührt. |
+| logbook.open | Logbook | Logbuch |
+| logbook.title | Logbook, {day} {month} | Logbuch, {day}. {month} |
+| logbook.wind | The wind of these hours, in knots | Der Wind in diesen Stunden, in Knoten |
+| logbook.engine | Engine | Motor |
+| logbook.sails | Sails | Segel |
+| logbook.wayBack | Sail the way back | Den Rückweg fahren |
+| trip.back.name | The way back to Trogir | Der Rückweg nach Trogir |
+| trip.back.about | Anchor up at half past seven, across under engine in the morning calm, and into our berth. About 25 minutes. | Um halb acht Anker auf, in der Morgenflaute unter Motor hinüber und in unseren Liegeplatz. Etwa 25 Minuten. |
+| trip.back.home.title | Home to our berth | Zurück in den Liegeplatz |
+| trip.back.home.plan | In the early morning the sea is flat: the wind of the night is gone, and the maestral only comes around noon. We go across under engine and are in our berth before it blows. Give the wheel to the autopilot on the open water: then the time can run fast. | Am frühen Morgen ist das Meer glatt: Der Nachtwind ist weg, und der Maestral kommt erst gegen Mittag. Wir fahren unter Motor hinüber und liegen in unserem Platz, bevor er weht. Gib das Steuer auf dem offenen Wasser dem Autopiloten: Dann kann die Zeit schnell laufen. |
+| trip.back.home.go | Anchor up | Anker auf |
+| trip.back.end.title | Home again! | Wieder zu Hause! |
+| trip.back.end.plan | Tied up before the wind came. In the calm of the morning a berth is easiest: later the maestral pushes her sideways between the other boats. | Fest, bevor der Wind kam. In der Morgenflaute ist das Anlegen am leichtesten: Später drückt der Maestral sie seitlich zwischen die anderen Boote. |
 | captain.label | The captain says | Der Kapitän sagt |
 | captain.side.port | port (left) | Backbord (links) |
 | captain.side.starboard | starboard (right) | Steuerbord (rechts) |

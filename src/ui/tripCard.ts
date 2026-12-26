@@ -1,8 +1,9 @@
 import type { AppState, Store } from '../app/store';
 import type { TripState } from '../app/trip';
-import { PRACTISE, trackLength, worthAgain, type PartLog } from '../app/tripLog';
+import { PRACTISE, trackLength, worthAgain, type Moment, type PartLog } from '../app/tripLog';
 import { readTrips } from '../app/tripMemory';
 import { openScene } from '../app/urlSync';
+import { area } from '../model/area';
 import { boat } from '../model/boat';
 import { exerciseDef } from '../model/exercises';
 import { TRIPS, type TripDef } from '../model/trips';
@@ -40,6 +41,9 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     el('label', {}, [quickBox, el('span', {}, [t('trip.quick')])]),
     running,
   ]);
+  const book = button('trip-logbook', 'trip-go');
+  book.append(t('logbook.open'));
+  book.addEventListener('click', () => askLogbook());
   const go = button('trip-go', 'trip-go');
   const stop = button('trip-stop', 'trip-stop');
   const notes = el('div', { class: 'trip-notes', 'data-testid': 'trip-notes' });
@@ -50,7 +54,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     now,
     words,
     quick,
-    el('div', { class: 'trip-buttons' }, [go, stop]),
+    el('div', { class: 'trip-buttons' }, [go, book, stop]),
   ]);
   go.addEventListener('click', () => store.dispatch({ type: 'trip', command: 'go' }));
   stop.addEventListener('click', () => {
@@ -72,11 +76,19 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     const id = part?.id ?? 'end';
     const until = part?.until ?? '';
     const open = phase === 'plan' || phase === 'end';
+    // A trip of one part counts nothing.
+    const several = def.parts.length > 1;
     card.dataset.phase = phase;
-    setText(step, part ? t('trip.step', { name, n: trip.part + 1, of: def.parts.length }) : name);
+    setText(
+      step,
+      part && several ? t('trip.step', { name, n: trip.part + 1, of: def.parts.length }) : name,
+    );
     step.hidden = !open;
     const heading = partText(def, id, 'title');
-    setText(title, open ? heading : `${trip.part + 1}/${def.parts.length} · ${heading}`);
+    setText(
+      title,
+      open || !several ? heading : `${trip.part + 1}/${def.parts.length} · ${heading}`,
+    );
     now.hidden = !open;
     // At anchor the hours only pass while it holds.
     const held = until === '' || state.anchor.phase === 'set';
@@ -99,6 +111,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     quickBox.checked = trip.quick;
     setText(running, trip.fast ? t('trip.running', { x: state.settings.timeScale }) : '');
     go.hidden = phase !== 'plan';
+    book.hidden = phase !== 'end';
     go.disabled = !held;
     if (part) setText(go, partText(def, id, 'go', { until }));
     setText(stop, t(phase === 'end' ? 'trip.close' : open ? 'trip.stop' : 'trip.stopShort'));
@@ -144,20 +157,24 @@ function keptLog(state: AppState, trip: TripState): PartLog | null {
   return log && Math.abs(state.clock.utcMs - endMs) < KEPT_MS ? log : null;
 }
 
+export const momentText = ({ kind, ok, kn, n, bad }: Moment): string =>
+  t(`trip.log.${kind}.${ok ? 'ok' : 'again'}` as StringKey, { kn, n, bad });
+
+/** Null: she hardly moved. */
+export function milesText(length: { allM: number; engineM: number }): string | null {
+  const { allM, engineM } = length;
+  if (allM <= MILES_FROM_M) return null;
+  const miles = (m: number) => (m / NM_M).toFixed(1);
+  return t('trip.log.miles', { nm: miles(allM), engine: miles(engineM) });
+}
+
 /** How the part that is over went: a line for each moment, the miles, and one thing to repeat. */
 function partNotes(store: Store, { moments, track }: PartLog): HTMLElement[] {
   const lines = [...moments]
     .sort((a, b) => a.utcMs - b.utcMs)
-    .map(({ kind, ok, kn, n, bad }) => {
-      const text = t(`trip.log.${kind}.${ok ? 'ok' : 'again'}` as StringKey, { kn, n, bad });
-      return el('li', { 'data-ok': String(ok) }, [text]);
-    });
-  const { allM, engineM } = trackLength(track);
-  const miles = (m: number) => (m / NM_M).toFixed(1);
-  if (allM > MILES_FROM_M) {
-    const text = t('trip.log.miles', { nm: miles(allM), engine: miles(engineM) });
-    lines.push(el('li', {}, [text]));
-  }
+    .map((moment) => el('li', { 'data-ok': String(moment.ok) }, [momentText(moment)]));
+  const miles = milesText(trackLength(track));
+  if (miles) lines.push(el('li', {}, [miles]));
   const worth = worthAgain(moments);
   const def = exerciseDef((worth && PRACTISE[worth.kind]) ?? '');
   const again: HTMLElement[] = [];
@@ -171,13 +188,39 @@ function partNotes(store: Store, { moments, track }: PartLog): HTMLElement[] {
   return [el('h3', {}, [t('trip.log.title')]), el('ul', {}, lines), ...again];
 }
 
-/** At the top of *Sail to*: the day out, and its parts one by one. */
+/** Opens the logbook page (`createLogbook`). */
+let askLogbook: () => void = () => {};
+export function onLogbookAsked(open: () => void): void {
+  askLogbook = open;
+}
+
+/** The trips of the waters she is in: only their chart is here. */
+export const tripsHere = (): TripDef[] => TRIPS.filter((trip) => trip.area === area.id);
+
+/** Goes to the start of a part. */
+export function openPart(store: Store, partId: string): void {
+  const trip = TRIPS.find(({ parts }) => parts.some(({ id }) => id === partId));
+  if (!trip) return;
+  const mode = store.getState().settings.ropesMode;
+  openScene(store, `?ar=${trip.area}&day=${partId}&mode=${mode}`);
+}
+
+/** At the top of *Sail to*: the trips, the parts of a longer one, and the logbook. */
 export function createTripEntry(store: Store): HTMLElement[] {
-  return TRIPS.map((trip) => {
-    const open = (partId: string) => {
-      const mode = store.getState().settings.ropesMode;
-      openScene(store, `?ar=${trip.area}&day=${partId}&mode=${mode}`);
-    };
+  const book = button('open-logbook', 'goal-choice');
+  book.append(t('logbook.open'));
+  book.addEventListener('click', () => askLogbook());
+  const sailed = () => {
+    const memory = readTrips();
+    book.hidden = !tripsHere().some(({ parts }) => parts.some(({ id }) => id in memory));
+  };
+  store.subscribe(({ trip }, { trip: before }) => {
+    // Once the part that ended is remembered.
+    if (trip?.part !== before?.part) queueMicrotask(sailed);
+  });
+  sailed();
+  const entries = TRIPS.map((trip) => {
+    const open = (partId: string) => openPart(store, partId);
     const whole = el(
       'button',
       { type: 'button', class: 'goal-choice trip-open', 'data-testid': `trip-${trip.id}` },
@@ -208,6 +251,7 @@ export function createTripEntry(store: Store): HTMLElement[] {
     });
     const list = el('details', {}, [el('summary', {}, [t('trip.parts')]), ...parts]);
     list.addEventListener('toggle', () => ticks.forEach((sync) => sync()));
-    return el('div', { class: 'trip-entry' }, [whole, list]);
+    return el('div', { class: 'trip-entry' }, trip.parts.length > 1 ? [whole, list] : [whole]);
   });
+  return [...entries, el('div', { class: 'trip-entry' }, [book])];
 }

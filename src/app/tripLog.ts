@@ -7,7 +7,19 @@ import type { AppState } from './store';
  * each, and her track. Words, not points: each moment went well, or is worth doing again.
  */
 export type MomentKind =
-  'leave' | 'bump' | 'anchored' | 'weighed' | 'tacks' | 'gybes' | 'reef' | 'roundUp' | 'held';
+  | 'leave'
+  | 'bump'
+  | 'anchored'
+  | 'weighed'
+  | 'tacks'
+  | 'gybes'
+  | 'reef'
+  | 'roundUp'
+  | 'held'
+  | 'moored';
+
+/** How a part ends: at anchor, after the hours there, or tied up in our berth. */
+export type PartEnd = Extract<MomentKind, 'anchored' | 'held' | 'moored'>;
 
 export interface Moment {
   kind: MomentKind;
@@ -32,6 +44,8 @@ export interface PartLog {
   track: readonly TrackPoint[];
   /** She still lies at the anchor of the part before. */
   lay: boolean;
+  /** The part began tied up in a marina: only then is letting the lines go leaving a berth. */
+  leaves: boolean;
   /** At the last look she was tied up in a marina; the mainsail has been all out. */
   tied: boolean;
   full: boolean;
@@ -49,12 +63,14 @@ export const PRACTISE: Readonly<Partial<Record<MomentKind, string>>> = {
   reef: 'reduce-sail',
   roundUp: 'reduce-sail',
   held: 'night-anchor',
+  moored: 'enter-berth',
 };
 
 /** Of several moments that went wrong the first one here is worth doing again. */
 const WORST: readonly MomentKind[] = [
   'held',
   'leave',
+  'moored',
   'bump',
   'gybes',
   'tacks',
@@ -73,6 +89,7 @@ export const newPartLog = (part: string, s: AppState): PartLog => ({
   moments: [],
   track: [pointOf(s)],
   lay: s.anchor.phase !== 'stowed',
+  leaves: marinaLines(s),
   tied: marinaLines(s),
   full: s.controls.ctl_main_furl >= SAIL.fullPct,
   seenN: s.alerts.written,
@@ -146,7 +163,7 @@ export function stepLog(log: PartLog, prev: AppState, s: AppState): PartLog {
     }
   }
   const tied = marinaLines(s);
-  if (log.tied && !tied && !moments.some((m) => m.kind === 'leave')) {
+  if (log.leaves && log.tied && !tied && !moments.some((m) => m.kind === 'leave')) {
     // Touched something with a line still on: that belongs to it.
     const bump = moments.find((m) => m.kind === 'bump');
     moments = [...moments.filter((m) => m !== bump), now(s, 'leave', !bump)];
@@ -182,13 +199,19 @@ export function stepLog(log: PartLog, prev: AppState, s: AppState): PartLog {
 }
 
 /** The part is over: she lies at anchor, or the hours there have passed. */
-export function endLog(log: PartLog, s: AppState, kind: 'anchored' | 'held'): PartLog {
+export function endLog(log: PartLog, s: AppState, kind: PartEnd): PartLog {
   const track = [...log.track, pointOf(s)];
   if (kind === 'held') {
     const slipped = log.moments.some((m) => m.kind === 'held');
     return slipped ? log : { ...log, moments: [now(s, 'held', true)], track };
   }
   const { moments } = log;
+  if (kind === 'moored') {
+    // A bump on the way into the berth belongs to this moment.
+    const bump = moments.find((m) => m.kind === 'bump');
+    const here = now(s, 'moored', !bump);
+    return { ...log, moments: [...moments.filter((m) => m !== bump), here], track };
+  }
   const tries = moments.find((m) => m.kind === 'anchored');
   const done = now(s, 'anchored', !tries);
   const here = tries ? { ...done, n: tries.bad + 1, bad: tries.bad } : done;

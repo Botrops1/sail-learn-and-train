@@ -250,3 +250,22 @@ describe('the way to Nečujam', () => {
     expect(turnsLeft(s.goal as GoalState)).toBeLessThanOrEqual(16);
   });
 });
+
+describe('the way back to our berth', () => {
+  it.each([18, 22])(
+    'from the anchor to the berth in the morning calm, no bump (%i kn by day)',
+    (kn) => {
+      const start = go(parseUrlState(`?ar=trogir&day=home&wg=${kn}`));
+      expect(start.anchor.phase).toBe('set');
+      const { state } = sailToGoal(start, null, { maxS: 3000, slow: true, readS: 2, pilot: true });
+      expect(state.trip).toMatchObject({ part: 1, phase: 'end' });
+      expect(state.trip?.log?.moments.map(({ kind, ok }) => [kind, ok])).toEqual([
+        ['weighed', true],
+        ['moored', true],
+      ]);
+      // Before the sea breeze comes up.
+      expect(state.clock.utcMs).toBeLessThan(Date.UTC(2026, 5, 2, 8));
+      expect(state.wind.twsKn).toBeLessThan(5);
+    },
+  );
+});

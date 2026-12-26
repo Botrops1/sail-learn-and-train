@@ -86,6 +86,7 @@ import { watchMistakes } from './practiceMemory';
 import { watchTrips } from './tripMemory';
 import { createFindIt } from '../ui/findIt';
 import { createCourse } from '../ui/course';
+import { createLogbook } from '../ui/logbook';
 import { parseUrlState } from './urlState';
 import { startUrlSync } from './urlSync';
 
@@ -559,6 +560,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
   const findIt = scene ? createFindIt(layout.view, store, layout, menu.close, scene.isDrawn) : null;
+  createLogbook(store, layout);
   const course = createCourse(store, layout, findIt?.start ?? null);
   welcome = createWelcome(
     store,

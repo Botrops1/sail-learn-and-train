@@ -8,6 +8,7 @@ import { findables, toRepeat } from '../model/findIt';
 import { el } from './dom';
 import { loadExercise, onCourseAsked, startExercise } from './exercisePanel';
 import { exerciseTextHere } from './exercisePlaces';
+import { createFullPage } from './fullPage';
 import { part, t } from './i18n';
 import type { LayoutShell } from './layout';
 
@@ -29,27 +30,13 @@ export function createCourse(
   /** Find it on the boat (M148); null: there is no 3D view to click on. */
   findIt: (() => void) | null,
 ): CoursePage {
-  let page: HTMLElement | null = null;
-  let returnFocus: HTMLElement | null = null;
-  /** The page stopped the time, so closing it lets it run on. */
-  let stopped = false;
-
-  function close(): void {
-    if (!page) return;
-    page.remove();
-    page = null;
-    layout.root.removeAttribute('inert');
-    if (stopped) store.dispatch({ type: 'setPaused', paused: false });
-    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
-    returnFocus = null;
-  }
+  const full = createFullPage(store, layout);
 
   /** Closes the page and goes to the exercise: started at once, or its card first. */
   function go(id: string, start: boolean): void {
     const def = exerciseDef(id);
     if (!def) return;
-    returnFocus = null;
-    close();
+    full.close(true);
     if (start) startExercise(store, id, def.ropes);
     else loadExercise(store, id, def.ropes);
   }
@@ -117,8 +104,7 @@ export function createCourse(
     return sideCard('find', t('find.title'), text, {
       text: t('course.find.go'),
       go: () => {
-        returnFocus = null;
-        close();
+        full.close(true);
         start();
       },
     });
@@ -190,17 +176,15 @@ export function createCourse(
     });
   }
 
-  function open(): void {
-    if (page || layout.viewport().mode !== 'console') return;
-    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  function build(): { page: HTMLElement; focus: HTMLElement } {
     const now = courseNow();
     const back = el(
       'button',
       { type: 'button', class: 'course-back', 'data-testid': 'course-back' },
       [t('course.back')],
     );
-    back.addEventListener('click', close);
-    page = el(
+    back.addEventListener('click', () => full.close());
+    const page = el(
       'div',
       {
         class: 'course',
@@ -230,25 +214,10 @@ export function createCourse(
         ]),
       ],
     );
-    // The keys belong to the page while it is open, not to the boat.
-    page.addEventListener('keydown', (event) => {
-      event.stopPropagation();
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      close();
-    });
-    const before = store.getState().paused;
-    if (!before) store.dispatch({ type: 'setPaused', paused: true });
-    // An exercise sailed alone has no Pause (M71): it goes on behind the page.
-    stopped = !before && store.getState().paused;
-    document.body.append(page);
-    layout.root.setAttribute('inert', '');
-    (page.querySelector<HTMLElement>('.course-continue') ?? back).focus();
+    return { page, focus: page.querySelector<HTMLElement>('.course-continue') ?? back };
   }
 
-  layout.onChange(() => {
-    if (layout.viewport().mode !== 'console') close();
-  });
+  const open = () => full.show(build);
   onCourseAsked(open);
   return { open };
 }
