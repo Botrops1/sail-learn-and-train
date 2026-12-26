@@ -1,3 +1,5 @@
+import type { AlertEntry } from '../model/alerts';
+import { reefFor } from './captainAdvice';
 import type { AppState } from './store';
 
 /**
@@ -114,6 +116,9 @@ function wentWrong(moments: readonly Moment[], kind: MomentKind): readonly Momen
 
 const marinaLines = (s: AppState): boolean =>
   s.lines.lines.some((l) => l.code === 'sp' || l.code === 'ss' || l.code === 'll');
+/** A contact harder than a touch, or a line in the propeller. */
+const isBump = ({ kind, severity, contact }: AlertEntry): boolean =>
+  kind === 'contact' && severity !== 'info' && contact?.severity !== 'touch';
 const isReef = (m: Moment): boolean => m.kind === 'reef';
 
 /** After each step on the way, and at anchor. */
@@ -126,11 +131,11 @@ export function stepLog(log: PartLog, prev: AppState, s: AppState): PartLog {
   if (written > log.seenN) {
     for (const entry of entries) {
       if (entry.n <= log.seenN) continue;
-      if (entry.kind === 'tack') moments = counted(moments, now(s, 'tacks', true));
+      if (entry.kind === 'tack' && !drives(s)) moments = counted(moments, now(s, 'tacks', true));
       if (entry.kind === 'gybe') {
         moments = counted(moments, now(s, 'gybes', !entry.report?.accidental));
       }
-      if (entry.kind === 'contact' && entry.severity !== 'info') {
+      if (isBump(entry)) {
         const early = !moments.some((m) => m.kind === 'anchored' || m.kind === 'bump');
         moments =
           (early ? wentWrong(moments, 'leave') : null) ?? counted(moments, now(s, 'bump', false));
@@ -141,15 +146,21 @@ export function stepLog(log: PartLog, prev: AppState, s: AppState): PartLog {
     }
   }
   const tied = marinaLines(s);
-  if (log.tied && !tied) add('leave', true);
+  if (log.tied && !tied && !moments.some((m) => m.kind === 'leave')) {
+    // Touched something with a line still on: that belongs to it.
+    const bump = moments.find((m) => m.kind === 'bump');
+    moments = [...moments.filter((m) => m !== bump), now(s, 'leave', !bump)];
+  }
   // Stuck with the bow in the wind: a tack that did not get through.
   if (s.goal?.advice?.id === 'irons' && prev.goal?.advice?.id !== 'irons') {
-    moments = counted(moments, { ...now(s, 'tacks', false), n: 0 });
+    moments = counted(moments, now(s, 'tacks', false));
   }
-  // Made smaller, not on its way out: it was all out before.
+  // Made smaller for the wind: it was all out before, and is not on its way into the mast.
   const mainPct = s.controls.ctl_main_furl;
   const full = log.full || mainPct >= SAIL.fullPct;
-  if (full && mainPct < SAIL.lessPct && mainPct > SAIL.setPct && !moments.some(isReef)) {
+  const asked = reefFor(s.wind.twsKn, 100).main < 100 && !drives(s);
+  const less = mainPct < SAIL.lessPct && mainPct > SAIL.setPct;
+  if (full && less && asked && !moments.some(isReef)) {
     const late = moments.find((m) => m.kind === 'roundUp');
     moments = [...moments.filter((m) => m !== late), now(s, 'reef', !late)];
   }

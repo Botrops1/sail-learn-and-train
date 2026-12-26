@@ -16,6 +16,7 @@ import {
 import { readTrips, recordPart, TRIPS_KEY } from '../src/app/tripMemory';
 import { parseUrlState } from '../src/app/urlState';
 import type { AlertEntry } from '../src/model/alerts';
+import type { ContactReport } from '../src/model/contact';
 import { AREAS, useArea, type AreaData } from '../src/model/area';
 import { EXERCISES } from '../src/model/exercises';
 import type { GybeReport } from '../src/model/gybe';
@@ -70,6 +71,14 @@ describe('the moments of a part', () => {
     // A light touch of a fender is no bump.
     const touch = alert('contact', { severity: 'info' });
     expect(said(noted(day('leave'), linesOff, touch))).toEqual([['leave', true, 1, 0]]);
+    const light = alert('contact', { contact: { severity: 'touch' } as ContactReport });
+    expect(said(noted(day('leave'), linesOff, light))).toEqual([['leave', true, 1, 0]]);
+    // With a line still on, and a line taken again: one moment all the same.
+    const { lines } = day('leave').lines;
+    const linesOn = (s: AppState): AppState => ({ ...s, lines: { ...s.lines, lines } });
+    expect(said(noted(day('leave'), alert('contact'), linesOff, linesOn, linesOff))).toEqual([
+      ['leave', false, 1, 1],
+    ]);
     expect(said(noted(day('sail'), alert('contact')))).toEqual([['bump', false, 1, 1]]);
   });
 
@@ -83,10 +92,14 @@ describe('the moments of a part', () => {
       ...s,
       goal: s.goal && { ...s.goal, advice: { id: 'irons', act: {}, params: {}, urgent: true } },
     });
-    expect(said(noted(go(day('sail')), alert('tack'), stuck))).toEqual([['tacks', false, 1, 1]]);
+    expect(said(noted(go(day('sail')), alert('tack'), stuck))).toEqual([['tacks', false, 2, 1]]);
   });
 
   it('less sail counts once it was all out: in time, or after a gust turned her', () => {
+    const day = (part: string) => {
+      const s = parseUrlState(`?ar=trogir&day=${part}`);
+      return { ...s, wind: { ...s.wind, twsKn: 18 } };
+    };
     expect(said(noted(day('sail'), main(60)))).toEqual([]);
     expect(said(noted(day('sail'), main(100), main(65), main(45)))).toEqual([['reef', true, 1, 0]]);
     expect(said(noted(day('sail'), main(100), alert('roundUp'), main(65)))).toEqual([
@@ -96,7 +109,13 @@ describe('the moments of a part', () => {
       ['roundUp', false, 1, 1],
     ]);
     // Rolled away for the harbour is not less sail for the wind.
-    expect(said(noted(day('sail'), main(100), main(0)))).toEqual([]);
+    const calm = (s: AppState): AppState => ({ ...s, wind: { ...s.wind, twsKn: 12 } });
+    expect(said(noted(day('sail'), main(100), calm, main(70), main(40), main(0)))).toEqual([]);
+    const motor = (s: AppState): AppState => ({
+      ...s,
+      engine: { ...s.engine, running: true, leverPct: 40 },
+    });
+    expect(said(noted(day('sail'), motor, main(100), main(70), main(0)))).toEqual([]);
   });
 
   it('the anchor up, and how many tries until it held', () => {

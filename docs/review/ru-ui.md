@@ -662,7 +662,7 @@
 | trip.log.tacks.again | Turns through the wind: {n}. Stuck with the bow in the wind: {bad}. | Поворотов через ветер: {n}. Застряли носом к ветру: {bad}. |
 | trip.log.gybes.ok | Gybes: {n}, the boom came across gently. | Поворотов фордевинд: {n}, гик переходил мягко. |
 | trip.log.gybes.again | Gybes: {n}. The boom came across too fast: {bad}. | Поворотов фордевинд: {n}. Гик перешёл слишком быстро: {bad}. |
-| trip.log.reef.ok | Less sail in time, at {kn} knots of wind. | Вовремя уменьшили паруса, при ветре {kn} узлов. |
+| trip.log.reef.ok | Less sail in time, at {kn} knots of wind. | Вовремя уменьшили паруса, ветер {kn} уз. |
 | trip.log.reef.again | Too much sail: a gust turned her into the wind. | Слишком много парусов: порыв развернул яхту к ветру. |
 | trip.log.roundUp.again | Too much sail: a gust turned her into the wind. | Слишком много парусов: порыв развернул яхту к ветру. |
 | trip.log.held.ok | The anchor held while she swung with the wind. | Якорь держал, пока яхта разворачивалась по ветру. |

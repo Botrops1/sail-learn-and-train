@@ -107,9 +107,9 @@ The card before the next part (and the last one) says under the plan *How it wen
 | `leave`: the last line of the berth is off | no contact harder than a touch before she anchors | Leaving the berth |
 | `bump`: a contact on another part | never | Leaving the berth |
 | `weighed`: the anchor of the part before is up | the windlass did not switch itself off | |
-| `tacks`, one line for all | none ended in the captain's `irons` | Tacking |
+| `tacks` under sail, also those that did not get through, one line for all | none ended in the captain's `irons` | Tacking |
 | `gybes`, one line for all | none was accidental (the app's own gybe report) | Gybing |
-| `reef`: the mainsail made smaller once it was all out | before a gust turned her into the wind | Too much wind |
+| `reef`: the mainsail made smaller once it was all out, in a wind that asks for it and not under engine | before a gust turned her into the wind | Too much wind |
 | `roundUp`: that gust, with no reef after it | never | Too much wind |
 | `anchored`: the part's goal is reached | at the first try | A night at anchor |
 | `held`: the hours at anchor | the alarm did not ring | A night at anchor |
