@@ -77,7 +77,7 @@ The way to Nečujam had about 15 gybes in 5 nautical miles. Before the wind the 
 |---|---|---|
 | `leave` | 15 min | no bump, anchor holds |
 | `lunch` | 5 s | |
-| `sail` | 38 min (42 min by hand) | 6 tacks, 6 gybes, less sail at 17 kn, heel at most 27°, no bump |
+| `sail` | about 40 min | 6 tacks, 6 gybes, less sail at 17 kn, heel at most 27°, no bump |
 | `evening`, `night` | 5 s each | the anchor holds |
 
 ### 4.8 Tests and done when
