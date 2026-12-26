@@ -1265,6 +1265,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | debrief.step | Step {n}: {goal} | Steg {n}: {goal} |
 | debrief.finish | Finished | Ferdig |
 | debrief.back | Went back to the start of step {n} | Gikk tilbake til starten av steg {n} |
+| debrief.rewind | Went back {s} s to try again | Gikk {s} s tilbake for å prøve igjen |
 | debrief.justBefore | Just before, you: | Like før gjorde du: |
 | debrief.noCause | You did nothing in the {s} seconds before: the wind or the boat's course did it. | Du gjorde ingenting de {s} sekundene før: vinden eller kursen til båten gjorde det. |
 | debrief.control | {name}: {from} → {to} % | {name}: {from} → {to} % |
@@ -1667,6 +1668,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.views | The views, in the order of the camera menu | Visningene, i samme rekkefølge som i kameramenyen |
 | keys.map | Open the map, and back | Åpne kartet, og tilbake |
 | keys.closeUp | Open or close the close-up window | Åpne eller lukk nærbildet |
+| keys.rewind | Go back in time, 10 seconds a press | Gå tilbake i tid, 10 sekunder per trykk |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gasshendel: frem / akter, ett steg per trykk (mens motoren går) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Baugpropell til babord / styrbord (i marinaen eller i bukta) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Akterpropell til babord / styrbord (i marinaen eller i bukta) |
@@ -1822,3 +1824,19 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.way | {m} m from the stern to your berth | {m} m fra hekken til båtplassen din |
 | closeUp.setting | Show the close-up window | Vis nærbildet |
 | closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn, ankeret under vann, vinsjen du arbeider ved. Ett valg for Enkel, ett for Realistisk; tast V. |
+| rewind.open | Go back in time | Gå tilbake i tid |
+| rewind.none | Nothing to go back to yet: sail for a few seconds first | Ingenting å gå tilbake til ennå: seil noen sekunder først |
+| rewind.label | The last two minutes | De siste to minuttene |
+| rewind.slider | Seconds back | Sekunder tilbake |
+| rewind.back | {s} seconds back | {s} sekunder tilbake |
+| rewind.now | Now | Nå |
+| rewind.from | {s} s ago | for {s} s siden |
+| rewind.fromMin | 2 minutes ago | for 2 minutter siden |
+| rewind.sail | Sail on from here | Seil videre herfra |
+| rewind.cancel | Back to now | Tilbake til nå |
+| rewind.hint | Drag the dot back and look. Time stands still until you sail on. | Dra prikken bakover og se. Tiden står stille til du seiler videre. |
+| rewind.before.gybe | {s} s before the accidental gybe | {s} s før den utilsiktede jibben |
+| rewind.before.roundUp | {s} s before she turned into the wind by herself | {s} s før den dreide opp i vinden av seg selv |
+| rewind.before.capsized | {s} s before she capsized | {s} s før kantringen |
+| rewind.before.contact | {s} s before the bump | {s} s før støtet |
+| rewind.before.exercise | {s} s before the mistake | {s} s før feilen |

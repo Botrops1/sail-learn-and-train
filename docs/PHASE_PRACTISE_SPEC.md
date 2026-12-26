@@ -18,7 +18,7 @@ Planned on 2026-12-24 with [stage 1](PHASE_DESKTOP_SPEC.md) and drawn in the sam
 
 ## 2. Conventions
 
-- Console layout and look: PHASE_CONSOLE_SPEC sections 2 and 3, with the `--console-*` colours. Sizes, teaching switches and keys: PHASE_DESKTOP_SPEC 2. Keys taken on the console since then: V (M143).
+- Console layout and look: PHASE_CONSOLE_SPEC sections 2 and 3, with the `--console-*` colours. Sizes, teaching switches and keys: PHASE_DESKTOP_SPEC 2. Keys taken on the console since then: V (M143), B (M145).
 - What a new picture or line says about the boat comes from the same functions as the rest of the screen, never from a second judgement.
 
 ## 3. Shared helpers
@@ -153,4 +153,40 @@ What to do about it (more chain, astern) stays with the anchor's card in the har
 
 - Unit (`tests/closeUp.test.ts`): the order, the tabs and the 6 seconds; no winch in Easy, at the wheel or without a rope; every word of 7.2; from which length of chain it is lifted; the metres of a hanging anchor.
 - Browser (group m103): the anchor on sand is drawn and holds; the winch by its tab, changed with the view and back.
+- Done when the checklist in WORKFLOW passes.
+
+## 8. M145: Rewind
+
+**Independent review: required** (it replaces the whole state, also in the middle of an exercise). PR: `Closes #401`.
+
+### 8.1 What the learner gets
+
+- **A button with an arrow that turns back**, beside Pause (key **B**). It stops the time and shows her ten seconds ago; every further press of B goes ten seconds farther.
+- **A bar over the last two minutes** under it: drag the dot, and the whole screen shows that moment (boat, sails, ropes, instruments, map, clock, step of the exercise). **Sail on from here** (or Space, or Resume) runs on from it; **Back to now** (or Escape, or the button again) leaves everything as it was.
+- **After a mistake** an orange button stands beside it for 30 seconds: "10 s before the accidental gybe". One click shows her there, with time standing still, so that there is time to think; the next one sails on. Mistakes are: an accidental gybe, a round-up, a capsize (dinghy), a bump that is more than a soft touch, and what an exercise calls a mistake.
+- While she looks, a rope or the wheel can already be moved: she sails on with it.
+
+### 8.2 How it works (`src/app/rewind.ts`)
+
+- The app's state is never changed in place, so a moment is only a reference to it. One every half second of the app's own time, 120 seconds of them; nothing is stored on the device or sent.
+- Showing a moment loads its state with Pause on (`rewound`). The learner's own settings, camera, chosen part and Learn entry stay as they are now. **All that belongs to the boat goes back**, the wind's pattern and the clock too: the same steering gives the same way again (tested).
+- **What a hand held is let go**: a thruster, the windlass, a winch's button, the handle, a rope by hand. At another moment nobody holds it, so nobody would stop it.
+- What was undone also leaves the Attention list; its numbers go on, so a new message counts as new.
+- **One story only:** another place, a link, Reset, held still, another ropes mode, starting or stopping an exercise and "Back" to a step's start forget the moments before.
+- Tunable: `REWIND`.
+
+### 8.3 In an exercise
+
+- The step is the one of then. **The clock of the run and its log go on**, exactly as with "Back" to a step's start (PHASE10_SPEC 7.3): the summary keeps the mistake and says "Went back 14 s to try again". A star is given as before: going back is practice, not help.
+- The picture of the run (M164) leaves out the way that was taken back.
+- Not possible while the app shows the exercise, before Start, after the end, and in an exercise sailed Alone, which has no Pause either (PHASE10_SPEC 11.3).
+
+### 8.4 Where it stands
+
+In the column of the time widget, under it, never over the step card or the close-up window. In a window lower than 720 px without its line of help. The orange button stands beside the time widget from 1400 px on, else under it; in a low window the warnings move down for it. On the console only.
+
+### 8.5 Tests and done when
+
+- Unit (`tests/rewind.test.ts`): a moment is exactly what she was, and sailing on repeats the way; Back to now changes nothing; two minutes and no more; ten seconds before a gybe, and no gybe with the wheel turned; the offer ends; Pause let go; what ends a story; in an exercise the step, the clock, the log, the picture of the run, and when it is not possible.
+- Browser (group m101): the button, the bar, B, Space and Escape; the click after a gybe; beside the step card on the foldable; a window of 1152 × 500; nothing on the phone.
 - Done when the checklist in WORKFLOW passes.

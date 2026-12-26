@@ -59,6 +59,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `pushes.ts` | What "Why?" shows: the sails' pushes from the model, the keel's as the sideways push turned round, in kilograms, smoothed, and which line is said (pure). |
 | `windRose.ts` | When the ring of courses lies on the water, how it is turned and which course is lit (pure). |
 | `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel, with the possible speed and the one she settles at. |
+| `rewind.ts` | The last two minutes, moment by moment: showing one, sailing on from it, back to now, and the mistake that one click undoes; in an exercise the run's clock and log go on. |
 | `runRecorder.ts` | The run as it is sailed, for its picture: a sample every second, judged a little in every frame; Back and Show me left out. |
 | `speedPicture.ts` | The speed picture's data: the curve, worked out while the Sails drawer is open, and what the learner has sailed, kept on the device. |
 | `workSlice.ts` | `workFor`: a sum cut into steps gets a part of a frame (the zones, the run's picture). |
@@ -292,6 +293,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
 | `pointing.ts`, `pointRows.ts`, `pointLabel.ts` | What the mouse or the keyboard rests on: the channel between the 3D view and the panel, the rows that light their ropes and are lit by them, and the small label with the name and one line. |
 | `whyPicture.ts` | "Why?" on the sails strip, the words at the arrows' tips and the lines under the picture. |
+| `rewindBar.ts` | Going back in time on the console: the button beside the time widget, the one click after a mistake, and the bar with its dot. |
 | `closeUpWindow.ts` | The close-up window at the top right (tabs, change places, close, the line) and its button in the chip row; where it finds room (`closeUpPlace`, pure). Console only. |
 | `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |

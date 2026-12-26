@@ -86,7 +86,7 @@ const sameCase = (a: Stretch, b: Stretch) =>
 /** `clock`: real milliseconds, for the share of a frame. */
 export function createRunRecorder(clock: () => number = () => performance.now()): RunRecorder {
   /** The samples with the stretch each belongs to, and the step it was in. */
-  let samples: (RunSample & { step: number; stretch: Stretch | null })[] = [];
+  let samples: (RunSample & { step: number; runS: number; stretch: Stretch | null })[] = [];
   let runId = '';
   /** The run's clock at the last sample, and the app time sampled so far (without what Back undid). */
   let lastS = -Infinity;
@@ -131,9 +131,12 @@ export function createRunRecorder(clock: () => number = () => performance.now())
   function sample(state: AppState, run: ExerciseRun): void {
     const { picture } = EXERCISE_SETTINGS;
     // Back undoes what came after the point it goes to: the picture shows the way that was sailed on.
-    const wentS = run.log.reduce((at, entry) => (entry.kind === 'back' ? entry.atS : at), -1);
-    if (wentS > backS) {
-      samples = samples.filter((s) => s.step < run.step);
+    const went = run.log.filter(({ kind }) => kind === 'back' || kind === 'rewind').pop();
+    const wentS = went?.atS ?? -1;
+    if (went !== undefined && wentS > backS) {
+      samples = samples.filter((s) =>
+        went.kind === 'rewind' ? s.runS <= went.toS : s.step < run.step,
+      );
       setHere = true;
       lastS = run.elapsedS;
       backS = wentS;
@@ -170,6 +173,7 @@ export function createRunRecorder(clock: () => number = () => performance.now())
       twaDeg,
       ...(setHere ? { setHere } : {}),
       step: run.step,
+      runS: run.elapsedS,
       stretch,
     });
     lastS = run.elapsedS;

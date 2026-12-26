@@ -267,6 +267,8 @@ export type ExerciseLogEntry =
   | { kind: 'finish'; atS: number }
   | { kind: 'mistake'; atS: number; step: number; mistakeId: string; serious: boolean }
   | { kind: 'back'; atS: number; step: number }
+  /** M145: went `backS` seconds back in time, to the run's clock at `toS`. */
+  | { kind: 'rewind'; atS: number; backS: number; toS: number }
   | { kind: 'event'; atS: number; entry: AlertEntry }
   | { kind: 'action'; atS: number; action: LoggedAction };
 

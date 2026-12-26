@@ -1265,6 +1265,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | debrief.step | Step {n}: {goal} | Schritt {n}: {goal} |
 | debrief.finish | Finished | Abgeschlossen |
 | debrief.back | Went back to the start of step {n} | Zum Anfang von Schritt {n} zurückgegangen |
+| debrief.rewind | Went back {s} s to try again | {s} s zurückgegangen, um es noch einmal zu versuchen |
 | debrief.justBefore | Just before, you: | Kurz davor haben Sie: |
 | debrief.noCause | You did nothing in the {s} seconds before: the wind or the boat's course did it. | In den {s} Sekunden davor haben Sie nichts getan: das haben der Wind oder der Kurs des Bootes bewirkt. |
 | debrief.control | {name}: {from} → {to} % | {name}: {from} → {to} % |
@@ -1667,6 +1668,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.views | The views, in the order of the camera menu | Die Ansichten, in der Reihenfolge des Kameramenüs |
 | keys.map | Open the map, and back | Karte öffnen und zurück |
 | keys.closeUp | Open or close the close-up window | Nahansicht öffnen oder schließen |
+| keys.rewind | Go back in time, 10 seconds a press | In der Zeit zurück, 10 Sekunden je Druck |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Bugstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Heckstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
@@ -1822,3 +1824,19 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.way | {m} m from the stern to your berth | {m} m vom Heck bis zu Ihrem Liegeplatz |
 | closeUp.setting | Show the close-up window | Nahansicht zeigen |
 | closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben, der Anker unter Wasser, die Winsch, an der Sie arbeiten. Eine Wahl für Einfach, eine für Realistisch; Taste V. |
+| rewind.open | Go back in time | In der Zeit zurückgehen |
+| rewind.none | Nothing to go back to yet: sail for a few seconds first | Noch gibt es nichts zum Zurückgehen: erst ein paar Sekunden segeln |
+| rewind.label | The last two minutes | Die letzten zwei Minuten |
+| rewind.slider | Seconds back | Sekunden zurück |
+| rewind.back | {s} seconds back | {s} Sekunden zurück |
+| rewind.now | Now | Jetzt |
+| rewind.from | {s} s ago | vor {s} s |
+| rewind.fromMin | 2 minutes ago | vor 2 Minuten |
+| rewind.sail | Sail on from here | Von hier weitersegeln |
+| rewind.cancel | Back to now | Zurück zu jetzt |
+| rewind.hint | Drag the dot back and look. Time stands still until you sail on. | Den Punkt zurückziehen und schauen. Die Zeit steht, bis Sie weitersegeln. |
+| rewind.before.gybe | {s} s before the accidental gybe | {s} s vor der unbeabsichtigten Halse |
+| rewind.before.roundUp | {s} s before she turned into the wind by herself | {s} s bevor sie von selbst in den Wind drehte |
+| rewind.before.capsized | {s} s before she capsized | {s} s vor dem Kentern |
+| rewind.before.contact | {s} s before the bump | {s} s vor dem Zusammenstoß |
+| rewind.before.exercise | {s} s before the mistake | {s} s vor dem Fehler |
