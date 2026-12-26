@@ -5,6 +5,7 @@ import type { AreaData } from '../src/model/area';
 import { boat } from '../src/model/boat';
 import { coastIndex, type RealAreaData } from '../src/model/realArea';
 import {
+  areaEntries,
   areaExits,
   areaGoals,
   around,
@@ -113,8 +114,9 @@ describe('route: open water', () => {
   it('every goal of the list lies in open water, in both areas', () => {
     const { clearM } = boat.captain;
     const listed = areaGoals('trogir');
-    expect(listed.map((g) => g.id)).toEqual(['saldun', 'necujam', 'channel', 'split']);
-    for (const g of listed) {
+    expect(listed.map((g) => g.id)).toEqual(['saldun', 'necujam', 'channel', 'split', 'berth']);
+    // A berth's place comes from its marina (tests/berth.test.ts).
+    for (const g of listed.filter((goal) => goal.kind !== 'berth')) {
       expect(waterOk(g.eastM, g.northM, clearM, trogir), g.id).toBe(true);
     }
     expect(areaGoals('adriatic').map((g) => g.id)).toEqual([
@@ -122,12 +124,14 @@ describe('route: open water', () => {
       'offshore',
       'bay-anchor',
       'bay-buoy',
+      'berth',
     ]);
-    for (const g of areaGoals('adriatic')) {
+    for (const g of areaGoals('adriatic').filter((goal) => goal.kind !== 'berth')) {
       expect(waterOk(g.eastM, g.northM, clearM), g.id).toBe(true);
     }
     expect(areaGoals('nowhere')).toEqual([]);
     expect(areaExits('nowhere')).toEqual({});
+    expect(areaEntries('nowhere')).toEqual({});
   });
 
   it('off the real map is not water to sail to', () => {

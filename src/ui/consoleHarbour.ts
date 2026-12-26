@@ -127,9 +127,17 @@ export function createConsoleHarbour(store: Store, consoleView: ConsoleView): HT
     drawing.refresh(state, chosen, glow);
   };
 
+  /** Folded in, the button itself glows while the captain asks for something inside. */
+  const glowButton = (state: AppState) =>
+    button.toggleAttribute(
+      'data-next',
+      !consoleView.harbourOpen() && state.goal?.done === false && nextGear(state, memo).length > 0,
+    );
+
   store.subscribe((state) => {
     remember(state);
     refresh(state);
+    glowButton(state);
   });
 
   const sync = (part?: 'anchor') => {
@@ -137,6 +145,7 @@ export function createConsoleHarbour(store: Store, consoleView: ConsoleView): HT
     button.setAttribute('aria-expanded', String(open));
     arrow.textContent = open ? '×' : '▸';
     content.hidden = !open;
+    glowButton(store.getState());
     if (!open) {
       help.close();
       picked = false;

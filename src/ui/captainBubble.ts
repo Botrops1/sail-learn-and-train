@@ -32,7 +32,7 @@ const HEAD_MOVED_PX = 6;
 const MOVE_TAU_S = 0.12;
 
 /** What else the bubble must not cover, besides what the labels keep clear of. */
-const BUBBLE_BLOCKING = `${BLOCKING}, .harbour-content:not([hidden]), .calm-card:not([hidden]), .rope-map:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
+const BUBBLE_BLOCKING = `${BLOCKING}, .close-up:not([hidden]), .harbour-content:not([hidden]), .calm-card:not([hidden]), .rope-map:not([hidden]), .step-card:not([hidden]), .console-drawer:not([hidden]), .console-menu, .map-wind-box, .map-orient-group, .map-pick, .map-zoom, .map-hint, .map-recentre, .helm-views, .instrument-strip, .conditions-widget, .top-right`;
 
 const SAIL_OUT: ReadonlySet<string> = new Set(['reefMain', 'reefJib', 'mainOut', 'jibOut']);
 const SHEET_SET: ReadonlySet<string> = new Set([
@@ -51,10 +51,16 @@ const BY_AUTOPILOT: ReadonlySet<string> = new Set([
   'gainSpeed',
   'motorOut',
   'motorOn',
+  'motorIn',
   'headUp',
   'toGate',
   'approach',
 ]);
+
+/** Beside the lever or the wait they may ask for a short push on one thruster. */
+const WITH_PUSH: ReadonlySet<string> = new Set(['backIn', 'lazyWalk']);
+/** Their reason depends on the variant too. */
+const WHY_BY_HOW: ReadonlySet<string> = new Set(['sternToBerth', 'outAgain']);
 
 /** The instruction and its reason in the language in use (PHASE_GOAL_SPEC 7.6). */
 export function adviceText(
@@ -62,14 +68,20 @@ export function adviceText(
   state: Pick<AppState, 'settings' | 'autopilot'>,
 ): { text: string; why: string } {
   const { id, params } = advice;
-  const words =
-    params.side === undefined
-      ? params
-      : { ...params, side: t(`captain.side.${params.side}` as StringKey) };
+  // The sides in words: where she turns, and where each end goes.
+  const words = { ...params };
+  for (const key of ['side', 'bow', 'stern'] as const) {
+    const side = params[key];
+    if (side === 'port' || side === 'starboard')
+      words[key] = t(`captain.side.${side}` as StringKey);
+  }
   // Some instructions have variants (`how`): with the lever ahead or astern, at anchor or on a buoy.
   const how = params.how === undefined ? '' : `.${params.how}`;
   let text = t(`captain.${id}${how}` as StringKey, words);
   if (id === 'stop' && params.bow !== 0) text += t('captain.stop.bow');
+  if (WITH_PUSH.has(id) && Number(params.push) > 0) {
+    text += t(`captain.push.${params.kind}` as StringKey, words);
+  }
   if (state.settings.ropesMode === 'realistic' && AT_WINDLASS.has(id)) {
     text = t('captain.atWindlass') + text;
   }
@@ -84,7 +96,7 @@ export function adviceText(
   const why =
     id !== 'good'
       ? t(
-          `captain.${id}.why${params.why === undefined ? '' : `.${params.why}`}` as StringKey,
+          `captain.${id}${WHY_BY_HOW.has(id) ? how : ''}.why${params.why === undefined ? '' : `.${params.why}`}` as StringKey,
           words,
         )
       : t(`captain.good.${params.min === 0 ? 'soon.' : ''}${params.turn}` as StringKey, words);

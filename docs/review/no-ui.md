@@ -618,10 +618,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | goal.adriatic.offshore | Out at sea, south-east | Ute på sjøen, sørøst |
 | goal.adriatic.bay-anchor | The bay: anchor | Bukta: anker |
 | goal.adriatic.bay-buoy | The bay: mooring buoy | Bukta: fortøyningsbøye |
+| goal.adriatic.berth | The marina: our berth | Marinaen: plassen vår |
 | goal.trogir.saldun | Saldun bay (Čiovo) | Saldun-bukta (Čiovo) |
 | goal.trogir.necujam | Nečujam bay (Šolta) | Nečujam-bukta (Šolta) |
 | goal.trogir.channel | Split channel | Splitkanalen |
 | goal.trogir.split | Off Split | Utenfor Split |
+| goal.trogir.berth | Trogir marina: our berth | Marinaen i Trogir: plassen vår |
 | goal.tapped | Your point | Ditt punkt |
 | goal.distance.nm | {nm} nm | {nm} nm |
 | goal.distance.m | {m} m | {m} m |
@@ -713,6 +715,57 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.digIn.why | The engine pulls the anchor into the bottom. | Motoren trekker ankeret ned i bunnen. |
 | captain.neutral | Lever to the middle. | Sett spaken i midten. |
 | captain.neutral.why | We are held now. | Nå ligger vi fast. |
+| captain.neutral.why.still | She stands still. | Båten ligger stille. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | For mye vind for plassen vår. Sett den til {kn} knop eller mindre, eller velg et annet mål. |
+| captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mer vind skyver båten til siden raskere enn korte støt får den tilbake. |
+| captain.normalTime | Set the time back to ×1, at the top of the screen. | Sett tiden tilbake til ×1, øverst på skjermen. |
+| captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Herfra teller hvert sekund: Skyvene mine er oppgitt i sekunder. |
+| captain.fendersOut | Put the fenders out. | Heng ut fenderne. |
+| captain.fendersOut.why | They protect the hull between the other yachts. | De beskytter skroget mellom de andre båtene. |
+| captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Spaken i midten, og la båten gli. Styr {hdg}°. |
+| captain.motorIn.why | Follow the dotted line to our berth. | Følg den prikkede linjen til plassen vår. |
+| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drei båten på stedet mot {side}: baugpropellen mot {side}, hekkpropellen motsatt vei. |
+| captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Båten peker feil vei, og det er ikke plass til en vid sving. |
+| captain.stop.why.turn | She must stand still before she turns round. | Båten må ligge stille før den snur. |
+| captain.stop.why.berth | She must stand still in front of the berth before she turns. | Båten må ligge stille foran plassen før den dreier. |
+| captain.stop.why.quay | The stern is close enough to the quay for the lines. | Hekken er nær nok kaien til fortøyningene. |
+| captain.sternToBerth.push | Turn her stern to the berth: bow thruster {bow}, stern thruster {stern}, for about {push} s. | Drei hekken mot plassen: baugpropellen mot {bow}, hekkpropellen mot {stern}, i omtrent {push} s. |
+| captain.sternToBerth.push.why | Only a short push: she goes on turning by herself. | Bare et kort støt: båten dreier videre av seg selv. |
+| captain.sternToBerth.wait | Let go of the thrusters and wait. | Slipp thrusterne og vent. |
+| captain.sternToBerth.wait.why | She goes on moving by herself for a while. Then I tell you the next push. | Båten beveger seg videre av seg selv en stund. Så sier jeg neste støt. |
+| captain.sideways | Move her sideways: both thrusters {bow}, for about {push} s. | Flytt båten sidelengs: begge thrusterne mot {bow}, i omtrent {push} s. |
+| captain.sideways.why.berth | She must lie right in front of the berth. | Båten må ligge rett foran plassen. |
+| captain.sideways.why.lines | The stern must lie in the middle, so that the lines reach the quay. | Hekken må ligge midt i plassen, slik at fortøyningene når kaien. |
+| captain.backIn.astern | Slowly astern, lever about {pct} % back. | Sakte akterover, spaken omtrent {pct} % bakover. |
+| captain.backIn.coast | Lever to the middle: she glides back by herself. | Spaken i midten: båten glir bakover av seg selv. |
+| captain.backIn.ahead | A little ahead, lever about {pct} %, to slow her down. | Litt forover, spaken på omtrent {pct} %, for å bremse. |
+| captain.backIn.why | {m} m to the quay. | {m} m igjen til kaien. |
+| captain.push.stern |  Stern thruster {stern} for about {push} s. |  Hekkpropellen mot {stern} i omtrent {push} s. |
+| captain.push.bow |  Bow thruster {bow} for about {push} s. |  Baugpropellen mot {bow} i omtrent {push} s. |
+| captain.outAgain.ahead | Slowly ahead, out of the berth again. We try once more. | Sakte forover, ut av plassen igjen. Vi prøver en gang til. |
+| captain.outAgain.ahead.why | She came in crooked. That is normal, and going out again is good seamanship. | Båten kom skjevt inn. Det er normalt, og å gå ut igjen er godt sjømannskap. |
+| captain.outAgain.astern | Slowly astern, out of the row again. Then we turn. | Sakte akterover, ut av rekken igjen. Så snur vi. |
+| captain.outAgain.astern.why | Between the other yachts there is no room to turn. | Mellom de andre båtene er det ikke plass til å snu. |
+| captain.takePort | Take the port (left) stern line. | Ta hekkfortøyningen på babord (venstre) side. |
+| captain.takePort.why.first | The crew throws it to the quay. It holds the stern. | Mannskapet kaster den til kaien. Den holder hekken. |
+| captain.takePort.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Vinden kommer fra denne siden, så denne fortøyningen først: Den holder oss unna nabobåten. |
+| captain.takePort.why.second | Between two lines the stern stays in the middle. | Mellom to fortøyninger blir hekken i midten. |
+| captain.takeStarboard | Take the starboard (right) stern line. | Ta hekkfortøyningen på styrbord (høyre) side. |
+| captain.takeStarboard.why.first | The crew throws it to the quay. It holds the stern. | Mannskapet kaster den til kaien. Den holder hekken. |
+| captain.takeStarboard.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Vinden kommer fra denne siden, så denne fortøyningen først: Den holder oss unna nabobåten. |
+| captain.takeStarboard.why.second | Between two lines the stern stays in the middle. | Mellom to fortøyninger blir hekken i midten. |
+| captain.pullIn.port | Tighten the stern line on the port (left) side. | Stram hekkfortøyningen på babord (venstre) side. |
+| captain.pullIn.starboard | Tighten the stern line on the starboard (right) side. | Stram hekkfortøyningen på styrbord (høyre) side. |
+| captain.pullIn.why.reach | It pulls the stern in, so that the other line reaches the quay. | Den trekker hekken inn, slik at den andre fortøyningen når kaien. |
+| captain.pullIn.why.aside | The wind has set us to one side. This line brings the stern back to the middle. | Vinden har satt oss til siden. Denne fortøyningen trekker hekken tilbake til midten. |
+| captain.takeLazy | Pick up the lazy line. | Ta opp lazylinen. |
+| captain.takeLazy.why | It lies on the bottom in front of the berth and will hold the bow. | Den ligger på bunnen foran plassen og skal holde baugen. |
+| captain.lazyWalk | Wait: the crew walks the lazy line to the bow. | Vent: mannskapet går med lazylinen til baugen. |
+| captain.lazyWalk.why | Leave the lever in the middle: the line must not get into the propeller. | La spaken stå i midten: linen må ikke komme i propellen. |
+| captain.tightenLazy | Tighten the lazy line until it is tight. | Stram lazylinen til den er stram. |
+| captain.tightenLazy.why | It pulls her off the quay and holds the bow straight. | Den trekker båten fra kaien og holder baugen rett. |
+| captain.parked.berth | Parked! She lies tied up in her berth. | Framme! Båten ligger fortøyd på plassen sin. |
 | captain.dragging | The anchor is slipping. Wait a moment. | Ankeret dreger. Vent litt. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Hvis det fortsetter å drege, ta det opp og prøv et annet sted. |
 | captain.silence | It holds. Switch the anchor alarm off. | Det holder. Slå av ankeralarmen. |

@@ -618,10 +618,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | goal.adriatic.offshore | Out at sea, south-east | Auf See, Südosten |
 | goal.adriatic.bay-anchor | The bay: anchor | Die Bucht: Anker |
 | goal.adriatic.bay-buoy | The bay: mooring buoy | Die Bucht: Festmacheboje |
+| goal.adriatic.berth | The marina: our berth | Die Marina: unser Liegeplatz |
 | goal.trogir.saldun | Saldun bay (Čiovo) | Bucht Saldun (Čiovo) |
 | goal.trogir.necujam | Nečujam bay (Šolta) | Bucht Nečujam (Šolta) |
 | goal.trogir.channel | Split channel | Kanal von Split |
 | goal.trogir.split | Off Split | Vor Split |
+| goal.trogir.berth | Trogir marina: our berth | Marina Trogir: unser Liegeplatz |
 | goal.tapped | Your point | Ihr Punkt |
 | goal.distance.nm | {nm} nm | {nm} sm |
 | goal.distance.m | {m} m | {m} m |
@@ -713,6 +715,57 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.digIn.why | The engine pulls the anchor into the bottom. | Der Motor zieht den Anker in den Grund. |
 | captain.neutral | Lever to the middle. | Stellen Sie den Hebel in die Mitte. |
 | captain.neutral.why | We are held now. | Jetzt sind wir fest. |
+| captain.neutral.why.still | She stands still. | Sie steht still. |
+| captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or choose another goal. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder wählen Sie ein anderes Ziel. |
+| captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mehr Wind drückt sie schneller zur Seite, als kurze Stöße sie zurückbringen. |
+| captain.normalTime | Set the time back to ×1, at the top of the screen. | Stellen Sie die Zeit oben am Bildschirm wieder auf ×1. |
+| captain.normalTime.why | From here every second counts: my pushes are given in seconds. | Ab hier zählt jede Sekunde: Meine Schübe sind in Sekunden angegeben. |
+| captain.fendersOut | Put the fenders out. | Hängen Sie die Fender aus. |
+| captain.fendersOut.why | They protect the hull between the other yachts. | Sie schützen den Rumpf zwischen den anderen Yachten. |
+| captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Hebel in die Mitte, lassen Sie sie gleiten. Steuern Sie {hdg}°. |
+| captain.motorIn.why | Follow the dotted line to our berth. | Folgen Sie der gepunkteten Linie zu unserem Liegeplatz. |
+| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drehen Sie das Boot auf der Stelle nach {side}: Bugstrahlruder nach {side}, Heckstrahlruder zur anderen Seite. |
+| captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Sie zeigt in die falsche Richtung, und für einen weiten Bogen ist kein Platz. |
+| captain.stop.why.turn | She must stand still before she turns round. | Sie muss stillstehen, bevor sie umdreht. |
+| captain.stop.why.berth | She must stand still in front of the berth before she turns. | Sie muss vor dem Liegeplatz stillstehen, bevor sie dreht. |
+| captain.stop.why.quay | The stern is close enough to the quay for the lines. | Das Heck ist für die Leinen nah genug am Kai. |
+| captain.sternToBerth.push | Turn her stern to the berth: bow thruster {bow}, stern thruster {stern}, for about {push} s. | Drehen Sie das Heck zum Liegeplatz: Bugstrahlruder nach {bow}, Heckstrahlruder nach {stern}, etwa {push} s lang. |
+| captain.sternToBerth.push.why | Only a short push: she goes on turning by herself. | Nur ein kurzer Stoß: Sie dreht von selbst weiter. |
+| captain.sternToBerth.wait | Let go of the thrusters and wait. | Lassen Sie die Strahlruder los und warten Sie. |
+| captain.sternToBerth.wait.why | She goes on moving by herself for a while. Then I tell you the next push. | Sie bewegt sich noch eine Weile von selbst. Dann sage ich Ihnen den nächsten Stoß. |
+| captain.sideways | Move her sideways: both thrusters {bow}, for about {push} s. | Schieben Sie sie seitwärts: beide Strahlruder nach {bow}, etwa {push} s lang. |
+| captain.sideways.why.berth | She must lie right in front of the berth. | Sie muss genau vor dem Liegeplatz liegen. |
+| captain.sideways.why.lines | The stern must lie in the middle, so that the lines reach the quay. | Das Heck muss in der Mitte liegen, damit die Leinen den Kai erreichen. |
+| captain.backIn.astern | Slowly astern, lever about {pct} % back. | Langsam zurück, Hebel etwa {pct} % nach hinten. |
+| captain.backIn.coast | Lever to the middle: she glides back by herself. | Hebel in die Mitte: Sie gleitet von selbst zurück. |
+| captain.backIn.ahead | A little ahead, lever about {pct} %, to slow her down. | Ein wenig voraus, Hebel auf etwa {pct} %, damit sie langsamer wird. |
+| captain.backIn.why | {m} m to the quay. | Noch {m} m bis zum Kai. |
+| captain.push.stern |  Stern thruster {stern} for about {push} s. |  Heckstrahlruder etwa {push} s nach {stern}. |
+| captain.push.bow |  Bow thruster {bow} for about {push} s. |  Bugstrahlruder etwa {push} s nach {bow}. |
+| captain.outAgain.ahead | Slowly ahead, out of the berth again. We try once more. | Langsam voraus, wieder aus dem Liegeplatz heraus. Wir versuchen es noch einmal. |
+| captain.outAgain.ahead.why | She came in crooked. That is normal, and going out again is good seamanship. | Sie kam schräg herein. Das ist normal, und noch einmal hinauszufahren ist gute Seemannschaft. |
+| captain.outAgain.astern | Slowly astern, out of the row again. Then we turn. | Langsam zurück, wieder aus der Reihe heraus. Dann drehen wir. |
+| captain.outAgain.astern.why | Between the other yachts there is no room to turn. | Zwischen den anderen Yachten ist kein Platz zum Drehen. |
+| captain.takePort | Take the port (left) stern line. | Nehmen Sie die Achterleine an Backbord (links). |
+| captain.takePort.why.first | The crew throws it to the quay. It holds the stern. | Die Crew wirft sie zum Kai. Sie hält das Heck. |
+| captain.takePort.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Der Wind kommt von dieser Seite, darum diese Leine zuerst: Sie hält uns von der Nachbaryacht fern. |
+| captain.takePort.why.second | Between two lines the stern stays in the middle. | Zwischen zwei Leinen bleibt das Heck in der Mitte. |
+| captain.takeStarboard | Take the starboard (right) stern line. | Nehmen Sie die Achterleine an Steuerbord (rechts). |
+| captain.takeStarboard.why.first | The crew throws it to the quay. It holds the stern. | Die Crew wirft sie zum Kai. Sie hält das Heck. |
+| captain.takeStarboard.why.wind | The wind comes from this side, so this line goes first: it keeps us off the next yacht. | Der Wind kommt von dieser Seite, darum diese Leine zuerst: Sie hält uns von der Nachbaryacht fern. |
+| captain.takeStarboard.why.second | Between two lines the stern stays in the middle. | Zwischen zwei Leinen bleibt das Heck in der Mitte. |
+| captain.pullIn.port | Tighten the stern line on the port (left) side. | Holen Sie die Achterleine an Backbord (links) dicht. |
+| captain.pullIn.starboard | Tighten the stern line on the starboard (right) side. | Holen Sie die Achterleine an Steuerbord (rechts) dicht. |
+| captain.pullIn.why.reach | It pulls the stern in, so that the other line reaches the quay. | Sie zieht das Heck heran, damit die andere Leine den Kai erreicht. |
+| captain.pullIn.why.aside | The wind has set us to one side. This line brings the stern back to the middle. | Der Wind hat uns zur Seite gedrückt. Diese Leine holt das Heck zurück in die Mitte. |
+| captain.takeLazy | Pick up the lazy line. | Nehmen Sie die Lazy Line auf. |
+| captain.takeLazy.why | It lies on the bottom in front of the berth and will hold the bow. | Sie liegt vor dem Liegeplatz am Grund und wird den Bug halten. |
+| captain.lazyWalk | Wait: the crew walks the lazy line to the bow. | Warten Sie: Die Crew bringt die Lazy Line zum Bug. |
+| captain.lazyWalk.why | Leave the lever in the middle: the line must not get into the propeller. | Lassen Sie den Hebel in der Mitte: Die Leine darf nicht in den Propeller kommen. |
+| captain.tightenLazy | Tighten the lazy line until it is tight. | Holen Sie die Lazy Line dicht, bis sie straff ist. |
+| captain.tightenLazy.why | It pulls her off the quay and holds the bow straight. | Sie zieht das Boot vom Kai weg und hält den Bug gerade. |
+| captain.parked.berth | Parked! She lies tied up in her berth. | Geschafft! Sie liegt fest an ihrem Liegeplatz. |
 | captain.dragging | The anchor is slipping. Wait a moment. | Der Anker schleift. Warten Sie einen Moment. |
 | captain.dragging.why | If it goes on slipping, take it up and try another place. | Schleift er weiter, holen Sie ihn auf und versuchen Sie es an einer anderen Stelle. |
 | captain.silence | It holds. Switch the anchor alarm off. | Er hält. Schalten Sie den Ankeralarm aus. |

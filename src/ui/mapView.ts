@@ -1,5 +1,6 @@
 import { shownTarget } from '../app/exerciseRun';
-import { goalAllowed, goalProblem, wayAhead, wayShown } from '../app/goal';
+import { goalsHere } from '../app/berthAdvice';
+import { goalAllowed, goalProblem, wayAhead, wayShown, type GoalTarget } from '../app/goal';
 import type { AppState, Store } from '../app/store';
 import { DEG, compassDeg, wrap180 } from '../model/angles';
 import { rollerPoint } from '../model/anchor';
@@ -22,7 +23,7 @@ import { requirePartId } from '../model/registry';
 import type { SeamarkKind } from '../model/realArea';
 import { markPartId } from '../model/seamarks';
 import type { CameraPreset } from '../model/settings';
-import { areaGoals, bearing, type AreaGoal } from '../model/route';
+import { bearing } from '../model/route';
 import type { TrackPoint } from '../model/track';
 import { el } from './dom';
 import {
@@ -1321,9 +1322,9 @@ interface MapSpot {
 }
 
 /** The area's goals that are drawn as pins: not the one she sails to, and none where goals are off. */
-function goalPins(state: AppState): AreaGoal[] {
+function goalPins(state: AppState): GoalTarget[] {
   if (!goalAllowed(state)) return [];
-  return areaGoals().filter((goal) => goal.id !== state.goal?.target.id);
+  return goalsHere(state).filter((goal) => goal.id !== state.goal?.target.id);
 }
 
 /** The spot at a canvas position: a goal's pin within a fingertip, else the map point; null outside the real map. */
@@ -1380,7 +1381,7 @@ function drawSpot(ctx: CanvasRenderingContext2D, at: ScreenPoint, radiusPx: numb
 }
 
 /** A place one can sail to: a white disc with an anchor, a mooring buoy or a flag in it. */
-function drawPin(ctx: CanvasRenderingContext2D, at: ScreenPoint, kind: AreaGoal['kind']): void {
+function drawPin(ctx: CanvasRenderingContext2D, at: ScreenPoint, kind: GoalTarget['kind']): void {
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(at.x, at.y, MAP.pinRadiusPx, 0, Math.PI * 2);

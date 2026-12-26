@@ -5114,6 +5114,17 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   color: #ffffff;
 }
 
+/* The captain asks for a push this way (a goal is set). */
+.joystick-half[data-next] {
+  background: #ffb15c;
+  color: #10263a;
+}
+
+.joystick-half[data-next] ~ .joystick-knob,
+.joystick-knob:has(+ .joystick-half[data-next]) {
+  z-index: 2;
+}
+
 .joystick-half:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -3px;
@@ -8111,6 +8122,11 @@ html[data-layout='console'] .joystick-half .key-cap {
   margin-left: 6px;
 }
 
+html[data-layout='console'] .joystick-half[data-next] .key-cap {
+  background: rgb(16 38 58 / 0.14);
+  color: #10263a;
+}
+
 /* The caps on Pause, Tack and the camera menu's views (M137) are drawn from `data-cap`, so the
    button's text stays its word alone. */
 html[data-layout='console'] [data-cap]::after {
@@ -9955,6 +9971,11 @@ html[data-console='narrow']
 
 .harbour-toggle:hover {
   background: rgb(255 255 255 / 0.08);
+}
+
+.harbour-toggle[data-next] {
+  background: #ffb15c;
+  color: #10263a;
 }
 
 .harbour-toggle:focus-visible {

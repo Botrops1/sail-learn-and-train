@@ -15,6 +15,7 @@ import {
   type Point,
 } from '../model/route';
 import { adviseCaptain, anchorAtGoal, gateFor, parkView, type Advice } from './captainAdvice';
+import { berthOfGoal, berthTarget, stepBerth, type BerthStage } from './berthAdvice';
 import type { AppState } from './store';
 
 export type { GoalKind } from '../model/route';
@@ -56,6 +57,12 @@ export interface GoalMemo {
   park: boolean;
   final: boolean;
   stop: boolean;
+  /** Into a berth: the next point of the way in, and how far she has got. */
+  wayIn: number;
+  stage: BerthStage;
+  /** Seconds the thrusters have pushed as he asked, and the pause after a push. */
+  pushedS: number;
+  restS: number;
   /** Seconds the engine has pulled the anchor into the bottom. */
   digS: number;
   /** Parked, after the anchor slipped: seconds it has held again. */
@@ -98,6 +105,10 @@ const EMPTY_MEMO: GoalMemo = {
   park: false,
   final: false,
   stop: false,
+  wayIn: 0,
+  stage: 'in',
+  pushedS: 0,
+  restS: 0,
   digS: 0,
   heldS: 0,
 };
@@ -114,6 +125,9 @@ const EXIT_LEFT_M = 60;
 
 const at = (s: AppState): Point => [s.boat.eastM, s.boat.northM];
 const targetPoint = (g: GoalState): Point => [g.target.eastM, g.target.northM];
+/** Where the way over open water ends: the goal, or for a berth the way into its marina. */
+const wayEnd = (s: AppState, g: GoalState): Point =>
+  berthOfGoal(s, g.target)?.way[0] ?? targetPoint(g);
 
 /** Whether a goal may exist in this state: Sail freely, on the Hanse, with no exercise. */
 export function goalAllowed(s: Pick<AppState, 'exercise' | 'appMode'>): boolean {
@@ -189,7 +203,8 @@ const onBayLine = (s: AppState): boolean =>
   s.lines.lines.some((l) => l.code === 'bl' || l.code === 'sl');
 const isHeld = (s: AppState): boolean => s.anchor.phase !== 'stowed' || onBayLine(s);
 
-export function newGoal(s: AppState, target: GoalTarget): GoalState {
+export function newGoal(s: AppState, wanted: GoalTarget): GoalState {
+  const target = berthTarget(s, wanted);
   const windDeg = wrap360(s.wind.dirDeg);
   let planned = replan(s, {
     target,
@@ -215,7 +230,7 @@ export function newGoal(s: AppState, target: GoalTarget): GoalState {
     },
     advice: null,
   });
-  if (planned.memo.out) planned = stepPark(s, planned, 0) ?? planned;
+  if (planned.memo.out || target.kind === 'berth') planned = stepPark(s, planned, 0) ?? planned;
   return withAdvice(s, planned);
 }
 
@@ -226,6 +241,8 @@ export function newGoal(s: AppState, target: GoalTarget): GoalState {
 export function tiedGoal(s: AppState): GoalState | null {
   const g = s.goal;
   if (g === null || g.done) return g;
+  // Lying in the berth she is on her way to: there is nothing to cast off.
+  if (g.target.kind === 'berth' && g.memo.park) return newGoal(s, g.target);
   if (g.memo.out) {
     if (!isHeld(s)) return g;
     return withAdvice(s, {
@@ -249,7 +266,7 @@ export function replan(s: AppState, g: GoalState): GoalState {
   const way =
     out && next && clearWay(here, next, boat.captain.tightClearM)
       ? g.way
-      : findWay(start, targetPoint(g));
+      : findWay(start, wayEnd(s, g));
   const legs: GoalLeg[] = [];
   let from = here;
   if (way.length > 0) {
@@ -346,6 +363,7 @@ function stepPark(s: AppState, g: GoalState, dt: number): GoalState | null {
   const C = boat.captain;
   const P = C.park;
   const { kind } = g.target;
+  if (kind === 'berth') return stepBerth(s, g, dt);
   if (kind === 'point' || g.legs.length === 0) return null;
   const here = at(s);
   const target = targetPoint(g);
@@ -488,6 +506,7 @@ export function goalProblem(
   northM: number,
   kind: GoalKind = 'point',
 ): 'land' | 'near' | null {
+  if (kind === 'berth') return null;
   if (!waterOk(eastM, northM, boat.captain.tightClearM)) return 'land';
   if (kind !== 'point') return null;
   return distance(at(s), [eastM, northM]) < boat.captain.arriveM ? 'near' : null;

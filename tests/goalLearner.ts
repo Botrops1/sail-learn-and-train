@@ -44,6 +44,8 @@ function harbourActs(state: AppState, act: AdviceAct): AppState {
   if (act.letGo) s = reduce(s, { type: 'line', code: act.letGo, command: 'letGo' });
   if (act.fenders !== undefined) s = reduce(s, { type: 'setFenders', out: act.fenders });
   if (act.take) s = reduce(s, { type: 'line', code: act.take, command: 'take' });
+  if (act.tighten) s = reduce(s, { type: 'line', code: act.tighten, command: 'tighten' });
+  if (act.normalTime) s = reduce(s, { type: 'setTimeScale', scale: 1 });
   if (act.silence) s = reduce(s, { type: 'silenceAnchorAlarm' });
   s = reduce(s, { type: 'windlass', motion: act.windlass ?? 'off' });
   s = reduce(s, { type: 'thruster', which: 'bow', dir: act.bow ?? 0 });
@@ -53,7 +55,12 @@ function harbourActs(state: AppState, act: AdviceAct): AppState {
 export function sailToGoal(
   link: string,
   target: string | Point,
-  { maxS, readS = 2 }: { maxS: number; readS?: number },
+  {
+    maxS,
+    readS = 2,
+    slow = false,
+    trace,
+  }: { maxS: number; readS?: number; slow?: boolean; trace?: (t: number, s: AppState) => void },
 ): SailResult {
   let s = reduce(parseUrlState(link), {
     type: 'setGoal',
@@ -71,6 +78,9 @@ export function sailToGoal(
   let overpoweredS = 0;
   let seconds = 0;
   let id = '';
+  let text = '';
+  let pushKey = '';
+  let pushedS = 0;
   let since = 0;
   let steer: number | undefined;
   let rudder: number | undefined;
@@ -83,6 +93,14 @@ export function sailToGoal(
       result.ids[id] = (result.ids[id] ?? 0) + 1;
       result.order.push(id);
       result.firstAt[id] ??= s;
+    }
+    if (advice && slow) {
+      // A figure that counts on is no new sentence.
+      const words = JSON.stringify([advice.id, { ...advice.params, m: 0, deg: 0, hdg: 0 }]);
+      if (words !== text) {
+        text = words;
+        since = seconds;
+      }
     }
     if (advice && seconds - since >= readS - 1e-9) {
       const { act } = advice;
@@ -111,9 +129,20 @@ export function sailToGoal(
       if (next !== now) values[key] = next;
     }
     if (Object.keys(values).length > 0) s = reduce(s, { type: 'setControls', values });
-    s = harbourActs(s, doing);
+    // A push of so many seconds, once; again when he still asks for it a while later.
+    const key =
+      doing.pushS === undefined ? '' : JSON.stringify([doing.bow, doing.stern, doing.pushS]);
+    if (key !== pushKey) {
+      pushKey = key;
+      pushedS = 0;
+    }
+    pushedS += DT;
+    const { pushS = Infinity } = doing;
+    if (pushedS > pushS + 3 && advice?.act.pushS === pushS) pushedS = 0;
+    s = harbourActs(s, pushedS > pushS + 1e-9 ? { ...doing, bow: 0, stern: 0 } : doing);
     s = reduce(s, { type: 'step', dt: DT });
     seconds += DT;
+    trace?.(seconds, s);
     maxHeelDeg = Math.max(maxHeelDeg, Math.abs(s.boat.heelDeg));
     if (s.boat.overpoweredS > 2) overpoweredS += DT;
     minDepthM = Math.min(minDepthM, depthAt(s.boat.eastM, s.boat.northM));

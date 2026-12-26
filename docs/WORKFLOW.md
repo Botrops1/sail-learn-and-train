@@ -87,17 +87,26 @@ The review before a PR picks its own model (Opus, medium, for milestones the spe
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M147) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M148) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists
 
-Desktop, stage 2: practise until it sticks ([PHASE_PRACTISE_SPEC](PHASE_PRACTISE_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+Desktop, stage 3: into our berth ([PHASE_GOAL_B_SPEC](PHASE_GOAL_B_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
 
-#### M148: Find it on the boat
+#### M134: Into our berth in calm weather
 
-- [ ] The quiz: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — click Exercises, then "Your course", then Start the quiz. A card asks for a part by its name: click it on the boat. A wrong click says what that was, and you may try once more; "Show me" flies to the part. You can turn and zoom the boat as always.
-- [ ] The end: answer or show all eight. The card says how many you found at the first click and which names to repeat. Close it with × or Escape, open Your course again: the card there names them too.
-- [ ] Worth repeating: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — press Start and turn into the wind with the arrow keys until she stops there; a card says what went wrong. Click Back to the start and do the same once more. Now open Your course: "Worth repeating" says "Tacking: stopping head to wind, 2 times" with a button that starts it.
+- [ ] The whole way: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=45&ws=5&go=berth — do only what the captain says in his bubble, until he says "Parked!". It takes about five minutes.
+- [ ] The turn: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=2.8&pn=1468&hdg=90&bs=0&eng=1&fd=1&mf=0&jf=0&wd=0&ws=4&go=berth — the sides of the two thrusters (small propellers that push the bow or the stern sideways) he asks for are orange. Hold D and J together for about 2 seconds: he says at once to let go, and the boat goes on turning.
+- [ ] The lines: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=2.8&pn=1489&hdg=180&bs=0&eng=1&fd=1&mf=0&jf=0&wd=0&ws=4&go=berth — he asks for a stern line (a rope from the back of the boat to the quay), and the button Harbour gear at the right edge is orange. Click it, then the orange button inside, and go on until she is parked.
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=-90&ws=5&go=berth — the dotted line leads along the marina to the berth.
+- [ ] Too much wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=14&go=berth — he says that it is too much wind for our berth.
+- [ ] From the list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?wd=-90&ws=7 — click Sail to: "The marina: our berth" is the last goal.
+
+#### M135: Into our berth in wind
+
+- [ ] A side wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=12&go=berth — follow the captain: he stops a little to the side the wind comes from, and she is parked in the end.
+- [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=0&ws=12&go=berth — the same in the real marina.
+- [ ] Too much: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=20&go=berth — he says that it is too much and offers the bay instead.
 
 ### Checklists: desktop, part 2
 

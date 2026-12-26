@@ -6,6 +6,7 @@ import { boatPoint } from '../model/exercises';
 import { bearing, clearWay, distance, goPoint, waterOk, type Point } from '../model/route';
 import type { LineCode } from '../model/mooringLines';
 import { depthAt } from '../model/seabed';
+import { berthDraft } from './berthAdvice';
 import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
 import type { AppState } from './store';
 
@@ -46,6 +47,21 @@ export const ADVICE_IDS = [
   'windlassOff',
   'digIn',
   'neutral',
+  'berthWind',
+  'normalTime',
+  'fendersOut',
+  'motorIn',
+  'turnRound',
+  'sternToBerth',
+  'sideways',
+  'backIn',
+  'outAgain',
+  'takePort',
+  'takeStarboard',
+  'pullIn',
+  'takeLazy',
+  'lazyWalk',
+  'tightenLazy',
   'dragging',
   'silence',
   'parked',
@@ -87,10 +103,16 @@ export interface AdviceAct {
   /** The thrusters: that end to starboard (1) or to port (-1). */
   bow?: -1 | 0 | 1;
   stern?: -1 | 0 | 1;
+  /** The thrusters only this long, seconds; absent: until he says something else. */
+  pushS?: number;
   /** The windlass button to hold. */
   windlass?: Exclude<WindlassMotion, 'up'>;
   /** The mooring line to take. */
   take?: LineCode;
+  /** The mooring line to tighten. */
+  tighten?: LineCode;
+  /** Time back to its normal speed. */
+  normalTime?: true;
   /** Switch the anchor alarm off. */
   silence?: true;
 }
@@ -180,7 +202,7 @@ function wantHeading(s: AppState, g: GoalState, l: GoalLeg): number {
 }
 
 /** Which way to turn, by how much and to where; the shown figures stay until they are 10° out. */
-function turnParams(
+export function turnParams(
   g: GoalState,
   id: AdviceId,
   err: number,
@@ -206,9 +228,9 @@ function nextParams(s: AppState, g: GoalState, l: GoalLeg): Record<string, numbe
   return { turn: Math.abs(a) + Math.abs(b) < 180 ? 'tack' : 'gybe', min };
 }
 
-type Draft = Omit<Advice, 'urgent'> & { side?: 1 | -1 };
+export type Draft = Omit<Advice, 'urgent'> & { side?: 1 | -1 };
 
-const signOf = (x: number): -1 | 0 | 1 => Math.sign(x) as -1 | 0 | 1;
+export const signOf = (x: number): -1 | 0 | 1 => Math.sign(x) as -1 | 0 | 1;
 
 /** The lines that hold her in the berth, in the order they are let go. */
 const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
@@ -216,14 +238,24 @@ const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
   ['sp', 'letGoPort'],
   ['ss', 'letGoStarboard'],
 ];
-const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
-const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
+export const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
+export const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
 const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
-const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
+export const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
   id: 'engineOn',
   act: { engine: 'start' },
   params: { why },
 });
+
+/** Round a corner of the way through the marina with both thrusters, a little ahead. */
+export function turnOnSpot(s: AppState, steer: number): Draft {
+  const e = wrap180(steer - s.boat.headingDeg);
+  return {
+    id: 'turnOnSpot',
+    act: { steer, lever: s.boat.speedMps > 1.1 ? 0 : 20, bow: signOf(e), stern: signOf(-e) },
+    params: { side: e >= 0 ? 'starboard' : 'port' },
+  };
+}
 
 /** Out of the marina under engine, point by point (PHASE_GOAL_SPEC 8.4). */
 function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
@@ -238,11 +270,7 @@ function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
   const e = wrap180(steer - s.boat.headingDeg);
   const { speedMps } = s.boat;
   if (g.memo.exit > 0 && Math.abs(e) > (g.memo.last === 'turnOnSpot' ? 8 : 35)) {
-    return {
-      id: 'turnOnSpot',
-      act: { steer, lever: speedMps > 1.1 ? 0 : 20, bow: signOf(e), stern: signOf(-e) },
-      params: { side: e >= 0 ? 'starboard' : 'port' },
-    };
+    return turnOnSpot(s, steer);
   }
   const lever = Math.abs(e) > 40 ? 20 : 30;
   return {
@@ -263,7 +291,7 @@ function headUp(s: AppState, g: GoalState, steer: number, why: 'furl' | 'set'): 
 }
 
 /** The engine on and the sails away, on the way to `want`; null once that is done (PHASE_GOAL_SPEC 8.4). */
-function underEngine(
+export function underEngine(
   s: AppState,
   g: GoalState,
   want: number,
@@ -465,10 +493,12 @@ function choose(s: AppState, g: GoalState): Draft {
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
   if (g.memo.tied) return CAST_OFF;
+  if (g.memo.park && g.target.kind === 'berth') return berthDraft(s, g);
   const exit = exitOf(s);
   if (exit && !g.memo.out) return leaveMarina(s, g, exit);
   if (exit && s.harbour.fendersOut) return FENDERS_IN;
-  if (g.memo.park && g.target.kind !== 'point') return park(s, g, g.target.kind);
+  if (g.memo.park && g.target.kind !== 'point' && g.target.kind !== 'berth')
+    return park(s, g, g.target.kind);
   const C = boat.captain;
   const c = s.controls;
   const { last } = g.memo;
@@ -606,10 +636,14 @@ const same = (a: Advice, b: Advice): boolean =>
   JSON.stringify(a.params) === JSON.stringify(b.params) &&
   JSON.stringify(a.act) === JSON.stringify(b.act);
 
+/** The push he asked for is done: he says so at once, or she turns too far. */
+const pushDone = (now: Draft, before: Advice | null): boolean =>
+  now.act.pushS === undefined && before?.act.pushS !== undefined;
+
 /** The instruction for this moment, and what the captain remembers of it. */
 export function adviseCaptain(s: AppState, g: GoalState): { advice: Advice; memo: GoalMemo } {
   const { side = g.memo.side, ...draft } = choose(s, g);
-  const advice: Advice = { ...draft, urgent: URGENT.has(draft.id) };
+  const advice: Advice = { ...draft, urgent: URGENT.has(draft.id) || pushDone(draft, g.advice) };
   return {
     advice: g.advice && same(g.advice, advice) ? g.advice : advice,
     memo:

@@ -522,21 +522,34 @@ describe('the texts, the switch and the link', () => {
       toGate: ['', '.coast'],
       approach: ['.ahead', '.coast', '.astern'],
       stop: ['.astern', '.ahead', '.wait', '.bow'],
-      parked: ['.anchor', '.buoy'],
+      parked: ['.anchor', '.buoy', '.berth'],
+      motorIn: ['.ahead', '.coast'],
+      backIn: ['.astern', '.coast', '.ahead'],
+      sternToBerth: ['.push', '.wait'],
+      outAgain: ['.ahead', '.astern'],
+      pullIn: ['.port', '.starboard'],
     };
     const has = (id: AdviceId) => {
       for (const how of variants[id] ?? ['']) expect(en[`captain.${id}${how}`], id).toBeTruthy();
       const reasons = {
         engineOn: ['marina', 'calm', 'narrow', 'park'],
         headUp: ['furl', 'set'],
-        stop: ['anchor', 'buoy'],
+        stop: ['anchor', 'buoy', 'turn', 'berth', 'quay'],
         silence: ['digging', 'slipped'],
+        sideways: ['berth', 'lines'],
+        pullIn: ['reach', 'aside'],
+        takePort: ['first', 'wind', 'second'],
+        takeStarboard: ['first', 'wind', 'second'],
       };
       const why = (reasons as Record<string, string[]>)[id];
-      if (why) for (const w of why) expect(en[`captain.${id}.why.${w}`], id).toBeTruthy();
+      if (id === 'sternToBerth' || id === 'outAgain') {
+        for (const how of variants[id] ?? []) expect(en[`captain.${id}${how}.why`]).toBeTruthy();
+      } else if (why) for (const w of why) expect(en[`captain.${id}.why.${w}`], id).toBeTruthy();
       else if (id !== 'good') expect(en[`captain.${id}.why`], id).toBeTruthy();
     };
     ADVICE_IDS.forEach(has);
+    expect(en['captain.neutral.why.still']).toBeTruthy();
+    for (const kind of ['stern', 'bow']) expect(en[`captain.push.${kind}`]).toContain('{push}');
     for (const turn of ['tack', 'gybe', 'turn', 'goal']) {
       expect(en[`captain.good.${turn}`]).toContain('{min}');
       expect(en[`captain.good.soon.${turn}`]).toBeTruthy();
