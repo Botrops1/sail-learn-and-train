@@ -12405,3 +12405,134 @@ html:not([data-layout='console']) .close-up-chip,
 .close-up-chip[aria-disabled='true'] svg {
   opacity: 0.4;
 }
+
+/* A day out (M149): the captain's plan before each part, a slim strip on the way. */
+.trip-card:not([hidden]) {
+  position: absolute;
+  right: 8px;
+  bottom: calc(var(--view-bottom-inset, 0px) + 64px);
+  z-index: 2;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100% - 16px);
+  padding: 12px 14px;
+  border: 1px solid var(--console-edge);
+  border-radius: 12px;
+  background: rgb(18 36 54 / 0.95);
+  color: var(--console-text);
+  font-size: 14px;
+}
+
+html:not([data-layout='console']) .trip-card,
+html:not([data-layout='console']) .trip-entry,
+/* Choosing a point on the map: the drawer stays short, clear of the zoom buttons. */
+html:has(.map-canvas[data-picking]) .trip-entry,
+.trip-card [hidden] {
+  display: none;
+}
+
+.trip-card p,
+.trip-card h2 {
+  margin: 0;
+}
+
+.trip-step,
+.trip-now {
+  color: var(--console-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-title {
+  margin: 2px 0;
+  font-size: 18px;
+}
+
+.trip-plan {
+  padding-top: 6px;
+  line-height: 1.45;
+}
+
+.trip-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.trip-card button {
+  min-height: var(--touch);
+  padding: 4px 14px;
+  border: 1px solid var(--console-edge);
+  border-radius: 9px;
+  background: rgb(38 66 92);
+  color: var(--console-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-card button:hover {
+  background: rgb(50 84 114);
+}
+
+.trip-card .trip-go {
+  flex: 1;
+  border-color: #46d08a;
+  background: #46d08a;
+  color: #06281a;
+}
+
+.trip-card .trip-go:hover {
+  background: #6bdda3;
+}
+
+.trip-card .trip-go:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.trip-quick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.trip-card:is([data-phase='sail'], [data-phase='wait']) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+}
+
+.trip-card:is([data-phase='sail'], [data-phase='wait']) .trip-title {
+  font-size: 15px;
+}
+
+.trip-card:is([data-phase='sail'], [data-phase='wait']) > :not(.trip-buttons) {
+  grid-column: 1;
+}
+
+.trip-card:is([data-phase='sail'], [data-phase='wait']) .trip-buttons {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  margin: 0;
+}
+
+.trip-entry {
+  margin-bottom: 12px;
+}
+
+.trip-about {
+  display: block;
+  font-size: var(--font-small);
+  font-weight: 500;
+}
+
+.trip-entry summary {
+  min-height: var(--touch);
+  padding: 10px 0;
+  cursor: pointer;
+}

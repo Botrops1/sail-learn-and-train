@@ -638,6 +638,35 @@
 | goal.status.straight | {name}: {distance} to go. | {name}: осталось {distance}. |
 | goal.status.park | {name}: parking, {distance} to go. | {name}: встаём на стоянку, осталось {distance}. |
 | goal.status.done | You are there: {name}. | Вы на месте: {name}. |
+| trip.day.name | A day out from Trogir | День в море из Трогира |
+| trip.day.about | Out of the marina, lunch at anchor, under sail to Šolta, a night at anchor. About an hour. | Выход из марины, обед на якоре, под парусами к Шолте, ночь на якоре. Около часа. |
+| trip.parts | Start with one part of the day | Начать с одной из частей дня |
+| trip.step | {name} · {n} of {of} | {name} · {n} из {of} |
+| trip.now | {time} · wind {kn} kn | {time} · ветер {kn} уз |
+| trip.quick | Fast while there is nothing to do | Быстро, пока делать нечего |
+| trip.running | ×{x} now | сейчас ×{x} |
+| trip.waiting | At anchor until {until}. The clock runs fast. | На якоре до {until}. Часы идут быстро. |
+| trip.stop | End the day | Закончить день |
+| trip.stopShort | End | Закончить |
+| trip.close | Close | Закрыть |
+| trip.notHeld | First the anchor must hold again. Then the day goes on. | Сначала якорь должен снова держать. Потом день продолжится. |
+| trip.day.leave.title | Out of the marina | Выход из марины |
+| trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Утром ветра почти нет. Уходим от причала под двигателем, идём по каналу и встаём на якорь в бухте Салдун, на обед. Я подскажу каждый шаг. |
+| trip.day.leave.go | Leave the berth | Отходим |
+| trip.day.lunch.title | Lunch at anchor | Обед на якоре |
+| trip.day.lunch.plan | The anchor holds. We eat and swim, and we wait for the wind: on a fine summer day the maestral (the sea breeze from the north-west) comes up around noon. | Якорь держит. Обедаем, купаемся и ждём ветра: в хороший летний день около полудня приходит маэстраль (морской бриз с северо-запада). |
+| trip.day.lunch.go | Have lunch until {until} | Обед до {until} |
+| trip.day.sail.title | Under sail to Šolta | Под парусами к Шолте |
+| trip.day.sail.plan | The wind is here. Anchor up, sails out, first in zigzags against the wind to the open water, then with the wind from behind to Nečujam bay. Give the wheel to the autopilot when I am content: then the time can run fast. | Ветер пришёл. Поднимаем якорь, ставим паруса: сначала зигзагами против ветра на открытую воду, потом с ветром сзади в бухту Нечуям. Когда я доволен, отдайте руль автопилоту: тогда время может идти быстро. |
+| trip.day.sail.go | Anchor up | Поднять якорь |
+| trip.day.evening.title | Afternoon in Nečujam | Вечер в Нечуяме |
+| trip.day.evening.plan | Well sailed! Now the wind is at its strongest. Towards sunset it falls asleep, and we have supper on board. | Отлично прошли! Сейчас ветер сильнее всего. К закату он стихнет, и мы поужинаем на борту. |
+| trip.day.evening.go | Rest until {until} | Отдых до {until} |
+| trip.day.night.title | The night at anchor | Ночь на якоре |
+| trip.day.night.plan | At night the wind turns and blows gently from the land. She swings round her anchor with it. If the anchor slips, the alarm rings and I wake you. | Ночью ветер меняется и тихо дует с берега. Яхта разворачивается вокруг якоря. Если якорь поползёт, сработает сигнал, и я вас разбужу. |
+| trip.day.night.go | Sleep until {until} | Спать до {until} |
+| trip.day.end.title | Good morning! | Доброе утро! |
+| trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Якорь держал всю ночь. Так и проходит день в море: под двигателем из марины, с морским бризом к острову и спокойная ночь в бухте. |
 | captain.label | The captain says | Капитан говорит |
 | captain.side.port | port (left) | влево (на левый борт) |
 | captain.side.starboard | starboard (right) | вправо (на правый борт) |
@@ -652,6 +681,7 @@
 | captain.engineOn.why.calm | Too little wind to sail. | Слишком слабый ветер, чтобы идти под парусами. |
 | captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | Здесь слишком узко, чтобы лавировать под парусами. |
 | captain.engineOn.why.park | We park under engine: she can stop and go astern. | К стоянке подходим под двигателем: так яхта может остановиться и дать задний ход. |
+| captain.engineOn.why.anchor | The engine brings her to the anchor. The windlass is not made to pull her. | К якорю яхту ведёт двигатель. Брашпиль не рассчитан на то, чтобы её тянуть. |
 | captain.letGoLazy | Let go of the lazy line. | Отдайте муринг. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Он держит нос и не должен попасть на винт. |
 | captain.letGoPort | Let go of the port (left) stern line. | Отдайте левый кормовой швартов. |
@@ -714,6 +744,13 @@
 | captain.neutral | Lever to the middle. | Поставьте рукоятку в среднее положение. |
 | captain.neutral.why | We are held now. | Теперь яхта закреплена. |
 | captain.neutral.why.still | She stands still. | Яхта остановилась. |
+| captain.weigh.ahead | Anchor up: slowly ahead towards it, lever about {pct} %. Steer {hdg}° and hold Chain in. | Поднимаем якорь: малый вперёд, к нему, рукоятка примерно на {pct} %. Держите курс {hdg}° и «Выбирать цепь». |
+| captain.weigh.coast | Lever to the middle: she glides to the anchor. Go on holding Chain in. | Рукоятку в среднее положение: яхта сама идёт к якорю. Держите «Выбирать цепь». |
+| captain.weigh.tight | Let go of Chain in: it pulls too hard. Steer {hdg}° towards the anchor until the chain hangs loose. | Отпустите «Выбирать цепь»: натяжение слишком большое. Держите курс {hdg}° к якорю, пока цепь не провиснет. |
+| captain.weigh.up | The anchor is off the bottom. Lever to the middle, and hold Chain in until it is up. | Якорь оторвался от дна. Рукоятку в среднее положение, и держите «Выбирать цепь», пока он не поднимется. |
+| captain.weigh.why | The engine moves her. The windlass (the anchor winch) only takes in the loose chain. | Яхту двигает двигатель. Брашпиль только выбирает провисшую цепь. |
+| captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Без хода яхта не слушается руля. На малом ходу грот легко раскрутить. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или встаньте на якорь в бухте. |
 | captain.offer | Sail to · {goal} | Идти к цели · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |

@@ -120,4 +120,50 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
     check('then the other one', second === 'Take the starboard (right) stern line.', second);
     await context.close();
   }
+
+  // The day out (M149): from Sail to to the plan; in a low window the strip and the close-up
+  // window stand clear of each other; lunch passes in seconds.
+  {
+    const low = { width: 1280, height: 600 };
+    const { context, page } = await openPage(low, 'm149 day out', '?ar=trogir&day=lunch', {
+      testClock: true,
+      closeUp: true,
+    });
+    const plan = page.getByTestId('trip-plan');
+    const go = page.getByTestId('trip-go');
+    await page.waitForTimeout(800);
+    check(
+      'the card tells the plan of the part in the link',
+      (await plan.innerText()).startsWith('The anchor holds.') &&
+        (await go.innerText()) === 'Have lunch until 12:30',
+      await plan.innerText(),
+    );
+    await go.click();
+    for (let i = 0; i < 20 && !(await go.isVisible()); i += 1) await page.waitForTimeout(500);
+    const next = await go.innerText();
+    check('lunch passes in seconds, then the next plan', next === 'Anchor up', next);
+    await go.click();
+    const closeUp = page.getByTestId('close-up');
+    for (let i = 0; i < 10 && !(await closeUp.isVisible()); i += 1) await page.waitForTimeout(500);
+    const strip = await page.getByTestId('trip-card').boundingBox();
+    const box = await closeUp.boundingBox();
+    check(
+      'the strip is under the close-up window',
+      strip !== null && box !== null && box.y + box.height <= strip.y,
+      JSON.stringify([strip, box]),
+    );
+    const said = await page.getByTestId('captain-text').innerText();
+    check('he starts with the engine', said === 'Start the engine.', said);
+    await page.screenshot({ path: path.join(outDir, `${prefix}live-m149-day.png`) });
+    await page.getByTestId('trip-stop').click();
+    await page.getByTestId('menu-goal').click();
+    await page.getByTestId('trip-day').click();
+    await page.waitForTimeout(800);
+    check(
+      'Sail to opens the day from its start',
+      (await go.innerText()) === 'Leave the berth',
+      await go.innerText(),
+    );
+    await context.close();
+  }
 }

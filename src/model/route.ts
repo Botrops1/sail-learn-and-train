@@ -279,7 +279,10 @@ export function legsBetween(
   const first = tack !== 0 ? tack : s >= p ? 1 : -1;
   const longest = Math.max(s, p);
   const far = d > C.maxBoardM;
-  const k0 = Math.max(1, Math.ceil(longest / Math.max(C.maxBoardM, d / C.boardsPerLeg)));
+  const board = up
+    ? Math.max(C.maxBoardM, d / C.boardsPerLeg)
+    : Math.max(C.maxRunM, d / C.runsPerLeg);
+  const k0 = Math.max(1, Math.ceil(longest / board));
   for (const clearM of far ? [C.boardClearM] : [C.boardClearM, C.tightClearM]) {
     for (let k = k0; k === k0 || (longest / k >= C.minBoardM && (!far || k <= k0 + 3)); k += 1) {
       for (const f of [first, -first]) {

@@ -303,7 +303,7 @@ describe('parking', () => {
     expect(goalOf(anchor)).toMatchObject({ done: false, memo: { park: true } });
   });
 
-  it('at anchor or on a buoy from before she casts off first', () => {
+  it('at anchor or on a buoy from before, that comes first', () => {
     const buoy = open('?pl=bay&pe=-1454&pn=0&hdg=90&wd=90&ws=10&eng=0&ln=bl1:3.00&go=sea');
     expect(buoy.lines.lines).toHaveLength(1);
     expect(goalOf(buoy).advice).toMatchObject({ id: 'castOff', urgent: true });
@@ -313,9 +313,9 @@ describe('parking', () => {
     const at = 'pl=bay&pe=-1500&pn=10&hdg=270&wd=-90&ws=10&eng=0&an=64.0&ax=-1555.0,10.0&as=1';
     const anchored = open(`?${at}&go=sea`);
     expect(anchored.anchor.phase).toBe('set');
-    expect(goalOf(anchored).advice?.id).toBe('castOff');
+    expect(goalOf(anchored).advice).toMatchObject({ id: 'engineOn', params: { why: 'anchor' } });
     const other = reduce(open(`?${at}`), { type: 'setGoal', target: { id: 'bay-buoy' } });
-    expect(goalOf(other).advice?.id).toBe('castOff');
+    expect(goalOf(other).advice?.id).toBe('engineOn');
     // Lying at the goal's own place she is parked, also after the link is opened again.
     expect(goalOf(open(`?${at}&go=bay-anchor`))).toMatchObject({
       done: true,

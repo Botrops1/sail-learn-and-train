@@ -52,6 +52,8 @@ export const ADVICE_IDS = [
   'anchorDown',
   'payOut',
   'windlassOff',
+  'weigh',
+  'wayOn',
   'digIn',
   'neutral',
   'berthWind',
@@ -113,7 +115,7 @@ export interface AdviceAct {
   /** The thrusters only this long, seconds; absent: until he says something else. */
   pushS?: number;
   /** The windlass button to hold. */
-  windlass?: Exclude<WindlassMotion, 'up'>;
+  windlass?: WindlassMotion;
   /** The mooring line to take. */
   take?: LineCode;
   /** The mooring line to tighten. */
@@ -248,7 +250,7 @@ const LET_GO: readonly (readonly [LineCode, AdviceId])[] = [
 export const CLEAR_PROPELLER: Draft = { id: 'clearPropeller', act: {}, params: {} };
 export const CAST_OFF: Draft = { id: 'castOff', act: {}, params: {} };
 const FENDERS_IN: Draft = { id: 'fendersIn', act: { fenders: false }, params: {} };
-export const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow'): Draft => ({
+export const engineOn = (why: 'marina' | 'park' | 'calm' | 'narrow' | 'anchor'): Draft => ({
   id: 'engineOn',
   act: { engine: 'start' },
   params: { why },
@@ -481,6 +483,36 @@ function park(s: AppState, g: GoalState, kind: 'anchor' | 'buoy'): Draft {
 }
 
 /**
+ * The anchor up (PT-92): the engine brings her to it, slowly, and the windlass only takes in the
+ * chain that hangs loose. Off the bottom it comes up by itself, with the engine in neutral.
+ */
+function weigh(s: AppState): Draft {
+  const { anchor, engine } = s;
+  if (s.lines.fouled) return CLEAR_PROPELLER;
+  if (!engine.running) return engineOn('anchor');
+  if (anchor.phase === 'hanging') {
+    return { id: 'weigh', act: { windlass: 'up', lever: 0 }, params: { how: 'up' } };
+  }
+  const W = boat.captain.weigh;
+  const there: Point = [anchor.eastM, anchor.northM];
+  const steer = bearing(at(s), there);
+  const v = s.boat.speedMps;
+  const over = distance(at(s), there) < W.overM;
+  const lever = over || v > W.maxMps ? 0 : engine.leverPct > 0 || v < W.minMps ? W.leverPct : 0;
+  const params = { hdg: String(to5(steer) % 360).padStart(3, '0'), pct: lever };
+  // Pulled too hard it switched itself off: she has to come closer first.
+  if (anchor.cutOut) {
+    return {
+      id: 'weigh',
+      act: { steer, lever, windlass: 'off' },
+      params: { ...params, how: 'tight' },
+    };
+  }
+  const how = lever > 0 ? 'ahead' : 'coast';
+  return { id: 'weigh', act: { steer, lever, windlass: 'up' }, params: { ...params, how } };
+}
+
+/**
  * Parked at anchor, he goes on watching it: the anchor may slip later. He speaks when the alarm
  * rings, not when it slides a little as she swings, and then until it has held for `holdS`, also
  * with the alarm switched off.
@@ -502,7 +534,7 @@ function choose(s: AppState, g: GoalState): Draft {
   }
   const leg = g.legs[g.leg];
   if (!leg) return { id: 'noWay', act: {}, params: {} };
-  if (g.memo.tied) return CAST_OFF;
+  if (g.memo.tied) return s.anchor.phase === 'stowed' ? CAST_OFF : weigh(s);
   if (g.memo.park && g.target.kind === 'berth') return berthDraft(s, g);
   const exit = exitOf(s);
   if (exit && !g.memo.out) return leaveMarina(s, g, exit);
@@ -538,7 +570,9 @@ function choose(s: AppState, g: GoalState): Draft {
   const awayFromWind = wrap360(wind - Math.sign(twa) * 65);
 
   // Stopped with the bow in the wind, then out of it and gaining speed; not under engine.
-  const bySail = !pushing && !motor;
+  // With no sail up the wind cannot help her: the sails, or the engine, come first.
+  const bare = c.ctl_main_furl < 20 && c.ctl_jib_furl < 20;
+  const bySail = !pushing && !motor && !bare;
   const yaw = s.boat.yawRateDegS;
   // Slow after a tack, but still going ahead and turning out of the wind: she gets through by herself.
   const turningOut = v > 0 && -Math.sign(twa) * yaw > C.turningOutDegS;
@@ -575,6 +609,16 @@ function choose(s: AppState, g: GoalState): Draft {
 
   // Under engine; then the mainsail out again, before the engine stops.
   if (motor) return motorAlong(s, g, want);
+  // Lying still she does not answer the wheel: a little speed before the mainsail comes out.
+  if (engine.running && bare && v < (last === 'wayOn' ? 2 : 1) && !(pushing && last !== 'wayOn')) {
+    const steer = wrap360(wind - Math.sign(twa) * 25);
+    const lever = boat.captain.weigh.wayOnPct;
+    return {
+      id: 'wayOn',
+      act: { steer, lever },
+      params: { ...turnParams(g, 'wayOn', wrap180(steer - heading), steer), pct: lever },
+    };
+  }
   const { main } = reefFor(g.twsKn, 100);
   // Once he has asked for it, he waits until nearly all of it is out before she turns away.
   if (engine.running && c.ctl_main_furl < (last === 'mainOut' ? main - 8 : 20)) {

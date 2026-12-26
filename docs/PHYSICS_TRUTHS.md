@@ -152,7 +152,7 @@ Planned on 2026-11-23 in [`PHASE_DINGHY_SPEC.md`](PHASE_DINGHY_SPEC.md) (M113–
 
 ## Goal rules (issue #352)
 
-Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133) and on 2026-12-26 in [`PHASE_GOAL_B_SPEC.md`](PHASE_GOAL_B_SPEC.md) (M134–M135). The captain's advice also relies on PT-22, PT-26, PT-31, PT-58, PT-84 and PT-85, into a berth on PT-33, PT-47, PT-49, PT-50, PT-51 and PT-52. The "How to see it" links work once their milestone is merged.
+Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133) and on 2026-12-26 in [`PHASE_GOAL_B_SPEC.md`](PHASE_GOAL_B_SPEC.md) (M134–M135); PT-92 in [`PHASE_DAYOUT_SPEC.md`](PHASE_DAYOUT_SPEC.md) (M149). The captain's advice also relies on PT-22, PT-26, PT-31, PT-58, PT-84 and PT-85, into a berth on PT-33, PT-47, PT-49, PT-50, PT-51 and PT-52. The "How to see it" links work once their milestone is merged.
 
 | Id | Rule | How to see it | Status |
 |---|---|---|---|
@@ -160,6 +160,7 @@ Planned on 2026-12-22 in [`PHASE_GOAL_SPEC.md`](PHASE_GOAL_SPEC.md) (M130–M133
 | PT-87 | **Come to an anchor's place or a mooring buoy against the wind and stop there; the anchor goes down when she stands still, then she goes gently astern to dig it in.** Against the wind she slows down by herself. (M133) | `?pl=bay&pe=-1100&pn=60&hdg=270&wd=-90&ws=10&go=bay-anchor`: follow the captain | source-checked [65] for going gently astern to dig the anchor in; that she stands still against the wind first: to-verify (the page says it only about an emergency manoeuvre); for the buoy: assumption (the same reason) |
 | PT-90 | **Backwards into a berth the stern line on the side the wind comes from goes first.** It keeps her off the yacht on the other side while the crew does the rest. (M134) | `?pl=marina&pe=2.8&pn=1489&hdg=180&bs=0&eng=1&fd=1&mf=0&jf=0&wd=90&ws=7&go=berth`: he asks for the port line, with `wd=-90` for the starboard one | to-verify (candidates: RYA, *Med mooring stern-to*, and Motor Boat & Yachting, *Stern-to Mooring: How to*; seen only as a search result, the pages cannot be opened from the build environment) |
 | PT-91 | **In a side wind stop to windward of the berth before you turn and go back into it.** The wind sets her down to it while she turns; from beside the berth she would be blown past it. (M135) | `?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=10&go=berth`: he lets her run on past the berth, towards the wind, and only then turns her | to-verify (a consequence of the drift in this model; no page about it could be opened from the build environment) |
+| PT-92 | **The engine brings her to the anchor; the windlass only takes in the chain that hangs loose.** It is made to lift the anchor and chain, not to pull the yacht. (M149) | `?ar=trogir&day=sail`, then Anchor up: slowly ahead with Chain in held, and the lever to the middle as soon as she moves | to-verify (candidates: BoatUS, *How to weigh anchor*, and a Bavaria 32 charter manual, *Anchoring & the windlass*: a search on 2026-12-26 quotes both for it; the pages cannot be opened from the build environment) |
 
 ## Calm water rule (M157)
 

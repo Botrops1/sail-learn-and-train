@@ -148,7 +148,7 @@ export function nextGear(state: AppState, memo: GuideMemo = NO_MEMO): GearPart[]
     if (act.fenders !== undefined && act.fenders !== harbour.fendersOut) return ['fenders'];
     const line = act.letGo ?? act.take ?? act.tighten;
     if (line) return [line];
-    return act.windlass === 'down' ? ['anchor'] : [];
+    return act.windlass === 'down' || act.windlass === 'up' ? ['anchor'] : [];
   }
   if (anchor.phase !== 'stowed') {
     return !memo.heaving && chainShort(state) ? ['anchor'] : [];

@@ -17,6 +17,9 @@ const pad2 = (value: number) => String(value).padStart(2, '0');
 
 const timeText = (parts: LocalParts) => `${pad2(parts.hour)}:${pad2(parts.minute)}`;
 
+/** The local `HH:MM` on board. */
+export const clockTime = (utcMs: number): string => timeText(localParts(utcMs));
+
 /** `Monday 1 June 2026`. */
 function dateText(parts: LocalParts): string {
   const weekday = t(`clock.weekday.${parts.weekday}` as StringKey);

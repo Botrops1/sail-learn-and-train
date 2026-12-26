@@ -638,6 +638,35 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | goal.status.straight | {name}: {distance} to go. | {name}: noch {distance}. |
 | goal.status.park | {name}: parking, {distance} to go. | {name}: Festmachen, noch {distance}. |
 | goal.status.done | You are there: {name}. | Sie sind da: {name}. |
+| trip.day.name | A day out from Trogir | Ein Tag auf See ab Trogir |
+| trip.day.about | Out of the marina, lunch at anchor, under sail to Šolta, a night at anchor. About an hour. | Aus der Marina, Mittag vor Anker, unter Segeln nach Šolta, eine Nacht vor Anker. Etwa eine Stunde. |
+| trip.parts | Start with one part of the day | Mit einem Teil des Tages beginnen |
+| trip.step | {name} · {n} of {of} | {name} · {n} von {of} |
+| trip.now | {time} · wind {kn} kn | {time} · Wind {kn} kn |
+| trip.quick | Fast while there is nothing to do | Schnell, solange nichts zu tun ist |
+| trip.running | ×{x} now | jetzt ×{x} |
+| trip.waiting | At anchor until {until}. The clock runs fast. | Vor Anker bis {until}. Die Uhr läuft schnell. |
+| trip.stop | End the day | Den Tag beenden |
+| trip.stopShort | End | Beenden |
+| trip.close | Close | Schließen |
+| trip.notHeld | First the anchor must hold again. Then the day goes on. | Zuerst muss der Anker wieder halten. Dann geht der Tag weiter. |
+| trip.day.leave.title | Out of the marina | Aus der Marina |
+| trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Am Morgen weht kaum Wind. Wir verlassen unseren Liegeplatz unter Motor, fahren durch den Kanal hinaus und ankern zum Mittag in der Bucht Saldun. Ich sage Ihnen jeden Schritt. |
+| trip.day.leave.go | Leave the berth | Ablegen |
+| trip.day.lunch.title | Lunch at anchor | Mittag vor Anker |
+| trip.day.lunch.plan | The anchor holds. We eat and swim, and we wait for the wind: on a fine summer day the maestral (the sea breeze from the north-west) comes up around noon. | Der Anker hält. Wir essen, baden und warten auf den Wind: An einem schönen Sommertag kommt gegen Mittag der Maestral auf (die Seebrise aus Nordwest). |
+| trip.day.lunch.go | Have lunch until {until} | Mittag bis {until} |
+| trip.day.sail.title | Under sail to Šolta | Unter Segeln nach Šolta |
+| trip.day.sail.plan | The wind is here. Anchor up, sails out, first in zigzags against the wind to the open water, then with the wind from behind to Nečujam bay. Give the wheel to the autopilot when I am content: then the time can run fast. | Der Wind ist da. Anker auf, Segel raus, zuerst im Zickzack gegen den Wind ins offene Wasser, dann mit Wind von hinten zur Bucht Nečujam. Geben Sie das Steuer dem Autopiloten, wenn ich zufrieden bin: Dann kann die Zeit schnell laufen. |
+| trip.day.sail.go | Anchor up | Anker auf |
+| trip.day.evening.title | Afternoon in Nečujam | Nachmittag in Nečujam |
+| trip.day.evening.plan | Well sailed! Now the wind is at its strongest. Towards sunset it falls asleep, and we have supper on board. | Gut gesegelt! Jetzt weht der Wind am stärksten. Gegen Sonnenuntergang schläft er ein, und wir essen an Bord zu Abend. |
+| trip.day.evening.go | Rest until {until} | Ausruhen bis {until} |
+| trip.day.night.title | The night at anchor | Die Nacht vor Anker |
+| trip.day.night.plan | At night the wind turns and blows gently from the land. She swings round her anchor with it. If the anchor slips, the alarm rings and I wake you. | In der Nacht dreht der Wind und weht sanft vom Land. Sie schwingt mit ihm um den Anker. Rutscht der Anker, klingelt der Alarm und ich wecke Sie. |
+| trip.day.night.go | Sleep until {until} | Schlafen bis {until} |
+| trip.day.end.title | Good morning! | Guten Morgen! |
+| trip.day.end.plan | The anchor held all night. That was a day out as sailors live it: under engine out of the marina, with the sea breeze across to an island, and a quiet night in a bay. | Der Anker hat die ganze Nacht gehalten. So sieht ein Tag auf See aus: unter Motor aus der Marina, mit der Seebrise hinüber zu einer Insel und eine ruhige Nacht in einer Bucht. |
 | captain.label | The captain says | Der Kapitän sagt |
 | captain.side.port | port (left) | Backbord (links) |
 | captain.side.starboard | starboard (right) | Steuerbord (rechts) |
@@ -652,6 +681,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.engineOn.why.calm | Too little wind to sail. | Zu wenig Wind zum Segeln. |
 | captain.engineOn.why.narrow | Too narrow here to zigzag under sail. | Hier ist es zu eng, um unter Segeln im Zickzack zu fahren. |
 | captain.engineOn.why.park | We park under engine: she can stop and go astern. | Wir legen unter Motor an: So kann sie anhalten und rückwärts fahren. |
+| captain.engineOn.why.anchor | The engine brings her to the anchor. The windlass is not made to pull her. | Der Motor bringt sie zum Anker. Die Ankerwinsch ist nicht dafür gebaut, sie zu ziehen. |
 | captain.letGoLazy | Let go of the lazy line. | Werfen Sie die Lazy Line los. |
 | captain.letGoLazy.why | It holds the bow and must be clear of the propeller. | Sie hält den Bug und muss vom Propeller frei sein. |
 | captain.letGoPort | Let go of the port (left) stern line. | Werfen Sie die Achterleine an Backbord (links) los. |
@@ -714,6 +744,13 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.neutral | Lever to the middle. | Stellen Sie den Hebel in die Mitte. |
 | captain.neutral.why | We are held now. | Jetzt sind wir fest. |
 | captain.neutral.why.still | She stands still. | Sie steht still. |
+| captain.weigh.ahead | Anchor up: slowly ahead towards it, lever about {pct} %. Steer {hdg}° and hold Chain in. | Anker auf: langsam voraus auf ihn zu, Hebel auf etwa {pct} %. Steuern Sie {hdg}° und halten Sie „Kette ein“ gedrückt. |
+| captain.weigh.coast | Lever to the middle: she glides to the anchor. Go on holding Chain in. | Hebel in die Mitte: Sie gleitet zum Anker. Halten Sie „Kette ein“ weiter gedrückt. |
+| captain.weigh.tight | Let go of Chain in: it pulls too hard. Steer {hdg}° towards the anchor until the chain hangs loose. | Lassen Sie „Kette ein“ los: Sie zieht zu stark. Steuern Sie {hdg}° auf den Anker zu, bis die Kette lose hängt. |
+| captain.weigh.up | The anchor is off the bottom. Lever to the middle, and hold Chain in until it is up. | Der Anker ist vom Grund los. Hebel in die Mitte, und halten Sie „Kette ein“ gedrückt, bis er oben ist. |
+| captain.weigh.why | The engine moves her. The windlass (the anchor winch) only takes in the loose chain. | Der Motor bewegt die Yacht. Die Ankerwinsch holt nur die lose Kette ein. |
+| captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Im Stillstand gehorcht sie dem Steuerrad nicht. Mit etwas Fahrt kommt das Großsegel leicht heraus. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder ankern Sie lieber in einer Bucht. |
 | captain.offer | Sail to · {goal} | Segeln nach · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mehr Wind drückt sie schneller zur Seite, als kurze Stöße sie zurückbringen. |

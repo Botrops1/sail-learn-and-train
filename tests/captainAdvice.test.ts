@@ -536,11 +536,12 @@ describe('the texts, the switch and the link', () => {
       sternToBerth: ['.push', '.wait'],
       outAgain: ['.ahead', '.astern'],
       pullIn: ['.port', '.starboard'],
+      weigh: ['.ahead', '.coast', '.tight', '.up'],
     };
     const has = (id: AdviceId) => {
       for (const how of variants[id] ?? ['']) expect(en[`captain.${id}${how}`], id).toBeTruthy();
       const reasons = {
-        engineOn: ['marina', 'calm', 'narrow', 'park'],
+        engineOn: ['marina', 'calm', 'narrow', 'park', 'anchor'],
         headUp: ['furl', 'set'],
         stop: ['anchor', 'buoy', 'turn', 'berth', 'quay'],
         silence: ['digging', 'slipped'],

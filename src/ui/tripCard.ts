@@ -1,0 +1,142 @@
+import type { AppState, Store } from '../app/store';
+import type { TripState } from '../app/trip';
+import { openScene } from '../app/urlSync';
+import { area } from '../model/area';
+import { TRIPS, type TripDef } from '../model/trips';
+import { clockTime } from './clockPanel';
+import { el } from './dom';
+import { t, type StringKey } from './i18n';
+import { setText } from './stepper';
+
+const button = (testId: string, className = '') =>
+  el('button', { type: 'button', class: className, 'data-testid': testId });
+
+const partText = (trip: TripDef, id: string, what: 'title' | 'plan' | 'go', values = {}): string =>
+  t(`trip.${trip.id}.${id}.${what}` as StringKey, values);
+
+/**
+ * The day out's card (PHASE_DAYOUT_SPEC 4.5), at the right of the view above the console: before
+ * each part the captain's plan and one button, on the way a slim strip with the part, the switch
+ * for the fast time and the way out. Not in the upright phone layout.
+ */
+export function createTripCard(view: HTMLElement, store: Store): void {
+  const step = el('p', { class: 'trip-step' });
+  const title = el('h2', { class: 'trip-title', tabindex: '-1' });
+  const now = el('p', { class: 'trip-now' });
+  const plan = el('p', { class: 'trip-plan', 'data-testid': 'trip-plan' });
+  const quickBox = el('input', { type: 'checkbox', 'data-testid': 'trip-quick' });
+  const quickText = el('span', {}, [t('trip.quick')]);
+  const quick = el('label', { class: 'trip-quick' }, [quickBox, quickText]);
+  const go = button('trip-go', 'trip-go');
+  const stop = button('trip-stop', 'trip-stop');
+  const card = el(
+    'section',
+    { class: 'trip-card', 'data-testid': 'trip-card', 'aria-live': 'polite', hidden: '' },
+    [step, title, now, plan, quick, el('div', { class: 'trip-buttons' }, [go, stop])],
+  );
+  go.addEventListener('click', () => store.dispatch({ type: 'trip', command: 'go' }));
+  stop.addEventListener('click', () => store.dispatch({ type: 'trip', command: 'stop' }));
+  quickBox.addEventListener('change', () =>
+    store.dispatch({ type: 'trip', command: { quick: quickBox.checked } }),
+  );
+  view.append(card);
+
+  let shown: TripState | null = null;
+
+  const show = (state: AppState, trip: TripState) => {
+    const { def, phase } = trip;
+    const part = def.parts[trip.part];
+    const name = t(`trip.${def.id}.name` as StringKey);
+    const id = part?.id ?? 'end';
+    const until = part?.until ?? '';
+    const open = phase === 'plan' || phase === 'end';
+    card.dataset.phase = phase;
+    setText(step, part ? t('trip.step', { name, n: trip.part + 1, of: def.parts.length }) : name);
+    step.hidden = !open;
+    const heading = partText(def, id, 'title');
+    setText(title, open ? heading : `${trip.part + 1}/${def.parts.length} · ${heading}`);
+    now.hidden = !open;
+    // At anchor the hours only pass while it holds.
+    const held = until === '' || (state.anchor.phase === 'set' && !state.anchor.alarm);
+    plan.hidden = !open && phase !== 'wait';
+    setText(
+      plan,
+      phase === 'wait'
+        ? t('trip.waiting', { until })
+        : held
+          ? partText(def, id, 'plan')
+          : t('trip.notHeld'),
+    );
+    quick.hidden = phase !== 'sail';
+    quickBox.checked = trip.quick;
+    setText(
+      quickText,
+      trip.fast ? t('trip.running', { x: state.settings.timeScale }) : t('trip.quick'),
+    );
+    go.hidden = phase !== 'plan';
+    go.disabled = !held;
+    if (part) setText(go, partText(def, id, 'go', { until }));
+    setText(stop, t(phase === 'end' ? 'trip.close' : open ? 'trip.stop' : 'trip.stopShort'));
+    // The short word stands alone: what it ends is said for a screen reader.
+    stop.setAttribute('aria-label', t(phase === 'end' ? 'trip.close' : 'trip.stop'));
+  };
+
+  const sync = (state: AppState, previous?: AppState) => {
+    const { trip } = state;
+    if (trip === null) {
+      if (shown !== null) card.hidden = true;
+      shown = null;
+      return;
+    }
+    if (trip.phase !== 'sail' && !now.hidden) {
+      const kn = Math.round(state.controls.ctl_wind_speed);
+      setText(now, t('trip.now', { time: clockTime(state.clock.utcMs), kn }));
+    }
+    if (
+      shown === trip &&
+      state.anchor === previous?.anchor &&
+      state.settings === previous.settings
+    ) {
+      return;
+    }
+    shown = trip;
+    show(state, trip);
+    card.hidden = false;
+  };
+  store.subscribe(sync);
+  sync(store.getState());
+}
+
+/** At the top of *Sail to*: the day out, and its parts one by one. */
+export function createTripEntry(store: Store): HTMLElement[] {
+  return TRIPS.map((trip) => {
+    const open = (partId: string) => {
+      const mode = store.getState().settings.ropesMode;
+      openScene(store, `?ar=${trip.area}&day=${partId}&mode=${mode}`);
+    };
+    const whole = el(
+      'button',
+      { type: 'button', class: 'goal-choice trip-open', 'data-testid': `trip-${trip.id}` },
+      [
+        el('span', {}, [
+          t(`trip.${trip.id}.name` as StringKey),
+          el('span', { class: 'trip-about' }, [t(`trip.${trip.id}.about` as StringKey)]),
+        ]),
+      ],
+    );
+    whole.addEventListener('click', () => open((trip.parts[0] as { id: string }).id));
+    const parts = trip.parts.map((part, i) => {
+      const one = el(
+        'button',
+        { type: 'button', class: 'goal-choice', 'data-testid': `trip-part-${part.id}` },
+        [`${i + 1}. ${partText(trip, part.id, 'title')}`],
+      );
+      one.addEventListener('click', () => open(part.id));
+      return one;
+    });
+    return el('div', { class: 'trip-entry', 'data-area': area.id }, [
+      whole,
+      el('details', {}, [el('summary', {}, [t('trip.parts')]), ...parts]),
+    ]);
+  });
+}

@@ -97,6 +97,7 @@ const IN_COLUMN = [
   '.chip-card',
   '.rope-map',
   '.learned-card',
+  '.trip-card',
   '.capsize-card',
 ].join();
 

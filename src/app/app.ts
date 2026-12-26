@@ -25,6 +25,7 @@ import { createConsoleHarbour } from '../ui/consoleHarbour';
 import { createConditionsSetup, createConditionsWidget } from '../ui/conditionsWidget';
 import { createConsoleEngine } from '../ui/consoleEngine';
 import { createLearnedCard } from '../ui/learnedCard';
+import { createTripCard } from '../ui/tripCard';
 import { createCloseUpWindow, type CloseUpWindow } from '../ui/closeUpWindow';
 import { createWhyPicture } from '../ui/whyPicture';
 import { onSpotlight } from '../ui/spotlight';
@@ -194,6 +195,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     isDinghy() ? null : why.button,
   );
   const learned = createLearnedCard(layout.view, store);
+  createTripCard(layout.view, store);
   // M141: the mouse names what it rests on, and rows and ropes light each other.
   createPointLabel(layout.view, store);
   connectRows(consoleView.root);

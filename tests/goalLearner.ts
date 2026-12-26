@@ -8,7 +8,7 @@ import { depthAt } from '../src/model/seabed';
 
 /**
  * The obedient learner (PHASE_GOAL_SPEC 7.7): does what the captain says, by hand, with a pause to
- * read each new instruction. Test helper.
+ * read each new instruction. `target` null: to the goal the state has already. Test helper.
  */
 export interface SailResult {
   done: boolean;
@@ -53,19 +53,29 @@ function harbourActs(state: AppState, act: AdviceAct): AppState {
 }
 
 export function sailToGoal(
-  link: string,
-  target: string | Point,
+  link: string | AppState,
+  target: string | Point | null,
   {
     maxS,
     readS = 2,
     slow = false,
+    pilot = false,
     trace,
-  }: { maxS: number; readS?: number; slow?: boolean; trace?: (t: number, s: AppState) => void },
+  }: {
+    maxS: number;
+    readS?: number;
+    slow?: boolean;
+    pilot?: boolean;
+    trace?: (t: number, s: AppState) => void;
+  },
 ): SailResult {
-  let s = reduce(parseUrlState(link), {
-    type: 'setGoal',
-    target: typeof target === 'string' ? { id: target } : { eastM: target[0], northM: target[1] },
-  });
+  let s = typeof link === 'string' ? parseUrlState(link) : link;
+  if (target !== null) {
+    s = reduce(s, {
+      type: 'setGoal',
+      target: typeof target === 'string' ? { id: target } : { eastM: target[0], northM: target[1] },
+    });
+  }
   if (!s.goal) throw new Error(`The goal ${String(target)} was refused`);
   const planM = s.goal.legs.reduce((sum, l) => sum + distance(l.from, l.to), 0);
   const result = {
@@ -113,9 +123,14 @@ export function sailToGoal(
       }
       doing = act;
     }
+    const content = pilot && advice?.id === 'good';
+    if (content && s.autopilot.mode === 'off') {
+      s = reduce(s, { type: 'autopilot', command: 'heading' });
+    }
     const values: Partial<Controls> = {};
     let wheel = rudder;
-    if (steer !== undefined) {
+    if (content) wheel = undefined;
+    else if (steer !== undefined) {
       const raw = 1.2 * wrap180(steer - s.boat.headingDeg) - 2.5 * s.boat.yawRateDegS;
       wheel = Math.round(Math.min(30, Math.max(-30, raw)));
     }
