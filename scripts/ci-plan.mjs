@@ -9,7 +9,7 @@ import { milestoneOf } from './pr-body.mjs';
 
 /** Seconds per part (tunable): a PR's set, and the full set. */
 export const PR_CAP_S = 600;
-export const FULL_CAP_S = 1250;
+export const FULL_CAP_S = 1300;
 /** Scene parts of the matrix, and how many of the newest milestones' groups every PR runs. */
 export const SCENE_SHARDS = 4;
 export const RECENT_GROUPS = 4;
@@ -85,6 +85,7 @@ export const GROUP_ALIASES = {
   m159: 'm130',
   m160: 'm101',
   m161: 'm85',
+  m147: 'm85',
   m163: 'm85',
   m162: 'm47',
   m164: 'm68',

@@ -1853,3 +1853,22 @@
 | ghost.ahead | Last try: {m} m ahead | Прошлая попытка: {m} м впереди |
 | ghost.beside | Last try: {m} m beside you | Прошлая попытка: {m} м сбоку |
 | ghost.close | Hide the last try | Скрыть прошлую попытку |
+| course.title | Your course | Ваш курс |
+| course.count | {done} of {total} exercises done | Пройдено упражнений: {done} из {total} |
+| course.back | Back to the boat | Назад на яхту |
+| course.next | Next exercise | Следующее упражнение |
+| course.continue | Continue | Продолжить |
+| course.goOn | Continue: {title} | Продолжить: {title} |
+| course.open | Your course: {done} of {total} done | Ваш курс: пройдено {done} из {total} |
+| course.allDone | You have sailed every exercise. Any of them can be sailed again. | Вы прошли все упражнения. Любое можно пройти ещё раз. |
+| course.stage | Stage {n} | Ступень {n} |
+| course.of | {done} of {total} | {done} из {total} |
+| course.done | done | пройдено |
+| course.toDinghy | This one is sailed in the training dinghy, a small open boat: the app changes the boat. | Это упражнение проходят на учебном швертботе, маленькой открытой лодке: приложение сменит лодку. |
+| course.toYacht | This one is sailed on the yacht: the app changes the boat. | Это упражнение проходят на яхте: приложение сменит лодку. |
+| course.stage.start | Know the boat | Знакомство с яхтой |
+| course.stage.dinghy | First steps in the dinghy | Первые шаги на швертботе |
+| course.stage.yacht | Sail the yacht | Управляем яхтой |
+| course.stage.wind | Read the wind | Читаем ветер |
+| course.stage.harbour | Harbour and anchor | Гавань и якорь |
+| course.stage.gennaker | The big light sail | Большой лёгкий парус |

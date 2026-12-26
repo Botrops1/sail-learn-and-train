@@ -1,0 +1,28 @@
+{
+  "$comment": "The order of the exercises on the page Your course (M147, PHASE_PRACTISE_SPEC 10): six stages, each exercise in exactly one. The names of the stages are strings (course.stage.<id>).",
+  "stages": [
+    { "id": "start", "exercises": ["first-sail", "points-of-sail"] },
+    {
+      "id": "dinghy",
+      "exercises": ["dinghy-go-stop", "dinghy-tack", "dinghy-gybe", "dinghy-capsize"]
+    },
+    {
+      "id": "yacht",
+      "exercises": ["tacking", "irons", "gybing", "weather-helm", "set-sails", "furl-sails"]
+    },
+    { "id": "wind", "exercises": ["gusts", "wind-shift", "reduce-sail", "maestral", "bura"] },
+    {
+      "id": "harbour",
+      "exercises": [
+        "leave-berth",
+        "turn-own-length",
+        "enter-berth",
+        "mooring-buoy",
+        "anchor-shore",
+        "stern-to-anchor",
+        "night-anchor"
+      ]
+    },
+    { "id": "gennaker", "exercises": ["gennaker-rig", "gennaker-gybe", "gennaker-douse"] }
+  ]
+}

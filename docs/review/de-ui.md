@@ -1853,3 +1853,22 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ghost.ahead | Last try: {m} m ahead | Letzter Versuch: {m} m voraus |
 | ghost.beside | Last try: {m} m beside you | Letzter Versuch: {m} m daneben |
 | ghost.close | Hide the last try | Letzten Versuch ausblenden |
+| course.title | Your course | Ihr Kurs |
+| course.count | {done} of {total} exercises done | {done} von {total} Übungen geschafft |
+| course.back | Back to the boat | Zurück zum Boot |
+| course.next | Next exercise | Nächste Übung |
+| course.continue | Continue | Weiter |
+| course.goOn | Continue: {title} | Weiter: {title} |
+| course.open | Your course: {done} of {total} done | Ihr Kurs: {done} von {total} geschafft |
+| course.allDone | You have sailed every exercise. Any of them can be sailed again. | Sie haben alle Übungen gesegelt. Jede lässt sich noch einmal segeln. |
+| course.stage | Stage {n} | Stufe {n} |
+| course.of | {done} of {total} | {done} von {total} |
+| course.done | done | geschafft |
+| course.toDinghy | This one is sailed in the training dinghy, a small open boat: the app changes the boat. | Diese Übung segeln Sie in der Übungsjolle, einem kleinen offenen Boot: Die App wechselt das Boot. |
+| course.toYacht | This one is sailed on the yacht: the app changes the boat. | Diese Übung segeln Sie auf der Yacht: Die App wechselt das Boot. |
+| course.stage.start | Know the boat | Das Boot kennenlernen |
+| course.stage.dinghy | First steps in the dinghy | Erste Schritte in der Jolle |
+| course.stage.yacht | Sail the yacht | Die Yacht segeln |
+| course.stage.wind | Read the wind | Den Wind lesen |
+| course.stage.harbour | Harbour and anchor | Hafen und Anker |
+| course.stage.gennaker | The big light sail | Das große leichte Segel |

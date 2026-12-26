@@ -79,7 +79,9 @@ import { createSpeedPicture } from './speedPicture';
 import { createTrimZones } from './trimZones';
 import { DEMO_MAX_SCALE, DEMO_PART_S, recipeHidden, stepSpeedUp } from './exerciseRun';
 import { createExerciseDemo } from '../ui/exerciseDemo';
+import { watchCourse } from './courseProgress';
 import { watchForExercises } from './exerciseReturn';
+import { createCourse } from '../ui/course';
 import { parseUrlState } from './urlState';
 import { startUrlSync } from './urlSync';
 
@@ -104,6 +106,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const store = createStore(initial);
   startUrlSync(store);
   watchForExercises(store);
+  watchCourse(store);
 
   removeOldDeviceKeys();
   const layout = createLayout(host);
@@ -543,8 +546,14 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, zones.now, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
-  welcome = createWelcome(store, layout, sheet, scene !== undefined, () =>
-    panel.showSection('learn'),
+  const course = createCourse(store, layout);
+  welcome = createWelcome(
+    store,
+    layout,
+    sheet,
+    scene !== undefined,
+    () => panel.showSection('learn'),
+    course.open,
   );
   if (shouldWelcome(firstSearch, welcomeSeen())) welcome.open();
   // An exercise chosen to watch or to do in the real area moved the boat to the practice waters:

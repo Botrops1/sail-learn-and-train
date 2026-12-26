@@ -1853,3 +1853,22 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ghost.ahead | Last try: {m} m ahead | Forrige forsøk: {m} m foran |
 | ghost.beside | Last try: {m} m beside you | Forrige forsøk: {m} m ved siden av |
 | ghost.close | Hide the last try | Skjul forrige forsøk |
+| course.title | Your course | Kurset ditt |
+| course.count | {done} of {total} exercises done | {done} av {total} øvelser gjort |
+| course.back | Back to the boat | Tilbake til båten |
+| course.next | Next exercise | Neste øvelse |
+| course.continue | Continue | Fortsett |
+| course.goOn | Continue: {title} | Fortsett: {title} |
+| course.open | Your course: {done} of {total} done | Kurset ditt: {done} av {total} gjort |
+| course.allDone | You have sailed every exercise. Any of them can be sailed again. | Du har seilt alle øvelsene. Hver av dem kan seiles på nytt. |
+| course.stage | Stage {n} | Trinn {n} |
+| course.of | {done} of {total} | {done} av {total} |
+| course.done | done | gjort |
+| course.toDinghy | This one is sailed in the training dinghy, a small open boat: the app changes the boat. | Denne seiles i øvelsesjollen, en liten åpen båt: appen bytter båt. |
+| course.toYacht | This one is sailed on the yacht: the app changes the boat. | Denne seiles på yachten: appen bytter båt. |
+| course.stage.start | Know the boat | Bli kjent med båten |
+| course.stage.dinghy | First steps in the dinghy | Første skritt i jolla |
+| course.stage.yacht | Sail the yacht | Seil yachten |
+| course.stage.wind | Read the wind | Les vinden |
+| course.stage.harbour | Harbour and anchor | Havn og anker |
+| course.stage.gennaker | The big light sail | Det store lette seilet |

@@ -6863,6 +6863,223 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   width: 100%;
 }
 
+/* Your course (M147): the page over the whole window of the console. */
+.course {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  background: linear-gradient(#12283a, #071521);
+  color: var(--console-text);
+  outline: none;
+}
+
+.course-inside {
+  display: grid;
+  gap: 20px;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 44px);
+}
+
+.course h2,
+.course h3,
+.course p,
+.course ul {
+  margin: 0;
+  padding: 0;
+}
+
+.course-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.course-head h2 {
+  font-size: 30px;
+}
+
+.course-head p,
+.course-small {
+  color: var(--console-muted);
+}
+
+.course-small {
+  font-size: var(--font-small);
+}
+
+.course-back,
+.course-continue {
+  flex: none;
+  min-height: var(--touch);
+  padding: 8px 18px;
+  border: 1px solid var(--console-edge);
+  border-radius: 10px;
+  background: var(--console-block);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.course-continue {
+  min-height: 56px;
+  padding: 12px 36px;
+  border: 0;
+  background: var(--console-accent);
+  color: #06202f;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.course-next {
+  display: flex;
+  gap: 16px 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 26px;
+  border: 1px solid var(--console-accent);
+  border-radius: 14px;
+  background: #1f3d59;
+}
+
+.course-next > div {
+  display: grid;
+  gap: 4px;
+}
+
+.course-next h3 {
+  font-size: 24px;
+}
+
+.course-stages {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.course-stage {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px 12px;
+  border: 1px solid var(--console-edge);
+  border-radius: 14px;
+  background: rgb(22 42 62 / 0.7);
+}
+
+.course-stage[data-now] {
+  border-color: var(--console-accent);
+  background: #1f3d59;
+}
+
+.course-stage-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Room for two lines, so that the bars stand in one row. */
+.course-stage h3 {
+  min-height: 2.6em;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.course-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(150 190 220 / 0.25);
+}
+
+.course-bar span {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  background: var(--console-ok);
+}
+
+.course-stage ul {
+  display: grid;
+  list-style: none;
+}
+
+.course-item {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  grid-template-columns: 22px 1fr;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.course-item:hover {
+  background: rgb(150 190 220 / 0.16);
+}
+
+.course-item[data-is='next'] {
+  background: var(--console-accent);
+  color: #06202f;
+  font-weight: 700;
+}
+
+.course-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--console-muted);
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.course-item[data-is='done'] .course-mark {
+  border-color: var(--console-ok);
+  background: var(--console-ok);
+  color: #06281a;
+}
+
+.course-item[data-is='next'] .course-mark {
+  border-color: #06202f;
+  background: #06202f;
+  color: #fff;
+  font-size: 9px;
+}
+
+.course :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1099px) {
+  .course-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 719px) {
+  .course-inside {
+    gap: 12px;
+    padding-block: 12px;
+  }
+
+  .course-next {
+    padding: 12px 20px;
+  }
+}
+
 /* The language row in Settings and its dialog: one button however many languages there are. */
 .language-open {
   display: flex;

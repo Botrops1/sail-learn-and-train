@@ -128,7 +128,7 @@ export function createPanel(
       content: createExercisePanel(
         store,
         { showSection },
-        () => layoutKind,
+        () => layoutKindOf(layout.viewport()),
         sheet,
         pictures.recorder,
       ),

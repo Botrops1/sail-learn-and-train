@@ -1442,3 +1442,10 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Sail on from there: press B twice, change the Mainsheet, then press Space: she sails on from that moment with your change.
 - [ ] After a mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=-170&ws=14&hdg=0&ms=90&js=60&ap=off&rd=8&tx=4 — after some seconds the boom (the pole under the big sail) crashes across: an accidental gybe. Click the orange button "10 s before the accidental gybe", turn the wheel to the other side with the ← key, click Sail on from here: this time it does not happen.
 - [ ] In a lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=tacking — start it, sail some seconds, press B, then Sail on from here: the lesson goes on from there, and its summary at the end says that you went back.
+
+#### M146: Ghost boat
+
+- [ ] A better second try: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=hdg&tx=4 — after some seconds let the Mainsheet far out with its + button and sail on for half a minute. Press B until the bar shows the time before that, then click Sail on from here. A see-through boat falls behind: your last try, with the metres beside it.
+- [ ] Away with it: click the × beside "Last try".
+- [ ] The marks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=hdg&tx=4 — after half a minute pull the Mainsheet in to the green, sail on for some seconds, then press B: the bar says where the sheet was too loose and where the trim became good. Click the words: the boat of that moment shows.
+- [ ] After a mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=-170&ws=14&hdg=0&ms=90&js=60&ap=off&rd=8&tx=4 — after the accidental gybe click the orange button: the gybe is a mark on the bar. Steer the other way with the ← key and sail on: the see-through boat turns away and gybes without you.

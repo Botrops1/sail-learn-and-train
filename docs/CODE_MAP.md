@@ -61,6 +61,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `trimZones.ts` | When the best ranges are worked out: what changes them, a share of every frame, and the result for the panel, with the possible speed and the one she settles at. |
 | `ghost.ts` | The last try after a rewind: where it is at this second, how plainly it shows, and how far behind or ahead. |
 | `rewindMarks.ts` | What stands on the rewind's bar: good trim, a sheet too tight or too loose, turns and mistakes. |
+| `courseProgress.ts` | Where the learner is in the course: what is done, the exercise opened last (kept on this device), and what comes next. |
 | `rewind.ts` | The last two minutes, moment by moment: showing one, sailing on from it, back to now, and the mistake that one click undoes; in an exercise the run's clock and log go on. |
 | `runRecorder.ts` | The run as it is sailed, for its picture: a sample every second, judged a little in every frame; Back and Show me left out. |
 | `speedPicture.ts` | The speed picture's data: the curve, worked out while the Sails drawer is open, and what the learner has sailed, kept on the device. |
@@ -102,6 +103,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `controls.ts`, `settings.ts`, `steering.ts`, `wind.ts` | Control targets, settings, wheel/rudder, test-wind helpers. |
 | `boomSolver.ts`, `pitchLimits.ts`, `mainsheet.ts`, `mainFurl.ts` | Mainsail and boom: free angle, vang/topping-lift limits, German mainsheet, in-mast furling. |
 | `trimZone.ts` | The best range of a sheet on this course and wind (`searchZone`) and the speed with both sheets at their best (`searchPossibleKn`), a setting at a time. |
+| `course.ts` | The order of all exercises in six stages (`content/exercises/course.json`) and which comes next. |
 | `runPicture.ts` | A finished run judged: what the ropes allowed against the best speed, which sheet cost it (`judgeTrim`), the coloured parts of the way and the costliest one or two findings (`runPicture`). |
 | `speedPicture.ts` | The best speed on every course (`searchCurve`), where she is fastest and slowest, and the share of it the learner has reached (`withSailed`). |
 | `jib.ts` | Self-tacking jib: car, sheet, furling. |
@@ -296,6 +298,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `miniMap.ts` | The mini-map button at the bottom left of the 3D view while Sailing; shows the point of sail (`data-point-of-sail`, label); a tap opens the full map, the wheel zooms it. |
 | `pointing.ts`, `pointRows.ts`, `pointLabel.ts` | What the mouse or the keyboard rests on: the channel between the 3D view and the panel, the rows that light their ropes and are lit by them, and the small label with the name and one line. |
 | `whyPicture.ts` | "Why?" on the sails strip, the words at the arrows' tips and the lines under the picture. |
+| `course.ts` | Your course: the page over the whole window with all exercises in six stages and one Continue button. |
 | `rewindBar.ts` | Going back in time on the console: the button beside the time widget, the one click after a mistake, and the bar with its dot and its marks. |
 | `ghostLabel.ts` | The words beside the see-through boat of the last try, and its ×. |
 | `closeUpWindow.ts` | The close-up window at the top right (tabs, change places, close, the line) and its button in the chip row; where it finds room (`closeUpPlace`, pure). Console only. |
