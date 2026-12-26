@@ -84,14 +84,36 @@ export interface RunPicture {
   wind: { fromDeg: number; kn: number };
 }
 
-/** Both sheets at their best on this course, a step at a time; null where there is no such trim. */
+/** Where both sheets stand when the search begins, % eased; in a fresh wind it begins again. */
+const START_EASED = { ctl_mainsheet: 20, ctl_jib_sheet: 20 };
+const FRESH_STARTS_EASED = [
+  { ctl_mainsheet: 40, ctl_jib_sheet: 40 },
+  { ctl_mainsheet: 60, ctl_jib_sheet: 90 },
+];
+
+/**
+ * Both sheets at their best on this course and in this wind, wherever they stand now; null: no way
+ * to sail here, or she heels too far in any case. The search moves one sheet at a time, so in a
+ * fresh wind it can stay where the other one heels her too far: there it starts from three places.
+ */
 export function* searchBest(
   input: ZoneInput,
   data: BoatData = boat,
 ): Generator<undefined, BestTrim | null, undefined> {
-  const main = yield* searchZone(input, 'ctl_mainsheet', data);
-  const jib = yield* searchZone(input, 'ctl_jib_sheet', data);
-  return main || jib ? yield* searchBestTrim(input, main, jib, data) : null;
+  const from = (sheets: Record<ZoneSheet, number>): ZoneInput => ({
+    ...input,
+    controls: { ...input.controls, ...sheets },
+  });
+  const { tooFar } = yield* searchSettled(from(START_EASED), data);
+  let best: BestTrim | null = null;
+  for (const start of [START_EASED, ...(tooFar ? FRESH_STARTS_EASED : [])]) {
+    const here = from(start);
+    const main = yield* searchZone(here, 'ctl_mainsheet', data);
+    const jib = yield* searchZone(here, 'ctl_jib_sheet', data);
+    const found = main || jib ? yield* searchBestTrim(here, main, jib, data) : null;
+    if (found && found.kn > (best?.kn ?? 0)) best = found;
+  }
+  return best;
 }
 
 /**
