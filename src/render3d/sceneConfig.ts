@@ -1040,6 +1040,10 @@ export const SCENE = {
     mainFromLuffM: 0.6,
     jibFromLuffM: 0.8,
     offFaceM: 0.03,
+    /** The windward face changes once the apparent wind is this far over the other side. */
+    changeSideAwaDeg: 8,
+    /** In the close-up window: how strongly the ribbon behind the sail shines through it (tunable). */
+    throughOpacity: 0.55,
     /** Port face red, starboard face green. */
     portColor: '#d32f2f',
     starboardColor: '#2e9d4a',
@@ -1254,6 +1258,31 @@ export const SCENE = {
     instanceHalfM: 0.15,
     /** Labels in 3D of other parts fade to this opacity. */
     otherLabelOpacity: 0.25,
+  },
+  /** M143: the second, small picture (PHASE_PRACTISE_SPEC 6). Tunable. */
+  closeUp: {
+    /** The telltales: from this far off the sail, this much sail each way from the middle, metres. */
+    telltaleDistanceM: 4.2,
+    telltaleHalfWidthM: 1.1,
+    /** How fast the camera follows a flapping sail, and the frame round the berth (seconds). */
+    followS: 0.4,
+    berthFollowS: 0.8,
+    /** The berth from above: the camera's height, how much quay shows, and the room round the boat, metres. */
+    berthHeightM: 60,
+    /** What is higher than this above the water is left out, so masts do not cover the decks. */
+    berthCutM: 12,
+    berthQuayM: 3,
+    berthRoomM: 2,
+    /** The berth's outline while she is not in it: the yellow of the stripe on its quay. */
+    berthColor: '#ffd23f',
+    /** Pictures a second: as a rule, and once a frame takes longer than each limit (milliseconds). */
+    everyMs: 33,
+    slower: [
+      { aboveMs: 24, everyMs: 100 },
+      { aboveMs: 50, everyMs: 250 },
+    ],
+    /** While the two pictures have changed places: the share of the view the close-up fills. */
+    swapFill: 0.85,
   },
   camera: {
     verticalFovDeg: 40,

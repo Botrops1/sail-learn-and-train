@@ -1666,6 +1666,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.tack | Tack or gybe (while the autopilot steers) | Wenden oder halsen (während der Autopilot steuert) |
 | keys.views | The views, in the order of the camera menu | Die Ansichten, in der Reihenfolge des Kameramenüs |
 | keys.map | Open the map, and back | Karte öffnen und zurück |
+| keys.closeUp | Open or close the close-up window | Nahansicht öffnen oder schließen |
 | keys.engine | Engine lever: ahead / astern, one step a press (while the engine runs) | Gashebel: vorwärts / rückwärts, ein Schritt pro Tastendruck (bei laufendem Motor) |
 | keys.bowThruster | Bow thruster to port / starboard (at the marina or in the bay) | Bugstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
 | keys.sternThruster | Stern thruster to port / starboard (at the marina or in the bay) | Heckstrahlruder nach Backbord / Steuerbord (in der Marina oder in der Bucht) |
@@ -1768,7 +1769,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | why.button | Why? | Warum? |
 | why.hint | Show what pushes her | Zeigen, was das Boot schiebt |
 | why.forward | Pulls her forward: {kg} kg | Zieht es vorwärts: {kg} kg |
-| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Die Segel ziehen das Boot jetzt nicht vorwärts. Fallen Sie ab oder trimmen Sie die Segel und schauen Sie noch einmal. |
+| why.backPush | Pushes her back: {kg} kg | Schiebt es zurück: {kg} kg |
 | why.sideways | Pushes her sideways: {kg} kg | Drückt es seitwärts: {kg} kg |
 | why.keel | The keel holds against it: {kg} kg | Der Kiel hält dagegen: {kg} kg |
 | why.how | The keel holds against the sideways push, so she goes forward. | Der Kiel hält gegen den seitlichen Druck, darum fährt das Boot vorwärts. |
@@ -1777,4 +1778,32 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | why.try | Try it: ease the mainsheet and watch the orange arrow. | Probieren Sie es: Fieren Sie die Großschot und beobachten Sie den orangen Pfeil. |
 | why.slow | She is still too slow: the keel holds only once she moves faster. | Das Boot ist noch zu langsam: Der Kiel hält erst, wenn es schneller fährt. |
 | why.behind | The wind is nearly behind her: hardly any sideways push. | Der Wind kommt fast von hinten: Es gibt kaum seitlichen Druck. |
+| why.back | The sails do not pull her forward now. Turn away from the wind or trim them, and look again. | Die Segel ziehen das Boot jetzt nicht vorwärts. Fallen Sie ab oder trimmen Sie die Segel und schauen Sie noch einmal. |
 | why.astern | She is moving backwards now. Sail forward, and look again. | Das Boot fährt jetzt rückwärts. Segeln Sie vorwärts und schauen Sie noch einmal. |
+| closeUp.label | Close-up window | Nahansicht |
+| closeUp.open | Open the close-up window | Nahansicht öffnen |
+| closeUp.close | Close the close-up window | Nahansicht schließen |
+| closeUp.swap | Change places with the view | Mit der großen Ansicht tauschen |
+| closeUp.nothing | Nothing to look at closely now: set a sail, or come near your berth | Jetzt gibt es nichts aus der Nähe zu sehen: ein Segel setzen oder zum Liegeplatz fahren |
+| closeUp.jib | Jib telltales | Fäden der Fock |
+| closeUp.main | Main telltales | Fäden am Großsegel |
+| closeUp.berth | Your berth from above | Ihr Liegeplatz von oben |
+| closeUp.good | Both telltales stream straight back: good trim. | Beide Windfäden wehen gerade nach hinten: gut getrimmt. |
+| closeUp.partly | Both stream here, but not at every height of the sail. | Hier wehen beide, aber nicht auf jeder Höhe des Segels. |
+| closeUp.drops | The telltale behind the sail hangs down: the sail is stalled. | Der Windfaden hinter dem Segel hängt: Die Strömung ist abgerissen. |
+| closeUp.flutters | The near telltale flutters up: the sail flaps. | Der nahe Windfaden flattert hoch: Das Segel killt. |
+| closeUp.noGo | Too close to the wind: turn away from it. | Zu nah am Wind: vom Wind wegdrehen. |
+| closeUp.heels | She leans too far: ease the sheet. | Sie krängt zu stark: Schot fieren. |
+| closeUp.loose | A little too loose: pull the sheet in. | Etwas zu offen: Schot dichtholen. |
+| closeUp.hangs | The telltale behind the sail hangs, yet this is the best the sail can do here: leave the sheet. | Der Windfaden hinter dem Segel hängt, doch besser zieht das Segel hier nicht: Schot so lassen. |
+| closeUp.edge | The near telltale lifts: still good, but no looser. | Der vordere Windfaden hebt sich: noch gut, aber nicht weiter fieren. |
+| closeUp.tight | A little too tight: ease the sheet. | Etwas zu dicht: Schot fieren. |
+| closeUp.lifting | The near telltale flutters up: pull the sheet in. | Der vordere Windfaden flattert hoch: Schot dichtholen. |
+| closeUp.stalled | The telltale behind the sail hangs down: ease the sheet. | Der Windfaden hinter dem Segel hängt herab: Schot fieren. |
+| closeUp.pushed | The wind pushes from behind now: telltales say nothing. | Der Wind schiebt jetzt von hinten: Windfäden sagen nichts. |
+| closeUp.blanketed | The mainsail takes the jib's wind now. | Das Großsegel nimmt der Fock jetzt den Wind. |
+| closeUp.torn | The sail is torn. Roll it away. | Das Segel ist gerissen. Rollen Sie es ein. |
+| closeUp.quay | {m} m from the stern to the quay | {m} m vom Heck bis zum Kai |
+| closeUp.way | {m} m from the stern to your berth | {m} m vom Heck bis zu Ihrem Liegeplatz |
+| closeUp.setting | Show the close-up window | Nahansicht zeigen |
+| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour. One choice for Easy, one for Realistic; key V. | Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben. Eine Wahl für Einfach, eine für Realistisch; Taste V. |

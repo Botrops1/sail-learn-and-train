@@ -1414,3 +1414,8 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 
 - [ ] Names: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=14 — rest the mouse on the big sail, the boom (the bar under it) and a rope: a small label says what it is.
 - [ ] A row and its rope: rest the mouse on the row of the Mainsheet: the rope lights up on the boat from the sail to the winch.
+
+#### M142: Show why
+
+- [ ] Arrows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — press Why? above the panel: three arrows with kilograms: forward, sideways, and the keel holding against it.
+- [ ] Let the Mainsheet out slowly: the sideways arrow gets shorter and she stands up.

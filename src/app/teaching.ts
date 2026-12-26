@@ -4,7 +4,7 @@
  */
 import type { RopesMode } from '../model/settings';
 
-export const TEACHING_IDS = ['zones', 'rose'] as const;
+export const TEACHING_IDS = ['zones', 'rose', 'closeUp'] as const;
 export type TeachingId = (typeof TEACHING_IDS)[number];
 
 const TEACHING_KEY = 'sail-learn.teaching';
@@ -32,11 +32,16 @@ function read(): Choices {
 let choices: Choices | null = null;
 const listeners = new Set<() => void>();
 
-/** Whether a teaching picture shows with these ropes. */
-export function teachingOn(id: TeachingId, ropes: RopesMode): boolean {
+/** What the visitor chose for a teaching picture with these ropes; undefined before any choice. */
+export function teachingChoice(id: TeachingId, ropes: RopesMode): boolean | undefined {
   choices ??= read();
   const chosen = choices[`${id}.${ropes}`];
-  return typeof chosen === 'boolean' ? chosen : FIRST[ropes];
+  return typeof chosen === 'boolean' ? chosen : undefined;
+}
+
+/** Whether a teaching picture shows with these ropes. */
+export function teachingOn(id: TeachingId, ropes: RopesMode): boolean {
+  return teachingChoice(id, ropes) ?? FIRST[ropes];
 }
 
 export function setTeaching(id: TeachingId, ropes: RopesMode, on: boolean): void {
