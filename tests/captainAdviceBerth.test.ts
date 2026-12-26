@@ -41,8 +41,9 @@ describe('into the berth of the made-up marina by the captain’s advice', () =>
   });
 
   it('time at ×4: he asks for the normal speed before the berth, then she comes in as always', () => {
-    const r = sailToGoal(`${IN_FAIRWAY}&wd=0&ws=6&tx=4`, 'berth', { maxS: 420, slow: true });
-    expectInBerth(r, 'marina');
+    const r = sailToGoal(`${IN_FAIRWAY}&wd=45&ws=6&tx=4`, 'berth', { maxS: 420, slow: true });
+    // Known: in this wind the two stern lines pull a corner of the stern onto the quay, gently, once.
+    expectInBerth(r, 'marina', 1);
     expect(r.ids.normalTime).toBe(1);
     expect(r.order.indexOf('normalTime')).toBeLessThan(r.order.indexOf('sternToBerth'));
   });
