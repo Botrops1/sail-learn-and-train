@@ -1477,3 +1477,12 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] A side wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-50&pn=1468&hdg=90&bs=1.2&wd=90&ws=10&go=berth — follow the captain: he lets her run on past the berth, towards the wind, before she turns, and she is parked in the end. It takes about five minutes.
 - [ ] Trogir: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=trogir&pe=100&pn=-45&hdg=90&bs=1.5&eng=1&mf=0&jf=0&wd=45&ws=10&go=berth — the same in the real marina.
 - [ ] Too much: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?pl=marina&pe=-150&pn=1468&hdg=90&bs=1&eng=1&mf=0&jf=0&wd=0&ws=20&go=berth — he says that it is too much and offers the bay instead; click the blue button: the bay is the new goal, and he has her turned round and leads her out of the marina.
+
+#### M149: A day out from Trogir
+
+- [ ] The way in: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir — click Sail to: the first button is "A day out from Trogir". Click it: a card at the right tells what comes first, with a green button.
+- [ ] Out of the marina: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — click Leave the berth and do what the captain says until the anchor holds. It takes about fifteen minutes; time runs fast while he asks for nothing. Then the card tells about lunch.
+- [ ] Lunch: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=lunch — click the green button: in a few seconds it is 12:30, the wind is there, and the card tells about the way to Šolta (an island).
+- [ ] The anchor up: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=sail — click Anchor up: he has you start the engine, go slowly towards the anchor and hold "Chain in" (in Harbour gear, which is orange). When the anchor is up he asks for the sails.
+- [ ] The night: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=night — click the green button: it gets light, the boat has swung round with the wind from the land, and the card says good morning.
+- [ ] Without the fast time: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — after Leave the berth take the tick away in the small strip at the right: time stays at ×1.

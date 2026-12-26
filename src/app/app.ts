@@ -296,6 +296,11 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     },
   );
   late.panel = panel;
+  // The day out's card stands there too: a part's plan and its end come forward.
+  store.subscribe(({ trip }, { trip: before }) => {
+    if (trip === before || (trip?.phase !== 'plan' && trip?.phase !== 'end')) return;
+    if (menu.openId() === 'goal') menu.close();
+  });
   // The step card and the exercise bar stand where the drawer does, so starting an exercise closes
   // the Exercises drawer ("Open in Exercises" on the step card brings it back).
   // M123 (PHASE_CONSOLE_SPEC 11.5): the drawer opens again for the debrief (done or failed), also

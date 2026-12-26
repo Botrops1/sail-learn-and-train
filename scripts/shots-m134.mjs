@@ -174,6 +174,8 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
       (await go.innerText()) === 'Leave the berth',
       await go.innerText(),
     );
+    const drawer = await page.getByTestId('trip-day').isVisible();
+    check('the drawer makes room for the card', !drawer);
     await context.close();
   }
 }
