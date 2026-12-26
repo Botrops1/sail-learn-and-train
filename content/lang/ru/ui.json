@@ -1832,5 +1832,18 @@
   "rewind.before.roundUp": "За {s} с до самопроизвольного приведения к ветру",
   "rewind.before.capsized": "За {s} с до опрокидывания",
   "rewind.before.contact": "За {s} с до столкновения",
-  "rewind.before.exercise": "За {s} с до ошибки"
+  "rewind.before.exercise": "За {s} с до ошибки",
+  "rewind.mark.good": "Хорошая настройка",
+  "rewind.mark.heels": "Слишком большой крен",
+  "rewind.mark.tack": "Оверштаг",
+  "rewind.mark.turned": "Фордевинд",
+  "rewind.mark.gybe": "Неуправляемый фордевинд",
+  "rewind.mark.roundUp": "Привелась к ветру",
+  "rewind.mark.capsized": "Опрокинулась",
+  "rewind.mark.contact": "Столкновение",
+  "rewind.mark.exercise": "Ошибка",
+  "ghost.behind": "Прошлая попытка: {m} м позади",
+  "ghost.ahead": "Прошлая попытка: {m} м впереди",
+  "ghost.beside": "Прошлая попытка: {m} м сбоку",
+  "ghost.close": "Скрыть прошлую попытку"
 }

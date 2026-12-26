@@ -1,4 +1,5 @@
 import { REWIND, rewindAllowed, type Rewind } from '../app/rewind';
+import type { Mark, SheetWords } from '../app/rewindMarks';
 import type { Store } from '../app/store';
 import { el } from './dom';
 import { t } from './i18n';
@@ -20,9 +21,27 @@ function backIcon(): SVGSVGElement {
   return node;
 }
 
+/** The words of a mark; about a sheet they are those of the run's picture (M164). */
+function markText({ kind }: Mark): string {
+  const [what, sail] = kind.split('.') as [string, 'main' | 'jib' | undefined];
+  return sail
+    ? t(`picture.${what as 'tight' | 'loose'}.${sail}`)
+    : t(`rewind.mark.${kind as Exclude<Mark['kind'], `${string}.${string}`>}`);
+}
+
+/** So near to a mark the title says its words, seconds; and so much room between two of them, px. */
+const AT_MARK_S = 1;
+const BETWEEN_PX = 10;
+/** The dot that is dragged, as in the styles: the rail begins and ends at its middle, px. */
+const THUMB_PX = 24;
+
+/** Which words come first where there is no room for all: what went wrong, then the trim, then the rest. */
+const rank = ({ kind, tone }: Mark): number =>
+  tone === 'warn' ? (kind.includes('.') ? 1 : 0) : tone === 'plain' ? 2 : 3;
+
 export interface RewindBar {
-  /** Once a frame. */
-  frame(): void;
+  /** Once a frame; `words`: what the strip says about the two sheets now. */
+  frame(words: SheetWords): void;
   /** The key B: ten seconds back, and ten more with every press. */
   press(): void;
   /** Space while an earlier moment shows: sail on. False when none shows. */
@@ -79,6 +98,10 @@ export function createRewindBar(
     { type: 'button', class: 'console-button rewind-cancel', 'data-testid': 'rewind-cancel' },
     [t('rewind.cancel')],
   );
+  /** The marks: a dot on the rail, and under it the words that take her there. */
+  const dots = el('div', { class: 'rewind-dots', 'aria-hidden': 'true' });
+  const words = el('div', { class: 'rewind-marks', 'data-testid': 'rewind-marks' });
+  let marks: { mark: Mark; text: string; dot: HTMLElement; word: HTMLElement }[] = [];
   const bar = el(
     'section',
     {
@@ -94,18 +117,67 @@ export function createRewindBar(
         title,
         el('span', { class: 'rewind-to' }, [t('rewind.now')]),
       ]),
-      slider,
+      el('div', { class: 'rewind-rail' }, [slider, dots]),
+      words,
       el('p', { class: 'rewind-hint' }, [t('rewind.hint')]),
       el('div', { class: 'rewind-buttons' }, [cancel, sail]),
     ],
   );
   view.append(bar);
 
+  /** The app's time at the right end of the bar. */
+  let endS = 0;
+  const setMarks = () => {
+    marks = rewind.marks().map((mark) => {
+      const text = markText(mark);
+      const dot = el('span', { class: 'rewind-dot', 'data-tone': mark.tone });
+      const word = el(
+        'button',
+        { type: 'button', class: 'rewind-mark', 'data-tone': mark.tone, 'data-kind': mark.kind },
+        [text],
+      );
+      word.addEventListener('click', () => show(endS - mark.atS));
+      return { mark, text, dot, word };
+    });
+    dots.replaceChildren(...marks.map(({ dot }) => dot));
+    words.replaceChildren(...marks.map(({ word }) => word));
+    placeMarks();
+  };
+  /** Each word under its dot, moved in at the ends; one that would lie on a weightier one is left out. */
+  const placeMarks = () => {
+    if (bar.hidden) return;
+    const longest = Math.max(1, -Number(slider.min));
+    const width = words.clientWidth;
+    const taken: [number, number][] = [];
+    const inTurn = [...marks].sort(
+      (a, b) => rank(a.mark) - rank(b.mark) || b.mark.atS - a.mark.atS,
+    );
+    for (const { mark, dot, word } of inTurn) {
+      const share = 1 - (endS - mark.atS) / longest;
+      dot.hidden = share < 0;
+      dot.style.setProperty('--at', String(share));
+      word.hidden = share < 0;
+      if (word.hidden) continue;
+      const w = word.offsetWidth;
+      const middle = THUMB_PX / 2 + share * (width - THUMB_PX);
+      const left = Math.max(0, Math.min(middle - w / 2, width - w));
+      word.hidden = taken.some(
+        ([from, to]) => left < to + BETWEEN_PX && left + w > from - BETWEEN_PX,
+      );
+      if (word.hidden) continue;
+      taken.push([left, left + w]);
+      word.style.left = `${Math.round(left)}px`;
+    }
+  };
+
   /** The bar opens where the learner is taken, and is as long as what was kept then. */
   const show = (backS: number) => {
-    if (!rewind.browsing()) slider.min = String(-Math.floor(rewind.lengthS() * 2) / 2);
+    const opens = !rewind.browsing();
+    if (opens) slider.min = String(-Math.floor(rewind.lengthS() * 2) / 2);
+    if (opens) endS = store.getState().rig.timeS;
     rewind.show(Math.min(backS, -Number(slider.min)));
     draw();
+    if (opens) setMarks();
   };
   const back = () => show((rewind.browsing() ? rewind.backS() : 0) + REWIND.beforeMistakeS);
   const sailOn = () => {
@@ -176,8 +248,12 @@ export function createRewindBar(
     const longest = -Number(slider.min);
     if (document.activeElement !== slider) slider.value = String(-backS);
     slider.style.setProperty('--done', `${100 * (1 - backS / Math.max(longest, 1))}%`);
-    const said =
+    const time =
       backS < REWIND.everyS ? t('rewind.now') : t('rewind.back', { s: String(Math.round(backS)) });
+    const near = marks
+      .map(({ mark, text }) => ({ text, offS: Math.abs(endS - backS - mark.atS) }))
+      .sort((a, b) => a.offS - b.offS)[0];
+    const said = near && near.offS <= AT_MARK_S ? `${time} · ${near.text}` : time;
     setText(title, said);
     slider.setAttribute('aria-valuetext', said);
     setText(
@@ -187,12 +263,15 @@ export function createRewindBar(
         : t('rewind.from', { s: String(Math.round(longest)) }),
     );
   };
-  layout.onChange(draw);
+  layout.onChange(() => {
+    draw();
+    placeMarks();
+  });
   draw();
 
   return {
-    frame() {
-      rewind.frame();
+    frame(words) {
+      rewind.frame(words);
       draw();
     },
     press() {

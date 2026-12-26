@@ -1832,5 +1832,18 @@
   "rewind.before.roundUp": "{s} s før den dreide opp i vinden av seg selv",
   "rewind.before.capsized": "{s} s før kantringen",
   "rewind.before.contact": "{s} s før støtet",
-  "rewind.before.exercise": "{s} s før feilen"
+  "rewind.before.exercise": "{s} s før feilen",
+  "rewind.mark.good": "God trim",
+  "rewind.mark.heels": "Krenger for mye",
+  "rewind.mark.tack": "Stagvending",
+  "rewind.mark.turned": "Jibb",
+  "rewind.mark.gybe": "Utilsiktet jibb",
+  "rewind.mark.roundUp": "Dreide opp i vinden",
+  "rewind.mark.capsized": "Kantret",
+  "rewind.mark.contact": "Støt",
+  "rewind.mark.exercise": "Feil",
+  "ghost.behind": "Forrige forsøk: {m} m bak",
+  "ghost.ahead": "Forrige forsøk: {m} m foran",
+  "ghost.beside": "Forrige forsøk: {m} m ved siden av",
+  "ghost.close": "Skjul forrige forsøk"
 }

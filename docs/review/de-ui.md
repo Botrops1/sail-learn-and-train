@@ -1840,3 +1840,16 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | rewind.before.capsized | {s} s before she capsized | {s} s vor dem Kentern |
 | rewind.before.contact | {s} s before the bump | {s} s vor dem Zusammenstoß |
 | rewind.before.exercise | {s} s before the mistake | {s} s vor dem Fehler |
+| rewind.mark.good | Good trim | Gut getrimmt |
+| rewind.mark.heels | Heels too far | Zu viel Lage |
+| rewind.mark.tack | Tack | Wende |
+| rewind.mark.turned | Gybe | Halse |
+| rewind.mark.gybe | Accidental gybe | Unbeabsichtigte Halse |
+| rewind.mark.roundUp | Turned into the wind | In den Wind gedreht |
+| rewind.mark.capsized | Capsized | Gekentert |
+| rewind.mark.contact | Bump | Zusammenstoß |
+| rewind.mark.exercise | Mistake | Fehler |
+| ghost.behind | Last try: {m} m behind | Letzter Versuch: {m} m dahinter |
+| ghost.ahead | Last try: {m} m ahead | Letzter Versuch: {m} m voraus |
+| ghost.beside | Last try: {m} m beside you | Letzter Versuch: {m} m daneben |
+| ghost.close | Hide the last try | Letzten Versuch ausblenden |

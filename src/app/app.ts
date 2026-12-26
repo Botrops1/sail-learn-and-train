@@ -58,7 +58,10 @@ import { boat, boatId, hasFeature, isDinghy } from '../model/boat';
 import { startPlaceKey } from './areaStore';
 import { isTimeLapseScale } from '../model/timeScale';
 import { createWelcome, shouldWelcome, welcomeSeen } from '../ui/welcome';
+import { createGhostLabel } from '../ui/ghostLabel';
 import { createRewindBar } from '../ui/rewindBar';
+import { sheetWord } from '../ui/sailsPanel';
+import { ghostNow } from './ghost';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
 import { ropesTabShows } from '../ui/ropesTab';
 import { createExerciseBack } from '../ui/exerciseBack';
@@ -352,6 +355,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // M145: the last two minutes, and sailing on from any moment of them.
   const rewind = createRewind(store);
   const rewindBar = createRewindBar(topRight, layout.view, store, layout, rewind);
+  const ghostLabel = createGhostLabel(layout.view, rewind.forgetTry);
   // M116: the capsize card sits above the step card.
   createCapsizeCard(top, store);
   createStepCard(top, store, layout, () => panel.showSection('exercises'));
@@ -599,7 +603,11 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     // An own try hides the green until Help (M163).
     const green = onConsole && teachingOn('zones', ropesMode) && !recipeHidden(store.getState());
     zones.frame(store.getState(), now, green);
-    rewindBar.frame();
+    const sailed = store.getState();
+    rewindBar.frame({
+      main: sheetWord(sailed, zones.now(), 'main'),
+      jib: sheetWord(sailed, zones.now(), 'jib'),
+    });
     const speedsShown = onConsole && late.menu?.openId() === 'sails';
     speeds.frame(store.getState(), zones.now(), speedsShown);
     if (speedsShown) speedPicture.update(store.getState());
@@ -612,6 +620,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     if (map?.shown()) {
       why.set(false);
       closeUp?.frame(now, store.getState(), false);
+      ghostLabel.frame(null, null);
       // The map shows: no 3D drawing (saves the battery), no labels in 3D.
       labels?.update([]);
       try {
@@ -635,7 +644,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         const pushes = smoothPushes(why.on() ? pushesNow(state, keelHeld) : null, state.rig.timeS);
         keelHeld = pushes?.keelHolds ?? false;
         scene.showPushes(pushes);
+        const ghost = onConsole && !why.on() ? ghostNow(rewind.lastTry(), state) : null;
+        scene.showGhost(ghost);
         scene.render(now);
+        ghostLabel.frame(ghost, scene.ghostTip());
         why.frame(state, pushes, scene.pushTips());
         labels?.update(store.getState().settings.labels ? scene.labelPoints() : []);
       } catch (error) {

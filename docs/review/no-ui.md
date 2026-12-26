@@ -1840,3 +1840,16 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | rewind.before.capsized | {s} s before she capsized | {s} s før kantringen |
 | rewind.before.contact | {s} s before the bump | {s} s før støtet |
 | rewind.before.exercise | {s} s before the mistake | {s} s før feilen |
+| rewind.mark.good | Good trim | God trim |
+| rewind.mark.heels | Heels too far | Krenger for mye |
+| rewind.mark.tack | Tack | Stagvending |
+| rewind.mark.turned | Gybe | Jibb |
+| rewind.mark.gybe | Accidental gybe | Utilsiktet jibb |
+| rewind.mark.roundUp | Turned into the wind | Dreide opp i vinden |
+| rewind.mark.capsized | Capsized | Kantret |
+| rewind.mark.contact | Bump | Støt |
+| rewind.mark.exercise | Mistake | Feil |
+| ghost.behind | Last try: {m} m behind | Forrige forsøk: {m} m bak |
+| ghost.ahead | Last try: {m} m ahead | Forrige forsøk: {m} m foran |
+| ghost.beside | Last try: {m} m beside you | Forrige forsøk: {m} m ved siden av |
+| ghost.close | Hide the last try | Skjul forrige forsøk |
