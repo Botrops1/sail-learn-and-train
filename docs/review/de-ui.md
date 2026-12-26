@@ -650,6 +650,26 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | trip.stopShort | End | Beenden |
 | trip.close | Close | Schließen |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Zuerst muss der Anker wieder halten. Dann geht der Tag weiter. |
+| trip.log.title | How it went | So lief es |
+| trip.log.leave.ok | Left the berth without a bump. | Ohne Anstoßen abgelegt. |
+| trip.log.leave.again | Touched something on the way out. | Beim Ablegen etwas berührt. |
+| trip.log.bump.again | Touched something on the way. | Unterwegs etwas berührt. |
+| trip.log.anchored.ok | The anchor held at the first try. | Der Anker hielt beim ersten Versuch. |
+| trip.log.anchored.again | Tries until the anchor held: {n}. | Versuche, bis der Anker hielt: {n}. |
+| trip.log.weighed.ok | The anchor came up gently. | Der Anker kam sanft herauf. |
+| trip.log.weighed.again | The windlass pulled too hard on the anchor. | Die Ankerwinsch zog zu stark am Anker. |
+| trip.log.tacks.ok | Turns through the wind: {n}, none got stuck. | Wenden: {n}, keine blieb stecken. |
+| trip.log.tacks.again | Turns through the wind: {n}. Stuck with the bow in the wind: {bad}. | Wenden: {n}. Mit dem Bug im Wind stecken geblieben: {bad}. |
+| trip.log.gybes.ok | Gybes: {n}, the boom came across gently. | Halsen: {n}, der Baum kam sanft herüber. |
+| trip.log.gybes.again | Gybes: {n}. The boom came across too fast: {bad}. | Halsen: {n}. Der Baum kam zu schnell herüber: {bad}. |
+| trip.log.reef.ok | Less sail in time, at {kn} knots of wind. | Rechtzeitig Segel verkleinert, bei {kn} Knoten Wind. |
+| trip.log.reef.again | Too much sail: a gust turned her into the wind. | Zu viel Segel: Eine Bö drehte sie in den Wind. |
+| trip.log.roundUp.again | Too much sail: a gust turned her into the wind. | Zu viel Segel: Eine Bö drehte sie in den Wind. |
+| trip.log.held.ok | The anchor held while she swung with the wind. | Der Anker hielt, während sie mit dem Wind schwang. |
+| trip.log.held.again | The anchor slipped. | Der Anker ist gerutscht. |
+| trip.log.miles | {nm} nm, {engine} of them under engine. | {nm} sm, davon {engine} unter Motor. |
+| trip.log.again | Worth doing again: {title} | Noch einmal üben: {title} |
+| trip.partDone | {title}, done | {title}, erledigt |
 | trip.day.leave.title | Out of the marina | Aus der Marina |
 | trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Am Morgen weht kaum Wind. Wir verlassen unseren Liegeplatz unter Motor, fahren durch den Kanal hinaus und ankern zum Mittag in der Bucht Saldun. Ich sage Ihnen jeden Schritt. |
 | trip.day.leave.go | Leave the berth | Ablegen |

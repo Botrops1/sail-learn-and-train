@@ -12453,6 +12453,67 @@ html:has(.map-canvas[data-picking]) .trip-entry,
   line-height: 1.45;
 }
 
+.trip-notes {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--console-edge);
+}
+
+.trip-notes h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.trip-notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-notes li {
+  position: relative;
+  padding: 2px 0 2px 22px;
+}
+
+.trip-notes li[data-ok]::before {
+  position: absolute;
+  left: 2px;
+  color: #46d08a;
+  content: '✓';
+}
+
+.trip-notes li[data-ok='false']::before {
+  color: #ffb45c;
+  content: '↻';
+}
+
+.trip-card .trip-again {
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.trip-tick {
+  color: var(--exercise-ok);
+}
+
+/* As high as the view allows: the text scrolls, the buttons stay. */
+.trip-card:is([data-phase='plan'], [data-phase='end']):not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - var(--view-bottom-inset, 0px) - 80px);
+}
+
+.trip-card:is([data-phase='plan'], [data-phase='end']) > * {
+  flex: none;
+}
+
+.trip-card:is([data-phase='plan'], [data-phase='end']) > .trip-text {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .trip-buttons {
   display: flex;
   gap: 8px;

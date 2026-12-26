@@ -650,6 +650,26 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | trip.stopShort | End | Avslutt |
 | trip.close | Close | Lukk |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Først må ankeret holde igjen. Så går dagen videre. |
+| trip.log.title | How it went | Slik gikk det |
+| trip.log.leave.ok | Left the berth without a bump. | La fra kai uten å treffe noe. |
+| trip.log.leave.again | Touched something on the way out. | Traff noe på vei ut. |
+| trip.log.bump.again | Touched something on the way. | Traff noe på veien. |
+| trip.log.anchored.ok | The anchor held at the first try. | Ankeret holdt på første forsøk. |
+| trip.log.anchored.again | Tries until the anchor held: {n}. | Forsøk før ankeret holdt: {n}. |
+| trip.log.weighed.ok | The anchor came up gently. | Ankeret kom rolig opp. |
+| trip.log.weighed.again | The windlass pulled too hard on the anchor. | Ankervinsjen dro for hardt i ankeret. |
+| trip.log.tacks.ok | Turns through the wind: {n}, none got stuck. | Stagvendinger: {n}, ingen stoppet opp. |
+| trip.log.tacks.again | Turns through the wind: {n}. Stuck with the bow in the wind: {bad}. | Stagvendinger: {n}. Stoppet med baugen i vinden: {bad}. |
+| trip.log.gybes.ok | Gybes: {n}, the boom came across gently. | Jibber: {n}, bommen gikk rolig over. |
+| trip.log.gybes.again | Gybes: {n}. The boom came across too fast: {bad}. | Jibber: {n}. Bommen gikk for fort over: {bad}. |
+| trip.log.reef.ok | Less sail in time, at {kn} knots of wind. | Mindre seil i tide, ved {kn} knops vind. |
+| trip.log.reef.again | Too much sail: a gust turned her into the wind. | For mye seil: et vindkast snudde båten opp i vinden. |
+| trip.log.roundUp.again | Too much sail: a gust turned her into the wind. | For mye seil: et vindkast snudde båten opp i vinden. |
+| trip.log.held.ok | The anchor held while she swung with the wind. | Ankeret holdt mens båten svingte med vinden. |
+| trip.log.held.again | The anchor slipped. | Ankeret glapp. |
+| trip.log.miles | {nm} nm, {engine} of them under engine. | {nm} nm, {engine} av dem for motor. |
+| trip.log.again | Worth doing again: {title} | Verdt å øve på: {title} |
+| trip.partDone | {title}, done | {title}, ferdig |
 | trip.day.leave.title | Out of the marina | Ut av marinaen |
 | trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Om morgenen er det nesten ingen vind. Vi forlater plassen vår for motor, går ut gjennom kanalen og ankrer i Saldun-bukta til lunsj. Jeg sier fra om hvert steg. |
 | trip.day.leave.go | Leave the berth | Legg fra kai |

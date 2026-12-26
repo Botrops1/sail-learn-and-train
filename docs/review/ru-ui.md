@@ -650,6 +650,26 @@
 | trip.stopShort | End | Закончить |
 | trip.close | Close | Закрыть |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Сначала якорь должен снова держать. Потом день продолжится. |
+| trip.log.title | How it went | Как всё прошло |
+| trip.log.leave.ok | Left the berth without a bump. | Отошли от причала без касаний. |
+| trip.log.leave.again | Touched something on the way out. | На выходе чего-то коснулись. |
+| trip.log.bump.again | Touched something on the way. | По пути чего-то коснулись. |
+| trip.log.anchored.ok | The anchor held at the first try. | Якорь взялся с первого раза. |
+| trip.log.anchored.again | Tries until the anchor held: {n}. | Попыток, пока якорь не взялся: {n}. |
+| trip.log.weighed.ok | The anchor came up gently. | Якорь подняли плавно. |
+| trip.log.weighed.again | The windlass pulled too hard on the anchor. | Брашпиль слишком сильно тянул якорь. |
+| trip.log.tacks.ok | Turns through the wind: {n}, none got stuck. | Поворотов через ветер: {n}, все удались. |
+| trip.log.tacks.again | Turns through the wind: {n}. Stuck with the bow in the wind: {bad}. | Поворотов через ветер: {n}. Застряли носом к ветру: {bad}. |
+| trip.log.gybes.ok | Gybes: {n}, the boom came across gently. | Поворотов фордевинд: {n}, гик переходил мягко. |
+| trip.log.gybes.again | Gybes: {n}. The boom came across too fast: {bad}. | Поворотов фордевинд: {n}. Гик перешёл слишком быстро: {bad}. |
+| trip.log.reef.ok | Less sail in time, at {kn} knots of wind. | Вовремя уменьшили паруса, ветер {kn} уз. |
+| trip.log.reef.again | Too much sail: a gust turned her into the wind. | Слишком много парусов: порыв развернул яхту к ветру. |
+| trip.log.roundUp.again | Too much sail: a gust turned her into the wind. | Слишком много парусов: порыв развернул яхту к ветру. |
+| trip.log.held.ok | The anchor held while she swung with the wind. | Якорь держал, пока яхта разворачивалась по ветру. |
+| trip.log.held.again | The anchor slipped. | Якорь пополз. |
+| trip.log.miles | {nm} nm, {engine} of them under engine. | {nm} мор. мили, из них {engine} под двигателем. |
+| trip.log.again | Worth doing again: {title} | Стоит повторить: {title} |
+| trip.partDone | {title}, done | {title}, пройдено |
 | trip.day.leave.title | Out of the marina | Выход из марины |
 | trip.day.leave.plan | In the morning there is hardly any wind. We leave our berth under engine, go out through the channel and anchor in Saldun bay for lunch. I tell you every step. | Утром ветра почти нет. Уходим от причала под двигателем, идём по каналу и встаём на якорь в бухте Салдун, на обед. Я подскажу каждый шаг. |
 | trip.day.leave.go | Leave the berth | Отходим |

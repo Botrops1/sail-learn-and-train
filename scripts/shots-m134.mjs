@@ -142,6 +142,8 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
     for (let i = 0; i < 20 && !(await go.isVisible()); i += 1) await page.waitForTimeout(500);
     const next = await go.innerText();
     check('lunch passes in seconds, then the next plan', next === 'Anchor up', next);
+    const notes = await page.getByTestId('trip-notes').textContent();
+    check('the card tells how lunch went', notes.includes('The anchor held'), notes);
     await go.click();
     const closeUp = page.getByTestId('close-up');
     for (let i = 0; i < 10 && !(await closeUp.isVisible()); i += 1) await page.waitForTimeout(500);
@@ -161,6 +163,10 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
     await page.screenshot({ path: path.join(outDir, `${prefix}live-m149-day.png`) });
     await page.getByTestId('trip-stop').click();
     await page.getByTestId('menu-goal').click();
+    await page.locator('.trip-entry summary').click();
+    await page.waitForTimeout(300);
+    const done = await page.getByTestId('trip-part-lunch').getAttribute('aria-label');
+    check('the part that was sailed has a tick', done === 'Lunch at anchor, done', done);
     await page.getByTestId('trip-day').click();
     await page.waitForTimeout(800);
     check(
@@ -168,6 +174,8 @@ export async function liveM134Checks({ openPage, viewports, outDir, prefix, prob
       (await go.innerText()) === 'Leave the berth',
       await go.innerText(),
     );
+    const drawer = await page.getByTestId('trip-day').isVisible();
+    check('the drawer makes room for the card', !drawer);
     await context.close();
   }
 }

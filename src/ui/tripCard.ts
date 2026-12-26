@@ -1,12 +1,22 @@
 import type { AppState, Store } from '../app/store';
 import type { TripState } from '../app/trip';
+import { PRACTISE, trackLength, worthAgain, type PartLog } from '../app/tripLog';
+import { readTrips } from '../app/tripMemory';
 import { openScene } from '../app/urlSync';
-import { area } from '../model/area';
+import { boat } from '../model/boat';
+import { exerciseDef } from '../model/exercises';
 import { TRIPS, type TripDef } from '../model/trips';
 import { clockTime } from './clockPanel';
 import { el } from './dom';
+import { exerciseTextHere } from './exercisePlaces';
+import { loadExercise } from './exercisePanel';
 import { t, type StringKey } from './i18n';
 import { setText } from './stepper';
+
+/** One nautical mile; shorter parts say nothing about it. */
+const NM_M = boat.physics.constants.knotMps * 3600;
+const MILES_FROM_M = 200;
+const KEPT_MS = 30 * 60_000;
 
 const button = (testId: string, className = '') =>
   el('button', { type: 'button', class: className, 'data-testid': testId });
@@ -32,11 +42,13 @@ export function createTripCard(view: HTMLElement, store: Store): void {
   ]);
   const go = button('trip-go', 'trip-go');
   const stop = button('trip-stop', 'trip-stop');
+  const notes = el('div', { class: 'trip-notes', 'data-testid': 'trip-notes' });
+  const words = el('div', { class: 'trip-text' }, [plan, notes]);
   const card = el('section', { class: 'trip-card', 'data-testid': 'trip-card', hidden: '' }, [
     step,
     title,
     now,
-    plan,
+    words,
     quick,
     el('div', { class: 'trip-buttons' }, [go, stop]),
   ]);
@@ -51,6 +63,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
   view.append(card);
 
   let shown: TripState | null = null;
+  let noted: PartLog | null = null;
 
   const show = (state: AppState, trip: TripState) => {
     const { def, phase } = trip;
@@ -67,7 +80,8 @@ export function createTripCard(view: HTMLElement, store: Store): void {
     now.hidden = !open;
     // At anchor the hours only pass while it holds.
     const held = until === '' || state.anchor.phase === 'set';
-    plan.hidden = !open && phase !== 'wait';
+    // On the way neither: then the strip has no empty row.
+    words.hidden = phase === 'sail';
     setText(
       plan,
       phase === 'wait'
@@ -76,6 +90,11 @@ export function createTripCard(view: HTMLElement, store: Store): void {
           ? partText(def, id, 'plan')
           : t('trip.notHeld'),
     );
+    const known = open ? (trip.log ?? keptLog(state, trip)) : null;
+    const log = known && known.moments.length > 0 ? known : null;
+    notes.hidden = log === null;
+    if (log && log !== noted) notes.replaceChildren(...partNotes(store, log));
+    noted = log;
     quick.hidden = phase !== 'sail';
     quickBox.checked = trip.quick;
     setText(running, trip.fast ? t('trip.running', { x: state.settings.timeScale }) : '');
@@ -117,6 +136,41 @@ export function createTripCard(view: HTMLElement, store: Store): void {
   sync(store.getState());
 }
 
+/** After the page was loaded again: the notes of the part before, when that was a moment ago. */
+function keptLog(state: AppState, trip: TripState): PartLog | null {
+  const before = trip.def.parts[trip.part - 1];
+  const log = before && readTrips()[before.id];
+  const endMs = log?.moments.at(-1)?.utcMs ?? 0;
+  return log && Math.abs(state.clock.utcMs - endMs) < KEPT_MS ? log : null;
+}
+
+/** How the part that is over went: a line for each moment, the miles, and one thing to repeat. */
+function partNotes(store: Store, { moments, track }: PartLog): HTMLElement[] {
+  const lines = [...moments]
+    .sort((a, b) => a.utcMs - b.utcMs)
+    .map(({ kind, ok, kn, n, bad }) => {
+      const text = t(`trip.log.${kind}.${ok ? 'ok' : 'again'}` as StringKey, { kn, n, bad });
+      return el('li', { 'data-ok': String(ok) }, [text]);
+    });
+  const { allM, engineM } = trackLength(track);
+  const miles = (m: number) => (m / NM_M).toFixed(1);
+  if (allM > MILES_FROM_M) {
+    const text = t('trip.log.miles', { nm: miles(allM), engine: miles(engineM) });
+    lines.push(el('li', {}, [text]));
+  }
+  const worth = worthAgain(moments);
+  const def = exerciseDef((worth && PRACTISE[worth.kind]) ?? '');
+  const again: HTMLElement[] = [];
+  if (def) {
+    const { title } = exerciseTextHere(def.id, def.ropes);
+    const open = button('trip-again', 'trip-again');
+    open.append(t('trip.log.again', { title }));
+    open.addEventListener('click', () => loadExercise(store, def.id, def.ropes));
+    again.push(open);
+  }
+  return [el('h3', {}, [t('trip.log.title')]), el('ul', {}, lines), ...again];
+}
+
 /** At the top of *Sail to*: the day out, and its parts one by one. */
 export function createTripEntry(store: Store): HTMLElement[] {
   return TRIPS.map((trip) => {
@@ -135,18 +189,25 @@ export function createTripEntry(store: Store): HTMLElement[] {
       ],
     );
     whole.addEventListener('click', () => open((trip.parts[0] as { id: string }).id));
+    const ticks: (() => void)[] = [];
     const parts = trip.parts.map((part, i) => {
+      const tick = el('span', { class: 'trip-tick', 'aria-hidden': 'true' }, ['✓']);
       const one = el(
         'button',
         { type: 'button', class: 'goal-choice', 'data-testid': `trip-part-${part.id}` },
-        [`${i + 1}. ${partText(trip, part.id, 'title')}`],
+        [`${i + 1}. ${partText(trip, part.id, 'title')}`, tick],
       );
+      ticks.push(() => {
+        const done = part.id in readTrips();
+        tick.hidden = !done;
+        const title = partText(trip, part.id, 'title');
+        one.setAttribute('aria-label', done ? t('trip.partDone', { title }) : title);
+      });
       one.addEventListener('click', () => open(part.id));
       return one;
     });
-    return el('div', { class: 'trip-entry', 'data-area': area.id }, [
-      whole,
-      el('details', {}, [el('summary', {}, [t('trip.parts')]), ...parts]),
-    ]);
+    const list = el('details', {}, [el('summary', {}, [t('trip.parts')]), ...parts]);
+    list.addEventListener('toggle', () => ticks.forEach((sync) => sync()));
+    return el('div', { class: 'trip-entry' }, [whole, list]);
   });
 }

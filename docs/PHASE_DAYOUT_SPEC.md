@@ -69,7 +69,7 @@ Before, he only said "First take the anchor up". Now: start the engine; a line a
 
 ### 4.6 Longer runs before the wind
 
-The way to Nečujam had about 15 gybes in 5 nautical miles. Before the wind the zigzag's parts are now up to `maxRunM` long, at least half of the leg (`runsPerLeg`): six gybes. Against the wind nothing changes. This too holds for every goal.
+The way to Nečujam had 14 gybes in 5 nautical miles. Before the wind the zigzag's parts are now up to `maxRunM` long, at least half of the leg (`runsPerLeg`): 6 gybes when steered by hand, about 10 with the autopilot (which lets her drift off the line, so the way is planned anew), instead of 14. Against the wind nothing changes. This too holds for every goal.
 
 ### 4.7 Measured, with a learner who does what he says (2 s to read, 18 kn)
 
@@ -77,7 +77,7 @@ The way to Nečujam had about 15 gybes in 5 nautical miles. Before the wind the 
 |---|---|---|
 | `leave` | 15 min | no bump, anchor holds |
 | `lunch` | 5 s | |
-| `sail` | about 40 min | 6 tacks, 6 gybes, less sail at 17 kn, heel at most 27°, no bump |
+| `sail` | about 40 min | 6 to 8 tacks, 6 to 10 gybes, less sail at 17 kn, heel at most 27°, no bump |
 | `evening`, `night` | 5 s each | the anchor holds |
 
 ### 4.8 Tests and done when
@@ -94,13 +94,41 @@ The way to Nečujam had about 15 gybes in 5 nautical miles. Before the wind the 
 
 ## 5. M150: What went well on the way
 
-**Independent review: recommended.** PR title `M150: What went well on the day out`.
+**Independent review: recommended** (new notes in the state, a new value on the device). PR title `M150: What went well on the day out`.
 
-- `src/app/tripLog.ts`, pure: notes moments as they happen, each with time, place, wind and whether it went well: left the berth (bumps), anchored (tries, did it hold), anchor up (did the windlass cut out), each tack (stopped halfway or not), less sail (how long she had too much), each gybe (sheet in or a crash), the night (did it slip). Also the track, with engine or sail for each stretch.
-- The next part's card names them in one line each: what went well first, then at most one thing worth repeating, with the exercise for it.
-- Kept on this device only (as Your course does); not in the link. In *Sail to* the parts done get a tick.
-- Tests: each moment from a short run; nothing is noted without a day out; the store on the device survives a broken value.
-- **Decided when planned:** no points and no grades: words, and one thing to repeat.
+### 5.1 What the learner sees
+
+The card before the next part (and the last one) says under the plan *How it went*: one line for each moment, with a green tick or an orange arrow for "once more", and the miles with the part under engine. If something went wrong, one button names the exercise for it, and only one. In *Sail to* the parts sailed to their end have a tick. In a low window the text scrolls and the buttons stay.
+
+### 5.2 The moments (`src/app/tripLog.ts`, pure)
+
+| Moment | Went well when | Exercise |
+|---|---|---|
+| `leave`: the last line of the berth is off | no contact harder than a touch before she anchors | Leaving the berth |
+| `bump`: a contact on another part | never | Leaving the berth |
+| `weighed`: the anchor of the part before is up | the windlass did not switch itself off | |
+| `tacks` under sail, also those that did not get through, one line for all | none ended in the captain's `irons` | Tacking |
+| `gybes`, one line for all | none was accidental (the app's own gybe report) | Gybing |
+| `reef`: the mainsail made smaller once it was all out, in a wind that asks for it and not under engine | before a gust turned her into the wind | Too much wind |
+| `roundUp`: that gust, with no reef after it | never | Too much wind |
+| `anchored`: the part's goal is reached | at the first try | A night at anchor |
+| `held`: the hours at anchor | the alarm did not ring | A night at anchor |
+
+Each has its time, place and wind, for the logbook (M151). A line that is counted stands where the first one went wrong. The notes are in `TripState.log`, so going back in time takes back what is undone. The track has a corner every 60 m and wherever the engine starts or stops driving her.
+
+### 5.3 On the device (`src/app/tripMemory.ts`)
+
+`sail-learn.trips`: the notes of each part as it was sailed last. Not in the link. After a reload the card shows them again when the part ended less than half an hour before on the ship's clock.
+
+### 5.4 Tests
+
+`tests/tripLog.test.ts`: every moment, both ways; a part of the real sail with its track; the exercises exist; a broken value on the device. Browser (group m130): after *Have lunch* the card says that the anchor held, and the part has its tick.
+
+### 5.5 Decided in the M150 PR (recommended; merging accepts it)
+
+1. No points and no grades: words, and at most one thing to repeat.
+2. Turns are counted in one line instead of a line each: a day has about fifteen.
+3. Only the last time each part was sailed is kept.
 
 ## 6. M151: The logbook page and the way back
 
