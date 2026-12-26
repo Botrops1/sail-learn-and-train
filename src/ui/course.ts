@@ -1,13 +1,18 @@
 import { courseNow, type CourseNow } from '../app/courseProgress';
+import { readMistakes, readNames, worthRepeating } from '../app/practiceMemory';
 import type { Store } from '../app/store';
 import { boatId } from '../model/boat';
 import { COURSE, COURSE_IDS } from '../model/course';
 import { exerciseDef } from '../model/exercises';
+import { findables, toRepeat } from '../model/findIt';
 import { el } from './dom';
 import { loadExercise, onCourseAsked, startExercise } from './exercisePanel';
 import { exerciseTextHere } from './exercisePlaces';
-import { t } from './i18n';
+import { part, t } from './i18n';
 import type { LayoutShell } from './layout';
+
+/** So many names stand on the card. */
+const NAMES_SHOWN = 3;
 
 export interface CoursePage {
   open(): void;
@@ -18,7 +23,12 @@ export interface CoursePage {
  * six stages, what is done, and one button that goes on. The boat waits behind it. On the console
  * only: the page closes when the window becomes a phone's.
  */
-export function createCourse(store: Store, layout: LayoutShell): CoursePage {
+export function createCourse(
+  store: Store,
+  layout: LayoutShell,
+  /** Find it on the boat (M148); null: there is no 3D view to click on. */
+  findIt: (() => void) | null,
+): CoursePage {
   let page: HTMLElement | null = null;
   let returnFocus: HTMLElement | null = null;
   /** The page stopped the time, so closing it lets it run on. */
@@ -74,6 +84,60 @@ export function createCourse(store: Store, layout: LayoutShell): CoursePage {
       ]),
       button,
     ]);
+  }
+
+  /** One of the two smaller cards beside the next exercise. */
+  function sideCard(
+    id: 'find' | 'repeat',
+    title: string,
+    text: string,
+    act: { text: string; go: () => void } | null,
+  ): HTMLElement {
+    const button =
+      act &&
+      el('button', { type: 'button', class: 'course-back', 'data-testid': `course-${id}-go` }, [
+        act.text,
+      ]);
+    if (act) button?.addEventListener('click', act.go);
+    return el('section', { class: 'course-side', 'data-testid': `course-${id}` }, [
+      el('h3', {}, [title]),
+      el('p', {}, [text]),
+      ...(button ? [button] : []),
+    ]);
+  }
+
+  function findCard(start: () => void): HTMLElement {
+    const names = readNames();
+    const list = findables(boatId);
+    const again = toRepeat(list, names).slice(0, NAMES_SHOWN);
+    const text =
+      again.length > 0
+        ? t('course.find.repeat', { names: again.map((id) => part(id)?.name ?? id).join(', ') })
+        : t(list.some(({ id }) => names[id]) ? 'course.find.more' : 'course.find.first');
+    return sideCard('find', t('find.title'), text, {
+      text: t('course.find.go'),
+      go: () => {
+        returnFocus = null;
+        close();
+        start();
+      },
+    });
+  }
+
+  function repeatCard(): HTMLElement {
+    const worth = worthRepeating(readMistakes());
+    const def = worth ? exerciseDef(worth.id) : undefined;
+    const text = def && exerciseTextHere(def.id, def.ropes);
+    const mistake = worth && text?.mistakes[worth.mistakeId];
+    if (!worth || !text || !mistake) {
+      return sideCard('repeat', t('course.repeat'), t('course.repeat.none'), null);
+    }
+    return sideCard(
+      'repeat',
+      t('course.repeat'),
+      t('course.repeat.line', { title: text.title, mistake: mistake.name, n: worth.times }),
+      { text: t('course.repeat.go'), go: () => go(worth.id, true) },
+    );
   }
 
   function stages({ done, next }: CourseNow): HTMLElement[] {
@@ -157,7 +221,11 @@ export function createCourse(store: Store, layout: LayoutShell): CoursePage {
             ]),
             back,
           ]),
-          nextCard(now),
+          el('div', { class: 'course-top' }, [
+            nextCard(now),
+            ...(findIt ? [findCard(findIt)] : []),
+            repeatCard(),
+          ]),
           el('div', { class: 'course-stages' }, stages(now)),
         ]),
       ],

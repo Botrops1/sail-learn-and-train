@@ -6954,6 +6954,32 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   font-size: 24px;
 }
 
+.course-top {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+.course-top:has(> :nth-child(2):last-child) {
+  grid-template-columns: 2fr 1fr;
+}
+
+.course-side {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  grid-template-rows: auto 1fr auto;
+  padding: 18px 20px;
+  border: 1px solid var(--console-edge);
+  border-radius: 14px;
+  background: rgb(22 42 62 / 0.7);
+}
+
+.course-side h3 {
+  font-size: 18px;
+}
+
 .course-stages {
   display: grid;
   gap: 14px;
@@ -7064,6 +7090,14 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
 }
 
 @media (max-width: 1099px) {
+  .course-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .course-next {
+    grid-column: 1 / -1;
+  }
+
   .course-stages {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -7077,6 +7111,96 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
 
   .course-next {
     padding: 12px 20px;
+  }
+}
+
+/* Find it on the boat (M148): the question at the top right, where it covers nothing of the boat. */
+.find-it {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  gap: 4px;
+  width: var(--console-right-w);
+  box-sizing: border-box;
+  padding: 6px 8px 12px 16px;
+  border: 1px solid var(--console-edge);
+  border-radius: var(--console-radius);
+  background: rgb(10 24 38 / 0.94);
+  color: var(--console-text);
+  pointer-events: auto;
+}
+
+.find-it[hidden] {
+  display: none;
+}
+
+.find-it[data-tone='right'] {
+  border-color: var(--console-ok);
+}
+
+.find-it[data-tone='wrong'] {
+  border-color: var(--console-need);
+}
+
+.find-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--console-muted);
+  font-size: var(--font-small);
+}
+
+.find-close {
+  width: var(--touch);
+  height: var(--touch);
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--console-text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.find-name {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.find-line {
+  margin: 0;
+}
+
+.find-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.find-buttons button {
+  min-height: var(--touch);
+  padding: 4px 20px;
+}
+
+/* Nothing on the view may tell the name. */
+.view[data-find] :is(.info-card, .point-label, .labels3d, .close-up, .rewind-undo, .ghost-label) {
+  display: none;
+}
+
+@media (max-height: 719px) {
+  .find-it {
+    gap: 0;
+    padding-bottom: 8px;
+  }
+
+  .find-name {
+    font-size: 19px;
+  }
+
+  .find-line {
+    font-size: var(--font-small);
   }
 }
 

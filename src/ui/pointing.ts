@@ -12,13 +12,21 @@ export interface Pointing {
 }
 
 let current: Pointing | null = null;
+/** M148: the quiz asks where a part is, so nothing points at one. */
+let quiet = false;
 const listeners = new Set<(pointing: Pointing | null) => void>();
 
 /** Says what is pointed at now; null: nothing. */
 export function point(next: Pointing | null): void {
-  if (next === current) return;
+  if (next === current || (quiet && next !== null)) return;
   current = next;
   for (const listener of listeners) listener(next);
+}
+
+/** On: nothing is pointed at until it is off again. */
+export function quietPointing(on: boolean): void {
+  quiet = on;
+  if (on) point(null);
 }
 
 /** Takes back what `from` pointed at, and leaves what another one points at. */

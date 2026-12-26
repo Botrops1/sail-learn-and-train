@@ -1872,3 +1872,24 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | course.stage.wind | Read the wind | Den Wind lesen |
 | course.stage.harbour | Harbour and anchor | Hafen und Anker |
 | course.stage.gennaker | The big light sail | Das große leichte Segel |
+| find.title | Find it on the boat | Finden Sie es am Boot |
+| find.count | {n} of {total} | {n} von {total} |
+| find.ask | Click it on the boat. Drag to turn her. | Klicken Sie es am Boot an. Ziehen dreht das Boot. |
+| find.show | Show me | Zeigen |
+| find.next | Next | Weiter |
+| find.close | End the quiz | Das Quiz beenden |
+| find.right | Yes. {short} | Ja. {short} |
+| find.wrong | That is: {name}. Try once more. {short} | Das ist: {name}. Noch ein Versuch. {short} |
+| find.shown | Here it is. {short} | Hier ist es. {short} |
+| find.done | {right} of {total} at the first click | {right} von {total} beim ersten Klick |
+| find.all | You found them all. Ask again in a few days: names fade. | Sie kennen alle. Fragen Sie in einigen Tagen wieder: Namen verblassen. |
+| find.missed | To repeat: {names}. They come first next time. | Zu wiederholen: {names}. Sie kommen beim nächsten Mal zuerst. |
+| find.again | Once more | Noch einmal |
+| course.find.first | The app says a name, you click the part on the boat. Eight names, about a minute. | Die App nennt einen Namen, Sie klicken das Teil am Boot an. Acht Namen, etwa eine Minute. |
+| course.find.repeat | To repeat: {names}. | Zu wiederholen: {names}. |
+| course.find.more | You found the last ones. More names are waiting. | Die letzten haben Sie gefunden. Weitere Namen warten. |
+| course.find.go | Start the quiz | Quiz starten |
+| course.repeat | Worth repeating | Lohnt die Wiederholung |
+| course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Noch nichts. Was in einer Übung mehr als einmal misslingt, merkt sich die App hier. |
+| course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, {n}-mal. |
+| course.repeat.go | Try it again | Noch einmal versuchen |

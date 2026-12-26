@@ -1872,3 +1872,24 @@
 | course.stage.wind | Read the wind | Читаем ветер |
 | course.stage.harbour | Harbour and anchor | Гавань и якорь |
 | course.stage.gennaker | The big light sail | Большой лёгкий парус |
+| find.title | Find it on the boat | Найдите на яхте |
+| find.count | {n} of {total} | {n} из {total} |
+| find.ask | Click it on the boat. Drag to turn her. | Нажмите на неё на яхте. Потяните, чтобы повернуть яхту. |
+| find.show | Show me | Показать |
+| find.next | Next | Дальше |
+| find.close | End the quiz | Закончить |
+| find.right | Yes. {short} | Да. {short} |
+| find.wrong | That is: {name}. Try once more. {short} | Это: {name}. Попробуйте ещё раз. {short} |
+| find.shown | Here it is. {short} | Вот она. {short} |
+| find.done | {right} of {total} at the first click | {right} из {total} с первого раза |
+| find.all | You found them all. Ask again in a few days: names fade. | Вы знаете все. Спросите снова через несколько дней: названия забываются. |
+| find.missed | To repeat: {names}. They come first next time. | Повторить: {names}. В следующий раз они будут первыми. |
+| find.again | Once more | Ещё раз |
+| course.find.first | The app says a name, you click the part on the boat. Eight names, about a minute. | Приложение называет часть, вы нажимаете на неё на яхте. Восемь названий, около минуты. |
+| course.find.repeat | To repeat: {names}. | Повторить: {names}. |
+| course.find.more | You found the last ones. More names are waiting. | Последние вы нашли. Ждут новые названия. |
+| course.find.go | Start the quiz | Начать |
+| course.repeat | Worth repeating | Стоит повторить |
+| course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Пока ничего. Здесь запоминается то, что в упражнении не получилось больше одного раза. |
+| course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, раз: {n}. |
+| course.repeat.go | Try it again | Попробовать ещё раз |

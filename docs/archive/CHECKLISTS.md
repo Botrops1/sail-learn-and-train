@@ -1449,3 +1449,10 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 - [ ] Away with it: click the × beside "Last try".
 - [ ] The marks: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=60&js=30&wd=60&ws=14&hdg=0&ap=hdg&tx=4 — after half a minute pull the Mainsheet in to the green, sail on for some seconds, then press B: the bar says where the sheet was too loose and where the trim became good. Click the words: the boat of that moment shows.
 - [ ] After a mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=-170&ws=14&hdg=0&ms=90&js=60&ap=off&rd=8&tx=4 — after the accidental gybe click the orange button: the gybe is a mark on the bar. Steer the other way with the ← key and sail on: the see-through boat turns away and gybes without you.
+
+#### M147: Your course
+
+- [ ] The page: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — click Exercises, then "Your course": all 27 exercises stand in six stages. (The preview does not know what you did on the live site, so it may begin with no ticks.) Click Back to the boat, or press Escape.
+- [ ] Continue: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — open the page again and click the large Continue: the next exercise starts at once.
+- [ ] It remembers: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=irons — click Exercises, then Back to the list: "Continue" now names Getting out of irons, where you stopped.
+- [ ] The other boat: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&wd=60&ws=12 — in Your course click Tack in stage 2: the app changes to the small dinghy. Click "Back to sailing" in the menu: the yacht is back.
