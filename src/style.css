@@ -11525,7 +11525,8 @@ html:not([data-layout='console']) .close-up,
 html:not([data-layout='console']) .close-up-chip,
 .close-up-chip[hidden],
 .close-up-tab[hidden],
-.close-up-title[hidden] {
+.close-up-title[hidden],
+.close-up-button[hidden] {
   display: none;
 }
 
@@ -11601,6 +11602,10 @@ html:not([data-layout='console']) .close-up-chip,
   cursor: pointer;
 }
 
+.close-up-head:has([data-testid='close-up-swap'][hidden]) + .close-up-picture {
+  cursor: default;
+}
+
 .close-up-line {
   display: flex;
   align-items: center;
@@ -11621,7 +11626,14 @@ html:not([data-layout='console']) .close-up-chip,
   content: '';
 }
 
-.close-up:is([data-says='good'], [data-says='edge'], [data-says='hangs']) .close-up-line::before {
+.close-up:is(
+    [data-says='good'],
+    [data-says='edge'],
+    [data-says='hangs'],
+    [data-says='holds'],
+    [data-says='winch-good']
+  )
+  .close-up-line::before {
   background: var(--console-ok);
 }
 
@@ -11632,7 +11644,11 @@ html:not([data-layout='console']) .close-up-chip,
     [data-says='tight'],
     [data-says='heels'],
     [data-says='noGo'],
-    [data-says='torn']
+    [data-says='torn'],
+    [data-says='rock'],
+    [data-says='drags'],
+    [data-says='lifts'],
+    [data-says='winch-warn']
   )
   .close-up-line::before {
   background: var(--console-warn);

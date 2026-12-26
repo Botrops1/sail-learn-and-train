@@ -27,6 +27,8 @@ import { area } from '../model/area';
 import { sunPosition } from '../model/sun';
 import { waveTrains } from '../model/waves';
 import { HORIZON_LAYERS, type HorizonLayer } from '../model/horizonLand';
+import { chainPoints } from '../model/anchor';
+import { SEABED_ENV } from '../model/harbourForces';
 import { mapToBoat, modulo } from '../model/mapFrame';
 import type { Vec3 } from '../model/vec3';
 import type { Detail } from '../model/settings';
@@ -1018,6 +1020,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   let closeUpNow: CloseUpRequest | null = null;
   let swapped = false;
   let homePreset: AppState['camera']['preset'] = 'side-port';
+  const aboveWater = { color: new THREE.Color(), near: 0, far: 0 };
+  let nightNow = 0;
   const closeUpOn = () => ({
     renderer,
     scene,
@@ -1035,8 +1039,51 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       dome.object.position.copy(eye.position);
       horizonLand.object.position.set(eye.position.x, 0, eye.position.z);
     },
+    anchor() {
+      const { anchor, boat: at } = store.getState();
+      if (anchor.phase === 'stowed') return null;
+      const points = chainPoints(anchor, at, SEABED_ENV, 2);
+      const [bow, end] = points.map(([east, north, up]): Vec3 => {
+        const [x, z] = mapToBoat(east - at.eastM, north - at.northM, at.headingDeg);
+        return [x, up, z];
+      });
+      if (!bow || !end) return null;
+      const reach = Math.hypot(bow[0] - end[0], bow[2] - end[2]);
+      // Straight under the bow: the boat's own direction.
+      const toBow: Vec3 =
+        reach < 0.5 ? [-1, 0, 0] : [(bow[0] - end[0]) / reach, 0, (bow[2] - end[2]) / reach];
+      const [e, n] = points[1] ?? [0, 0];
+      return { at: end, toBow, bottomY: -SEABED_ENV.depthAt(e, n) };
+    },
+    underWater(on: boolean) {
+      for (const object of [water.object, dome.object, horizonLand.object, seabed.object])
+        object.visible = !on;
+      anchorChain.showGround(on);
+      const fog = scene.fog as THREE.Fog;
+      if (!on) {
+        fog.color.copy(aboveWater.color);
+        fog.near = aboveWater.near;
+        fog.far = aboveWater.far;
+        scene.background = null;
+        return;
+      }
+      aboveWater.color.copy(fog.color);
+      aboveWater.near = fog.near;
+      aboveWater.far = fog.far;
+      const { waterColor, nightShare, fadeM } = SCENE.closeUp.anchor;
+      fog.color.set(waterColor).multiplyScalar(1 - (1 - nightShare) * nightNow);
+      [fog.near, fog.far] = fadeM;
+      scene.background = fog.color;
+    },
     home: (aspect: number) => rig.presetFor(homePreset, aspect),
   });
+  /** The winch in the small picture, for the ropes round it. */
+  const closeUpWinch = (): { closeUp?: Vec3 } => {
+    const subject = closeUpNow?.swapped ? null : closeUpNow?.subject;
+    if (subject?.kind !== 'winch') return {};
+    const winch = boat.cockpitHardware.winches.find(({ id }) => id === subject.winchId);
+    return winch ? { closeUp: [winch.x, winch.y, winch.z] } : {};
+  };
   const syncSwap = () => {
     const wanted = closeUpNow?.swapped === true && !spot;
     const aim = wanted && closeUpNow ? closeUp.aim(closeUpNow.subject, closeUpOn()) : null;
@@ -1138,6 +1185,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       const ropeView = {
         eye: camera.position.toArray() as [number, number, number],
         metresPerPixelAt1m: 2 / (camera.projectionMatrix.elements[5] * canvasHeight),
+        ...closeUpWinch(),
       };
       // The captain's idle movement and the sailor's crossing run on the frame time, not at all
       // while paused.
@@ -1411,6 +1459,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       // (The first frame makes the shadows both the small picture and the mirror use.)
       if (!renderer.shadowMap.enabled || !sun.castShadow || sun.shadow.map) {
         const on = closeUpOn();
+        nightNow = light.night;
         const mirrorOn = mirror.uniforms.uMirrorOn.value;
         mirror.uniforms.uMirrorOn.value = 0;
         closeUp.draw(now, closeUpNow, on);

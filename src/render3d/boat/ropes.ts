@@ -43,7 +43,12 @@ export interface RopeView {
   eye: Vec3;
   /** Size of one screen pixel (CSS px), in metres, at 1 m from the camera. */
   metresPerPixelAt1m: number;
+  /** A second picture shows the ropes round this point from close by (M144): there they keep their thickness. */
+  closeUp?: Vec3;
 }
+
+/** So far round the close-up's point the ropes keep their own thickness, metres. */
+const CLOSE_UP_ROUND_M = 1.3;
 
 /**
  * Tube radius at a point: the data's radius (the thinner `drumRenderRadius` on a winch drum,
@@ -61,6 +66,10 @@ function radiusAt(p: Vec3, view: RopeView | undefined): number {
 /** `radius`, or more if that would be thinner than `minScreenWidthPx` on screen at point `p` (world frame). M44: the mooring lines use it too. */
 export function screenRadius(radius: number, p: Vec3, view: RopeView | undefined): number {
   if (!view) return radius;
+  const near = view.closeUp;
+  if (near && Math.hypot(p[0] - near[0], p[1] - near[1], p[2] - near[2]) < CLOSE_UP_ROUND_M) {
+    return radius;
+  }
   const distanceToEye = Math.hypot(p[0] - view.eye[0], p[1] - view.eye[1], p[2] - view.eye[2]);
   const minimum = (SCENE.ropes.minScreenWidthPx / 2) * view.metresPerPixelAt1m * distanceToEye;
   return Math.max(radius, minimum);

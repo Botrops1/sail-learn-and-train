@@ -1,7 +1,8 @@
 import {
+  anchorLine,
+  CLOSE_UP_TOPICS,
   closeUpWanted,
   createCloseUpChooser,
-  sailsSet,
   sternInBerth,
   telltaleLine,
   type CloseUpSubject,
@@ -9,11 +10,14 @@ import {
 import type { AppState, Store } from '../app/store';
 import type { Zones } from '../app/trimZones';
 import { onTeachingChange, setTeaching } from '../app/teaching';
+import { anchorAboveBottomM } from '../model/anchor';
+import { SEABED_ENV } from '../model/harbourForces';
 import type { CameraPreset } from '../model/settings';
 import type { CloseUpRequest } from '../render3d/closeUp';
 import { el } from './dom';
-import { t } from './i18n';
+import { t, type StringKey } from './i18n';
 import type { LayoutShell } from './layout';
+import { shortLineName, stationSay } from './stationSay';
 import { setText } from './stepper';
 import { sheetNow } from './trimAdvice';
 
@@ -145,19 +149,15 @@ export function createCloseUpWindow(
   let swapped = false;
   let presetBefore: CameraPreset = 'side-port';
 
-  const tabs = (['jib', 'main'] as const).map((sail) => {
-    const tab = el(
-      'button',
-      {
-        type: 'button',
-        class: 'close-up-tab',
-        'data-testid': `close-up-${sail}`,
-        'aria-pressed': 'false',
-      },
-      [t(`closeUp.${sail}`)],
-    );
-    tab.addEventListener('click', () => chooser.pick(sail));
-    return [sail, tab] as const;
+  const tabs = CLOSE_UP_TOPICS.map((topic) => {
+    const tab = el('button', {
+      type: 'button',
+      class: 'close-up-tab',
+      'data-testid': `close-up-${topic}`,
+      'aria-pressed': 'false',
+    });
+    tab.addEventListener('click', () => chooser.pick(topic));
+    return [topic, tab] as const;
   });
   const title = el('h2', { class: 'close-up-title' });
   const button = (testId: string, label: string, glyph: SVGSVGElement) => {
@@ -234,7 +234,9 @@ export function createCloseUpWindow(
   };
   swapButton.setAttribute('aria-pressed', 'false');
   swapButton.addEventListener('click', () => setSwapped(!swapped));
-  canvas.addEventListener('click', () => setSwapped(!swapped));
+  canvas.addEventListener('click', () => {
+    if (!swapButton.hidden) setSwapped(!swapped);
+  });
 
   const wanted = () => closeUpWanted(store.getState());
   const choose = (on: boolean) => {
@@ -317,26 +319,53 @@ export function createCloseUpWindow(
   };
   const show = (subject: CloseUpSubject, state: AppState, at: NonNullable<typeof place>) => {
     stand(at);
-    const set = sailsSet(state);
-    const sails = subject.kind === 'telltales';
-    for (const [sail, tab] of tabs) {
-      tab.hidden = !sails || set.length < 2;
-      tab.setAttribute('aria-pressed', String(sails && subject.sail === sail));
+    const topics = chooser.topics();
+    const now = subject.kind === 'telltales' ? subject.sail : subject.kind;
+    // Two sails have room for their long names; otherwise one word each.
+    const sails = topics.every((topic) => topic === 'jib' || topic === 'main');
+    for (const [topic, tab] of tabs) {
+      tab.hidden = topics.length < 2 || !topics.includes(topic);
+      setText(tab, t(sails ? (`closeUp.${topic}` as StringKey) : `closeUp.tab.${topic}`));
+      tab.setAttribute('aria-pressed', String(topic === now));
     }
-    title.hidden = sails && set.length >= 2;
-    if (sails) {
-      setText(title, t(`closeUp.${subject.sail}` as 'closeUp.jib'));
+    title.hidden = topics.length >= 2;
+    setText(title, t(`closeUp.${now}`));
+    // The large view stays above the water.
+    swapButton.hidden = subject.kind === 'anchor';
+    if (swapButton.hidden) setSwapped(false);
+    canvas.title = swapButton.hidden ? '' : t('closeUp.swap');
+    const [says, words] = lineOf(subject, state);
+    root.dataset.says = says;
+    setText(line, words);
+  };
+
+  /** The word for the line's colour and tests, and the line itself. */
+  const lineOf = (subject: CloseUpSubject, state: AppState): [says: string, words: string] => {
+    if (subject.kind === 'telltales') {
       const said = telltaleLine(state, subject.sail, sheetNow(state, zones(), subject.sail));
-      root.dataset.says = said;
-      setText(line, t(`closeUp.${said}`));
-      return;
+      return [said, t(`closeUp.${said}`)];
     }
-    setText(title, t('closeUp.berth'));
+    if (subject.kind === 'anchor') {
+      const said = anchorLine(state);
+      const m = anchorAboveBottomM(state.anchor, state.boat, SEABED_ENV).toFixed(1);
+      return [said, t(`closeUp.${said}`, { m })];
+    }
+    if (subject.kind === 'winch') {
+      // The same words as on the station's card, so the two never differ.
+      const say = stationSay(state, subject.side, subject.tail);
+      const turns = Math.abs(state.realistic.winches[subject.winchId]?.turns ?? 0);
+      const words = t('closeUp.onDrum', {
+        line: shortLineName(subject.tail),
+        n: String(turns),
+        say: t(say.key, say.params),
+      });
+      return [`winch-${say.tone}`, words];
+    }
     const { outM, acrossM } = sternInBerth(state, subject.berth);
     const inside = Math.abs(acrossM) <= subject.berth.widthM / 2;
-    root.dataset.says = inside ? 'quay' : 'way';
     const metres = Math.max(0, inside ? outM : Math.hypot(outM, acrossM));
-    setText(line, t(inside ? 'closeUp.quay' : 'closeUp.way', { m: metres.toFixed(1) }));
+    const said = inside ? 'quay' : 'way';
+    return [said, t(`closeUp.${said}`, { m: metres.toFixed(1) })];
   };
 
   return {
@@ -349,7 +378,7 @@ export function createCloseUpWindow(
         measure();
       }
       chip.hidden = !onConsole || !roomAtAll;
-      const subject = chooser.now(state);
+      const subject = chooser.now(state, now);
       if ((subject === null) !== nothing) {
         nothing = subject === null;
         syncChip();

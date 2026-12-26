@@ -1419,3 +1419,12 @@ The computer console ([PHASE_CONSOLE_SPEC](../PHASE_CONSOLE_SPEC.md) 16). **Not 
 
 - [ ] Arrows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=14&hdg=0&ap=wind — press Why? above the panel: three arrows with kilograms: forward, sideways, and the keel holding against it.
 - [ ] Let the Mainsheet out slowly: the sideways arrow gets shorter and she stands up.
+
+#### M143: Close-up window
+
+- [ ] The sail from close by: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=0&js=30&wd=60&ws=14&hdg=0&ap=wind — a small window at the top right shows two short ribbons on the big sail, and the line under it says to ease the sheet (let the rope out).
+- [ ] Do it: press S (or + at Mainsheet) until the line says that both stream straight back. Then press F a few times: the window changes to the front sail.
+- [ ] Change places: click the small picture: the ribbons fill the large view and the boat is in the window. Click again: all is back.
+- [ ] Close it with the × (or the key V) and load the page again: it stays closed until you open it with its button at the bottom right.
+- [ ] In harbour: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=aci — the window shows your berth (parking place) from above, with the metres from the stern (her back) to the quay.
+- [ ] In a lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ex=enter-berth — click Do it myself: the window helps you back into the berth.
