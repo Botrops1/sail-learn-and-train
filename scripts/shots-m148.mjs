@@ -65,6 +65,8 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
   };
   const seen = [];
   const missed = [];
+  // The names come in a random order, so the first one can be hidden from this side as well.
+  let shown = 0;
   for (let i = 0; i < 8; i += 1) {
     const ask = await asked();
     const places = await look();
@@ -106,8 +108,10 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
     if (i === 0) await page.waitForTimeout(600);
     // The last one is shown, and so is one that lies hidden from this side.
     const shows = i === 7 || !right;
-    if (shows) await tid('find-show').click();
-    else await page.mouse.click(places[right].x, places[right].y);
+    if (shows) {
+      shown += 1;
+      await tid('find-show').click();
+    } else await page.mouse.click(places[right].x, places[right].y);
     await page.waitForTimeout(100);
     if (i === 0 || shows) missed.push(TEXTS[ask.id].name);
     seen.push(`${ask.id}: ${(await tid('find-line').innerText()).split('.')[0]}`);
@@ -124,7 +128,7 @@ export async function liveM148Checks({ openPage, viewports, problems }) {
   check(
     'a round of eight: right clicks are right, the last one is shown, and the end counts them',
     seen.length === 8 &&
-      seen.filter((one) => one.endsWith(': Yes')).length === 8 - (missed.length - 1) &&
+      seen.filter((one) => one.endsWith(': Yes')).length === 8 - shown &&
       missed.length <= 5 &&
       end.includes(`${8 - missed.length} of 8 at the first click`) &&
       missed.every((name) => end.includes(name)),
