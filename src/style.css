@@ -2246,7 +2246,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .time-open[aria-expanded='true'] {
-  background: rgb(150 190 220 / 0.18);
+  background: rgb(150 190 220 / 0.1);
 }
 
 .time-open-speed {
@@ -4413,7 +4413,7 @@ html[data-layout='console'] .top-chips .alert-chip {
 }
 
 .alert-chip[aria-expanded='true'] {
-  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .alert-chip[data-new='warning'] {
@@ -8001,7 +8001,7 @@ html[data-console='wide'][data-console-size='real']
 
 .console-menu-item[aria-pressed='true'] {
   background: rgb(79 179 232 / 0.18);
-  color: var(--console-accent);
+  color: #8fd0f3;
 }
 
 /* Back to where she was before the exercises: the last button, apart from the drawers' (M137). */

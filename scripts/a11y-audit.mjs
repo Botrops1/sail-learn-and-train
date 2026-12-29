@@ -157,7 +157,13 @@ export async function auditPage(page, label) {
           const style = getComputedStyle(node);
           seeThrough *= Number(style.opacity);
           if (style.backgroundImage !== 'none') break;
-          const ground = rgba(style.backgroundColor);
+          // A badge's pill is a ::before laid behind its words.
+          const pill = getComputedStyle(node, '::before');
+          const ground = rgba(
+            pill.content !== 'none' && pill.zIndex === '-1' && pill.position === 'absolute'
+              ? pill.backgroundColor
+              : style.backgroundColor,
+          );
           if (ground[3] > 0) grounds.push(ground);
           if (ground[3] >= 0.75) {
             plain = true;
