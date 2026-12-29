@@ -157,14 +157,14 @@ describe('time bar: where the speed part shows', () => {
     expect(act(state, { type: 'setTimeScale', scale: 4 }).settings.timeScale).toBe(4);
   });
 
-  it('Reset gives the bar on at ×1', () => {
+  it('Reset gives ×1 and leaves the bar as chosen (M168)', () => {
     let state = act(
       sailing(),
       { type: 'setTimeScale', scale: 4 },
       { type: 'setTimeBar', timeBar: false },
     );
     state = reduce(state, { type: 'reset' });
-    expect(state.settings).toMatchObject({ timeBar: true, timeScale: 1 });
+    expect(state.settings).toMatchObject({ timeBar: false, timeScale: 1 });
   });
 
   it('a gust-free steady wind is the same at every scale of the same sim time (determinism)', () => {

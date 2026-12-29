@@ -88,6 +88,7 @@ import { watchTrips } from './tripMemory';
 import { createFindIt } from '../ui/findIt';
 import { createCourse } from '../ui/course';
 import { createLogbook } from '../ui/logbook';
+import { watchRemembered, withRemembered } from './remembered';
 import { parseUrlState } from './urlState';
 import { startUrlSync } from './urlSync';
 
@@ -100,10 +101,12 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   const firstSearch = window.location.search;
   // The language first: every element below is built once with t() (PHASE4_SPEC 9.3).
   const initial = parseUrlState(
-    // With no link the real area opens in its marina (owner, 2026-12-22).
-    firstSearch.replace(/^\?/, '') === '' && isRealArea() && hasFeature('harbour')
-      ? `?ar=${area.id}${startPlaceKey(area.id as AreaId)}`
-      : firstSearch,
+    withRemembered(
+      // With no link the real area opens in its marina (owner, 2026-12-22).
+      firstSearch.replace(/^\?/, '') === '' && isRealArea() && hasFeature('harbour')
+        ? `?ar=${area.id}${startPlaceKey(area.id as AreaId)}`
+        : firstSearch,
+    ),
     defaultDetail(window.screen.width, window.screen.height),
   );
   setLanguage(initial.settings.language);
@@ -115,6 +118,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   watchCourse(store);
   watchMistakes(store);
   watchTrips(store);
+  watchRemembered(store);
 
   removeOldDeviceKeys();
   const layout = createLayout(host);

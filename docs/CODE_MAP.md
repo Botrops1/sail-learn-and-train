@@ -74,6 +74,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `speedPicture.ts` | The speed picture's data: the curve, worked out while the Sails drawer is open, and what the learner has sailed, kept on the device. |
 | `workSlice.ts` | `workFor`: a sum cut into steps gets a part of a frame (the zones, the run's picture). |
 | `buildInfo.ts` | Commit hash, date, channel and version for Settings → About and the debug overlay; `REPO_URL`, `ISSUES_URL`. |
+| `remembered.ts` | The seven settings this device remembers (language, detail, step, names, mini-map, clock, speeds): stored on a choice in the settings, added to the start link where it says nothing (`withRemembered`), and written into the page's own address where a default would be read wrongly (`ownLink`). |
 | `setupFile.ts` | The setup file, pure: `makeSetupFile`, `readSetupFile` (checks it), `setupFileName`, `DeviceSettings`. Holds the link and what this device remembers, never the alert history or damage. |
 
 ## `src/model/` (pure: no DOM, no three.js)

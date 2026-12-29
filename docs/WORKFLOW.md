@@ -118,3 +118,12 @@ On a computer:
 On a phone held upright:
 
 - [ ] The same six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap the gear at the right end of the tabs and pull the sheet up. Each row opens a page with ‹ and its name at the top.
+
+#### M168: Choices remembered
+
+On a computer:
+
+- [ ] Your choices stay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off. Now open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : the names are on and the small map is gone.
+- [ ] A link wins, for that visit only: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mm=1&lb=0 — the small map is there and no names. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: your own choices are back.
+- [ ] The language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click the gear, then *Language*, and choose German. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : it is still German. Change it back the same way.
+- [ ] Start again: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=120&ws=20 — click the gear, then *Save and share*, and *Start again* twice. The wind and the lines are back at the start; names and mini-map stay as you chose.

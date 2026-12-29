@@ -64,8 +64,9 @@ describe('M28 mini-map', () => {
     expect(off.controls).toBe(start.controls);
     store.dispatch({ type: 'setMiniMap', miniMap: false });
     expect(store.getState()).toBe(off);
+    // Reset leaves what the device remembers (M168).
     store.dispatch({ type: 'reset' });
-    expect(store.getState().settings.miniMap).toBe(true);
+    expect(store.getState().settings.miniMap).toBe(false);
   });
 
   it('draws no labels, no heading line and no no-go zone: only the point of sail and the "N" are text', () => {

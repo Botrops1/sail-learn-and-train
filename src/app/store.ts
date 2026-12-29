@@ -1058,11 +1058,11 @@ function reduceAction(state: AppState, action: Action): AppState {
       return { ...state, settings: { ...state.settings, labels: action.labels } };
     case 'reset': {
       // The rig keeps moving from where it is, so the boom and sails swing back visibly. The
-      // debug overlay, the render detail and the language suit the device, not what is shown:
+      // debug overlay and what this device remembers (`remembered.ts`) are not about the boat:
       // they stay.
-      const { debug, detail, language } = state.settings;
+      const { debug, detail, language, step, labels, miniMap, clock, timeBar } = state.settings;
       const defaults = initialState({
-        settings: { debug, detail, language },
+        settings: { debug, detail, language, step, labels, miniMap, clock, timeBar },
         sea: defaultSeaSetting(),
       });
       return {

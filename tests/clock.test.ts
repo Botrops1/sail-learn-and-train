@@ -155,7 +155,7 @@ describe('the clock in the store', () => {
     expect(set.clock.utcMs).toBe(Date.UTC(2026, 11, 21, 11));
   });
 
-  it('starts at the default and Reset brings it back, with the chip shown', () => {
+  it('starts at the default and Reset brings it back; the chip stays as chosen (M168)', () => {
     const start = initialState();
     expect(start.clock.utcMs).toBe(defaultClockUtcMs());
     const changed = act(
@@ -166,7 +166,7 @@ describe('the clock in the store', () => {
     expect(changed.settings.clock).toBe(false);
     const reset = act(changed, { type: 'reset' });
     expect(reset.clock.utcMs).toBe(defaultClockUtcMs());
-    expect(reset.settings.clock).toBe(true);
+    expect(reset.settings.clock).toBe(false);
   });
 });
 

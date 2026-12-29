@@ -1,4 +1,5 @@
 import { setChosenBoat } from '../app/boatStore';
+import { languageKey } from '../app/remembered';
 import type { Store } from '../app/store';
 import { boatId } from '../model/boat';
 import { exerciseDef, exercisesForBoat, exerciseText } from '../model/exercises';
@@ -124,11 +125,12 @@ export function createWelcome(
     dinghy?.addEventListener('click', () => {
       close();
       setChosenBoat('dinghy');
-      // The language lives only in the link: keep it, as the Settings chooser does.
+      // The page keeps its language, as the Settings chooser does.
       const { language } = store.getState().settings;
-      const langKey = language === 'en' ? '' : `&lang=${language}`;
       const ar = isAreaId(area.id) ? areaKey(area.id) : '';
-      window.location.assign(`${window.location.pathname}?v=1${ar}&boat=dinghy${langKey}`);
+      window.location.assign(
+        `${window.location.pathname}?v=1${ar}&boat=dinghy${languageKey(language)}`,
+      );
     });
     closeButton.addEventListener('click', close);
 

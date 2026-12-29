@@ -62,7 +62,7 @@ Six rows: **Sound** (with its switch), **Language**, **What you see**, **Boat an
 | M167 | Settings in six rows | M166 | required |
 | M168 | Choices remembered | M167 | required |
 
-The section of M168 is written in detail before it is built and arrives in its own PR. M168: this device remembers language, picture quality, step size, names, mini-map, clock and slow motion; what a link says wins for that visit and is not stored.
+The section of M168 (7) arrived in its own PR.
 
 ## 5. M166: Dark everywhere
 
@@ -120,3 +120,32 @@ Every setting of section 3 is where the table says and works as before; no saved
 
 1. On a phone too, the gennaker is rigged in the Sails section.
 2. The long explanations under the settings are gone; a short one stays where the name alone does not say enough.
+
+## 7. M168: Choices remembered
+
+**Independent review: required** (it touches the start of the app and every link).
+
+### 7.1 What it does
+
+- This device remembers seven settings: language, picture quality, step of one tap, names of the parts, mini-map, clock and slow motion (the time widget's speeds). `src/app/remembered.ts` keeps them under `sail-learn.settings`; before, they lived only in the link.
+- **Only a choice made in the settings is stored.** A link, a Learn scene, an exercise or a change of mode never stores anything.
+- **A link wins for that visit.** What a link says is used; what it does not say comes from the device. The page's own address writes a value also where it is the default when the device remembers another, so loading the page again changes nothing.
+- *Copy link* is as before: it leaves out what is at its default, so the person who opens it sees their own choice there.
+- **Realistic** opens without the names, as before, also when they are remembered. **An exercise** has the speeds, because some steps run faster by themselves; after it they go again if they are switched off here. It keeps the clock off.
+- **Start again** puts back the boat, the wind, the lines and the view, and leaves these seven settings alone.
+- **A setup file** (*Save and share*) puts back all seven, also those at their default.
+- Blocked storage (a private window with it switched off): the settings hold until the page is closed, as before.
+
+### 7.2 Tests
+
+- `tests/remembered.test.ts`: every rule of 7.1. The older tests of Reset follow the new rule.
+- `scripts/shots-m168.mjs`, in the group of M25: a choice is there after the app is opened with a plain address, and a link that says otherwise is not stored.
+
+### 7.3 Done when
+
+A choice made in the settings is there the next time the app is opened, and a link still opens as it says.
+
+### 7.4 Decided in the M168 PR (recommended; merging accepts it)
+
+1. *Start again* leaves the seven settings as they are.
+2. The camera, the sky and *Technical details on screen* are not remembered: they belong to the moment.

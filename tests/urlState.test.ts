@@ -548,9 +548,6 @@ describe('M17: the clock (clk, clock)', () => {
     expect(one.settings.miniMap).toBe(true);
     expect(serializeUrlState(one)).not.toContain('mm=');
     expect(parseUrlState('?mm=yes').settings.miniMap).toBe(true);
-    const store = createStore(off);
-    store.dispatch({ type: 'reset' });
-    expect(store.getState().settings.miniMap).toBe(true);
   });
 
   it('an invalid or missing clk opens the default (noon, 1 June)', () => {
