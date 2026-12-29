@@ -78,16 +78,24 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
         `m19 heavy ${viewport.name} ${detail}`,
         `${HEAVY}&detail=${detail}`,
       );
-      await page.waitForTimeout(4000);
-      const overlay = (await page.getByTestId('debug-overlay').innerText()).replace(/\s+/g, ' ');
-      const stepMs = Number(/step ([\d.]+)/.exec(overlay)?.[1]);
+      // A window of the overlay holds one to three frames here, so a single slow frame would decide
+      // alone: the middle of five windows is compared.
+      await page.waitForTimeout(3000);
+      let overlay = '';
+      const steps = [];
+      for (let i = 0; i < 5; i += 1) {
+        await page.waitForTimeout(800);
+        overlay = (await page.getByTestId('debug-overlay').innerText()).replace(/\s+/g, ' ');
+        steps.push(Number(/step ([\d.]+)/.exec(overlay)?.[1]));
+      }
+      const stepMs = steps.every(Number.isFinite) ? steps.sort((x, y) => x - y)[2] : NaN;
       console.log(
         `live M19 frames at open sea, gusty, ×16, night, ${viewport.name}, Detail ${detail}: ${overlay.slice(0, 200)} (software rendering)`,
       );
       check(
         `heaviest case: the step stays under 8 ms (${viewport.name}, ${detail})`,
         Number.isFinite(stepMs) && stepMs < 8,
-        `step ${stepMs} ms per frame; ${overlay.slice(0, 100)}`,
+        `step ${stepMs} ms per frame (of ${steps.join(', ')}); ${overlay.slice(0, 100)}`,
       );
       if (viewport === phone) await shot(page, `live-phone-m19-heavy-${detail}`);
       await context.close();
