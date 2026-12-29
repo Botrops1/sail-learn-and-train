@@ -4,6 +4,7 @@
  * real area and the practice waters and never reaches a shared link.
  */
 import type { AreaId } from '../model/area';
+import type { Settings } from '../model/settings';
 import { linkAreaId } from './areaStore';
 import type { AppState, Store } from './store';
 import { serializeUrlState } from './urlState';
@@ -43,11 +44,18 @@ export function forgetReturn(): void {
   }
 }
 
-/** Pure: the kept link in the language the page is in now (the language may have changed since). */
-export function returnLink(link: string, language: string): string {
+/**
+ * Pure: the kept link with the viewer's own settings as they are now (they may have changed since).
+ * The speeds are left to what the device remembers: the exercise had them in any case.
+ */
+export function returnLink(link: string, settings: Settings): string {
   const params = new URLSearchParams(link);
-  if (language === 'en') params.delete('lang');
-  else params.set('lang', language);
+  params.set('lang', settings.language);
+  params.set('step', String(settings.step));
+  params.set('detail', settings.detail);
+  params.set('mm', settings.miniMap ? '1' : '0');
+  params.set('clock', settings.clock ? '1' : '0');
+  params.delete('tb');
   return `?${params.toString()}`;
 }
 

@@ -259,13 +259,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ropes.list.static | not adjusted | justeres ikke |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Rødt: dette tauet trekker mot et annet (motarbeider) |
 | view.share.button | Copy a link | Kopier en lenke |
-| view.share.hint | Opens exactly what you see now | Åpner nøyaktig det du ser nå |
+| view.share.hint | Opens the boat, the wind and the view as you see them now | Åpner båten, vinden og visningen slik du ser dem nå |
 | view.share.copied | Link copied. | Lenke kopiert. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Kopiering er ikke tillatt her: lenken er markert under, kopier den for hånd. |
 | view.share.fieldLabel | Link to this view | Lenke til denne visningen |
 | view.reset.button | Reset | Nullstill |
 | view.reset.confirm | Tap again to reset | Trykk igjen for å nullstille |
-| view.reset.done | Everything is back to the start settings. | Alt er tilbake til startinnstillingene. |
+| view.reset.done | The boat, the wind and the lines are back at the start. | Båten, vinden og tauene er tilbake til start. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | trykk på et tau i listen, og bruk så glidebryteren. |
 | ropes.strip.more | What does it do? | Hva gjør det? |
 | pause.pause | Pause | Pause |

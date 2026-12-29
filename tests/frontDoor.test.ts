@@ -16,6 +16,7 @@ import { leavingNeedsAsking } from '../src/ui/exerciseBack';
 import { keyAction } from '../src/ui/keyboard';
 import { bandScaleFor, viewScaleFor } from '../src/ui/layoutMode';
 import { sectionAvailable } from '../src/ui/modes';
+import { DEFAULT_SETTINGS } from '../src/model/settings';
 
 /** M137 (PHASE_DESKTOP_SPEC section 6): what the browser is not needed for. */
 
@@ -71,8 +72,19 @@ describe('M137: exercises from anywhere', () => {
   });
 
   it('comes back in the language of now, to the waters of then', () => {
-    expect(returnLink('?v=1&ar=trogir&lang=de', 'en')).toBe('?v=1&ar=trogir');
-    expect(returnLink('?v=1&ar=trogir', 'no')).toBe('?v=1&ar=trogir&lang=no');
+    const now = { ...DEFAULT_SETTINGS, language: 'no', step: 1 as const, miniMap: false };
+    const link = returnLink('?v=1&ar=trogir&lang=de&step=5&clock=0&tb=0&lb=1', now);
+    const params = Object.fromEntries(new URLSearchParams(link));
+    expect(params).toEqual({
+      v: '1',
+      ar: 'trogir',
+      lang: 'no',
+      step: '1',
+      detail: now.detail,
+      mm: '0',
+      clock: '1',
+      lb: '1',
+    });
     expect(returnArea('?v=1&ar=trogir')).toBe('trogir');
     expect(returnArea('?v=1&ms=30')).toBe('adriatic');
   });

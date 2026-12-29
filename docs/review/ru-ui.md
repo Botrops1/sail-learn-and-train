@@ -259,13 +259,13 @@
 | ropes.list.static | not adjusted | не регулируется |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Красный: этот конец тянет против другого (перетягивание) |
 | view.share.button | Copy a link | Скопировать ссылку |
-| view.share.hint | Opens exactly what you see now | Открывает ровно то, что вы видите сейчас |
+| view.share.hint | Opens the boat, the wind and the view as you see them now | Открывает яхту, ветер и вид такими, какими вы видите их сейчас |
 | view.share.copied | Link copied. | Ссылка скопирована. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Копирование здесь запрещено: ссылка выделена ниже, скопируйте её вручную. |
 | view.share.fieldLabel | Link to this view | Ссылка на этот вид |
 | view.reset.button | Reset | Сбросить |
 | view.reset.confirm | Tap again to reset | Нажмите ещё раз, чтобы сбросить |
-| view.reset.done | Everything is back to the start settings. | Всё вернулось к начальным настройкам. |
+| view.reset.done | The boat, the wind and the lines are back at the start. | Яхта, ветер и концы вернулись в начало. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | нажмите на конец в списке, затем двигайте его ползунок. |
 | ropes.strip.more | What does it do? | Что это делает? |
 | pause.pause | Pause | Пауза |

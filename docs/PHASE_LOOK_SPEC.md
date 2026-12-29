@@ -130,10 +130,10 @@ Every setting of section 3 is where the table says and works as before; no saved
 - This device remembers seven settings: language, picture quality, step of one tap, names of the parts, mini-map, clock and slow motion (the time widget's speeds). `src/app/remembered.ts` keeps them under `sail-learn.settings`; before, they lived only in the link.
 - **Only a choice made in the settings is stored.** A link, a Learn scene, an exercise or a change of mode never stores anything.
 - **A link wins for that visit.** What a link says is used; what it does not say comes from the device. The page's own address writes a value also where it is the default when the device remembers another, so loading the page again changes nothing.
-- *Copy link* is as before: it leaves out what is at its default, so the person who opens it sees their own choice there.
-- **Realistic** opens without the names, as before, also when they are remembered. **An exercise** has the speeds, because some steps run faster by themselves; after it they go again if they are switched off here. It keeps the clock off.
+- *Copy link* is as before: it leaves out what is at its default, so the person who opens it sees their own choice there. The step and the picture quality are always in the link.
+- **Realistic** opens without the names, as before, also when they are remembered. **An exercise and a day out** have the speeds, because parts of them run faster by themselves. Afterwards the names and the speeds are again as chosen. A link with a speed of its own shows the speeds too.
 - **Start again** puts back the boat, the wind, the lines and the view, and leaves these seven settings alone.
-- **A setup file** (*Save and share*) puts back all seven, also those at their default.
+- **A setup file** (*Save and share*) puts back all seven, also those at their default; saved in Realistic, an exercise or a day out it leaves alone what the app itself had set there (names, speeds).
 - Blocked storage (a private window with it switched off): the settings hold until the page is closed, as before.
 
 ### 7.2 Tests

@@ -5,7 +5,7 @@
  * is open and is not stored. Storage may be blocked: then nothing is remembered.
  */
 import { isLanguage } from '../model/languages';
-import type { Store } from './store';
+import type { AppState, Store } from './store';
 import { DEFAULT_SETTINGS, isDetail, isStepSize, type Settings } from '../model/settings';
 
 export const REMEMBERED_KEY = 'sail-learn.settings';
@@ -60,6 +60,13 @@ export function remember(choice: Partial<RememberedSettings>): void {
   }
 }
 
+/** The names belong to Easy ropes: Realistic opens without them, and an exercise has its own ropes. */
+const hidesNames = (params: URLSearchParams) =>
+  params.get('mode') === 'realistic' || params.has('ex');
+
+/** An exercise and a day out set the speed themselves (`watchRemembered` takes the speeds away after). */
+const lendsSpeeds = (params: URLSearchParams) => params.has('ex') || params.has('day');
+
 /** A setup file is loaded: this device remembers what its link says, also where that is the default. */
 export function rememberLink(search: string): void {
   const params = new URLSearchParams(search);
@@ -73,6 +80,9 @@ export function rememberLink(search: string): void {
   if (isDetail(detail)) choice.detail = detail;
   for (const [name, key] of SWITCHES) {
     const value = params.get(key);
+    // What the app itself had set when the file was saved is nobody's choice.
+    if (value === null && name === 'labels' && hidesNames(params)) continue;
+    if (value === null && name === 'timeBar' && lendsSpeeds(params)) continue;
     choice[name] = value === '1' || (value !== '0' && DEFAULT_SETTINGS[name]);
   }
   remember(choice);
@@ -92,10 +102,8 @@ export function withRemembered(search: string): string {
   for (const [name, key] of SWITCHES) {
     const value = choice[name];
     if (value === undefined || value === DEFAULT_SETTINGS[name]) continue;
-    // The names belong to Easy ropes: Realistic opens without them, and an exercise has its own ropes.
-    if (name === 'labels' && (params.get('mode') === 'realistic' || params.has('ex'))) continue;
-    // An exercise uses the speeds itself (`watchRemembered` takes them away after it).
-    if (name === 'timeBar' && params.has('ex')) continue;
+    if (name === 'labels' && hidesNames(params)) continue;
+    if (name === 'timeBar' && (lendsSpeeds(params) || params.has('tx'))) continue;
     add(key, value ? '1' : '0');
   }
   const text = params.toString();
@@ -131,12 +139,22 @@ export function languageKey(language: string): string {
     : `&lang=${encodeURIComponent(language)}`;
 }
 
-/** An exercise has the time widget's speeds whatever this device remembers; after it they go again. */
+/**
+ * An exercise and a day out have the time widget's speeds whatever this device remembers, and an
+ * exercise and Realistic hide the names: afterwards the remembered choice is back.
+ */
 export function watchRemembered(store: Store): void {
+  const speedsLent = (s: AppState) => s.exercise !== null || s.trip !== null;
+  const namesHidden = (s: AppState) => s.exercise !== null || s.settings.ropesMode === 'realistic';
   store.subscribe((state, previous) => {
-    if (previous.exercise === null || state.exercise !== null) return;
+    const speedsBack = speedsLent(previous) && !speedsLent(state);
+    const namesBack = namesHidden(previous) && !namesHidden(state);
+    if (!speedsBack && !namesBack) return;
+    const { timeBar, labels } = remembered();
     // A scene opened out of the exercise may run at a speed of its own.
-    if (remembered().timeBar === false && state.settings.timeBar && state.settings.timeScale === 1)
+    if (speedsBack && timeBar === false && state.settings.timeBar && state.settings.timeScale === 1)
       store.dispatch({ type: 'setTimeBar', timeBar: false });
+    if (namesBack && labels === true && !state.settings.labels)
+      store.dispatch({ type: 'setLabels', labels: true });
   });
 }

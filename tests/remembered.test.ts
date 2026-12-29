@@ -9,11 +9,12 @@ import {
   watchRemembered,
   withRemembered,
 } from '../src/app/remembered';
-import { createStore } from '../src/app/store';
-import { sceneSettings } from '../src/app/urlSync';
+import { createStore, type AppState } from '../src/app/store';
+import { sceneSettings, shareLink } from '../src/app/urlSync';
 import { parseUrlState, serializeUrlState } from '../src/app/urlState';
 import { EXERCISES } from '../src/model/exercises';
 import { DEFAULT_SETTINGS } from '../src/model/settings';
+import { TRIPS } from '../src/model/trips';
 
 /** PHASE_LOOK_SPEC 7: what this device remembers of the settings. */
 describe('remembered settings (M168)', () => {
@@ -95,6 +96,63 @@ describe('remembered settings (M168)', () => {
       clock: false,
       timeBar: true,
     });
+  });
+
+  it('a setup file saved in Realistic, an exercise or a day out stores nothing the app had set', () => {
+    remember({ labels: true, timeBar: false });
+    for (const link of ['?mode=realistic&tb=0', '?ex=reduce-sail', '?day=out&lb=1']) {
+      rememberLink(link);
+      expect(remembered(), link).toMatchObject({ labels: true, timeBar: false });
+    }
+  });
+
+  it('a link with a speed of its own opens at that speed', () => {
+    remember({ timeBar: false });
+    expect(open('?tx=4').settings).toMatchObject({ timeBar: true, timeScale: 4 });
+  });
+
+  it('a day out runs time fast, and the speeds go again after it', () => {
+    remember({ timeBar: false });
+    const trip = TRIPS[0];
+    if (!trip) throw new Error('no day out');
+    const link = `?ar=${trip.area}&day=${trip.parts[0]?.id}`;
+    expect(new URLSearchParams(withRemembered(link)).has('tb')).toBe(false);
+    const day = parseUrlState(withRemembered('?wd=60'), 'high');
+    const store = createStore({
+      ...day,
+      settings: { ...day.settings, timeBar: true },
+      trip: { def: trip } as AppState['trip'],
+    });
+    watchRemembered(store);
+    store.dispatch({ type: 'load', state: { ...store.getState(), trip: null } });
+    expect(store.getState().settings.timeBar).toBe(false);
+  });
+
+  it('the names are back after Realistic', () => {
+    remember({ labels: true });
+    const store = createStore(parseUrlState(withRemembered('?mode=realistic'), 'high'));
+    watchRemembered(store);
+    expect(store.getState().settings.labels).toBe(false);
+    store.dispatch({ type: 'setRopesMode', mode: 'easy' });
+    expect(store.getState().settings.labels).toBe(true);
+  });
+
+  it('Copy link leaves out a default, whatever the device remembers', () => {
+    remember({ miniMap: false });
+    vi.stubGlobal('window', { location: { origin: 'https://x', pathname: '/' } });
+    const link = shareLink(parseUrlState('?mm=1', 'high'));
+    expect(new URL(link).searchParams.has('mm')).toBe(false);
+  });
+
+  it('a scene, an exercise, a mode and Reset store nothing', () => {
+    const store = createStore(parseUrlState('', 'high'));
+    watchRemembered(store);
+    store.dispatch({ type: 'load', state: parseUrlState(`?ex=${EXERCISES[0]?.id}`, 'low') });
+    store.dispatch({ type: 'setAppMode', mode: 'learn' });
+    store.dispatch({ type: 'setRopesMode', mode: 'realistic' });
+    store.dispatch({ type: 'load', state: parseUrlState('?mm=0&lang=de', 'low') });
+    store.dispatch({ type: 'reset' });
+    expect(stored.size).toBe(0);
   });
 
   it('damaged or blocked storage remembers nothing', () => {

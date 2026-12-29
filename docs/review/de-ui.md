@@ -259,13 +259,13 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ropes.list.static | not adjusted | nicht verstellt |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Rot: diese Leine zieht gegen eine andere (gegenan) |
 | view.share.button | Copy a link | Link kopieren |
-| view.share.hint | Opens exactly what you see now | Öffnet genau das, was Sie jetzt sehen |
+| view.share.hint | Opens the boat, the wind and the view as you see them now | Öffnet Boot, Wind und Ansicht so, wie Sie sie jetzt sehen |
 | view.share.copied | Link copied. | Link kopiert. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Kopieren ist hier nicht erlaubt: der Link ist unten markiert, kopieren Sie ihn von Hand. |
 | view.share.fieldLabel | Link to this view | Link zu dieser Ansicht |
 | view.reset.button | Reset | Zurücksetzen |
 | view.reset.confirm | Tap again to reset | Zum Zurücksetzen erneut tippen |
-| view.reset.done | Everything is back to the start settings. | Alles ist wieder auf den Startwerten. |
+| view.reset.done | The boat, the wind and the lines are back at the start. | Boot, Wind und Leinen sind wieder wie am Anfang. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | tippen Sie eine Leine in der Liste an, dann benutzen Sie ihren Schieberegler. |
 | ropes.strip.more | What does it do? | Was macht sie? |
 | pause.pause | Pause | Pause |

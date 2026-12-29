@@ -5,7 +5,7 @@ import { clockParam } from '../model/clock';
 import { area } from '../model/area';
 import { linkAreaId } from './areaStore';
 import { linkBoatId } from './boatStore';
-import { languageKey, ownLink } from './remembered';
+import { languageKey, ownLink, withRemembered } from './remembered';
 import {
   anchorParams,
   boatParams,
@@ -41,7 +41,7 @@ export function startUrlSync(store: Store): void {
   // first, so the debounced writer does not push the old link back.
   window.addEventListener('popstate', () => {
     const current = store.getState();
-    const next = parseUrlState(window.location.search, current.settings.detail);
+    const next = parseUrlState(withRemembered(window.location.search), current.settings.detail);
     pending = window.location.search;
     // Another language in the link (Back across a language change): the page is built once per
     // language, so reload it (the address bar already holds the link).
@@ -62,6 +62,7 @@ export function startUrlSync(store: Store): void {
           ...next.settings,
           detail: current.settings.detail,
           debug: current.settings.debug,
+          step: current.settings.step,
         },
       },
     });
@@ -171,11 +172,13 @@ export function openScene(store: Store, query: string): void {
     return;
   }
   const next = parseUrlState(query, detail);
+  const settings = sceneSettings(state.settings, next.settings);
   store.dispatch({
     type: 'load',
     state: {
       ...next,
-      settings: sceneSettings(state.settings, next.settings),
+      // A day out sets the speed itself.
+      settings: { ...settings, timeBar: settings.timeBar || next.trip !== null },
       learn: state.learn,
       appMode: state.appMode === 'learn' ? state.appMode : next.appMode,
     },
