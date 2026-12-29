@@ -87,43 +87,19 @@ The review before a PR picks its own model (Opus, medium, for milestones the spe
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M150, M134 and M135 with them) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M168) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
-### Checklists: one dark look ([PHASE_LOOK_SPEC](PHASE_LOOK_SPEC.md))
+### Checklists: the upright phone ([PHASE_PHONE_SPEC](PHASE_PHONE_SPEC.md))
 
-#### M166: Dark everywhere
-
-On a computer:
-
-- [ ] The welcome: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — in a private window, so that it counts as a first visit. The card is dark, and so is everything round the picture.
-- [ ] The cards: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the wind dial at the top left, then *Learn*, *Sails* and *Status* at the left, then *Sail freely*, *Port* and the gear at the bottom right. Every card is dark and easy to read. Red is still port (left) and green starboard (right).
-- [ ] An exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The card, the result and the picture of your run are easy to read.
-- [ ] The line map still prints on white: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click *Line map*, then *Print*. The preview shows a white page; close it.
+#### M169: One control at a time
 
 On a phone held upright:
 
-- [ ] The five tabs: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — pull the sheet up and open each tab. Everything is where it was, only dark.
-- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&cam=side-port&wd=60&ws=14 — open *Lines* under *Controls*. The clutches (the clamps that hold the lines), the winch and its handle stand out from the dark ground.
+- [ ] One control at a time: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — pull the sheet up and press *Do it myself*. The boat is well seen between the text and one large control. Move the slider; from step 2 on, tap the names above it to change to the autopilot (it steers for you) or another line.
+- [ ] A harbour exercise is watched: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — pull the sheet up. There is only *Watch it*, with a sentence why. Press it: the app berths her and one control at a time shows what it uses. Press *Stop watching*: time stops and *Watch the rest* goes on.
+- [ ] A line's card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?sel=rope_mainsheet — the two names stand above the text, nothing is printed over anything else.
 
-#### M167: Settings in six rows
+On a computer, or the unfolded phone:
 
-On a computer:
-
-- [ ] The six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear at the bottom right. Six rows, nothing to scroll. Open each one and come back with the ‹ at the top.
-- [ ] Sound: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, switch *Sound* on in its row, then open the row. Pull *Music* to the far left: it says *Off* and the music stops.
-- [ ] What you see: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off: names appear on the boat and the small map goes.
-- [ ] Another boat: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=hanse508 — click the gear, then *Boat and controls*, and choose the training dinghy. The page loads again and the settings are open on the same page.
-- [ ] The gennaker (a big light sail for sailing downwind) has moved: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=140&ws=8 — click *Sails* at the left, then *Rigged*. The sail goes up in its sock and its steps appear. *Stowed* takes it away.
-
-On a phone held upright:
-
-- [ ] The same six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap the gear at the right end of the tabs and pull the sheet up. Each row opens a page with ‹ and its name at the top.
-
-#### M168: Choices remembered
-
-On a computer:
-
-- [ ] Your choices stay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off. Now open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : the names are on and the small map is gone.
-- [ ] A link wins, for that visit only: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mm=1&lb=0 — the small map is there and no names. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: your own choices are back.
-- [ ] The language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click the gear, then *Language*, and choose German. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : it is still German. Change it back the same way.
-- [ ] Start again: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=120&ws=20 — click the gear, then *Save and share*, and *Start again* twice. The wind and the lines are back at the start; names and mini-map stay as you chose.
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — *Do it myself* is there and the harbour gear opens as before.
+- [ ] Folding (an unfolding phone): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — unfolded, press *Do it myself*, then fold the phone. Time stops and the phone offers *Watch the rest*. Unfold it: the exercise goes on.

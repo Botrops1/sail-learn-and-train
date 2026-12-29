@@ -1579,3 +1579,42 @@ New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **No
 - [ ] Another wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?b=sailing&wd=90&ws=30&ms=60&js=90&ap=wind — the black line breaks off towards the wind, and the words below say why.
 - [ ] Your part: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself* and follow the card to the end. Press *Speed picture* in the summary: the courses you sailed are blue on one side, and the other side says "not sailed yet".
 - [ ] The other side: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — the same with the wind from the other side; afterwards there is blue on both sides.
+
+### Checklists: one dark look ([PHASE_LOOK_SPEC](../PHASE_LOOK_SPEC.md))
+
+#### M166: Dark everywhere
+
+On a computer:
+
+- [ ] The welcome: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — in a private window, so that it counts as a first visit. The card is dark, and so is everything round the picture.
+- [ ] The cards: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the wind dial at the top left, then *Learn*, *Sails* and *Status* at the left, then *Sail freely*, *Port* and the gear at the bottom right. Every card is dark and easy to read. Red is still port (left) and green starboard (right).
+- [ ] An exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The card, the result and the picture of your run are easy to read.
+- [ ] The line map still prints on white: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click *Line map*, then *Print*. The preview shows a white page; close it.
+
+On a phone held upright:
+
+- [ ] The five tabs: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — pull the sheet up and open each tab. Everything is where it was, only dark.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&cam=side-port&wd=60&ws=14 — open *Lines* under *Controls*. The clutches (the clamps that hold the lines), the winch and its handle stand out from the dark ground.
+
+#### M167: Settings in six rows
+
+On a computer:
+
+- [ ] The six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear at the bottom right. Six rows, nothing to scroll. Open each one and come back with the ‹ at the top.
+- [ ] Sound: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, switch *Sound* on in its row, then open the row. Pull *Music* to the far left: it says *Off* and the music stops.
+- [ ] What you see: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off: names appear on the boat and the small map goes.
+- [ ] Another boat: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=hanse508 — click the gear, then *Boat and controls*, and choose the training dinghy. The page loads again and the settings are open on the same page.
+- [ ] The gennaker (a big light sail for sailing downwind) has moved: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=140&ws=8 — click *Sails* at the left, then *Rigged*. The sail goes up in its sock and its steps appear. *Stowed* takes it away.
+
+On a phone held upright:
+
+- [ ] The same six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap the gear at the right end of the tabs and pull the sheet up. Each row opens a page with ‹ and its name at the top.
+
+#### M168: Choices remembered
+
+On a computer:
+
+- [ ] Your choices stay: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off. Now open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : the names are on and the small map is gone.
+- [ ] A link wins, for that visit only: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mm=1&lb=0 — the small map is there and no names. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: your own choices are back.
+- [ ] The language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click the gear, then *Language*, and choose German. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : it is still German. Change it back the same way.
+- [ ] Start again: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=120&ws=20 — click the gear, then *Save and share*, and *Start again* twice. The wind and the lines are back at the start; names and mini-map stay as you chose.
