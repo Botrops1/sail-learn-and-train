@@ -1651,13 +1651,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | anchor.tooDeep | too deep here | for dypt her |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | For å ankre: gå opp mot vinden og stopp, fire ut kjettingen mens båten driver bakover til kontrollen sier nok (kjettingforhold: kjetting ute mot dybden; minst 4 × dybden pluss høyden på rullen, eller 3 båtlengder, det som er mest), gå så forsiktig akterover (en tredjedel) i noen sekunder for å grave ankeret ned. Sand og leire holder godt, tang og fjell dårlig. |
 | exercise.bar.aria | Controls for this step | Kontroller for dette steget |
-| exercise.bar.label | This step | Dette steget |
 | exercise.bar.all | All controls | Alle kontroller |
 | exercise.bar.nothing | Nothing to do in this step: watch. | Ingenting å gjøre i dette steget: se på. |
 | exercise.bar.keys | Keys: 1–4 choose a row · ← → its first or last button · Space: its first button · H: all keys | Taster: 1–4 velger en rad · ← → første eller siste knapp · Mellomrom: første knapp · H: alle taster |
-| exercise.bar.sheet | − pulls in · + eases | − haler inn · + fyrer ut |
-| exercise.bar.furl | − rolls in · + rolls out | − ruller inn · + ruller ut |
-| exercise.bar.rudder | − to port · + to starboard | − til babord · + til styrbord |
+| exercise.bar.tabs | Which control | Hvilken kontroll |
+| exercise.bar.pullIn | pull in | hal inn |
+| exercise.bar.letOut | ease | fyr ut |
+| exercise.bar.rollIn | roll in | rull inn |
+| exercise.bar.rollOut | roll out | rull ut |
+| exercise.bar.down | down | ned |
+| exercise.bar.up | up | opp |
+| exercise.bar.toPort | to port | til babord |
+| exercise.bar.toStarboard | to starboard | til styrbord |
+| exercise.phone.watchOnly | On an upright phone you watch this exercise: it needs several controls at once. To do it yourself, open the app on a computer, a tablet held sideways or an unfolded phone. | På en telefon som holdes på høykant, ser du på denne øvelsen: den trenger flere kontroller samtidig. For å gjøre den selv, åpne appen på en datamaskin, et nettbrett på tvers eller en utbrettet telefon. |
+| exercise.phone.needsRoom | This step needs several controls at once. Go on with it on a larger screen or an unfolded phone, or watch the rest here. | Dette steget trenger flere kontroller samtidig. Fortsett på en større skjerm eller en utbrettet telefon, eller se resten her. |
+| exercise.phone.watchOn | ▶ Watch the rest | ▶ Se resten |
 | exercise.bar.autopilot | Autopilot | Autopilot |
 | exercise.bar.ap.off | Standby: you steer | Standby: du styrer |
 | exercise.bar.ap.heading | Holds the heading {deg}° | Holder kursen {deg}° |
@@ -1685,7 +1693,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.showing | Showing ·  | Viser ·  |
 | exercise.watched | Watched | Sett |
 | exercise.bar.showMe | ▶ Show me | ▶ Vis meg |
-| exercise.bar.demoLabel | The app is doing this step | Appen utfører dette steget |
 | exercise.bar.stopDemo | Stop watching | Slutt å se på |
 | exercise.demo.capped | While the app plays the exercise, time runs at ×4 at most. | Mens appen spiller av øvelsen, går tiden med ×4 på det meste. |
 | exercise.demo.stepDone | ✓ Step {n} done | ✓ Steg {n} ferdig |

@@ -567,7 +567,9 @@ export function createExercisePanel(
     });
     // M81: Watch it plays the exercise for the learner; hidden where no pilot exists. A phone shows
     // it first; on a computer the CSS puts it after Do it myself (the layout is not known yet here).
-    const buttons: HTMLElement[] = [start];
+    // M169: an upright phone only shows the exercises that need several controls at once.
+    const watchOnly = layout() === 'stacked' && def.phone === 'watch';
+    const buttons: HTMLElement[] = watchOnly ? [] : [start];
     if (pilot !== null && !def.ownTry) {
       const watch = el(
         'button',
@@ -586,7 +588,15 @@ export function createExercisePanel(
     }
     // M163: who has done it once can go straight to the try without the recipe.
     const progress = readProgress();
-    if (progress.done[def.id] || doneAlone(progress, def)) buttons.push(...ownButton(def, false));
+    if (!watchOnly && (progress.done[def.id] || doneAlone(progress, def)))
+      buttons.push(...ownButton(def, false));
+    if (watchOnly) {
+      card.append(
+        el('p', { class: 'hint', 'data-testid': 'exercise-watch-only' }, [
+          t('exercise.phone.watchOnly'),
+        ]),
+      );
+    }
     card.append(el('div', { class: 'exercise-buttons' }, [...buttons, listButton()]));
     root.append(card);
   }
@@ -854,7 +864,8 @@ export function createExercisePanel(
     const learner = run.demo !== 'watch';
     const helped = run.helped.length;
     // The next own try leads on, unless this one still needed help: then the same once more does.
-    const own = learner && helped === 0 ? ownButton(def, true) : [];
+    const watchOnly = layout() === 'stacked' && def.phone === 'watch';
+    const own = learner && helped === 0 && !watchOnly ? ownButton(def, true) : [];
     if (own.length > 0) again.className = 'exercise-button';
     // The upright phone keeps its summary as it is.
     const onConsole = document.documentElement.dataset.layout === 'console';
@@ -881,7 +892,7 @@ export function createExercisePanel(
           : []),
         ...(picture ? [createRunPicture(picture)] : [el('p', {}, [text.done])]),
         el('div', { class: 'exercise-buttons' }, [
-          ...(learner ? [] : [doIt]),
+          ...(learner || watchOnly ? [] : [doIt]),
           ...own,
           ...(picture ? nextButton(def) : []),
           again,

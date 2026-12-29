@@ -1651,13 +1651,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | anchor.tooDeep | too deep here | hier zu tief |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Zum Ankern: In den Wind drehen und stoppen, die Kette auslaufen lassen, während das Boot zurücksetzt, bis die Prüfung „genug“ meldet (Vorlauf: ausgelaufene Kette zur Tiefe; mindestens 4 × die Tiefe plus die Höhe des Beschlags oder 3 Bootslängen, je nachdem, was größer ist), dann einige Sekunden sanft achtern (ein Drittel) geben, damit der Anker sich eingräbt. Sand und Schlick halten gut, Seegras und Fels schlecht. |
 | exercise.bar.aria | Controls for this step | Bedienung für diesen Schritt |
-| exercise.bar.label | This step | Dieser Schritt |
 | exercise.bar.all | All controls | Alle Bedienelemente |
 | exercise.bar.nothing | Nothing to do in this step: watch. | In diesem Schritt ist nichts zu tun: zusehen. |
 | exercise.bar.keys | Keys: 1–4 choose a row · ← → its first or last button · Space: its first button · H: all keys | Tasten: 1–4 wählen eine Zeile · ← → deren ersten oder letzten Knopf · Leertaste: deren ersten Knopf · H: alle Tasten |
-| exercise.bar.sheet | − pulls in · + eases | − dichtholen · + fieren |
-| exercise.bar.furl | − rolls in · + rolls out | − einrollen · + ausrollen |
-| exercise.bar.rudder | − to port · + to starboard | − nach Backbord · + nach Steuerbord |
+| exercise.bar.tabs | Which control | Welche Bedienung |
+| exercise.bar.pullIn | pull in | dichtholen |
+| exercise.bar.letOut | ease | fieren |
+| exercise.bar.rollIn | roll in | einrollen |
+| exercise.bar.rollOut | roll out | ausrollen |
+| exercise.bar.down | down | runter |
+| exercise.bar.up | up | hoch |
+| exercise.bar.toPort | to port | nach Backbord |
+| exercise.bar.toStarboard | to starboard | nach Steuerbord |
+| exercise.phone.watchOnly | On an upright phone you watch this exercise: it needs several controls at once. To do it yourself, open the app on a computer, a tablet held sideways or an unfolded phone. | Auf einem hochkant gehaltenen Handy siehst du bei dieser Übung zu: Sie braucht mehrere Bedienelemente gleichzeitig. Um sie selbst zu machen, öffne die App auf einem Computer, einem quer gehaltenen Tablet oder einem aufgeklappten Handy. |
+| exercise.phone.needsRoom | This step needs several controls at once. Go on with it on a larger screen or an unfolded phone, or watch the rest here. | Dieser Schritt braucht mehrere Bedienelemente gleichzeitig. Mach auf einem größeren Bildschirm oder einem aufgeklappten Handy weiter, oder sieh dir den Rest hier an. |
+| exercise.phone.watchOn | ▶ Watch the rest | ▶ Den Rest ansehen |
 | exercise.bar.autopilot | Autopilot | Autopilot |
 | exercise.bar.ap.off | Standby: you steer | Standby: Sie steuern |
 | exercise.bar.ap.heading | Holds the heading {deg}° | Hält den Kurs {deg}° |
@@ -1685,7 +1693,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.showing | Showing ·  | Vorführen ·  |
 | exercise.watched | Watched | Angesehen |
 | exercise.bar.showMe | ▶ Show me | ▶ Zeigen |
-| exercise.bar.demoLabel | The app is doing this step | Die App macht diesen Schritt |
 | exercise.bar.stopDemo | Stop watching | Zusehen beenden |
 | exercise.demo.capped | While the app plays the exercise, time runs at ×4 at most. | Während die App die Übung vorführt, läuft die Zeit höchstens mit ×4. |
 | exercise.demo.stepDone | ✓ Step {n} done | ✓ Schritt {n} erledigt |

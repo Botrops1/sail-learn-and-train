@@ -6,7 +6,7 @@ import {
   timeScaleText,
   timeSpeedAvailable,
 } from '../model/timeScale';
-import { demoCardKind } from '../app/exerciseBar';
+import { demoCardKind, needsMoreRoom } from '../app/exerciseBar';
 import { DEMO_MAX_SCALE, exercisePauseBlocked, stepSpeedUp } from '../app/exerciseRun';
 import { clockAria, createClockParts } from './clockPanel';
 import { el } from './dom';
@@ -253,7 +253,9 @@ export function createTimeBar(
       runStatus === 'failed' ||
       runStatus === 'setup' ||
       (runStatus === 'mistake' && !mistake) ||
-      demoCardKind(state) === 'nowYou';
+      demoCardKind(state) === 'nowYou' ||
+      // M169: the phone only shows this exercise: *Watch the rest* or a larger screen is the way.
+      needsMoreRoom(state, layoutKindOf(layout.viewport()) === 'stacked');
     // Alone (M71): no Pause while the exercise runs; once paused, Resume stays enabled.
     const alone = exercisePauseBlocked(state) && !state.paused;
     const active = runStatus === 'running' || runStatus === 'mistake';
