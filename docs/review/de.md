@@ -362,7 +362,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Andere Namen | asymmetric spinnaker | Asymmetrischer Spinnaker |
 | Kurz | A large, light sail for wind from the side or behind; an option on this boat. | Ein großes, leichtes Segel für Wind von der Seite oder von hinten; eine Option auf diesem Boot. |
 | Was es tut / was es bedeutet | A gennaker is a big, light, curved sail flown from the bow and the top of the mast when the wind comes from behind the side. It is set and taken down for each use. | Ein Gennaker ist ein großes, leichtes, gewölbtes Segel, das am Bug und am Masttopp gefahren wird, wenn der Wind von schräg hinten kommt. Er wird für jeden Einsatz gesetzt und wieder geborgen. |
-| Auf diesem Boot | An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). Settings → Gennaker rigs it. | Eine Option auf der Hanse 508 (das Handbuch nennt 200 m², die Broschüre 176,4 m²). Er wird mit einer Halsleine am Bug, zwei Schoten und einem eigenen Fall („SPI HALYARD“) angeschlagen. Einstellungen → Gennaker bereitet ihn vor. |
+| Auf diesem Boot | An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). The Sails section rigs it. | Eine Option auf der Hanse 508 (das Handbuch nennt 200 m², die Broschüre 176,4 m²). Er wird mit einer Halsleine am Bug, zwei Schoten und einem eigenen Fall („SPI HALYARD“) angeschlagen. Der Bereich Segel bereitet ihn vor. |
 | Typische Fehler | — | — |
 | „Zeigen“ | — | — |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
@@ -883,7 +883,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Andere Namen | portlight | — |
 | Kurz | A long fixed window in the side of the hull. | Ein langes, festes Fenster in der Rumpfseite. |
 | Was es tut / was es bedeutet | Hull windows give light and a view from the cabin. They do not open, and they are made strong enough for the waves that hit the side. | Rumpffenster geben Licht und Aussicht aus der Kajüte. Sie lassen sich nicht öffnen und sind so stark gebaut, dass sie den Wellen standhalten, die gegen die Seite schlagen. |
-| Auf diesem Boot | Three windows on each side in the app. Their sizes and places are a guess. At Detail Low they are not drawn. | In der App drei Fenster auf jeder Seite. Ihre Größen und Positionen sind eine Vermutung. Bei Detailstufe „Niedrig“ werden sie nicht gezeichnet. |
+| Auf diesem Boot | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | In der App drei Fenster auf jeder Seite. Ihre Größen und Positionen sind eine Vermutung. Bei Bildqualität „Niedrig“ werden sie nicht gezeichnet. |
 | Typische Fehler | — | — |
 | „Zeigen“ | From the side: three long dark windows below the deck edge. | Von der Seite: drei lange dunkle Fenster unterhalb der Deckskante. |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
@@ -1020,7 +1020,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Andere Namen | — | — |
 | Kurz | A window in the deck that opens for light and air below. | Ein Fenster im Deck, das sich für Licht und Luft unter Deck öffnen lässt. |
 | Was es tut / was es bedeutet | A hatch is a strong window in a frame, hinged so it can be opened. Closed and locked it keeps the water out; at sea it stays shut, because a wave over the deck pours in through an open hatch. | Eine Luke ist ein kräftiges Fenster in einem Rahmen, aufklappbar. Geschlossen und verriegelt hält sie das Wasser draußen; auf See bleibt sie zu, denn eine Welle über Deck läuft durch eine offene Luke hinein. |
-| Auf diesem Boot | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Detail Low they are not drawn. | In der App zwei Luken auf dem Deckshaus und eine auf dem Vordeck. Ihre Plätze sind geschätzt. Bei Detail Niedrig werden sie nicht gezeichnet. |
+| Auf diesem Boot | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | In der App zwei Luken auf dem Deckshaus und eine auf dem Vordeck. Ihre Plätze sind geschätzt. Bei Bildqualität „Niedrig“ werden sie nicht gezeichnet. |
 | Typische Fehler | — | — |
 | „Zeigen“ | From above: two hatches on the coachroof and one on the foredeck, each a pale frame round a dark lid. | Von oben: zwei Luken auf dem Deckshaus und eine auf dem Vordeck, jede ein heller Rahmen um einen dunklen Deckel. |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
@@ -2612,7 +2612,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | Was es tut / was es bedeutet | A gennaker (asymmetric spinnaker) is tacked at the bow and needs no pole: easy for a small crew, best on a broad reach. A symmetric spinnaker flies on a pole to windward: best deep downwind, more lines and more work (guy, sheet, pole lift, downhaul). A code 0 is flat and on a furler: for light wind closer to the wind than a gennaker can go. This boat's option is the gennaker. | Ein Gennaker (asymmetrischer Spinnaker) wird am Bug angeschlagen und braucht keinen Baum: einfach für eine kleine Crew, am besten auf raumem Wind. Ein symmetrischer Spinnaker fliegt an einem Baum nach Luv: am besten tief vor dem Wind, mehr Leinen und mehr Arbeit (Achterholer, Schot, Baumlift, Niederholer). Ein Code 0 ist flach und auf einer Rollanlage: für leichten Wind, näher am Wind, als ein Gennaker fahren kann. Die Option dieses Bootes ist der Gennaker. |
 | Auf diesem Boot | — | — |
 | Typische Fehler | — | — |
-| „Zeigen“ | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in Settings. | Der symmetrische Spinnaker als Bild. Öffnen Sie auch den Eintrag zum Code 0; der Gennaker ist das Segel, das Sie in den Einstellungen anschlagen können. |
+| „Zeigen“ | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in the Sails section. | Der symmetrische Spinnaker als Bild. Öffnen Sie auch den Eintrag zum Code 0; der Gennaker ist das Segel, das Sie im Bereich Segel anschlagen können. |
 | Belegstatus | Not yet checked: written by AI from general sailing knowledge. | Noch nicht geprüft: von KI aus allgemeinem Segelwissen geschrieben. |
 | Textstatus | — | Entwurf |
 | Prüfung (ok / wie richtig) |  |  |

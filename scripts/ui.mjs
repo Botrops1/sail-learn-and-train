@@ -298,8 +298,8 @@ export async function dragHandle(page, dy, steps, delayMs, testId = 'sheet-handl
   await sheetSettled(page);
 }
 
-/** Opens the settings: the Settings tab (M51, phone) or the settings card the gear opens (M52, side and wide layouts). Either way `settings-content` is shown. */
-export async function openSettings(page) {
+/** Opens the settings: the Settings tab (M51, phone) or the settings card the gear opens (M52, side and wide layouts). Either way `settings-content` is shown. `pageId` ('sound' | 'see' | 'boat' | 'share' | 'help') goes to that page and unfolds what is folded on it (M167). */
+export async function openSettings(page, pageId) {
   if (await isStacked(page)) {
     await showTab(page, 'settings');
   } else if (!(await page.getByTestId('settings-card').isVisible())) {
@@ -307,6 +307,25 @@ export async function openSettings(page) {
     await page.getByTestId('settings-card').waitFor({ state: 'visible' });
   }
   await page.getByTestId('settings-content').waitFor({ state: 'visible' });
+  if (!pageId) return;
+  const target = page.getByTestId(`settings-page-${pageId}`);
+  if (!(await target.isVisible())) {
+    if (!(await page.getByTestId('settings-page-front').isVisible())) await settingsBack(page);
+    await page.getByTestId(`settings-open-${pageId}`).click();
+    await target.waitFor({ state: 'visible' });
+  }
+  for (const fold of await target.locator('details:not([open]) > summary').all()) {
+    await fold.click();
+  }
+}
+
+/** From a page of the settings back to the front page: the card's head on a computer, the page's own on a phone. */
+export async function settingsBack(page) {
+  await page
+    .locator('[data-testid="settings-card-back"]:visible, .settings-back:visible')
+    .first()
+    .click();
+  await page.getByTestId('settings-page-front').waitFor({ state: 'visible' });
 }
 
 /** Picks a language in the Language dialog (Settings must be open): the page reloads on the new language. */
@@ -575,7 +594,7 @@ export function soundProbe(page) {
 
 /** M87: switches Sound on in Settings (if it is off) and waits until the audio context runs. */
 export async function soundOn(page) {
-  await openSettings(page);
+  await openSettings(page, 'sound');
   const box = page.getByTestId('sound-switch');
   if (!(await box.isChecked())) await box.check();
   await closeSettings(page);

@@ -32,20 +32,11 @@ export async function liveM87Checks({ openPage, openPlain, viewports, outDir, pr
     return null;
   };
 
-  // 1. Phone: the Sound block sits right after Language, Sound is off, no context, no chip.
+  // 1. Phone: on the Sound page Sound is off, no context, no chip.
   {
     const { context, page } = await openPlain(phone, 'm87-settings-phone', '?v=1');
-    await openSettings(page);
-    await tid(page, 'sound-setting').waitFor({ state: 'visible' });
-    // The Keyboard row (M101) sits between them but is hidden on a phone: skip it.
-    const after = await page.evaluate(() => {
-      let node = document.querySelector('[data-testid="sound-setting"]')?.previousElementSibling;
-      while (node?.getAttribute('data-testid') === 'settings-keys-field') {
-        node = node.previousElementSibling;
-      }
-      return node?.getAttribute('data-testid') ?? null;
-    });
-    check('phone Sound block follows Language', after === 'language-setting', String(after));
+    await openSettings(page, 'sound');
+    await tid(page, 'settings-page-sound').waitFor({ state: 'visible' });
     check('phone switch is off', !(await tid(page, 'sound-switch').isChecked()), 'unchecked');
     check('phone no context before a tap', (await soundProbe(page)).context === 'none', 'none');
     check('phone no speaker chip', !(await tid(page, 'sound-chip').isVisible()), 'hidden');
@@ -66,7 +57,7 @@ export async function liveM87Checks({ openPage, openPlain, viewports, outDir, pr
   // 2. Switching Sound on starts the context and stores the setting.
   {
     const { context, page } = await openPlain(phone, 'm87-switch-on', '?v=1');
-    await openSettings(page);
+    await openSettings(page, 'sound');
     await tid(page, 'sound-switch').check();
     check('switch on: context runs', await waitContext(page, 'running'), 'running within 4 s');
     check('switch on: targets appear', (await waitTargets(page)) !== null, 'first running frame');
@@ -203,7 +194,7 @@ export async function liveM87Checks({ openPage, openPlain, viewports, outDir, pr
     );
     check(`${vp.width} tap: context runs`, await waitContext(page, 'running'), 'running');
     if (vp === wide) await shot(page, 'm87-chip-wide');
-    await openSettings(page);
+    await openSettings(page, 'sound');
     check(
       `${vp.width} Settings switch follows`,
       await tid(page, 'sound-switch').isChecked(),
@@ -215,8 +206,8 @@ export async function liveM87Checks({ openPage, openPlain, viewports, outDir, pr
   // 8. Russian: the Sound block shows with real texts.
   {
     const { context, page } = await openPlain(phone, 'm87-ru', '?v=1&lang=ru');
-    await openSettings(page);
-    const text = (await tid(page, 'sound-setting').textContent()) ?? '';
+    await openSettings(page, 'sound');
+    const text = (await tid(page, 'settings-page-sound').textContent()) ?? '';
     check('ru: block shows', text.includes('Звук') && /громкость/i.test(text), text.slice(0, 60));
     check('ru: no raw keys', !/sound\.[a-z]/i.test(text), text.slice(0, 60));
     await context.close();

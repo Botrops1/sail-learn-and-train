@@ -1,7 +1,7 @@
 // M105 (Gennaker rigged, PHASE_RIGGING_SPEC 7.9): scenes and live checks for scripts/shots.mjs.
 // Joins the m8 group, on the test clock. The route of the sheets and the drawing table are unit
 // tests (tests/gennaker.test.ts); here only what needs the real 3D view and a finger.
-import { openSettings, showSection, waitForLink } from './ui.mjs';
+import { showSection, waitForLink } from './ui.mjs';
 
 const B = '?wd=120&ws=10&ms=60&jf=0&held=1&sea=flat';
 
@@ -35,10 +35,10 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
     }
   };
 
-  // 1 and 2. Settings: Rigged puts the sock up; Stowed takes everything away.
+  // 1 and 2. The Sails section: Rigged puts the sock up; Stowed takes everything away.
   {
     const { context, page } = await open('settings', '');
-    await openSettings(page);
+    await showSection(page, 'sails');
     await page.getByTestId('gennaker-rigged').tap();
     const rigged = await link(page, ['gn=4']);
     await page.waitForTimeout(300);

@@ -6,17 +6,8 @@ import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
 import { serializeUrlState } from '../app/urlState';
 import { shareLink } from '../app/urlSync';
-import { closeUpWanted } from '../app/closeUp';
 import { onTeachingChange, setTeaching, teachingOn } from '../app/teaching';
-import {
-  BUILT_IN_BOATS,
-  HANSE_508,
-  boat,
-  boatId,
-  boatName,
-  builtInBoat,
-  hasFeature,
-} from '../model/boat';
+import { BUILT_IN_BOATS, HANSE_508, boat, boatId, boatName, builtInBoat } from '../model/boat';
 import { area, isAreaId } from '../model/area';
 import { checkBoatProfile, makeBoatProfile } from '../model/boatProfile';
 import { LANGUAGES, languageName } from '../model/languages';
@@ -29,7 +20,18 @@ import { downloadJson, pickJsonFile } from './files';
 import { t, type StringKey } from './i18n';
 import type { LayoutShell } from './layout';
 import { buildOwnWindowField } from './ownWindowField';
-import { buildSoundField } from './soundSettings';
+import {
+  buttonRow,
+  choiceRow,
+  createSettingsPages,
+  foldRow,
+  frontRow,
+  groupTitle,
+  plainRow,
+  switchRow,
+  type SettingsPageId,
+} from './settingsPages';
+import { buildSoundPage, buildSoundRow } from './soundSettings';
 
 /** The guide to making a boat profile (M57). */
 const BOAT_GUIDE_URL =
@@ -99,63 +101,118 @@ export function openAfterReload(id: string): void {
   }
 }
 
+/** Everything the settings hold, and the way to one of its pages. */
+export interface SettingsContent {
+  readonly element: HTMLElement;
+  /** Shows a page, or the front page (null). */
+  showPage(page: SettingsPageId | null): void;
+  /** Called after each change with the page's title, or null on the front page. */
+  onPage(listener: (title: string | null) => void): void;
+}
+
 /**
- * Everything the settings hold (PHASE5_SPEC 6.4): the controls (everything the View tab held
- * except the camera), then About (disclaimer, privacy and maker notes, the report link, version,
- * source). Built once. On a phone it is the
- * body of the Settings section (the Settings tab); elsewhere the body of the settings card the
- * gear opens (`createSettingsMenu`). `panel.ts` moves it.
+ * Everything the settings hold (PHASE_LOOK_SPEC 3): six rows on the front page, and the pages
+ * behind them. Built once. On a phone it is the body of the Settings section (the Settings tab);
+ * elsewhere the body of the settings card the gear opens (`createSettingsMenu`). `panel.ts` moves
+ * it.
  */
 export function createSettingsContent(
   store: Store,
   showWelcome: () => void,
   keyHelp: KeyHelp,
-): HTMLElement {
-  const version = versionLine(BUILD_INFO);
-  const welcomeAgain = el(
-    'button',
-    { type: 'button', class: 'about-button', 'data-testid': 'welcome-again' },
-    [t('welcome.again')],
+): SettingsContent {
+  const pages = createSettingsPages(
+    (open) => [
+      buildSoundRow(() => open('sound')),
+      buildLanguageRow(store),
+      frontRow('see', 'settings-open-see', t('settings.see'), () => open('see'), {
+        hint: t('settings.see.hint'),
+      }),
+      frontRow('boat', 'settings-open-boat', t('settings.boat'), () => open('boat'), {
+        value: el('span', { class: 'settings-value', 'data-testid': 'boat-name' }, [
+          builtInBoat(boatId) ? builtInName(boatId) : boatName,
+        ]),
+      }),
+      frontRow('share', 'settings-open-share', t('settings.share'), () => open('share')),
+      frontRow('help', 'settings-open-help', t('settings.help'), () => open('help')),
+    ],
+    [
+      { id: 'sound', title: t('sound.label'), body: buildSoundPage() },
+      { id: 'see', title: t('settings.see'), body: buildSeePage(store) },
+      { id: 'boat', title: t('settings.boat'), body: buildBoatPage(store) },
+      { id: 'share', title: t('settings.share'), body: buildSharePage(store) },
+      { id: 'help', title: t('settings.help'), body: buildHelpPage(store, showWelcome, keyHelp) },
+    ],
   );
-  welcomeAgain.addEventListener('click', showWelcome);
-  return el('div', { class: 'settings-content', 'data-testid': 'settings-content' }, [
-    el('div', { class: 'settings-body' }, buildSettingsBody(store, keyHelp)),
-    el('h3', { class: 'settings-about' }, [t('settings.about')]),
-    el('footer', { class: 'footer' }, [
-      el('p', { class: 'disclaimer', 'data-testid': 'disclaimer' }, [t('footer.disclaimer')]),
-      el('p', { class: 'about-note', 'data-testid': 'privacy-note' }, [t('footer.privacy')]),
-      el('p', { class: 'about-note', 'data-testid': 'maker-note' }, [t('footer.maker')]),
-      ...areaCredits(),
-      el(
-        'a',
-        {
-          class: 'report-link',
-          href: ISSUES_URL,
-          target: '_blank',
-          rel: 'noopener',
-          'data-testid': 'report-link',
-        },
-        [t('footer.report')],
-      ),
-      welcomeAgain,
-      el('span', { class: 'version', 'data-testid': 'build-version' }, [
-        t(version.key, version.params),
+  return { element: pages.element, showPage: pages.show, onPage: pages.onChange };
+}
+
+/** Help and about: the keys, the welcome, the report link, the app's own window and the notes. */
+function buildHelpPage(store: Store, showWelcome: () => void, keyHelp: KeyHelp): HTMLElement[] {
+  const version = versionLine(BUILD_INFO);
+  const debug = switchRow(
+    'debug-toggle',
+    t('view.debug.label'),
+    (on) => store.dispatch({ type: 'setDebug', debug: on }),
+    { hint: t('view.debug.hint') },
+  );
+  const sync = (state = store.getState()) => {
+    debug.input.checked = state.settings.debug;
+  };
+  store.subscribe(sync);
+  sync();
+  const report = el(
+    'a',
+    {
+      class: 'settings-row',
+      href: ISSUES_URL,
+      target: '_blank',
+      rel: 'noopener',
+      'data-testid': 'report-link',
+    },
+    [
+      el('span', { class: 'settings-text' }, [
+        el('span', { class: 'settings-name' }, [t('footer.report')]),
       ]),
-      el('a', { href: REPO_URL, target: '_blank', rel: 'noopener' }, [t('footer.source')]),
+      el('span', { class: 'settings-arrow', 'aria-hidden': 'true' }, ['›']),
+    ],
+  );
+  return [
+    // No keyboard on a phone: CSS hides the row there.
+    buttonRow('settings-keys', t('settings.keys.button'), () => keyHelp.open(), {
+      class: 'keys-field',
+    }),
+    buttonRow('welcome-again', t('welcome.again'), showWelcome),
+    report,
+    buildOwnWindowField(),
+    debug.row,
+    foldRow('settings-legal', t('settings.legal'), [
+      el('p', { class: 'settings-note', 'data-testid': 'privacy-note' }, [t('footer.privacy')]),
+      el('p', { class: 'settings-note', 'data-testid': 'maker-note' }, [t('footer.maker')]),
+      ...areaCredits(),
+      el('a', { class: 'settings-link', href: REPO_URL, target: '_blank', rel: 'noopener' }, [
+        t('footer.source'),
+      ]),
     ]),
-  ]);
+    el('div', { class: 'settings-foot' }, [
+      el('p', { 'data-testid': 'disclaimer' }, [t('footer.disclaimer')]),
+      el('p', { 'data-testid': 'build-version' }, [t(version.key, version.params)]),
+    ]),
+  ];
 }
 
 /**
  * The gear in the chip row and the settings card it opens (PHASE5_SPEC 6.4; M52, PHASE8_SPEC
  * 10.3) on the side and wide layouts; on a phone the gear is hidden (the Settings tab). The card
- * is not modal. `reopen` opens it at the start (the page reloaded for a new language). Returns the
- * card; `panel.ts` puts the settings into its body.
+ * is not modal. It opens on the front page; on another page its head shows that page's title and a
+ * way back. `reopen` opens it at the start (the page reloaded for a new language or boat). Returns
+ * the card; `panel.ts` puts the settings into its body.
  */
 export function createSettingsMenu(
   row: HTMLElement,
   layout: LayoutShell,
   reopen: boolean,
+  content: SettingsContent,
 ): ChipCard {
   const gear = el(
     'button',
@@ -169,7 +226,17 @@ export function createSettingsMenu(
   );
   gear.append(gearIcon());
   row.append(gear);
-  const card = createChipCard(gear, t('settings.title'), 'settings-card', 'settings-title');
+  const card = createChipCard(gear, t('settings.title'), 'settings-card', 'settings-title', () =>
+    content.showPage(null),
+  );
+  content.onPage((title) =>
+    card.setHead(
+      title ?? t('settings.title'),
+      title === null
+        ? undefined
+        : { label: t('settings.back'), onPress: () => content.showPage(null) },
+    ),
+  );
 
   // A layout change closes the card.
   let kind = `${layout.viewport().mode}${layout.viewport().console}`;
@@ -187,20 +254,15 @@ export function createSettingsMenu(
  * dialog with all of them, so the Settings stay short however many languages there are. Choosing
  * one reloads the page on the same link with `lang` changed; every text is built once with t().
  */
-function buildLanguageField(store: Store): HTMLElement {
-  const open = el(
-    'button',
-    {
-      type: 'button',
-      class: 'language-open',
-      'aria-haspopup': 'dialog',
-      'data-testid': 'language-open',
-    },
-    [],
-  );
+function buildLanguageRow(store: Store): HTMLElement {
+  const value = el('span', { class: 'settings-value', 'data-testid': 'language-now' });
+  const open = frontRow('language', 'language-open', t('view.language.label'), () => show(), {
+    value,
+  });
+  open.setAttribute('aria-haspopup', 'dialog');
   const showCurrent = () => {
     const name = languageName(store.getState().settings.language);
-    open.textContent = name;
+    value.textContent = name;
     // A screen reader hears the setting's name too; the visible text is part of the name.
     open.setAttribute('aria-label', `${t('view.language.label')}: ${name}`);
   };
@@ -302,256 +364,80 @@ function buildLanguageField(store: Store): HTMLElement {
     document.addEventListener('keydown', onKey, true);
     focusTarget?.focus();
   }
-  open.addEventListener('click', show);
 
-  return el('div', { class: 'field', 'data-testid': 'language-setting' }, [
-    el('p', { class: 'field-title' }, [t('view.language.label')]),
-    open,
-  ]);
+  return open;
 }
 
-/** Keyboard (M101): a button that opens the key list. Hidden on a phone layout by CSS. */
-function buildKeysField(keyHelp: KeyHelp): HTMLElement {
-  const open = el(
-    'button',
-    { type: 'button', class: 'exercise-button', 'data-testid': 'settings-keys' },
-    [t('settings.keys.button')],
+/** What you see: the picture's quality, the names and helps in it, and what stands over it. */
+function buildSeePage(store: Store): HTMLElement[] {
+  const ropes = () => store.getState().settings.ropesMode;
+  const detail = choiceRow(
+    'detail',
+    t('view.detail.label'),
+    DETAIL_LEVELS.map((level) => ({
+      value: level,
+      text: t(`view.detail.${level}` as StringKey),
+    })),
+    (level) => store.dispatch({ type: 'setDetail', detail: level }),
+    t('view.detail.hint'),
   );
-  open.addEventListener('click', () => keyHelp.open());
-  return el('div', { class: 'field keys-field', 'data-testid': 'settings-keys-field' }, [
-    el('p', { class: 'field-title' }, [t('settings.keys.label')]),
-    el('p', { class: 'hint' }, [t('settings.keys.hint')]),
-    open,
-  ]);
-}
-
-function buildSettingsBody(store: Store, keyHelp: KeyHelp): HTMLElement[] {
-  const languageGroup = buildLanguageField(store);
-
-  const stepGroup = el('fieldset', { class: 'field segmented' }, [
-    el('legend', {}, [t('view.step.label')]),
-    el('p', { class: 'hint' }, [t('view.step.hint')]),
-  ]);
-  const stepOptions = el('div', { class: 'segments' });
-  const stepInputs = STEP_SIZES.map((step) => {
-    const input = el('input', { type: 'radio', name: 'step', value: String(step) });
-    input.addEventListener('change', () => {
-      if (input.checked) store.dispatch({ type: 'setStep', step });
-    });
-    stepOptions.append(
-      el('label', { class: 'segment' }, [
-        input,
-        el('span', {}, [t('view.step.option', { value: step })]),
-      ]),
-    );
-    return { step, input };
-  });
-  stepGroup.append(stepOptions);
-
-  const detailGroup = el('fieldset', { class: 'field segmented' }, [
-    el('legend', {}, [t('view.detail.label')]),
-    el('p', { class: 'hint' }, [t('view.detail.hint')]),
-  ]);
-  const detailOptions = el('div', { class: 'segments' });
-  const detailInputs = DETAIL_LEVELS.map((detail) => {
-    const input = el('input', { type: 'radio', name: 'detail', value: detail });
-    input.addEventListener('change', () => {
-      if (input.checked) store.dispatch({ type: 'setDetail', detail });
-    });
-    detailOptions.append(
-      el('label', { class: 'segment' }, [
-        input,
-        el('span', {}, [t(`view.detail.${detail}` as StringKey)]),
-      ]),
-    );
-    return { detail, input };
-  });
-  detailGroup.append(detailOptions);
-
-  const debugInput = el('input', { type: 'checkbox', id: 'debug-toggle' });
-  debugInput.addEventListener('change', () =>
-    store.dispatch({ type: 'setDebug', debug: debugInput.checked }),
+  const labels = switchRow('labels-toggle', t('view.labels.label'), (on) =>
+    store.dispatch({ type: 'setLabels', labels: on }),
   );
-  const debugField = el('div', { class: 'field' }, [
-    el('label', { class: 'toggle', for: 'debug-toggle' }, [
-      debugInput,
-      el('span', {}, [t('view.debug.label')]),
-    ]),
-    el('p', { class: 'hint' }, [t('view.debug.hint')]),
-  ]);
-
-  const labelsInput = el('input', { type: 'checkbox', id: 'labels-toggle' });
-  labelsInput.addEventListener('change', () =>
-    store.dispatch({ type: 'setLabels', labels: labelsInput.checked }),
+  // Two helps of the console, each with one choice for Easy and one for Realistic (M138, M140).
+  const rose = switchRow(
+    'rose-toggle',
+    t('rose.setting'),
+    (on) => setTeaching('rose', ropes(), on),
+    { class: 'console-only' },
   );
-  const labelsField = el('div', { class: 'field' }, [
-    el('label', { class: 'toggle', for: 'labels-toggle' }, [
-      labelsInput,
-      el('span', {}, [t('view.labels.label')]),
-    ]),
-    el('p', { class: 'hint' }, [t('view.labels.hint')]),
-  ]);
-
-  // M138: the green stretch on the sheets, one switch for the ropes in use (console only, CSS).
-  const zonesInput = el('input', { type: 'checkbox', id: 'zones-toggle' });
-  zonesInput.addEventListener('change', () =>
-    setTeaching('zones', store.getState().settings.ropesMode, zonesInput.checked),
+  const zones = switchRow(
+    'zones-toggle',
+    t('zones.setting'),
+    (on) => setTeaching('zones', ropes(), on),
+    { class: 'console-only', hint: t('zones.settingHint') },
   );
-  const zonesField = el('div', { class: 'field console-only' }, [
-    el('label', { class: 'toggle', for: 'zones-toggle' }, [
-      zonesInput,
-      el('span', {}, [t('zones.setting')]),
-    ]),
-    el('p', { class: 'hint' }, [t('zones.settingHint')]),
-  ]);
-
-  // M140: the ring of courses on the water, the same way.
-  const roseInput = el('input', { type: 'checkbox', id: 'rose-toggle' });
-  roseInput.addEventListener('change', () =>
-    setTeaching('rose', store.getState().settings.ropesMode, roseInput.checked),
+  const miniMap = switchRow(
+    'mini-map-toggle',
+    t('settings.miniMap.label'),
+    (on) => store.dispatch({ type: 'setMiniMap', miniMap: on }),
+    { testId: 'mini-map-switch' },
   );
-  const roseField = el('div', { class: 'field console-only' }, [
-    el('label', { class: 'toggle', for: 'rose-toggle' }, [
-      roseInput,
-      el('span', {}, [t('rose.setting')]),
-    ]),
-    el('p', { class: 'hint' }, [t('rose.settingHint')]),
-  ]);
-
-  // M143: the close-up window, the same way; an exercise opens it in Realistic too.
-  const closeUpInput = el('input', { type: 'checkbox', id: 'close-up-toggle' });
-  closeUpInput.addEventListener('change', () =>
-    setTeaching('closeUp', store.getState().settings.ropesMode, closeUpInput.checked),
+  const clock = switchRow(
+    'clock-toggle',
+    t('view.clock.label'),
+    (on) => store.dispatch({ type: 'setClockShown', shown: on }),
+    { testId: 'clock-switch' },
   );
-  const closeUpField = el('div', { class: 'field console-only' }, [
-    el('label', { class: 'toggle', for: 'close-up-toggle' }, [
-      closeUpInput,
-      el('span', {}, [t('closeUp.setting')]),
-    ]),
-    el('p', { class: 'hint' }, [t('closeUp.settingHint')]),
-  ]);
-
-  const timeBarInput = el('input', { type: 'checkbox', id: 'time-bar-toggle' });
-  timeBarInput.addEventListener('change', () =>
-    store.dispatch({ type: 'setTimeBar', timeBar: timeBarInput.checked }),
+  const timeBar = switchRow('time-bar-toggle', t('view.timeBar.label'), (on) =>
+    store.dispatch({ type: 'setTimeBar', timeBar: on }),
   );
-  const timeBarField = el('div', { class: 'field' }, [
-    el('label', { class: 'toggle', for: 'time-bar-toggle' }, [
-      timeBarInput,
-      el('span', {}, [t('view.timeBar.label')]),
-    ]),
-    el('p', { class: 'hint' }, [t('view.timeBar.hint')]),
-  ]);
-
-  const clockInput = el('input', {
-    type: 'checkbox',
-    id: 'clock-toggle',
-    'data-testid': 'clock-switch',
-  });
-  clockInput.addEventListener('change', () =>
-    store.dispatch({ type: 'setClockShown', shown: clockInput.checked }),
-  );
-  const clockField = el('div', { class: 'field' }, [
-    el('label', { class: 'toggle', for: 'clock-toggle' }, [
-      clockInput,
-      el('span', {}, [t('view.clock.label')]),
-    ]),
-    el('p', { class: 'hint' }, [t('view.clock.hint')]),
-  ]);
-
-  const miniMapInput = el('input', {
-    type: 'checkbox',
-    id: 'mini-map-toggle',
-    'data-testid': 'mini-map-switch',
-  });
-  miniMapInput.addEventListener('change', () =>
-    store.dispatch({ type: 'setMiniMap', miniMap: miniMapInput.checked }),
-  );
-  const miniMapField = el('div', { class: 'field' }, [
-    el('label', { class: 'toggle', for: 'mini-map-toggle' }, [
-      miniMapInput,
-      el('span', {}, [t('settings.miniMap.label')]),
-    ]),
-    el('p', { class: 'hint' }, [t('settings.miniMap.hint')]),
-  ]);
-
-  // M105: the optional gennaker, stowed or rigged (the Sails section lists the steps).
-  const gennakerStowed = el(
-    'button',
-    { type: 'button', class: 'segment', 'data-testid': 'gennaker-stowed' },
-    [t('settings.gennaker.stowed')],
-  );
-  const gennakerRigged = el(
-    'button',
-    { type: 'button', class: 'segment', 'data-testid': 'gennaker-rigged' },
-    [t('settings.gennaker.rigged')],
-  );
-  gennakerStowed.addEventListener('click', () =>
-    store.dispatch({ type: 'gennaker', command: 'stow' }),
-  );
-  gennakerRigged.addEventListener('click', () =>
-    store.dispatch({ type: 'gennaker', command: 'rig' }),
-  );
-  const gennakerField = el(
-    'fieldset',
-    { class: 'field segmented', 'data-testid': 'gennaker-setting' },
-    [
-      el('legend', {}, [t('settings.gennaker.label')]),
-      el('p', { class: 'hint' }, [t('settings.gennaker.hint')]),
-      el('div', { class: 'segments' }, [gennakerStowed, gennakerRigged]),
-    ],
-  );
-  const syncGennaker = (state = store.getState(), previous?: typeof state) => {
-    if (previous && state.gennaker.stage === previous.gennaker.stage) return;
-    const rigged = state.gennaker.stage > 0;
-    gennakerStowed.setAttribute('aria-pressed', String(!rigged));
-    gennakerRigged.setAttribute('aria-pressed', String(rigged));
-  };
-  store.subscribe(syncGennaker);
-  syncGennaker();
 
   const sync = (state = store.getState(), previous?: typeof state) => {
-    if (
-      previous &&
-      state.settings === previous.settings &&
-      (state.exercise === null) === (previous.exercise === null)
-    )
-      return;
+    if (previous && state.settings === previous.settings) return;
     const { settings } = state;
-    for (const { step, input } of stepInputs) input.checked = step === settings.step;
-    for (const { detail, input } of detailInputs) input.checked = detail === settings.detail;
-    debugInput.checked = settings.debug;
-    labelsInput.checked = settings.labels;
-    timeBarInput.checked = settings.timeBar;
-    clockInput.checked = settings.clock;
-    miniMapInput.checked = settings.miniMap;
-    zonesInput.checked = teachingOn('zones', settings.ropesMode);
-    roseInput.checked = teachingOn('rose', settings.ropesMode);
-    closeUpInput.checked = closeUpWanted(state);
+    detail.sync(settings.detail);
+    labels.input.checked = settings.labels;
+    timeBar.input.checked = settings.timeBar;
+    clock.input.checked = settings.clock;
+    miniMap.input.checked = settings.miniMap;
+    zones.input.checked = teachingOn('zones', settings.ropesMode);
+    rose.input.checked = teachingOn('rose', settings.ropesMode);
   };
   store.subscribe(sync);
   onTeachingChange(() => sync());
   sync();
 
   return [
-    languageGroup,
-    buildKeysField(keyHelp),
-    buildSoundField(),
-    buildOwnWindowField(),
-    buildBoatField(store),
-    ...(hasFeature('gennaker') ? [gennakerField] : []),
-    labelsField,
-    zonesField,
-    roseField,
-    closeUpField,
-    timeBarField,
-    clockField,
-    miniMapField,
-    stepGroup,
-    detailGroup,
-    buildSetupFile(store),
-    ...buildShareAndReset(store),
-    debugField,
+    detail.row,
+    groupTitle(t('settings.group.boat')),
+    labels.row,
+    rose.row,
+    zones.row,
+    groupTitle(t('settings.group.screen')),
+    miniMap.row,
+    clock.row,
+    timeBar.row,
   ];
 }
 
@@ -597,7 +483,7 @@ const BOAT_PROBLEMS_SHOWN = 5;
 
 /** Starts the app fresh on another boat: nothing of the old boat's state carries over, only the language (PHASE8_SPEC 16.5). */
 function startOnBoat(store: Store, id: string): void {
-  openAfterReload('settings');
+  openAfterReload('settings/boat');
   const { language } = store.getState().settings;
   const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${encodeURIComponent(id)}`;
   const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
@@ -610,20 +496,20 @@ function areaCredits(): HTMLElement[] {
   const real = area.real;
   if (!real) return [];
   return [
-    el('p', { class: 'about-note', 'data-testid': 'area-credits' }, [
+    el('p', { class: 'settings-note', 'data-testid': 'area-credits' }, [
       `${t('area.credits', { credits: real.credits.join('; ') })} ${t('area.notForNavigation')}`,
     ]),
   ];
 }
 
 /**
- * M57, M58 (PHASE8_SPEC 15.4, 16.5): Boat. The boat chooser (the Hanse 508 and the boats imported
- * on this device), the boat's name, a button that downloads its profile (every number of the boat
- * in one file), "Import a boat profile", "Remove this boat" for an imported boat in use, and a
- * link to the guide for making a similar boat. The file input has one permanent `change`
- * listener; the Import button only opens the file chooser.
+ * Boat and controls: the boat chooser (the built-in boats and the boats imported on this device)
+ * and the step of one tap. Folded below: the boat files (M57, M58; PHASE8_SPEC 15.4, 16.5), with
+ * the download of this boat's profile, the import, "Remove this boat" for an imported boat in use,
+ * and the guide. The file input has one permanent `change` listener; the Import button only opens
+ * the file chooser.
  */
-function buildBoatField(store: Store): HTMLElement {
+function buildBoatPage(store: Store): HTMLElement[] {
   const select = el('select', {
     class: 'boat-select',
     'aria-label': t('boat.label'),
@@ -717,27 +603,20 @@ function buildBoatField(store: Store): HTMLElement {
       fillSelect();
       // A boat edited and imported again while in use: start again on it, so its numbers are used.
       if (check.profile.id === boatId) {
-        openAfterReload('settings');
+        openAfterReload('settings/boat');
         window.location.reload();
       }
     })();
   });
 
-  const field = el('div', { class: 'field', 'data-testid': 'boat-field' }, [
-    el('p', { class: 'field-title' }, [t('boat.label')]),
-    select,
-    el('p', { class: 'boat-name', 'data-testid': 'boat-name' }, [
-      builtInBoat(boatId) ? builtInName(boatId) : boatName,
-    ]),
-    el('div', { class: 'actions' }, [
-      // A built-in boat other than the Hanse 508 has no downloadable profile (M113).
-      ...(boatId === 'dinghy' ? [] : [download]),
-      importButton,
-    ]),
+  const files: HTMLElement[] = [
+    // A built-in boat other than the Hanse 508 has no profile to download (M113).
+    ...(boatId === 'dinghy' ? [] : [el('p', { class: 'settings-note' }, [t('boat.hint')])]),
+    el('div', { class: 'actions' }, [...(boatId === 'dinghy' ? [] : [download]), importButton]),
     input,
     status,
     problems,
-  ]);
+  ];
   if (!builtInBoat(boatId)) {
     const remove = el(
       'button',
@@ -757,15 +636,13 @@ function buildBoatField(store: Store): HTMLElement {
         startOnBoat(store, HANSE_508.meta.id);
       },
     );
-    field.append(el('div', { class: 'actions' }, [remove]));
+    files.push(el('div', { class: 'actions' }, [remove]));
   }
-  field.append(
-    // The profile hint goes with the download: the dinghy has no profile to download (M113).
-    ...(boatId === 'dinghy' ? [] : [el('p', { class: 'hint' }, [t('boat.hint')])]),
+  files.push(
     el(
       'a',
       {
-        class: 'boat-guide',
+        class: 'settings-link',
         href: BOAT_GUIDE_URL,
         target: '_blank',
         rel: 'noopener',
@@ -774,7 +651,22 @@ function buildBoatField(store: Store): HTMLElement {
       [t('boat.guide')],
     ),
   );
-  return field;
+
+  const step = choiceRow(
+    'step',
+    t('view.step.label'),
+    STEP_SIZES.map((size) => ({ value: size, text: t('view.step.option', { value: size }) })),
+    (size) => store.dispatch({ type: 'setStep', step: size }),
+  );
+  const sync = (state = store.getState()) => step.sync(state.settings.step);
+  store.subscribe(sync);
+  sync();
+
+  return [
+    plainRow(t('boat.label'), [select]),
+    step.row,
+    foldRow('boat-files', t('boat.files'), files),
+  ];
 }
 
 /**
@@ -783,23 +675,14 @@ function buildBoatField(store: Store): HTMLElement {
  * file's link (a full load, no history entry: the device settings are read at the start). The
  * file input has one permanent `change` listener; the Load button only opens the file chooser.
  */
-function buildSetupFile(store: Store): HTMLElement {
+function buildSetupFile(store: Store): HTMLElement[] {
   const status = el('p', {
     class: 'hint',
     role: 'status',
     'aria-live': 'polite',
     'data-testid': 'setup-status',
   });
-  const save = el(
-    'button',
-    { type: 'button', class: 'action-button', 'data-testid': 'setup-save' },
-    [t('setup.save')],
-  );
-  const load = el(
-    'button',
-    { type: 'button', class: 'action-button', 'data-testid': 'setup-load' },
-    [t('setup.load')],
-  );
+  const load = buttonRow('setup-load', t('setup.load'), () => input.click());
   const input = el('input', {
     type: 'file',
     accept: '.json,application/json',
@@ -809,7 +692,7 @@ function buildSetupFile(store: Store): HTMLElement {
     'data-testid': 'setup-file',
   });
 
-  save.addEventListener('click', () => {
+  const saveFile = () => {
     const now = new Date();
     const name = setupFileName(now);
     // The address bar can lag the store by 300 ms, so the link is built from the store.
@@ -817,8 +700,7 @@ function buildSetupFile(store: Store): HTMLElement {
     const profile = builtInBoat(boatId) ? undefined : storedBoats().find((p) => p.id === boatId);
     downloadJson(name, makeSetupFile(link, readDeviceSettings(), now.toISOString(), profile));
     status.textContent = t('setup.saved', { name });
-  });
-  load.addEventListener('click', () => input.click());
+  };
   input.addEventListener('change', () => {
     void (async () => {
       const text = await pickJsonFile(input);
@@ -846,13 +728,8 @@ function buildSetupFile(store: Store): HTMLElement {
     })();
   });
 
-  return el('div', { class: 'field', 'data-testid': 'setup-field' }, [
-    el('p', { class: 'field-title' }, [t('setup.label')]),
-    el('div', { class: 'actions' }, [save, load]),
-    input,
-    el('p', { class: 'hint' }, [t('setup.hint')]),
-    status,
-  ]);
+  const save = buttonRow('setup-save', t('setup.save'), saveFile, { hint: t('setup.hint') });
+  return [save, load, input, status];
 }
 
 /**
@@ -860,7 +737,7 @@ function buildSetupFile(store: Store): HTMLElement {
  * copying, the link is shown selected so it can be copied by hand. Reset asks for a second tap,
  * so a stray tap does not lose the settings.
  */
-function buildShareAndReset(store: Store): HTMLElement[] {
+function buildSharePage(store: Store): HTMLElement[] {
   const status = el('p', { class: 'hint action-status', 'aria-live': 'polite' });
   const linkField = el('input', {
     type: 'text',
@@ -870,12 +747,7 @@ function buildShareAndReset(store: Store): HTMLElement[] {
     'data-testid': 'share-link',
     hidden: '',
   });
-  const share = el(
-    'button',
-    { type: 'button', class: 'action-button', 'data-testid': 'share-button' },
-    [t('view.share.button')],
-  );
-  share.addEventListener('click', () => {
+  const share = () => {
     const link = shareLink(store.getState());
     linkField.value = link;
     const manual = () => {
@@ -892,7 +764,7 @@ function buildShareAndReset(store: Store): HTMLElement[] {
       linkField.hidden = true;
       status.textContent = t('view.share.copied');
     }, manual);
-  });
+  };
 
   const reset = el(
     'button',
@@ -910,11 +782,10 @@ function buildShareAndReset(store: Store): HTMLElement[] {
   );
 
   return [
-    el('div', { class: 'field' }, [
-      el('div', { class: 'actions' }, [share, reset]),
-      el('p', { class: 'hint' }, [t('view.share.hint')]),
-      linkField,
-      status,
-    ]),
+    buttonRow('share-button', t('view.share.button'), share, { hint: t('view.share.hint') }),
+    linkField,
+    ...buildSetupFile(store),
+    plainRow(t('view.reset.label'), [reset], t('view.reset.hint')),
+    status,
   ];
 }

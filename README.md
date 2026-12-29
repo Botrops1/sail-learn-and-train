@@ -10,7 +10,7 @@ A free web app that shows a complete beginner what every rope, sheet and sail of
 
 **Who it is for:** someone who has never sailed (or is about to crew on a yacht) and wants to understand the boat before stepping on it. **How it works:** you set a wind, work the ropes, and see at once what the boat and the sails do. Clarity over realism: it teaches how things behave, it is not a simulator for racing.
 
-On your first visit a short **welcome card** offers to take your first sail (five minutes, and you do it yourself), or to look around the boat. Settings → About shows it again. On a computer the app can have its own window (Settings → Own window), and after the first visit it also opens without internet.
+On your first visit a short **welcome card** offers to take your first sail (five minutes, and you do it yourself), or to look around the boat. Settings → Help and about shows it again. On a computer the app can have its own window (Settings → Help and about), and after the first visit it also opens without internet.
 
 | On a phone: an exercise | On a computer: sailing | Harbour: entering a berth |
 |---|---|---|
@@ -48,7 +48,7 @@ On your first visit a short **welcome card** offers to take your first sail (fiv
 - The boat runs aground near the shore and on charted rocks, the anchor holds by the real depth, and the real buoys, beacons and lights stand on the water and flash at night. Tap one to learn what it means.
 
 **A second boat: the training dinghy**
-- A small one-person boat with one sail, a tiller and a centreboard (Settings → Boat). Your weight matters: sit out to keep her flat, or she capsizes, and a card shows how to right her.
+- A small one-person boat with one sail, a tiller and a centreboard (Settings → Boat and controls). Your weight matters: sit out to keep her flat, or she capsizes, and a card shows how to right her.
 
 **Harbour and anchor**
 - **Sail freely at the marina or in the bay**: engine lever (one lever, astern to ahead), bow and stern **thrusters**, fenders, mooring lines and the windlass (the anchor winch). Under **Location**, move the boat to open water, a made-up Mediterranean **marina** (tight, medium or spacious berths, busy or empty) or a **bay** with a depth map, rocks, shore rings and mooring buoys.
@@ -70,7 +70,7 @@ On your first visit a short **welcome card** offers to take your first sail (fiv
 
 **Languages, sharing and your own setup**
 - The whole app in **English, German, Norwegian or Russian** (Settings → Language). More languages can be added as data: [`docs/LANGUAGES.md`](docs/LANGUAGES.md).
-- **The link is the state.** The address holds the wind, the boat, the ropes, the place, the time and the exercise step. **Share** (Settings → Share) copies a link that reproduces exactly what you see: send it with a question or a bug report, and the other person sees the same thing. Your whole **setup can be saved to a file** and loaded again.
+- **The link is the state.** The address holds the wind, the boat, the ropes, the place, the time and the exercise step. **Share** (Settings → Save and share) copies a link that reproduces exactly what you see: send it with a question or a bug report, and the other person sees the same thing. Your whole **setup can be saved to a file** and loaded again.
 - **Boat profiles**: download the boat's numbers as a file, edit them for a similar yacht and import it. See [`docs/BOAT_PROFILE.md`](docs/BOAT_PROFILE.md).
 
 **The screen.** On a phone the controls sit in a **sheet** pulled up from the bottom (with tabs for mode, controls, conditions, Learn and settings). On a computer, a tablet held sideways or an unfolded Fold the boat fills the window: a **console** along the bottom holds the lines, the wheel and autopilot, the engine and the harbour gear, and a short menu opens Exercises, Learn, Sails, Location and Status beside the boat. The **mode** is two choices: what you are doing (**Learn**, **Sail freely**, **Exercise**) and the controls (**Easy**, **Realistic**). A mode never changes the boat.
@@ -87,7 +87,7 @@ Open limits: the frame rate on phones is still to be checked on real devices; a 
 
 The project is looking for people. You do not need to write code for most of it:
 
-- **Find mistakes:** a rope that does the wrong thing, a wrong name or number. Settings → Share gives a link to exactly what you see.
+- **Find mistakes:** a rope that does the wrong thing, a wrong name or number. Settings → Save and share gives a link to exactly what you see.
 - **Suggest an exercise:** what the learner sees, what is happening, the right action and the typical mistake.
 - **Translate:** a language is one folder of text files.
 - **Add a boat or a sailing area:** a similar yacht is a file of numbers; a different rig or a new harbour also needs code.

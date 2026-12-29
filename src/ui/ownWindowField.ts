@@ -20,22 +20,29 @@ export function buildOwnWindowField(): HTMLElement {
     [t('ownWindow.button')],
   );
   button.addEventListener('click', () => void install());
-  const how = el('p', { class: 'hint', 'data-testid': 'own-window-how' });
-  const offline = el('p', { class: 'hint', 'data-testid': 'offline-state', role: 'status' });
-  const field = el('div', { class: 'field keys-field console-only' }, [
-    el('p', { class: 'field-title' }, [t('ownWindow.title')]),
-    how,
+  const how = el('p', { class: 'settings-hint', 'data-testid': 'own-window-how' });
+  const offline = el('p', {
+    class: 'settings-hint',
+    'data-testid': 'offline-state',
+    role: 'status',
+  });
+  const field = el('div', { class: 'settings-row console-only' }, [
+    el('div', { class: 'settings-text' }, [
+      el('span', { class: 'settings-name' }, [t('ownWindow.title')]),
+      how,
+      offline,
+    ]),
     button,
-    offline,
   ]);
   const sync = () => {
     button.hidden = !canInstall();
     // The browser's menu is described for a computer; a tablet's browser has other words.
     const computer = window.matchMedia('(hover: hover)').matches;
-    how.hidden = hasOwnWindow() || (!canInstall() && !computer);
     how.textContent = t(canInstall() ? 'ownWindow.hint' : 'ownWindow.menu');
     const state = offlineState();
     offline.hidden = state === 'none';
+    // Beside the button there is room for one line: that the app is saved says more.
+    how.hidden = hasOwnWindow() || (canInstall() ? !offline.hidden : !computer);
     field.hidden = button.hidden && how.hidden && offline.hidden;
     offline.textContent = t(state === 'ready' ? 'offline.ready' : 'offline.saving');
   };

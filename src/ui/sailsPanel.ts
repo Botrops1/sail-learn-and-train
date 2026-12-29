@@ -44,8 +44,8 @@ function exerciseShowsGennaker(state: AppState): boolean {
 }
 
 /**
- * M105: the gennaker's four rigging steps, shown from the first step on (Settings → Gennaker →
- * Rigged is the way in from stowed). Each step is ticked when done, the next one is marked, and
+ * M105: the gennaker, stowed or rigged, and its four rigging steps from the first step on
+ * (M167: the choice moved here from the settings). Each step is ticked when done, the next one is marked, and
  * two buttons go a step on or undo one (from stage 4 only while the sock is down). At stage 4
  * (M106) the block also holds the trim line, the sock and sheet rows and the Gybe button.
  */
@@ -103,15 +103,40 @@ function buildGennakerBlock(store: Store): HTMLElement {
       el('div', { class: 'segments' }, [gybe]),
     ],
   );
-  const root = el('div', { class: 'gennaker-block', 'data-testid': 'gennaker-block', hidden: '' }, [
-    el('h4', { class: 'gennaker-title' }, [t('gennaker.title')]),
+  const choice = (command: 'stow' | 'rig', testId: string, text: string) => {
+    const button = el('button', { type: 'button', class: 'segment', 'data-testid': testId }, [
+      text,
+    ]);
+    button.addEventListener('click', () => store.dispatch({ type: 'gennaker', command }));
+    return button;
+  };
+  const stowed = choice('stow', 'gennaker-stowed', t('settings.gennaker.stowed'));
+  const rigged = choice('rig', 'gennaker-rigged', t('settings.gennaker.rigged'));
+  const choices = el('div', { class: 'segments segmented', 'data-testid': 'gennaker-setting' }, [
+    stowed,
+    rigged,
+  ]);
+  const hint = el('p', { class: 'hint' }, [t('settings.gennaker.hint')]);
+  const steps = el('div', { class: 'gennaker-rigging', hidden: '' }, [
     list,
     el('div', { class: 'segments' }, [back, next]),
+  ]);
+  const root = el('div', { class: 'gennaker-block', 'data-testid': 'gennaker-block' }, [
+    el('h4', { class: 'gennaker-title' }, [t('gennaker.title')]),
+    choices,
+    hint,
+    steps,
     sailing,
   ]);
   const refresh = (state: AppState) => {
     const { stage } = state.gennaker;
-    root.hidden = stage < 1 && !exerciseShowsGennaker(state);
+    // An exercise that asks for the steps leaves out the way round them.
+    const asked = exerciseShowsGennaker(state);
+    choices.hidden = asked;
+    steps.hidden = stage < 1 && !asked;
+    hint.hidden = !steps.hidden;
+    stowed.setAttribute('aria-pressed', String(stage < 1));
+    rigged.setAttribute('aria-pressed', String(stage > 0));
     items.forEach(({ item, tick }, index) => {
       const done = stage >= index + 1;
       item.dataset.done = String(done);

@@ -85,10 +85,10 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
   let setupFile;
   {
     const { context, page } = await openPage(phone, 'm58 chain', '?v=1&debug=1');
-    await openSettings(page);
+    await openSettings(page, 'boat');
 
     // 1. Import.
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     const status = await importFile(page, testProfile());
     check(
       'import: the status',
@@ -125,8 +125,8 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       link.startsWith('?v=1&boat=test-light'),
       link,
     );
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     const name = await page.getByTestId('boat-name').innerText();
     check('choose: Settings → Boat reads Test light', name === 'Test light', name);
     const selected = await page.getByTestId('boat-select').inputValue();
@@ -178,7 +178,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     await shot(page, 'live-phone-learn-note');
 
     // 6. Save the setup with the boat in use.
-    await openSettings(page);
+    await openSettings(page, 'share');
     const saveButton = page.getByTestId('setup-save');
     await saveButton.scrollIntoViewIfNeeded();
     const [download] = await Promise.all([page.waitForEvent('download'), saveButton.click()]);
@@ -191,7 +191,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     );
 
     // 7. Remove: two taps, then the page is on the Hanse 508 again.
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
     const remove = page.getByTestId('boat-remove');
     check('remove: the button shows for an imported boat', await remove.isVisible(), 'boat-remove');
     await remove.click();
@@ -202,8 +202,8 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     );
     await Promise.all([page.waitForURL((url) => !url.search.includes('boat=')), remove.click()]);
     await canvasReady(page);
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     const left = await options(page);
     check(
       'remove: Test light is gone from the select',
@@ -251,8 +251,8 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     ['desktop', desktop],
   ]) {
     const { context, page } = await openPage(size, `m58 bad ${view}`, '?v=1');
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     const status = await importFile(page, testProfile({ loa: 40 }));
     check(`bad ${view}: the status counts the problems`, /1 problems/.test(status), status);
     const lines = await page.getByTestId('boat-problems').locator('li').allInnerTexts();
@@ -294,8 +294,8 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
   // 6. (second half) The setup file opens on the boat in a fresh context.
   {
     const { context, page } = await openPage(phone, 'm58 setup load', '?v=1');
-    await openSettings(page);
-    await page.getByTestId('setup-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'share');
+    await page.getByTestId('setup-load').scrollIntoViewIfNeeded();
     await Promise.all([
       page.waitForURL(/boat=test-light/),
       page.getByTestId('setup-file').setInputFiles({
@@ -305,8 +305,8 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       }),
     ]);
     await canvasReady(page);
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     const name = await page.getByTestId('boat-name').innerText();
     check('setup: the page opens on Test light', name === 'Test light', name);
     const list = await options(page);
@@ -317,7 +317,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
   // A boat with no thrusters: the Thrusters block, the quick row group, the Helm block and the tunnels are gone.
   {
     const { context, page } = await openPage(phone, 'm58 no thrusters', '?v=1&debug=1');
-    await openSettings(page);
+    await openSettings(page, 'boat');
     const status = await importFile(
       page,
       testProfile({ id: 'test-none', name: 'No thrusters', thrusters: [] }),

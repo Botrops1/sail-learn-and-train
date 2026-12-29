@@ -81,7 +81,7 @@ export async function liveM101Checks({ openPage, problems }) {
     check('a tap beside the card closes it', !(await help.isVisible()), 'hidden');
 
     // 6. Settings row.
-    await openSettings(page);
+    await openSettings(page, 'help');
     await page.getByTestId('settings-keys').click();
     await help.waitFor({ state: 'visible' });
     check('Settings → Show the keys opens the list', await help.isVisible(), 'visible');
@@ -134,8 +134,8 @@ export async function liveM101Checks({ openPage, problems }) {
   // ---- Phone ----
   {
     const { context, page } = await open(PHONE, 'phone', 'sea=flat');
-    await openSettings(page);
-    const shown = await page.getByTestId('settings-keys-field').isVisible();
+    await openSettings(page, 'help');
+    const shown = await page.getByTestId('settings-keys').isVisible();
     check('the phone has no Keyboard row in Settings', !shown, shown ? 'visible' : 'hidden');
     await context.close();
   }

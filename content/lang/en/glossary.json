@@ -563,7 +563,7 @@
       ],
       "short": "A large, light sail for wind from the side or behind; an option on this boat.",
       "what": "A gennaker is a big, light, curved sail flown from the bow and the top of the mast when the wind comes from behind the side. It is set and taken down for each use.",
-      "onThisBoat": "An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). Settings → Gennaker rigs it.",
+      "onThisBoat": "An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). The Sails section rigs it.",
       "textStatus": "draft"
     },
     "rope_gennaker_tack_line": {
@@ -2006,7 +2006,7 @@
       "alternatives": [],
       "short": "A window in the deck that opens for light and air below.",
       "what": "A hatch is a strong window in a frame, hinged so it can be opened. Closed and locked it keeps the water out; at sea it stays shut, because a wave over the deck pours in through an open hatch.",
-      "onThisBoat": "Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Detail Low they are not drawn.",
+      "onThisBoat": "Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn.",
       "showMe": "From above: two hatches on the coachroof and one on the foredeck, each a pale frame round a dark lid.",
       "textStatus": "draft"
     },
@@ -2019,7 +2019,7 @@
       ],
       "short": "A long fixed window in the side of the hull.",
       "what": "Hull windows give light and a view from the cabin. They do not open, and they are made strong enough for the waves that hit the side.",
-      "onThisBoat": "Three windows on each side in the app. Their sizes and places are a guess. At Detail Low they are not drawn.",
+      "onThisBoat": "Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn.",
       "showMe": "From the side: three long dark windows below the deck edge.",
       "textStatus": "draft"
     },
@@ -2419,7 +2419,7 @@
       "alternatives": [],
       "short": "The gennaker, the spinnaker and the code 0 compared.",
       "what": "A gennaker (asymmetric spinnaker) is tacked at the bow and needs no pole: easy for a small crew, best on a broad reach. A symmetric spinnaker flies on a pole to windward: best deep downwind, more lines and more work (guy, sheet, pole lift, downhaul). A code 0 is flat and on a furler: for light wind closer to the wind than a gennaker can go. This boat's option is the gennaker.",
-      "showMe": "The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in Settings.",
+      "showMe": "The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in the Sails section.",
       "textStatus": "draft"
     },
     "part_traveller_track": {

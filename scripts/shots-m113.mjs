@@ -70,7 +70,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
       '?boat=hanse508&wd=60&ws=8&held=1',
     );
     await canvasReady(page);
-    await openSettings(page);
+    await openSettings(page, 'boat');
     const values = await page
       .getByTestId('boat-select')
       .evaluate((select) => [...select.options].map((option) => option.value));
@@ -85,7 +85,13 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     }
     await page.waitForLoadState('networkidle');
     await canvasReady(page);
-    await openSettings(page);
+    const onPage = page.getByTestId('settings-page-boat');
+    const reopened = await onPage
+      .waitFor({ state: 'visible', timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    check('chooser: the settings are open again on the boat page', reopened, String(reopened));
+    await openSettings(page, 'boat');
     const downloadOnDinghy = await page.getByTestId('boat-download').count();
     const remove = await page.getByTestId('boat-remove').count();
     check(

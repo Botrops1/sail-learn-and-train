@@ -62,7 +62,7 @@ Six rows: **Sound** (with its switch), **Language**, **What you see**, **Boat an
 | M167 | Settings in six rows | M166 | required |
 | M168 | Choices remembered | M167 | required |
 
-The sections of M167 and M168 are written in detail before each is built and arrive in their own PRs. M168: this device remembers language, picture quality, step size, names, mini-map, clock and slow motion; what a link says wins for that visit and is not stored.
+The section of M168 is written in detail before it is built and arrives in its own PR. M168: this device remembers language, picture quality, step size, names, mini-map, clock and slow motion; what a link says wins for that visit and is not stored.
 
 ## 5. M166: Dark everywhere
 
@@ -92,3 +92,31 @@ No white card, drawer, sheet or chip is left on a computer, a tablet or a phone,
 1. There is no choice between a light and a dark look.
 2. The maps and the pictures of the water stay light.
 3. "Attention" in the top row, when something is new, is amber on dark instead of a light chip; a danger stays solid red.
+
+## 6. M167: Settings in six rows
+
+**Independent review: required** (settings move, and the way sound groups are stored must not lose anything).
+
+### 6.1 What it does
+
+- The front page and the five pages of section 3, in the settings card on a computer or tablet and in the Settings tab on a phone (`src/ui/settingsPages.ts` holds the rows and the paging). Every page is built once and stays in the page; one is shown.
+- **The way back:** on a computer the card's head shows the page's title and "‹" before it; on a phone the page starts with both. The keyboard focus goes to "‹", and back to the row it came from.
+- The card opens on the front page. After a new language it is open there again; after a new boat it is open on *Boat and controls*.
+- **Sound groups:** one slider each. Far left stores the group's switch as off and keeps its volume; any other place stores it as on with that volume. The stored format (`sail-learn.sound`) is unchanged.
+- **Gennaker:** *Stowed* and *Rigged* stand at the top of its block in the Sails section, which is now always there on a boat that can carry one; the four steps show from the first step on, as before. An exercise step that asks for the steps hides *Stowed* and *Rigged*, so that nobody jumps over them.
+- The close-up window's switch is gone; its button and the V key stay, and so does what the device remembers about it.
+
+### 6.2 Tests
+
+- `tests/soundPrefs.test.ts`: the slider and the stored switch and volume.
+- `scripts/shots-m167.mjs`, in the group of M25: six rows; no page scrolls at 1440 × 900 in English, German and Russian, with the browser's offer of an own window too; the focus; the accessibility check of every page on a computer and a phone; the gennaker in Sails.
+- Older groups that use a setting open its page first (`openSettings(page, '<page>')` in `scripts/ui.mjs`).
+
+### 6.3 Done when
+
+Every setting of section 3 is where the table says and works as before; no saved choice is lost; no page scrolls in a 1440 × 900 window while its fold is closed.
+
+### 6.4 Decided in the M167 PR (recommended; merging accepts it)
+
+1. On a phone too, the gennaker is rigged in the Sails section.
+2. The long explanations under the settings are gone; a short one stays where the name alone does not say enough.

@@ -40,7 +40,7 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
   let saved;
   {
     const { context, page } = await openPage(desktop, 'm56 save', '?wd=90&ws=16&lang=ru&cam=top');
-    await openSettings(page);
+    await openSettings(page, 'share');
     const button = page.getByTestId('setup-save');
     await button.scrollIntoViewIfNeeded();
     const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
@@ -76,7 +76,7 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Load into a fresh page: the page loads again on the file's link, and the device settings.
   if (saved) {
     const { context, page } = await openPage(desktop, 'm56 load', '?');
-    await openSettings(page);
+    await openSettings(page, 'share');
     await page.getByTestId('setup-file').setInputFiles(inJson(saved));
     await page.waitForURL(/wd=90/);
     await canvasReady(page);
@@ -89,7 +89,7 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
   // 4. Bad files are refused with a message; the page does not reload.
   {
     const { context, page } = await openPage(phone, 'm56 bad files', '?');
-    await openSettings(page);
+    await openSettings(page, 'share');
     await page.evaluate(() => {
       window.__m56 = 1;
     });
@@ -149,7 +149,7 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
   // 5. Phone: both buttons are 44 px high and inside the Settings tab; the audit is clean.
   {
     const { context, page } = await openPage(phone, 'm56 phone', '?');
-    await openSettings(page);
+    await openSettings(page, 'share');
     const content = page.getByTestId('settings-content');
     for (const id of ['setup-save', 'setup-load']) {
       const button = content.getByTestId(id);
@@ -169,8 +169,8 @@ export async function liveM56Checks({ openPage, viewports, outDir, prefix, probl
   // 6. Computer: the field in the settings card passes the audit.
   {
     const { context, page } = await openPage(desktop, 'm56 desktop', '?');
-    await openSettings(page);
-    await page.getByTestId('setup-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'share');
+    await page.getByTestId('setup-load').scrollIntoViewIfNeeded();
     problems.push(...(await auditPage(page, 'm56 desktop setup field')));
     await shot(page, 'live-desktop');
     await context.close();

@@ -20,8 +20,8 @@ export async function liveM57Checks({ openPage, viewports, outDir, prefix, probl
   {
     // Low detail: at this size a slow CI machine needs too long for a picture at High (PRs 359, 366).
     const { context, page } = await openPage(desktop, 'm57 boat field', '?detail=low');
-    await openSettings(page);
-    const field = page.getByTestId('boat-field');
+    await openSettings(page, 'boat');
+    const field = page.getByTestId('settings-page-boat');
     await field.scrollIntoViewIfNeeded();
     const name = await page.getByTestId('boat-name').innerText();
     check('boat name', name === 'Hanse 508', name);
@@ -68,8 +68,8 @@ export async function liveM57Checks({ openPage, viewports, outDir, prefix, probl
   // 2. A phone: the field is in the Settings tab and its controls are 44 px high.
   {
     const { context, page } = await openPage(phone, 'm57 phone', '?');
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     for (const id of ['boat-download', 'boat-guide']) {
       const target = page.getByTestId(id);
       await target.scrollIntoViewIfNeeded();
@@ -81,7 +81,7 @@ export async function liveM57Checks({ openPage, viewports, outDir, prefix, probl
       );
     }
     problems.push(...(await auditPage(page, 'm57 phone boat field')));
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await page.getByTestId('settings-page-boat').scrollIntoViewIfNeeded();
     await shot(page, 'live-phone');
     await context.close();
   }

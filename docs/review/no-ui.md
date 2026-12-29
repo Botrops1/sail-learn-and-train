@@ -11,24 +11,22 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | scene.unsupported | 3D not supported on this device | 3D støttes ikke på denne enheten |
 | scene.unsupportedHint | This browser cannot draw the 3D boat (it needs WebGL). Everything in the panel still works: lines, wind and settings. Try another browser, or turn on hardware acceleration in the browser's settings. | Denne nettleseren kan ikke tegne 3D-båten (den trenger WebGL). Alt i panelet fungerer fortsatt: tau, vind og innstillinger. Prøv en annen nettleser, eller slå på maskinvareakselerasjon i innstillingene til nettleseren. |
 | scene.failed | The 3D view stopped working | 3D-visningen sluttet å virke |
-| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Share. | Last siden på nytt for å prøve igjen. Panelet fungerer fortsatt. Hvis det skjer igjen, rapporter det med lenken fra Innstillinger → Del. |
+| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Save and share. | Last siden på nytt for å prøve igjen. Panelet fungerer fortsatt. Hvis det skjer igjen, rapporter det med lenken fra Innstillinger → Lagre og dele. |
 | scene.lost | The 3D view is paused | 3D-visningen er satt på pause |
 | scene.lostHint | The phone took back the graphics memory (often when it is low on memory). It usually comes back by itself; if not, reload the page. | Telefonen tok tilbake grafikkminnet (ofte når den har lite minne). Det kommer vanligvis tilbake av seg selv; hvis ikke, last siden på nytt. |
-| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Share. | Noe gikk galt. Last siden på nytt; hvis det skjer igjen, rapporter det med lenken fra Innstillinger → Del. |
+| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Save and share. | Noe gikk galt. Last siden på nytt; hvis det skjer igjen, rapporter det med lenken fra Innstillinger → Lagre og dele. |
 | error.details | Technical details | Tekniske detaljer |
 | panel.label | Controls | Kontroller |
 | tab.ropes | Lines | Tau |
-| view.step.label | Step size | Stegstørrelse |
-| view.step.hint | How much one tap on − or + changes a line. | Hvor mye ett trykk på − eller + endrer et tau. |
+| view.step.label | One tap moves a line | Ett trykk flytter et tau |
 | view.step.option | {value} % | {value} % |
-| view.debug.label | Debug overlay | Feilsøkingsvisning |
-| view.debug.hint | Shows frame rate, layout and build version. Useful for bug reports. | Viser bildefrekvens, oppsett og byggversjon. Nyttig i feilrapporter. |
-| view.detail.label | Detail | Detaljnivå |
-| view.detail.hint | High: soft shadows, reflections and finer shapes. Low: faster, for phones (they start on Low). | Høy: myke skygger, speilinger og finere former. Lav: raskere, for telefoner (de starter på Lav). |
+| view.debug.label | Technical details on screen | Tekniske detaljer på skjermen |
+| view.debug.hint | For bug reports | For feilrapporter |
+| view.detail.label | Picture quality | Bildekvalitet |
+| view.detail.hint | Low runs faster | Lav går raskere |
 | view.detail.high | High | Høy |
 | view.detail.low | Low | Lav |
-| view.labels.label | Labels in 3D | Navn i 3D |
-| view.labels.hint | Names over the parts and lines in the 3D view. Where two would overlap, the more important one shows: zoom in to see more. Tap a name to select it. | Navn over delene og tauene i 3D-visningen. Der to ville overlappe, vises det viktigste: zoom inn for å se flere. Trykk på et navn for å velge det. |
+| view.labels.label | Names of the parts | Navn på delene |
 | footer.version | Version {hash} · {date} | Version {hash} · {date} |
 | footer.release | Version {version} · {hash} · {date} | Version {version} · {hash} · {date} |
 | footer.next | Test version (next) · {hash} · {date} | Testversjon (next) · {hash} · {date} |
@@ -43,7 +41,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | welcome.look | Look around the boat | Se deg rundt på båten |
 | welcome.dinghy | Start on the training dinghy | Start på treningsjollen |
 | welcome.close | Close | Lukk |
-| welcome.later | Settings → About shows this again. | Du finner dette igjen under Innstillinger → Om. |
+| welcome.later | Settings → Help and about shows this again. | Du finner dette igjen under Innstillinger → Hjelp og om. |
 | welcome.again | Show the welcome again | Vis velkomsten igjen |
 | debug.title | Debug | Debug |
 | debug.fps | FPS | FPS |
@@ -260,12 +258,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ropes.list.title | All lines and the wheel | Alle tau og rattet |
 | ropes.list.static | not adjusted | justeres ikke |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Rødt: dette tauet trekker mot et annet (motarbeider) |
-| view.share.button | Share: copy link | Del: kopier lenke |
-| view.share.hint | The link opens exactly what you see now: lines, wheel, wind, camera and the selected part. Paste it into a bug report. | Lenken åpner nøyaktig det du ser nå: tau, ratt, vind, kamera og den valgte delen. Lim den inn i en feilrapport. |
+| view.share.button | Copy a link | Kopier en lenke |
+| view.share.hint | Opens exactly what you see now | Åpner nøyaktig det du ser nå |
 | view.share.copied | Link copied. | Lenke kopiert. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Kopiering er ikke tillatt her: lenken er markert under, kopier den for hånd. |
 | view.share.fieldLabel | Link to this view | Lenke til denne visningen |
-| view.reset.button | Reset all | Nullstill alt |
+| view.reset.button | Reset | Nullstill |
 | view.reset.confirm | Tap again to reset | Trykk igjen for å nullstille |
 | view.reset.done | Everything is back to the start settings. | Alt er tilbake til startinnstillingene. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | trykk på et tau i listen, og bruk så glidebryteren. |
@@ -1067,8 +1065,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | time.scaleAria | Time speed ×{scale} | Tidshastighet ×{scale} |
 | time.openHint | Tap to change the time speed or set the clock | Trykk for å endre tidshastigheten eller stille klokken |
 | time.close | Close the time card | Lukk tidskortet |
-| view.timeBar.label | Time bar | Tidslinje |
-| view.timeBar.hint | Slow motion, Pause and speed-up over the 3D view. It shows while sailing, or with a wind that changes. Off: only the Pause button, and time runs normally. | Sakte film, Pause og hurtigspoling over 3D-visningen. Vises mens du seiler, eller med en vind som endrer seg. Av: bare Pause-knappen, og tiden går som vanlig. |
+| view.timeBar.label | Slow motion and speed-up | Sakte film og hurtigspoling |
 | clock.label | Clock | Klokke |
 | clock.chipAria | Clock {time}, {date} | Klokke {time}, {date} |
 | clock.zone | {area} · {abbr} (UTC+{hours}) | {area} · {abbr} (UTC+{hours}) |
@@ -1106,7 +1103,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | clock.month.11 | November | november |
 | clock.month.12 | December | desember |
 | view.clock.label | Clock | Klokke |
-| view.clock.hint | Shows the time on board over the 3D view. | Viser tiden om bord over 3D-visningen. |
 | engine.label | Engine | Motor |
 | engine.start | Start | Start |
 | engine.stop | Stop | Stopp |
@@ -1230,9 +1226,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.scale | {metres} m | {metres} m |
 | map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Innstillinger |
+| settings.see | What you see | Det du ser |
+| settings.see.hint | Picture quality, names, mini-map, clock | Bildekvalitet, navn, minikart, klokke |
+| settings.boat | Boat and controls | Båt og betjening |
+| settings.share | Save and share | Lagre og dele |
+| settings.help | Help and about | Hjelp og om |
+| settings.back | Back to all settings | Tilbake til alle innstillinger |
+| settings.group.boat | On the boat and the water | På båten og vannet |
+| settings.group.screen | On the screen | På skjermen |
+| settings.legal | Privacy, credits and source | Personvern, kreditering og kildekode |
+| boat.files | Boat files, for advanced users | Båtfiler, for viderekomne |
+| sound.off | Off | Av |
+| view.reset.label | Start again | Start på nytt |
+| view.reset.hint | Puts the boat, the wind and the lines back | Setter båten, vinden og tauene tilbake |
 | settings.title | Settings | Innstillinger |
 | settings.close | Close | Lukk |
-| settings.about | About | Om |
 | cam.chip | Camera: {name}. Tap to change the view. | Kamera: {name}. Trykk for å bytte visning. |
 | cam.menuHint | Port is the left side of the boat when you face the bow (the front); starboard is the right side. | Babord er venstre side av båten når du ser mot baugen (fronten); styrbord er høyre side. |
 | cam.moveTouch | Move the camera: one finger turns, pinch to zoom, two fingers slide. Double-tap a spot to turn around it. | Flytt kameraet: én finger dreier, klyp for å zoome, to fingre skyver. Dobbelttrykk på et sted for å dreie rundt det. |
@@ -1455,11 +1463,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.close | Close the map | Lukk kartet |
 | map.closeShort | Close | Lukk |
 | settings.miniMap.label | Mini-map | Minikart |
-| settings.miniMap.hint | A small map in the corner while sailing: the boat, the wind, her track and the buoys. Tap it for the full map. | Et lite kart i hjørnet mens du seiler: båten, vinden, sporet etter den og bøyene. Trykk på det for å se hele kartet. |
-| settings.gennaker.label | Gennaker | Gennaker |
 | settings.gennaker.stowed | Stowed | Stuet |
 | settings.gennaker.rigged | Rigged | Rigget |
-| settings.gennaker.hint | Rigged puts it up in its sock, ready to set. The Sails section shows the steps. | Rigget setter den opp i strømpen, klar til å settes. Seksjonen Seil viser trinnene. |
+| settings.gennaker.hint | A big light sail for sailing downwind. Rigged puts it up in its sock, ready to set. | Et stort, lett seil for å seile unna vinden. Rigget setter det opp i strømpen, klar til å settes. |
 | status.label | Status | Status |
 | status.hint | The boat's condition in one place: the sails' wear, the gear, what was hit, and everything that happened, newest first. | Tilstanden til båten på ett sted: slitasjen på seilene, utstyret, hva som ble truffet, og alt som har skjedd, det nyeste først. |
 | status.sails | Sails | Seil |
@@ -1478,10 +1484,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | status.tag.rope | Line | Tau |
 | status.tag.gear | Gear | Utstyr |
 | status.tag.steering | Steering | Styring |
-| setup.label | Your setup | Ditt oppsett |
 | setup.save | Save to a file | Lagre til en fil |
 | setup.load | Load from a file | Last inn fra en fil |
-| setup.hint | The boat, the wind, the place, every setting and the layout, in one file. Loading it puts everything back. | Båten, vinden, stedet, alle innstillinger og oppsettet, i én fil. Når du laster den inn, kommer alt tilbake. |
+| setup.hint | Boat, wind, place and settings | Båt, vind, sted og innstillinger |
 | setup.saved | Saved as {name}. | Lagret som {name}. |
 | setup.problem.tooBig | This file is too big to be a setup file. | Denne filen er for stor til å være en oppsettfil. |
 | setup.problem.notJson | This file cannot be read: it is not a setup file. | Denne filen kan ikke leses: den er ikke en oppsettfil. |
@@ -1770,13 +1775,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.bar.tail | Into the self-tailer | Inn i selvtaileren |
 | exercise.bar.hold | Hold ▲ | Hold ▲ |
 | sound.label | Sound | Lyd |
-| sound.hint | Wind, waves, the boat and quiet music, all made by the app. Off until you switch it on; this device remembers it. | Vind, bølger, båten og rolig musikk, alt laget av appen. Av til du slår den på; denne enheten husker det. |
 | sound.on | Sound on | Lyd på |
 | sound.music | Music | Musikk |
-| sound.surroundings | Surroundings | Omgivelser |
-| sound.surroundings.hint | Wind, waves, the marina and birds. | Vind, bølger, marinaen og fugler. |
+| sound.surroundings | Wind and water | Vind og vann |
 | sound.boat | Boat sounds | Båtlyder |
-| sound.boat.hint | Sails, the engine, winches, the anchor chain and bumps. | Seil, motoren, vinsjer, ankerkjettingen og støt. |
 | sound.volume | Overall volume | Samlet volum |
 | sound.groupVolume | {name} volume | Volum for {name} |
 | sound.volumeValue | {value} % | {value} % |
@@ -1804,8 +1806,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R og F styrer skjøtene i enkel modus. I realistisk modus styrer du dem ved vinsjene. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Tastene gjør ingenting mens du skriver i et felt eller mens appen seiler en øvelse for deg. |
 | keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Mens appen seiler en øvelse for deg, virker bare tastene for tiden og visningene. |
-| settings.keys.label | Keyboard | Tastatur |
-| settings.keys.hint | Press H or ? at any time to see the keys. | Trykk H eller ? når som helst for å se tastene. |
 | settings.keys.button | Show the keys | Vis tastene |
 | pos.short.no_go | No-go | Dødsone |
 | pos.short.close_hauled | Close-hauled | Bidevind |
@@ -1866,8 +1866,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | capsize.boardDown | Push the centreboard down | Trykk slepekjølen ned |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Bli ved båten. Slipp storskjøtet før hun reiser seg, og klatre så inn over siden. |
 | capsize.locked | Right the boat first | Rett opp båten først |
-| zones.setting | Show the best range | Vis det beste området |
-| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | På linjene til de to skjøtene viser grønt hvor langt seilet skal slippes ut på denne kursen. Ett valg for Enkel, ett for Realistisk. |
+| zones.setting | Best range on the sheets | Beste område på skjøtene |
+| zones.settingHint | Green shows how far to let the sails out | Grønt viser hvor langt seilene skal slippes ut |
 | zones.range | Best between {from} and {to} %. | Best mellom {from} og {to} %. |
 | trim.speedOf | {now} of {possible} kn | {now} av {possible} kn |
 | trim.speedingUp | speeding up | øker farten |
@@ -1884,14 +1884,13 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | zones.learned | You find the green on your own. Hide it? | Du finner det grønne på egen hånd. Skjule det? |
 | zones.hide | Hide | Skjul |
 | zones.keep | Keep | Behold |
-| ownWindow.title | Own window | Eget vindu |
-| ownWindow.button | Give the app its own window | Gi appen et eget vindu |
-| ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Da starter appen fra skrivebordet eller Dock som et vanlig program, uten nettleserens linjer. |
-| ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | Appen kan ha et eget vindu, uten nettleserens linjer. I Chrome og Edge finner du «Installer» i nettleserens meny, i Safari på Mac «Legg til i Dock» i Arkiv-menyen. |
-| offline.ready | The app is saved on this device: it also opens without internet. | Appen er lagret på denne enheten: den åpner også uten internett. |
+| ownWindow.title | The app's own window | Eget vindu |
+| ownWindow.button | Set it up | Sett opp |
+| ownWindow.hint | Starts like any other program | Starter som et vanlig program |
+| ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | I Chrome og Edge velger du «Installer» i nettleserens meny, i Safari på Mac «Legg til i Dock» i Arkiv-menyen. |
+| offline.ready | Saved on this device: it also opens without internet. | Lagret på denne enheten: åpnes også uten internett. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Lagrer appen på denne enheten, så den også åpner uten internett … |
-| rose.setting | Show the courses on the water | Vis kursene på vannet |
-| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | En ring på sjøen rundt båten: en blå pil der vinden kommer fra, rødt der båten ikke kan seile, og navnet på kursen din lyser. Ett valg for Enkel, ett for Realistisk. |
+| rose.setting | Courses on the water | Kurser på vannet |
 | rose.menu | Courses on the water | Kurser på vannet |
 | why.button | Why? | Hvorfor? |
 | why.hint | Show what pushes her | Vis hva som skyver båten |
@@ -1947,8 +1946,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | closeUp.torn | The sail is torn. Roll it away. | Seilet er revet. Rull det inn. |
 | closeUp.quay | {m} m from the stern to the quay | {m} m fra hekken til kaien |
 | closeUp.way | {m} m from the stern to your berth | {m} m fra hekken til båtplassen din |
-| closeUp.setting | Show the close-up window | Vis nærbildet |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Et lite ekstra bilde øverst til høyre: vindtrådene mens du trimmer, båtplassen ovenfra i havn, ankeret under vann, vinsjen du arbeider ved. Ett valg for Enkel, ett for Realistisk; tast V. |
 | rewind.open | Go back in time | Gå tilbake i tid |
 | rewind.none | Nothing to go back to yet: sail for a few seconds first | Ingenting å gå tilbake til ennå: seil noen sekunder først |
 | rewind.label | The last two minutes | De siste to minuttene |

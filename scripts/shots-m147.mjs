@@ -137,7 +137,7 @@ export async function liveM147Checks({ openPage, viewports, problems }) {
     // The welcome goes on with the course too.
     await withTicks(page);
     await page.getByTestId('settings-button').click();
-    await page.getByTestId('welcome-again').scrollIntoViewIfNeeded();
+    await page.getByTestId('settings-open-help').click();
     await page.getByTestId('welcome-again').click();
     const first = await page.getByTestId('welcome-first').textContent();
     await page.getByTestId('welcome-course').click();

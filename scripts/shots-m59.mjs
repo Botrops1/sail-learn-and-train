@@ -122,10 +122,9 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
     await showSection(page, 'status');
     await page.getByTestId('status-filter-damage').click();
     problems.push(...(await auditPage(page, 'm59 status damage filter')));
-    await openSettings(page);
-    await page.getByTestId('boat-field').scrollIntoViewIfNeeded();
+    await openSettings(page, 'boat');
     problems.push(...(await auditPage(page, 'm59 settings boat')));
-    await page.getByTestId('setup-save').scrollIntoViewIfNeeded();
+    await openSettings(page, 'share');
     problems.push(...(await auditPage(page, 'm59 settings your setup')));
     await context.close();
   }

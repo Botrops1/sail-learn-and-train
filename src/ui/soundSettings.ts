@@ -1,152 +1,106 @@
-import { getSoundPrefs, onSoundPrefs, setSoundPrefs } from '../audio/prefs';
+import {
+  getSoundPrefs,
+  groupSlider,
+  groupSliderPatch,
+  onSoundPrefs,
+  setSoundPrefs,
+} from '../audio/prefs';
 import { soundSupported } from '../audio/support';
-import { GROUP_VOLUME_KEY, type SoundPrefs } from '../audio/types';
+import type { SoundGroup } from '../audio/types';
 import { el } from './dom';
 import { t } from './i18n';
+import { frontRow, plainRow, switchRow } from './settingsPages';
 
 /**
- * Settings → Sound (M87, PHASE_AUDIO_SPEC 6.4): Sound on, Music, Surroundings, Boat sounds and
- * Volume. The setting is a device preference (`src/audio/prefs.ts`), not app state: no store
- * action, nothing in the link. The listeners are never removed (the Settings body is built once).
+ * Settings → Sound (M87, PHASE_AUDIO_SPEC 6.4; PHASE_LOOK_SPEC 3): the switch, the overall volume
+ * and one slider per group, whose far left is off. The setting is a device preference
+ * (`src/audio/prefs.ts`), not app state: no store action, nothing in the link. The listeners are
+ * never removed (the settings are built once).
  */
 
-type Group = 'music' | 'surroundings' | 'boat';
+/** The row of the front page: the way to the Sound page, with the switch at its end. */
+export function buildSoundRow(open: () => void): HTMLElement {
+  const input = el('input', {
+    type: 'checkbox',
+    class: 'settings-switch',
+    'data-testid': 'sound-front-switch',
+    'aria-label': t('sound.on'),
+  });
+  input.disabled = !soundSupported();
+  input.addEventListener('change', () => setSoundPrefs({ on: input.checked }));
+  const sync = () => {
+    input.checked = getSoundPrefs().on;
+  };
+  onSoundPrefs(sync);
+  sync();
+  return el('div', { class: 'settings-split' }, [
+    frontRow('sound', 'settings-open-sound', t('sound.label'), open),
+    el('label', { class: 'settings-split-switch' }, [input]),
+  ]);
+}
 
-/** A 0–100 slider with its value as text, for the overall volume and for each group's balance. */
-function volumeSlider(
-  id: string,
+/** A 0–100 slider in a row, with its value as text; `offAtZero` says Off instead of 0 %. */
+function sliderRow(
   testId: string,
-  ariaLabel: string | undefined,
+  label: string,
+  ariaLabel: string,
+  offAtZero: boolean,
   onInput: (value: number) => void,
-): { input: HTMLInputElement; value: HTMLElement; row: HTMLElement } {
+): { row: HTMLElement; input: HTMLInputElement; sync(value: number): void } {
   const input = el('input', {
     type: 'range',
-    id,
+    id: testId,
     min: '0',
     max: '100',
     step: '5',
     'data-testid': testId,
     class: 'sound-volume',
+    'aria-label': ariaLabel,
   });
-  if (ariaLabel) input.setAttribute('aria-label', ariaLabel);
-  const value = el('span', { 'data-testid': `${testId}-value` });
+  const value = el('span', { class: 'settings-value', 'data-testid': `${testId}-value` });
   input.addEventListener('input', () => onInput(Number(input.value)));
-  return { input, value, row: el('div', { class: 'sound-slider' }, [input, value]) };
+  const sync = (now: number) => {
+    input.value = String(now);
+    const text = offAtZero && now === 0 ? t('sound.off') : t('sound.volumeValue', { value: now });
+    value.textContent = text;
+    input.setAttribute('aria-valuetext', text);
+  };
+  return { row: plainRow(label, [input, value]), input, sync };
 }
 
-function toggleField(
-  id: string,
-  testId: string,
-  label: string,
-  hint: string | undefined,
-  group: boolean,
-  slider?: { row: HTMLElement },
-): { field: HTMLElement; input: HTMLInputElement } {
-  const input = el('input', { type: 'checkbox', id, 'data-testid': testId });
-  const children: HTMLElement[] = [
-    el('label', { class: 'toggle', for: id }, [input, el('span', {}, [label])]),
-  ];
-  if (hint) children.push(el('p', { class: 'hint' }, [hint]));
-  if (slider) children.push(slider.row);
-  return { field: el('div', { class: group ? 'field sound-group' : 'field' }, children), input };
-}
-
-export function buildSoundField(): HTMLElement {
+export function buildSoundPage(): HTMLElement[] {
   const supported = soundSupported();
-  const root = el('fieldset', { class: 'field sound-setting', 'data-testid': 'sound-setting' }, [
-    el('legend', {}, [t('sound.label')]),
-    el('p', { class: 'hint' }, [t('sound.hint')]),
-  ]);
-  if (!supported) root.append(el('p', { class: 'hint' }, [t('sound.unsupported')]));
-
-  const main = toggleField('sound-toggle', 'sound-switch', t('sound.on'), undefined, false);
-  main.input.addEventListener('change', () => setSoundPrefs({ on: main.input.checked }));
-
-  // One balance slider per group, under its switch (M91, owner request): the group's volume on top of the overall one.
-  const sliders = {} as Record<Group, ReturnType<typeof volumeSlider>>;
-  const names: Record<Group, string> = {
-    music: t('sound.music'),
-    surroundings: t('sound.surroundings'),
-    boat: t('sound.boat'),
-  };
-  for (const key of Object.keys(names) as Group[]) {
-    sliders[key] = volumeSlider(
-      `sound-${key}-volume`,
-      `sound-${key}-volume`,
-      t('sound.groupVolume', { name: names[key] }),
-      (v) => setSoundPrefs({ [GROUP_VOLUME_KEY[key]]: v }),
-    );
-  }
-  const groups: Record<Group, { field: HTMLElement; input: HTMLInputElement }> = {
-    music: toggleField(
-      'sound-music-toggle',
-      'sound-music',
-      names.music,
-      undefined,
-      true,
-      sliders.music,
-    ),
-    surroundings: toggleField(
-      'sound-surroundings-toggle',
-      'sound-surroundings',
-      names.surroundings,
-      t('sound.surroundings.hint'),
-      true,
-      sliders.surroundings,
-    ),
-    boat: toggleField(
-      'sound-boat-toggle',
-      'sound-boat',
-      names.boat,
-      t('sound.boat.hint'),
-      true,
-      sliders.boat,
-    ),
-  };
-  for (const key of Object.keys(groups) as Group[]) {
-    groups[key].input.addEventListener('change', () =>
-      setSoundPrefs({ [key]: groups[key].input.checked }),
-    );
-  }
-
-  const overall = volumeSlider('sound-volume', 'sound-volume', undefined, (v) =>
+  const main = switchRow('sound-toggle', t('sound.on'), (on) => setSoundPrefs({ on }), {
+    testId: 'sound-switch',
+    ...(supported ? {} : { hint: t('sound.unsupported') }),
+  });
+  const volume = sliderRow('sound-volume', t('sound.volume'), t('sound.volume'), false, (v) =>
     setSoundPrefs({ volume: v }),
   );
-  const volume = overall.input;
-  const volumeValue = overall.value;
-  const volumeField = el('div', { class: 'field' }, [
-    el('label', { for: 'sound-volume' }, [t('sound.volume')]),
-    overall.row,
-  ]);
-
-  const inputs = [
-    main.input,
-    ...Object.values(groups).map((g) => g.input),
-    ...Object.values(sliders).map((s) => s.input),
-    volume,
+  const names: [SoundGroup, string][] = [
+    ['music', t('sound.music')],
+    ['surroundings', t('sound.surroundings')],
+    ['boat', t('sound.boat')],
   ];
-  if (!supported) for (const input of inputs) input.disabled = true;
+  const groups = names.map(([group, name]) => ({
+    group,
+    slider: sliderRow(`sound-${group}-volume`, name, t('sound.groupVolume', { name }), true, (v) =>
+      setSoundPrefs(groupSliderPatch(group, v)),
+    ),
+  }));
+  if (!supported) {
+    for (const input of [main.input, volume.input, ...groups.map((g) => g.slider.input)])
+      input.disabled = true;
+  }
 
-  const sync = (prefs: SoundPrefs): void => {
+  const sync = () => {
+    const prefs = getSoundPrefs();
     main.input.checked = prefs.on;
-    for (const key of Object.keys(groups) as Group[]) groups[key].input.checked = prefs[key];
-    volume.value = String(prefs.volume);
-    volumeValue.textContent = t('sound.volumeValue', { value: prefs.volume });
-    for (const key of Object.keys(sliders) as Group[]) {
-      const own = prefs[GROUP_VOLUME_KEY[key]];
-      sliders[key].input.value = String(own);
-      sliders[key].value.textContent = t('sound.volumeValue', { value: own });
-    }
+    volume.sync(prefs.volume);
+    for (const { group, slider } of groups) slider.sync(groupSlider(prefs, group));
   };
   onSoundPrefs(sync);
-  sync(getSoundPrefs());
+  sync();
 
-  root.append(
-    main.field,
-    groups.music.field,
-    groups.surroundings.field,
-    groups.boat.field,
-    volumeField,
-  );
-  return root;
+  return [main.row, volume.row, ...groups.map((g) => g.slider.row)];
 }

@@ -104,6 +104,8 @@ export async function liveM108Checks({ openPage, viewports, outDir, prefix, prob
       ticked === 'true',
       `data-done ${ticked}`,
     );
+    const shortcut = await page.getByTestId('gennaker-setting').isVisible();
+    check('no Stowed and Rigged while the exercise asks for the steps', !shortcut, `${shortcut}`);
     await context.close();
   }
 }

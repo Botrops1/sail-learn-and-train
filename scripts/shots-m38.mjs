@@ -288,14 +288,16 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await shot(page, 'live-wide-settings-open');
     problems.push(...(await auditPage(page, 'm38 settings card open')));
     // A setting works in the card.
+    await openSettings(page, 'see');
     await page.locator('label[for="labels-toggle"]').click();
     await page.waitForTimeout(300);
     let link = await search(page);
     check('Labels in 3D on: the link says lb=1', link.includes('lb=1'), link);
     // Share keeps its status line.
+    await openSettings(page, 'share');
     await page.getByTestId('share-button').click();
     await page.waitForTimeout(300);
-    const status = await page.locator('.action-status').first().innerText();
+    const status = await page.locator('.action-status').innerText();
     check('Share gives its message', status.length > 0, status);
     // Reset asks twice and empties the Attention history. (The open card covers the menu: close it first.)
     await closeSettings(page);
@@ -310,7 +312,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       itemsBefore === 1,
       String(itemsBefore),
     );
-    await openSettings(page);
+    await openSettings(page, 'share');
     await page.getByTestId('reset-button').click();
     check(
       'Reset asks for a second tap',

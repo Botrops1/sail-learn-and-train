@@ -207,9 +207,10 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(foldable, 'm25 settings use', '?wd=60&ws=12');
     await page.waitForTimeout(500);
-    await openSettings(page);
+    await openSettings(page, 'boat');
     await page.getByText('1 %', { exact: true }).click();
     await linkHas('1 % → step=1', page, ['step=1']);
+    await openSettings(page, 'help');
     await page.locator('#debug-toggle').check();
     await linkHas('Debug overlay → debug=1', page, ['debug=1']);
     check(
@@ -217,6 +218,7 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('debug-overlay').isVisible(),
       'overlay hidden',
     );
+    await openSettings(page, 'see');
     await page.locator('#labels-toggle').check();
     await linkHas('Labels on → lb=1', page, ['lb=1']);
     await context.close();

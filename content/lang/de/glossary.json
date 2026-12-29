@@ -552,7 +552,7 @@
       ],
       "short": "Ein großes, leichtes Segel für Wind von der Seite oder von hinten; eine Option auf diesem Boot.",
       "what": "Ein Gennaker ist ein großes, leichtes, gewölbtes Segel, das am Bug und am Masttopp gefahren wird, wenn der Wind von schräg hinten kommt. Er wird für jeden Einsatz gesetzt und wieder geborgen.",
-      "onThisBoat": "Eine Option auf der Hanse 508 (das Handbuch nennt 200 m², die Broschüre 176,4 m²). Er wird mit einer Halsleine am Bug, zwei Schoten und einem eigenen Fall („SPI HALYARD“) angeschlagen. Einstellungen → Gennaker bereitet ihn vor.",
+      "onThisBoat": "Eine Option auf der Hanse 508 (das Handbuch nennt 200 m², die Broschüre 176,4 m²). Er wird mit einer Halsleine am Bug, zwei Schoten und einem eigenen Fall („SPI HALYARD“) angeschlagen. Der Bereich Segel bereitet ihn vor.",
       "textStatus": "draft"
     },
     "rope_gennaker_tack_line": {
@@ -1982,7 +1982,7 @@
       "alternatives": [],
       "short": "Ein Fenster im Deck, das sich für Licht und Luft unter Deck öffnen lässt.",
       "what": "Eine Luke ist ein kräftiges Fenster in einem Rahmen, aufklappbar. Geschlossen und verriegelt hält sie das Wasser draußen; auf See bleibt sie zu, denn eine Welle über Deck läuft durch eine offene Luke hinein.",
-      "onThisBoat": "In der App zwei Luken auf dem Deckshaus und eine auf dem Vordeck. Ihre Plätze sind geschätzt. Bei Detail Niedrig werden sie nicht gezeichnet.",
+      "onThisBoat": "In der App zwei Luken auf dem Deckshaus und eine auf dem Vordeck. Ihre Plätze sind geschätzt. Bei Bildqualität „Niedrig“ werden sie nicht gezeichnet.",
       "showMe": "Von oben: zwei Luken auf dem Deckshaus und eine auf dem Vordeck, jede ein heller Rahmen um einen dunklen Deckel.",
       "textStatus": "draft"
     },
@@ -1991,7 +1991,7 @@
       "alternatives": [],
       "short": "Ein langes, festes Fenster in der Rumpfseite.",
       "what": "Rumpffenster geben Licht und Aussicht aus der Kajüte. Sie lassen sich nicht öffnen und sind so stark gebaut, dass sie den Wellen standhalten, die gegen die Seite schlagen.",
-      "onThisBoat": "In der App drei Fenster auf jeder Seite. Ihre Größen und Positionen sind eine Vermutung. Bei Detailstufe „Niedrig“ werden sie nicht gezeichnet.",
+      "onThisBoat": "In der App drei Fenster auf jeder Seite. Ihre Größen und Positionen sind eine Vermutung. Bei Bildqualität „Niedrig“ werden sie nicht gezeichnet.",
       "showMe": "Von der Seite: drei lange dunkle Fenster unterhalb der Deckskante.",
       "textStatus": "draft"
     },
@@ -2380,7 +2380,7 @@
       "alternatives": [],
       "short": "Gennaker, Spinnaker und Code 0 im Vergleich.",
       "what": "Ein Gennaker (asymmetrischer Spinnaker) wird am Bug angeschlagen und braucht keinen Baum: einfach für eine kleine Crew, am besten auf raumem Wind. Ein symmetrischer Spinnaker fliegt an einem Baum nach Luv: am besten tief vor dem Wind, mehr Leinen und mehr Arbeit (Achterholer, Schot, Baumlift, Niederholer). Ein Code 0 ist flach und auf einer Rollanlage: für leichten Wind, näher am Wind, als ein Gennaker fahren kann. Die Option dieses Bootes ist der Gennaker.",
-      "showMe": "Der symmetrische Spinnaker als Bild. Öffnen Sie auch den Eintrag zum Code 0; der Gennaker ist das Segel, das Sie in den Einstellungen anschlagen können.",
+      "showMe": "Der symmetrische Spinnaker als Bild. Öffnen Sie auch den Eintrag zum Code 0; der Gennaker ist das Segel, das Sie im Bereich Segel anschlagen können.",
       "textStatus": "draft"
     },
     "part_traveller_track": {

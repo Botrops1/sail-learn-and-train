@@ -418,7 +418,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
         !(await page.getByTestId('time-status').isVisible()),
       'only Pause',
     );
-    await openSettings(page);
+    await openSettings(page, 'see');
     await page.locator('#time-bar-toggle').check();
     await page.waitForTimeout(500);
     check(
