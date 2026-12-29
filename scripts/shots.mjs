@@ -131,6 +131,7 @@ import { liveM160Checks } from './shots-m160.mjs';
 import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
 import { liveM167Checks, M167_SCENES } from './shots-m167.mjs';
 import { liveM168Checks } from './shots-m168.mjs';
+import { liveM169Checks } from './shots-m169.mjs';
 import { liveM165Checks } from './shots-m165.mjs';
 import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
@@ -1463,7 +1464,10 @@ try {
     m76: () => liveM76Checks(onTestClock),
     m77: () => liveM77Checks(onTestClock),
     m78: () => liveM78Checks(onTestClock),
-    m79: () => liveM79Checks(onTestClock),
+    m79: members(
+      ['m79', () => liveM79Checks(onTestClock)],
+      ['m169', () => liveM169Checks(onTestClock)],
+    ),
     m81: () => liveM81Checks(onTestClock),
     m82: () => liveM82Checks(onTestClock),
     m85: members(

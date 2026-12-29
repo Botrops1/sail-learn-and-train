@@ -7,6 +7,8 @@ import { auditPage } from './a11y-audit.mjs';
 import { showSection } from './ui.mjs';
 
 const POS = '?m=exercise&ex=points-of-sail&debug=1';
+const GYBE = '?m=exercise&ex=gybing&debug=1';
+/** Watch only on a phone (M169): for the wider sizes. */
 const LEAVE = '?m=exercise&ex=leave-berth&exl=normal&debug=1';
 
 export const M93_SCENES = [
@@ -167,7 +169,7 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. Phone, Watch: Step done in the card, two boxes over the view.
   {
-    const { context, page } = await openPage(phone, 'm93 phone watch', LEAVE, { testClock: true });
+    const { context, page } = await openPage(phone, 'm93 phone watch', POS, { testClock: true });
     await watch(page);
     for (let step = 1; step <= 2; step += 1) {
       const shown = await untilRow(page, ['2']);
@@ -195,7 +197,7 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm93 phone try', LEAVE, { testClock: true });
+    const { context, page } = await openPage(phone, 'm93 phone try', POS, { testClock: true });
     await watch(page);
     const shown = await untilRow(page, ['2']);
     const before = (await run(page)).step;
@@ -212,16 +214,14 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Phone, mistake: the light touch.
   for (const which of ['carry', 'back']) {
-    const { context, page } = await openPage(phone, `m93 phone mistake ${which}`, LEAVE, {
+    const { context, page } = await openPage(phone, `m93 phone mistake ${which}`, GYBE, {
       testClock: true,
     });
     await start(page);
-    for (const code of ['ll', 'sp', 'ss']) {
-      await act(page, { type: 'line', code, command: 'letGo' });
-    }
-    await act(page, { type: 'engine', command: { leverPct: -40 } });
+    // Gybing with the mainsail still far out: the boom comes across by itself.
+    await act(page, { type: 'autopilot', command: 'tack' });
     let ok = false;
-    for (let i = 0; i < 60 && !ok; i += 1) {
+    for (let i = 0; i < 130 && !ok; i += 1) {
       await page.waitForTimeout(250);
       const r = await run(page);
       ok = r.status === 'mistake' || r.status === 'failed';
@@ -354,16 +354,14 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm93 phone ru mistake', `${LEAVE}&lang=ru`, {
+    const { context, page } = await openPage(phone, 'm93 phone ru mistake', `${GYBE}&lang=ru`, {
       testClock: true,
     });
     await start(page);
-    for (const code of ['ll', 'sp', 'ss']) {
-      await act(page, { type: 'line', code, command: 'letGo' });
-    }
-    await act(page, { type: 'engine', command: { leverPct: -40 } });
+    // Gybing with the mainsail still far out: the boom comes across by itself.
+    await act(page, { type: 'autopilot', command: 'tack' });
     let ok = false;
-    for (let i = 0; i < 60 && !ok; i += 1) {
+    for (let i = 0; i < 130 && !ok; i += 1) {
       await page.waitForTimeout(250);
       const r = await run(page);
       ok = r.status === 'mistake' || r.status === 'failed';

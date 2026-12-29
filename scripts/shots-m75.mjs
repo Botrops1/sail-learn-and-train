@@ -1,5 +1,5 @@
 // M75 (entering the berth stern-to, PHASE10_SPEC 17.7): scenes and live checks for
-// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is on the phone only.
+// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is at computer size.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
@@ -30,7 +30,8 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M75 ${what}: ${detail}`);
     console.log(`live M75 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  // M169: the upright phone only shows these exercises, so they are done at computer size.
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -129,10 +130,10 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
     }
   };
 
-  // 1. A good run at Normal (phone only), driven like enterPilot('normal') through the app's actions.
+  // 1. A good run at Normal (computer size), driven like enterPilot('normal') through the app's actions.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm75 good run',
       '?m=exercise&ex=enter-berth&exl=normal&debug=1',
       { testClock: true },
@@ -178,7 +179,7 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Fenders in: skip the fenders and back towards the berth: the card "Fenders still in".
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm75 fenders in',
       '?m=exercise&ex=enter-berth&exl=normal&debug=1',
       { testClock: true },
@@ -212,7 +213,7 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
   // 3. Russian: the setup card has no overflow.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm75 ru',
       '?m=exercise&ex=enter-berth&lang=ru',
       {

@@ -2,14 +2,12 @@
 // clock. Labels contain "m79". The scenes of 6.6a item 16 are screenshots taken during the runs.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setSheet, showSection } from './ui.mjs';
+import { setSheet, showBarControl, showSection } from './ui.mjs';
 
 export const M79_SCENES = [];
 
 /** Points of sail: seconds allowed per step (PHASE10_PHONE_SPEC 8.6). */
 const POS_LIMITS_S = [10, 21, 20, 22, 25];
-/** Leaving the berth: seconds allowed per step (8.7). */
-const LEAVE_LIMITS_S = [5, 5, 45, 34];
 const TICK_MS = 250;
 
 export async function liveM79Checks({ openPage, viewports, outDir, prefix, problems }) {
@@ -22,7 +20,6 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
-  const act = (page, action) => page.evaluate((a) => window.__sailExercise.dispatch(a), action);
   const tid = (page, id) => page.getByTestId(id);
 
   const start = async (page) => {
@@ -32,10 +29,12 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
   };
   /** Taps a bar button `n` times. */
   const tap = async (page, id, n = 1) => {
+    await showBarControl(page, id);
     for (let i = 0; i < n; i += 1) await tid(page, id).click();
   };
   /** Taps − / + on a control row until the control reads `target`. */
   const setControl = async (page, id, target) => {
+    await showBarControl(page, `bar-${id}-less`);
     for (let guard = 0; guard < 120; guard += 1) {
       const value = (await read(page)).controls[id];
       if (Math.round(value) === target) return;
@@ -113,65 +112,13 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 2. Leaving the berth by taps only.
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm79 leave berth by taps',
-      '?m=exercise&ex=leave-berth&step=1&debug=1',
-      { testClock: true },
-    );
-    await start(page);
-    const took = [];
-    let ok = true;
-    const next = async (step) => {
-      const { r, tookS } = await untilPast(page, step, LEAVE_LIMITS_S[step]);
-      took.push(Math.round(tookS * 10) / 10);
-      if (r.step <= step || tookS > LEAVE_LIMITS_S[step]) ok = false;
-      if (r.status !== 'running' && r.status !== 'done') ok = false;
-    };
-    await shot(page, 'm79-phone-leave-step1');
-    await tap(page, 'line-ll-letGo-bar');
-    await next(0);
-    await tap(page, 'line-sp-letGo-bar');
-    await tap(page, 'line-ss-letGo-bar');
-    await next(1);
-    await tap(page, 'bar-lever-ahead', 3);
-    await next(2);
-    await shot(page, 'm79-phone-leave-step4');
-    // Neutral, then bow to starboard and stern to port (two joysticks at once) until about 270°.
-    await tap(page, 'bar-lever-astern', 3);
-    const bow = tid(page, 'thruster-bow-bar-starboard');
-    const stern = tid(page, 'thruster-stern-bar-port');
-    const press = (node, type) => node.dispatchEvent(type, { button: 0, pointerId: 1 });
-    await press(bow, 'pointerdown');
-    await press(stern, 'pointerdown');
-    let heading = (await read(page)).headingDeg;
-    for (let i = 0; i < 400 && !(heading >= 255 && heading <= 285); i += 1) {
-      await page.waitForTimeout(TICK_MS);
-      heading = (await read(page)).headingDeg;
-    }
-    await press(bow, 'pointerup');
-    await press(stern, 'pointerup');
-    if (!(heading >= 255 && heading <= 285)) ok = false;
-    await tap(page, 'bar-lever-ahead', 3);
-    await next(3);
-    const text = await doneCard(page);
-    check(
-      'leaving the berth by taps only',
-      ok && /Well done/i.test(text),
-      `steps took ${JSON.stringify(took)} s (limits ${JSON.stringify(LEAVE_LIMITS_S)}); heading ${Math.round(heading)}; ${text.slice(0, 60)}`,
-    );
-    await context.close();
-  }
-
   // 3. Layout: the bar inside the view, clear of the chip row, the mini-map and the sheet; at half
   //    sheet it is hidden and it comes back at peek.
   {
     const { context, page } = await openPage(
       phone,
       'm79 layout',
-      '?m=exercise&ex=anchor-shore&debug=1',
+      '?m=exercise&ex=points-of-sail&debug=1',
       { testClock: true },
     );
     await start(page);
@@ -217,7 +164,7 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
       ),
       JSON.stringify(peek),
     );
-    await shot(page, 'm79-phone-anchor-step1');
+    await shot(page, 'm79-phone-layout');
     await setSheet(page, 'half');
     await page.waitForTimeout(300);
     const half = await boxes();
@@ -351,7 +298,7 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(
       phone,
       'm79 russian',
-      '?m=exercise&ex=leave-berth&lang=ru&step=1&debug=1',
+      '?m=exercise&ex=points-of-sail&lang=ru&step=1&debug=1',
       { testClock: true },
     );
     await start(page);
@@ -366,26 +313,22 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
           wide: wide.map((n) => `${n.tagName}.${n.className}`),
         };
       });
-    const first = await fits();
-    // The widest step: engine, thrusters and the wheel (step 4), reached with the learner's own actions.
-    for (const code of ['ll', 'sp', 'ss'])
-      await act(page, { type: 'line', code, command: 'letGo' });
-    await act(page, { type: 'engine', command: { leverPct: 15 } });
-    let r = await run(page);
-    for (let i = 0; i < 400 && r.step < 3 && r.status === 'running'; i += 1) {
-      await page.waitForTimeout(TICK_MS);
-      r = await run(page);
+    // Step 3 has the most controls: the autopilot and both sheets. Each is looked at in turn.
+    await setControl(page, 'ctl_mainsheet', 12);
+    await untilPast(page, 0, POS_LIMITS_S[0]);
+    await tap(page, 'bar-ap-port', 2);
+    await setControl(page, 'ctl_mainsheet', 25);
+    const { r } = await untilPast(page, 1, POS_LIMITS_S[1]);
+    const seen = [];
+    for (const id of ['bar-ap-port', 'bar-ctl_mainsheet-less', 'bar-ctl_jib_sheet-less']) {
+      await showBarControl(page, id);
+      seen.push({ id, shown: await tid(page, id).isVisible(), ...(await fits()) });
     }
-    const last = await fits();
-    await shot(page, 'm79-phone-leave-step4-ru');
+    await shot(page, 'm79-phone-pos-step3-ru');
     check(
-      'Russian bar fits (leave berth, first and fourth step)',
-      !first.page &&
-        first.wide.length === 0 &&
-        !last.page &&
-        last.wide.length === 0 &&
-        r.step === 3,
-      `first ${JSON.stringify(first)}, step ${r.step}: ${JSON.stringify(last)}`,
+      'Russian bar fits, each control of points of sail step 3',
+      r.step === 2 && seen.every((s) => s.shown && !s.page && s.wide.length === 0),
+      `step ${r.step}: ${JSON.stringify(seen)}`,
     );
     await context.close();
   }

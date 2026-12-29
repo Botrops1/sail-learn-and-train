@@ -1,5 +1,5 @@
 // M76 (turning in her own length; picking up a mooring buoy, PHASE10_SPEC 18.7): scenes and live
-// checks for scripts/shots.mjs, on the test clock. Labels contain "m76". The runs are phone only.
+// checks for scripts/shots.mjs, on the test clock. Labels contain "m76". The runs are at computer size.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
@@ -30,7 +30,8 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M76 ${what}: ${detail}`);
     console.log(`live M76 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  // M169: the upright phone only shows these exercises, so they are done at computer size.
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -51,7 +52,7 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
   const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
   const finished = (r) => !r || ['done', 'failed', 'mistake'].includes(r.status);
   const startRun = async (label, query) => {
-    const opened = await openPage(phone, label, query, { testClock: true });
+    const opened = await openPage(desktop, label, query, { testClock: true });
     await showSection(opened.page, 'exercises');
     await opened.page.getByTestId('exercise-start').click();
     await opened.page.waitForTimeout(500);

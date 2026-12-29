@@ -603,3 +603,17 @@ export async function soundOn(page) {
     await page.waitForTimeout(100);
   }
 }
+
+/**
+ * M169: the phone's step bar shows one control at a time. Brings the control of a bar button or row
+ * (`testId`) to the front with the buttons at the bar's top; nothing to do when it is already shown.
+ */
+export async function showBarControl(page, testId) {
+  const wanted = page.getByTestId(testId);
+  if (await wanted.isVisible()) return;
+  const tabs = page.locator('[data-testid^="bar-tab-"]');
+  for (let i = 0; i < (await tabs.count()); i += 1) {
+    await tabs.nth(i).click();
+    if (await wanted.isVisible()) return;
+  }
+}
