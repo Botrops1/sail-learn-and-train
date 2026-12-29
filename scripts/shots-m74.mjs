@@ -78,6 +78,8 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
     await open(page);
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     let turned = false;
     let shownOutline = false;
     for (let i = 0; i < 400; i += 1) {
@@ -98,7 +100,6 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
           await setCamera(page, 'map');
           await page.waitForTimeout(300);
           await shot(page, 'm74-leave-map');
-          await setCamera(page, 'helm');
         }
       } else if (r.step === 3) {
         if (!turned && Math.abs(wrap(now.headingDeg - 270)) > 10) {
@@ -146,6 +147,8 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
     await open(page);
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     for (const code of ['ll', 'sp', 'ss']) {
       await act(page, { type: 'line', code, command: 'letGo' });
     }

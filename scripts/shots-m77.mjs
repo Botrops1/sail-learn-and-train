@@ -2,7 +2,7 @@
 // scripts/shots.mjs, on the test clock. Labels contain "m77". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { SMALL_CONSOLE, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, pictureFrom, setCamera, showSection } from './ui.mjs';
 
 export const M77_SCENES = [
   {
@@ -53,6 +53,8 @@ export async function liveM77Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     let last = null;
     let more = false;
     let lastTighten = -1;
@@ -96,7 +98,7 @@ export async function liveM77Checks({ openPage, outDir, prefix, problems }) {
         await setLever(v > -0.25 ? -15 : 0);
         if (now.chainOutM > 30 && !shotChain) {
           shotChain = true;
-          await shot(page, 'm77-anchor-chain');
+          await pictureFrom(page, 'side-port', () => shot(page, 'm77-anchor-chain'));
         }
       } else if (r.step === 3) {
         await setWindlass('off');

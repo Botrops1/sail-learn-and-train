@@ -141,6 +141,8 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     let shownBerth = false;
@@ -158,7 +160,6 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
         await setCamera(page, 'map');
         await page.waitForTimeout(300);
         await shot(page, 'm75-enter-map');
-        await setCamera(page, 'helm');
       }
       await pilotTick(page, state, now);
       // Each tick moves the app 0.2 s (× the pilot's scale); Hard-to-miss limits are in tests/harbourExercises.test.ts.
@@ -187,6 +188,8 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     for (let i = 0; i < 1100; i += 1) {

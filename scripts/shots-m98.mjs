@@ -68,6 +68,8 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     // The anchoring goes at the pilot's time scale (exercise-drive.mjs); the night sets ×240 itself.
     await setSpeed(page, PILOT_SPEED);
     let last = null;
@@ -77,7 +79,6 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
     let thruster = 0;
     let lever = 0;
     let nightShot = false;
-    let onMap = false;
     let nightChip = '';
     const setLever = async (pct) => {
       if (lever !== pct) await act(page, { type: 'engine', command: { leverPct: pct } });
@@ -99,12 +100,7 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
       if (r.step === 6) {
         // The night: nothing to do; look at the clock once a second and take the picture after
         // the squall has started (04:05 or later: 245 minutes after midnight).
-        // The 3D view is not drawn on the map camera: the night goes there, and the top view only
-        // for the picture after the squall began (drawing 190 s of ×240 frames costs most of the group).
-        if (!onMap) {
-          onMap = true;
-          await setCamera(page, 'map');
-        }
+        // The top view only for the picture after the squall began.
         const chip = await text(page, 'clock-chip');
         const m = minutes(chip);
         if (!nightShot && m >= 245 && m < 12 * 60) {
@@ -160,7 +156,7 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
-    if (onMap) await setCamera(page, 'top');
+    await setCamera(page, 'top');
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const doneText = done ? await page.getByTestId('exercise-done').innerText() : '';

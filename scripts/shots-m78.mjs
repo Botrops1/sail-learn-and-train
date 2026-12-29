@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { SMALL_CONSOLE, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, pictureFrom, setCamera, showSection } from './ui.mjs';
 
 export const M78_SCENES = [
   {
@@ -64,6 +64,8 @@ export async function liveM78Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    // The run goes on the map: see `pictureFrom`.
+    await setCamera(page, 'map');
     // The pilot decides once per tick; the run goes at the pilot's time scale (exercise-drive.mjs).
     await setSpeed(page, PILOT_SPEED);
     let last = null;
@@ -126,7 +128,7 @@ export async function liveM78Checks({ openPage, outDir, prefix, problems }) {
         }
         if (now.chainOutM > 20 && !shotChain) {
           shotChain = true;
-          await shot(page, 'm78-stern-anchor-chain');
+          await pictureFrom(page, 'side-port', () => shot(page, 'm78-stern-anchor-chain'));
         }
       } else if (r.step === 3) {
         await keep();

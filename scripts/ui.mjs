@@ -620,3 +620,14 @@ export async function showBarControl(page, testId) {
 
 /** M169: the smallest window with the console, for long runs of what the upright phone only shows: fewer pixels to draw, so quicker. */
 export const SMALL_CONSOLE = { name: 'console-840x600', width: 840, height: 600 };
+
+/**
+ * M169: a long run on the console goes on the map, where the 3D view is not drawn (most of a frame's
+ * cost without a graphics card); this looks at the boat for one picture and goes back.
+ */
+export async function pictureFrom(page, preset, take) {
+  await setCamera(page, preset);
+  await page.waitForTimeout(300);
+  await take();
+  await setCamera(page, 'map');
+}
