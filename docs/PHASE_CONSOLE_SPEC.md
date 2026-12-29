@@ -68,7 +68,7 @@ Drawn in `docs/mockups/console-look.html` (the planning PR's picture page; the b
 - **Buttons** (`.console-button`): at least 44 × 44 px, background `rgb(255 255 255 / 0.06)`, border `1px solid var(--console-edge)`, radius 10 px, text `--console-text` 15 px weight 600; hover background `rgb(255 255 255 / 0.12)`; pressed or on: border and text `--console-accent`, background `rgb(79 179 232 / 0.18)`; `:focus-visible` 2 px outline `--focus`.
 - **Numbers**: `font-variant-numeric: tabular-nums`, 20 px weight 600 for the main reading of a block (rpm, heading, a line's %), units in `--console-muted` 12 px.
 - **Key hints**: a small key cap after a control's label, 11 px, 1 px border `--console-edge`, radius 4 px, padding 0 4 px, `--console-muted` (`<kbd class="key-cap">W</kbd>`).
-- **Drawers and their sections keep today's light look** (`--surface`, `--text`): they are for reading. The drawer has radius 12 px, shadow `0 8px 24px rgb(0 0 0 / 0.25)` and a header with its title and × (`drawer-close`).
+- **Drawers and their sections** are dark too since M166 ([PHASE_LOOK_SPEC](PHASE_LOOK_SPEC.md) 2). The drawer has radius 12 px, shadow `0 8px 24px rgb(0 0 0 / 0.25)` and a header with its title and × (`drawer-close`).
 - **Avoid**: glossy bevels and fake metal or wood, gradients beyond the mockup's, neon glows, today's white cards inside the console, emoji as icons, text under 11 px, motion that is not the M123 pulse.
 
 ### 2.4 Sides and words

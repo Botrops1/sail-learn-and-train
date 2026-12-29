@@ -1,0 +1,94 @@
+# One dark look, and settings in six rows (M166 onwards)
+
+Planned on 2026-12-29. The owner asked in chat: "Unify interface to keep it all in dark layout (both smartphone and desktop) and re-think the settings menu, it is bulky now and I want to keep it cleaner and well structured." Mockups were shown; the owner chose option A (six rows, a page each).
+
+## 0. How to use this spec
+
+- One PR per milestone, titled `M<N>: <name>` (section 4), built in order. M152–M156 belong to the day out plan.
+- Read sections 0–4, then your milestone's section. General rules are in CLAUDE.md.
+- **The upright phone** changes in its colours (M166) and in its Settings tab (M167). Nothing else on it moves.
+- No formula of the sailing model changes. Every PHYSICS_TRUTHS test keeps passing untouched.
+- English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
+
+## 1. Goal and scope
+
+**Goal.** One look on every screen, and settings a beginner takes in at a glance.
+
+**Out of scope:** a light theme or a choice of theme; the light of the 3D view (it stays a sailing day); moving anything else on the upright phone; new settings.
+
+## 2. The look
+
+- **One set of colours**, in `:root` of `src/style.css`: grounds `--bg`, `--surface`, `--card` (a card over the picture), `--chip` (a chip over the picture); `--text`, `--muted`, `--line`, `--accent`, `--accent-soft`; `--on-accent` for text on a surface filled with the accent; pairs for messages `--warn-bg`/`--warn-text`, `--danger-bg`/`--danger-text`, `--good-bg`/`--good-text`. The `--console-*` colours are in `:root` too, so a card may use them on a phone. A new rule uses these names, not a new hex value.
+- This replaces "drawers and their sections keep today's light look" in PHASE_CONSOLE_SPEC 2.3.
+- **What stays light, on purpose:** the sea, the sky and the boat; the map, the mini-map, the close-up picture and the picture of a run, because they show the same water; the clutch labels and other parts drawn as they are on the boat; the printed line map (`.rope-sheet`).
+- **A chosen item in a list** (a mode, a camera view) has `--accent-soft` as its ground and an accent edge. A filled accent is for a button.
+- **Port is red and starboard is green** as before, in brighter tones that stand out from the dark ground.
+- **Contrast:** text on a plain ground reaches 4.5 to 1, large text 3 to 1. `scripts/a11y-audit.mjs` checks it wherever it runs. It leaves out drawings, gradients and controls that cannot be used at that moment.
+
+## 3. The settings (agreed with the owner)
+
+Six rows: **Sound** (with its switch), **Language**, **What you see**, **Boat and controls**, **Save and share**, **Help and about**. Each opens a page of its own in the same card or tab, with a way back. No page scrolls in a 1440 × 900 window.
+
+| Today | Becomes | Where |
+|---|---|---|
+| Language | kept | first page, opens the same dialog |
+| Sound on | kept | first page and Sound |
+| Music, Surroundings, Boat sounds: a switch and a slider each | one slider each, far left is off | Sound |
+| Overall volume | kept | Sound |
+| Detail | "Picture quality" | What you see |
+| Labels in 3D | "Names of the parts" | What you see |
+| Show the courses on the water | kept (console) | What you see; the camera menu keeps its shortcut |
+| Show the best range | kept (console) | What you see |
+| Show the close-up window | removed | its button in the chip row and the V key do the same |
+| Mini-map, Clock | kept | What you see |
+| Time bar | "Slow motion and speed-up" | What you see |
+| Boat chooser | kept | Boat and controls |
+| Boat profile: download, import, remove, guide | folded | Boat and controls, "Boat files, for advanced users" |
+| Step size | "One tap moves a line" | Boat and controls |
+| Gennaker, stowed or rigged | moved | the Sails section, where its steps are |
+| Share, Your setup | kept | Save and share |
+| Reset all | "Start again", still two taps | Save and share |
+| Keyboard, Own window | kept (console) | Help and about |
+| Debug overlay | "Technical details on screen" | Help and about |
+| Welcome, report, version, privacy, credits, source | kept, the long texts folded | Help and about |
+
+**No saved choice is lost:** the stored keys and their formats stay. A sound group that was switched off shows as off.
+
+## 4. Milestones
+
+| M | Name | Needs | Review |
+|---|---|---|---|
+| M166 | Dark everywhere | – | not needed |
+| M167 | Settings in six rows | M166 | required |
+| M168 | Choices remembered | M167 | required |
+
+The sections of M167 and M168 are written in detail before each is built and arrive in their own PRs. M168: this device remembers language, picture quality, step size, names, mini-map, clock and slow motion; what a link says wins for that visit and is not stored.
+
+## 5. M166: Dark everywhere
+
+**Independent review: not needed** (colours only; nothing moves and no state changes).
+
+### 5.1 What was wrong
+
+On a computer the console was dark, but every card and drawer that opened over it was white; the phone was light throughout.
+
+### 5.2 What it does
+
+- The colours of section 2, in `src/style.css`. The rules that made only the console dark are gone.
+- The browser's own bar and the app in its own window take the dark ground (`theme-color` in `index.html`, `theme_color` in `src/app/offlineBuild.ts`).
+- `scripts/a11y-audit.mjs` finds faint text.
+
+### 5.3 Tests
+
+- The contrast check runs in every browser group that already calls `auditPage`; no new group. `CI groups: all`, because every screen changes.
+- `tests/look.test.ts`: the pairs of section 2 reach their contrast; the printed sheet keeps its white ground.
+
+### 5.4 Done when
+
+No white card, drawer, sheet or chip is left on a computer, a tablet or a phone, apart from what section 2 names; the line map prints on white; nothing has moved.
+
+### 5.5 Decided in the M166 PR (recommended; merging accepts it)
+
+1. There is no choice between a light and a dark look.
+2. The maps and the pictures of the water stay light.
+3. "Attention" in the top row, when something is new, is amber on dark instead of a light chip; a danger stays solid red.
