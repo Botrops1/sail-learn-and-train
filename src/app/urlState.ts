@@ -482,6 +482,7 @@ const VIEWER_KEYS = [
   'lang',
   'lb',
   'mm',
+  'clock',
   'sky',
   'debug',
   'mode',
@@ -609,6 +610,7 @@ export function exerciseStartLink(
     params.set('lb', state.settings.labels ? '1' : '0');
   }
   if (state.settings.miniMap !== DEFAULT_SETTINGS.miniMap) params.set('mm', '0');
+  if (state.settings.clock !== DEFAULT_SETTINGS.clock) params.set('clock', '0');
   if (state.settings.sky !== DEFAULT_SETTINGS.sky) params.set('sky', state.settings.sky);
   if (state.settings.debug) params.set('debug', '1');
   if (options.pauseOnMistake === false) params.set('exp', '0');

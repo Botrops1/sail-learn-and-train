@@ -99,7 +99,7 @@ How: [`CONTRIBUTING.md`](CONTRIBUTING.md); questions go to [Discussions](https:/
 
 The app sends nothing about you. Visits to the live site are counted anonymously with [GoatCounter](https://www.goatcounter.com): no cookies and no personal data ([how GoatCounter handles this](https://www.goatcounter.com/help/gdpr)). Test versions (`/next/` and PR previews) count nothing.
 
-What you set (layout, imported boats, exercise ticks, whether you have seen the welcome) stays in your browser on this device. The site is hosted on GitHub Pages ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+What you set (the settings, layout, imported boats, exercise ticks, whether you have seen the welcome) stays in your browser on this device. The site is hosted on GitHub Pages ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
 
 ## Disclaimer
 

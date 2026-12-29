@@ -89,15 +89,15 @@ describe('store', () => {
     expect(store.getState().settings.labels).toBe(true);
   });
 
-  it('M5: setLabels turns the labels in 3D on; Reset turns them off again', () => {
+  it('M5: setLabels turns the labels in 3D on; Reset leaves them (M168)', () => {
     const store = createStore(initialState());
     store.dispatch({ type: 'setLabels', labels: true });
     expect(store.getState().settings).toEqual({ ...initialState().settings, labels: true });
     store.dispatch({ type: 'reset' });
-    expect(store.getState().settings.labels).toBe(false);
+    expect(store.getState().settings.labels).toBe(true);
   });
 
-  it('reset brings controls, camera, selection and settings back to the defaults (debug and detail stay)', () => {
+  it('reset brings controls, camera, selection and settings back to the defaults (debug and what the device remembers stay)', () => {
     const defaults = initialState();
     const store = createStore(
       initialState({
@@ -114,8 +114,8 @@ describe('store', () => {
     expect(state.controls).toEqual(defaults.controls);
     expect(state.camera).toEqual(defaults.camera);
     expect(state.selection).toBeNull();
-    // Debug overlay and render detail suit the device: Reset keeps them (M3b's Detail setting).
-    expect(state.settings).toEqual({ ...defaults.settings, debug: true, detail: 'low' });
+    // Debug overlay, render detail and step suit the viewer and the device: Reset keeps them (M168).
+    expect(state.settings).toEqual({ ...defaults.settings, step: 1, debug: true, detail: 'low' });
     // The rig is not snapped: it moves back from where it was.
     expect(state.rig).toBe(rigBefore);
     // Reset opens Sailing (M6); this test is about the rig, so the boat is held still again.

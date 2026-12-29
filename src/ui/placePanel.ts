@@ -1,4 +1,5 @@
 import { areaKey, setChosenArea, startPlaceKey } from '../app/areaStore';
+import { languageKey } from '../app/remembered';
 import type { AppState, Store } from '../app/store';
 import { MARINA_LAYOUT_IDS, TRAFFIC_IDS } from '../model/marina';
 import { AREA_IDS, area, isAreaId, isRealArea, type AreaId } from '../model/area';
@@ -22,10 +23,9 @@ function startOnArea(store: Store, id: AreaId): void {
   openAfterReload('place');
   const { language } = store.getState().settings;
   const boatKey = boatId === HANSE_508.meta.id ? '' : `&boat=${boatId}`;
-  const langKey = language === 'en' ? '' : `&lang=${language}`;
   const placeKey = boatId === HANSE_508.meta.id ? startPlaceKey(id) : '';
   window.location.assign(
-    `${window.location.pathname}?v=1${areaKey(id)}${placeKey}${boatKey}${langKey}`,
+    `${window.location.pathname}?v=1${areaKey(id)}${placeKey}${boatKey}${languageKey(language)}`,
   );
 }
 

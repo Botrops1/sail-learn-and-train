@@ -1,4 +1,5 @@
 import type { AppState, Store } from '../app/store';
+import { sceneSettings } from '../app/urlSync';
 import { parseUrlState } from '../app/urlState';
 import { boat } from '../model/boat';
 import { entryFor } from '../model/panelEntries';
@@ -533,7 +534,9 @@ export function createRealisticPanel(
     if (!scenario) return;
     const { settings: now, learn, appMode } = store.getState();
     const next = parseUrlState(scenario.query, now.detail);
-    const settings = { ...next.settings, debug: now.debug, step: now.step };
+    // The viewer's own settings stay; the names and the sky are the scenario's.
+    const { labels, sky } = next.settings;
+    const settings = { ...sceneSettings(now, next.settings), labels, sky };
     // Learn mode stays (PHASE5_SPEC 8.3); otherwise the scenario's own
     // ropes mode is the mode.
     store.dispatch({

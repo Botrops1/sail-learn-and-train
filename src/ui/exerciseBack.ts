@@ -72,7 +72,7 @@ export function createExerciseBack(store: Store, closeDrawer: () => void): HTMLB
       return;
     }
     disarm();
-    const link = returnLink(kept, state.settings.language);
+    const link = returnLink(kept, state.settings);
     forgetReturn();
     // Another boat than hers (M147): the app starts again with it.
     if (returnArea(link) !== area.id || linkBoatId(link) !== boatId) {

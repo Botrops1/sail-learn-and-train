@@ -324,8 +324,8 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     link = await search(page);
     const itemsLeft = await page.getByTestId('alert-item').count();
     check(
-      'Reset puts the settings back and the Attention history is empty',
-      !link.includes('lb=1') && itemsLeft === 0 && !(await visible(page, 'alert-badge')),
+      'Reset empties the Attention history and leaves the names on (M168)',
+      link.includes('lb=1') && itemsLeft === 0 && !(await visible(page, 'alert-badge')),
       `${link} items ${itemsLeft}`,
     );
     // Closing the card.

@@ -6,6 +6,7 @@ import { makeSetupFile, readSetupFile, setupFileName } from '../app/setupFile';
 import type { Store } from '../app/store';
 import { serializeUrlState } from '../app/urlState';
 import { shareLink } from '../app/urlSync';
+import { languageKey, ownLink, remember, rememberLink } from '../app/remembered';
 import { onTeachingChange, setTeaching, teachingOn } from '../app/teaching';
 import { BUILT_IN_BOATS, HANSE_508, boat, boatId, boatName, builtInBoat } from '../model/boat';
 import { area, isAreaId } from '../model/area';
@@ -291,11 +292,13 @@ function buildLanguageRow(store: Store): HTMLElement {
 
   function choose(code: string, inSettings: boolean): void {
     const state = store.getState();
+    remember({ language: code });
     if (code === state.settings.language) {
       close();
       return;
     }
-    const link = serializeUrlState({ ...state, settings: { ...state.settings, language: code } });
+    const settings = { ...state.settings, language: code };
+    const link = ownLink(serializeUrlState({ ...state, settings }), settings);
     // In the Settings section or the card the page comes back with it open (M38, M52).
     if (inSettings) openAfterReload('settings');
     window.location.replace(`${window.location.pathname}${link}${window.location.hash}`);
@@ -378,12 +381,16 @@ function buildSeePage(store: Store): HTMLElement[] {
       value: level,
       text: t(`view.detail.${level}` as StringKey),
     })),
-    (level) => store.dispatch({ type: 'setDetail', detail: level }),
+    (level) => {
+      remember({ detail: level });
+      store.dispatch({ type: 'setDetail', detail: level });
+    },
     t('view.detail.hint'),
   );
-  const labels = switchRow('labels-toggle', t('view.labels.label'), (on) =>
-    store.dispatch({ type: 'setLabels', labels: on }),
-  );
+  const labels = switchRow('labels-toggle', t('view.labels.label'), (on) => {
+    remember({ labels: on });
+    store.dispatch({ type: 'setLabels', labels: on });
+  });
   // Two helps of the console, each with one choice for Easy and one for Realistic (M138, M140).
   const rose = switchRow(
     'rose-toggle',
@@ -400,18 +407,25 @@ function buildSeePage(store: Store): HTMLElement[] {
   const miniMap = switchRow(
     'mini-map-toggle',
     t('settings.miniMap.label'),
-    (on) => store.dispatch({ type: 'setMiniMap', miniMap: on }),
+    (on) => {
+      remember({ miniMap: on });
+      store.dispatch({ type: 'setMiniMap', miniMap: on });
+    },
     { testId: 'mini-map-switch' },
   );
   const clock = switchRow(
     'clock-toggle',
     t('view.clock.label'),
-    (on) => store.dispatch({ type: 'setClockShown', shown: on }),
+    (on) => {
+      remember({ clock: on });
+      store.dispatch({ type: 'setClockShown', shown: on });
+    },
     { testId: 'clock-switch' },
   );
-  const timeBar = switchRow('time-bar-toggle', t('view.timeBar.label'), (on) =>
-    store.dispatch({ type: 'setTimeBar', timeBar: on }),
-  );
+  const timeBar = switchRow('time-bar-toggle', t('view.timeBar.label'), (on) => {
+    remember({ timeBar: on });
+    store.dispatch({ type: 'setTimeBar', timeBar: on });
+  });
 
   const sync = (state = store.getState(), previous?: typeof state) => {
     if (previous && state.settings === previous.settings) return;
@@ -486,9 +500,8 @@ function startOnBoat(store: Store, id: string): void {
   openAfterReload('settings/boat');
   const { language } = store.getState().settings;
   const boatKey = id === HANSE_508.meta.id ? '' : `&boat=${encodeURIComponent(id)}`;
-  const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
   const ar = isAreaId(area.id) ? areaKey(area.id) : '';
-  window.location.assign(`${window.location.pathname}?v=1${ar}${boatKey}${langKey}`);
+  window.location.assign(`${window.location.pathname}?v=1${ar}${boatKey}${languageKey(language)}`);
 }
 
 /** The real area's map credits and the not-for-navigation note, in About (PHASE_REAL_AREA_SPEC 6.5). */
@@ -656,7 +669,10 @@ function buildBoatPage(store: Store): HTMLElement[] {
     'step',
     t('view.step.label'),
     STEP_SIZES.map((size) => ({ value: size, text: t('view.step.option', { value: size }) })),
-    (size) => store.dispatch({ type: 'setStep', step: size }),
+    (size) => {
+      remember({ step: size });
+      store.dispatch({ type: 'setStep', step: size });
+    },
   );
   const sync = (state = store.getState()) => step.sync(state.settings.step);
   store.subscribe(sync);
@@ -724,6 +740,7 @@ function buildSetupFile(store: Store): HTMLElement[] {
         setChosenBoat(read.boatProfile.id);
       }
       writeDeviceSettings(read.device);
+      rememberLink(read.link);
       window.location.replace(`${window.location.pathname}${read.link}`);
     })();
   });

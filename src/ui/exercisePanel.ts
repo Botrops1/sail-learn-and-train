@@ -6,6 +6,7 @@ import {
   readProgress,
 } from '../app/exerciseProgress';
 import { pilotFor } from '../app/exercisePilots';
+import { ownLink } from '../app/remembered';
 import {
   exercisePauseBlocked,
   type ExerciseOptions,
@@ -152,7 +153,9 @@ export function loadExercise(
   if (startsAfresh(id)) {
     // From one exercise to the next the first way back is kept.
     if (state.appMode !== 'exercise') rememberReturn(serializeUrlState(state));
-    window.location.assign(`${window.location.pathname}${onItsBoat(link, id)}`);
+    window.location.assign(
+      `${window.location.pathname}${onItsBoat(ownLink(link, state.settings), id)}`,
+    );
     return;
   }
   store.dispatch({ type: 'load', state: parseUrlState(link, state.settings.detail) });

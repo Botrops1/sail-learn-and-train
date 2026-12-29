@@ -1,10 +1,11 @@
-import type { Settings } from '../model/settings';
+import { DEFAULT_SETTINGS, type Settings } from '../model/settings';
 import type { AppState, Store } from './store';
 import { boatId } from '../model/boat';
 import { clockParam } from '../model/clock';
 import { area } from '../model/area';
 import { linkAreaId } from './areaStore';
 import { linkBoatId } from './boatStore';
+import { languageKey, ownLink, withRemembered } from './remembered';
 import {
   anchorParams,
   boatParams,
@@ -27,7 +28,8 @@ const URL_UPDATE_DEBOUNCE_MS = 300;
  */
 export function startUrlSync(store: Store): void {
   let timer: number | undefined;
-  let pending = serializeUrlState(store.getState());
+  const here = (state: AppState) => ownLink(serializeUrlState(state), state.settings);
+  let pending = here(store.getState());
   const write = () => {
     timer = undefined;
     if (pending !== window.location.search) {
@@ -39,7 +41,7 @@ export function startUrlSync(store: Store): void {
   // first, so the debounced writer does not push the old link back.
   window.addEventListener('popstate', () => {
     const current = store.getState();
-    const next = parseUrlState(window.location.search, current.settings.detail);
+    const next = parseUrlState(withRemembered(window.location.search), current.settings.detail);
     pending = window.location.search;
     // Another language in the link (Back across a language change): the page is built once per
     // language, so reload it (the address bar already holds the link).
@@ -60,6 +62,7 @@ export function startUrlSync(store: Store): void {
           ...next.settings,
           detail: current.settings.detail,
           debug: current.settings.debug,
+          step: current.settings.step,
         },
       },
     });
@@ -93,7 +96,7 @@ export function startUrlSync(store: Store): void {
     ) {
       return;
     }
-    const next = serializeUrlState(state);
+    const next = here(state);
     if (next === pending) return;
     pending = next;
     if (timer === undefined) timer = window.setTimeout(write, URL_UPDATE_DEBOUNCE_MS);
@@ -150,7 +153,7 @@ function sameRealisticLink(state: AppState, previous: AppState): boolean {
 export function openScene(store: Store, query: string): void {
   const state = store.getState();
   const { detail } = state.settings;
-  const link = serializeUrlState(state);
+  const link = ownLink(serializeUrlState(state), state.settings);
   const otherArea = linkAreaId(query) !== area.id;
   if (!otherArea && !showsScene(link, query)) {
     const here = `${window.location.pathname}${link}${window.location.hash}`;
@@ -161,18 +164,21 @@ export function openScene(store: Store, query: string): void {
   // as for a boat, in the viewer's language; Back returns across the reload.
   if (linkAreaId(query) !== area.id) {
     const { language } = state.settings;
-    const langKey = language === 'en' ? '' : `&lang=${encodeURIComponent(language)}`;
     const boatKey = new URLSearchParams(link).get('boat');
     const boatPart = boatKey ? `&boat=${encodeURIComponent(boatKey)}` : '';
-    window.location.assign(`${window.location.pathname}${query}${boatPart}${langKey}`);
+    window.location.assign(
+      `${window.location.pathname}${query}${boatPart}${languageKey(language)}`,
+    );
     return;
   }
   const next = parseUrlState(query, detail);
+  const settings = sceneSettings(state.settings, next.settings);
   store.dispatch({
     type: 'load',
     state: {
       ...next,
-      settings: sceneSettings(state.settings, next.settings),
+      // A day out sets the speed itself.
+      settings: { ...settings, timeBar: settings.timeBar || next.trip !== null },
       learn: state.learn,
       appMode: state.appMode === 'learn' ? state.appMode : next.appMode,
     },
@@ -181,11 +187,13 @@ export function openScene(store: Store, query: string): void {
 
 /**
  * The settings after a scene opens: the scene's own, except the ones that suit the viewer and the
- * device (detail, debug overlay, step size, labels, mini-map, sky), which stay.
+ * device (detail, debug overlay, step size, labels, mini-map, clock, time widget, sky), which stay.
  */
 export function sceneSettings(current: Settings, next: Settings): Settings {
-  const { detail, debug, step, labels, miniMap, sky } = current;
-  return { ...next, detail, debug, step, labels, miniMap, sky };
+  const { detail, debug, step, labels, miniMap, clock, sky } = current;
+  // A scene with its own speed needs the widget that shows it.
+  const timeBar = current.timeBar || next.timeScale !== DEFAULT_SETTINGS.timeScale;
+  return { ...next, detail, debug, step, labels, miniMap, clock, timeBar, sky };
 }
 
 /** The full link to what is shown now (Settings → Share). */
