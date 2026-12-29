@@ -43,6 +43,10 @@ describe('the dark look', () => {
     ['text', 'warn-bg'],
     ['danger-text', 'danger-bg'],
     ['good-text', 'good-bg'],
+    // The step card flashes green when a step is done.
+    ['text', 'good-bg'],
+    ['accent', 'good-bg'],
+    ['muted', 'good-bg'],
     ['on-accent', 'accent'],
   ])('--%s stands out from --%s', (text, ground) => {
     expect(contrast(text as string, ground as string)).toBeGreaterThanOrEqual(4.5);

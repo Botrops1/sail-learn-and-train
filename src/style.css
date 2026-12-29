@@ -4670,7 +4670,7 @@ html[data-layout='console'] .alert-centre {
 .alert-tag-gear,
 .alert-tag-steering {
   background: var(--line);
-  color: var(--muted);
+  color: var(--text);
 }
 
 /* The Status section's gear lines (M55). */
@@ -5543,7 +5543,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
 @keyframes exercise-flash {
   0%,
   40% {
-    background-color: var(--exercise-ok);
+    background-color: var(--good-bg);
     box-shadow: 0 0 0 4px var(--exercise-ok);
   }
   100% {
