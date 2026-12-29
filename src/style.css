@@ -7,14 +7,38 @@
      (scripts/scale-px.mjs); src/ui/layout.ts makes it larger on a large monitor (M137). */
   --px: 1px;
   --band-px: 1px;
-  --bg: #f6f8fa;
-  --surface: #ffffff;
-  --text: #17222b;
-  --muted: #52616d;
-  --line: #d5dde3;
-  --accent: #0b5f95;
-  --accent-soft: #e2eef6;
-  --focus: #e07b00;
+  /* One dark look on every screen (PHASE_LOOK_SPEC 2). Only the printed line map is light. */
+  --bg: #0c1a28;
+  --surface: #13273a;
+  --card: rgb(19 39 58 / 0.97);
+  --chip: rgb(18 36 54 / 0.9);
+  --text: #eef4f8;
+  --muted: #a9bccb;
+  --line: rgb(150 190 220 / 0.24);
+  --accent: #4fb3e8;
+  --accent-soft: rgb(79 179 232 / 0.18);
+  /* Text and drawings on a surface filled with the accent. */
+  --on-accent: #0b1f31;
+  --focus: #ff9f1c;
+  /* A message's ground and text: something to do, a danger, all well. */
+  --warn-bg: #3f3323;
+  --warn-text: #ffcf96;
+  --danger-bg: #4a2432;
+  --danger-text: #ffb3bc;
+  --good-bg: #1c4441;
+  --good-text: #8fe6b8;
+  /* A filled danger button or banner, with white text. */
+  --danger: #c8102e;
+  --console-band: rgb(10 24 38 / 0.78);
+  --console-block: rgb(22 42 62 / 0.92);
+  --console-edge: rgb(150 190 220 / 0.22);
+  --console-text: #eef4f8;
+  --console-muted: #9fb3c3;
+  --console-accent: #4fb3e8;
+  --console-need: #ff9f1c;
+  --console-ok: #4cc38a;
+  --console-warn: #f0b429;
+  --console-radius: 12px;
   --touch: 44px;
   /* The fold header of a panel section (M35): thinner on a phone, to save room. */
   --section-head: 44px;
@@ -22,7 +46,8 @@
   --font-small: 14px;
   --panel-min: 320px;
   --panel-max: 440px;
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--accent);
 }
 
 * {
@@ -125,7 +150,7 @@ html[data-layout='console'] .panel {
   padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.94);
+  background: var(--card);
   font-size: var(--font-small);
 }
 
@@ -163,10 +188,10 @@ html[data-layout='console'] .panel {
   max-width: 640px;
   margin: 0 auto;
   padding: 10px 52px 10px 14px;
-  border: 1px solid #b85c00;
+  border: 1px solid var(--focus);
   border-radius: 10px;
-  background: #fff3e0;
-  color: #3d2200;
+  background: var(--warn-bg);
+  color: var(--warn-text);
   font-size: var(--font-small);
 }
 
@@ -245,7 +270,7 @@ html[data-layout='console'] .info-card {
   max-height: 40vh;
   overflow-y: auto;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.95);
+  background: var(--card);
   box-shadow: 0 2px 10px rgb(10 20 30 / 0.25);
 }
 
@@ -264,7 +289,7 @@ html[data-layout='stacked'] .info-card {
   max-height: 140px;
   overflow-y: auto;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.95);
+  background: var(--card);
   box-shadow: 0 2px 10px rgb(10 20 30 / 0.25);
 }
 
@@ -338,7 +363,7 @@ html[data-layout='stacked'] .info-card {
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.88);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: var(--font-small);
@@ -515,8 +540,9 @@ html[data-layout='console'] .view[data-map-room='none'] :is(.mini-map, .mini-map
 }
 
 .chip-menu [role='menuitemradio'][aria-checked='true'] {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--text);
 }
 
 /* A switch among the choices (M140): a tick, not a filled row. */
@@ -872,7 +898,7 @@ html[data-layout='stacked'] [data-section='goal'] .section-chevron {
 .goal-choice[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .goal-choice:focus-visible {
@@ -1002,7 +1028,7 @@ html[data-layout='stacked'] {
 
 .section-explain[aria-pressed='true'] {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .section-body {
@@ -1243,9 +1269,9 @@ button.segment {
   top: 0;
   left: 0;
   padding: 3px 7px;
-  border: 1px solid rgb(23 34 43 / 0.25);
+  border: 1px solid rgb(150 190 220 / 0.35);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.86);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -1280,7 +1306,7 @@ button.segment {
   position: absolute;
   bottom: -5px;
   left: calc(50% - 4px);
-  border-top: 5px solid rgb(23 34 43 / 0.45);
+  border-top: 5px solid var(--chip);
   border-right: 4px solid transparent;
   border-left: 4px solid transparent;
   content: '';
@@ -1288,8 +1314,8 @@ button.segment {
 
 .label3d-selected {
   border-color: var(--focus);
-  background: #fff3e0;
-  color: #6b3a00;
+  background: var(--warn-bg);
+  color: var(--warn-text);
 }
 
 /* Instrument strip over the 3D view (PHASE2_SPEC 6.5). */
@@ -1321,7 +1347,7 @@ button.segment {
   max-width: 100%;
   padding: 4px 8px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.88);
+  background: var(--chip);
   color: var(--text);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -1408,7 +1434,7 @@ html[data-layout='console'] .strip-cell:has(> :not(.strip-ghost)[hidden]) {
   padding: 0 6px;
   border-radius: 6px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .strip-auto[hidden] {
@@ -1450,11 +1476,12 @@ html[data-layout='console'] .strip-cell:has(> :not(.strip-ghost)[hidden]) {
 
 .strip-engine {
   --chip-bg: var(--accent);
+  color: var(--on-accent);
 }
 
 .strip-sail {
-  --chip-bg: #fff1d6;
-  color: #7a4a00;
+  --chip-bg: #574320;
+  color: var(--warn-text);
 }
 
 .strip-gust[hidden],
@@ -1470,7 +1497,7 @@ html[data-layout='console'] .strip-cell:has(> :not(.strip-ghost)[hidden]) {
 }
 
 .strip-depth.is-shallow {
-  color: #c8102e;
+  color: var(--danger-text);
 }
 
 .strip-depth[hidden] {
@@ -1620,8 +1647,8 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 .rig-alert {
   padding: 4px 12px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.92);
-  color: #8a3b00;
+  background: var(--chip);
+  color: var(--warn-text);
   font-size: var(--font-small);
   font-weight: 700;
   text-align: center;
@@ -1755,7 +1782,7 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 }
 
 .chip[data-state='taut'] {
-  color: #1d6b2f;
+  color: var(--good-text);
 }
 
 .chip[data-state='slack'] {
@@ -1765,8 +1792,8 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 
 .chip[data-state='fighting'] {
   border-width: 2px;
-  background: #fde8eb;
-  color: #b00020;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .control-row {
@@ -1829,7 +1856,7 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 }
 
 .dial-ring {
-  fill: #eef5fa;
+  fill: rgb(150 190 220 / 0.12);
   stroke: var(--line);
   stroke-width: 2;
 }
@@ -1855,7 +1882,7 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 }
 
 .dial-boat {
-  fill: #ffffff;
+  fill: #dfe8ef;
   stroke: var(--text);
   stroke-width: 1.5;
 }
@@ -2030,7 +2057,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   margin: 4px 0;
   padding: 2px 8px;
   border-left: 4px solid #ff9f1c;
-  background: #fff4e5;
+  background: var(--warn-bg);
   font-size: var(--font-small);
 }
 
@@ -2091,7 +2118,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 
 .rope-item[aria-pressed='true'] {
   border-color: #ff9f1c;
-  background: #fff4e5;
+  background: var(--warn-bg);
 }
 
 .rope-item:focus-visible,
@@ -2140,7 +2167,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font: inherit;
   font-size: var(--font-small);
   font-weight: 700;
@@ -2192,7 +2219,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   margin-left: auto;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--chip);
 }
 
 .time-open {
@@ -2219,7 +2246,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .time-open[aria-expanded='true'] {
-  background: rgb(0 0 0 / 0.06);
+  background: rgb(150 190 220 / 0.18);
 }
 
 .time-open-speed {
@@ -2287,7 +2314,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .pause-button:disabled {
-  opacity: 0.35;
+  opacity: 0.6;
   cursor: default;
 }
 
@@ -2364,7 +2391,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.97);
+  background: var(--card);
   color: var(--text);
   font-size: var(--font-small);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
@@ -2413,7 +2440,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .station-button[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .station-badge {
@@ -2445,8 +2472,8 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   padding: 4px 10px;
   border: 1px solid #e8112d;
   border-radius: 8px;
-  background: #fde8eb;
-  color: #8a0016;
+  background: var(--danger-bg);
+  color: var(--danger-text);
   font: inherit;
   font-size: var(--font-small);
   font-weight: 700;
@@ -2458,7 +2485,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   margin: 4px 0;
   padding: 4px 8px;
   border-left: 4px solid #ff9f1c;
-  background: #fff4e5;
+  background: var(--warn-bg);
   font-size: var(--font-small);
 }
 
@@ -2489,7 +2516,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   margin: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgb(23 34 43 / 0.92);
+  background: rgb(10 24 38 / 0.95);
   color: #ffffff;
   font-size: var(--font-small);
   font-weight: 600;
@@ -2564,7 +2591,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-clutch-tag {
-  fill: #0b5f95;
+  fill: var(--accent);
   font-weight: 700;
   pointer-events: none;
 }
@@ -2607,7 +2634,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-drum-hit.is-active {
-  fill: rgb(11 95 149 / 0.06);
+  fill: rgb(79 179 232 / 0.16);
 }
 
 .real-drum {
@@ -2636,7 +2663,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-turns.is-wrong {
-  fill: #b00020;
+  fill: var(--danger-text);
 }
 
 .real-hand-text,
@@ -2673,7 +2700,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-button.is-cut-out .real-button-text {
-  fill: #b00020;
+  fill: var(--danger-text);
   font-weight: 800;
 }
 
@@ -2682,7 +2709,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-ghost {
-  stroke: rgb(23 34 43 / 0.45);
+  stroke: rgb(238 244 248 / 0.5);
   stroke-dasharray: 4 4;
   stroke-linecap: round;
   pointer-events: none;
@@ -2705,15 +2732,15 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   margin: 4px 0;
   padding: 4px 8px;
   border-left: 4px solid #ff9f1c;
-  background: #fff4e5;
+  background: var(--warn-bg);
   font-size: var(--font-small);
   font-weight: 600;
 }
 
 .real-alert.is-running {
   border-left-color: #e8112d;
-  background: #fde8eb;
-  color: #8a0016;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .real-alert[hidden] {
@@ -2760,7 +2787,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .real-action.is-pressed,
 .real-action[aria-pressed='true'] {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .real-action:focus-visible,
@@ -2776,13 +2803,13 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 
 /* Realistic mode (M4c): strain bar, winch handle, the Mast station, the handle bar. */
 .real-strain-track {
-  fill: #e6ebef;
+  fill: rgb(150 190 220 / 0.2);
   stroke: #9aa4ab;
   stroke-width: 1;
 }
 
 .real-strain-fill {
-  fill: #2f9e44;
+  fill: #4cc38a;
 }
 
 .real-strain-fill.is-warn {
@@ -2790,11 +2817,11 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-strain-fill.is-limit {
-  fill: #b00020;
+  fill: #ff5c6e;
 }
 
 .real-strain-warn {
-  stroke: #5d676e;
+  stroke: var(--muted);
   stroke-width: 1.5;
 }
 
@@ -2820,7 +2847,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-slot-box {
-  fill: rgb(11 95 149 / 0.06);
+  fill: rgb(79 179 232 / 0.1);
   stroke: var(--accent);
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
@@ -2856,14 +2883,14 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .real-handle-arm {
-  stroke: #3c454c;
+  stroke: #9aa4ab;
   stroke-width: 6;
   stroke-linecap: round;
   pointer-events: none;
 }
 
 .real-handle-hub {
-  fill: #3c454c;
+  fill: #9aa4ab;
   pointer-events: none;
 }
 
@@ -2956,7 +2983,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .mast-run-list li.is-held {
-  color: #b00020;
+  color: var(--danger-text);
   font-weight: 600;
 }
 
@@ -3032,7 +3059,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .autopilot-notice {
   margin: 4px 0 0;
   font-size: var(--font-small);
-  color: #8a3b00;
+  color: var(--warn-text);
   font-weight: 700;
 }
 
@@ -3083,9 +3110,9 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .engine-startstop[aria-pressed='true'] {
-  border-color: #b3261e;
-  background: #fbe9e7;
-  color: #b3261e;
+  border-color: #ff8f9b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .engine-startstop[aria-pressed='false'] {
@@ -3112,7 +3139,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .tach-arc.is-red {
-  stroke: #b3261e;
+  stroke: #ff6b6b;
 }
 
 .tach-tick {
@@ -3121,7 +3148,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .tach-tick.is-red {
-  stroke: #b3261e;
+  stroke: #ff6b6b;
 }
 
 .tach-needle {
@@ -3281,18 +3308,18 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .trim-chip[data-tone='good'] {
-  background: #e3f3e6;
-  color: #1d6b2f;
+  background: var(--good-bg);
+  color: var(--good-text);
 }
 
 .trim-chip[data-tone='luffing'] {
-  background: #fff1d6;
-  color: #7a4a00;
+  background: var(--warn-bg);
+  color: var(--warn-text);
 }
 
 .trim-chip[data-tone='stalled'] {
-  background: #fde8eb;
-  color: #b00020;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .trim-chip[data-tone='idle'] {
@@ -3329,15 +3356,15 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .trim-wear-fill {
   display: block;
   height: 100%;
-  background: #7a4a00;
+  background: #f0b429;
 }
 
 .trim-wear[data-level='warn'] .trim-wear-fill {
-  background: #c25b00;
+  background: #ff9f1c;
 }
 
 .trim-wear[data-level='torn'] .trim-wear-fill {
-  background: #b00020;
+  background: #ff6b7a;
 }
 
 .trim-repair {
@@ -3371,8 +3398,8 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .instrument-ring {
-  fill: #eef5fa;
-  stroke: var(--line);
+  fill: rgb(150 190 220 / 0.12);
+  stroke: rgb(150 190 220 / 0.5);
   stroke-width: 2;
 }
 
@@ -3392,11 +3419,11 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 }
 
 .instrument-sector-port {
-  stroke: #d33a3a;
+  stroke: #ff6b6b;
 }
 
 .instrument-sector-starboard {
-  stroke: #2a9d4b;
+  stroke: #46d08a;
 }
 
 .instrument-label {
@@ -3510,7 +3537,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   padding: 2px 10px 2px 4px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.88);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -3533,7 +3560,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
 }
 
 .map-wind-ring {
-  fill: #eef5fa;
+  fill: rgb(150 190 220 / 0.12);
   stroke: var(--muted);
   stroke-width: 1.5;
 }
@@ -3567,7 +3594,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--chip);
 }
 
 .map-orient {
@@ -3586,7 +3613,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
 
 .map-orient[aria-pressed='true'] {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .view[data-map] .map-scale {
@@ -3599,7 +3626,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
   gap: 2px;
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--chip);
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -3631,7 +3658,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: 24px;
@@ -3665,7 +3692,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
   margin: 0;
   padding: 3px 8px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--chip);
   color: var(--text);
   font-size: 13px;
   line-height: 1.3;
@@ -3691,7 +3718,7 @@ html[data-layout='console'] .view[data-map] .map-wind-box {
   padding: 4px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: var(--font-small);
@@ -3720,7 +3747,7 @@ html[data-layout='stacked'] .view[data-map] .map-pick:not([hidden]) {
 .view[data-map] .map-pick[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .view[data-map] .map-recentre {
@@ -4055,7 +4082,7 @@ html[data-layout='stacked'] .calm-card,
   max-width: min(260px, calc(100% - 16px));
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.95);
+  background: var(--card);
   box-shadow: 0 2px 10px rgb(20 40 60 / 0.25);
   color: var(--text);
   font-size: 13px;
@@ -4097,7 +4124,7 @@ html[data-layout='stacked'] .calm-card,
   border: 0;
   border-radius: 10px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -4147,7 +4174,7 @@ html[data-layout='stacked'] .calm-card,
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.97);
+  background: var(--card);
   color: var(--text);
   font-size: var(--font-small);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
@@ -4220,7 +4247,7 @@ html[data-layout='console'] .time-card {
 .time-scale.is-current {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .time-scale:focus-visible,
@@ -4362,7 +4389,7 @@ html[data-layout='console'] .top-chips .alert-chip {
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: rgb(255 255 255 / 0.9);
+  background: var(--chip);
   color: var(--text);
   font: inherit;
   font-size: var(--font-small);
@@ -4390,9 +4417,9 @@ html[data-layout='console'] .top-chips .alert-chip {
 }
 
 .alert-chip[data-new='warning'] {
-  border-color: #b85c00;
-  background: #fff3e0;
-  color: #6b3a00;
+  border-color: var(--focus);
+  background: var(--warn-bg);
+  color: var(--warn-text);
 }
 
 .alert-chip[data-new='danger'] {
@@ -4461,7 +4488,7 @@ html[data-layout='console'] .alert-chip-icon {
   padding: 4px 8px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.95);
+  background: var(--card);
   color: var(--text);
   font-size: var(--font-small);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
@@ -4565,11 +4592,11 @@ html[data-layout='console'] .alert-centre {
 }
 
 .alert-item.is-warning .alert-text {
-  color: #8a3b00;
+  color: var(--warn-text);
 }
 
 .alert-item.is-danger .alert-text {
-  color: #c8102e;
+  color: var(--danger-text);
 }
 
 .alert-learn {
@@ -4578,7 +4605,7 @@ html[data-layout='console'] .alert-centre {
   min-height: var(--touch);
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 700;
@@ -4625,13 +4652,13 @@ html[data-layout='console'] .alert-centre {
 }
 
 .alert-tag-danger {
-  background: #fde3e7;
-  color: #c8102e;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .alert-tag-damage {
-  background: #ffe8d1;
-  color: #8a3b00;
+  background: var(--warn-bg);
+  color: var(--warn-text);
 }
 
 .alert-tag-sail,
@@ -5029,8 +5056,8 @@ html[data-layout='console'] .mode-picker > .mode-choices {
 
 .mode-choice[aria-checked='true'] {
   border-color: var(--accent);
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 .mode-choice[aria-checked='true'] .mode-option-hint {
@@ -5111,7 +5138,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
 }
 
 .joystick-half[aria-pressed='true'] {
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* The captain asks for a push this way (a goal is set). */
@@ -5303,11 +5330,11 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   margin: 0 0 8px;
   font-size: var(--font-small);
   font-weight: 700;
-  color: #1b6b36;
+  color: var(--good-text);
 }
 
 .anchor-check.is-short {
-  color: #8a4b00;
+  color: var(--warn-text);
 }
 
 .anchor-alarm-row {
@@ -5357,7 +5384,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   padding: 8px calc(var(--touch) + 4px) 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.97);
+  background: var(--card);
   color: var(--text);
   font-size: var(--font-small);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
@@ -5496,8 +5523,8 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   font-weight: 700;
   font-size: 14px;
   background:
-    radial-gradient(closest-side, rgb(255 255 255) 74%, transparent 76%),
-    conic-gradient(var(--exercise-ok) var(--fill, 0%), rgb(0 0 0 / 0.14) 0);
+    radial-gradient(closest-side, var(--surface) 74%, transparent 76%),
+    conic-gradient(var(--exercise-ok) var(--fill, 0%), rgb(150 190 220 / 0.25) 0);
 }
 
 .exercise-ring::before {
@@ -5533,7 +5560,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   border: 1px solid var(--line);
   border-left: 4px solid var(--line);
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--card);
   color: var(--text);
   font-size: 15px;
   pointer-events: auto;
@@ -5644,14 +5671,14 @@ html[data-layout='console'] .step-card {
   bottom: 0;
   margin: 4px 0 0;
   padding-top: 4px;
-  background: #fff;
+  background: var(--surface);
 }
 
 /* Mistakes and waypoints (M67, PHASE10_SPEC 7.5). */
 :root {
-  --exercise-warning: #b85c00;
-  --exercise-danger: #c8102e;
-  --exercise-ok: #2e9e4f;
+  --exercise-warning: #ffb45c;
+  --exercise-danger: #ff8f9b;
+  --exercise-ok: #4cc38a;
 }
 
 .exercise-mistake {
@@ -5891,8 +5918,8 @@ html[data-layout='console'] .step-card {
   align-items: center;
   padding: 0 0 0 14px;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.94);
-  color: #0b2233;
+  background: var(--card);
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -6299,11 +6326,11 @@ html:not([data-layout='console']) .speed-picture {
 }
 
 .speed-map .no-go {
-  fill: rgb(198 47 38 / 0.12);
+  fill: rgb(255 107 107 / 0.2);
 }
 
 .speed-map .sailed {
-  fill: #7cc0ea;
+  fill: rgb(79 179 232 / 0.4);
   stroke: #7cc0ea;
 }
 
@@ -6350,7 +6377,7 @@ html:not([data-layout='console']) .speed-picture {
 }
 
 .speed-words > .no-go-words {
-  color: #a3231b;
+  color: var(--danger-text);
 }
 
 .speed-words > .ring-kn,
@@ -6366,7 +6393,7 @@ html:not([data-layout='console']) .speed-picture {
   width: 22px;
   height: 12px;
   border-radius: 3px;
-  background: #7cc0ea;
+  background: rgb(79 179 232 / 0.4);
 }
 
 .speed-swatch.can {
@@ -6537,9 +6564,9 @@ html[data-layout='console'] .exercise-stack {
 
 /* M81: the row the app just worked (Watch, Show me) lights up for a moment. */
 .bar-row-flash {
-  outline: 3px solid var(--exercise-warning, #b85c00);
+  outline: 3px solid var(--exercise-warning);
   outline-offset: -3px;
-  background: color-mix(in srgb, var(--exercise-warning, #b85c00) 14%, transparent);
+  background: color-mix(in srgb, var(--exercise-warning) 14%, transparent);
 }
 
 .exercise-bar-showme,
@@ -6549,7 +6576,7 @@ html[data-layout='console'] .exercise-stack {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: var(--on-accent, #ffffff);
+  color: var(--on-accent);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -6795,7 +6822,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--exercise-warning, #b85c00);
+  background: var(--exercise-warning);
 }
 
 .bar-station-dot[hidden] {
@@ -6804,7 +6831,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
 
 .bar-notice {
   margin: 6px 0 0;
-  color: var(--exercise-warning, #b85c00);
+  color: var(--exercise-warning);
   font-size: 13px;
   font-weight: 600;
 }
@@ -6836,7 +6863,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(4 12 20 / 0.55);
 }
 
 .welcome-card {
@@ -7399,7 +7426,7 @@ html[data-layout='stacked'] .keys-field {
   border: 1px solid var(--line);
   border-left: 4px solid #ff9f1c;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--card);
   color: var(--text);
   font-size: 15px;
   pointer-events: auto;
@@ -7441,20 +7468,10 @@ html[data-layout='console'] .capsize-card {
 
 /*
  * The console layout (PHASE_CONSOLE_SPEC 7): a dark band of blocks along the bottom of the view, a
- * menu at the top right and one drawer beside it. The old light controls sit on dark blocks by
- * redefining the light tokens inside `.console-slot`.
+ * menu at the top right and one drawer beside it. The sections of the panel
+ * sit on the blocks (`.console-slot`).
  */
 html[data-layout='console'] {
-  --console-band: rgb(10 24 38 / 0.78);
-  --console-block: rgb(22 42 62 / 0.92);
-  --console-edge: rgb(150 190 220 / 0.22);
-  --console-text: #eef4f8;
-  --console-muted: #9fb3c3;
-  --console-accent: #4fb3e8;
-  --console-need: #ff9f1c;
-  --console-ok: #4cc38a;
-  --console-warn: #f0b429;
-  --console-radius: 12px;
   /* As low as what stands in it allows (`data-console-size`, set by `console.ts`). */
   --console-h: calc(240 * var(--band-px));
   --console-pad: calc(8 * var(--band-px));
@@ -7899,16 +7916,10 @@ html[data-console='wide'][data-console-size='real']
   transform: rotate(180deg);
 }
 
-/* Sections on dark blocks: the light tokens are redefined, so the old controls read well. */
+/* Sections on the console's blocks: the block is their ground. */
 .console-slot {
   --surface: transparent;
-  --text: var(--console-text);
-  --muted: var(--console-muted);
-  --line: var(--console-edge);
-  --accent: var(--console-accent);
-  --accent-soft: rgb(79 179 232 / 0.18);
   color: var(--console-text);
-  color-scheme: dark;
 }
 
 .console-slot .panel-section,
@@ -8163,12 +8174,11 @@ html[data-layout='console'] .chip-menu [role='menuitemradio'][data-cap] {
 }
 
 html[data-layout='console'] .chip-menu [data-cap]::after {
-  background: rgb(11 95 149 / 0.08);
   color: var(--muted);
 }
 
 html[data-layout='console'] .chip-menu [aria-checked='true'][data-cap]::after {
-  background: rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.12);
   color: inherit;
 }
 
@@ -11179,7 +11189,7 @@ html[data-layout='console'] .instrument-strip:has(> .conditions-widget:not([hidd
   left: 50%;
   padding: 1px 4px;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--chip);
   font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -11430,7 +11440,7 @@ html[data-layout='console'] .captain-bubble {
   border: 0;
   border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -11480,98 +11490,9 @@ html[data-layout='console'] .captain-bubble {
   border-width: 1px 1px 0 0;
 }
 
-/*
- * One look on the console: what floats over the 3D view is dark like the band and the menu, by
- * redefining the light tokens. The cards and the drawer, which are for reading, stay light.
- */
-html[data-layout='console']
-  :is(
-    .instrument-strip,
-    .view-chip,
-    .alert-chip,
-    .time-bar,
-    .map-wind-box,
-    .map-orient-group,
-    .map-scale,
-    .map-hint,
-    .map-pick,
-    .map-recentre,
-    .map-zoom
-  ) {
-  --text: var(--console-text);
-  --muted: var(--console-muted);
-  --line: var(--console-edge);
-  --accent: var(--console-accent);
-  --accent-soft: rgb(79 179 232 / 0.24);
-  border-color: var(--console-edge);
-  background: rgb(18 36 54 / 0.9);
-  color: var(--console-text);
-}
-
-html[data-layout='console']
-  .view[data-map]
-  :is(
-    .map-wind-box,
-    .map-orient-group,
-    .map-scale,
-    .map-hint,
-    .map-pick,
-    .map-recentre,
-    .map-zoom
-  ):not([hidden]) {
-  background: rgb(18 36 54 / 0.9);
-  color: var(--console-text);
-}
-
 html[data-layout='console']
   :is(.view-chip, .map-zoom, .map-pick, .map-recentre):hover:not(:disabled) {
   background: rgb(34 60 84 / 0.95);
-}
-
-html[data-layout='console'] :is(.map-orient, .map-pick)[aria-pressed='true'],
-html[data-layout='console'] .strip-auto,
-html[data-layout='console'] .strip-engine {
-  color: #0b1f31;
-}
-
-html[data-layout='console'] .map-orient[aria-pressed='true'],
-html[data-layout='console'] .view[data-map] .map-pick[aria-pressed='true']:not([hidden]) {
-  background: var(--console-accent);
-  color: #0b1f31;
-}
-
-html[data-layout='console'] .strip-depth.is-shallow {
-  color: #ff9aa5;
-}
-
-html[data-layout='console'] .conditions-speed {
-  background: rgb(18 36 54 / 0.85);
-}
-
-html[data-layout='console'] :is(.instrument-strip .instrument-ring, .map-wind-ring) {
-  fill: rgb(150 190 220 / 0.12);
-  stroke: rgb(150 190 220 / 0.5);
-}
-
-html[data-layout='console'] .pause-button:disabled {
-  opacity: 0.6;
-}
-
-html[data-layout='console'] .time-open[aria-expanded='true'] {
-  background: rgb(150 190 220 / 0.18);
-}
-
-/* Attention keeps its colours when something is new. */
-html[data-layout='console'] .alert-chip[data-new='warning'] {
-  border-color: #b85c00;
-  background: #fff3e0;
-  color: #6b3a00;
-}
-
-html[data-layout='console'] .alert-chip[data-new='danger'] {
-  border-color: #c8102e;
-  background: #c8102e;
-  color: #ffffff;
 }
 
 /* The rope map (M158): a card over the right of the view, on the console layout only. */
@@ -12048,6 +11969,7 @@ html[data-layout='console'] .view[data-rope-map] .top-right {
  * A4 and Letter, lying down, inside the margins `ropeMapSheet.ts` sets. Paper does not follow the monitor.
  */
 .rope-sheet {
+  color-scheme: light;
   --px: 1px;
   --console-block: #ffffff;
   --console-edge: #8fa3b3;

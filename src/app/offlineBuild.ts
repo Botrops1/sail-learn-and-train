@@ -31,7 +31,7 @@ export function webManifest(channel: BuildChannel): string {
       scope: './',
       display: 'standalone',
       background_color: '#a5d0ea',
-      theme_color: '#cfe5f3',
+      theme_color: '#0c1a28',
       icons: [
         icon('icon-192', '192x192'),
         icon('icon-512', '512x512'),
