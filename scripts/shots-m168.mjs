@@ -8,7 +8,7 @@ export async function liveM168Checks({ openPage, viewports, problems }) {
     console.log(`live M168 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const desktop = viewports[2];
-  const { context, page } = await openPage(desktop, 'm168 desktop', '?detail=low&held=1');
+  const { context, page } = await openPage(desktop, 'm168 desktop', '?detail=low&held=1&mm=1');
   const base = new URL(page.url());
   const visit = async (query) => {
     await page.goto(`${base.origin}${base.pathname}${query}`);
