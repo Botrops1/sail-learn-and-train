@@ -6803,14 +6803,16 @@ html[data-layout='console'] .exercise-stack {
 
 /* Three buttons in one line also on a phone 360 px wide. */
 .exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons,
-.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons {
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons,
+.exercise-bar[data-tabs] .bar-row[data-row='autopilot:mode'] .bar-buttons {
   flex: 1 1 100%;
   flex-wrap: nowrap;
   gap: 4px;
 }
 
 .exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons > button,
-.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons > button {
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons > button,
+.exercise-bar[data-tabs] .bar-row[data-row='autopilot:mode'] .bar-buttons > button {
   flex: 1 1 auto;
   padding: 0 4px;
   font-size: 14px;
