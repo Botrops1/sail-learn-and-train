@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { SMALL_CONSOLE, pictureFrom, setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M76_SCENES = [
   {
@@ -56,8 +56,7 @@ export async function liveM76Checks({ openPage, outDir, prefix, problems }) {
     await showSection(opened.page, 'exercises');
     await opened.page.getByTestId('exercise-start').click();
     await opened.page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(opened.page, 'map');
+    await startLongRun(opened.page);
     // The pilot decides once per tick; the run goes at the pilot's time scale (exercise-drive.mjs).
     await setSpeed(opened.page, PILOT_SPEED);
     return opened;
@@ -104,6 +103,7 @@ export async function liveM76Checks({ openPage, outDir, prefix, problems }) {
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -159,6 +159,7 @@ export async function liveM76Checks({ openPage, outDir, prefix, problems }) {
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -185,6 +186,7 @@ export async function liveM76Checks({ openPage, outDir, prefix, problems }) {
       if (finished(r)) break;
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     await waitVisible(page, 'exercise-mistake');
     const text = await page

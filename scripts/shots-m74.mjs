@@ -2,7 +2,7 @@
 // scripts/shots.mjs, on the test clock. Labels contain "m74". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { SMALL_CONSOLE, setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M74_SCENES = [
   {
@@ -78,8 +78,7 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
     await open(page);
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(page, 'map');
+    await startLongRun(page);
     let turned = false;
     let shownOutline = false;
     for (let i = 0; i < 400; i += 1) {
@@ -94,12 +93,8 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
         await act(page, { type: 'engine', command: { leverPct: 15 } });
         if (!shownOutline) {
           shownOutline = true;
-          await setCamera(page, 'top');
-          await page.waitForTimeout(300);
-          await shot(page, 'm74-leave-target');
-          await setCamera(page, 'map');
-          await page.waitForTimeout(300);
-          await shot(page, 'm74-leave-map');
+          await pictureFrom(page, 'top', () => shot(page, 'm74-leave-target'));
+          await pictureFrom(page, 'map', () => shot(page, 'm74-leave-map'));
         }
       } else if (r.step === 3) {
         if (!turned && Math.abs(wrap(now.headingDeg - 270)) > 10) {
@@ -118,6 +113,7 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
       if (r.status === 'mistake') break;
       await page.waitForTimeout(250);
     }
+    await hidePage(page, false);
     await open(page);
     const done = await waitVisible(page, 'exercise-done');
     let text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -147,8 +143,7 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
     await open(page);
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(page, 'map');
+    await startLongRun(page);
     for (const code of ['ll', 'sp', 'ss']) {
       await act(page, { type: 'line', code, command: 'letGo' });
     }
@@ -159,6 +154,7 @@ export async function liveM74Checks({ openPage, outDir, prefix, problems }) {
       const r = await run(page);
       ok = r.status === 'mistake' || r.status === 'failed';
     }
+    await hidePage(page, false);
     await open(page);
     await waitVisible(page, 'exercise-mistake');
     const text =

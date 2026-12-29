@@ -3,7 +3,14 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { SMALL_CONSOLE, setCamera, showSection } from './ui.mjs';
+import {
+  SMALL_CONSOLE,
+  hidePage,
+  pictureFrom,
+  setCamera,
+  showSection,
+  startLongRun,
+} from './ui.mjs';
 
 export const M98_SCENES = [
   {
@@ -68,8 +75,7 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(page, 'map');
+    await startLongRun(page);
     // The anchoring goes at the pilot's time scale (exercise-drive.mjs); the night sets ×240 itself.
     await setSpeed(page, PILOT_SPEED);
     let last = null;
@@ -106,9 +112,7 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
         if (!nightShot && m >= 245 && m < 12 * 60) {
           nightShot = true;
           nightChip = chip;
-          await setCamera(page, 'top');
-          await shot(page, 'live-desktop-m98-night-0400');
-          await setCamera(page, 'map');
+          await pictureFrom(page, 'top', () => shot(page, 'live-desktop-m98-night-0400'));
         }
         await page.waitForTimeout(1000);
         continue;
@@ -156,6 +160,7 @@ export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await setCamera(page, 'top');
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');

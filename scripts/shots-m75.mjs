@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { SMALL_CONSOLE, setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M75_SCENES = [
   {
@@ -141,8 +141,7 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(page, 'map');
+    await startLongRun(page);
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     let shownBerth = false;
@@ -154,17 +153,14 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
       const now = await read(page);
       if (r.step === 1 && !shownBerth) {
         shownBerth = true;
-        await setCamera(page, 'top');
-        await page.waitForTimeout(300);
-        await shot(page, 'm75-enter-reverse');
-        await setCamera(page, 'map');
-        await page.waitForTimeout(300);
-        await shot(page, 'm75-enter-map');
+        await pictureFrom(page, 'top', () => shot(page, 'm75-enter-reverse'));
+        await pictureFrom(page, 'map', () => shot(page, 'm75-enter-map'));
       }
       await pilotTick(page, state, now);
       // Each tick moves the app 0.2 s (× the pilot's scale); Hard-to-miss limits are in tests/harbourExercises.test.ts.
       await page.waitForTimeout(200);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -188,8 +184,7 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
-    // The run goes on the map: see `pictureFrom`.
-    await setCamera(page, 'map');
+    await startLongRun(page);
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     for (let i = 0; i < 1100; i += 1) {
@@ -202,6 +197,7 @@ export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
       await pilotTick(page, state, now, { skipFenders: true });
       await page.waitForTimeout(200);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     await waitVisible(page, 'exercise-mistake');
     const text = await page
