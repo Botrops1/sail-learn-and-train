@@ -91,3 +91,9 @@ The rule for the head of the console's line card (`.card-head`) also hit the car
 ### 5.5 Done when
 
 At 360 × 640 every step done on the phone leaves the boat a third of the screen (in Russian 30 %, because the instrument card is a line taller there, until M170 shortens it); the seven exercises can be watched to the end there and done on the other screens as before; no text covers another.
+
+### 5.6 Decided in the M169 PR (recommended; merging accepts it)
+1. While an exercise runs, the quick row at the foot of the screen is gone: the step bar has the same controls, larger.
+2. *Setting the sails* and *Furling the sails* with Realistic lines keep their list of clutches and winches until M174 takes Realistic lines off the phone.
+3. *Resume* is off while a harbour exercise waits on the phone: with no controls there, the boat would run into the quay.
+4. Issue #224 closes with this milestone: every exercise can be finished or watched to the end on a phone, with the boat in view.
