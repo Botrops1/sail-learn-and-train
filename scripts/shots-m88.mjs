@@ -100,8 +100,8 @@ export async function liveM88Checks({ openPage, viewports, outDir, prefix, probl
   // 4. Settings → Sound looks as before.
   {
     const { context, page } = await openPage(phone, 'm88-sound-phone', '?v=1');
-    await openSettings(page);
-    await page.getByTestId('sound-setting').waitFor({ state: 'visible' });
+    await openSettings(page, 'sound');
+    await page.getByTestId('settings-page-sound').waitFor({ state: 'visible' });
     await shot(page, 'm88-sound-phone');
     await closeSettings(page);
     await context.close();

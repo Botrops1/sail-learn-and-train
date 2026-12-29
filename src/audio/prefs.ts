@@ -1,4 +1,4 @@
-import type { SoundPrefs } from './types';
+import { GROUP_VOLUME_KEY, type SoundGroup, type SoundPrefs } from './types';
 
 /**
  * The sound setting of this device (PHASE_AUDIO_SPEC 3.1, 3.2). It is not app state and never in
@@ -52,6 +52,16 @@ export function parseSoundPrefs(text: string | null): SoundPrefs {
     surroundingsVolume: volume(o.surroundingsVolume, DEFAULT_SOUND_PREFS.surroundingsVolume),
     boatVolume: volume(o.boatVolume, DEFAULT_SOUND_PREFS.boatVolume),
   };
+}
+
+/** What a group's slider shows (M167): its volume, or 0 while the group is switched off. */
+export function groupSlider(prefs: SoundPrefs, group: SoundGroup): number {
+  return prefs[group] ? prefs[GROUP_VOLUME_KEY[group]] : 0;
+}
+
+/** What moving a group's slider stores: far left switches the group off and keeps its volume. */
+export function groupSliderPatch(group: SoundGroup, value: number): Partial<SoundPrefs> {
+  return value <= 0 ? { [group]: false } : { [group]: true, [GROUP_VOLUME_KEY[group]]: value };
 }
 
 let current: SoundPrefs | undefined;

@@ -9,6 +9,8 @@ export interface ChipCard {
   open(): void;
   close(returnFocus?: boolean): void;
   isOpen(): boolean;
+  /** The title in the head, and a way back before it when the card shows a page of its own. */
+  setHead(title: string, back?: { label: string; onPress: () => void }): void;
   /** The card's own empty body (it scrolls); `place()` puts the picker or the settings into it. */
   readonly body: HTMLElement;
 }
@@ -18,13 +20,14 @@ export interface ChipCard {
  * header (title and a × with class `chip-card-close`, test id `<testId>-close`) and `body`. Not
  * modal: the view and the panel stay usable. Escape and × close it and give the focus back to the
  * chip; a tap outside the card and its chip closes it and leaves the focus where the tap put it.
- * Only one card (or chip menu) is open at a time (`registerOverlay`).
+ * `onOpen` runs before the card shows. Only one card (or chip menu) is open at a time (`registerOverlay`).
  */
 export function createChipCard(
   chip: HTMLButtonElement,
   title: string,
   testId: string,
   titleId: string,
+  onOpen?: () => void,
 ): ChipCard {
   const view = chip.closest('.view');
   const closeButton = el(
@@ -38,6 +41,15 @@ export function createChipCard(
     ['×'],
   );
   const body = el('div', { class: 'chip-card-body' });
+  const heading = el('h2', { id: titleId }, [title]);
+  const backButton = el(
+    'button',
+    { type: 'button', class: 'chip-card-back', 'data-testid': `${testId}-back` },
+    ['‹'],
+  );
+  backButton.hidden = true;
+  let goBack: (() => void) | undefined;
+  backButton.addEventListener('click', () => goBack?.());
   const element = el(
     'section',
     {
@@ -48,10 +60,7 @@ export function createChipCard(
       'aria-labelledby': titleId,
       'data-testid': testId,
     },
-    [
-      el('div', { class: 'chip-card-head' }, [el('h2', { id: titleId }, [title]), closeButton]),
-      body,
-    ],
+    [el('div', { class: 'chip-card-head' }, [backButton, heading, closeButton]), body],
   );
   element.hidden = true;
   view?.append(element);
@@ -79,6 +88,7 @@ export function createChipCard(
     // First closes any chip menu and the card that held the slot, then takes it.
     release = registerOverlay(() => close(false));
     isOpen = true;
+    onOpen?.();
     element.hidden = false;
     chip.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', onKey, true);
@@ -101,5 +111,14 @@ export function createChipCard(
   closeButton.addEventListener('click', () => close(true));
   chip.addEventListener('click', () => (isOpen ? close(true) : open()));
 
-  return { element, open, close, isOpen: () => isOpen, body };
+  function setHead(text: string, back?: { label: string; onPress: () => void }): void {
+    const inside = isOpen && element.contains(document.activeElement);
+    heading.textContent = text;
+    goBack = back?.onPress;
+    backButton.hidden = !back;
+    if (back) backButton.setAttribute('aria-label', back.label);
+    if (back && inside) backButton.focus();
+  }
+
+  return { element, open, close, isOpen: () => isOpen, setHead, body };
 }

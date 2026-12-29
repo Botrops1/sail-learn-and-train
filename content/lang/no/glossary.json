@@ -541,7 +541,7 @@
       ],
       "short": "Et stort, lett seil for vind fra siden eller bakfra; et tilvalg på denne båten.",
       "what": "En gennaker er et stort, lett, buet seil som flyes fra baugen og toppen av masten når vinden kommer bakfra på skrå. Den settes og tas ned for hver bruk.",
-      "onThisBoat": "Et tilvalg på Hanse 508 (brukerhåndboken oppgir 200 m², brosjyren 176,4 m²). Det rigges med en halsline i baugen, to skjøter og eget fall («SPI HALYARD»). Innstillinger → Gennaker rigger det.",
+      "onThisBoat": "Et tilvalg på Hanse 508 (brukerhåndboken oppgir 200 m², brosjyren 176,4 m²). Det rigges med en halsline i baugen, to skjøter og eget fall («SPI HALYARD»). Seksjonen Seil rigger det.",
       "textStatus": "draft"
     },
     "rope_gennaker_tack_line": {
@@ -2399,7 +2399,7 @@
       "alternatives": [],
       "short": "Gennaker, spinnaker og Code 0 sammenlignet.",
       "what": "En gennaker (asymmetrisk spinnaker) tackes i baugen og trenger ingen bom: enkel for en liten besetning, best på slør. En symmetrisk spinnaker flyr på en bom mot lo: best dypt på lens, flere tau og mer arbeid (brass, skjøte, bomløfter, nedhaler). En Code 0 er flat og på en rulleanordning: for lett vind nærmere vinden enn en gennaker kan gå. Tilvalget på denne båten er gennakeren.",
-      "showMe": "Den symmetriske spinnakeren som bilde. Åpne også oppføringen om Code 0; gennakeren er seilet du kan rigge i Innstillinger.",
+      "showMe": "Den symmetriske spinnakeren som bilde. Åpne også oppføringen om Code 0; gennakeren er seilet du kan rigge i seksjonen Seil.",
       "textStatus": "draft"
     },
     "part_traveller_track": {

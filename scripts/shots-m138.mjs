@@ -65,7 +65,7 @@ export async function liveM138Checks({ openPage, viewports, problems }) {
     JSON.stringify({ before: main, away }),
   );
 
-  await openSettings(page);
+  await openSettings(page, 'see');
   await page.locator('#zones-toggle').click();
   await page.waitForTimeout(300);
   const off = await green('ctl_mainsheet');
@@ -86,7 +86,7 @@ export async function liveM138Checks({ openPage, viewports, problems }) {
     );
   await real.page.waitForTimeout(3000);
   const without = await strips();
-  await openSettings(real.page);
+  await openSettings(real.page, 'see');
   await real.page.locator('#zones-toggle').click();
   await real.page.waitForTimeout(3000);
   const withGreen = await strips();

@@ -104,3 +104,17 @@ On a phone held upright:
 
 - [ ] The five tabs: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — pull the sheet up and open each tab. Everything is where it was, only dark.
 - [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&cam=side-port&wd=60&ws=14 — open *Lines* under *Controls*. The clutches (the clamps that hold the lines), the winch and its handle stand out from the dark ground.
+
+#### M167: Settings in six rows
+
+On a computer:
+
+- [ ] The six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear at the bottom right. Six rows, nothing to scroll. Open each one and come back with the ‹ at the top.
+- [ ] Sound: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, switch *Sound* on in its row, then open the row. Pull *Music* to the far left: it says *Off* and the music stops.
+- [ ] What you see: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the gear, then *What you see*. Switch *Names of the parts* on and *Mini-map* off: names appear on the boat and the small map goes.
+- [ ] Another boat: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=hanse508 — click the gear, then *Boat and controls*, and choose the training dinghy. The page loads again and the settings are open on the same page.
+- [ ] The gennaker (a big light sail for sailing downwind) has moved: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=140&ws=8 — click *Sails* at the left, then *Rigged*. The sail goes up in its sock and its steps appear. *Stowed* takes it away.
+
+On a phone held upright:
+
+- [ ] The same six rows: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap the gear at the right end of the tabs and pull the sheet up. Each row opens a page with ‹ and its name at the top.

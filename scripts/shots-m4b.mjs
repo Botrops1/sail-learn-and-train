@@ -657,7 +657,7 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     );
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.waitForTimeout(500);
-    await openSettings(page);
+    await openSettings(page, 'share');
     await page.getByTestId('share-button').click();
     await page.waitForTimeout(300);
     const link = await page.evaluate(() => navigator.clipboard.readText());

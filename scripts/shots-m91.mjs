@@ -22,7 +22,7 @@ export async function liveM91Checks({ openPage, viewports, problems }) {
   );
 
   // The overall volume starts at 50; each group has its own slider that balances it (owner request).
-  await openSettings(page);
+  await openSettings(page, 'sound');
   const overall = (await page.getByTestId('sound-volume-value').textContent())?.trim();
   check('the overall volume starts at 50 %', overall === '50 %', String(overall));
   const groupsBefore = (await soundProbe(page)).targets?.groups;
@@ -41,9 +41,11 @@ export async function liveM91Checks({ openPage, viewports, problems }) {
     `before ${JSON.stringify(groupsBefore)} after ${JSON.stringify(groupsAfter)} shown ${shown}`,
   );
 
-  // Music off in Settings: nothing more is played, the wind goes on.
-  await openSettings(page);
-  await page.locator('[data-testid="sound-music"]').uncheck();
+  // Music at its far left in Settings: nothing more is played, the wind goes on.
+  await openSettings(page, 'sound');
+  await page.getByTestId('sound-music-volume').fill('0');
+  const off = (await page.getByTestId('sound-music-volume-value').textContent())?.trim();
+  check('a slider at its far left says Off', off === 'Off', String(off));
   await closeSettings(page);
   await page.waitForTimeout(500);
   const before = (await soundProbe(page)).events;

@@ -20,13 +20,19 @@ export function buildOwnWindowField(): HTMLElement {
     [t('ownWindow.button')],
   );
   button.addEventListener('click', () => void install());
-  const how = el('p', { class: 'hint', 'data-testid': 'own-window-how' });
-  const offline = el('p', { class: 'hint', 'data-testid': 'offline-state', role: 'status' });
-  const field = el('div', { class: 'field keys-field console-only' }, [
-    el('p', { class: 'field-title' }, [t('ownWindow.title')]),
-    how,
+  const how = el('p', { class: 'settings-hint', 'data-testid': 'own-window-how' });
+  const offline = el('p', {
+    class: 'settings-hint',
+    'data-testid': 'offline-state',
+    role: 'status',
+  });
+  const field = el('div', { class: 'settings-row console-only' }, [
+    el('div', { class: 'settings-text' }, [
+      el('span', { class: 'settings-name' }, [t('ownWindow.title')]),
+      how,
+      offline,
+    ]),
     button,
-    offline,
   ]);
   const sync = () => {
     button.hidden = !canInstall();

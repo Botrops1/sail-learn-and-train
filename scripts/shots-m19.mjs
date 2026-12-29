@@ -51,7 +51,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm19 a11y settings', '?wd=90&ws=12');
     await page.waitForTimeout(800);
-    await openSettings(page);
+    await openSettings(page, 'see');
     const toggle = page.getByTestId('clock-switch');
     check('the Clock switch is in the settings', (await toggle.count()) > 0, 'no clock-switch');
     await audit(page, 'Settings with the Clock switch');

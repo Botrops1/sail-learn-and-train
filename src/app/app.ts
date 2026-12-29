@@ -43,6 +43,7 @@ import { createPanel, type Panel } from '../ui/panel';
 import { createKeyHelp } from '../ui/keyHelp';
 import { createKeyboard } from '../ui/keyboard';
 import { createSettingsContent, createSettingsMenu, takeOpenAfterReload } from '../ui/settingsMenu';
+import { isSettingsPageId } from '../ui/settingsPages';
 import { createModePicker } from '../ui/modePicker';
 import { createCaptainBubble } from '../ui/captainBubble';
 import { createSheet } from '../ui/sheet';
@@ -137,7 +138,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   );
   // The page may have reloaded for a new language (the Settings tab or card opens again) or a new
   // area (the Location section opens again); read once.
-  const reopenId = takeOpenAfterReload();
+  const [reopenId, reopenPage] = (takeOpenAfterReload() ?? '').split('/');
   const reopen = reopenId === 'settings';
   // The chip row at the bottom of the view (M25): the gear always (the settings work without
   // WebGL), the camera chip only with the 3D view. Not on a phone (M51: the Mode and Settings tabs).
@@ -147,7 +148,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   );
   // The mode chip comes first in the row, with or without WebGL.
   const modeCard = createModeChip(chipRow, store, layout);
-  const settingsCard = createSettingsMenu(chipRow, layout, reopen);
+  const settingsCard = createSettingsMenu(chipRow, layout, reopen, settingsContent);
+  // A new boat comes back on the page it was chosen on.
+  if (reopen && isSettingsPageId(reopenPage)) settingsContent.showPage(reopenPage);
   // The sound (M87): off until the learner switches it on; the engine starts inside a tap.
   const sound = createSoundEngine(store);
   // The console (a band of blocks along the bottom) and the menu with its one drawer: built once
@@ -282,7 +285,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     store,
     sheet,
     layout,
-    settingsContent,
+    settingsContent.element,
     modePicker,
     { mode: modeCard, settings: settingsCard },
     reopenId === 'settings' || reopenId === 'place' ? reopenId : null,

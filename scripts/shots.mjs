@@ -129,6 +129,7 @@ import { liveM158Checks } from './shots-m158.mjs';
 import { liveM159Checks } from './shots-m159.mjs';
 import { liveM160Checks } from './shots-m160.mjs';
 import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
+import { liveM167Checks, M167_SCENES } from './shots-m167.mjs';
 import { liveM165Checks } from './shots-m165.mjs';
 import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
@@ -307,7 +308,7 @@ const SCENES = [
     scrollTo: '.rope-strip',
   },
   { name: 'card-jib-sheet', query: '?wd=60&ws=12&cam=side-port&sel=rope_jib_sheet' },
-  { name: 'settings-debug', query: '?cam=top&debug=1', settings: true },
+  { name: 'settings-debug', query: '?cam=top&debug=1', settings: 'help' },
   ...M4A_SCENES.map((scene) => ({ ...scene, name: `m4a-${scene.name}` })),
   ...M4B_SCENES.map((scene) => ({ ...scene, name: `m4b-${scene.name}` })),
   ...M4C_SCENES.map((scene) => ({ ...scene, name: `m4c-${scene.name}` })),
@@ -355,6 +356,7 @@ const SCENES = [
   ...M140_SCENES.map((scene) => ({ ...scene, name: `m140-${scene.name}` })),
   ...M157_SCENES.map((scene) => ({ ...scene, name: `m157-${scene.name}` })),
   ...M161_SCENES.map((scene) => ({ ...scene, name: `m161-${scene.name}` })),
+  ...M167_SCENES.map((scene) => ({ ...scene, name: `m167-${scene.name}` })),
   ...M109_SCENES.map((scene) => ({ ...scene, name: `m109-${scene.name}` })),
   ...M110_SCENES.map((scene) => ({ ...scene, name: `m110-${scene.name}` })),
   ...M27_SCENES.map((scene) => ({ ...scene, name: `m27-${scene.name}` })),
@@ -997,14 +999,16 @@ async function liveGeneralChecks() {
   await expectUrl('drag', `?v=1&${c}&cam=free&step=5&detail=low&mm=0&held=1&sea=flat&clock=0`);
   // The camera is set before the settings open (the card covers part of the view).
   await setCamera(page, 'side-starboard');
-  await openSettings(page);
+  await openSettings(page, 'boat');
   await page.getByText('1 %', { exact: true }).click();
-  await page.getByText('Debug overlay', { exact: true }).click();
+  await openSettings(page, 'help');
+  await page.locator('#debug-toggle').check();
   await expectUrl(
     'View tab',
     `?v=1&${c}&cam=side-starboard&step=1&detail=low&mm=0&held=1&sea=flat&clock=0&debug=1`,
   );
   // Detail: High rebuilds the boat with shadows and reflections; the overlay says so.
+  await openSettings(page, 'see');
   await page.getByText('High', { exact: true }).click();
   await expectUrl(
     'Detail high',
@@ -1061,7 +1065,9 @@ try {
       if (scene.card === 'mode' && !(await isStacked(page))) {
         await page.getByTestId('mode-chip').click();
       }
-      if (scene.settings) await openSettings(page);
+      // The settings: `true` for the front page, or the page to open.
+      if (scene.settings)
+        await openSettings(page, scene.settings === true ? undefined : scene.settings);
       if (scene.sheet) await setSheet(page, scene.sheet);
       // Only the phone's strips fold these; the console has none.
       if (scene.open && (await isStacked(page))) {
@@ -1377,7 +1383,7 @@ try {
     ),
     m23: members(['m23', () => liveM23Checks(live)], ['m117', () => liveM117Checks(live)]),
     m24: () => liveM24Checks(live),
-    m25: () => liveM25Checks(live),
+    m25: members(['m25', () => liveM25Checks(live)], ['m167', () => liveM167Checks(live)]),
     m26: members(['m26', () => liveM26Checks(live)], ['m106', () => liveM106Checks(onTestClock)]),
     m27: () => liveM27Checks(live),
     m28: () => liveM28Checks(live),

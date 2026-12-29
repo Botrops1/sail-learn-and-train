@@ -147,7 +147,7 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
   // 2. The Settings switches: Clock off leaves "Time ×1"; both off leave only Pause.
   {
     const { context, page } = await openPage(phone, 'm92 switches', BOAT);
-    await openSettings(page);
+    await openSettings(page, 'see');
     await tid(page, 'clock-switch').uncheck();
     await closeSettings(page);
     await page.waitForTimeout(300);
@@ -163,7 +163,7 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
       'speeds only',
     );
     await page.keyboard.press('Escape');
-    await openSettings(page);
+    await openSettings(page, 'see');
     await page.locator('#time-bar-toggle').uncheck();
     await closeSettings(page);
     await page.waitForTimeout(300);

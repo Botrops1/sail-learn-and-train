@@ -377,7 +377,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Andre navn | asymmetric spinnaker | Asymmetrisk spinnaker |
 | Kort | A large, light sail for wind from the side or behind; an option on this boat. | Et stort, lett seil for vind fra siden eller bakfra; et tilvalg på denne båten. |
 | Hva det gjør / hva det betyr | A gennaker is a big, light, curved sail flown from the bow and the top of the mast when the wind comes from behind the side. It is set and taken down for each use. | En gennaker er et stort, lett, buet seil som flyes fra baugen og toppen av masten når vinden kommer bakfra på skrå. Den settes og tas ned for hver bruk. |
-| På denne båten | An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). Settings → Gennaker rigs it. | Et tilvalg på Hanse 508 (brukerhåndboken oppgir 200 m², brosjyren 176,4 m²). Det rigges med en halsline i baugen, to skjøter og eget fall («SPI HALYARD»). Innstillinger → Gennaker rigger det. |
+| På denne båten | An option on the Hanse 508 (the manual gives 200 m²; the brochure 176.4 m²). It is rigged with a tack line at the bow, two sheets and its own halyard (“SPI HALYARD”). The Sails section rigs it. | Et tilvalg på Hanse 508 (brukerhåndboken oppgir 200 m², brosjyren 176,4 m²). Det rigges med en halsline i baugen, to skjøter og eget fall («SPI HALYARD»). Seksjonen Seil rigger det. |
 | Typiske feil | — | — |
 | «Vis meg» | — | — |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
@@ -913,7 +913,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Andre navn | portlight | Koøye — vanligvis et rundt vindu |
 | Kort | A long fixed window in the side of the hull. | Et langt fast vindu i siden av skroget. |
 | Hva det gjør / hva det betyr | Hull windows give light and a view from the cabin. They do not open, and they are made strong enough for the waves that hit the side. | Skrogvinduer gir lys og utsikt fra kahytten. De kan ikke åpnes, og de er laget sterke nok til bølgene som treffer siden. |
-| På denne båten | Three windows on each side in the app. Their sizes and places are a guess. At Detail Low they are not drawn. | Tre vinduer på hver side i appen. Størrelsene og plasseringene er et gjett. Ved detaljnivå Lav tegnes de ikke. |
+| På denne båten | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | Tre vinduer på hver side i appen. Størrelsene og plasseringene er et gjett. Ved detaljnivå Lav tegnes de ikke. |
 | Typiske feil | — | — |
 | «Vis meg» | From the side: three long dark windows below the deck edge. | Fra siden: tre lange mørke vinduer under dekkskanten. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
@@ -1035,7 +1035,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Andre navn | — | — |
 | Kort | A window in the deck that opens for light and air below. | Et vindu i dekket som kan åpnes for lys og luft under dekk. |
 | Hva det gjør / hva det betyr | A hatch is a strong window in a frame, hinged so it can be opened. Closed and locked it keeps the water out; at sea it stays shut, because a wave over the deck pours in through an open hatch. | En luke er et sterkt vindu i en ramme, hengslet slik at det kan åpnes. Lukket og låst holder den vannet ute; til sjøs forblir den lukket, for en bølge over dekket strømmer inn gjennom en åpen luke. |
-| På denne båten | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Detail Low they are not drawn. | To luker på dekkshuset og én på foredekket i appen. Plasseringen er et gjett. Ved detaljnivå Lav tegnes de ikke. |
+| På denne båten | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | To luker på dekkshuset og én på foredekket i appen. Plasseringen er et gjett. Ved detaljnivå Lav tegnes de ikke. |
 | Typiske feil | — | — |
 | «Vis meg» | From above: two hatches on the coachroof and one on the foredeck, each a pale frame round a dark lid. | Ovenfra: to luker på dekkshuset og én på foredekket, hver en lys ramme rundt et mørkt lokk. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
@@ -2462,7 +2462,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Hva det gjør / hva det betyr | A gennaker (asymmetric spinnaker) is tacked at the bow and needs no pole: easy for a small crew, best on a broad reach. A symmetric spinnaker flies on a pole to windward: best deep downwind, more lines and more work (guy, sheet, pole lift, downhaul). A code 0 is flat and on a furler: for light wind closer to the wind than a gennaker can go. This boat's option is the gennaker. | En gennaker (asymmetrisk spinnaker) tackes i baugen og trenger ingen bom: enkel for en liten besetning, best på slør. En symmetrisk spinnaker flyr på en bom mot lo: best dypt på lens, flere tau og mer arbeid (brass, skjøte, bomløfter, nedhaler). En Code 0 er flat og på en rulleanordning: for lett vind nærmere vinden enn en gennaker kan gå. Tilvalget på denne båten er gennakeren. |
 | På denne båten | — | — |
 | Typiske feil | — | — |
-| «Vis meg» | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in Settings. | Den symmetriske spinnakeren som bilde. Åpne også oppføringen om Code 0; gennakeren er seilet du kan rigge i Innstillinger. |
+| «Vis meg» | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in the Sails section. | Den symmetriske spinnakeren som bilde. Åpne også oppføringen om Code 0; gennakeren er seilet du kan rigge i seksjonen Seil. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
 | Tekststatus | — | utkast |
 | Sjekk (ok / slik er det riktig) |  |  |

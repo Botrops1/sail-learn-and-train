@@ -11,24 +11,22 @@
 | scene.unsupported | 3D not supported on this device | 3D не поддерживается на этом устройстве |
 | scene.unsupportedHint | This browser cannot draw the 3D boat (it needs WebGL). Everything in the panel still works: lines, wind and settings. Try another browser, or turn on hardware acceleration in the browser's settings. | Этот браузер не может нарисовать 3D-яхту (нужен WebGL). Всё в панели по-прежнему работает: концы, ветер и настройки. Попробуйте другой браузер или включите аппаратное ускорение в настройках браузера. |
 | scene.failed | The 3D view stopped working | 3D-вид перестал работать |
-| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Share. | Перезагрузите страницу, чтобы попробовать снова. Панель продолжает работать. Если это повторится, сообщите об этом со ссылкой из «Настройки» → «Поделиться». |
+| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Save and share. | Перезагрузите страницу, чтобы попробовать снова. Панель продолжает работать. Если это повторится, сообщите об этом со ссылкой из «Настройки» → «Сохранить и поделиться». |
 | scene.lost | The 3D view is paused | 3D-вид приостановлен |
 | scene.lostHint | The phone took back the graphics memory (often when it is low on memory). It usually comes back by itself; if not, reload the page. | Телефон забрал графическую память (часто, когда памяти мало). Обычно вид возвращается сам; если нет, перезагрузите страницу. |
-| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Share. | Что-то пошло не так. Перезагрузите страницу; если это повторится, сообщите об этом со ссылкой из «Настройки» → «Поделиться». |
+| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Save and share. | Что-то пошло не так. Перезагрузите страницу; если это повторится, сообщите об этом со ссылкой из «Настройки» → «Сохранить и поделиться». |
 | error.details | Technical details | Технические подробности |
 | panel.label | Controls | Управление |
 | tab.ropes | Lines | Концы |
-| view.step.label | Step size | Размер шага |
-| view.step.hint | How much one tap on − or + changes a line. | На сколько один нажим на − или + меняет конец. |
+| view.step.label | One tap moves a line | Одно нажатие сдвигает конец на |
 | view.step.option | {value} % | {value} % |
-| view.debug.label | Debug overlay | Отладочная панель |
-| view.debug.hint | Shows frame rate, layout and build version. Useful for bug reports. | Показывает частоту кадров, раскладку и версию сборки. Полезно для сообщений об ошибках. |
-| view.detail.label | Detail | Детализация |
-| view.detail.hint | High: soft shadows, reflections and finer shapes. Low: faster, for phones (they start on Low). | Высокая: мягкие тени, отражения и более точные формы. Низкая: быстрее, для телефонов (они стартуют с низкой). |
-| view.detail.high | High | Высокая |
-| view.detail.low | Low | Низкая |
-| view.labels.label | Labels in 3D | Подписи в 3D |
-| view.labels.hint | Names over the parts and lines in the 3D view. Where two would overlap, the more important one shows: zoom in to see more. Tap a name to select it. | Названия над частями и концами в 3D-виде. Если две подписи перекрываются, видна более важная: приблизьте вид, чтобы увидеть больше. Нажмите на название, чтобы выбрать его. |
+| view.debug.label | Technical details on screen | Технические данные на экране |
+| view.debug.hint | For bug reports | Для сообщений об ошибках |
+| view.detail.label | Picture quality | Качество картинки |
+| view.detail.hint | Low runs faster | Низкое работает быстрее |
+| view.detail.high | High | Высокое |
+| view.detail.low | Low | Низкое |
+| view.labels.label | Names of the parts | Названия частей |
 | footer.version | Version {hash} · {date} | Версия {hash} · {date} |
 | footer.release | Version {version} · {hash} · {date} | Версия {version} · {hash} · {date} |
 | footer.next | Test version (next) · {hash} · {date} | Тестовая версия (next) · {hash} · {date} |
@@ -43,7 +41,7 @@
 | welcome.look | Look around the boat | Осмотреть яхту |
 | welcome.dinghy | Start on the training dinghy | Начать на учебном динги |
 | welcome.close | Close | Закрыть |
-| welcome.later | Settings → About shows this again. | Это окно снова можно открыть: Настройки → О программе. |
+| welcome.later | Settings → Help and about shows this again. | Это окно снова можно открыть: Настройки → Помощь и о программе. |
 | welcome.again | Show the welcome again | Показать приветствие снова |
 | debug.title | Debug | Debug |
 | debug.fps | FPS | FPS |
@@ -260,12 +258,12 @@
 | ropes.list.title | All lines and the wheel | Все концы и штурвал |
 | ropes.list.static | not adjusted | не регулируется |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Красный: этот конец тянет против другого (перетягивание) |
-| view.share.button | Share: copy link | Поделиться: скопировать ссылку |
-| view.share.hint | The link opens exactly what you see now: lines, wheel, wind, camera and the selected part. Paste it into a bug report. | Ссылка открывает ровно то, что вы видите сейчас: концы, штурвал, ветер, камеру и выбранную часть. Вставьте её в сообщение об ошибке. |
+| view.share.button | Copy a link | Скопировать ссылку |
+| view.share.hint | Opens exactly what you see now | Открывает ровно то, что вы видите сейчас |
 | view.share.copied | Link copied. | Ссылка скопирована. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Копирование здесь запрещено: ссылка выделена ниже, скопируйте её вручную. |
 | view.share.fieldLabel | Link to this view | Ссылка на этот вид |
-| view.reset.button | Reset all | Сбросить всё |
+| view.reset.button | Reset | Сбросить |
 | view.reset.confirm | Tap again to reset | Нажмите ещё раз, чтобы сбросить |
 | view.reset.done | Everything is back to the start settings. | Всё вернулось к начальным настройкам. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | нажмите на конец в списке, затем двигайте его ползунок. |
@@ -1067,8 +1065,7 @@
 | time.scaleAria | Time speed ×{scale} | Скорость времени ×{scale} |
 | time.openHint | Tap to change the time speed or set the clock | Нажмите, чтобы изменить скорость времени или задать часы |
 | time.close | Close the time card | Закрыть карточку времени |
-| view.timeBar.label | Time bar | Панель времени |
-| view.timeBar.hint | Slow motion, Pause and speed-up over the 3D view. It shows while sailing, or with a wind that changes. Off: only the Pause button, and time runs normally. | Замедление, пауза и ускорение над 3D-видом. Показывается на ходу или при меняющемся ветре. Выключено: остаётся только кнопка «Пауза», время идёт обычным ходом. |
+| view.timeBar.label | Slow motion and speed-up | Замедление и ускорение |
 | clock.label | Clock | Часы |
 | clock.chipAria | Clock {time}, {date} | Часы {time}, {date} |
 | clock.zone | {area} · {abbr} (UTC+{hours}) | {area} · {abbr} (UTC+{hours}) |
@@ -1106,7 +1103,6 @@
 | clock.month.11 | November | ноября |
 | clock.month.12 | December | декабря |
 | view.clock.label | Clock | Часы |
-| view.clock.hint | Shows the time on board over the 3D view. | Показывает время на борту над 3D-видом. |
 | engine.label | Engine | Двигатель |
 | engine.start | Start | Пуск |
 | engine.stop | Stop | Стоп |
@@ -1230,9 +1226,21 @@
 | map.scale | {metres} m | {metres} м |
 | map.scaleKm | {km} km | {km} км |
 | settings.button | Settings | Настройки |
+| settings.see | What you see | Что вы видите |
+| settings.see.hint | Picture quality, names, mini-map, clock | Качество картинки, названия, мини-карта, часы |
+| settings.boat | Boat and controls | Яхта и управление |
+| settings.share | Save and share | Сохранить и поделиться |
+| settings.help | Help and about | Помощь и о программе |
+| settings.back | Back to all settings | Назад ко всем настройкам |
+| settings.group.boat | On the boat and the water | На яхте и на воде |
+| settings.group.screen | On the screen | На экране |
+| settings.legal | Privacy, credits and source | Конфиденциальность, источники и код |
+| boat.files | Boat files, for advanced users | Файлы яхт, для опытных |
+| sound.off | Off | Выкл. |
+| view.reset.label | Start again | Начать заново |
+| view.reset.hint | Puts the boat, the wind and the lines back | Возвращает яхту, ветер и концы в начало |
 | settings.title | Settings | Настройки |
 | settings.close | Close | Закрыть |
-| settings.about | About | О программе |
 | cam.chip | Camera: {name}. Tap to change the view. | Камера: {name}. Нажмите, чтобы сменить вид. |
 | cam.menuHint | Port is the left side of the boat when you face the bow (the front); starboard is the right side. | Левый борт — слева, если смотреть на нос (вперёд); правый борт — справа. |
 | cam.moveTouch | Move the camera: one finger turns, pinch to zoom, two fingers slide. Double-tap a spot to turn around it. | Камера: один палец — поворот, щипок — приближение, два пальца — сдвиг. Двойное касание точки — вращение вокруг неё. |
@@ -1455,11 +1463,9 @@
 | map.close | Close the map | Закрыть карту |
 | map.closeShort | Close | Закрыть |
 | settings.miniMap.label | Mini-map | Мини-карта |
-| settings.miniMap.hint | A small map in the corner while sailing: the boat, the wind, her track and the buoys. Tap it for the full map. | Маленькая карта в углу на ходу: яхта, ветер, её след и буи. Нажмите на неё, чтобы открыть полную карту. |
-| settings.gennaker.label | Gennaker | Геннакер |
 | settings.gennaker.stowed | Stowed | Убран |
 | settings.gennaker.rigged | Rigged | Оснащён |
-| settings.gennaker.hint | Rigged puts it up in its sock, ready to set. The Sails section shows the steps. | «Оснащён» поднимает его в чулке, готовым к постановке. Раздел «Паруса» показывает шаги. |
+| settings.gennaker.hint | A big light sail for sailing downwind. Rigged puts it up in its sock, ready to set. | Большой лёгкий парус для попутного ветра. «Оснащён» поднимает его в чулке, готовым к постановке. |
 | status.label | Status | Состояние |
 | status.hint | The boat's condition in one place: the sails' wear, the gear, what was hit, and everything that happened, newest first. | Состояние яхты в одном месте: износ парусов, снаряжение, столкновения и всё, что произошло, сначала новое. |
 | status.sails | Sails | Паруса |
@@ -1478,10 +1484,9 @@
 | status.tag.rope | Line | Конец |
 | status.tag.gear | Gear | Снаряжение |
 | status.tag.steering | Steering | Управление |
-| setup.label | Your setup | Ваши настройки |
 | setup.save | Save to a file | Сохранить в файл |
 | setup.load | Load from a file | Загрузить из файла |
-| setup.hint | The boat, the wind, the place, every setting and the layout, in one file. Loading it puts everything back. | Яхта, ветер, место, все настройки и расположение — в одном файле. Загрузка возвращает всё как было. |
+| setup.hint | Boat, wind, place and settings | Яхта, ветер, место и настройки |
 | setup.saved | Saved as {name}. | Сохранено как {name}. |
 | setup.problem.tooBig | This file is too big to be a setup file. | Файл слишком большой для файла настроек. |
 | setup.problem.notJson | This file cannot be read: it is not a setup file. | Этот файл не читается: это не файл настроек. |
@@ -1770,13 +1775,10 @@
 | exercise.bar.tail | Into the self-tailer | В самостопорящий зажим |
 | exercise.bar.hold | Hold ▲ | Держать ▲ |
 | sound.label | Sound | Звук |
-| sound.hint | Wind, waves, the boat and quiet music, all made by the app. Off until you switch it on; this device remembers it. | Ветер, волны, яхта и тихая музыка: всё это создаёт само приложение. Выключено, пока вы не включите; это устройство запомнит выбор. |
 | sound.on | Sound on | Звук включён |
 | sound.music | Music | Музыка |
-| sound.surroundings | Surroundings | Окружение |
-| sound.surroundings.hint | Wind, waves, the marina and birds. | Ветер, волны, марина и птицы. |
+| sound.surroundings | Wind and water | Ветер и вода |
 | sound.boat | Boat sounds | Звуки яхты |
-| sound.boat.hint | Sails, the engine, winches, the anchor chain and bumps. | Паруса, двигатель, лебёдки, якорная цепь и удары. |
 | sound.volume | Overall volume | Общая громкость |
 | sound.groupVolume | {name} volume | Громкость: {name} |
 | sound.volumeValue | {value} % | {value} % |
@@ -1804,8 +1806,6 @@
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R и F работают со шкотами в простом режиме. В реалистичном режиме шкоты берут на лебёдках. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Клавиши ничего не делают, пока вы печатаете в поле или пока приложение само проводит упражнение. |
 | keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Пока приложение проходит упражнение за вас, работают только клавиши времени и видов. |
-| settings.keys.label | Keyboard | Клавиатура |
-| settings.keys.hint | Press H or ? at any time to see the keys. | Нажмите H или ?, чтобы в любой момент увидеть клавиши. |
 | settings.keys.button | Show the keys | Показать клавиши |
 | pos.short.no_go | No-go | Мёртвая зона |
 | pos.short.close_hauled | Close-hauled | Крутой бейдевинд |
@@ -1866,8 +1866,8 @@
 | capsize.boardDown | Push the centreboard down | Опустить шверт |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Держитесь за лодку. Отпустите грота-шкот, пока она не встала, потом залезайте через борт. |
 | capsize.locked | Right the boat first | Сначала поставьте лодку |
-| zones.setting | Show the best range | Показывать лучший диапазон |
-| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | На полосках двух шкотов зелёным показано, насколько потравить парус на этом курсе. Отдельно для простого и для реалистичного режима. |
+| zones.setting | Best range on the sheets | Лучший диапазон на шкотах |
+| zones.settingHint | Green shows how far to let the sails out | Зелёное показывает, насколько потравить паруса |
 | zones.range | Best between {from} and {to} %. | Лучше всего от {from} до {to} %. |
 | trim.speedOf | {now} of {possible} kn | {now} из {possible} уз |
 | trim.speedingUp | speeding up | разгоняется |
@@ -1887,11 +1887,10 @@
 | ownWindow.title | Own window | Своё окно |
 | ownWindow.button | Give the app its own window | Дать приложению своё окно |
 | ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Тогда приложение запускается с рабочего стола или из Dock, как обычная программа, без панелей браузера. |
-| ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | У приложения может быть своё окно, без панелей браузера. В Chrome и Edge найдите в меню браузера «Установить», в Safari на Mac — «Добавить в Dock» в меню «Файл». |
-| offline.ready | The app is saved on this device: it also opens without internet. | Приложение сохранено на этом устройстве: оно открывается и без интернета. |
+| ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | В Chrome и Edge выберите «Установить» в меню браузера, в Safari на Mac — «Добавить в Dock» в меню «Файл». |
+| offline.ready | Saved on this device: it also opens without internet. | Сохранено на устройстве: открывается и без интернета. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Приложение сохраняется на этом устройстве, чтобы открываться и без интернета… |
-| rose.setting | Show the courses on the water | Показывать курсы на воде |
-| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Кольцо на воде вокруг лодки: синяя стрелка показывает, откуда дует ветер, красным отмечено, куда под парусами не пройти, а название вашего курса светится. Отдельно для простого и для реалистичного режима. |
+| rose.setting | Courses on the water | Курсы на воде |
 | rose.menu | Courses on the water | Курсы на воде |
 | why.button | Why? | Почему? |
 | why.hint | Show what pushes her | Показать, что толкает лодку |
@@ -1947,8 +1946,6 @@
 | closeUp.torn | The sail is torn. Roll it away. | Парус порван. Скрутите его. |
 | closeUp.quay | {m} m from the stern to the quay | {m} м от кормы до причала |
 | closeUp.way | {m} m from the stern to your berth | {m} м от кормы до вашего места |
-| closeUp.setting | Show the close-up window | Показывать крупный план |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Маленькая вторая картинка справа вверху: колдунчики при настройке парусов, ваше место сверху в гавани, якорь под водой, лебёдка, с которой вы работаете. Отдельный выбор для лёгкого и реалистичного режима; клавиша V. |
 | rewind.open | Go back in time | Вернуться назад во времени |
 | rewind.none | Nothing to go back to yet: sail for a few seconds first | Возвращаться пока некуда: сначала пройдите несколько секунд |
 | rewind.label | The last two minutes | Последние две минуты |

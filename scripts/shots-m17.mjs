@@ -218,7 +218,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
       'm17 clock switch',
       '?wd=90&ws=12&ms=40&js=100',
     );
-    await openSettings(page);
+    await openSettings(page, 'see');
     await page.getByTestId('clock-switch').uncheck();
     await page.waitForTimeout(600);
     check(

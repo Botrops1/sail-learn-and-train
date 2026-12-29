@@ -140,7 +140,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await page.getByTestId('activity-choice-sail').waitFor({ state: 'visible' });
     const exercise = await page.getByTestId('activity-choice-exercise').count();
     check('3: the mode picker offers no Exercise', exercise === 0, String(exercise));
-    await openSettings(page);
+    await openSettings(page, 'help');
     const credits = page.getByTestId('area-credits');
     const text = (await credits.count()) > 0 ? await credits.innerText() : '';
     check(

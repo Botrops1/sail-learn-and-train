@@ -91,7 +91,7 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm85-again', '?v=1&m=easy', { welcome: true });
     check('again not shown at first', !(await welcomeShown(page)), 'link');
-    await openSettings(page);
+    await openSettings(page, 'help');
     await tid(page, 'welcome-again').scrollIntoViewIfNeeded();
     await tid(page, 'welcome-again').click();
     check('again shows it', await welcomeShown(page), 'visible after the About button');

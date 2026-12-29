@@ -138,7 +138,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
       JSON.stringify(titles),
     );
     await openSettings(page);
-    const shown = (await page.getByTestId('language-open').innerText()).trim();
+    const shown = (await page.getByTestId('language-now').innerText()).trim();
     check('the Language button names Русский', shown === 'Русский', shown);
     await context.close();
   }
@@ -250,7 +250,8 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
     check(
       'Settings show one Language button, no row of languages',
       (await page.getByTestId('language-open').count()) === 1 &&
-        (await page.locator('[data-testid="language-setting"] input').count()) === 0,
+        (await page.locator('[data-testid="settings-page-front"] input[type="radio"]').count()) ===
+          0,
       'one button',
     );
     await page.getByTestId('language-open').click();
@@ -298,7 +299,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
       `${lang} ${ropes}`,
     );
     await openSettings(page);
-    const shown = (await page.getByTestId('language-open').innerText()).trim();
+    const shown = (await page.getByTestId('language-now').innerText()).trim();
     check('the Language button names Norsk', shown === 'Norsk', shown);
     await shot(page, 'live-phone-m23-norwegian-settings');
     problems.push(...(await auditPage(page, 'm23 Norwegian settings')));

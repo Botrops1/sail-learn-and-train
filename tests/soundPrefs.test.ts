@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SOUND_PREFS,
+  groupSlider,
+  groupSliderPatch,
   onSoundPrefs,
   parseSoundPrefs,
   setSoundPrefs,
@@ -68,5 +70,17 @@ describe('sound prefs (M87)', () => {
     expect(setSoundPrefs({ volume: 500 }).volume).toBe(100);
     expect(setSoundPrefs({ volume: Number.NaN }).volume).toBe(50);
     setSoundPrefs({ volume: 50 });
+  });
+
+  it('one slider per group: the far left is off and keeps the volume (M167)', () => {
+    const prefs = { ...DEFAULT_SOUND_PREFS, musicVolume: 60 };
+    expect(groupSlider(prefs, 'music')).toBe(60);
+    const off = { ...prefs, ...groupSliderPatch('music', 0) };
+    expect(off).toMatchObject({ music: false, musicVolume: 60 });
+    expect(groupSlider(off, 'music')).toBe(0);
+    expect({ ...off, ...groupSliderPatch('music', 25) }).toMatchObject({
+      music: true,
+      musicVolume: 25,
+    });
   });
 });

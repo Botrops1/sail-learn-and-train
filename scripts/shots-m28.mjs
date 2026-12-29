@@ -128,12 +128,12 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm28 switch', BOAT);
     await page.waitForTimeout(500);
-    await openSettings(page);
+    await openSettings(page, 'see');
     await page.getByTestId('mini-map-switch').uncheck();
     await waitForLink(page, ['mm=0']);
     await closeSettings(page);
     check('hidden by the switch', !(await visible(page, 'mini-map')), 'hidden');
-    await openSettings(page);
+    await openSettings(page, 'see');
     await page.getByTestId('mini-map-switch').check();
     await waitForLink(page, [], ['mm=']);
     await closeSettings(page);

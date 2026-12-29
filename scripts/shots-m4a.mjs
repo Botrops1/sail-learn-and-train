@@ -137,7 +137,7 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
     await shot(page, `live-${v}-tap-topping-lift-in-3d`);
 
     // Step size: 1 % and 5 % for the + button; the wheel turns by the same step in degrees.
-    await openSettings(page);
+    await openSettings(page, 'boat');
     await page.getByText('1 %', { exact: true }).click();
     await closeSettings(page);
     await showSection(page, 'ropes');
@@ -145,7 +145,7 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
     await page.getByRole('button', { name: 'More: Vang' }).click();
     await waitUrl(page);
     check(`${v} step 1 %`, (await search(page)).includes('vg=51'), await search(page));
-    await openSettings(page);
+    await openSettings(page, 'boat');
     await page.getByText('5 %', { exact: true }).click();
     await closeSettings(page);
     await showSection(page, 'ropes');
@@ -192,7 +192,7 @@ export async function liveM4aChecks({ openPage, viewports, outDir, prefix, probl
       chipHere === 'taut',
       `${chipHere} | ${metaHere.replace(/\n/g, ' | ')}`,
     );
-    await openSettings(page);
+    await openSettings(page, 'share');
     await page.getByTestId('share-button').click();
     await page.waitForTimeout(300);
     const link = await page.evaluate(() => navigator.clipboard.readText());

@@ -11,24 +11,22 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | scene.unsupported | 3D not supported on this device | 3D wird auf diesem Gerät nicht unterstützt |
 | scene.unsupportedHint | This browser cannot draw the 3D boat (it needs WebGL). Everything in the panel still works: lines, wind and settings. Try another browser, or turn on hardware acceleration in the browser's settings. | Dieser Browser kann das 3D-Boot nicht zeichnen (er braucht WebGL). Alles im Panel funktioniert weiterhin: Leinen, Wind und Einstellungen. Versuchen Sie einen anderen Browser, oder schalten Sie die Hardwarebeschleunigung in den Einstellungen des Browsers ein. |
 | scene.failed | The 3D view stopped working | Die 3D-Ansicht funktioniert nicht mehr |
-| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Share. | Laden Sie die Seite neu, um es noch einmal zu versuchen. Das Panel funktioniert weiterhin. Wenn es wieder passiert, melden Sie es bitte mit dem Link aus Einstellungen → Teilen. |
+| scene.failedHint | Reload the page to try again. The panel still works. If it happens again, please report it with the link from Settings → Save and share. | Laden Sie die Seite neu, um es noch einmal zu versuchen. Das Panel funktioniert weiterhin. Wenn es wieder passiert, melden Sie es bitte mit dem Link aus Einstellungen → Speichern und teilen. |
 | scene.lost | The 3D view is paused | Die 3D-Ansicht ist pausiert |
 | scene.lostHint | The phone took back the graphics memory (often when it is low on memory). It usually comes back by itself; if not, reload the page. | Das Telefon hat den Grafikspeicher zurückgeholt (oft, wenn ihm der Speicher ausgeht). Meist kommt sie von selbst wieder; wenn nicht, laden Sie die Seite neu. |
-| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Share. | Etwas ist schiefgegangen. Laden Sie die Seite neu; wenn es wieder passiert, melden Sie es bitte mit dem Link aus Einstellungen → Teilen. |
+| error.banner | Something went wrong. Reload the page; if it happens again, please report it with the link from Settings → Save and share. | Etwas ist schiefgegangen. Laden Sie die Seite neu; wenn es wieder passiert, melden Sie es bitte mit dem Link aus Einstellungen → Speichern und teilen. |
 | error.details | Technical details | Technische Details |
 | panel.label | Controls | Bedienung |
 | tab.ropes | Lines | Leinen |
-| view.step.label | Step size | Schrittweite |
-| view.step.hint | How much one tap on − or + changes a line. | Um wie viel ein Tippen auf − oder + eine Leine verändert. |
+| view.step.label | One tap moves a line | Ein Tippen bewegt eine Leine um |
 | view.step.option | {value} % | {value} % |
-| view.debug.label | Debug overlay | Debug-Anzeige |
-| view.debug.hint | Shows frame rate, layout and build version. Useful for bug reports. | Zeigt Bildrate, Layout und Build-Version. Nützlich für Fehlerberichte. |
-| view.detail.label | Detail | Detailtiefe |
-| view.detail.hint | High: soft shadows, reflections and finer shapes. Low: faster, for phones (they start on Low). | Hoch: weiche Schatten, Spiegelungen und feinere Formen. Niedrig: schneller, für Handys (sie starten auf Niedrig). |
+| view.debug.label | Technical details on screen | Technische Angaben anzeigen |
+| view.debug.hint | For bug reports | Für Fehlerberichte |
+| view.detail.label | Picture quality | Bildqualität |
+| view.detail.hint | Low runs faster | Niedrig läuft schneller |
 | view.detail.high | High | Hoch |
 | view.detail.low | Low | Niedrig |
-| view.labels.label | Labels in 3D | Beschriftungen in 3D |
-| view.labels.hint | Names over the parts and lines in the 3D view. Where two would overlap, the more important one shows: zoom in to see more. Tap a name to select it. | Namen über den Teilen und Leinen in der 3D-Ansicht. Wo zwei sich überschneiden, zeigt der wichtigere Name: zoomen Sie hinein, um mehr zu sehen. Tippen Sie einen Namen an, um ihn auszuwählen. |
+| view.labels.label | Names of the parts | Namen der Teile |
 | footer.version | Version {hash} · {date} | Version {hash} · {date} |
 | footer.release | Version {version} · {hash} · {date} | Version {version} · {hash} · {date} |
 | footer.next | Test version (next) · {hash} · {date} | Testversion (next) · {hash} · {date} |
@@ -43,7 +41,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | welcome.look | Look around the boat | Rund um das Boot umsehen |
 | welcome.dinghy | Start on the training dinghy | Auf der Trainingsjolle beginnen |
 | welcome.close | Close | Schließen |
-| welcome.later | Settings → About shows this again. | Einstellungen → Über zeigt das wieder an. |
+| welcome.later | Settings → Help and about shows this again. | Einstellungen → Hilfe und Info zeigt das wieder an. |
 | welcome.again | Show the welcome again | Begrüßung erneut anzeigen |
 | debug.title | Debug | Debug |
 | debug.fps | FPS | FPS |
@@ -260,12 +258,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ropes.list.title | All lines and the wheel | Alle Leinen und das Steuerrad |
 | ropes.list.static | not adjusted | nicht verstellt |
 | ropes.fighting | Red: this line pulls against another one (fighting) | Rot: diese Leine zieht gegen eine andere (gegenan) |
-| view.share.button | Share: copy link | Teilen: Link kopieren |
-| view.share.hint | The link opens exactly what you see now: lines, wheel, wind, camera and the selected part. Paste it into a bug report. | Der Link öffnet genau das, was Sie jetzt sehen: Leinen, Steuerrad, Wind, Kamera und das gewählte Teil. Fügen Sie ihn in einen Fehlerbericht ein. |
+| view.share.button | Copy a link | Link kopieren |
+| view.share.hint | Opens exactly what you see now | Öffnet genau das, was Sie jetzt sehen |
 | view.share.copied | Link copied. | Link kopiert. |
 | view.share.manual | Copying is not allowed here: the link is selected below, copy it by hand. | Kopieren ist hier nicht erlaubt: der Link ist unten markiert, kopieren Sie ihn von Hand. |
 | view.share.fieldLabel | Link to this view | Link zu dieser Ansicht |
-| view.reset.button | Reset all | Alles zurücksetzen |
+| view.reset.button | Reset | Zurücksetzen |
 | view.reset.confirm | Tap again to reset | Zum Zurücksetzen erneut tippen |
 | view.reset.done | Everything is back to the start settings. | Alles ist wieder auf den Startwerten. |
 | ropes.mode.easyShortList | tap a line in the list, then use its slider. | tippen Sie eine Leine in der Liste an, dann benutzen Sie ihren Schieberegler. |
@@ -1067,8 +1065,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | time.scaleAria | Time speed ×{scale} | Zeitgeschwindigkeit ×{scale} |
 | time.openHint | Tap to change the time speed or set the clock | Tippen, um die Zeitgeschwindigkeit zu ändern oder die Uhr zu stellen |
 | time.close | Close the time card | Zeitkarte schließen |
-| view.timeBar.label | Time bar | Zeitleiste |
-| view.timeBar.hint | Slow motion, Pause and speed-up over the 3D view. It shows while sailing, or with a wind that changes. Off: only the Pause button, and time runs normally. | Zeitlupe, Pause und Beschleunigen über der 3D-Ansicht. Sie erscheint beim Segeln oder bei wechselndem Wind. Aus: nur die Pause-Taste, und die Zeit läuft normal. |
+| view.timeBar.label | Slow motion and speed-up | Zeitlupe und Zeitraffer |
 | clock.label | Clock | Uhr |
 | clock.chipAria | Clock {time}, {date} | Uhr {time}, {date} |
 | clock.zone | {area} · {abbr} (UTC+{hours}) | {area} · {abbr} (UTC+{hours}) |
@@ -1106,7 +1103,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | clock.month.11 | November | November |
 | clock.month.12 | December | Dezember |
 | view.clock.label | Clock | Uhr |
-| view.clock.hint | Shows the time on board over the 3D view. | Zeigt die Zeit an Bord über der 3D-Ansicht. |
 | engine.label | Engine | Motor |
 | engine.start | Start | Starten |
 | engine.stop | Stop | Stoppen |
@@ -1230,9 +1226,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | map.scale | {metres} m | {metres} m |
 | map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Einstellungen |
+| settings.see | What you see | Was Sie sehen |
+| settings.see.hint | Picture quality, names, mini-map, clock | Bildqualität, Namen, Minikarte, Uhr |
+| settings.boat | Boat and controls | Boot und Bedienung |
+| settings.share | Save and share | Speichern und teilen |
+| settings.help | Help and about | Hilfe und Info |
+| settings.back | Back to all settings | Zurück zu allen Einstellungen |
+| settings.group.boat | On the boat and the water | Am Boot und auf dem Wasser |
+| settings.group.screen | On the screen | Auf dem Bildschirm |
+| settings.legal | Privacy, credits and source | Datenschutz, Quellen und Quelltext |
+| boat.files | Boat files, for advanced users | Bootsdateien, für Fortgeschrittene |
+| sound.off | Off | Aus |
+| view.reset.label | Start again | Neu anfangen |
+| view.reset.hint | Puts the boat, the wind and the lines back | Setzt Boot, Wind und Leinen zurück |
 | settings.title | Settings | Einstellungen |
 | settings.close | Close | Schließen |
-| settings.about | About | Über |
 | cam.chip | Camera: {name}. Tap to change the view. | Kamera: {name}. Tippen, um die Ansicht zu ändern. |
 | cam.menuHint | Port is the left side of the boat when you face the bow (the front); starboard is the right side. | Backbord ist die linke Seite des Bootes, wenn Sie zum Bug (vorne) schauen; Steuerbord ist die rechte Seite. |
 | cam.moveTouch | Move the camera: one finger turns, pinch to zoom, two fingers slide. Double-tap a spot to turn around it. | Kamera bewegen: ein Finger dreht, mit zwei Fingern zoomen, zwei Finger schieben. Doppeltippen Sie auf eine Stelle, um sie zu umkreisen. |
@@ -1455,11 +1463,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | map.close | Close the map | Karte schließen |
 | map.closeShort | Close | Schließen |
 | settings.miniMap.label | Mini-map | Minikarte |
-| settings.miniMap.hint | A small map in the corner while sailing: the boat, the wind, her track and the buoys. Tap it for the full map. | Eine kleine Karte in der Ecke beim Segeln: das Boot, der Wind, seine Spur und die Bojen. Tippen für die ganze Karte. |
-| settings.gennaker.label | Gennaker | Gennaker |
 | settings.gennaker.stowed | Stowed | Verstaut |
 | settings.gennaker.rigged | Rigged | Angeschlagen |
-| settings.gennaker.hint | Rigged puts it up in its sock, ready to set. The Sails section shows the steps. | Angeschlagen setzt ihn in seinem Strumpf nach oben, bereit zum Setzen. Der Bereich Segel zeigt die Schritte. |
+| settings.gennaker.hint | A big light sail for sailing downwind. Rigged puts it up in its sock, ready to set. | Ein großes, leichtes Segel für Kurse vor dem Wind. „Angeschlagen“ setzt ihn in seinem Strumpf nach oben, bereit zum Setzen. |
 | status.label | Status | Status |
 | status.hint | The boat's condition in one place: the sails' wear, the gear, what was hit, and everything that happened, newest first. | Der Zustand des Bootes an einer Stelle: der Verschleiß der Segel, das Material, was getroffen wurde, und alles, was passiert ist, das Neueste zuerst. |
 | status.sails | Sails | Segel |
@@ -1478,10 +1484,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | status.tag.rope | Line | Leine |
 | status.tag.gear | Gear | Material |
 | status.tag.steering | Steering | Ruder |
-| setup.label | Your setup | Ihr Setup |
 | setup.save | Save to a file | In eine Datei speichern |
 | setup.load | Load from a file | Aus einer Datei laden |
-| setup.hint | The boat, the wind, the place, every setting and the layout, in one file. Loading it puts everything back. | Das Boot, der Wind, der Ort, jede Einstellung und die Anordnung, in einer Datei. Beim Laden kommt alles zurück. |
+| setup.hint | Boat, wind, place and settings | Boot, Wind, Ort und Einstellungen |
 | setup.saved | Saved as {name}. | Gespeichert als {name}. |
 | setup.problem.tooBig | This file is too big to be a setup file. | Diese Datei ist zu groß, um eine Setup-Datei zu sein. |
 | setup.problem.notJson | This file cannot be read: it is not a setup file. | Diese Datei kann nicht gelesen werden: Sie ist keine Setup-Datei. |
@@ -1770,13 +1775,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.bar.tail | Into the self-tailer | In den Selbstholer |
 | exercise.bar.hold | Hold ▲ | Halten ▲ |
 | sound.label | Sound | Ton |
-| sound.hint | Wind, waves, the boat and quiet music, all made by the app. Off until you switch it on; this device remembers it. | Wind, Wellen, das Boot und leise Musik, alles von der App erzeugt. Aus, bis Sie es einschalten; dieses Gerät merkt es sich. |
 | sound.on | Sound on | Ton an |
 | sound.music | Music | Musik |
-| sound.surroundings | Surroundings | Umgebung |
-| sound.surroundings.hint | Wind, waves, the marina and birds. | Wind, Wellen, der Hafen und Vögel. |
+| sound.surroundings | Wind and water | Wind und Wasser |
 | sound.boat | Boat sounds | Bootsgeräusche |
-| sound.boat.hint | Sails, the engine, winches, the anchor chain and bumps. | Segel, der Motor, Winschen, die Ankerkette und Stöße. |
 | sound.volume | Overall volume | Gesamtlautstärke |
 | sound.groupVolume | {name} volume | Lautstärke {name} |
 | sound.volumeValue | {value} % | {value} % |
@@ -1804,8 +1806,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | keys.noteRopes | W, S, R and F work the sheets in Easy mode. In Realistic mode you work them at the winches. | W, S, R und F bedienen die Schoten im einfachen Modus. Im realistischen Modus bedienen Sie sie an den Winschen. |
 | keys.noteOff | Keys do nothing while you type in a field or while the app sails an exercise for you. | Die Tasten tun nichts, solange Sie in ein Feld tippen oder die App eine Übung für Sie segelt. |
 | keys.noteDemo | While the app sails an exercise for you, only the keys for time and the views work. | Während die App eine Übung für Sie segelt, wirken nur die Tasten für die Zeit und die Ansichten. |
-| settings.keys.label | Keyboard | Tastatur |
-| settings.keys.hint | Press H or ? at any time to see the keys. | Drücken Sie jederzeit H oder ?, um die Tasten zu sehen. |
 | settings.keys.button | Show the keys | Tasten anzeigen |
 | pos.short.no_go | No-go | Totwasser |
 | pos.short.close_hauled | Close-hauled | Am Wind |
@@ -1866,8 +1866,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | capsize.boardDown | Push the centreboard down | Das Schwert nach unten drücken |
 | capsize.hint | Stay with the boat. Let the mainsheet go before she comes up, then climb in over the side. | Bleib beim Boot. Lass die Großschot los, bevor sie sich aufrichtet, und steig dann über die Seite ein. |
 | capsize.locked | Right the boat first | Erst das Boot aufrichten |
-| zones.setting | Show the best range | Besten Bereich zeigen |
-| zones.settingHint | On the bars of the two sheets, green shows how far to let the sail out on this course. One choice for Easy, one for Realistic. | Auf den Balken der beiden Schoten zeigt Grün, wie weit das Segel auf diesem Kurs offen stehen soll. Eine Einstellung für Einfach, eine für Realistisch. |
+| zones.setting | Best range on the sheets | Bester Bereich an den Schoten |
+| zones.settingHint | Green shows how far to let the sails out | Grün zeigt, wie weit die Segel offen stehen sollen |
 | zones.range | Best between {from} and {to} %. | Am besten zwischen {from} und {to} %. |
 | trim.speedOf | {now} of {possible} kn | {now} von {possible} kn |
 | trim.speedingUp | speeding up | wird schneller |
@@ -1887,11 +1887,10 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ownWindow.title | Own window | Eigenes Fenster |
 | ownWindow.button | Give the app its own window | Der App ein eigenes Fenster geben |
 | ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Die App startet dann vom Desktop oder vom Dock wie jedes andere Programm, ohne die Leisten des Browsers. |
-| ownWindow.menu | The app can have its own window, without the browser's bars. In Chrome and Edge look for “Install” in the browser's menu, in Safari on a Mac for “Add to Dock” in the File menu. | Die App kann ein eigenes Fenster haben, ohne die Leisten des Browsers. In Chrome und Edge steht im Menü des Browsers „Installieren“, in Safari auf dem Mac im Menü „Ablage“ der Punkt „Zum Dock hinzufügen“. |
-| offline.ready | The app is saved on this device: it also opens without internet. | Die App ist auf diesem Gerät gespeichert: Sie öffnet auch ohne Internet. |
+| ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | In Chrome und Edge im Menü des Browsers „Installieren“ wählen, in Safari auf dem Mac im Menü „Ablage“ „Zum Dock hinzufügen“. |
+| offline.ready | Saved on this device: it also opens without internet. | Auf diesem Gerät gespeichert: öffnet sich auch ohne Internet. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Die App wird auf diesem Gerät gespeichert, damit sie auch ohne Internet öffnet … |
-| rose.setting | Show the courses on the water | Kurse auf dem Wasser zeigen |
-| rose.settingHint | A ring on the sea round the boat: a blue arrow where the wind comes from, red where she cannot sail, and the name of your course lit. One choice for Easy, one for Realistic. | Ein Ring auf dem Meer rund um das Boot: ein blauer Pfeil, woher der Wind kommt, Rot, wo es nicht segeln kann, und der Name Ihres Kurses leuchtet. Eine Einstellung für Einfach, eine für Realistisch. |
+| rose.setting | Courses on the water | Kurse auf dem Wasser |
 | rose.menu | Courses on the water | Kurse auf dem Wasser |
 | why.button | Why? | Warum? |
 | why.hint | Show what pushes her | Zeigen, was das Boot schiebt |
@@ -1947,8 +1946,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | closeUp.torn | The sail is torn. Roll it away. | Das Segel ist gerissen. Rollen Sie es ein. |
 | closeUp.quay | {m} m from the stern to the quay | {m} m vom Heck bis zum Kai |
 | closeUp.way | {m} m from the stern to your berth | {m} m vom Heck bis zu Ihrem Liegeplatz |
-| closeUp.setting | Show the close-up window | Nahansicht zeigen |
-| closeUp.settingHint | A small second picture at the top right: the telltales while you trim, your berth from above in harbour, the anchor under water, the winch you work at. One choice for Easy, one for Realistic; key V. | Ein kleines zweites Bild oben rechts: die Windfäden beim Trimmen, im Hafen Ihr Liegeplatz von oben, der Anker unter Wasser, die Winsch, an der Sie arbeiten. Eine Wahl für Einfach, eine für Realistisch; Taste V. |
 | rewind.open | Go back in time | In der Zeit zurückgehen |
 | rewind.none | Nothing to go back to yet: sail for a few seconds first | Noch gibt es nichts zum Zurückgehen: erst ein paar Sekunden segeln |
 | rewind.label | The last two minutes | Die letzten zwei Minuten |

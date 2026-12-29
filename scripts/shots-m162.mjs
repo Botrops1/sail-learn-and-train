@@ -17,6 +17,7 @@ export async function liveM162Checks({ browser, problems }) {
   const session = await context.newCDPSession(page);
   await page.goto(`${site}?cam=side-port&detail=low&held=1`);
   await page.getByTestId('settings-button').click();
+  await page.getByTestId('settings-open-help').click();
 
   // 1. What the browser itself thinks of the manifest. A test window can never install an app.
   const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
@@ -50,7 +51,7 @@ export async function liveM162Checks({ browser, problems }) {
 
   // 3. Saved, then the server goes away: the app opens, also the real area, never opened before.
   const state = page.getByTestId('offline-state');
-  await state.filter({ hasText: 'The app is saved' }).waitFor({ timeout: 60000 });
+  await state.filter({ hasText: 'Saved on this device' }).waitFor({ timeout: 60000 });
   await page.close();
   await new Promise((resolve) => {
     server.httpServer.close(resolve);

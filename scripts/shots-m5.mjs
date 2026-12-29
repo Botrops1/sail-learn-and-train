@@ -22,7 +22,7 @@ export const M5_SCENES = [
   {
     name: 'footer-disclaimer',
     query: '?wd=60&ws=12',
-    settings: true,
+    settings: 'help',
     scrollTo: '[data-testid="disclaimer"]',
   },
 ];
@@ -87,8 +87,8 @@ export async function liveM5Checks({
       String(selectedLabel),
     );
     await shot(page, `live-${viewport.name}-labels-mast-selected`);
-    await openSettings(page);
-    await page.getByText('Labels in 3D', { exact: true }).click();
+    await openSettings(page, 'see');
+    await page.getByText('Names of the parts', { exact: true }).click();
     await closeSettings(page);
     await waitUrl(page, () => !window.location.search.includes('lb=1'));
     const hidden = await page.locator('[data-testid="labels3d"]').isHidden();
@@ -397,8 +397,8 @@ export async function liveM5Checks({
   // Footer: version, disclaimer and the source link.
   {
     const { context, page } = await openPage(phone, 'footer', '');
-    await openSettings(page);
-    const text = await page.locator('footer.footer').innerText();
+    await openSettings(page, 'help');
+    const text = await page.getByTestId('settings-page-help').innerText();
     check(
       'footer disclaimer',
       text.includes('Learning aid, not a substitute for sailing instruction.'),
