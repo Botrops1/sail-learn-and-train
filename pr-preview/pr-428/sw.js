@@ -1,10 +1,10 @@
 // Written by the build (src/app/offlineBuild.ts).
-const FILES = ["apple-touch-icon.png","assets/app-BGDaV0US.js","assets/index-Buay64fS.js","assets/index-Dd_y2Q9s.css","assets/three-C_ZcYpuR.js","assets/trogir-CnbghIu9.js","assets/trogir-harbour-7TXPjKZ3.js","assets/trogir-land-DgwNLDuy.js","icon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","manifest.webmanifest"];
-const ENTRY = "assets/index-Buay64fS.js";
+const FILES = ["apple-touch-icon.png","assets/app-BU8fnf-G.js","assets/index-D5lpiL6d.js","assets/index-Dd_y2Q9s.css","assets/three-C_ZcYpuR.js","assets/trogir-CnbghIu9.js","assets/trogir-harbour-7TXPjKZ3.js","assets/trogir-land-DgwNLDuy.js","icon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","manifest.webmanifest"];
+const ENTRY = "assets/index-D5lpiL6d.js";
 const PAGE_WAIT_MS = 4000;
 const SCOPE = self.registration.scope;
 const OURS = 'sail-offline:' + new URL(SCOPE).pathname + ':';
-const CACHE = OURS + 'b6b492636f81';
+const CACHE = OURS + '9029ed348862';
 const KEPT = new Set(FILES.map((file) => new URL(file, SCOPE).pathname));
 const ASSETS = new URL('assets/', SCOPE).pathname;
 const PAGES = new Set([new URL(SCOPE).pathname, new URL('index.html', SCOPE).pathname]);
