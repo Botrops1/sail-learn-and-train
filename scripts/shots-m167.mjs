@@ -1,6 +1,5 @@
 // M167 (settings in six rows, PHASE_LOOK_SPEC section 6): the front page and the pages behind it,
 // for scripts/shots.mjs. What each setting does is checked by the group of the thing it sets.
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { openSettings, settingsBack, showSection, showTab } from './ui.mjs';
@@ -34,14 +33,10 @@ export async function liveM167Checks({ openPage, viewports, outDir, prefix, prob
       `m167 desktop ${lang}`,
       `?detail=low&held=1&lang=${lang}`,
     );
-    // As in a browser that offers to install the app and has saved it for use without internet.
-    const texts = JSON.parse(await readFile(`content/lang/${lang}/ui.json`, 'utf8'));
-    await page.evaluate((text) => {
-      window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }));
-      const line = document.querySelector('[data-testid="offline-state"]');
-      line.hidden = false;
-      line.textContent = text;
-    }, texts['offline.ready']);
+    // As in a browser that offers to install the app (m162 measures the page once it is saved).
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })),
+    );
     await page.getByTestId('settings-button').click();
     const rows = await page
       .getByTestId('settings-page-front')
