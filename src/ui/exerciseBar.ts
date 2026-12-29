@@ -301,6 +301,8 @@ export function createExerciseBar(
         const now = state.controls[id];
         const text = valueText(view, now);
         setText(value, text);
+        const step = String(state.settings.step);
+        if (slider.step !== step) slider.step = step;
         if (slider.value !== String(now)) slider.value = String(now);
         slider.setAttribute('aria-valuetext', text);
       },
@@ -944,6 +946,7 @@ export function createExerciseBar(
   const showChosen = () => {
     const group = chosenGroup();
     for (const row of shown) row.element.hidden = group !== undefined && !group.includes(row.id);
+    rowsBox.toggleAttribute('data-together', group !== undefined && group.length > 1);
     for (const tab of tabsBox.children) {
       tab.setAttribute('aria-pressed', String((tab as HTMLElement).dataset.group === group?.[0]));
     }

@@ -64,9 +64,9 @@ M173 replaces "part B, phone Watch" of PHASE_CONSOLE_SPEC and issue #272.
 
 ### 5.1 The step screen
 
-- **The step bar shows one control.** Buttons with the controls' names stand at its top, when the step has more than one; the chosen one has its full width below. The autopilot's buttons count as one control (`barGroups` in `src/app/exerciseBar.ts`). A chosen control stays chosen in the next step that has it.
+- **The step bar shows one control.** Buttons with the controls' names stand at its top, when the step has more than one; the chosen one has its full width below. The autopilot's buttons count as one control (`barGroups` in `src/app/exerciseBar.ts`) and share one line; what it steers stands in the instrument card. A chosen control stays chosen in the next step that has it.
 - **A line, a furling line and the wheel are a slider** with − and + at its ends, its value above it and what each end does in words (pull in, ease; roll in, roll out; to port, to starboard). − and + move by "One tap moves a line", as before.
-- **While the app plays** the control it works comes to the front, and the buttons for choosing are disabled.
+- **While the app plays** the control it works comes to the front, and the buttons for choosing are hidden.
 - *Show me*, *Stop watching* and *All controls* stand in one row below the control. *All controls* is hidden while the app plays.
 - **The row of tabs stays; the quick row under it goes** while a step bar is shown: it repeated the same controls. The sheet's lowest height is 56 px less (`SHEET.quickRowPx`).
 - **Realistic lines** in *Setting the sails* and *Furling the sails* keep the list with its three stations (PHASE10_PHONE_SPEC 9) until M174.
@@ -80,17 +80,14 @@ M173 replaces "part B, phone Watch" of PHASE_CONSOLE_SPEC and issue #272.
 
 ### 5.3 The line card
 
-The rule for the head of the console's line card (`.card-head`) also hit the card of a tapped part. It is now limited to `.station-card`, so a name of two lines pushes the text down.
+The rule for the head of the console's line card (`.card-head`) also hit the card of a tapped part. It is now limited to `.station-card`, so a name of two lines pushes the text down. On the phone every part's card may be 190 px high (before: 140), so that such a card does not scroll.
 
 ### 5.4 Tests
 
 - `tests/exerciseBar.test.ts`: the grouping, the seven exercises, `needsMoreRoom`, at most three controls to choose from in a step done on the phone. `tests/exercisePilots.test.ts`: watching from the middle of a run. `tests/sheet.test.ts`: the lower sheet.
-- `scripts/shots-m169.mjs`, in the group of M79: one control, the free height, the slider, watch only, watch the rest, folding, the line card.
+- `scripts/shots-m169.mjs`, in the group of M79: one control, the free height at 360 × 640 in the steps with the most controls (English and Russian), the slider, watch only, watch the rest, folding, the line card.
 - The runs by hand of the seven exercises (m74–m78, m98) moved to the computer size, and "leaving the berth by taps" of M79 went, because the phone no longer offers it.
 
 ### 5.5 Done when
 
 At 360 × 640 every step done on the phone leaves the boat a third of the screen; the seven exercises can be watched to the end there and done on the other screens as before; no text covers another.
-
-### 5.6 Decided in the M169 PR (recommended; merging accepts it)
-

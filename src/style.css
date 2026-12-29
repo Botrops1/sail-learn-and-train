@@ -6715,7 +6715,7 @@ html[data-layout='console'] .exercise-stack {
 
 .exercise-bar {
   pointer-events: auto;
-  padding: 6px 8px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -6792,8 +6792,44 @@ html[data-layout='console'] .exercise-stack {
   display: none;
 }
 
+/* What the autopilot steers is in the instrument card too. */
+.exercise-bar[data-tabs] .bar-row[data-row^='autopilot:'] .bar-row-name {
+  display: none;
+}
+
 .exercise-bar .bar-row {
   border-top: 0;
+}
+
+/* The autopilot's mode and its turn buttons share one line. */
+.bar-rows[data-together] {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.bar-rows[data-together] .bar-row {
+  flex: 2 1 0;
+}
+
+.bar-rows[data-together] .bar-row:first-child {
+  flex-grow: 3;
+}
+
+.bar-rows[data-together] .bar-row-name {
+  flex-basis: 100%;
+}
+
+.exercise-stack .bar-rows[data-together] .bar-buttons {
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.exercise-stack .bar-rows[data-together] .bar-buttons > button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 14px;
 }
 
 .exercise-bar .bar-row-slider {
@@ -7157,7 +7193,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   display: none;
 }
 
-.bar-stations .bar-mode[aria-pressed='true'] {
+.exercise-stack .bar-mode[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-text);

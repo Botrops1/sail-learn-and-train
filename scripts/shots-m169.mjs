@@ -50,6 +50,32 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
+  // 1b. The steps with the most controls, and the longest names, at the same size.
+  for (const [what, query, tabs] of [
+    ['Setting the sails, step 3', '?m=exercise&ex=set-sails&exw=2', 2],
+    ['Points of sail, step 3, in Russian', '?m=exercise&ex=points-of-sail&exw=2&lang=ru', 3],
+  ]) {
+    const { context, page } = await openPage(small, `m169 full step ${query}`, `${query}&debug=1`, {
+      testClock: true,
+    });
+    await page.waitForTimeout(500);
+    const start = tid(page, 'exercise-start');
+    if (await start.isVisible()) await start.click();
+    await page.waitForTimeout(500);
+    const buttons = page.locator('[data-testid^="bar-tab-"]');
+    const free = [];
+    for (let i = 0; i < (await buttons.count()); i += 1) {
+      await buttons.nth(i).click();
+      free.push(await clear(page));
+    }
+    check(
+      `${what}: a third stays free with each control`,
+      free.length === tabs && free.every((pct) => pct >= 33),
+      `${free.join(' / ')} %`,
+    );
+    await context.close();
+  }
+
   // 2. A harbour exercise is watched: no way to do it, and stopping offers to watch the rest.
   {
     const { context, page } = await openPage(
@@ -92,6 +118,23 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
       r.demo === 'watch' && !(await read(page)).paused,
       `demo ${r.demo}`,
     );
+    await context.close();
+  }
+
+  {
+    const { context, page } = await openPage(
+      small,
+      'm169 setup card ru',
+      '?m=exercise&ex=stern-to-anchor&lang=ru&debug=1',
+      { testClock: true },
+    );
+    await showSection(page, 'exercises');
+    const wide = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-testid="exercise-panel"] *')]
+        .filter((n) => n.getClientRects().length > 0 && n.scrollWidth > n.clientWidth + 1)
+        .map((n) => `${n.tagName}.${n.className}`),
+    );
+    check('the Russian setup card fits a small phone', wide.length === 0, JSON.stringify(wide));
     await context.close();
   }
 
