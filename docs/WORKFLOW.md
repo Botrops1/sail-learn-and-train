@@ -24,10 +24,10 @@ Each open pull request (PR) also has its own **preview** at `https://botrops1.gi
 2. Wait. Claude builds and tests, then has the work **reviewed by a second, independent Claude** and fixes everything the review marks "should fix". Then it opens a PR, tells you in the thread, and stays with the PR until you merge it. You can close the app meanwhile.
 3. In the PR (github.com or the GitHub app): read "What changed", check that CI is green (`check`, `browser-checks`, `preview`).
    **The review is the PR's first comment**: each finding, and under it what was fixed. You do not have to start anything. If you disagree with a fix, say e.g. "undo review fix 2". For a risky PR you can ask for a second opinion.
-4. Open the preview from the bot comment, on a computer first. Check that the **version in Settings → About** matches the PR's latest commit (first 7 characters, PR → Commits).
+4. Open the preview from the bot comment, on a computer first. Check that the **version in Settings → Help and about** matches the PR's latest commit (first 7 characters, PR → Commits).
 5. Go through the checklist links in the PR description. Tick what works.
 6. **Answer and report problems in the thread or as a comment on the PR**, whichever is easier: your answers to the questions, any review fix to undo, and anything you found. Every question has a recommendation, so "accept all" is a valid answer, or "accept all except 2: …". For a bug, use the template in 3.2. The recommended answers are already recorded, so if everything works you just merge: **merging means "accept all"**. If nobody reacts to a comment on an old PR, ask in the project chat to pick up that PR.
-7. Test again on the updated preview (the reply names the new version in Settings → About).
+7. Test again on the updated preview (the reply names the new version in Settings → Help and about).
 8. **Merge** when the preview works and CI is green. About 2 minutes later the newest work is at `https://botrops1.github.io/sail-learn-and-train/next/` and the preview is removed. The normal address changes only when you publish a release (below).
 
 **CI on a PR** (from M83): the browser checks run the smaller PR set (about 15 minutes); a PR that only changes documents runs none. The full set runs every night on `main` and before every release.
@@ -36,7 +36,7 @@ An issue called *Nightly checks failed* means the full checks found a problem on
 
 **One milestone at a time.** Two milestones in parallel edit the same files, and then someone has to sort out the overlap. A planning or review thread next to the milestone is fine. Do not start a milestone in a separate Code session while a project thread is building it.
 
-**How to publish a release** (M84). Do this on github.com in a browser (the GitHub app may not show the button): Actions → **Release** → Run workflow → branch `main`, version without the v (e.g. `0.9.0`; the rule is in CONTRIBUTING: `0.9.0` quiet beta, `1.0.0` announcement day, `1.x.0` features, `1.x.y` fixes only) → Run. It takes about 35 minutes (the full checks run first, about 30 minutes, then the publish). When it is green: the live site shows the new version in Settings → About, and Releases lists it with its notes and a `.zip` of the site. If only the last step ("Create the release") fails, run it again with the same version. If a version number already exists, the run stops at once and says so. Do not merge anything while it runs (about 35 minutes): in the rare case that a merge lands while a "Deploy next" is still running, GitHub cancels the waiting Release. If it shows **Cancelled**, nothing was published; run it again with the same version.
+**How to publish a release** (M84). Do this on github.com in a browser (the GitHub app may not show the button): Actions → **Release** → Run workflow → branch `main`, version without the v (e.g. `0.9.0`; the rule is in CONTRIBUTING: `0.9.0` quiet beta, `1.0.0` announcement day, `1.x.0` features, `1.x.y` fixes only) → Run. It takes about 35 minutes (the full checks run first, about 30 minutes, then the publish). When it is green: the live site shows the new version in Settings → Help and about, and Releases lists it with its notes and a `.zip` of the site. If only the last step ("Create the release") fails, run it again with the same version. If a version number already exists, the run stops at once and says so. Do not merge anything while it runs (about 35 minutes): in the rare case that a merge lands while a "Deploy next" is still running, GitHub cancels the waiting Release. If it shows **Cancelled**, nothing was published; run it again with the same version.
 
 If a merge breaks the site, only `/next/` is broken (the live site changes only with a release). Open the merged PR in the GitHub app and tap **Revert**. That creates a PR that undoes it; merge that. If a bad *release* reached the live site, revert the PR the same way, merge it, then run **Release** again with the next number (e.g. `0.9.1`): an old version number cannot be published again, because its tag already exists.
 
@@ -48,7 +48,7 @@ If a merge breaks the site, only `/next/` is broken (the live site changes only 
 |---|---|---|
 | A milestone built | "Build M137" | the `milestone` skill |
 | Something new planned | Describe it, or name the issue. Claude asks its questions first (each with a recommendation), then writes the plan in a PR that only changes documents. For a redesign you see mockups first. "Go ahead without my review" skips the separate plan PR | the `plan` skill |
-| A bug fixed | What happened, and the link from Settings → Share. A problem on a PR's preview: say it in that PR's thread | the `bug` skill |
+| A bug fixed | What happened, and the link from Settings → Save and share. A problem on a PR's preview: say it in that PR's thread | the `bug` skill |
 | A second opinion on a PR | "Review PR 380 again". Optional: every milestone is already reviewed before its PR opens | the `review` skill |
 | To know where things stand | "What is waiting on me?" | (no skill) |
 
@@ -57,8 +57,8 @@ The skills are files in `.claude/skills/` in the repository; Claude can change t
 ### 3.2 Bug report (in the project chat, in the PR's thread, or as a PR comment)
 
 ```
-<Computer, tablet or phone: model, browser, window full or small>, version in Settings → About <hash>.
-Link that shows it: <copy link from Settings → Share>
+<Computer, tablet or phone: model, browser, window full or small>, version in Settings → Help and about <hash>.
+Link that shows it: <copy link from Settings → Save and share>
 What I did: ...
 What I expected: ...
 What I saw: ...

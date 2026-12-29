@@ -1884,9 +1884,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | zones.learned | You find the green on your own. Hide it? | Du finner det grønne på egen hånd. Skjule det? |
 | zones.hide | Hide | Skjul |
 | zones.keep | Keep | Behold |
-| ownWindow.title | Own window | Eget vindu |
-| ownWindow.button | Give the app its own window | Gi appen et eget vindu |
-| ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Da starter appen fra skrivebordet eller Dock som et vanlig program, uten nettleserens linjer. |
+| ownWindow.title | The app's own window | Eget vindu |
+| ownWindow.button | Set it up | Sett opp |
+| ownWindow.hint | Starts like any other program | Starter som et vanlig program |
 | ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | I Chrome og Edge velger du «Installer» i nettleserens meny, i Safari på Mac «Legg til i Dock» i Arkiv-menyen. |
 | offline.ready | Saved on this device: it also opens without internet. | Lagret på denne enheten: åpnes også uten internett. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Lagrer appen på denne enheten, så den også åpner uten internett … |

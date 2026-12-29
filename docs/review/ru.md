@@ -872,7 +872,7 @@
 | Другие названия | portlight | иллюминатор |
 | Коротко | A long fixed window in the side of the hull. | Длинное неоткрывающееся окно в борту корпуса. |
 | Что делает / что значит | Hull windows give light and a view from the cabin. They do not open, and they are made strong enough for the waves that hit the side. | Окна в корпусе дают свет и вид из каюты. Они не открываются и достаточно прочны, чтобы выдерживать волны, бьющие в борт. |
-| На этой яхте | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | В приложении по три окна с каждого борта. Их размеры и места выбраны наугад. При детализации «Низкая» они не рисуются. |
+| На этой яхте | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | В приложении по три окна с каждого борта. Их размеры и места выбраны наугад. При качестве картинки «Низкое» они не рисуются. |
 | Типичные ошибки | — | — |
 | «Покажи» | From the side: three long dark windows below the deck edge. | Сбоку: три длинных тёмных окна под краем палубы. |
 | Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
@@ -1125,7 +1125,7 @@
 | Другие названия | — | — |
 | Коротко | A window in the deck that opens for light and air below. | Окно в палубе, которое открывается для света и воздуха внизу. |
 | Что делает / что значит | A hatch is a strong window in a frame, hinged so it can be opened. Closed and locked it keeps the water out; at sea it stays shut, because a wave over the deck pours in through an open hatch. | Люк — это прочное окно в раме на петлях, которое можно открыть. Закрытый и запертый, он не пропускает воду; в море его держат закрытым, потому что волна на палубе зальёт открытый люк. |
-| На этой яхте | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | В приложении два люка на рубке и один на носовой палубе. Их места выбраны наугад. При детализации «Низкая» они не рисуются. |
+| На этой яхте | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | В приложении два люка на рубке и один на носовой палубе. Их места выбраны наугад. При качестве картинки «Низкое» они не рисуются. |
 | Типичные ошибки | — | — |
 | «Покажи» | From above: two hatches on the coachroof and one on the foredeck, each a pale frame round a dark lid. | Сверху: два люка на рубке и один на носовой палубе, у каждого светлая рама вокруг тёмной крышки. |
 | Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
@@ -2372,7 +2372,7 @@
 | Что делает / что значит | A gennaker (asymmetric spinnaker) is tacked at the bow and needs no pole: easy for a small crew, best on a broad reach. A symmetric spinnaker flies on a pole to windward: best deep downwind, more lines and more work (guy, sheet, pole lift, downhaul). A code 0 is flat and on a furler: for light wind closer to the wind than a gennaker can go. This boat's option is the gennaker. | Геннакер (асимметричный спинакер) ставят галсовым углом на носу, и гик ему не нужен: просто для малого экипажа, лучше всего на бакштаге. Симметричный спинакер летит на гике на наветренной стороне: лучше всего на глубоком фордевинде, больше снастей и больше работы (брас, шкот, топенант, оттяжка). Код 0 плоский и на закрутчике: для лёгкого ветра ближе к ветру, чем может идти геннакер. Опция этой яхты — геннакер. |
 | На этой яхте | — | — |
 | Типичные ошибки | — | — |
-| «Покажи» | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in the Sails section. | Симметричный спинакер как картинка. Откройте и статью про код 0; геннакер — парус, который можно оснастить в настройках. |
+| «Покажи» | The symmetric spinnaker as a picture. Open the code 0 entry to see that one too; the gennaker is the sail you can rig in the Sails section. | Симметричный спинакер как картинка. Откройте и статью про код 0; геннакер — парус, который можно оснастить в разделе «Паруса». |
 | Достоверность | Not yet checked: written by AI from general sailing knowledge. | Не проверено: написано ИИ по общим знаниям о парусном деле. |
 | Статус текста | — | черновик |
 | Проверка (ок / как правильно) |  |  |

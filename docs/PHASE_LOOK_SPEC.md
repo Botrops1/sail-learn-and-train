@@ -109,12 +109,12 @@ No white card, drawer, sheet or chip is left on a computer, a tablet or a phone,
 ### 6.2 Tests
 
 - `tests/soundPrefs.test.ts`: the slider and the stored switch and volume.
-- `scripts/shots-m167.mjs`, in the group of M25: six rows; no page scrolls at 1440 × 900 in English, German and Russian; the focus; the accessibility check of every page on a computer and a phone; the gennaker in Sails.
+- `scripts/shots-m167.mjs`, in the group of M25: six rows; no page scrolls at 1440 × 900 in English, German and Russian, with the browser's offer of an own window too; the focus; the accessibility check of every page on a computer and a phone; the gennaker in Sails.
 - Older groups that use a setting open its page first (`openSettings(page, '<page>')` in `scripts/ui.mjs`).
 
 ### 6.3 Done when
 
-Every setting of section 3 is where the table says and works as before; no saved choice is lost; no page scrolls in a 1440 × 900 window.
+Every setting of section 3 is where the table says and works as before; no saved choice is lost; no page scrolls in a 1440 × 900 window while its fold is closed.
 
 ### 6.4 Decided in the M167 PR (recommended; merging accepts it)
 

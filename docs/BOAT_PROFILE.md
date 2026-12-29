@@ -38,7 +38,7 @@ These are planned as "nice to have" for later, after the main functions are poli
 
 ## How to make one
 
-1. In the app open **Settings → Boat** and tap **Download this boat's profile**. A file such as `hanse508.boat.json` is saved.
+1. In the app open **Settings → Boat and controls → Boat files** and tap **Download this boat's profile**. A file such as `hanse508.boat.json` is saved.
 2. Open the file in a text editor.
 3. Near the top change `"id"` (small letters, digits and `-`, 1 to 40 characters, for example `my-boat`) and `"name"` (up to 60 characters, for example `My boat`). The header and the `boat.meta` block each hold the id and the name; the header is the one the app uses.
 4. Change the numbers of the boat. **Keep every key and every rope id**; do not delete lines, do not reorder lists, do not rename ids.
@@ -48,10 +48,10 @@ These are planned as "nice to have" for later, after the main functions are poli
 
 ## Using a boat profile in the app
 
-1. Open **Settings → Boat** and tap **Import a boat profile**; choose your file. If it passes the checks, the app says "Imported …" and the name appears in the list above. If not, the first five problems are listed as `path: detail` (see the checks below); nothing is kept.
+1. Open **Settings → Boat and controls → Boat files** and tap **Import a boat profile**; choose your file. If it passes the checks, the app says "Imported …" and the name appears in the list above. If not, the first five problems are listed as `path: detail` (see the checks below); nothing is kept.
 2. Choose the boat in the list. The app starts again on that boat (a fresh start: only the language carries over). The link now has `boat=<id>`.
 3. The boat stays on this device (up to 10 boats). **Remove this boat** (tap twice) takes the boat in use away and goes back to the Hanse 508.
-4. A link with `boat=<id>` opens that boat on a device that has it. On a device that does not, the app shows the Hanse 508 with a note. To move a boat to another device, send the profile file, or save your setup (**Settings → Your setup → Save**): the setup file carries the boat in use.
+4. A link with `boat=<id>` opens that boat on a device that has it. On a device that does not, the app shows the Hanse 508 with a note. To move a boat to another device, send the profile file, or save your setup (**Settings → Save and share → Save to a file**): the setup file carries the boat in use.
 5. To change a boat, edit the file and import it again; if it is the boat in use, the app starts again on the new numbers.
 
 ## The checks

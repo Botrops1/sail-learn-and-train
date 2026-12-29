@@ -913,7 +913,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Andre navn | portlight | Koøye — vanligvis et rundt vindu |
 | Kort | A long fixed window in the side of the hull. | Et langt fast vindu i siden av skroget. |
 | Hva det gjør / hva det betyr | Hull windows give light and a view from the cabin. They do not open, and they are made strong enough for the waves that hit the side. | Skrogvinduer gir lys og utsikt fra kahytten. De kan ikke åpnes, og de er laget sterke nok til bølgene som treffer siden. |
-| På denne båten | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | Tre vinduer på hver side i appen. Størrelsene og plasseringene er et gjett. Ved detaljnivå Lav tegnes de ikke. |
+| På denne båten | Three windows on each side in the app. Their sizes and places are a guess. At Picture quality Low they are not drawn. | Tre vinduer på hver side i appen. Størrelsene og plasseringene er et gjett. Ved bildekvalitet Lav tegnes de ikke. |
 | Typiske feil | — | — |
 | «Vis meg» | From the side: three long dark windows below the deck edge. | Fra siden: tre lange mørke vinduer under dekkskanten. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |
@@ -1035,7 +1035,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | Andre navn | — | — |
 | Kort | A window in the deck that opens for light and air below. | Et vindu i dekket som kan åpnes for lys og luft under dekk. |
 | Hva det gjør / hva det betyr | A hatch is a strong window in a frame, hinged so it can be opened. Closed and locked it keeps the water out; at sea it stays shut, because a wave over the deck pours in through an open hatch. | En luke er et sterkt vindu i en ramme, hengslet slik at det kan åpnes. Lukket og låst holder den vannet ute; til sjøs forblir den lukket, for en bølge over dekket strømmer inn gjennom en åpen luke. |
-| På denne båten | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | To luker på dekkshuset og én på foredekket i appen. Plasseringen er et gjett. Ved detaljnivå Lav tegnes de ikke. |
+| På denne båten | Two hatches on the coachroof and one on the foredeck in the app. Their places are a guess. At Picture quality Low they are not drawn. | To luker på dekkshuset og én på foredekket i appen. Plasseringen er et gjett. Ved bildekvalitet Lav tegnes de ikke. |
 | Typiske feil | — | — |
 | «Vis meg» | From above: two hatches on the coachroof and one on the foredeck, each a pale frame round a dark lid. | Ovenfra: to luker på dekkshuset og én på foredekket, hver en lys ramme rundt et mørkt lokk. |
 | Faktastatus | Not yet checked: written by AI from general sailing knowledge. | Ikke sjekket ennå: skrevet av KI ut fra generell seilkunnskap. |

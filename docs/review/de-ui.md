@@ -1884,9 +1884,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | zones.learned | You find the green on your own. Hide it? | Sie finden den grünen Bereich allein. Ausblenden? |
 | zones.hide | Hide | Ausblenden |
 | zones.keep | Keep | Behalten |
-| ownWindow.title | Own window | Eigenes Fenster |
-| ownWindow.button | Give the app its own window | Der App ein eigenes Fenster geben |
-| ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Die App startet dann vom Desktop oder vom Dock wie jedes andere Programm, ohne die Leisten des Browsers. |
+| ownWindow.title | The app's own window | Eigenes Fenster |
+| ownWindow.button | Set it up | Einrichten |
+| ownWindow.hint | Starts like any other program | Startet wie jedes andere Programm |
 | ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | In Chrome und Edge im Menü des Browsers „Installieren“ wählen, in Safari auf dem Mac im Menü „Ablage“ „Zum Dock hinzufügen“. |
 | offline.ready | Saved on this device: it also opens without internet. | Auf diesem Gerät gespeichert: öffnet sich auch ohne Internet. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Die App wird auf diesem Gerät gespeichert, damit sie auch ohne Internet öffnet … |

@@ -1884,9 +1884,9 @@
 | zones.learned | You find the green on your own. Hide it? | Вы сами находите зелёный диапазон. Скрыть его? |
 | zones.hide | Hide | Скрыть |
 | zones.keep | Keep | Оставить |
-| ownWindow.title | Own window | Своё окно |
-| ownWindow.button | Give the app its own window | Дать приложению своё окно |
-| ownWindow.hint | The app then starts from the desktop or the dock like any other program, without the browser's bars. | Тогда приложение запускается с рабочего стола или из Dock, как обычная программа, без панелей браузера. |
+| ownWindow.title | The app's own window | Своё окно |
+| ownWindow.button | Set it up | Настроить |
+| ownWindow.hint | Starts like any other program | Запускается как обычная программа |
 | ownWindow.menu | In Chrome and Edge choose “Install” in the browser's menu, in Safari on a Mac “Add to Dock” in the File menu. | В Chrome и Edge выберите «Установить» в меню браузера, в Safari на Mac — «Добавить в Dock» в меню «Файл». |
 | offline.ready | Saved on this device: it also opens without internet. | Сохранено на устройстве: открывается и без интернета. |
 | offline.saving | Saving the app on this device, so that it also opens without internet… | Приложение сохраняется на этом устройстве, чтобы открываться и без интернета… |

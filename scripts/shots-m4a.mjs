@@ -43,7 +43,7 @@ export const M4A_SCENES = [
     scrollTo: '.rope-list',
     viewports: ['phone-390x844'], // the console has no Ropes list (M121)
   },
-  { name: 'settings-share-reset', query: '?cam=side-port', settings: true },
+  { name: 'settings-share-reset', query: '?cam=side-port', settings: 'share' },
 ];
 
 /**

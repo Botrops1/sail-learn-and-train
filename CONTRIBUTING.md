@@ -10,7 +10,7 @@ These are the most useful contributions right now.
 
 | You are… | You can… | How |
 |---|---|---|
-| Anyone | Report something that does not work | [Bug form](https://github.com/Botrops1/sail-learn-and-train/issues/new?template=bug.yml). Settings → Share in the app copies a link to exactly what you see: paste it in. |
+| Anyone | Report something that does not work | [Bug form](https://github.com/Botrops1/sail-learn-and-train/issues/new?template=bug.yml). Settings → Save and share in the app copies a link to exactly what you see: paste it in. |
 | A sailor | Correct a wrong or unclear sailing fact | [Sailing fact form](https://github.com/Botrops1/sail-learn-and-train/issues/new?template=sailing-fact.yml). Please name a source (a book, a course, a manual, a rule). |
 | A Russian‑speaking sailor | Check the Russian text, which is still an AI draft | Read [`docs/review/ru.md`](docs/review/ru.md) and answer by the entry's code (for example `term_north: ок`) in a [translation form](https://github.com/Botrops1/sail-learn-and-train/issues/new?template=translation.yml). |
 | A German‑speaking sailor | Check the German text, which is still an AI draft | Read [`docs/review/de.md`](docs/review/de.md) and answer by the entry's code (for example `term_north: ok`). The German terms for a boat like this one are the part worth a close look: sheet, vang and topping lift have their own names. |

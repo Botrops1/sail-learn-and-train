@@ -26,7 +26,7 @@ The Russian text is an AI draft that nobody has checked. If you read Russian, te
 
 ## 4. How to report
 
-- In the app: **Settings → Share** copies a link to exactly what you see. Paste it into your report.
+- In the app: **Settings → Save and share** copies a link to exactly what you see. Paste it into your report.
 - On GitHub (needs a free account): https://github.com/Botrops1/sail-learn-and-train/issues/new/choose
 - Or send a message to the owner with the link.
 
