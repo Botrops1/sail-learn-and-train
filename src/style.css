@@ -1883,12 +1883,12 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
 
 .dial-boat {
   fill: #dfe8ef;
-  stroke: var(--text);
+  stroke: var(--on-accent);
   stroke-width: 1.5;
 }
 
 .dial-boom {
-  stroke: var(--muted);
+  stroke: var(--on-accent);
   stroke-width: 3;
 }
 
@@ -2581,13 +2581,13 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   font-weight: 800;
 }
 
-/* JIB ROLL's state is written beside it, on the light background. */
+/* JIB ROLL's state is written beside it, on the panel's ground. */
 .real-clutch-roll .real-clutch-state {
   fill: var(--muted);
 }
 
 .real-clutch-roll.is-open .real-clutch-state {
-  fill: #b85c00;
+  fill: #ffb547;
 }
 
 .real-clutch-tag {
@@ -11491,7 +11491,7 @@ html[data-layout='console'] .captain-bubble {
 }
 
 html[data-layout='console']
-  :is(.view-chip, .map-zoom, .map-pick, .map-recentre):hover:not(:disabled) {
+  :is(.view-chip, .map-zoom, .map-pick, .map-recentre):hover:not(:disabled, [aria-pressed='true']) {
   background: rgb(34 60 84 / 0.95);
 }
 
