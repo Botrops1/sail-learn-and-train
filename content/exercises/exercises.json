@@ -380,6 +380,7 @@
     {
       "id": "leave-berth",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -402,6 +403,7 @@
     {
       "id": "enter-berth",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -427,6 +429,7 @@
     {
       "id": "turn-own-length",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -445,6 +448,7 @@
     {
       "id": "mooring-buoy",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -468,6 +472,7 @@
     {
       "id": "anchor-shore",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "anchor", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -491,6 +496,7 @@
     {
       "id": "stern-to-anchor",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "anchor", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],
@@ -564,6 +570,7 @@
     {
       "id": "night-anchor",
       "group": "harbour",
+      "phone": "watch",
       "ropes": "easy",
       "crew": false,
       "sections": ["engine", "anchor", "harbour", "autopilot", "helm", "ropes", "status", "conditions", "learn"],

@@ -1,5 +1,5 @@
 import { isControlId } from '../model/controls';
-import type { ExerciseDef } from '../model/exercises';
+import { exerciseDef, type ExerciseDef } from '../model/exercises';
 import { isLineCode } from '../model/mooringLines';
 import { stationWinch, tailSpec, type StationId } from '../model/realistic';
 import type { RopesMode } from '../model/settings';
@@ -240,4 +240,30 @@ export function demoCardKind(state: AppState): 'stepDone' | 'nowYou' | null {
 export function barShown(state: AppState): boolean {
   const run = state.exercise;
   return run !== null && (run.status === 'running' || run.status === 'mistake');
+}
+
+/**
+ * M169: the controls of a step as the phone's bar offers them, one at a time (PHASE_PHONE_SPEC 5.1).
+ * The rows of the autopilot are one control: they stand together.
+ */
+export function barGroups(rows: readonly BarRowId[]): BarRowId[][] {
+  const groups: BarRowId[][] = [];
+  for (const row of rows) {
+    const mates = row.startsWith('autopilot:')
+      ? groups.find((group) => group[0]?.startsWith('autopilot:'))
+      : undefined;
+    if (mates) mates.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
+/**
+ * M169: the learner is in the middle of an exercise that an upright phone only shows (the window was
+ * made narrow, a foldable was folded, or watching was stopped).
+ */
+export function needsMoreRoom(state: AppState, onPhone: boolean): boolean {
+  const run = state.exercise;
+  if (!onPhone || run === null || run.demo !== null) return false;
+  return barShown(state) && exerciseDef(run.id)?.phone === 'watch';
 }

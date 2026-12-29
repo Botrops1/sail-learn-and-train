@@ -31,6 +31,8 @@ export interface Sheet {
    * padding (the phone's safe area). Stacked layout only; 0 in the side layout.
    */
   cameraInset(): number;
+  /** M169: false while an exercise runs: the lowest height then has no quick row. */
+  setQuickRow(shown: boolean): void;
 }
 
 /** The longest a height change may stay `moving` without a `transitionend`, ms. */
@@ -68,9 +70,11 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
   const listeners: ((height: SheetHeight) => void)[] = [];
   const stacked = () => layout.viewport().mode === 'stacked';
 
+  let noQuickRow = false;
   const space = (): SheetSpace => ({
     viewHeightPx: view.clientHeight,
     topAreaPx: topArea.offsetTop + topArea.offsetHeight,
+    noQuickRow,
   });
   /** The phone's bottom safe area, which the sheet pads itself with. */
   const safeBottom = () => parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
@@ -321,6 +325,12 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     height: () => height,
     setHeight: go,
     onChange: (listener) => listeners.push(listener),
+    setQuickRow(shown) {
+      if (noQuickRow === !shown) return;
+      noQuickRow = !shown;
+      sheet.toggleAttribute('data-no-quick-row', noQuickRow);
+      if (!drag) place();
+    },
     head,
     tabs,
     atPeek: () => stacked() && height === 'peek',

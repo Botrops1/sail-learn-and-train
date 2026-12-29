@@ -288,7 +288,7 @@ html[data-layout='stacked'] .info-area {
 
 html[data-layout='stacked'] .info-card {
   width: 100%;
-  max-height: 140px;
+  max-height: 190px;
   overflow-y: auto;
   border-radius: 10px;
   background: var(--card);
@@ -1317,7 +1317,7 @@ html[data-layout='stacked'] {
   overflow: hidden;
 }
 
-html[data-layout='stacked'] .sheet[data-sheet='peek'] .quick-row {
+html[data-layout='stacked'] .sheet[data-sheet='peek']:not([data-no-quick-row]) .quick-row {
   display: flex;
 }
 
@@ -6715,7 +6715,7 @@ html[data-layout='console'] .exercise-stack {
 
 .exercise-bar {
   pointer-events: auto;
-  padding: 6px 8px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -6741,10 +6741,162 @@ html[data-layout='console'] .exercise-stack {
   min-height: 44px;
 }
 
-.exercise-bar-label {
-  flex: 1;
+.exercise-bar-head[hidden],
+.exercise-bar-all[hidden],
+.bar-row[hidden],
+.bar-rows[hidden],
+.bar-room[hidden],
+.bar-tabs[hidden] {
+  display: none;
+}
+
+.exercise-bar-head > button {
+  flex: 1 1 0;
+}
+
+/* M169: one control at a time: their names at the top, the chosen one below, large. */
+.bar-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.bar-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
   color: var(--muted);
-  font-size: 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bar-tab[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The name stands on the chosen button already. */
+.exercise-bar[data-tabs] .bar-row-title,
+.bar-row-mate .bar-row-name {
+  display: none;
+}
+
+/* What the autopilot steers is in the instrument card too. */
+.exercise-bar[data-tabs] .bar-row[data-row^='autopilot:'] .bar-row-name {
+  display: none;
+}
+
+.exercise-bar .bar-row {
+  border-top: 0;
+}
+
+/* Three buttons in one line also on a phone 360 px wide. */
+.exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons,
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons,
+.exercise-bar[data-tabs] .bar-row[data-row='autopilot:mode'] .bar-buttons {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons > button,
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons > button,
+.exercise-bar[data-tabs] .bar-row[data-row='autopilot:mode'] .bar-buttons > button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+/* The autopilot's mode and its turn buttons share one line. */
+.bar-rows[data-together] {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.bar-rows[data-together] .bar-row {
+  flex: 2 1 0;
+}
+
+.bar-rows[data-together] .bar-row:first-child {
+  flex-grow: 3;
+}
+
+.bar-rows[data-together] .bar-row-name {
+  flex-basis: 100%;
+}
+
+.exercise-stack .bar-rows[data-together] .bar-buttons {
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.exercise-stack .bar-rows[data-together] .bar-buttons > button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+.exercise-bar .bar-row-slider {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.bar-slider-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar-slider-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+}
+
+.bar-slider-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-slider {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--bar-touch);
+  margin: 0;
+  touch-action: none;
+}
+
+.bar-slider:disabled {
+  opacity: 0.6;
+}
+
+.bar-room p {
+  margin: 4px 2px 10px;
+}
+
+.bar-room button {
+  width: 100%;
 }
 
 .exercise-bar-all {
@@ -7060,7 +7212,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   display: none;
 }
 
-.bar-stations .bar-mode[aria-pressed='true'] {
+.exercise-stack .bar-mode[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -9699,7 +9851,7 @@ html[data-console='narrow']
   width: 232px;
 }
 
-.card-head {
+.station-card .card-head {
   display: flex;
   gap: 4px;
   align-items: center;

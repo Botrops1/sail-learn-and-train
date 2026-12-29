@@ -21,7 +21,7 @@ On your first visit a short **welcome card** offers to take your first sail (fiv
 | <img src="docs/screenshots/learn-phone.jpg" alt="The Learn entry for the vang on a phone: names, the label on the boat and what it does" width="220"> | <img src="docs/screenshots/sunset-bay.jpg" alt="The yacht in the bay at sunset, with the mini-map of the bay" width="420"> | <img src="docs/screenshots/trogir.jpg" alt="The yacht at the entrance of the Trogir channel, with the town's red roofs, pines and cypresses behind her and the real coast on the mini-map" width="420"> |
 
 > **Honest limits today.**
-> - **Phone or computer:** the exercises and the Learn list work on a phone; the full experience (the console with Realistic rope work, the map) wants a computer or a tablet held sideways.
+> - **Phone or computer:** the Learn list and 20 of the 27 exercises work on a phone, and the seven harbour and anchoring ones can be watched there; the full experience (the console with Realistic rope work, the map) wants a computer or a tablet held sideways.
 > - **Simple surroundings:** a made-up marina and bay, and the real coast round Trogir and Split, drawn plainly. Enough to learn, not a game, and **not for navigation**.
 > - **Clarity over realism:** the physics is simplified on purpose.
 > - **English is the checked language:** the **German, Norwegian and Russian texts are AI drafts** that no sailor has checked yet.
@@ -61,7 +61,7 @@ On your first visit a short **welcome card** offers to take your first sail (fiv
 
 **Exercises**
 - **Exercises mode** gives guided tasks with a coach: a card with what you see, what is happening, the right action and the typical mistake; steps that tick themselves off; mistakes that can pause time and explain themselves; waypoints to go back to; and a **debrief** at the end.
-- Exercises work on a normal phone, where a **step bar** over the 3D view holds the controls the current step needs. On a computer the exact control the step needs gets an **orange outline** on the console and the rest is dimmed. **Watch it** lets the app sail the exercise for you and stops after each step; **Show me** plays one step, then it is your turn.
+- Exercises work on a normal phone, where a **step bar** over the 3D view holds the control the current step needs, one at a time. On a computer the exact control the step needs gets an **orange outline** on the console and the rest is dimmed. **Watch it** lets the app sail the exercise for you and stops after each step; **Show me** plays one step, then it is your turn.
 - 27 exercises today. **Sailing:** a first sail for someone who has never sailed (go, steer, stop), trim through the points of sail, tacking, getting out of irons (head to wind and stuck), gybing (controlled and accidental), weather helm, gusts, too much wind (reduce sail), setting and furling the sails (alone or with crew). **Gennaker:** rig and hoist, gybe, take it down. **Harbour and anchor:** leaving the berth, entering the berth stern-to, turning in her own length, picking up a mooring buoy, anchoring with a line ashore, going stern-to on your own anchor, and a night at anchor. **Wind and weather:** a header and a lift (wind shifts), the afternoon maestral (the Adriatic's summer sea breeze) and a bura coming (its strong, gusty north-east wind). **Dinghy:** go and stop, tack, gybe, capsize and right her.
 - The full list, with what each one teaches: [`docs/EXERCISES.md`](docs/EXERCISES.md).
 
@@ -79,7 +79,7 @@ On your first visit a short **welcome card** offers to take your first sail (fiv
 
 Done: the boat and its controls, the moving boat, waves and sky, the Learn layer, the layout and modes, boat details, harbour and anchor, panels, status, setup files and boat profiles, the visual work, sound, all three parts of the exercises (sailing; harbour and anchor; wind and weather), exercises on a normal phone, easier camera control, releases and a welcome for new visitors, sailors' first feedback, the gennaker, the captain on board, the training dinghy, the computer console and the real waters round Trogir and Split. What each release brought: [Releases](https://github.com/Botrops1/sail-learn-and-train/releases).
 
-Next: the phone's Watch screen (console part B), a sailor's review of the German, Norwegian and Russian texts ([#233](https://github.com/Botrops1/sail-learn-and-train/issues/233)), a fuller physics model with more people on board ([study](docs/PHYSICS_ENGINE_ANALYSIS.md)), and whatever sailors who try it ask for most. Phases and decisions: [`docs/ROADMAP.md`](docs/ROADMAP.md). Public launch checklist: [issue #165](https://github.com/Botrops1/sail-learn-and-train/issues/165).
+Next: a simpler upright phone ([`docs/PHASE_PHONE_SPEC.md`](docs/PHASE_PHONE_SPEC.md)), a sailor's review of the German, Norwegian and Russian texts ([#233](https://github.com/Botrops1/sail-learn-and-train/issues/233)), a fuller physics model with more people on board ([study](docs/PHYSICS_ENGINE_ANALYSIS.md)), and whatever sailors who try it ask for most. Phases and decisions: [`docs/ROADMAP.md`](docs/ROADMAP.md). Public launch checklist: [issue #165](https://github.com/Botrops1/sail-learn-and-train/issues/165).
 
 Open limits: the frame rate on phones is still to be checked on real devices; a browser without WebGL shows the panel but not the 3D boat.
 
@@ -170,6 +170,7 @@ Old links keep opening the same picture.
 | [`docs/PHASE9_SPEC.md`](docs/PHASE9_SPEC.md) | Phase 9: visual quality, helm panels, Helm camera |
 | [`docs/PHASE10_SPEC.md`](docs/PHASE10_SPEC.md) | Phase 10: Exercises mode, the coach and the exercises (10a sailing, 10b harbour and anchor, 10c wind and weather) |
 | [`docs/PHASE10_PHONE_SPEC.md`](docs/PHASE10_PHONE_SPEC.md) | Exercises on a phone (M79–M82) |
+| [`docs/PHASE_PHONE_SPEC.md`](docs/PHASE_PHONE_SPEC.md) | The upright phone, simpler (M169–M174) |
 | [`docs/PHASE_LAUNCH_SPEC.md`](docs/PHASE_LAUNCH_SPEC.md) | Launch: faster CI, releases, the welcome, the launch texts (M83–M86) |
 | [`docs/PHASE_AUDIO_SPEC.md`](docs/PHASE_AUDIO_SPEC.md) | Sound (M87–M91) |
 | [`docs/PHASE_TIME_SPEC.md`](docs/PHASE_TIME_SPEC.md) | The time widget (M92) |

@@ -603,3 +603,55 @@ export async function soundOn(page) {
     await page.waitForTimeout(100);
   }
 }
+
+/**
+ * M169: the phone's step bar shows one control at a time. Brings the control of a bar button or row
+ * (`testId`) to the front with the buttons at the bar's top; nothing to do when it is already shown.
+ */
+export async function showBarControl(page, testId) {
+  const wanted = page.getByTestId(testId);
+  if (await wanted.isVisible()) return;
+  const tabs = page.locator('[data-testid^="bar-tab-"]');
+  for (let i = 0; i < (await tabs.count()); i += 1) {
+    await tabs.nth(i).click();
+    if (await wanted.isVisible()) return;
+  }
+}
+
+/** M169: the smallest window with the console, for long runs of what the upright phone only shows: fewer pixels to draw, so quicker. */
+export const SMALL_CONSOLE = { name: 'console-840x600', width: 840, height: 600 };
+
+/**
+ * M169: hides the page (its layout and the app go on) while a check drives a long run through the
+ * debug hook. Without a graphics card putting the console's layers on the screen costs far more than
+ * the app itself; GitHub's machines need minutes for it. Show it before a click or a picture.
+ */
+export async function hidePage(page, hidden) {
+  await page.evaluate((on) => {
+    document.body.style.visibility = on ? 'hidden' : '';
+    document.body.classList.toggle('check-hidden', on);
+    if (!document.getElementById('check-hidden')) {
+      const style = document.createElement('style');
+      style.id = 'check-hidden';
+      style.textContent =
+        '.check-hidden * { visibility: hidden !important; animation: none !important; }';
+      document.head.append(style);
+    }
+  }, hidden);
+}
+
+/** M169: starts such a run: on the map, where the 3D view is not drawn, with the page hidden. */
+export async function startLongRun(page) {
+  await setCamera(page, 'map');
+  await hidePage(page, true);
+}
+
+/** Shows the page in the middle of a long run, for `take` (a picture), and goes back to the map. */
+export async function pictureFrom(page, preset, take) {
+  await hidePage(page, false);
+  await setCamera(page, preset);
+  await page.waitForTimeout(300);
+  await take();
+  await setCamera(page, 'map');
+  await hidePage(page, true);
+}

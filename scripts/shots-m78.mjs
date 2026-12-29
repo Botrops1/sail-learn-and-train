@@ -1,9 +1,9 @@
 // M78 (stern-to on your own anchor, PHASE10_SPEC 20.6): scenes and live checks for
-// scripts/shots.mjs, on the test clock. Labels contain "m78". The good run is on the phone only.
+// scripts/shots.mjs, on the test clock. Labels contain "m78". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M78_SCENES = [
   {
@@ -31,12 +31,13 @@ const HARBOUR_IDS = [
   'stern-to-anchor',
 ];
 
-export async function liveM78Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM78Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M78 ${what}: ${detail}`);
     console.log(`live M78 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -55,14 +56,15 @@ export async function liveM78Checks({ openPage, viewports, outDir, prefix, probl
   //    fairway, anchor, back into the berth paying out chain, stern lines, take in chain.
   {
     const { context, page } = await openPage(
-      phone,
+      wide,
       'm78 stern anchor run',
-      '?m=exercise&ex=stern-to-anchor&debug=1',
+      '?m=exercise&ex=stern-to-anchor&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    await startLongRun(page);
     // The pilot decides once per tick; the run goes at the pilot's time scale (exercise-drive.mjs).
     await setSpeed(page, PILOT_SPEED);
     let last = null;
@@ -125,7 +127,7 @@ export async function liveM78Checks({ openPage, viewports, outDir, prefix, probl
         }
         if (now.chainOutM > 20 && !shotChain) {
           shotChain = true;
-          await shot(page, 'm78-stern-anchor-chain');
+          await pictureFrom(page, 'side-port', () => shot(page, 'm78-stern-anchor-chain'));
         }
       } else if (r.step === 3) {
         await keep();
@@ -144,6 +146,7 @@ export async function liveM78Checks({ openPage, viewports, outDir, prefix, probl
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -159,7 +162,7 @@ export async function liveM78Checks({ openPage, viewports, outDir, prefix, probl
   // 2. The list shows the Harbour and anchor group with its six exercises; the setup cards of all
   //    six are readable in Russian without overflow; the list passes the accessibility audit.
   {
-    const { context, page } = await openPage(phone, 'm78 list', '?m=exercise', {
+    const { context, page } = await openPage(wide, 'm78 list', '?m=exercise', {
       testClock: true,
     });
     await showSection(page, 'exercises');
@@ -177,7 +180,7 @@ export async function liveM78Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   for (const id of HARBOUR_IDS) {
-    const { context, page } = await openPage(phone, 'm78 ru', `?m=exercise&ex=${id}&lang=ru`, {
+    const { context, page } = await openPage(wide, 'm78 ru', `?m=exercise&ex=${id}&lang=ru`, {
       testClock: true,
     });
     await showSection(page, 'exercises');

@@ -155,6 +155,8 @@ export interface ExerciseDef {
   stopsBetween?: boolean;
   /** M161: opens with the free camera behind the boat, so left and right on the screen are hers. */
   fromBehind?: boolean;
+  /** M169: on an upright phone the exercise is only watched: its steps need several controls at once. */
+  phone?: 'watch';
   ropes: RopesMode;
   crew: boolean;
   /** Owner, PR 144: the sections the exercise shows; every other section is hidden while it runs. */

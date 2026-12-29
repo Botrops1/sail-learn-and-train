@@ -171,10 +171,14 @@ describe('M81 Show me from every step', () => {
 });
 
 describe('M81 the demo commands', () => {
-  it('watch is refused outside setup, showMe outside running', () => {
+  it('watch goes on from the start of the step in a run (M169), showMe is refused outside running', () => {
     const setup = startState('points-of-sail');
     const running = reduce(setup, { type: 'exercise', command: 'start' });
-    expect(reduce(running, { type: 'exercise', command: { demo: 'watch' } })).toBe(running);
+    let sailed = reduce(running, { type: 'setControls', values: { ctl_mainsheet: 40 } });
+    for (let i = 0; i < 40; i += 1) sailed = dt(sailed);
+    const taken = reduce(sailed, { type: 'exercise', command: { demo: 'watch' } });
+    expect(taken.boat).toEqual(sailed.exercise?.waypoints[0]?.state.boat);
+    expect(taken.exercise).toMatchObject({ demo: 'watch', demoStep: -1, status: 'running' });
     expect(reduce(setup, { type: 'exercise', command: { demo: 'showMe' } })).toBe(setup);
     const watching = reduce(setup, { type: 'exercise', command: { demo: 'watch' } });
     expect(watching.exercise?.demo).toBe('watch');

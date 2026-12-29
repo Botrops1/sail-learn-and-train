@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  barGroups,
   barRowOf,
   barRowStation,
   barRowsAt,
@@ -7,6 +8,7 @@ import {
   barStationsFor,
   barShown,
   isBarRowId,
+  needsMoreRoom,
   parseRealisticRow,
   rowMatches,
   BAR_MAX_ROWS,
@@ -223,5 +225,46 @@ describe('M82 the Realistic rows (PHASE10_PHONE_SPEC 9.2, 9.6)', () => {
     expect(rowMatches(shown, shown)).toBe(true);
     expect(rowMatches(shown, 'winch:port:winch_primary_port:*')).toBe(false);
     expect(rowMatches(shown, 'clutch:starboard:a3')).toBe(false);
+  });
+});
+
+describe('M169 one control at a time on the phone (PHASE_PHONE_SPEC 5)', () => {
+  it('barGroups gives each row its own tab, and the autopilot rows one together', () => {
+    expect(barGroups([])).toEqual([]);
+    expect(barGroups(['autopilot:turn', 'control:ctl_mainsheet', 'autopilot:mode'])).toEqual([
+      ['autopilot:turn', 'autopilot:mode'],
+      ['control:ctl_mainsheet'],
+    ]);
+    expect(barGroups(['line:ll', 'engine'])).toEqual([['line:ll'], ['engine']]);
+  });
+
+  it('no step an upright phone lets the learner do needs more than three tabs', () => {
+    for (const ex of EXERCISES.filter((e) => e.phone !== 'watch'))
+      for (const step of ex.steps)
+        expect(barGroups(step.bar).length, `${ex.id}/${step.id}`).toBeLessThanOrEqual(3);
+  });
+
+  it('the harbour and anchoring exercises, and only they, are watched there', () => {
+    expect(EXERCISES.filter((e) => e.phone === 'watch').map((e) => e.id)).toEqual([
+      'leave-berth',
+      'enter-berth',
+      'turn-own-length',
+      'mooring-buoy',
+      'anchor-shore',
+      'stern-to-anchor',
+      'night-anchor',
+    ]);
+  });
+
+  it('needsMoreRoom: an own run of such an exercise on the phone, not while the app plays', () => {
+    const run = (id: string, status: string, demo: string | null = null) =>
+      ({ ...initialState(), exercise: { id, status, demo } }) as unknown as AppState;
+    expect(needsMoreRoom(initialState(), true)).toBe(false);
+    expect(needsMoreRoom(run('enter-berth', 'running'), true)).toBe(true);
+    expect(needsMoreRoom(run('enter-berth', 'mistake'), true)).toBe(true);
+    expect(needsMoreRoom(run('enter-berth', 'running'), false)).toBe(false);
+    expect(needsMoreRoom(run('enter-berth', 'running', 'watch'), true)).toBe(false);
+    expect(needsMoreRoom(run('enter-berth', 'setup'), true)).toBe(false);
+    expect(needsMoreRoom(run('tacking', 'running'), true)).toBe(false);
   });
 });

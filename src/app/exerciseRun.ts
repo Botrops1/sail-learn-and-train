@@ -90,8 +90,9 @@ export type ExerciseCommand =
   | { options: Partial<ExerciseOptions> };
 
 /**
- * The `{ demo }` command (PHASE10_PHONE_SPEC 4.2). 'watch': only in setup. 'showMe': only while
- * running, back to the current step's start. null: any status.
+ * The `{ demo }` command (PHASE10_PHONE_SPEC 4.2). 'watch': in setup, or (M169) in a run, from the
+ * start of the current step on. 'showMe': only while running, back to the current step's start.
+ * null: any status.
  */
 export function setDemo(state: AppState, demo: 'watch' | 'showMe' | null): AppState {
   const run = state.exercise;
@@ -101,8 +102,12 @@ export function setDemo(state: AppState, demo: 'watch' | 'showMe' | null): AppSt
     return { ...state, exercise: { ...run, demo: null, demoStep: -1 } };
   }
   if (demo === 'watch') {
-    if (run.status !== 'setup') return state;
-    return { ...state, exercise: { ...run, demo: 'watch', demoStep: -1 } };
+    if (run.status === 'setup')
+      return { ...state, exercise: { ...run, demo: 'watch', demoStep: -1 } };
+    if (run.status !== 'running' && run.status !== 'mistake') return state;
+    const from = restoreWaypoint(state, run.step);
+    if (from === state || from.exercise === null) return state;
+    return { ...from, exercise: { ...from.exercise, demo: 'watch', demoStep: -1 } };
   }
   if (run.status !== 'running' || recipeHidden(state)) return state;
   const back = restoreWaypoint(state, run.step);

@@ -27,6 +27,13 @@ describe('sheet geometry (M26)', () => {
     expect(sheetHeightPx('half', { viewHeightPx: 160, topAreaPx: 40 })).toBe(128);
   });
 
+  it('without the quick row (a step bar is shown, M169) only the peek is lower', () => {
+    const bare = { ...A, noQuickRow: true };
+    expect(['peek', 'half', 'full'].map((h) => sheetHeightPx(h as 'peek', bare))).toEqual([
+      72, 422, 668,
+    ]);
+  });
+
   it('cameraInsetPx keeps the half framing at full', () => {
     expect(cameraInsetPx('peek', A)).toBe(188);
     expect(cameraInsetPx('half', A)).toBe(482);

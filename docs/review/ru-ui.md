@@ -1651,13 +1651,21 @@
 | anchor.tooDeep | too deep here | здесь слишком глубоко |
 | anchor.hint | To anchor: head into the wind and stop, pay the chain out as she drifts back until the check says enough (scope: chain out against the depth; at least 4 × the depth plus the roller's height, or 3 boat lengths, whichever is more), then go gently astern (a third) for a few seconds to dig the anchor in. Sand and mud hold well, weed and rock poorly. | Постановка на якорь: встаньте носом к ветру, остановитесь, травите цепь, пока лодку сносит назад, до отметки «достаточно» (длина цепи к глубине: не меньше 4 глубин с высотой ролика или 3 длин корпуса, что больше), затем дайте малый назад (на треть) на несколько секунд, чтобы якорь зарылся. Песок и ил держат хорошо, трава и камень плохо. |
 | exercise.bar.aria | Controls for this step | Управление на этом шаге |
-| exercise.bar.label | This step | Этот шаг |
 | exercise.bar.all | All controls | Всё управление |
 | exercise.bar.nothing | Nothing to do in this step: watch. | На этом шаге делать нечего: смотрите. |
 | exercise.bar.keys | Keys: 1–4 choose a row · ← → its first or last button · Space: its first button · H: all keys | Клавиши: 1–4 выбор строки · ← → первая или последняя кнопка строки · Пробел: первая кнопка · H: все клавиши |
-| exercise.bar.sheet | − pulls in · + eases | − подобрать · + потравить |
-| exercise.bar.furl | − rolls in · + rolls out | − свернуть · + развернуть |
-| exercise.bar.rudder | − to port · + to starboard | − к левому борту · + к правому борту |
+| exercise.bar.tabs | Which control | Чем управлять |
+| exercise.bar.pullIn | pull in | подобрать |
+| exercise.bar.letOut | ease | потравить |
+| exercise.bar.rollIn | roll in | свернуть |
+| exercise.bar.rollOut | roll out | развернуть |
+| exercise.bar.down | down | вниз |
+| exercise.bar.up | up | вверх |
+| exercise.bar.toPort | to port | влево |
+| exercise.bar.toStarboard | to starboard | вправо |
+| exercise.phone.watchOnly | On an upright phone you watch this exercise: it needs several controls at once. To do it yourself, open the app on a computer, a tablet held sideways or an unfolded phone. | На телефоне в вертикальном положении это упражнение можно только посмотреть: в нём нужно управлять сразу несколькими вещами. Чтобы выполнить его самому, откройте приложение на компьютере, на планшете в горизонтальном положении или на раскрытом складном телефоне. |
+| exercise.phone.needsRoom | This step needs several controls at once. Go on with it on a larger screen or an unfolded phone, or watch the rest here. | В этом шаге нужно управлять сразу несколькими вещами. Продолжите на большом экране или на раскрытом телефоне либо посмотрите остальное здесь. |
+| exercise.phone.watchOn | ▶ Watch the rest | ▶ Смотреть дальше |
 | exercise.bar.autopilot | Autopilot | Автопилот |
 | exercise.bar.ap.off | Standby: you steer | Ожидание: вы рулите |
 | exercise.bar.ap.heading | Holds the heading {deg}° | Держит курс {deg}° |
@@ -1685,7 +1693,6 @@
 | exercise.showing | Showing ·  | Показываю ·  |
 | exercise.watched | Watched | Просмотрено |
 | exercise.bar.showMe | ▶ Show me | ▶ Покажи |
-| exercise.bar.demoLabel | The app is doing this step | Приложение выполняет этот шаг |
 | exercise.bar.stopDemo | Stop watching | Перестать смотреть |
 | exercise.demo.capped | While the app plays the exercise, time runs at ×4 at most. | Пока приложение проходит упражнение, время идёт не быстрее ×4. |
 | exercise.demo.stepDone | ✓ Step {n} done | ✓ Шаг {n} выполнен |

@@ -1,9 +1,9 @@
 // M76 (turning in her own length; picking up a mooring buoy, PHASE10_SPEC 18.7): scenes and live
-// checks for scripts/shots.mjs, on the test clock. Labels contain "m76". The runs are phone only.
+// checks for scripts/shots.mjs, on the test clock. Labels contain "m76". The runs are on a small console.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M76_SCENES = [
   {
@@ -25,12 +25,13 @@ const BOW_X = boatData.hull.transomX + boatData.dimensions.loa;
 const BUOY = [-1450, 0];
 const TICK_S = 0.2;
 
-export async function liveM76Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM76Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M76 ${what}: ${detail}`);
     console.log(`live M76 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -51,10 +52,11 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
   const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
   const finished = (r) => !r || ['done', 'failed', 'mistake'].includes(r.status);
   const startRun = async (label, query) => {
-    const opened = await openPage(phone, label, query, { testClock: true });
+    const opened = await openPage(wide, label, query, { testClock: true });
     await showSection(opened.page, 'exercises');
     await opened.page.getByTestId('exercise-start').click();
     await opened.page.waitForTimeout(500);
+    await startLongRun(opened.page);
     // The pilot decides once per tick; the run goes at the pilot's time scale (exercise-drive.mjs).
     await setSpeed(opened.page, PILOT_SPEED);
     return opened;
@@ -62,7 +64,10 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. A good turn (tests/harbourPilot.ts turnPilot): bursts with the wheel hard over, then the thrusters.
   {
-    const { context, page } = await startRun('m76 turn', '?m=exercise&ex=turn-own-length&debug=1');
+    const { context, page } = await startRun(
+      'm76 turn',
+      '?m=exercise&ex=turn-own-length&debug=1&detail=low',
+    );
     let last = null;
     let stepStart = 0;
     let step = -1;
@@ -94,10 +99,11 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
       }
       if (!shotBursts && t >= 24) {
         shotBursts = true;
-        await shot(page, 'm76-turn-bursts');
+        await pictureFrom(page, 'top', () => shot(page, 'm76-turn-bursts'));
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -112,7 +118,10 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. A good buoy (buoyPilot): creep at the middle buoy into the wind, pick it up, lie, let go, back away.
   {
-    const { context, page } = await startRun('m76 buoy', '?m=exercise&ex=mooring-buoy&debug=1');
+    const { context, page } = await startRun(
+      'm76 buoy',
+      '?m=exercise&ex=mooring-buoy&debug=1&detail=low',
+    );
     let last = null;
     let shotRing = false;
     for (let i = 0; i < 1500; i += 1) {
@@ -136,7 +145,7 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
         );
         if (d < 12 && !shotRing) {
           shotRing = true;
-          await shot(page, 'm76-buoy-close');
+          await pictureFrom(page, 'top', () => shot(page, 'm76-buoy-close'));
         }
       } else if (r.step === 1) {
         await lever(page, now, 0);
@@ -150,6 +159,7 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -166,7 +176,7 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await startRun(
       'm76 left circle',
-      '?m=exercise&ex=turn-own-length&debug=1',
+      '?m=exercise&ex=turn-own-length&debug=1&detail=low',
     );
     // The card comes after ten seconds of the run's time: real time, so the limit stays meaningful.
     await setSpeed(page, 1);
@@ -176,6 +186,7 @@ export async function liveM76Checks({ openPage, viewports, outDir, prefix, probl
       if (finished(r)) break;
       await page.waitForTimeout(TICK_S * 1000);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     await waitVisible(page, 'exercise-mistake');
     const text = await page

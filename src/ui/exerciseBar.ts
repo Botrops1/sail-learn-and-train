@@ -2,17 +2,19 @@ import { recipeHidden } from '../app/exerciseRun';
 import {
   BAR_LEVER_STEP_PCT,
   BAR_TURNS_BEFORE_TAILER,
+  barGroups,
   barRowStation,
   barRowsAt,
   barShown,
   barStationsFor,
+  needsMoreRoom,
   parseRealisticRow,
   rowMatches,
   type BarRowId,
 } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
 import type { AppState, Store } from '../app/store';
-import { SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
+import { controlSpec, SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
 import { boat } from '../model/boat';
 import { atBoard, type Sit } from '../model/dinghy';
 import { exerciseDef, type ExerciseDef } from '../model/exercises';
@@ -40,7 +42,8 @@ import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrust
  * The step bar (PHASE10_PHONE_SPEC 6.5): over the bottom of the 3D view while an exercise runs,
  * the controls the current step needs, so a phone never has to open the panel. The rows come from
  * the step's `bar` data (`barRowsFor`); each row is built once and refreshed on every store change.
- * On a computer each row has a number and the keys 1–4, ← →, Space work it.
+ * M169: one control at a time, chosen with the buttons at the bar's top (PHASE_PHONE_SPEC 5.1); while
+ * the app plays, the one it works. A Realistic step with stations keeps its list.
  */
 
 /** What a key does on a row: `down` is false on key-up (it matters only for holds). */
@@ -86,7 +89,6 @@ export function createExerciseBar(
     { type: 'button', class: 'exercise-bar-all', 'data-testid': 'exercise-bar-all' },
     [t('exercise.bar.all')],
   );
-  const headLabel = el('span', { class: 'exercise-bar-label' }, [t('exercise.bar.label')]);
   const showMe = el(
     'button',
     {
@@ -107,7 +109,28 @@ export function createExerciseBar(
     },
     [t('exercise.bar.stopDemo')],
   );
-  const head = el('div', { class: 'exercise-bar-head' }, [headLabel, showMe, stopDemo, all]);
+  const head = el('div', { class: 'exercise-bar-head' }, [showMe, stopDemo, all]);
+  /** M169: the step's controls by name; one is chosen. */
+  const tabsBox = el('div', {
+    class: 'bar-tabs',
+    'data-testid': 'bar-tabs',
+    role: 'group',
+    'aria-label': t('exercise.bar.tabs'),
+    hidden: '',
+  });
+  /** M169: an exercise the upright phone only shows, met in the middle (`needsMoreRoom`). */
+  const watchOn = el(
+    'button',
+    { type: 'button', class: 'exercise-bar-showme', 'data-testid': 'exercise-bar-watch-on' },
+    [t('exercise.phone.watchOn')],
+  );
+  const room = el('div', { class: 'bar-room', 'data-testid': 'bar-room', hidden: '' }, [
+    el('p', {}, [t('exercise.phone.needsRoom')]),
+    watchOn,
+  ]);
+  watchOn.addEventListener('click', () =>
+    store.dispatch({ type: 'exercise', command: { demo: 'watch' } }),
+  );
   // M82: the station switch and its notes (Realistic ropes, Setting and Furling the sails): Port,
   // Starboard and Helm; the autopilot and engine rows stand under Helm.
   const stationsBox = el('div', {
@@ -163,7 +186,18 @@ export function createExerciseBar(
   const keysHint = el('p', { class: 'bar-keys', 'data-testid': 'bar-keys', hidden: '' }, [
     t('exercise.bar.keys'),
   ]);
-  bar.append(head, stationsBox, otherStation, walkLine, rowsBox, noticeLine, nothing, keysHint);
+  bar.append(
+    tabsBox,
+    stationsBox,
+    otherStation,
+    walkLine,
+    rowsBox,
+    noticeLine,
+    nothing,
+    keysHint,
+    room,
+    head,
+  );
 
   const kind = () => layoutKindOf(layout.viewport());
 
@@ -195,12 +229,14 @@ export function createExerciseBar(
     const rowId = `control:${id}`;
     const view = controlView(id);
     const name = t(view.name);
-    const lineKey: StringKey =
+    const ends: readonly [StringKey, StringKey] =
       id === 'ctl_rudder'
-        ? 'exercise.bar.rudder'
+        ? ['exercise.bar.toPort', 'exercise.bar.toStarboard']
         : id === 'ctl_main_furl' || id === 'ctl_jib_furl'
-          ? 'exercise.bar.furl'
-          : 'exercise.bar.sheet';
+          ? ['exercise.bar.rollIn', 'exercise.bar.rollOut']
+          : id === 'ctl_gennaker_sock'
+            ? ['exercise.bar.down', 'exercise.bar.up']
+            : ['exercise.bar.pullIn', 'exercise.bar.letOut'];
     const nudge = (direction: 1 | -1) => {
       const state = store.getState();
       store.dispatch({
@@ -228,15 +264,48 @@ export function createExerciseBar(
     less.dataset.testid = `bar-${SAFE_ID(id)}-less`;
     more.dataset.testid = `bar-${SAFE_ID(id)}-more`;
     const value = el('span', { class: 'bar-value', 'data-testid': `bar-value-${SAFE_ID(id)}` });
-    const { block } = nameBlock(rowId, name, small(t(lineKey)));
+    const spec = controlSpec(id);
+    const slider = el('input', {
+      type: 'range',
+      class: 'bar-slider',
+      min: String(spec.min),
+      max: String(spec.max),
+      'aria-label': name,
+      'data-testid': `bar-slider-${SAFE_ID(id)}`,
+    });
+    slider.addEventListener('input', () => {
+      const { step } = store.getState().settings;
+      store.dispatch({
+        type: 'setControls',
+        values: { [id]: snapControl(id, Number(slider.value), step) },
+      });
+    });
+    const { label } = nameBlock(rowId, name, null);
+    const top = el('div', { class: 'bar-slider-top' }, [
+      small(t(ends[0])),
+      el('span', { class: 'bar-slider-now' }, [label, value]),
+      small(t(ends[1])),
+    ]);
+    const element = rowElement(rowId, top, [
+      el('div', { class: 'bar-slider-line' }, [less, slider, more]),
+    ]);
+    element.classList.add('bar-row-slider');
     return {
       id: rowId,
-      element: rowElement(rowId, block, [buttonsBox([less, value, more])]),
+      element,
       keys: {
         left: (down) => down && nudge(-1),
         right: (down) => down && nudge(1),
       },
-      refresh: (state) => setText(value, valueText(view, state.controls[id])),
+      refresh(state) {
+        const now = state.controls[id];
+        const text = valueText(view, now);
+        setText(value, text);
+        const step = String(state.settings.step);
+        if (slider.step !== step) slider.step = step;
+        if (slider.value !== String(now)) slider.value = String(now);
+        slider.setAttribute('aria-valuetext', text);
+      },
     };
   };
 
@@ -869,6 +938,43 @@ export function createExerciseBar(
   let shown: Row[] = [];
   let selected = 0;
   let currentDef: ExerciseDef | undefined;
+  /** M169: the controls of the step (`barGroups`), empty where the bar keeps its list. */
+  let groups: BarRowId[][] = [];
+  /** The chosen control, by its first row: it stays chosen in the next step that has it. */
+  let chosen = '';
+  const chosenGroup = () => groups.find((group) => group[0] === chosen) ?? groups[0];
+  const showChosen = () => {
+    const group = chosenGroup();
+    for (const row of shown) row.element.hidden = group !== undefined && !group.includes(row.id);
+    rowsBox.toggleAttribute('data-together', group !== undefined && group.length > 1);
+    for (const tab of tabsBox.children) {
+      tab.setAttribute('aria-pressed', String((tab as HTMLElement).dataset.group === group?.[0]));
+    }
+  };
+  const buildTabs = () => {
+    tabsBox.replaceChildren(
+      ...groups.map((group) => {
+        const first = group[0] ?? '';
+        const name = shown.find((row) => row.id === first)?.element.querySelector('.bar-row-title');
+        const tab = el(
+          'button',
+          {
+            type: 'button',
+            class: 'bar-tab',
+            'data-group': first,
+            'data-testid': `bar-tab-${first.replace(/:/g, '-')}`,
+          },
+          [name?.textContent ?? ''],
+        );
+        tab.addEventListener('click', () => {
+          releaseHolds();
+          chosen = first;
+          showChosen();
+        });
+        return tab;
+      }),
+    );
+  };
 
   const select = (index: number) => {
     selected = Math.max(0, Math.min(shown.length - 1, index));
@@ -911,6 +1017,14 @@ export function createExerciseBar(
     nothing.hidden = shown.length > 0 || stations.length > 0;
     keysHint.hidden = !keyed || shown.length === 0;
     select(0);
+    groups = stations.length > 0 ? [] : barGroups(shown.map((row) => row.id));
+    for (const group of groups) {
+      group.forEach((id, i) =>
+        shown.find((row) => row.id === id)?.element.classList.toggle('bar-row-mate', i > 0),
+      );
+    }
+    buildTabs();
+    showChosen();
   };
 
   /** Lets go of every hold a row started (the winch button): a rebuild, a blur, a hidden page. */
@@ -936,6 +1050,14 @@ export function createExerciseBar(
     flashes.clear();
   };
   demo.onActions((rows) => {
+    // M169: the control the app works comes to the front.
+    const front = groups.find((group) =>
+      group.some((id) => rows.some((worked) => rowMatches(id, worked))),
+    );
+    if (front && !chosenGroup()?.some((id) => rows.includes(id))) {
+      chosen = front[0] ?? '';
+      showChosen();
+    }
     for (const worked of rows) {
       // M82: a winch gesture names the winch (`:*`), the station switch flashes for a walk.
       const targets: Array<[string, HTMLElement]> =
@@ -965,7 +1087,9 @@ export function createExerciseBar(
    */
   const releaseRows = () => {
     for (const box of [rowsBox, stationsBox]) {
-      for (const button of box.querySelectorAll<HTMLButtonElement>('button[data-demo-off]')) {
+      for (const button of box.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        '[data-demo-off]',
+      )) {
         button.disabled = false;
         delete button.dataset.demoOff;
       }
@@ -973,7 +1097,9 @@ export function createExerciseBar(
   };
   const lockRows = () => {
     for (const box of [rowsBox, stationsBox]) {
-      for (const button of box.querySelectorAll<HTMLButtonElement>('button')) {
+      for (const button of box.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        'button, input',
+      )) {
         if (button.disabled) continue;
         button.disabled = true;
         button.dataset.demoOff = '1';
@@ -1011,7 +1137,28 @@ export function createExerciseBar(
     if (walkLine.hidden === walking) walkLine.hidden = !walking;
   };
 
+  /** M169: time stands still while the exercise waits for a larger screen, and goes on there. */
+  let waiting = false;
+  let stoppedTime = false;
+  const waitForRoom = (state: AppState) => {
+    const wants = needsMoreRoom(state, kind() === 'stacked');
+    const before = waiting;
+    waiting = wants;
+    if (wants) {
+      // The bar with the way on shows at the lowest height only.
+      if (!before) sheet.setHeight('peek');
+      if (state.paused || state.exercise?.status !== 'running') return;
+      stoppedTime = true;
+      store.dispatch({ type: 'setPaused', paused: true });
+    } else if (before) {
+      const goOn = stoppedTime && store.getState().paused && state.exercise?.demo == null;
+      stoppedTime = false;
+      if (goOn) store.dispatch({ type: 'setPaused', paused: false });
+    }
+  };
+
   const refresh = (state: AppState) => {
+    waitForRoom(state);
     const run = state.exercise;
     // M82: a step with stations also rebuilds when the learner walks to another station.
     const def = run ? exerciseDef(run.id) : undefined;
@@ -1032,11 +1179,19 @@ export function createExerciseBar(
     }
     const onPhone = kind() === 'stacked';
     if (stack.hidden === onPhone) stack.hidden = !onPhone;
+    sheet.setQuickRow(!barShown(state));
     const show = visible(state);
     if (bar.hidden === show) bar.hidden = !show;
     if (!show) return;
     const playing = run?.demo != null;
-    headLabel.textContent = playing ? t('exercise.bar.demoLabel') : t('exercise.bar.label');
+    const wantsRoom = needsMoreRoom(state, onPhone);
+    if (room.hidden === wantsRoom) room.hidden = !wantsRoom;
+    if (rowsBox.hidden !== wantsRoom) rowsBox.hidden = wantsRoom;
+    all.hidden = wantsRoom || playing;
+    head.hidden = wantsRoom;
+    const tabs = groups.length > 1 && !playing && !wantsRoom;
+    if (tabsBox.hidden === tabs) tabsBox.hidden = !tabs;
+    bar.toggleAttribute('data-tabs', tabs);
     showMe.hidden =
       playing ||
       run?.status !== 'running' ||

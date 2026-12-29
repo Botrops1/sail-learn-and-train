@@ -1,9 +1,9 @@
 // M75 (entering the berth stern-to, PHASE10_SPEC 17.7): scenes and live checks for
-// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is on the phone only.
+// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, hidePage, pictureFrom, showSection, startLongRun } from './ui.mjs';
 
 export const M75_SCENES = [
   {
@@ -25,12 +25,13 @@ const TRANSOM_X = -8.6;
 const BERTH_EAST_M = 2.75;
 const QUAY_FACE_NORTH_M = 1500;
 
-export async function liveM75Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M75 ${what}: ${detail}`);
     console.log(`live M75 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -129,17 +130,18 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
     }
   };
 
-  // 1. A good run at Normal (phone only), driven like enterPilot('normal') through the app's actions.
+  // 1. A good run at Normal (small console), driven like enterPilot('normal') through the app's actions.
   {
     const { context, page } = await openPage(
-      phone,
+      wide,
       'm75 good run',
-      '?m=exercise&ex=enter-berth&exl=normal&debug=1',
+      '?m=exercise&ex=enter-berth&exl=normal&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    await startLongRun(page);
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     let shownBerth = false;
@@ -151,18 +153,14 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
       const now = await read(page);
       if (r.step === 1 && !shownBerth) {
         shownBerth = true;
-        await setCamera(page, 'top');
-        await page.waitForTimeout(300);
-        await shot(page, 'm75-enter-reverse');
-        await setCamera(page, 'map');
-        await page.waitForTimeout(300);
-        await shot(page, 'm75-enter-map');
-        await setCamera(page, 'helm');
+        await pictureFrom(page, 'top', () => shot(page, 'm75-enter-reverse'));
+        await pictureFrom(page, 'map', () => shot(page, 'm75-enter-map'));
       }
       await pilotTick(page, state, now);
       // Each tick moves the app 0.2 s (× the pilot's scale); Hard-to-miss limits are in tests/harbourExercises.test.ts.
       await page.waitForTimeout(200);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const text = done ? await page.getByTestId('exercise-done').innerText() : '';
@@ -178,14 +176,15 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Fenders in: skip the fenders and back towards the berth: the card "Fenders still in".
   {
     const { context, page } = await openPage(
-      phone,
+      wide,
       'm75 fenders in',
-      '?m=exercise&ex=enter-berth&exl=normal&debug=1',
+      '?m=exercise&ex=enter-berth&exl=normal&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    await startLongRun(page);
     await setSpeed(page, PILOT_SPEED);
     const state = { phase: 0 };
     for (let i = 0; i < 1100; i += 1) {
@@ -198,6 +197,7 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
       await pilotTick(page, state, now, { skipFenders: true });
       await page.waitForTimeout(200);
     }
+    await hidePage(page, false);
     await showSection(page, 'exercises');
     await waitVisible(page, 'exercise-mistake');
     const text = await page
@@ -211,14 +211,9 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Russian: the setup card has no overflow.
   {
-    const { context, page } = await openPage(
-      phone,
-      'm75 ru',
-      '?m=exercise&ex=enter-berth&lang=ru',
-      {
-        testClock: true,
-      },
-    );
+    const { context, page } = await openPage(wide, 'm75 ru', '?m=exercise&ex=enter-berth&lang=ru', {
+      testClock: true,
+    });
     await showSection(page, 'exercises');
     const overflow = await page.evaluate(() =>
       Math.max(

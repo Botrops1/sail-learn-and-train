@@ -6,7 +6,7 @@
 
 The owner has **no sailing knowledge** and is not a developer. They follow the work in the Claude project and in the GitHub app, try each PR's preview in a browser, and cannot run anything locally.
 
-**Desktop first** (owner, 2026-12-24). Design, build and check for a computer window first (1440 × 900), then a tablet held sideways and the unfolded foldable. The upright phone layout stays as it is unless the owner asks for a change there; what works on a phone today must keep working, and a fault you cause there is a bug.
+**Desktop first** (owner, 2026-12-24). Design, build and check for a computer window first (1440 × 900), then a tablet held sideways and the unfolded foldable. The upright phone layout stays as it is unless the owner asks for a change there (asked 2026-12-29: `docs/PHASE_PHONE_SPEC.md`, M169–M174); what works on a phone today must keep working, and a fault you cause there is a bug.
 
 ## How work runs
 

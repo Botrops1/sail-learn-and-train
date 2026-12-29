@@ -2,7 +2,7 @@
 // clock, on the 390 × 844 phone. Labels contain "m81".
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { demoStepCard, demoStepTitle, exerciseLine, showSection } from './ui.mjs';
+import { demoStepCard, demoStepTitle, exerciseLine, showBarControl, showSection } from './ui.mjs';
 
 export const M81_SCENES = [];
 
@@ -51,9 +51,11 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     return false;
   };
   const tap = async (page, id, n = 1) => {
+    await showBarControl(page, id);
     for (let i = 0; i < n; i += 1) await tid(page, id).click();
   };
   const setControl = async (page, id, target) => {
+    await showBarControl(page, `bar-${id}-less`);
     for (let guard = 0; guard < 120; guard += 1) {
       const value = (await read(page)).controls[id];
       if (Math.round(value) === target) return;
@@ -299,12 +301,12 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 4. Let me try it, Watch Leaving the berth.
+  // 4. Let me try it, Watch Points of sail.
   {
     const { context, page } = await openPage(
       phone,
-      'm81 let me try it leave berth',
-      '?m=exercise&ex=leave-berth&step=1&debug=1',
+      'm81 let me try it',
+      '?m=exercise&ex=points-of-sail&step=1&debug=1',
       { testClock: true },
     );
     await watch(page);
@@ -313,11 +315,10 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     await tid(page, 'exercise-demo-try').click();
     await page.waitForTimeout(400);
     const r = await run(page);
-    const lines = (await read(page)).lines;
     check(
       'Let me try it goes back to step 1 with no demo',
-      r.step === 0 && r.demo === null && r.status === 'running' && lines.includes('ll'),
-      `step ${r.step}, demo ${r.demo}, lines ${lines.join(',')}`,
+      r.step === 0 && r.demo === null && r.status === 'running',
+      `step ${r.step}, demo ${r.demo}`,
     );
     await context.close();
   }

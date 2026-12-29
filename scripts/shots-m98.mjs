@@ -3,7 +3,14 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { setCamera, showSection } from './ui.mjs';
+import {
+  SMALL_CONSOLE,
+  hidePage,
+  pictureFrom,
+  setCamera,
+  showSection,
+  startLongRun,
+} from './ui.mjs';
 
 export const M98_SCENES = [
   {
@@ -19,13 +26,13 @@ const STERN_X = -8.6; // transomX (content/boat/hanse508.json)
 const BOW_X = 15.55 - 8.6; // transomX + loa
 const TICK_S = 0.2;
 
-export async function liveM98Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M98 ${what}: ${detail}`);
     console.log(`live M98 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
-  if (!phone) return;
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -47,7 +54,9 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The list row carries the place and the start time.
   {
-    const { context, page } = await openPage(phone, 'm98 list', '?m=exercise', { testClock: true });
+    const { context, page } = await openPage(wide, 'm98 list', '?m=exercise', {
+      testClock: true,
+    });
     await showSection(page, 'exercises');
     const meta = await text(page, 'exercise-meta-night-anchor');
     check('the list row says "Bay · starts 18:30"', meta === 'Bay · starts 18:30', meta);
@@ -58,14 +67,15 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
   //    check, then the night at ×240 (nothing to do), the done card at 07:00.
   {
     const { context, page } = await openPage(
-      phone,
+      wide,
       'm98 night run',
-      '?m=exercise&ex=night-anchor&debug=1',
+      '?m=exercise&ex=night-anchor&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
     await page.getByTestId('exercise-start').click();
     await page.waitForTimeout(500);
+    await startLongRun(page);
     // The anchoring goes at the pilot's time scale (exercise-drive.mjs); the night sets ×240 itself.
     await setSpeed(page, PILOT_SPEED);
     let last = null;
@@ -75,7 +85,6 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
     let thruster = 0;
     let lever = 0;
     let nightShot = false;
-    let onMap = false;
     let nightChip = '';
     const setLever = async (pct) => {
       if (lever !== pct) await act(page, { type: 'engine', command: { leverPct: pct } });
@@ -97,20 +106,13 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
       if (r.step === 6) {
         // The night: nothing to do; look at the clock once a second and take the picture after
         // the squall has started (04:05 or later: 245 minutes after midnight).
-        // The 3D view is not drawn on the map camera: the night goes there, and the top view only
-        // for the picture after the squall began (drawing 190 s of ×240 frames costs most of the group).
-        if (!onMap) {
-          onMap = true;
-          await setCamera(page, 'map');
-        }
+        // The top view only for the picture after the squall began.
         const chip = await text(page, 'clock-chip');
         const m = minutes(chip);
         if (!nightShot && m >= 245 && m < 12 * 60) {
           nightShot = true;
           nightChip = chip;
-          await setCamera(page, 'top');
-          await shot(page, 'live-phone-m98-night-0400');
-          await setCamera(page, 'map');
+          await pictureFrom(page, 'top', () => shot(page, 'live-desktop-m98-night-0400'));
         }
         await page.waitForTimeout(1000);
         continue;
@@ -158,12 +160,13 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
       }
       await page.waitForTimeout(TICK_S * 1000);
     }
-    if (onMap) await setCamera(page, 'top');
+    await hidePage(page, false);
+    await setCamera(page, 'top');
     await showSection(page, 'exercises');
     const done = await waitVisible(page, 'exercise-done');
     const doneText = done ? await page.getByTestId('exercise-done').innerText() : '';
     const chip = await text(page, 'clock-chip');
-    await shot(page, 'live-phone-m98-night-done');
+    await shot(page, 'live-desktop-m98-night-done');
     check(
       'good run: done card at 07:00',
       done && /Well done/i.test(doneText) && /^0?7:0\d/.test(chip.replace(/^\D+/, '')),
@@ -174,14 +177,14 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
       nightShot,
       nightChip || 'never read 04:05 or later',
     );
-    problems.push(...(await auditPage(page, 'm98 phone done')));
+    problems.push(...(await auditPage(page, 'm98 computer done')));
     await context.close();
   }
 
   // 3. The Russian setup card does not run off the screen.
   {
     const { context, page } = await openPage(
-      phone,
+      wide,
       'm98 ru',
       '?m=exercise&ex=night-anchor&lang=ru',
       {
@@ -201,8 +204,8 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
       !overflow.page && !overflow.box,
       JSON.stringify(overflow),
     );
-    await shot(page, 'live-phone-m98-ru');
-    problems.push(...(await auditPage(page, 'm98 phone ru')));
+    await shot(page, 'live-desktop-m98-ru');
+    problems.push(...(await auditPage(page, 'm98 computer ru')));
     await context.close();
   }
 }

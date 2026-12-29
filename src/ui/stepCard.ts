@@ -1,5 +1,5 @@
 import type { AppState, Store } from '../app/store';
-import { demoCardKind } from '../app/exerciseBar';
+import { demoCardKind, needsMoreRoom } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
 import { recipeHidden, type ExerciseRun } from '../app/exerciseRun';
 import { alertTimeText } from '../model/alerts';
@@ -138,10 +138,12 @@ type Tone = 'none' | 'done' | 'mistake' | 'pause';
 type Row = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** What the card shows for a run (PHASE_STEP_CARD_SPEC 4.2): the first row that matches wins. */
-function rowOf(state: AppState, run: ExerciseRun): Row {
+function rowOf(state: AppState, run: ExerciseRun, onPhone: boolean): Row {
   const demoCard = demoCardKind(state);
   if (demoCard === 'nowYou') return 1;
   if (demoCard === 'stepDone') return 2;
+  // M169: while the exercise waits for a larger screen, the bar has the one button that goes on.
+  if (run.status === 'running' && needsMoreRoom(state, onPhone)) return 7;
   if (run.status === 'running' && run.stepPause && state.paused) return 3;
   if (run.status === 'mistake') return 4;
   if (run.status === 'failed') return 5;
@@ -449,10 +451,15 @@ export function createStepCard(
           button('exercise-demo-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),
           ),
-          button('exercise-demo-try', t('exercise.demo.try'), false, () => {
-            const now = store.getState().exercise;
-            if (now) store.dispatch({ type: 'exercise', command: { back: now.step - 1 } });
-          }),
+          // M169: not on an upright phone that only shows this exercise.
+          ...(stacked() && def.phone === 'watch'
+            ? []
+            : [
+                button('exercise-demo-try', t('exercise.demo.try'), false, () => {
+                  const now = store.getState().exercise;
+                  if (now) store.dispatch({ type: 'exercise', command: { back: now.step - 1 } });
+                }),
+              ]),
         ),
       ];
     }
@@ -565,7 +572,7 @@ export function createStepCard(
     if (root.hidden) root.hidden = false;
     if (doneNow) flash();
 
-    row = rowOf(state, run);
+    row = rowOf(state, run, stacked());
     const texts = exerciseTextHere(def.id, store.getState().settings.ropesMode);
     const what = run.mistake
       ? (texts.mistakes[run.mistake.mistakeId]?.what ?? run.mistake.mistakeId)
