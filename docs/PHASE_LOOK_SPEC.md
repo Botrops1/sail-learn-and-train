@@ -18,10 +18,10 @@ Planned on 2026-12-29. The owner asked in chat: "Unify interface to keep it all 
 
 ## 2. The look
 
-- **One set of colours**, in `:root` of `src/style.css`: grounds `--bg`, `--surface`, `--card` (a card over the picture), `--chip` (a chip over the picture); `--text`, `--muted`, `--line`, `--accent`, `--accent-soft`; `--on-accent` for text on a surface filled with the accent; pairs for messages `--warn-bg`/`--warn-text`, `--danger-bg`/`--danger-text`, `--good-bg`/`--good-text`. The `--console-*` colours are in `:root` too, so a card may use them on a phone. A new rule uses these names, not a new hex value.
+- **One set of colours**, in `:root` of `src/style.css`: grounds `--bg`, `--surface`, `--card` (a card over the picture), `--chip` (a chip over the picture); `--text`, `--muted`, `--line`, `--accent`, `--accent-soft`, `--accent-text` (blue words on `--accent-soft`); `--on-accent` for text on a surface filled with the accent; pairs for messages `--warn-bg`/`--warn-text`, `--danger-bg`/`--danger-text`, `--good-bg`/`--good-text`. The `--console-*` colours are in `:root` too, so a card may use them on a phone. A new rule uses these names, not a new hex value.
 - This replaces "drawers and their sections keep today's light look" in PHASE_CONSOLE_SPEC 2.3.
 - **What stays light, on purpose:** the sea, the sky and the boat; the map, the mini-map, the close-up picture and the picture of a run, because they show the same water; the clutch labels and other parts drawn as they are on the boat; the printed line map (`.rope-sheet`).
-- **A chosen item in a list** (a mode, a camera view) has `--accent-soft` as its ground and an accent edge. A filled accent is for a button.
+- **A chosen item in a list** (a mode, a camera view) has `--accent-soft` as its ground, an accent edge and `--accent-text` for blue words. A filled accent is for a button.
 - **Port is red and starboard is green** as before, in brighter tones that stand out from the dark ground.
 - **Contrast:** text on a plain ground reaches 4.5 to 1, large text 3 to 1. `scripts/a11y-audit.mjs` checks it wherever it runs. It leaves out drawings, gradients and controls that cannot be used at that moment.
 

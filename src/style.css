@@ -17,6 +17,8 @@
   --line: rgb(150 190 220 / 0.24);
   --accent: #4fb3e8;
   --accent-soft: rgb(79 179 232 / 0.18);
+  /* Blue words on the soft blue ground: the plain accent is too faint there. */
+  --accent-text: #8fd0f3;
   /* Text and drawings on a surface filled with the accent. */
   --on-accent: #0b1f31;
   --focus: #ff9f1c;
@@ -1191,7 +1193,7 @@ button.segment {
 .segment:has(input:checked) {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1817,7 +1819,7 @@ html[data-layout='console'] .view[data-mini-map] .rig-alerts {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font: inherit;
   font-size: 22px;
   font-weight: 700;
@@ -3036,7 +3038,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .autopilot .segment[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .autopilot .segment:disabled {
@@ -3118,7 +3120,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
 .engine-startstop[aria-pressed='false'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .engine-gauge {
@@ -3374,7 +3376,7 @@ html[data-layout='stacked'] .rope-strip:not(.is-empty) {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font: inherit;
   font-weight: 700;
 }
@@ -4634,7 +4636,7 @@ html[data-layout='console'] .alert-centre {
 .status-filter .segment[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 [data-testid='status-alert-box'] .alert-list {
@@ -4664,7 +4666,7 @@ html[data-layout='console'] .alert-centre {
 .alert-tag-sail,
 .alert-tag-rope {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .alert-tag-gear,
@@ -5496,7 +5498,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
 .exercise-button[aria-expanded='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .exercise-button[data-armed='true'] {
@@ -5508,7 +5510,7 @@ html[data-layout='console'] .mode-picker > .mode-choices {
 .exercise-start {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -6542,7 +6544,7 @@ html[data-layout='console'] .exercise-stack {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -6852,7 +6854,7 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
 .bar-stations .bar-mode[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The welcome card (M85): over the whole window, on a first visit without a link. */
@@ -8001,7 +8003,7 @@ html[data-console='wide'][data-console-size='real']
 
 .console-menu-item[aria-pressed='true'] {
   background: rgb(79 179 232 / 0.18);
-  color: #8fd0f3;
+  color: var(--accent-text);
 }
 
 /* Back to where she was before the exercises: the last button, apart from the drawers' (M137). */
@@ -9704,7 +9706,7 @@ html[data-console='narrow']
 }
 
 .card-jaw-switch[aria-pressed='true'] .card-jaw-word {
-  color: #8fd0f3;
+  color: var(--accent-text);
 }
 
 /* Nothing on the winch: its turns and its self-tailer have nothing to work. */
@@ -9746,8 +9748,8 @@ html[data-console='narrow']
 }
 
 .card-hold:is(:active, .is-pressed):not(.is-quiet, :disabled) {
-  border-color: #8fd0f3;
-  background: #8fd0f3;
+  border-color: var(--accent-text);
+  background: var(--accent-text);
 }
 
 .card-say {
@@ -9761,7 +9763,7 @@ html[data-console='narrow']
 }
 
 .card-say[data-tone='good'] {
-  color: #8fd0f3;
+  color: var(--accent-text);
 }
 
 .card-say[data-tone='warn'] {

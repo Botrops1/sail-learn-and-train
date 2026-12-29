@@ -52,6 +52,20 @@ describe('the dark look', () => {
     expect(contrast(text as string, ground as string)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('writes on the soft blue ground in the lighter blue', () => {
+    const blocks = css.match(/\{[^{}]*\}/g) ?? [];
+    const soft = blocks.filter((block) => block.includes('background: var(--accent-soft)'));
+    expect(soft.length).toBeGreaterThan(10);
+    expect(soft.filter((block) => /\s color: var\(--accent\);/.test(block))).toEqual([]);
+    const [r = 0, g = 0, b = 0, alpha = 1] = (
+      /--accent-soft: ([^;]+);/.exec(root)?.[1]?.match(/[\d.]+/g) ?? []
+    ).map(Number);
+    const under = colour('card');
+    const ground = [r, g, b].map((v, i) => v * alpha + (under[i] ?? 0) * (1 - alpha));
+    const text = light(colour('accent-text'));
+    expect((text + 0.05) / (light(ground) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('prints the line map on white', () => {
     const sheet = css.slice(css.indexOf('\n.rope-sheet {'));
     expect(sheet.slice(0, sheet.indexOf('}'))).toMatch(/background: #ffffff;/);
