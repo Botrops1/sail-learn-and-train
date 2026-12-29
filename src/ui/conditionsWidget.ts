@@ -7,9 +7,9 @@ import { drawWindDial } from './windPanel';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** The widget's picture colours: the instrument card's own (light) look (owner, after M122). */
+/** The widget's picture colours: the instrument card's own look (owner, after M122). */
 const COLOURS = {
-  ring: 'rgb(23 34 43 / 0.3)',
+  ring: 'rgb(150 190 220 / 0.5)',
   north: 'var(--muted)',
   arrow: 'var(--accent)',
   boat: 'var(--text)',

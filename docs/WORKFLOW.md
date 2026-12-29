@@ -89,88 +89,18 @@ Test links set the app to a known state. Base: the PR's preview, `https://botrop
 
 The checklists of merged milestones (M0 to M150, M134 and M135 with them) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
-### Checklists
+### Checklists: one dark look ([PHASE_LOOK_SPEC](PHASE_LOOK_SPEC.md))
 
-Desktop, stage 3: a day out from Trogir ([PHASE_DAYOUT_SPEC](PHASE_DAYOUT_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
+#### M166: Dark everywhere
 
-#### M151: The logbook and the way back
+On a computer:
 
-- [ ] The logbook: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=lunch — click the green button, wait a few seconds, then click End the day, Sail to and Logbook: a page opens with the chart at the left and the day in words at the right. Escape brings you back.
-- [ ] A longer day: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=leave — sail out of the marina to the anchor, then open the logbook the same way: the way under engine is a dashed line, and the numbers on the chart are those of the list. Move the mouse over the wind curve: it tells the time and the knots.
-- [ ] The way back: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&day=home — Anchor up, then follow the captain (about 25 minutes, less with fast time): you end tied up in our berth, and the last card has the button Logbook.
-- [ ] Your course looks and closes as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?panel=exercises — open Your course, close it with Escape.
+- [ ] The welcome: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — in a private window, so that it counts as a first visit. The card is dark, and so is everything round the picture.
+- [ ] The cards: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — click the wind dial at the top left, then *Learn*, *Sails* and *Status* at the left, then *Sail freely*, *Port* and the gear at the bottom right. Every card is dark and easy to read. Red is still port (left) and green starboard (right).
+- [ ] An exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The card, the result and the picture of your run are easy to read.
+- [ ] The line map still prints on white: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click *Line map*, then *Print*. The preview shows a white page; close it.
 
-### Checklists: desktop, part 2
+On a phone held upright:
 
-New tools for the computer ([PHASE_DESKTOP2_SPEC](PHASE_DESKTOP2_SPEC.md)). **Not for a phone**: open these links on a computer, a tablet held sideways or the unfolded foldable.
-
-#### M157: Calm water map
-
-- [ ] The question: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — at the right click Calm water…: the map moves out to the island of Šolta, and a card asks in which bay you would anchor. The bays show only their names.
-- [ ] The answer: click Nečujam (on the card or on the map): the water takes its colour, every bay shows the height of its waves, and the card says why Nečujam rolls in a bura (a strong north-east wind).
-- [ ] The other wind: click Jugo (the south-east wind): the colours go and the card asks again. Click Nečujam once more: now it is calm.
-- [ ] Your own place: click any water on the map: the card tells about that spot.
-- [ ] Feel it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=map — Calm water…, Nečujam, Let this wind blow, then Close at the bottom left: within a few minutes the wind and the waves grow in the bay.
-- [ ] Back again: click the × of the card: the map is where it was before.
-- [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=map — the practice waters have no Calm water button.
-
-#### M158: Rope map
-
-- [ ] Open it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — click Line map in the title row of the port lines (bottom left), or Learn and then Line map: seven places on the boat stand at the top, the eleven clutches (the clamps that hold the ropes) below.
-- [ ] Point at a line: move the mouse over the pink line that ends at Boom lift: its whole way lights up, on the boat at the left the same rope lights up, and in the panel its row.
-- [ ] Keep a rope: click Main sheet: both its clutches stay lit when the mouse moves away. Where is it? closes the map and flies to the rope.
-- [ ] Quiz me: the names and colours go, and the map asks for a rope. Click a wrong one: it says what that rope does. Click the right one: its way lights up. After six questions it counts.
-- [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the words of the app are Russian, the words on the clutches stay English, as on the boat.
-- [ ] Not where it does not belong: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?boat=dinghy — the dinghy has no clutches and no Line map.
-
-#### M159: Rope map on paper
-
-- [ ] Print it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — click Line map (bottom left), then Print: the browser's print window shows one page lying down with the whole map on white. No printer is needed: choose "Save as PDF", or just look and cancel.
-- [ ] Back in the app: after you close the print window, the line map stands there as before, and pointing at a line still lights it.
-- [ ] Another language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=ru — the same page in Russian, no word cut off.
-- [ ] Not in the quiz: click Quiz me on the map: Print is gone until you go back to the map.
-
-#### M160: Fits every laptop window
-
-- [ ] A low window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port — on a laptop zoom in with Ctrl and + to 125 %, or drag the window's lower edge up to about two thirds of its height: the dark panel with the wheel stays, where the phone's white list came before. (Lower than 480 pixels the white list still comes.) All six menu entries show, and no rope's name ends in dots.
-- [ ] The map in the same low window: press M: every button on the right can be clicked, none lies on another. M again brings the boat back.
-- [ ] German names, in a window about 1300 wide or less: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?ar=trogir&pl=necujam&cam=side-port&lang=de — a long name like "Reffleine für das Großsegel" is written short; rest the mouse on it to read it whole.
-- [ ] One name: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — the exercise and the panel both say Mainsheet, in one word.
-- [ ] Your usual window: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — looks as before.
-
-#### M161: First sail
-
-- [ ] The lesson: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free — press *Do it myself* and follow the card, five short steps. Each time the card must be enough to know what to do. Tell me which sentence was not.
-- [ ] The welcome card: open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ in a private window: *Take your first sail (5 minutes)* starts the lesson straight away.
-- [ ] Too much of a good thing: open the lesson again and hold key W until the mainsheet reads 0 %: she stays slow, and after 20 seconds the card says why.
-- [ ] Stuck: press *Show me* in any step: the app does it, then it is your turn.
-- [ ] The next exercise looks as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail
-
-#### M162: Own window
-
-- [ ] Its own window (Chrome or Edge): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — open Settings (the gear), then *Own window*, and press the button. The app opens without the browser's bars, and an icon for "Sail (preview)" is there to start it.
-- [ ] Without internet: wait until Settings says that the app is saved on this device. Switch the Wi-Fi off, close the window and open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: the app starts. Switch the Wi-Fi on.
-- [ ] In the browser as before: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=first-sail&cam=free
-- [ ] The repaired warning: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=easy&ms=22&js=30&wd=60&ws=25&hdg=0&ap=wind — make the browser window low (about half the screen's height). After some seconds "Heeling a lot" stands under the *Time* button and covers nothing, and the angle under the wheel shows whole.
-- [ ] Clean up after the test: remove "Sail (preview)" again (in its window: the three dots, *Uninstall*). The preview disappears when the PR closes.
-
-#### M163: Once more, by yourself
-
-- [ ] Do an exercise, then once more: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The summary then has the button *Once more, by yourself*. Press it: the card says what is different.
-- [ ] Without the recipe: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — press *Do it myself*. The card says only the goal, and nothing in the panel is outlined or green. Press *Help*: the controls are outlined, the green comes, and *Show me* stands in its place.
-- [ ] Stronger wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=tacking.own2 — the wind comes from the left, 15 knots.
-- [ ] The star: finish one of them without Help, then press *Back to the list*. The exercise has a star, *by yourself*.
-
-#### M164: Your run as a picture
-
-- [ ] Leave the ropes in on purpose: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself* and follow the card. In step 3 (the wind from the side) turn as it says, but wait about 40 seconds before you let the ropes out. At the end the summary shows your way from above, that part in orange, and under it "Both sheets too tight".
-- [ ] A run without that mistake: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=reduce-sail — press *Do it myself* and follow the card. The way is mostly green.
-- [ ] The buttons: *Next* opens the next exercise, and *All steps and times* opens the list that was there before.
-- [ ] No picture where the sails are not the point: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — the summary is as before.
-
-#### M165: Speed picture
-
-- [ ] Look at it: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?b=sailing&wd=90&ws=12&ms=30&js=30&ap=wind — open *Sails* on the left and scroll down. The black line is far out where the wind comes from the side and near the middle where it comes from behind. The orange point is where she is now.
-- [ ] Another wind: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?b=sailing&wd=90&ws=30&ms=60&js=90&ap=wind — the black line breaks off towards the wind, and the words below say why.
-- [ ] Your part: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself* and follow the card to the end. Press *Speed picture* in the summary: the courses you sailed are blue on one side, and the other side says "not sailed yet".
-- [ ] The other side: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail.own1 — the same with the wind from the other side; afterwards there is blue on both sides.
+- [ ] The five tabs: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — pull the sheet up and open each tab. Everything is where it was, only dark.
+- [ ] Realistic: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mode=realistic&cam=side-port&wd=60&ws=14 — open *Lines* under *Controls*. The clutches (the clamps that hold the lines), the winch and its handle stand out from the dark ground.

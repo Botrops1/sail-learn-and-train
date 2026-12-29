@@ -4,6 +4,7 @@
 // - touch targets are at least 44 × 44 px, except the compact clutch drawing of Easy mode,
 //   which the owner accepted narrower (ROADMAP decisions, M4a review), and the section headers
 //   on a phone, which the owner asked to be thinner lines (issue #79, M35);
+// - text on a plain ground stands out from it (4.5 to 1; 3 to 1 for large text), PHASE_LOOK_SPEC 2;
 // - the Tab key reaches every control in order and never gets stuck.
 // Used by scripts/shots-m5.mjs; returns a list of problems (empty = fine).
 
@@ -122,6 +123,69 @@ export async function auditPage(page, label) {
               `text ${shown.toFixed(1)} px < 13 px: ${describe(element)} "${element.textContent.trim().slice(0, 30)}"`,
             );
           }
+        }
+      }
+      // Contrast: text against the plain colours behind it. What lies under a see-through ground is
+      // the 3D picture, so the worse of black and white counts. A drawing, a gradient and a control
+      // that cannot be used now are left out.
+      const rgba = (colour) => {
+        const n = (colour.match(/-?[\d.]+/g) ?? [0, 0, 0, 0]).map(Number);
+        const scale = colour.startsWith('color(') ? 255 : 1;
+        return [n[0] * scale, n[1] * scale, n[2] * scale, n[3] ?? 1];
+      };
+      const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+      const light = (colour) => {
+        const [r, g, b] = colour.map((v) =>
+          v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const faint = new Set();
+      for (const element of document.querySelectorAll('body *')) {
+        if (element instanceof SVGElement || !visible(element) || hiddenFromAll(element)) continue;
+        if (element.closest(':disabled, [aria-disabled="true"]')) continue;
+        const words = [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent.trim())
+          .join(' ')
+          .trim();
+        if (!words) continue;
+        const grounds = [];
+        let plain = false;
+        let seeThrough = 1;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          seeThrough *= Number(style.opacity);
+          if (style.backgroundImage !== 'none') break;
+          // A badge's pill is a ::before laid behind its words.
+          const pill = getComputedStyle(node, '::before');
+          const ground = rgba(
+            pill.content !== 'none' && pill.zIndex === '-1' && pill.position === 'absolute'
+              ? pill.backgroundColor
+              : style.backgroundColor,
+          );
+          if (ground[3] > 0) grounds.push(ground);
+          if (ground[3] >= 0.75) {
+            plain = true;
+            break;
+          }
+        }
+        if (!plain || seeThrough < 0.95) continue;
+        const style = getComputedStyle(element);
+        const size = parseFloat(style.fontSize);
+        const large = size >= 24 || (size >= 18.6 && Number(style.fontWeight) >= 700);
+        const ratio = Math.min(
+          ...[0, 255].map((v) => {
+            const ground = grounds.reduceRight((under, top) => over(top, under), [v, v, v]);
+            const a = light(over(rgba(style.color), ground));
+            const b = light(ground);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          }),
+        );
+        const key = describe(element);
+        if (ratio < (large ? 3 : 4.5) && !faint.has(key)) {
+          faint.add(key);
+          problems.push(`faint text ${ratio.toFixed(2)} to 1: ${key} "${words.slice(0, 30)}"`);
         }
       }
       return problems;
