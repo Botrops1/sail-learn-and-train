@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, setCamera, showSection } from './ui.mjs';
 
 export const M98_SCENES = [
   {
@@ -19,14 +19,13 @@ const STERN_X = -8.6; // transomX (content/boat/hanse508.json)
 const BOW_X = 15.55 - 8.6; // transomX + loa
 const TICK_S = 0.2;
 
-export async function liveM98Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM98Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M98 ${what}: ${detail}`);
     console.log(`live M98 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  // M169: the upright phone only shows these exercises, so they are done at computer size.
-  const desktop = viewports[2];
-  if (!desktop) return;
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -48,7 +47,7 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The list row carries the place and the start time.
   {
-    const { context, page } = await openPage(desktop, 'm98 list', '?m=exercise', {
+    const { context, page } = await openPage(wide, 'm98 list', '?m=exercise', {
       testClock: true,
     });
     await showSection(page, 'exercises');
@@ -61,9 +60,9 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
   //    check, then the night at ×240 (nothing to do), the done card at 07:00.
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm98 night run',
-      '?m=exercise&ex=night-anchor&debug=1',
+      '?m=exercise&ex=night-anchor&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
@@ -184,7 +183,7 @@ export async function liveM98Checks({ openPage, viewports, outDir, prefix, probl
   // 3. The Russian setup card does not run off the screen.
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm98 ru',
       '?m=exercise&ex=night-anchor&lang=ru',
       {

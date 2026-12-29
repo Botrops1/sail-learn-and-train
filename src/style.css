@@ -6801,6 +6801,23 @@ html[data-layout='console'] .exercise-stack {
   border-top: 0;
 }
 
+/* Three buttons in one line also on a phone 360 px wide. */
+.exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons,
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.exercise-stack .bar-row[data-row='capsize:steps'] .bar-buttons > button,
+.exercise-stack .bar-row[data-row='dinghy:sit'] .bar-buttons > button {
+  flex: 1 1 auto;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
 /* The autopilot's mode and its turn buttons share one line. */
 .bar-rows[data-together] {
   display: flex;

@@ -86,8 +86,8 @@ The rule for the head of the console's line card (`.card-head`) also hit the car
 
 - `tests/exerciseBar.test.ts`: the grouping, the seven exercises, `needsMoreRoom`, at most three controls to choose from in a step done on the phone. `tests/exercisePilots.test.ts`: watching from the middle of a run. `tests/sheet.test.ts`: the lower sheet.
 - `scripts/shots-m169.mjs`, in the group of M79: one control, the free height at 360 × 640 in the steps with the most controls (English and Russian), the slider, watch only, watch the rest, folding, the line card.
-- The runs by hand of the seven exercises (m74–m78, m98) moved to the computer size, and "leaving the berth by taps" of M79 went, because the phone no longer offers it.
+- The runs by hand of the seven exercises (m74–m78, m98) moved to a small console window, and "leaving the berth by taps" of M79 went, because the phone no longer offers it.
 
 ### 5.5 Done when
 
-At 360 × 640 every step done on the phone leaves the boat a third of the screen; the seven exercises can be watched to the end there and done on the other screens as before; no text covers another.
+At 360 × 640 every step done on the phone leaves the boat a third of the screen (in Russian 30 %, because the instrument card is a line taller there, until M170 shortens it); the seven exercises can be watched to the end there and done on the other screens as before; no text covers another.

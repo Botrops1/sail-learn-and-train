@@ -1,9 +1,9 @@
 // M75 (entering the berth stern-to, PHASE10_SPEC 17.7): scenes and live checks for
-// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is at computer size.
+// scripts/shots.mjs, on the test clock. Labels contain "m75". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { PILOT_SPEED, setSpeed } from './exercise-drive.mjs';
-import { setCamera, showSection } from './ui.mjs';
+import { SMALL_CONSOLE, setCamera, showSection } from './ui.mjs';
 
 export const M75_SCENES = [
   {
@@ -25,13 +25,13 @@ const TRANSOM_X = -8.6;
 const BERTH_EAST_M = 2.75;
 const QUAY_FACE_NORTH_M = 1500;
 
-export async function liveM75Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM75Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M75 ${what}: ${detail}`);
     console.log(`live M75 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  // M169: the upright phone only shows these exercises, so they are done at computer size.
-  const desktop = viewports[2];
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -130,12 +130,12 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
     }
   };
 
-  // 1. A good run at Normal (computer size), driven like enterPilot('normal') through the app's actions.
+  // 1. A good run at Normal (small console), driven like enterPilot('normal') through the app's actions.
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm75 good run',
-      '?m=exercise&ex=enter-berth&exl=normal&debug=1',
+      '?m=exercise&ex=enter-berth&exl=normal&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
@@ -179,9 +179,9 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Fenders in: skip the fenders and back towards the berth: the card "Fenders still in".
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm75 fenders in',
-      '?m=exercise&ex=enter-berth&exl=normal&debug=1',
+      '?m=exercise&ex=enter-berth&exl=normal&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
@@ -212,14 +212,9 @@ export async function liveM75Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Russian: the setup card has no overflow.
   {
-    const { context, page } = await openPage(
-      desktop,
-      'm75 ru',
-      '?m=exercise&ex=enter-berth&lang=ru',
-      {
-        testClock: true,
-      },
-    );
+    const { context, page } = await openPage(wide, 'm75 ru', '?m=exercise&ex=enter-berth&lang=ru', {
+      testClock: true,
+    });
     await showSection(page, 'exercises');
     const overflow = await page.evaluate(() =>
       Math.max(

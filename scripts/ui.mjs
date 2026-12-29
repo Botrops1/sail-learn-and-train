@@ -617,3 +617,6 @@ export async function showBarControl(page, testId) {
     if (await wanted.isVisible()) return;
   }
 }
+
+/** M169: the smallest window with the console, for long runs of what the upright phone only shows: fewer pixels to draw, so quicker. */
+export const SMALL_CONSOLE = { name: 'console-840x600', width: 840, height: 600 };

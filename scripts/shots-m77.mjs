@@ -1,8 +1,8 @@
 // M77 (anchoring in the bay with a line ashore, PHASE10_SPEC 19.6): scenes and live checks for
-// scripts/shots.mjs, on the test clock. Labels contain "m77". The good run is at computer size.
+// scripts/shots.mjs, on the test clock. Labels contain "m77". The good run is on a small console.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
+import { SMALL_CONSOLE, showSection } from './ui.mjs';
 
 export const M77_SCENES = [
   {
@@ -20,13 +20,13 @@ const STERN_X = -8.6; // transomX (content/boat/hanse508.json)
 const BOW_X = 15.55 - 8.6; // transomX + loa
 const TICK_S = 0.2;
 
-export async function liveM77Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM77Checks({ openPage, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M77 ${what}: ${detail}`);
     console.log(`live M77 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  // M169: the upright phone only shows these exercises, so they are done at computer size.
-  const desktop = viewports[2];
+  // M169: the upright phone only shows these exercises, so they are done on a small console.
+  const wide = SMALL_CONSOLE;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -45,9 +45,9 @@ export async function liveM77Checks({ openPage, viewports, outDir, prefix, probl
   //    back to the shore, line ashore, tighten.
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm77 anchor run',
-      '?m=exercise&ex=anchor-shore&debug=1',
+      '?m=exercise&ex=anchor-shore&debug=1&detail=low',
       { testClock: true },
     );
     await showSection(page, 'exercises');
@@ -139,7 +139,7 @@ export async function liveM77Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Russian: the setup card has no overflow.
   {
     const { context, page } = await openPage(
-      desktop,
+      wide,
       'm77 ru',
       '?m=exercise&ex=anchor-shore&lang=ru',
       { testClock: true },
