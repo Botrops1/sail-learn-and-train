@@ -125,6 +125,8 @@ export const NOT_DRAWN: ReadonlySet<string> = new Set([
   'fit_winch',
   // M129: the edge of the real map is a dashed line on the maps, not a mesh.
   'env_map_edge',
+  // The buttons at the helm: named, but not drawn (the console's harbour gear works the windlass).
+  'fit_windlass_remote',
 ]);
 
 /** Drawn, but too far away for "Where is it?" to fly to (the entry's Show it working shows it instead). */
