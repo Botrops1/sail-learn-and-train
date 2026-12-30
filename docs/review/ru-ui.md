@@ -1145,6 +1145,16 @@
 | card.more | More | Подробнее |
 | ropes.strip.learn | Read more in Learn | Читать дальше в «Обучение» |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Нажмите на любую часть яхты, затем «Подробнее» на её карточке, чтобы прочитать о ней здесь. |
+| boat.quiz | Quiz | Игра |
+| boat.search | Find a part or a word | Найти часть или слово |
+| boat.groups | Parts of the boat | Части яхты |
+| boat.group.ropes | Lines | Концы |
+| boat.group.sails | Sails | Паруса |
+| boat.group.rig | Mast | Мачта |
+| boat.group.deck | On deck | Палуба |
+| boat.group.cockpit | Cockpit | Кокпит |
+| part.read | Read more | Читать |
+| part.practise | Practise with it: {title} | Упражнение: {title} |
 | learn.kind.rope | Line | Снасть |
 | learn.kind.sail | Sail | Парус |
 | learn.kind.sailpart | Part of a sail | Часть паруса |
@@ -2014,6 +2024,7 @@
 | find.title | Find it on the boat | Найдите на яхте |
 | find.count | {n} of {total} | {n} из {total} |
 | find.ask | Click it on the boat. Drag to turn her. | Нажмите на неё на яхте. Потяните, чтобы повернуть яхту. |
+| find.askTap | Tap it on the boat. Drag to turn her. | Коснитесь её на яхте. Потяните, чтобы повернуть яхту. |
 | find.show | Show me | Показать |
 | find.next | Next | Дальше |
 | find.close | End the quiz | Закончить |
@@ -2021,6 +2032,7 @@
 | find.wrong | That is: {name}. Try once more. {short} | Это: {name}. Попробуйте ещё раз. {short} |
 | find.shown | Here it is. {short} | Вот она. {short} |
 | find.done | {right} of {total} at the first click | {right} из {total} с первого раза |
+| find.doneTap | {right} of {total} at the first tap | {right} из {total} с первого касания |
 | find.all | You found them all. Ask again in a few days: names fade. | Вы знаете все. Спросите снова через несколько дней: названия забываются. |
 | find.missed | To repeat: {names}. They come first next time. | Повторить: {names}. В следующий раз они будут первыми. |
 | find.again | Once more | Ещё раз |

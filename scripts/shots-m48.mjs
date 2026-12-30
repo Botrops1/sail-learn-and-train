@@ -10,12 +10,6 @@ export const M48_SCENES = [
     section: 'ropes',
     sheet: 'full',
   },
-  {
-    name: 'learn-realistic-ropes',
-    query: '?mode=realistic&m=learn&sel=rope_vang&cam=side-port',
-    section: 'ropes',
-    sheet: 'full',
-  },
 ];
 
 export async function liveM48Checks({ openPage, viewports, problems }) {
@@ -68,26 +62,7 @@ export async function liveM48Checks({ openPage, viewports, problems }) {
       await context.close();
     }
 
-    // 2. Learn with Easy ropes: the + button works.
-    {
-      const { context, page } = await open('learn', '?m=learn&sel=rope_vang&vg=50');
-      const drawing = await page.getByTestId('clutch-drawing').isVisible();
-      await page.getByRole('button', { name: 'More: Vang' }).click();
-      let link;
-      try {
-        link = await waitForLink(page, ['vg=55']);
-      } catch (error) {
-        link = String(error.message);
-      }
-      check(
-        `${v} learn: list and +`,
-        !drawing && link.includes('vg=55'),
-        `drawing ${drawing} ${link}`,
-      );
-      await context.close();
-    }
-
-    // 4. Harbour with Easy ropes: the same list, no drawing (owner's change on the PR).
+    // 2. Harbour with Easy ropes: the same list, no drawing (owner's change on the PR).
     {
       const { context, page } = await open('harbour', '?m=harbour');
       const rows = await page.locator('.rope-item').count();
@@ -101,7 +76,7 @@ export async function liveM48Checks({ openPage, viewports, problems }) {
       await context.close();
     }
 
-    // 5. Realistic keeps the stations.
+    // 3. Realistic keeps the stations.
     {
       const { context, page } = await open('realistic', '?mode=realistic');
       check(

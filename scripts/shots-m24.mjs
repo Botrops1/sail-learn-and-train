@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setMode, showSection } from './ui.mjs';
+import { readEntry, setMode, showSection } from './ui.mjs';
 
 export const M24_SCENES = [];
 
@@ -66,7 +66,7 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
         const details = document.querySelector(`[data-testid="learn-group-${group}"]`);
         if (details) details.open = true;
       }, entry.group);
-      await page.getByTestId(`learn-entry-${entry.id}`).click();
+      await readEntry(page, `learn-entry-${entry.id}`);
       await page.getByTestId('learn-name').waitFor({ timeout: 5000 });
     };
     const learnName = async () => (await page.getByTestId('learn-name').innerText()).trim();
@@ -153,6 +153,8 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
     await openEntry(widestEntry);
     clean(`the longest entry (${widest.id})`, await auditPage(page, `${label} a11y entry`));
     await page.getByTestId('learn-back').click();
+    // M171: Back from a part's text shows its card again.
+    await page.getByTestId('part-close').click();
     await page.evaluate(() => {
       const details = document.querySelector('[data-testid="learn-group-ropes"]');
       if (details) details.open = true;

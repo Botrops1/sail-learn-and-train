@@ -125,6 +125,21 @@ export function highlightIds(selection: string | null, data: BoatData = boat): s
   return entry ? [...new Set([selection, ...entry.partIds])] : [selection];
 }
 
+/**
+ * M171: the control the phone's card of a part moves: its own, or the first one its Learn entry
+ * names (a sail: its sheet).
+ */
+export function controlOfEntry(entry: {
+  id: string;
+  controls: readonly string[];
+}): ControlId | null {
+  for (const id of [entry.id, ...entry.controls]) {
+    const control = entryFor(id)?.controlId;
+    if (control) return control;
+  }
+  return null;
+}
+
 export interface ClutchSpot {
   /** Registry id of the bank (clutch_bank_a, clutch_bank_b) or of the single JIB ROLL clutch. */
   bankId: string;

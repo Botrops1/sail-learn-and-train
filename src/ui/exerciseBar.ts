@@ -14,7 +14,7 @@ import {
 } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
 import type { AppState, Store } from '../app/store';
-import { controlSpec, SHEET_CONTROL_IDS, snapControl, type ControlId } from '../model/controls';
+import type { ControlId } from '../model/controls';
 import { boat } from '../model/boat';
 import { atBoard, type Sit } from '../model/dinghy';
 import { exerciseDef, type ExerciseDef } from '../model/exercises';
@@ -30,7 +30,7 @@ import { createStartStopButton, leverText, rpmText } from './enginePanel';
 import { createLineRow, fenderStatusText } from './harbourPanel';
 import type { LayoutShell } from './layout';
 import { layoutKindOf, type SectionId } from './modes';
-import { controlView, valueText } from './ropeControls';
+import { createOneSlider } from './oneSlider';
 import type { Sheet } from './sheet';
 import { walkText } from './realisticPanel';
 import { noticeText } from './stationDrawing';
@@ -227,85 +227,18 @@ export function createExerciseBar(
 
   const controlRow = (id: ControlId): Row => {
     const rowId = `control:${id}`;
-    const view = controlView(id);
-    const name = t(view.name);
-    const ends: readonly [StringKey, StringKey] =
-      id === 'ctl_rudder'
-        ? ['exercise.bar.toPort', 'exercise.bar.toStarboard']
-        : id === 'ctl_main_furl' || id === 'ctl_jib_furl'
-          ? ['exercise.bar.rollIn', 'exercise.bar.rollOut']
-          : id === 'ctl_gennaker_sock'
-            ? ['exercise.bar.down', 'exercise.bar.up']
-            : ['exercise.bar.pullIn', 'exercise.bar.letOut'];
-    const nudge = (direction: 1 | -1) => {
-      const state = store.getState();
-      store.dispatch({
-        type: 'setControls',
-        values: {
-          [id]: snapControl(
-            id,
-            state.controls[id] + direction * state.settings.step,
-            state.settings.step,
-          ),
-        },
-      });
-    };
-    const sheet = SHEET_CONTROL_IDS.has(id);
-    const less = stepButton(
-      '−',
-      t(sheet ? 'exercise.bar.trimAria' : 'exercise.bar.lessAria', { name }),
-      () => nudge(-1),
-    );
-    const more = stepButton(
-      '+',
-      t(sheet ? 'exercise.bar.easeAria' : 'exercise.bar.moreAria', { name }),
-      () => nudge(1),
-    );
-    less.dataset.testid = `bar-${SAFE_ID(id)}-less`;
-    more.dataset.testid = `bar-${SAFE_ID(id)}-more`;
-    const value = el('span', { class: 'bar-value', 'data-testid': `bar-value-${SAFE_ID(id)}` });
-    const spec = controlSpec(id);
-    const slider = el('input', {
-      type: 'range',
-      class: 'bar-slider',
-      min: String(spec.min),
-      max: String(spec.max),
-      'aria-label': name,
-      'data-testid': `bar-slider-${SAFE_ID(id)}`,
-    });
-    slider.addEventListener('input', () => {
-      const { step } = store.getState().settings;
-      store.dispatch({
-        type: 'setControls',
-        values: { [id]: snapControl(id, Number(slider.value), step) },
-      });
-    });
-    const { label } = nameBlock(rowId, name, null);
-    const top = el('div', { class: 'bar-slider-top' }, [
-      small(t(ends[0])),
-      el('span', { class: 'bar-slider-now' }, [label, value]),
-      small(t(ends[1])),
-    ]);
-    const element = rowElement(rowId, top, [
-      el('div', { class: 'bar-slider-line' }, [less, slider, more]),
-    ]);
+    const one = createOneSlider(store, id, 'bar');
+    one.label.id = `bar-name-${SAFE_ID(rowId)}`;
+    const element = rowElement(rowId, one.top, [one.line]);
     element.classList.add('bar-row-slider');
     return {
       id: rowId,
       element,
       keys: {
-        left: (down) => down && nudge(-1),
-        right: (down) => down && nudge(1),
+        left: (down) => down && one.nudge(-1),
+        right: (down) => down && one.nudge(1),
       },
-      refresh(state) {
-        const now = state.controls[id];
-        const text = valueText(view, now);
-        setText(value, text);
-        const step = String(state.settings.step);
-        if (slider.step !== step) slider.step = step;
-        if (slider.value !== String(now)) slider.value = String(now);
-        slider.setAttribute('aria-valuetext', text);
-      },
+      refresh: one.refresh,
     };
   };
 

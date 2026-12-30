@@ -5,7 +5,7 @@ Planned on 2026-12-29. The owner asked in chat for a review of the upright phone
 ## 0. How to use this spec
 
 - One PR per milestone, titled `M<N>: <name>` (section 4), built in order; each starts after the one before is merged. M152–M156 belong to the day out plan.
-- Read sections 0–4, then your milestone's section. The sections of M171–M174 arrive in their own PRs; section 4 says what each must do. General rules are in CLAUDE.md.
+- Read sections 0–4, then your milestone's section. The sections of M172–M174 arrive in their own PRs; section 4 says what each must do. General rules are in CLAUDE.md.
 - **Only the upright phone changes** (the `stacked` layout, `src/ui/layout.ts`). A computer, a tablet held sideways and an unfolded phone keep everything they have; a change there is a bug. This lifts "the upright phone layout stays as it is" for these milestones.
 - No formula of the sailing model changes. Every PHYSICS_TRUTHS test keeps passing untouched.
 - English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
@@ -134,3 +134,38 @@ Each place opens with one tap and brings its mode; the top line is one row in th
 1. The bare address opens on Boat on an upright phone, not on Sail as before.
 2. The choice between Easy and Realistic is the first section of Sail until M174 takes Realistic lines off the phone.
 3. The top line leaves out the heading, the heel, the autopilot (outside an exercise) and the clock; one tap shows them.
+
+## 7. M171: The boat
+
+**Independent review: required** (the sheet, the 3D view's spotlight and the Learn list).
+
+### 7.1 The list
+
+- With Boat open and no entry read, the sheet's lowest height (188 px) shows the head of the list: the search, **Quiz**, and five groups: Lines, Sails, Mast, On deck, Cockpit. A group button lists that group alone, in the registry's order (the most used first); the same button again shows all groups, with the words of wind, sailing and harbour. The search raises the sheet to full height.
+- A part of the list that is drawn on the boat now is shown there with its card: the camera goes to it. A word, a picture or a gennaker part still in its bag opens its entry, as before.
+
+### 7.2 The part's card (`src/ui/partCard.ts`)
+
+- In Boat, a tap on a part opens a card in the place of the sheet: kind and the label on board, name, one sentence, **one slider** (`src/ui/oneSlider.ts`, the step bar's), *Show it working*, *Read more*, *Practise with it*. It replaces the small card there; Sail keeps the small card until M174.
+- The slider moves the part's own control, or the first one its entry names (`controlOfEntry`): a sail has its sheet. *Practise with it* is the exercise that lists the part in `feelIt`, or the first one done on a phone that works the control (`exerciseWith`).
+- The rest of the boat fades until the card closes, whatever is tapped or turned (`stays` in `src/ui/spotlight.ts`). A part tapped on the boat leaves the camera where it is; one chosen in the list brings it there, and × takes it back.
+- *Read more* and then Back returns to the card. Tapping another part beside an open entry opens that part's card.
+
+### 7.3 The quiz
+
+`src/ui/findIt.ts` runs on the phone too: the question stands in the place of the top line, the sheet is away. Folding or unfolding ends it.
+
+### 7.4 Tests
+
+- `tests/partCard.test.ts` (what moves, which exercise, the order of a group), `tests/sheet.test.ts` (the height).
+- `scripts/shots-m171.mjs`, in the group of M51: the card by a tap and from the list, the ways out of it, the four languages at 360 × 640, a whole quiz.
+
+### 7.5 Done when
+
+Every part drawn on the boat can be tapped or found, seen lit, moved if a line moves it, and read about, with a third of a 360 × 640 screen free for the boat in the four languages; the quiz runs by taps; the larger screens are unchanged.
+
+### 7.6 Decided in the M171 PR (recommended; merging accepts it)
+
+1. With a part's card open the rest of the boat stays pale until the card closes, also while the boat is turned.
+2. A sail's card moves the sail with its sheet: the first line its entry names.
+3. The parts are in five groups; the words of wind, sailing and harbour show under them when no group is chosen.

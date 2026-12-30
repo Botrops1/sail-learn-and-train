@@ -33,6 +33,13 @@ export interface Sheet {
   cameraInset(): number;
   /** M169, M170: true while a step bar shows: no quick row and no places, the lowest height is the handle. */
   setRunning(on: boolean): void;
+  /** M171: Boat, no entry open: the head of its list shows at the lowest height, no quick row. */
+  setList(on: boolean): void;
+  /**
+   * M171: something else takes the sheet's place (the part's card, the quiz): the sheet is out of
+   * sight and keeps its height, and what stands above it stands above `px`. null: it is back.
+   */
+  setAway(who: 'part' | 'quiz', px: number | null): void;
 }
 
 /** The longest a height change may stay `moving` without a `transitionend`, ms. */
@@ -72,15 +79,20 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
   const stacked = () => layout.viewport().mode === 'stacked';
 
   let running = false;
+  let list = false;
+  const inPlace = new Map<string, number>();
+  const away = () => (inPlace.size > 0 ? Math.max(...inPlace.values()) : null);
   const space = (): SheetSpace => ({
     viewHeightPx: view.clientHeight,
     topAreaPx: topArea.offsetTop + topArea.offsetHeight,
     running,
+    list,
   });
   /** The phone's bottom safe area, which the sheet pads itself with. */
   const safeBottom = () => parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
 
-  function writeSize(px: number): void {
+  function writeSize(sheetPx: number): void {
+    const px = away() ?? sheetPx;
     shell.style.setProperty('--sheet-h', `${px}px`);
     shell.style.setProperty('--view-bottom-inset', `${px}px`);
   }
@@ -334,10 +346,29 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
       sheet.toggleAttribute('data-running', on);
       if (!drag) place();
     },
+    setList(on) {
+      if (list === on) return;
+      list = on;
+      sheet.toggleAttribute('data-list', on);
+      if (!drag) place();
+    },
+    setAway(who, px) {
+      if ((inPlace.get(who) ?? null) === px) return;
+      if (px === null) inPlace.delete(who);
+      else inPlace.set(who, px);
+      sheet.toggleAttribute('data-away', away() !== null);
+      place();
+      listeners.forEach((listener) => listener(height));
+    },
     head,
     tabs,
     atPeek: () => stacked() && height === 'peek',
     atFull: () => stacked() && height === 'full',
-    cameraInset: () => (stacked() ? cameraInsetPx(height, space()) + safeBottom() : 0),
+    cameraInset() {
+      if (!stacked()) return 0;
+      const instead = away();
+      if (instead !== null) return instead + SHEET.chipRowPx;
+      return cameraInsetPx(height, space()) + safeBottom();
+    },
   };
 }

@@ -8,6 +8,10 @@ export type SpotlightKind = 'where' | 'show';
 export interface Spotlight {
   partId: string;
   kind: SpotlightKind;
+  /** M171, the phone's part card: it lasts until it is ended, whatever is tapped or turned. */
+  stays?: boolean;
+  /** The part was tapped where it is: the camera does not go there. */
+  still?: boolean;
 }
 
 let current: Spotlight | null = null;
@@ -19,8 +23,12 @@ function set(next: Spotlight | null): void {
 }
 
 /** Starts a spotlight on a part, replacing any spotlight there is. */
-export function requestSpotlight(partId: string, kind: SpotlightKind): void {
-  set({ partId, kind });
+export function requestSpotlight(
+  partId: string,
+  kind: SpotlightKind,
+  how: Pick<Spotlight, 'stays' | 'still'> = {},
+): void {
+  set({ partId, kind, ...how });
 }
 
 /** Ends the spotlight; does nothing when there is none. */

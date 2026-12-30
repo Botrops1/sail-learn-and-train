@@ -132,6 +132,7 @@ import { liveM167Checks, M167_SCENES } from './shots-m167.mjs';
 import { liveM168Checks } from './shots-m168.mjs';
 import { liveM169Checks } from './shots-m169.mjs';
 import { liveM170Checks, M170_SCENES } from './shots-m170.mjs';
+import { liveM171Checks, M171_SCENES } from './shots-m171.mjs';
 import { liveM165Checks } from './shots-m165.mjs';
 import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
@@ -385,6 +386,7 @@ const SCENES = [
   ...M49_SCENES.map((scene) => ({ ...scene, name: `m49-${scene.name}` })),
   ...M50_SCENES.map((scene) => ({ ...scene, name: `m50-${scene.name}` })),
   ...M170_SCENES.map((scene) => ({ ...scene, name: `m170-${scene.name}` })),
+  ...M171_SCENES.map((scene) => ({ ...scene, name: `m171-${scene.name}` })),
   ...M52_SCENES.map((scene) => ({ ...scene, name: `m52-${scene.name}` })),
   ...M53_SCENES.map((scene) => ({ ...scene, name: `m53-${scene.name}` })),
   ...M55_SCENES.map((scene) => ({ ...scene, name: `m55-${scene.name}` })),
@@ -1438,6 +1440,7 @@ try {
     m50: () => liveM50Checks(onTestClock),
     m51: members(
       ['m170', () => liveM170Checks(onTestClock)],
+      ['m171', () => liveM171Checks(onTestClock)],
       ['m53', () => liveM53Checks(onTestClock)],
       ['m55', () => liveM55Checks(onTestClock)],
     ),

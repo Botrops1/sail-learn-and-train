@@ -83,9 +83,14 @@ export function createInfoCard(
     );
     // Owner, PR 144: in Exercises mode the card covers the step line and the wind, so it stays away.
     const inExercise = store.getState().appMode === 'exercise';
+    // M171: in the phone's Boat the part's own card shows it (partCard.ts).
+    const { appMode, camera } = store.getState();
+    const inBoat =
+      layout.viewport().mode === 'stacked' && appMode === 'learn' && camera.preset !== 'map';
     card.hidden =
       !info ||
       inPanel ||
+      inBoat ||
       inExercise ||
       Boolean(options.atFull?.()) ||
       Boolean(options.besideDrawer?.());

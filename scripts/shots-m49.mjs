@@ -97,7 +97,14 @@ export async function liveM49Checks({ openPage, viewports, problems }) {
 
       // 2. A tap on the sky ends it and the camera glides back.
       const box = await page.locator('.scene-canvas').boundingBox();
-      await page.mouse.click(box.x + 20, box.y + 120);
+      // (On a phone a boat part tapped here opens its own card, M171: tap beside the boat.)
+      const sky = await page.evaluate(({ width, height }) => {
+        for (let y = 60; y < height; y += 6)
+          for (let x = 6; x < width; x += 6)
+            if (window.__sailDebug.partAt(x, y)?.startsWith('env_') ?? true) return { x, y };
+        return { x: 20, y: 120 };
+      }, box);
+      await page.mouse.click(box.x + sky.x, box.y + sky.y);
       await page.waitForTimeout(1000);
       const ended = await spotlight(page);
       check(`${v} where: tap on the 3D view ends it`, ended === null, JSON.stringify(ended));

@@ -187,6 +187,13 @@ export const GROUPS = [
 ] as const;
 export type GroupId = (typeof GROUPS)[number];
 
+/** A group's entries in the registry's order (M171): what is used most comes first. */
+export function groupInUse(group: GroupId): string[] {
+  return (registry.entries as RegistryEntry[])
+    .filter((entry) => entry.group === group && partOnBoat(entry.id, boatId))
+    .map(({ id }) => id);
+}
+
 /** Lower case, accents and other marks removed (NFD, then drop \p{M}), hyphens and dashes as spaces, runs of spaces as one, trimmed. ё → е and й → и follow from dropping the marks. */
 export function normalizeSearch(text: string): string {
   return text

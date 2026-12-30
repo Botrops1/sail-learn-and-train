@@ -274,7 +274,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `chipCard.ts` | `createChipCard`: the card that opens above a chip over the 3D view (header with ×, or a way back and another title, scrolling body, not modal, one overlay at a time). |
 | `cameraChip.ts`, `chipMenu.ts` | The chip row over the bottom of the 3D view, the camera chip and its menu (with the help line), the Close-map chip; `chipMenu.ts` is the menu behaviour. |
 | `helmViews.ts` | The three Helm-camera buttons (Ropes, Panel, Other wheel), shown only while the camera is on Helm. |
-| `learnTab.ts` | The Learn section: search box, entries in groups, one entry at a time (names, text, "Show it working", "Feel it" (plays an exercise in Watch mode), "Where is it?", Try it, See also, how sure we are). |
+| `learnTab.ts` | The Learn section: search box, entries in groups, one entry at a time (names, text, "Show it working", "Feel it" (plays an exercise in Watch mode), "Where is it?", Try it, See also, how sure we are); on a phone the Quiz and group buttons too, and a part shows on the boat first. |
 | `ropesTab.ts`, `ropeControls.ts`, `stepper.ts`, `ropeColours.ts` | The Ropes section (rope list and the selected rope's strip, the Realistic stations), − / + buttons, rope colours and dash patterns. |
 | `realisticPanel.ts`, `stationDrawing.ts`, `mastDrawing.ts`, `handleDrawing.ts` | Realistic mode: the four stations (Port, Starboard, Mast, Bow), gestures, winch handle and strain bar, the walking line under the station buttons, the Helm station's body and the windlass remote. |
 | `windPanel.ts`, `windModePanel.ts`, `wavesPanel.ts`, `skyPanel.ts`, `windIndicator.ts`, `windInstrument.ts` | The Conditions section (wind dial, speed, wind modes with the local winds row, waves, sky, presets), the alert stack over the 3D view, the wind instrument dial. |
@@ -314,12 +314,14 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `pointing.ts`, `pointRows.ts`, `pointLabel.ts` | What the mouse or the keyboard rests on: the channel between the 3D view and the panel, the rows that light their ropes and are lit by them, and the small label with the name and one line. |
 | `whyPicture.ts` | "Why?" on the sails strip, the words at the arrows' tips and the lines under the picture. |
 | `course.ts` | Your course: the page over the whole window with all exercises in six stages and one Continue button. |
-| `findIt.ts` | The quiz's question card at the top right of the view; a click on the boat answers. |
+| `findIt.ts` | The quiz's question card at the top right of the view (a phone: in the place of the top line); a click on the boat answers. |
+| `partCard.ts` | The phone's card of a part in Boat, in the place of the sheet: one slider, Show it working, Read more, Practise with it. |
+| `oneSlider.ts` | A line, a furling line or the wheel as one wide slider with − and +: the step bar and the part's card. |
 | `viewTap.ts` | Lets one part of the UI take the clicks on the boat for itself (the quiz). |
 | `rewindBar.ts` | Going back in time on the console: the button beside the time widget, the one click after a mistake, and the bar with its dot and its marks. |
 | `ghostLabel.ts` | The words beside the see-through boat of the last try, and its ×. |
 | `closeUpWindow.ts` | The close-up window at the top right (tabs, change places, close, the line) and its button in the chip row; where it finds room (`closeUpPlace`, pure). Console only. |
-| `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap. |
+| `spotlight.ts` | The tiny event channel between the Learn buttons and the 3D view, which flies the camera close, darkens the rest and ends on the next tap (the phone's part card keeps it until the card closes). |
 | `infoCard.ts`, `labels3d.ts`, `debugOverlay.ts`, `errorBoundary.ts` | The part card over the 3D view, 3D labels, the debug overlay, error messages. |
 | `pictureBanner.ts` | The card over the 3D view that names the picture on the boat (not on this boat), closes it, and for the traveller carries the car slider. |
 

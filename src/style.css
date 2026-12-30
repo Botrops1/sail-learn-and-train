@@ -13218,3 +13218,191 @@ html:has(.map-canvas[data-picking]) .trip-entry,
   padding: 10px 0;
   cursor: pointer;
 }
+
+/* M171 (PHASE_PHONE_SPEC 7.1): the head of the phone's Boat: search and quiz, then the groups. */
+.learn-quiz,
+.learn-group-buttons,
+.learn[data-entry] .learn-quiz {
+  display: none;
+}
+
+html[data-layout='stacked'] .learn-search-box {
+  display: flex;
+  gap: 8px;
+}
+
+html[data-layout='stacked'] .learn-search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+html[data-layout='stacked'] .learn:not([data-entry]) .learn-quiz {
+  display: block;
+  flex: none;
+  min-height: var(--touch);
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-layout='stacked'] .learn:not([data-entry]) .learn-group-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.learn-group-button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.learn-group-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+html[data-layout='stacked'] .sheet[data-list][data-sheet='peek']:not([data-running]) .quick-row {
+  display: none;
+}
+
+html[data-layout='stacked']
+  .sheet[data-list][data-sheet='peek']:not([data-running])
+  :is(.learn-search-box, .learn-group-buttons) {
+  visibility: visible;
+}
+
+/* The part's card and the quiz stand in the place of the sheet. */
+html[data-layout='stacked'] .sheet[data-away] {
+  display: none;
+}
+
+.part-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  max-height: 56%;
+  overflow-y: auto;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: 16px 16px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.part-card[hidden] {
+  display: none;
+}
+
+.view[data-tap-through] .part-card {
+  pointer-events: none;
+}
+
+.part-kind {
+  margin: 0;
+  padding-right: 36px;
+  color: var(--muted);
+  font-size: var(--font-small);
+}
+
+.part-tick {
+  display: inline-block;
+  width: 16px;
+  height: 5px;
+  margin-right: 8px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.part-name {
+  margin: 2px 0 4px;
+  padding-right: 36px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.part-short {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.part-slider {
+  --bar-touch: var(--touch);
+  margin-top: 10px;
+}
+
+.part-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.part-button {
+  flex: 1 1 0;
+  min-height: var(--touch);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.part-practise {
+  width: 100%;
+  margin-top: 8px;
+  color: var(--accent);
+}
+
+.part-button:focus-visible,
+.learn-quiz:focus-visible,
+.learn-group-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The quiz on a phone: the question at the top, in the place of the top line. */
+html[data-layout='stacked'] .view[data-find] :is(.view-top, .view-bottom, .mini-map) {
+  display: none;
+}
+
+html[data-layout='stacked'] .view[data-part] .mini-map {
+  display: none;
+}
+
+html[data-layout='stacked'] .find-it {
+  left: 8px;
+  width: auto;
+}
+
+.part-slider .bar-row-small {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+html[data-layout='stacked'] .sheet[data-list] [data-section='learn'] > .section-body {
+  padding-top: 0;
+}

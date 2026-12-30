@@ -11,6 +11,8 @@ export const SHEET = {
   peekPx: 140,
   /** The quick row's and the places' part of it, which a running exercise does without. */
   runHidesPx: 113,
+  /** M171, Boat with its list: the handle, the search and the quiz, the five groups, the places. */
+  listPeekPx: 188,
   /** Half height: this share of the view's height. */
   halfShare: 0.5,
   /** A full sheet stops this far below the top area, so the chip row (3.2) fits between them. */
@@ -33,12 +35,17 @@ export interface SheetSpace {
   topAreaPx: number;
   /** M169, M170: a step bar shows: the lowest height is the handle alone. */
   running?: boolean;
+  /** M171: Boat, no entry open: the head of its list shows at the lowest height. */
+  list?: boolean;
 }
 
 /** The sheet's height in CSS px. */
 export function sheetHeightPx(height: SheetHeight, space: SheetSpace): number {
   const half = Math.max(SHEET.peekPx, Math.round(space.viewHeightPx * SHEET.halfShare));
-  if (height === 'peek') return SHEET.peekPx - (space.running ? SHEET.runHidesPx : 0);
+  if (height === 'peek') {
+    if (space.running) return SHEET.peekPx - SHEET.runHidesPx;
+    return space.list ? SHEET.listPeekPx : SHEET.peekPx;
+  }
   if (height === 'half') return half;
   return Math.max(half, Math.round(space.viewHeightPx - space.topAreaPx - SHEET.fullGapPx));
 }

@@ -23,6 +23,9 @@ export async function isStacked(page) {
 export async function showTab(page, tab) {
   if (!(await isStacked(page))) return;
   if ((await tabNow(page)) !== tab) {
+    // M171: a part's card stands in the place of the sheet and its places.
+    const card = page.getByTestId('part-close');
+    if (await card.isVisible()) await card.click();
     await page.getByTestId(`panel-tab-${tab}`).click();
     await sheetSettled(page);
   }
@@ -668,4 +671,17 @@ export async function showInstruments(page) {
   const more = page.locator('[data-testid="view-top"][data-more]');
   const line = page.getByTestId('strip-short');
   if ((await line.isVisible()) && (await more.count()) === 0) await line.click();
+}
+
+/**
+ * Taps an entry of the Learn list (`learn-entry-…`, `learn-hit-…`) and opens its text: on a phone a
+ * part shows on the boat first (M171), and its card's Read more leads on.
+ */
+export async function readEntry(page, testId) {
+  // Back from a part's text shows its card again.
+  const close = page.getByTestId('part-close');
+  if (await close.isVisible()) await close.click();
+  await page.getByTestId(testId).click();
+  const read = page.getByTestId('part-read');
+  if (await read.isVisible()) await read.click();
 }

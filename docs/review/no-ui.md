@@ -1145,6 +1145,16 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | card.more | More | Mer |
 | ropes.strip.learn | Read more in Learn | Les mer under Lær |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Trykk på en hvilken som helst del av båten, og så på «Mer» på kortet, for å lese om den her. |
+| boat.quiz | Quiz | Quiz |
+| boat.search | Find a part or a word | Finn en del eller et ord |
+| boat.groups | Parts of the boat | Deler av båten |
+| boat.group.ropes | Lines | Tau |
+| boat.group.sails | Sails | Seil |
+| boat.group.rig | Mast | Mast |
+| boat.group.deck | On deck | På dekk |
+| boat.group.cockpit | Cockpit | Cockpit |
+| part.read | Read more | Les mer |
+| part.practise | Practise with it: {title} | Øv med den: {title} |
 | learn.kind.rope | Line | Tau |
 | learn.kind.sail | Sail | Seil |
 | learn.kind.sailpart | Part of a sail | Del av et seil |
@@ -2014,6 +2024,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | find.title | Find it on the boat | Finn det på båten |
 | find.count | {n} of {total} | {n} av {total} |
 | find.ask | Click it on the boat. Drag to turn her. | Klikk på det på båten. Dra for å snu båten. |
+| find.askTap | Tap it on the boat. Drag to turn her. | Trykk på det på båten. Dra for å snu båten. |
 | find.show | Show me | Vis meg |
 | find.next | Next | Neste |
 | find.close | End the quiz | Avslutt quizen |
@@ -2021,6 +2032,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | find.wrong | That is: {name}. Try once more. {short} | Det er: {name}. Prøv en gang til. {short} |
 | find.shown | Here it is. {short} | Her er det. {short} |
 | find.done | {right} of {total} at the first click | {right} av {total} på første klikk |
+| find.doneTap | {right} of {total} at the first tap | {right} av {total} på første trykk |
 | find.all | You found them all. Ask again in a few days: names fade. | Du kan alle. Spør igjen om noen dager: navn blekner. |
 | find.missed | To repeat: {names}. They come first next time. | Å repetere: {names}. De kommer først neste gang. |
 | find.again | Once more | En gang til |

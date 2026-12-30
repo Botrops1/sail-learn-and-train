@@ -34,6 +34,14 @@ describe('sheet geometry (M26)', () => {
     ]);
   });
 
+  it("Boat's list shows its head at the lowest height, not while a step bar is shown (M171)", () => {
+    const list = { ...A, list: true };
+    expect(['peek', 'half', 'full'].map((h) => sheetHeightPx(h as 'peek', list))).toEqual([
+      188, 422, 668,
+    ]);
+    expect(sheetHeightPx('peek', { ...list, running: true })).toBe(27);
+  });
+
   it('cameraInsetPx keeps the half framing at full', () => {
     expect(cameraInsetPx('peek', A)).toBe(200);
     expect(cameraInsetPx('half', A)).toBe(482);

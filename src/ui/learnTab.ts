@@ -4,6 +4,7 @@ import { openScene } from '../app/urlSync';
 import {
   GROUPS,
   groupEntries,
+  groupInUse,
   learnEntry,
   normalizeSearch,
   FAR_AWAY,
@@ -12,13 +13,14 @@ import {
   searchGlossary,
   sourceLink,
   SOURCE_LANGUAGE,
+  type GroupId,
   type LearnEntry,
 } from '../model/glossary';
 import { HANSE_508, boatId, builtInBoat, hasFeature, isDinghy } from '../model/boat';
 import { feelItFor, exerciseText } from '../model/exercises';
 import { pilotFor } from '../app/exercisePilots';
 import { watchExercise } from './exercisePanel';
-import { stageToShow } from '../model/gennaker';
+import { stageToShow, type GennakerStage } from '../model/gennaker';
 import { entryFor } from '../model/panelEntries';
 import { el } from './dom';
 import { currentLanguage, quoted, t, type StringKey } from './i18n';
@@ -35,6 +37,49 @@ function textOf(tag: 'p' | 'div', testId: string, text: string, className = ''):
 }
 
 /**
+ * The scene of an entry's "Show it working", if this boat can show it. M113: the pictures
+ * (spinnaker, code 0, traveller) are drawn on the Hanse's geometry: a boat without a gennaker does
+ * not show them. M117: the dinghy shows only the scenes set on it.
+ */
+export function sceneOf(entry: LearnEntry): string | null {
+  const query = entry.showMeQuery;
+  if (!query) return null;
+  if (!hasFeature('gennaker') && query.includes('pic=')) return null;
+  return !isDinghy() || query.includes('boat=dinghy') ? query : null;
+}
+
+/** Opens an entry's scene. The link kept for Back holds Learn mode and the open entry. */
+export function showItWorking(store: Store, query: string): void {
+  // `learn=` is written only in Learn mode (an entry read in the folded Learn section of Easy has
+  // no mode): switch first, as "More" on the info card does (PHASE5_SPEC 8.3, review of PR #65).
+  store.dispatch({ type: 'setAppMode', mode: 'learn' });
+  openScene(store, query);
+}
+
+/** True if the part belongs to the boat as she is rigged now, so the phone can show it there (M171). */
+function onTheBoat(id: string, stage: GennakerStage): boolean {
+  const kind = learnEntry(id)?.kind;
+  if (kind === undefined || kind === 'term' || kind === 'environment') return false;
+  if (NOT_DRAWN.has(id) || FAR_AWAY.has(id) || PICTURE_ONLY.has(id)) return false;
+  const wanted = stageToShow(id, stage);
+  return wanted === null || wanted === stage;
+}
+
+/** M171: the groups the phone offers as buttons, with their short names. */
+const PART_GROUPS = ['ropes', 'sails', 'rig', 'deck', 'cockpit'] as const;
+
+/** What the phone's Boat adds to the list (M171, PHASE_PHONE_SPEC 7.1). */
+export interface BoatList {
+  /** Shows a part on the boat with its card. */
+  pick(id: string): void;
+  /** True if the part is drawn on the boat at this moment. */
+  drawn(id: string): boolean;
+  /** Starts the quiz. */
+  quiz(): void;
+  onPhone(): boolean;
+}
+
+/**
  * The Learn section (PHASE4_SPEC 6.6, 7.4; a tab until M27): a search box, then either the list of every entry in
  * groups (or the search results) or one entry, from the glossary text (what it is called, what it
  * does, how it works on this boat, mistakes and fixes) and the registry's facts (links, sources,
@@ -46,6 +91,7 @@ export function createLearnTab(
   store: Store,
   openRopes: () => void,
   sheetControl?: { height(): SheetHeight; setHeight(height: SheetHeight): void },
+  boatList?: BoatList,
 ): HTMLElement[] {
   const root = el('div', { class: 'learn' });
   // The search box is created once: only the area below it is re-rendered, so typing keeps focus.
@@ -58,11 +104,57 @@ export function createLearnTab(
     autocomplete: 'off',
   });
   const below = el('div', { class: 'learn-below' });
+  // M171: at the head of the phone's list: the quiz beside the search, then the groups.
+  const quiz = el('button', { type: 'button', class: 'learn-quiz', 'data-testid': 'learn-quiz' }, [
+    t('boat.quiz'),
+  ]);
+  quiz.addEventListener('click', () => boatList?.quiz());
+  /** Looking for another part: the card of the last one does not come back over the list. */
+  const dropPart = () => {
+    if (boatList?.onPhone() && store.getState().selection !== null) {
+      store.dispatch({ type: 'select', partId: null });
+    }
+  };
+  let group: GroupId | null = null;
+  const groupButtons = PART_GROUPS.map((id) => {
+    const node = el(
+      'button',
+      {
+        type: 'button',
+        class: 'learn-group-button',
+        'data-testid': `boat-group-${id}`,
+        'aria-pressed': 'false',
+      },
+      [t(`boat.group.${id}`)],
+    );
+    node.addEventListener('click', () => {
+      group = group === id && sheetControl?.height() !== 'peek' ? null : id;
+      searchInput.value = '';
+      dropPart();
+      if (sheetControl?.height() === 'peek') sheetControl.setHeight('half');
+      if (store.getState().learn !== null) store.dispatch({ type: 'openLearn', id: null });
+      else render(null);
+    });
+    return { id, node };
+  });
+  searchInput.addEventListener('focus', () => {
+    if (boatList?.onPhone()) sheetControl?.setHeight('full');
+  });
   root.append(
     el('div', { class: 'learn-search-box' }, [
       el('label', { for: 'learn-search-input', class: 'visually-hidden' }, [t('learn.search')]),
       searchInput,
+      ...(boatList ? [quiz] : []),
     ]),
+    ...(boatList
+      ? [
+          el(
+            'div',
+            { class: 'learn-group-buttons', role: 'group', 'aria-label': t('boat.groups') },
+            groupButtons.map(({ node }) => node),
+          ),
+        ]
+      : []),
     below,
   );
   const results = el('div', {
@@ -108,6 +200,11 @@ export function createLearnTab(
 
   const render = (id: string | null) => {
     const entry = id ? learnEntry(id, currentLanguage()) : undefined;
+    root.toggleAttribute('data-entry', entry !== undefined);
+    searchInput.placeholder = t(boatList?.onPhone() ? 'boat.search' : 'learn.searchPlaceholder');
+    for (const { id: own, node } of groupButtons) {
+      node.setAttribute('aria-pressed', String(own === group));
+    }
     if (entry) {
       below.replaceChildren(entryView(entry));
       return;
@@ -116,7 +213,10 @@ export function createLearnTab(
     const query = searchInput.value;
     if (normalizeSearch(query) === '') {
       results.replaceChildren();
-      below.replaceChildren(groupsView(), results);
+      below.replaceChildren(
+        group && boatList?.onPhone() ? groupView(group) : groupsView(),
+        results,
+      );
     } else {
       results.replaceChildren(...resultsView(query));
       below.replaceChildren(results);
@@ -129,9 +229,24 @@ export function createLearnTab(
       { type: 'button', class: 'learn-list-button', 'data-testid': testId },
       children,
     );
-    node.addEventListener('click', () => store.dispatch({ type: 'openLearn', id }));
+    node.addEventListener('click', () => {
+      // M171: on a phone a part is shown on the boat; its card leads to the entry.
+      if (boatList?.onPhone() && isOnBoat(id)) boatList.pick(id);
+      else store.dispatch({ type: 'openLearn', id });
+    });
     return node;
   };
+
+  const isOnBoat = (id: string) =>
+    onTheBoat(id, store.getState().gennaker.stage) && boatList?.drawn(id) === true;
+
+  /** M171: the one group chosen with its button. */
+  const groupView = (id: GroupId): HTMLElement =>
+    el(
+      'div',
+      { class: 'learn-results', 'data-testid': 'learn-one-group' },
+      groupInUse(id).map((own) => openEntry(own, `learn-entry-${own}`, [nameOf(own)])),
+    );
 
   const groupsView = (): HTMLElement =>
     el(
@@ -168,6 +283,8 @@ export function createLearnTab(
   };
 
   searchInput.addEventListener('input', () => {
+    group = null;
+    dropPart();
     // A search while an entry is open shows the results: leaving the entry re-renders the list.
     if (store.getState().learn !== null) store.dispatch({ type: 'openLearn', id: null });
     else render(null);
@@ -244,14 +361,8 @@ export function createLearnTab(
     }
 
     let showMeBlock: HTMLElement | undefined;
-    // M113: the pictures (spinnaker, code 0, traveller) are drawn on the Hanse's geometry: a boat
-    // without a gennaker does not show them. M117: the dinghy shows only the scenes set on it.
-    if (
-      entry.showMeQuery &&
-      (hasFeature('gennaker') || !entry.showMeQuery.includes('pic=')) &&
-      (!isDinghy() || entry.showMeQuery.includes('boat=dinghy'))
-    ) {
-      const query = entry.showMeQuery;
+    const query = sceneOf(entry);
+    if (query) {
       const status = el('p', {
         class: 'hint learn-status',
         'data-testid': 'learn-status',
@@ -260,11 +371,7 @@ export function createLearnTab(
       showMeBlock = el('div', { class: 'learn-show-me', 'data-hide-in-exercise': '' }, [
         ...(text.showMe ? [textOf('p', 'learn-show-me-text', text.showMe, 'learn-text')] : []),
         button('learn-show-me', t('learn.showItWorking'), () => {
-          // The link saved for Back must hold the open entry, and `learn=` is written only in
-          // Learn mode (an entry read in the folded Learn section of Easy has no mode): switch
-          // first, as "More" on the info card does (PHASE5_SPEC 8.3, review of PR #65).
-          store.dispatch({ type: 'setAppMode', mode: 'learn' });
-          openScene(store, query);
+          showItWorking(store, query);
           status.textContent = t('learn.showMeDone');
           lowerSheet();
           requestSpotlight(entry.id, 'show');

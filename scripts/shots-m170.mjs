@@ -68,10 +68,9 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     await go(page, 'boat');
     check('Boat: the boat in view', (await state(page)) === 'boat peek', await state(page));
     await waitForLink(page, ['m=learn']);
-    await tid(page, 'quick-read').click();
-    await settled(page);
+    await go(page, 'boat');
     check(
-      'List: the parts',
+      'Boat once more: the parts',
       (await state(page)) === 'boat half' && (await tid(page, 'learn-groups').isVisible()),
       await state(page),
     );
