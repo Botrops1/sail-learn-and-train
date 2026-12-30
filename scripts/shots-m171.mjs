@@ -179,7 +179,7 @@ export async function liveM171Checks({ openPage, viewports, problems }) {
     await settle(page);
     const measure = () =>
       page.evaluate(() => {
-        const card = document.querySelector('.part-card');
+        const card = document.querySelector('[data-testid="part-card"]');
         const top = document.querySelector('.view-top').getBoundingClientRect().bottom;
         return {
           free: (card.getBoundingClientRect().top - top) / window.innerHeight,
