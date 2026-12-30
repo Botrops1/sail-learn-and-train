@@ -274,3 +274,12 @@ In the marina or a bay, with the engine running, the gennaker rigged or both sai
 ### 10.5 Done when
 
 She can be turned, trimmed and given another wind with one thumb while more than a third of a 360 × 640 screen is hers; no link leads to a control the phone does not have; the larger screens are unchanged.
+
+### 10.6 Decided in the M174 PR (recommended; merging accepts it)
+
+1. Four wind strengths, 8, 14, 19 and 25 knots: each feels clearly different and one tap sets it.
+2. A phone opens on open practice water: the marina needs the engine and the thrusters. A computer still opens on the real map round Trogir.
+3. A part tapped in Sail shows no card: *Boat* explains the parts, and a card would cover her.
+4. A goal is kept but not shown; Realistic lines come back when the phone is unfolded, after a running exercise if there is one.
+5. A gennaker that is rigged counts as something for a larger screen; *Sail on open water* stows it.
+6. The step bar's Realistic rows and the list of lines stay in the code though no phone reaches them now; removing them is a separate clean-up.
