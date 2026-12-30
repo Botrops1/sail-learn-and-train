@@ -172,7 +172,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
       await text(page, 'strip-speed'),
     );
     check('link says held', (await search(page)).includes('held=1'), await search(page));
-    await page.getByText('Sailing', { exact: true }).click();
+    await page.getByTestId('boat-mode').getByText('Sailing', { exact: true }).click();
     // Wait for the result, not a fixed time: a slow runner draws fewer frames a second.
     let speed = 0;
     for (let i = 0; i < 60 && !(speed > 0.5); i += 1) {
