@@ -119,7 +119,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     await context.close();
   }
 
-  // Autopilot: +10 turns her 10° to starboard; then the wheel takes it to Standby with a notice.
+  // Autopilot: +10 turns her 10° to starboard; the wheel is hers until it is switched off.
   {
     const { context, page } = await openPage(desktop, 'm6 autopilot', '?wd=90&ws=12&ms=40&js=100', {
       testClock: true,
@@ -141,11 +141,11 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(400);
     check(
-      'wheel takes the autopilot',
-      (await text(page, 'strip-auto')) === '',
+      'the wheel leaves the autopilot on and says so',
+      (await text(page, 'strip-auto')) === 'AUTO 10°' &&
+        (await page.getByTestId('wheel-note').isVisible()),
       `badge "${await text(page, 'strip-auto')}"`,
     );
-    check('notice shown', await page.getByTestId('autopilot-notice').isVisible(), 'visible');
     await shot(page, 'live-desktop-autopilot-standby-notice');
     await context.close();
   }

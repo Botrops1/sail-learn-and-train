@@ -230,6 +230,7 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm26 reduced', BOAT);
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await setSheet(page, 'half');
     await page.getByTestId('sheet-handle').click();
     await page.waitForTimeout(50);
     const moving = await page.getByTestId('sheet').getAttribute('data-sheet-moving');

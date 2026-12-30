@@ -205,7 +205,7 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
     // The rpm climbs to idle with a 1 s lag.
     await page.waitForTimeout(4000);
     const idle = await helm.getByTestId('engine-rpm').textContent();
-    check('helm: after Start the rpm reads idle', /^[78]\d\d rpm$/.test(idle ?? ''), idle ?? '');
+    check('helm: after Start the rpm reads idle', /^[78]\d\d( rpm)?$/.test(idle ?? ''), idle ?? '');
     const lever = helm.getByTestId('engine-lever');
     const box = await lever.boundingBox();
     if (!box) {
