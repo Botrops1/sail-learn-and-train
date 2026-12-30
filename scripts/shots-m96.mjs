@@ -10,7 +10,9 @@ export const M96_SCENES = [
     name: 'exercise-list-meta',
     query: '?m=exercise',
     section: 'exercises',
-    sheet: 'half',
+    sheet: 'full',
+    click: ['exercise-group-wind'],
+    clickConsole: [],
     scrollTo: '[data-testid="exercise-item-maestral"]',
   },
 ];
@@ -40,10 +42,13 @@ export async function liveM96Checks({ openPage, viewports, outDir, prefix, probl
     const anchor = await text(page, 'exercise-meta-anchor-shore');
     const leave = await text(page, 'exercise-meta-leave-berth');
     check(
-      'the list tags the places and the start time',
-      maestral === 'Open water · starts 12:20' && anchor === 'Bay' && leave === 'Marina',
+      'the list tags the start time and what is done on a larger screen',
+      /steps · starts 12:20$/.test(maestral) &&
+        /larger screen/.test(anchor) &&
+        /larger screen/.test(leave),
       JSON.stringify({ maestral, anchor, leave }),
     );
+    await tid(page, 'exercise-group-wind').click();
     await tid(page, 'exercise-item-maestral').scrollIntoViewIfNeeded();
     await shot(page, 'live-phone-m96-list');
     problems.push(...(await auditPage(page, 'm96 phone list')));

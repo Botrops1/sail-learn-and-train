@@ -1,7 +1,7 @@
 // M80 (a clear exercise screen, PHASE10_PHONE_SPEC 7.8): live checks for scripts/shots.mjs, on the
 // test clock. Labels contain "m80".
 import path from 'node:path';
-import { setSheet, showInstruments, showSection } from './ui.mjs';
+import { pickExercise, setSheet, showInstruments, showSection } from './ui.mjs';
 
 export const M80_SCENES = [];
 
@@ -144,7 +144,7 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
     );
     await act(page, { type: 'exercise', command: 'stop' });
     await showSection(page, 'exercises');
-    await tid(page, 'exercise-item-points-of-sail').click();
+    await pickExercise(page, 'points-of-sail');
     await start(page);
     check(
       'the next Start shows the time card closed',

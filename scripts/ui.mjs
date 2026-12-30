@@ -104,6 +104,9 @@ export async function showSection(page, id) {
   // it again with `setSheet(page, 'half')`.
   if ((await sheetHeightNow(page)) === 'half') await setSheet(page, 'full');
   await section.scrollIntoViewIfNeeded();
+  // M172: the rest of an exercise's card before its start.
+  const more = page.locator('[data-testid="exercise-setup-more"]:not([open]) > summary');
+  if (id === 'exercises' && (await more.isVisible())) await more.click();
 }
 
 /** True if the section's content is shown now (open, not hidden, and the sheet not at peek). */
@@ -422,6 +425,22 @@ export function exerciseItemTestIds(boat = 'hanse508') {
       .filter((exercise) => exercise.group === group && (exercise.boat ?? 'hanse508') === boat)
       .map((exercise) => `exercise-item-${exercise.id}`),
   );
+}
+
+/** The items of the list on this page (M172: the phone's list has the dinghy's too). */
+export async function listedItemTestIds(page) {
+  const yacht = exerciseItemTestIds();
+  return (await isStacked(page)) ? [...yacht, ...exerciseItemTestIds('dinghy')] : yacht;
+}
+
+/** Taps an exercise in the list; on a phone its group is chosen first (M172). */
+export async function pickExercise(page, id) {
+  const item = page.getByTestId(`exercise-item-${id}`);
+  if (!(await item.isVisible()) && (await isStacked(page))) {
+    const { exercises } = JSON.parse(readFileSync('content/exercises/exercises.json', 'utf8'));
+    await page.getByTestId(`exercise-group-${exercises.find((e) => e.id === id).group}`).click();
+  }
+  await item.click();
 }
 
 /** M66 (M93: the head of the step card): the step line's text over the 3D view, or null while hidden. */

@@ -223,7 +223,7 @@ export async function liveM70Checks({ openPage, viewports, outDir, prefix, probl
         .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-testid')));
       check(
         `list ${name}`,
-        /Wind and weather/.test(body) &&
+        /Wind/.test(body) &&
           ids.includes('exercise-item-gusts') &&
           ids.includes('exercise-item-reduce-sail'),
         JSON.stringify(ids),

@@ -267,6 +267,8 @@ export function createExercisePanel(
     ]);
   }
 
+  let setupMoreOpen = false;
+
   const awayNote = (): HTMLElement =>
     el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]);
 
@@ -728,15 +730,19 @@ export function createExercisePanel(
           (node as HTMLElement).dataset.testid ?? '',
         ),
       );
+      const more = el('details', { class: 'setup-more', 'data-testid': 'exercise-setup-more' }, [
+        el('summary', {}, [t('exercise.setup.more')]),
+        ...rest.filter((node) => !shown.includes(node)),
+      ]);
+      // A choice in it draws the card again.
+      more.open = setupMoreOpen;
+      more.addEventListener('toggle', () => (setupMoreOpen = more.open));
       card.replaceChildren(
         title as Element,
         ...(def.ownTry ? [] : [el('p', {}, [text.action])]),
         ...shown,
         row,
-        el('details', { class: 'setup-more', 'data-testid': 'exercise-setup-more' }, [
-          el('summary', {}, [t('exercise.setup.more')]),
-          ...rest.filter((node) => !shown.includes(node)),
-        ]),
+        more,
       );
     } else card.append(row);
     root.append(card);

@@ -1647,3 +1647,16 @@ On a phone held upright:
 On a computer, or the unfolded phone:
 
 - [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — the menu at the left, the band of controls and the gear are as they were.
+
+### M171: The boat
+
+On a phone held upright:
+
+- [ ] Tap a part: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port&wd=60&ws=12 — tap the large sail. A card comes up from the bottom, the rest of the boat fades. Move its slider: the sail swings out or comes in.
+- [ ] From the card on: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port&sel=rope_mainsheet — *Show it working* shows the line at work, *Read more* opens the full text, *Practise with it* the exercise. The × closes the card.
+- [ ] The list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port — tap *Lines*, then *Vang*: the view goes to that line. Type "beam" in the search: words come up too.
+- [ ] The quiz: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port — tap *Quiz*. A name comes up at the top; tap that part. Eight names, then the result.
+
+On a computer, or the unfolded phone:
+
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port&sel=rope_mainsheet — the part's small card at the right and the *Learn* list are as they were.

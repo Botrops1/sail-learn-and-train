@@ -1303,7 +1303,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.place.marina | Marina | Marina |
 | exercise.place.bay | Bay | Bucht |
 | exercise.startsAt | starts {time} | startet {time} |
+| exercise.setup.more | More about this exercise | Mehr zu dieser Übung |
 | exercise.setup.startsAt | Starts at {time} (time on board). | Startet um {time} (Zeit an Bord). |
+| exercise.list.steps | {n} steps | {n} Schritte |
+| exercise.list.do | Do it | Üben |
+| exercise.list.watch | Watch | Ansehen |
+| exercise.list.start | Start here | Hier anfangen |
+| exercise.list.next | Next | Als Nächstes |
+| exercise.list.done | done | geschafft |
+| exercise.list.elsewhere | to do it, use a larger screen | selbst üben: auf einem größeren Bildschirm |
+| exercise.list.groups | Kinds of exercises | Arten von Übungen |
+| exercise.list.group.sailing | Sailing | Segeln |
+| exercise.list.group.wind | Wind | Wind |
+| exercise.list.group.sails | Sails | Segel |
+| exercise.list.group.harbour | Harbour | Hafen |
+| exercise.list.group.dinghy | Dinghy | Jolle |
 | exercise.doneBest | ✓ best {time} | ✓ Bestzeit {time} |
 | exercise.see | What you see | Was Sie sehen |
 | exercise.happening | What is happening | Was passiert |

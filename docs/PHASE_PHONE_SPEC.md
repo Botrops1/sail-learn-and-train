@@ -5,7 +5,7 @@ Planned on 2026-12-29. The owner asked in chat for a review of the upright phone
 ## 0. How to use this spec
 
 - One PR per milestone, titled `M<N>: <name>` (section 4), built in order; each starts after the one before is merged. M152–M156 belong to the day out plan.
-- Read sections 0–4, then your milestone's section. The sections of M172–M174 arrive in their own PRs; section 4 says what each must do. General rules are in CLAUDE.md.
+- Read sections 0–4, then your milestone's section. The sections of M173–M174 arrive in their own PRs; section 4 says what each must do. General rules are in CLAUDE.md.
 - **Only the upright phone changes** (the `stacked` layout, `src/ui/layout.ts`). A computer, a tablet held sideways and an unfolded phone keep everything they have; a change there is a bug. This lifts "the upright phone layout stays as it is" for these milestones.
 - No formula of the sailing model changes. Every PHYSICS_TRUTHS test keeps passing untouched.
 - English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
@@ -169,3 +169,27 @@ Every part drawn on the boat can be tapped or found, seen lit, moved if a line m
 1. With a part's card open the rest of the boat stays pale until the card closes, also while the boat is turned.
 2. A sail's card moves the sail with its sheet: the first line its entry names.
 3. The parts are in five groups; the words of wind, sailing and harbour show under them when no group is chosen.
+
+## 8. M172: Practise
+
+**Independent review: required** (every way into an exercise on a phone).
+
+### 8.1 The list (`renderPhoneList` in `src/ui/exercisePanel.ts`)
+
+- At the top the exercise to do next: the first one of the boat in use that is not done yet and is done on a phone (`nextOnPhone`), so *First sail* at the start. *Do it* starts it at once, without its card.
+- Below, five buttons (Sailing, Wind, Sails, Harbour, Dinghy) and the rows of the chosen group: the title, the number of steps, when it starts if it has a time, done or watched, and at the right **Do it** or **Watch**. A watched one says that doing it needs a larger screen. The summary stands in the exercise's card.
+- The dinghy's group is offered on the yacht too, and the yacht's on the dinghy, with the line that the app changes the boat.
+- Practise opens at full height, from its button and from a link.
+
+### 8.2 The exercise's card
+
+Before the start a phone shows the card alone: the title, what the learner does (*The right action*), the buttons, and *More about this exercise* with everything else (what you see, the mistake, the kind of controls, the level, the steps, pausing). It stays open while a choice in it is made. The other sections are away until the start.
+
+### 8.3 Tests
+
+- `tests/phoneList.test.ts` (which exercise is on top).
+- `scripts/shots-m172.mjs`, in the group of M96: the list, the groups, a watched one, the start, the four languages at 360 × 640, the computer's list. The older checks reach an exercise with `pickExercise` in `scripts/ui.mjs`; `showSection` unfolds the card.
+
+### 8.4 Done when
+
+Every exercise is two taps from the list at most, each row says what the phone offers, nothing is cut in the four languages; the larger screens are unchanged.
