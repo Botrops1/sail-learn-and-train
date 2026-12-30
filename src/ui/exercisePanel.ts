@@ -267,7 +267,8 @@ export function createExercisePanel(
     ]);
   }
 
-  let setupMoreOpen = false;
+  /** The exercise whose card has "More about this exercise" unfolded (M172). */
+  let moreOpenFor: string | null = null;
 
   const awayNote = (): HTMLElement =>
     el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]);
@@ -555,7 +556,10 @@ export function createExercisePanel(
       : [
           [t('exercise.see'), text.see],
           [t('exercise.happening'), text.happening],
-          [t('exercise.action'), text.action],
+          // On a phone it stands above, as what to do (M172).
+          ...(layout() === 'stacked'
+            ? []
+            : [[t('exercise.action'), text.action] as [string, string]]),
           [t('exercise.mistake'), text.mistake],
         ];
     for (const [heading, body] of parts) {
@@ -735,8 +739,11 @@ export function createExercisePanel(
         ...rest.filter((node) => !shown.includes(node)),
       ]);
       // A choice in it draws the card again.
-      more.open = setupMoreOpen;
-      more.addEventListener('toggle', () => (setupMoreOpen = more.open));
+      more.open = moreOpenFor === run.id;
+      more.addEventListener('toggle', () => {
+        // (A card drawn anew takes this one away while it is open: its last event does not count.)
+        if (more.isConnected) moreOpenFor = more.open ? run.id : null;
+      });
       card.replaceChildren(
         title as Element,
         ...(def.ownTry ? [] : [el('p', {}, [text.action])]),
@@ -1137,8 +1144,12 @@ export function createExercisePanel(
       detailsOpen = false;
       debriefView.showActions = false;
     }
-    if (!run || !def) renderList();
-    else if (run.status === 'setup') renderSetup(def, run, state);
+    // The phone's list opens at the exercise it was left from (M172).
+    if (def) listGroup = def.group;
+    if (!run || !def) {
+      moreOpenFor = null;
+      renderList();
+    } else if (run.status === 'setup') renderSetup(def, run, state);
     else if (run.status === 'done') renderDone(def, run, state);
     else if (run.status === 'failed') renderMistake(def, run, state);
     else renderRunning(def, run, state);

@@ -492,7 +492,10 @@ export function createPanel(
     const state = store.getState();
     tabs.select(tab, false);
     syncBody(tab);
-    const alone = SECTION_IDS.find((id) => tabOf(id, state) === tab && aloneOnTab(id, state));
+    const alone =
+      // Before the start the exercise's card stands alone (M172).
+      (tab === 'practise' && state.exercise?.status === 'setup' ? 'exercises' : undefined) ??
+      SECTION_IDS.find((id) => tabOf(id, state) === tab && aloneOnTab(id, state));
     const last =
       lastOpen && tabOf(lastOpen, state) === tab && sectionAvailable(lastOpen, state, layoutKind)
         ? lastOpen
@@ -652,8 +655,12 @@ export function createPanel(
       state.selection !== previous.selection &&
       entryFor(state.selection) &&
       state.appMode !== 'learn' &&
-      // The phone's list of exercises stays where it is (M170).
-      !(layoutKind === 'stacked' && state.appMode === 'exercise' && !state.exercise) &&
+      // The phone's list of exercises, and an exercise's card before the start, stay (M170, M172).
+      !(
+        layoutKind === 'stacked' &&
+        state.appMode === 'exercise' &&
+        (state.exercise === null || state.exercise.status === 'setup')
+      ) &&
       !sailingInPlace(state)
     ) {
       const wheel = wheelSection(state);

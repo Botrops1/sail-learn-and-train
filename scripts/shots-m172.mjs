@@ -67,6 +67,15 @@ export async function liveM172Checks({ openPage, viewports, problems }) {
       card.watch && card.start === 0 && !card.other && !card.text,
       JSON.stringify(card),
     );
+    await page.evaluate(() =>
+      window.__sailExercise.dispatch({ type: 'select', partId: 'rope_mainsheet' }),
+    );
+    await settle(page);
+    check(
+      'a line tapped before the start leaves the card',
+      await tid('exercise-setup').isVisible(),
+      'gone',
+    );
     await tid('exercise-list').click();
     await settle(page);
     check(
