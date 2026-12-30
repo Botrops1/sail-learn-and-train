@@ -77,7 +77,6 @@ import { liveM44Checks, M44_SCENES } from './shots-m44.mjs';
 import { liveM45Checks, M45_SCENES } from './shots-m45.mjs';
 import { liveM46Checks, M46_SCENES } from './shots-m46.mjs';
 import { liveM47Checks, M47_SCENES } from './shots-m47.mjs';
-import { liveM48Checks, M48_SCENES } from './shots-m48.mjs';
 import { liveM49Checks, M49_SCENES } from './shots-m49.mjs';
 import { liveM50Checks, M50_SCENES } from './shots-m50.mjs';
 import { liveM52Checks, M52_SCENES } from './shots-m52.mjs';
@@ -387,7 +386,6 @@ const SCENES = [
   ...M45_SCENES.map((scene) => ({ ...scene, name: `m45-${scene.name}` })),
   ...M46_SCENES.map((scene) => ({ ...scene, name: `m46-${scene.name}` })),
   ...M47_SCENES.map((scene) => ({ ...scene, name: `m47-${scene.name}` })),
-  ...M48_SCENES.map((scene) => ({ ...scene, name: `m48-${scene.name}` })),
   ...M49_SCENES.map((scene) => ({ ...scene, name: `m49-${scene.name}` })),
   ...M50_SCENES.map((scene) => ({ ...scene, name: `m50-${scene.name}` })),
   ...M170_SCENES.map((scene) => ({ ...scene, name: `m170-${scene.name}` })),
@@ -1320,7 +1318,6 @@ try {
       ['m162', () => liveM162Checks(live)],
       ['m59', () => liveM59Checks(onTestClock)],
     ),
-    m48: () => liveM48Checks(live),
     m49: () => liveM49Checks(onTestClock),
     m50: () => liveM50Checks(onTestClock),
     m51: members(

@@ -134,11 +134,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(500);
     await page.locator('[data-testid="console-help"]:visible').first().click();
     await page.getByTestId('real-learn').click();
-    check(
-      'the station card opens the Learn tab',
-      await learnOpen(page),
-      'Learn tab not selected',
-    );
+    check('the station card opens the Learn tab', await learnOpen(page), 'Learn tab not selected');
     check(
       'the entry is the Mainsheet',
       (await learnName(page)) === 'Mainsheet',

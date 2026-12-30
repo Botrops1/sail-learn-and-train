@@ -36,7 +36,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M73 ${what}: ${detail}`);
     console.log(`live M73 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const [, , desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const cardName = (page) =>
     page.locator('[data-testid="info-card"] .card-name').first().textContent();
@@ -51,7 +51,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
   // 1. On the map, a tap on the middle of the south mole names the breakwater.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm73 tap breakwater',
       '?pl=marina&m=harbour&tr=busy&cam=map&ws=0&debug=1',
       { testClock: true },
@@ -73,7 +73,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
   // 1b. A tap on a building names the buildings, not the land behind it.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm73 tap building',
       '?pl=marina&m=harbour&tr=busy&cam=map&ws=0&debug=1',
       { testClock: true },
@@ -120,7 +120,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. From the side, a tap on a moored yacht names it.
   {
-    const { context, page } = await openPage(phone, 'm73 yacht tap', `${SIDE}&debug=1`, {
+    const { context, page } = await openPage(desktop, 'm73 yacht tap', `${SIDE}&debug=1`, {
       testClock: true,
     });
     await setSheet(page, 'peek');
@@ -140,7 +140,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
   // 4. One bump, at most two damage lines (before M73 a bounce gave three or more).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm73 bump once',
       '?pl=marina&m=harbour&pe=2.8&pn=1490.4&hdg=180&ws=0&debug=1',
       { testClock: true },
@@ -163,7 +163,7 @@ export async function liveM73Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. The accessibility audit on the Place section.
   {
-    const { context, page } = await openPage(phone, 'm73 a11y', '?pl=marina&m=harbour&ws=0', {
+    const { context, page } = await openPage(desktop, 'm73 a11y', '?pl=marina&m=harbour&ws=0', {
       testClock: true,
     });
     await showSection(page, 'place');

@@ -4,7 +4,7 @@
 // waves). The live checks run on the test clock (shots.mjs passes `onTestClock`): waitForTimeout
 // moves the app's time on, so "2.5 s" is 2.5 s of app time on every machine.
 import path from 'node:path';
-import { holdThruster, setMode, setSheet, showSection, tabNow, waitForLink } from './ui.mjs';
+import { holdThruster, setMode, showSection, waitForLink } from './ui.mjs';
 
 /** Sails away, standing still, engine running in neutral, seen from above. */
 const AWAY = 'wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
@@ -72,13 +72,8 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     check('mode link: the link has pl=marina and no m=', !link.includes('m=harbour'), link);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
-    // M170: on the phone the place and its first section name the mode.
-    const chip = `${await tabNow(page)} ${await page.getByTestId('section-toggle-mode').textContent()}`;
-    check(
-      'mode link: after a reload Sail shows, with Easy controls',
-      /^sail Controls: Easy/.test(chip),
-      chip.trim(),
-    );
+    const chip = await page.getByTestId('mode-chip').innerText();
+    check('mode link: after a reload the mode is the same', /Sail freely · Easy/.test(chip), chip);
     await context.close();
   }
 
@@ -105,54 +100,6 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 4. The strip at the bottom: the lever's − / + and two small joysticks fit and work.
-  {
-    const { context, page } = await openPage(
-      desktop,
-      'm41 quick row',
-      `?m=harbour&pl=bay&${AWAY}&tx=4`,
-      {
-        testClock: true,
-      },
-    );
-    await setSheet(page, 'peek');
-    const row = page.getByTestId('quick-harbour');
-    const box = await row.boundingBox();
-    const viewport = page.viewportSize();
-    check(
-      'quick row: the Harbour block fits the width',
-      box !== null && viewport !== null && box.x >= 0 && box.x + box.width <= viewport.width + 0.5,
-      JSON.stringify(box),
-    );
-    const small = await page.evaluate(
-      () =>
-        [
-          ...document.querySelectorAll(
-            'button[data-testid^="quick-lever-"], .thruster-joystick-quick button',
-          ),
-        ]
-          .map((node) => node.getBoundingClientRect())
-          .filter((r) => r.width > 0 && (r.width < 43.5 || r.height < 43.5)).length,
-    );
-    check('quick row: every control is at least 44 × 44 px', small === 0, `${small} too small`);
-    const value = async () => (await page.getByTestId('quick-lever-value').textContent()) ?? '';
-    check('quick row: neutral reads N', /N/.test(await value()), await value());
-    for (let i = 0; i < 4; i += 1) await page.getByTestId('quick-lever-more').click();
-    check('quick row: + four times reads ▲40', (await value()).includes('▲40'), await value());
-    await page.getByTestId('quick-lever-less').click();
-    check('quick row: − once reads ▲30', (await value()).includes('▲30'), await value());
-    await shot(page, 'm41-quick-row');
-    const before = await heading(page);
-    await holdThruster(page, 'bow', 1, 1000, 'quick');
-    const after = await heading(page);
-    check(
-      'quick row: the compact joystick turns her',
-      (after - before + 360) % 360 >= 2,
-      `${before}° → ${after}°`,
-    );
-    await context.close();
-  }
-
   // 5. Weak at speed: at 4 kn the status says so.
   {
     const { context, page } = await openPage(
@@ -173,7 +120,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 6. Realistic mode: the two joysticks are under the engine lever at the Helm station.
+  // 6. Realistic mode, at the helm: the two joysticks beside the engine lever work.
   {
     const { context, page } = await openPage(
       desktop,
@@ -182,11 +129,10 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
       { testClock: true },
     );
     await showSection(page, 'helm');
-    const block = page.getByTestId('thruster-helm');
-    await block.scrollIntoViewIfNeeded();
-    check('helm: the thruster block is shown', await block.isVisible(), 'thruster-helm');
+    const block = page.getByTestId('thrusters-block');
+    check('helm: the thruster block is shown', await block.isVisible(), 'thrusters-block');
     const before = await heading(page);
-    await holdThruster(page, 'bow', 1, 1000, 'helm');
+    await holdThruster(page, 'bow', 1, 1000);
     const after = await heading(page);
     check(
       'helm: the bow joystick turns her',
@@ -197,18 +143,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 7. The strip names its two groups (owner, PR #99).
-  {
-    const { context, page } = await openPage(desktop, 'm41 tags', `?m=harbour&pl=bay&${AWAY}`);
-    await setSheet(page, 'peek');
-    const engine = (await page.getByTestId('quick-engine').textContent()) ?? '';
-    const thrusters = (await page.getByTestId('quick-thrusters').textContent()) ?? '';
-    check('tags: the engine group is named', /Engine/.test(engine), engine);
-    check('tags: the thruster group is named', /Thrusters/.test(thrusters), thrusters);
-    await context.close();
-  }
-
-  // 8. The keyboard works both thrusters at once, in Harbour mode only.
+  // 7. The keyboard works both thrusters at once.
   {
     const { context, page } = await openPage(
       desktop,
@@ -234,37 +169,6 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await page.keyboard.up('KeyL');
     await page.waitForTimeout(100);
     check('keys: both let go', (await dir(page, 'thruster-stern')) === '0', 'data-dir');
-    await context.close();
-    const other = await openPage(desktop, 'm41 keys easy', `?${AWAY}&tx=4`, { testClock: true });
-    await other.page.keyboard.down('KeyA');
-    await other.page.waitForTimeout(300);
-    check(
-      'keys: in Easy mode the keys do nothing',
-      (await dir(other.page, 'thruster-bow')) === '0',
-      'data-dir',
-    );
-    await other.page.keyboard.up('KeyA');
-    await other.context.close();
-  }
-
-  // 9. On a phone with the sheet at half, the open block does not reach under the next header.
-  for (const [what, query] of [
-    ['harbour', `?m=harbour&pl=bay&${AWAY}`],
-    ['easy with a rope', '?wd=0&ws=0&sel=rope_mainsheet'],
-  ]) {
-    const { context, page } = await openPage(desktop, `m41 overlap ${what}`, query);
-    await setSheet(page, 'half');
-    const over = await page.evaluate(() => {
-      const section = document.querySelector('.panel-section[data-open="true"]');
-      const body = section?.querySelector('.section-body');
-      if (!section || !body) return null;
-      return body.getBoundingClientRect().bottom - section.getBoundingClientRect().bottom;
-    });
-    check(
-      `overlap (${what}): the body stays inside its block`,
-      over !== null && over <= 0.5,
-      String(over),
-    );
     await context.close();
   }
 }

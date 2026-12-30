@@ -133,7 +133,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     check('choose: the select shows it', selected === 'test-light', selected);
     await shot(page, 'live-desktop-chosen');
 
-    // The bow-only boat: Harbour mode shows the bow joystick only (quick row and Engine section).
+    // The bow-only boat: Harbour mode shows the bow joystick only (the engine block).
     await load(page, '?v=1&boat=test-light&debug=1');
     check('bow only: the bow tunnel is drawn', await hasPart(page, 'part_bow_thruster'), 'bow');
     check(
@@ -142,19 +142,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       'part_stern_thruster',
     );
     await setMode(page, 'harbour');
-    await setSheet(page, 'peek');
     const quick = async (id) => page.getByTestId(id).isVisible();
-    check('bow only: the quick row has the bow joystick', await quick('thruster-bow-quick'), 'bow');
-    check(
-      'bow only: and not the stern joystick',
-      !(await quick('thruster-stern-quick')),
-      'thruster-stern-quick',
-    );
-    check(
-      'bow only: the quick row group is shown',
-      await quick('quick-thrusters'),
-      'quick-thrusters',
-    );
     await showSection(page, 'engine');
     check(
       'bow only: the Engine section has the Thrusters block with the bow joystick only',
@@ -314,7 +302,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // A boat with no thrusters: the Thrusters block, the quick row group, the Helm block and the tunnels are gone.
+  // A boat with no thrusters: the Thrusters block and the tunnels are gone.
   {
     const { context, page } = await openPage(desktop, 'm58 no thrusters', '?v=1&debug=1');
     await openSettings(page, 'boat');
@@ -335,30 +323,12 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       'tunnels',
     );
     await setMode(page, 'harbour');
-    await setSheet(page, 'peek');
-    check(
-      'none: the quick row has no thrusters group',
-      !(await page.getByTestId('quick-thrusters').isVisible()),
-      'quick-thrusters',
-    );
     await showSection(page, 'engine');
     check(
       'none: the Engine section has no Thrusters block',
       !(await page.getByTestId('thrusters-block').isVisible()),
       'thrusters-block',
     );
-    // Realistic ropes: the Helm block.
-    await page.goto(linkOf(page, '?v=1&boat=test-none&mode=realistic&st=helm&debug=1'), {
-      waitUntil: 'networkidle',
-    });
-    await canvasReady(page);
-    await showSection(page, 'helm');
-    check(
-      'none: the Helm section has no thruster block',
-      !(await page.getByTestId('thruster-helm').isVisible()),
-      'thruster-helm',
-    );
-    await shot(page, 'live-desktop-none-helm');
     await context.close();
   }
 

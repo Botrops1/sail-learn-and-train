@@ -121,8 +121,9 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
     });
     await lineAction(page, 'sp', 'take');
     for (let i = 0; i < 10; i += 1) await lineAction(page, 'sp', 'ease');
-    await setSheet(page, 'peek');
-    for (let i = 0; i < 3; i += 1) await page.getByTestId('quick-lever-less').click();
+    await showSection(page, 'engine');
+    await page.getByTestId('engine-lever').focus();
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowDown');
     const fouled = await poll(
       page,
       async () => /propeller/.test((await alertText(page)) ?? ''),
@@ -141,9 +142,9 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
       'prop-fouled',
     );
     await showSection(page, 'engine');
-    const panel = page.getByTestId('engine-panel');
+    const panel = page.getByTestId('console-block-engine');
     check(
-      'fouled: the engine panel says a line is caught and Start is off',
+      'fouled: the engine block says a line is caught and Start is off',
       (await panel.getByTestId('engine-fouled').isVisible()) &&
         (await panel.getByTestId('engine-startstop').isDisabled()),
       'engine',
@@ -154,7 +155,10 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
     await showSection(page, 'engine');
     check(
       'fouled: Clear the propeller lets the engine start again',
-      !(await page.getByTestId('engine-panel').getByTestId('engine-startstop').isDisabled()),
+      !(await page
+        .getByTestId('console-block-engine')
+        .getByTestId('engine-startstop')
+        .isDisabled()),
       'start',
     );
     await context.close();

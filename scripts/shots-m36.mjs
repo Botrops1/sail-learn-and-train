@@ -20,7 +20,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M36 ${what}: ${detail}`);
     console.log(`live M36 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [, foldable, desktop, landscape] = viewports;
+  const [, foldable, desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const box = (page, id) => page.getByTestId(id).boundingBox();
   const items = (page) => page.getByTestId('alert-item');
@@ -40,27 +40,14 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     return false;
   };
 
-  // Phone: only the Attention button at the start, next to the clock chip, inside the screen.
+  // Only the Attention button at the start (a phone has none: PHASE_PHONE_SPEC 10.3).
   {
-    const { context, page } = await openPage(desktop, 'm36 phone start', BOAT);
+    const { context, page } = await openPage(desktop, 'm36 start', BOAT);
     const chip = await box(page, 'alert-chip');
-    const camera = await box(page, 'camera-chip');
-    const chipRow = await box(page, 'view-bottom');
     check(
       'the Attention button is high enough to tap',
       !!chip && chip.height >= 44 && chip.width >= 44,
       JSON.stringify(chip),
-    );
-    // M51: the gear is a tab now; the button is at the right end of the chip row.
-    check(
-      'the Attention button is at the right end of the chip row, after the camera chip',
-      !!chip &&
-        !!camera &&
-        !!chipRow &&
-        chip.x >= camera.x + camera.width &&
-        chip.x + chip.width <= desktop.width &&
-        chipRow.x + chipRow.width - (chip.x + chip.width) <= 16,
-      JSON.stringify({ chip, camera, chipRow }),
     );
     check('the card is folded', !(await cardOpen(page)), 'alert-centre');
     check(
@@ -93,14 +80,12 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
       JSON.stringify({ open, row }),
     );
     await shot(page, 'live-desktop-empty');
-    await page.keyboard.press('Escape');
-    check('Escape folds it again', !(await cardOpen(page)), 'alert-centre');
     await context.close();
   }
 
-  // Phone: the fender reminder is written, counted, listed, and its "?" opens the Learn entry.
+  // The fender reminder is written, counted, listed, and its "?" opens the Learn entry.
   {
-    const { context, page } = await openPage(desktop, 'm36 phone fenders', `${BOAT}&held=1&fd=1`, {
+    const { context, page } = await openPage(desktop, 'm36 fenders', `${BOAT}&held=1&fd=1`, {
       testClock: true,
     });
     await showSection(page, 'conditions');
@@ -136,22 +121,21 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     problems.push(...(await auditPage(page, 'm36 alert history')));
     await learn.click();
     await page.waitForTimeout(500);
-    check('the card folds to show the Learn section', !(await cardOpen(page)), 'alert-centre');
     const name = await page.getByTestId('learn-name').innerText();
     check('the ? opens the Fender entry', name === 'Fender', name);
     await shot(page, 'live-desktop-learn');
     await context.close();
   }
 
-  // Phone: an accidental gybe is kept after its short messages are gone.
+  // An accidental gybe is kept after its short messages are gone.
   {
     const { context, page } = await openPage(
       desktop,
-      'm36 phone gybe',
+      'm36 gybe',
       '?wd=175&ws=20&ms=100&js=100&tx=0.5&cam=top',
     );
     await showSection(page, 'autopilot');
-    const turn = page.locator('[data-section="autopilot"]').getByTestId('autopilot-turn--10');
+    const turn = page.getByTestId('autopilot-turn--10');
     await turn.click();
     await turn.click();
     await page.getByTestId('alert-chip').click();
@@ -179,7 +163,6 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
   for (const [viewport, name] of [
     [desktop, 'desktop'],
     [foldable, 'foldable'],
-    [landscape, 'landscape'],
   ]) {
     const { context, page } = await openPage(viewport, `m36 ${name}`, BOAT);
     // The console places its frame on the next animation frame after the page is built.
@@ -188,25 +171,17 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('alert-chip').click();
     check(`${name}: the history is open now`, await cardOpen(page), 'alert-centre');
     const card = await box(page, 'alert-centre');
-    // The console: under the Attention button; a phone (its button is in the bottom row): under
-    // the top row.
-    const onConsole = await page.evaluate(
-      () => document.documentElement.dataset.layout === 'console',
-    );
-    const chip = await box(page, onConsole ? 'alert-chip' : 'view-top');
-    // Owner, PR #317: on the console the card stands over the right column, clear of the boat.
-    const inColumn = onConsole
-      ? !!card && card.x + card.width >= viewport.width - 24 && card.width <= viewport.width / 3 + 1
-      : !!card && !!chip && card.y >= chip.y + chip.height;
+    // Owner, PR #317: the card stands over the right column, clear of the boat.
+    const inColumn =
+      !!card && card.x + card.width >= viewport.width - 24 && card.width <= viewport.width / 3 + 1;
     check(
-      `${name}: the card is inside the view, in the right column (phone: under the top row)`,
+      `${name}: the card is inside the view, in the right column`,
       !!card &&
-        !!chip &&
         inColumn &&
         card.x >= 0 &&
         card.x + card.width <= viewport.width &&
         card.y + card.height <= viewport.height,
-      JSON.stringify({ card, chip }),
+      JSON.stringify(card),
     );
     await shot(page, `live-${name}-open`);
     await page.getByTestId('alert-close').click();

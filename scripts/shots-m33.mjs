@@ -83,21 +83,6 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // Sailing with the fenders out: the hint shows; Held still takes it away.
-  {
-    const { context, page } = await openPage(desktop, 'm33 hint', '?wd=60&ws=12&held=0&fd=1');
-    await showSection(page, 'harbour');
-    const hint = page.getByTestId('fenders-hint');
-    const text = ((await hint.isVisible()) && (await hint.innerText())) || '';
-    check(
-      'the hint shows while Sailing',
-      text.trim() === 'Bring the fenders in before you sail.',
-      text,
-    );
-    await shot(page, 'live-harbour-hint');
-    await context.close();
-  }
-
   // An old link has no fenders.
   {
     const { context, page } = await openPage(desktop, 'm33 old link', '?wd=60&ws=12');

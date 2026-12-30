@@ -4,7 +4,7 @@
 // dinghy's data and its steering do is unit-tested (tests/dinghyBoat.test.ts); here only what
 // needs the real page: the welcome card, the chooser, the hidden sections and keys, and the 3D.
 import path from 'node:path';
-import { openSettings, sectionIds, setSheet, showSection, waitForLink } from './ui.mjs';
+import { openSettings, sectionIds, showSection, waitForLink } from './ui.mjs';
 
 const D = '?boat=dinghy&wd=60&ws=8&ms=40&held=1&sea=flat';
 
@@ -119,33 +119,24 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
           (node) => node.getAttribute('data-activity') ?? node.getAttribute('data-controls'),
         ),
       );
-    await showSection(page, 'ropes');
+    await page.keyboard.press('Escape');
     const rows = await page
-      .locator('.rope-item')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-select')));
-    const names = await page
-      .locator('.rope-item .rope-item-name')
-      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim()));
-    await showSection(page, 'autopilot');
-    const steeringSection = page.getByTestId('section-autopilot');
-    const steering = await steeringSection.locator('#control-ctl_rudder').count();
-    const autopilot = await steeringSection.getByTestId('autopilot').count();
-    const label = await steeringSection.locator('label[for="control-ctl_rudder"]').innerText();
+      .locator('.console-line[data-testid^="line-row-"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.innerText.split('\n')[0].trim()));
+    const label = await page.getByTestId('wheel-drag').getAttribute('aria-label');
+    const autopilot = await page.locator('[data-testid^="autopilot-turn"]').count();
     const ids = await sectionIds(page);
     // The Location section (place) stays for the area (owner, 2026-12-08).
     const bad = ['engine', 'anchor', 'harbour', 'helm'].filter((id) => ids.includes(id));
     check(
       'sections: Learn, Easy and Exercise, two lines, the steering without autopilot buttons',
       modes.join() === 'learn,sail,exercise,easy' &&
-        rows.join() === 'rope_mainsheet,rope_vang' &&
-        names[1] === 'Kicker' &&
-        steering === 1 &&
+        rows.join() === 'Mainsheet,Kicker' &&
         autopilot === 0 &&
-        label.trim() === 'Tiller' &&
+        label === 'Tiller' &&
         bad.length === 0,
-      JSON.stringify({ modes, rows, names, steering, autopilot, label, bad, ids }),
+      JSON.stringify({ modes, rows, autopilot, label, bad, ids }),
     );
-    await setSheet(page, 'half');
     await shot(page, 'm113-live-sections');
     await context.close();
   }

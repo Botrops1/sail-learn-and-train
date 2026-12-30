@@ -17,13 +17,15 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M95 ${what}: ${detail}`);
     console.log(`live M95 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const text = async (page, id) => ((await page.getByTestId(id).textContent()) ?? '').trim();
 
   // 1. At anchor: the row is there; ×240 runs an hour in 15 s of app time.
   {
-    const { context, page } = await openPage(phone, 'm95 anchored', ANCHORED, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm95 anchored', ANCHORED, {
+      testClock: true,
+    });
     await showInstruments(page);
     await page.getByTestId('time-open').click();
     const row = page.getByTestId('time-lapse');
@@ -53,13 +55,13 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
       /21:0[01]/.test(chip),
       chip,
     );
-    await shot(page, 'live-phone-m95-night');
+    await shot(page, 'live-desktop-m95-night');
     await context.close();
   }
 
   // 2. Sailing in open water: the hint, no ×60 or ×240.
   {
-    const { context, page } = await openPage(phone, 'm95 open water', '?clk=202606012000', {
+    const { context, page } = await openPage(desktop, 'm95 open water', '?clk=202606012000', {
       testClock: true,
     });
     await showInstruments(page);
@@ -84,7 +86,7 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Raising the anchor: the speed drops to ×1 when it leaves the bottom.
   {
-    const { context, page } = await openPage(phone, 'm95 raise', ANCHORED, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm95 raise', ANCHORED, { testClock: true });
     await showInstruments(page);
     await page.getByTestId('time-open').click();
     await page.getByTestId('time-scale-240').click();

@@ -4,7 +4,6 @@
 // The live checks run on the test clock (shots.mjs passes `onTestClock`): waitForTimeout moves the app's time on.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
 /** The link of the owner's report (issue #86): big numbers, ×16, the autopilot on. */
@@ -398,7 +397,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // The engine badge opens its Learn entry; the strip's own tap still opens Conditions.
+  // The engine badge opens its Learn entry.
   {
     const { context, page } = await openPage(phone, 'm37 engine', `${BOAT}&eng=1&lv=40`);
     await page.waitForTimeout(1000);
@@ -410,16 +409,6 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
       (await page.getByTestId('section-learn').getAttribute('data-open')) === 'true' &&
         (await page.getByTestId('learn-name').innerText()) !== '',
       await page.getByTestId('learn-name').innerText(),
-    );
-    await showSection(page, 'ropes');
-    // M170: the numbers are under the phone's short line.
-    await page.getByTestId('strip-short').click();
-    await page.getByTestId('strip-main').click();
-    await page.waitForTimeout(500);
-    check(
-      'a tap on the numbers opens Conditions',
-      (await page.getByTestId('section-conditions').getAttribute('data-open')) === 'true',
-      'conditions',
     );
     await context.close();
   }

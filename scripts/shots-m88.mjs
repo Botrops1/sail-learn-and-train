@@ -2,7 +2,7 @@
 // Labels start with "m88-". No scenes. The pages run on the test clock (`onTestClock`), as the M87
 // wind and Pause checks do: the probe's targets and events are read after `waitForTimeout`.
 import path from 'node:path';
-import { closeSettings, openSettings, setSheet, showSection, soundOn, soundProbe } from './ui.mjs';
+import { closeSettings, openSettings, showSection, soundOn, soundProbe } from './ui.mjs';
 
 export async function liveM88Checks({ openPage, viewports, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
@@ -49,7 +49,7 @@ export async function liveM88Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(desktop, 'm88-engine-start', '?v=1&ws=0');
     await soundOn(page);
     await showSection(page, 'engine');
-    await page.locator('[data-section="engine"]').getByTestId('engine-startstop').click();
+    await page.getByTestId('console-block-engine').getByTestId('engine-startstop').click();
     const heard = await poll(
       page,
       async () => (await soundProbe(page)).events.includes('engineStart'),
@@ -83,11 +83,9 @@ export async function liveM88Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(
       desktop,
       'm88-contact',
-      '?v=1&pl=marina&m=harbour&ws=0&cam=top&tx=16',
+      '?v=1&pl=marina&m=harbour&ws=0&cam=top&tx=16&eng=1&lv=60',
     );
     await soundOn(page);
-    await setSheet(page, 'peek');
-    for (let i = 0; i < 6; i += 1) await page.getByTestId('quick-lever-more').click();
     const heard = await poll(
       page,
       async () => (await soundProbe(page)).events.some((name) => name.startsWith('contact:')),

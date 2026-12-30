@@ -22,12 +22,6 @@ export const M46_SCENES = [
     sheet: 'peek',
   },
   { name: 'anchored-side', query: ANCHORED.replace('cam=top', 'cam=side-port'), sheet: 'peek' },
-  {
-    name: 'bow-station',
-    query: `${ANCHORED}&mode=realistic&st=bow`,
-    section: 'ropes',
-    sheet: 'full',
-  },
   { name: 'anchor-section', query: ANCHORED, section: 'anchor', sheet: 'full' },
   { name: 'anchor-section-ru', query: `${ANCHORED}&lang=ru`, section: 'anchor', sheet: 'full' },
   { name: 'anchor-dragging', query: DRAGGING, sheet: 'peek', waitMs: 6000 },
@@ -82,49 +76,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. The Bow station: the windlass buttons are there, the station bar has five stations.
-  {
-    const { context, page } = await openPage(
-      desktop,
-      'm46 bow station',
-      `${ANCHORED}&mode=realistic&st=bow`,
-      { testClock: true },
-    );
-    await showSection(page, 'ropes');
-    check(
-      'bow station: the windlass buttons are shown',
-      (await page.getByTestId('windlass-down-bow').isVisible()) &&
-        (await page.getByTestId('windlass-up-bow').isVisible()),
-      'buttons',
-    );
-    const stations = await page.locator('.station-button').allInnerTexts();
-    check(
-      'bow station: the station bar',
-      stations.join('|') === 'Port|Starboard|Mast|Bow',
-      stations.join('|'),
-    );
-    const handle = await page.getByTestId('handle-bar').isVisible();
-    check('bow station: no slot for the winch handle', !handle, `handle bar shown: ${handle}`);
-    await shot(page, 'm46-bow-station');
-    await context.close();
-  }
-
-  // 4. The helm has the windlass remote: Chain out works from there.
-  {
-    const { context, page } = await openPage(
-      desktop,
-      'm46 helm remote',
-      `${LET_GO}&mode=realistic&st=helm`,
-      { testClock: true },
-    );
-    await showSection(page, 'helm');
-    await holdWindlass(page, 'down', 2000, '-helm');
-    const counter = await text(page, 'chain-counter-helm');
-    check('helm remote: the chain goes out', /^[3-5] m$/.test(counter), counter);
-    await context.close();
-  }
-
-  // 5. Dragging: a short chain on the sea grass in gusts drags and the alarm sounds.
+  // 3. Dragging: a short chain on the sea grass in gusts drags and the alarm sounds.
   {
     const { context, page } = await openPage(desktop, 'm46 dragging', DRAGGING, {
       testClock: true,
