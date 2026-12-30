@@ -529,9 +529,9 @@ describe('the texts, the switch and the link', () => {
     const en = UI_STRINGS.en as Readonly<Record<string, string>>;
     const variants: Partial<Record<AdviceId, string[]>> = {
       toGate: ['', '.coast'],
-      motorOut: ['.ahead', '.coast'],
+      motorOut: ['.ahead', '.coast', '.help'],
       turnRound: ['.both', '.bow', '.stern', '.lever.ahead', '.lever.astern'],
-      berthWind: ['', '.side', '.ahead', '.astern'],
+      berthWind: ['', '.side', '.ahead', '.astern', '.also.side', '.also.ahead', '.also.astern'],
       approach: ['.ahead', '.coast', '.astern'],
       stop: ['.astern', '.ahead', '.wait', '.bow'],
       parked: ['.anchor', '.buoy', '.berth'],

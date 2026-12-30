@@ -647,6 +647,7 @@
 | captain.turnOnSpot.why | There is no room for a wide turn. | Для широкого разворота нет места. |
 | captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Рукоятку в среднее положение, пусть яхта идёт по инерции. Держите курс {hdg}°. |
+| captain.motorOut.help |  Press a thruster whenever it glows. |  Нажимайте подруливающее, когда оно светится. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Идите вдоль пунктира между пирсами. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Поверните штурвал {side} и держите. Потравите оба шкота. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Яхта остановилась носом к ветру. Пока её сносит назад, руль отворачивает её от ветра. |
@@ -707,9 +708,12 @@
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Без хода яхта не слушается руля. На малом ходу грот легко раскрутить. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или встаньте на якорь в бухте. |
-| captain.berthWind.side |  Until then hold her against the wind: both thrusters {side}, in short pushes. |  А пока держите яхту против ветра: оба подруливающих {side}, короткими толчками. |
-| captain.berthWind.ahead |  Until then hold her against the wind: a little ahead, again and again. |  А пока держите яхту против ветра: снова и снова немного вперёд. |
-| captain.berthWind.astern |  Until then hold her against the wind: a little astern, again and again. |  А пока держите яхту против ветра: снова и снова немного назад. |
+| captain.berthWind.side |  Until then hold her here: the thrusters {side}, each while it glows. |  А пока держите яхту на месте: подруливающие {side}, каждое, пока оно светится. |
+| captain.berthWind.ahead |  Until then hold her here: a little ahead whenever the wind pushes her back. |  А пока держите яхту на месте: немного вперёд, когда ветер толкает её назад. |
+| captain.berthWind.astern |  Until then hold her here: a little astern whenever the wind pushes her forward. |  А пока держите яхту на месте: немного назад, когда ветер толкает её вперёд. |
+| captain.berthWind.also.side |  And the thrusters {side}, each while it glows. |  И подруливающие {side}, каждое, пока оно светится. |
+| captain.berthWind.also.ahead |  And a little ahead whenever the wind pushes her back. |  И немного вперёд, когда ветер толкает её назад. |
+| captain.berthWind.also.astern |  And a little astern whenever the wind pushes her forward. |  И немного назад, когда ветер толкает её вперёд. |
 | captain.offer | Sail to · {goal} | Идти к цели · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Верните время на ×1 вверху экрана. |

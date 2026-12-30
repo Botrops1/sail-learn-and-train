@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   barGroups,
   barRowOf,
-  barRowStation,
   barRowsFor,
   barShown,
   isBarRowId,
@@ -147,18 +146,6 @@ describe('M82 the Realistic rows (PHASE10_PHONE_SPEC 9.2, 9.6)', () => {
     expect(barRowsFor(def('set-sails'), 1, 'easy')).toEqual(['control:ctl_main_furl']);
     // Another exercise keeps the placeholder.
     expect(barRowsFor(def('points-of-sail'), 1, 'realistic')).toEqual(['autopilot:turn', 'ropes']);
-  });
-
-  it('the autopilot and engine rows stand under Helm, the ropes at their own station', () => {
-    expect(barRowStation('autopilot:mode')).toBe('helm');
-    expect(barRowStation('autopilot:turn')).toBe('helm');
-    expect(barRowStation('autopilot:tack')).toBe('helm');
-    expect(barRowStation('engine')).toBe('helm');
-    expect(barRowStation('clutch:starboard:a2')).toBe('starboard');
-    expect(barRowStation('winch:port:winch_primary_port:r1')).toBe('port');
-    expect(barRowStation('thrusters')).toBeNull();
-    expect(barRowStation('windlass')).toBeNull();
-    expect(barRowStation('line:' + 'x')).toBeNull();
   });
 
   it('barRowOf maps the Realistic gestures', () => {

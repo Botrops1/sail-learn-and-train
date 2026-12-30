@@ -647,6 +647,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.turnOnSpot.why | There is no room for a wide turn. | Für einen weiten Bogen ist kein Platz. |
 | captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Hebel in die Mitte, lassen Sie sie gleiten. Steuern Sie {hdg}°. |
+| captain.motorOut.help |  Press a thruster whenever it glows. |  Drücken Sie ein Strahlruder, sobald es leuchtet. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Folgen Sie der gepunkteten Linie zwischen den Stegen. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drehen Sie das Steuerrad nach {side} und halten Sie es dort. Fieren Sie beide Schoten. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Sie steht mit dem Bug im Wind. Während sie rückwärts treibt, dreht das Ruder sie vom Wind weg. |
@@ -707,9 +708,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Im Stillstand gehorcht sie dem Steuerrad nicht. Mit etwas Fahrt kommt das Großsegel leicht heraus. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder ankern Sie lieber in einer Bucht. |
-| captain.berthWind.side |  Until then hold her against the wind: both thrusters {side}, in short pushes. |  Halten Sie sie bis dahin gegen den Wind: beide Strahlruder nach {side}, in kurzen Stößen. |
-| captain.berthWind.ahead |  Until then hold her against the wind: a little ahead, again and again. |  Halten Sie sie bis dahin gegen den Wind: immer wieder ein wenig voraus. |
-| captain.berthWind.astern |  Until then hold her against the wind: a little astern, again and again. |  Halten Sie sie bis dahin gegen den Wind: immer wieder ein wenig zurück. |
+| captain.berthWind.side |  Until then hold her here: the thrusters {side}, each while it glows. |  Halten Sie sie bis dahin hier: Strahlruder nach {side}, jedes, solange es leuchtet. |
+| captain.berthWind.ahead |  Until then hold her here: a little ahead whenever the wind pushes her back. |  Halten Sie sie bis dahin hier: ein wenig voraus, sobald der Wind sie zurückdrückt. |
+| captain.berthWind.astern |  Until then hold her here: a little astern whenever the wind pushes her forward. |  Halten Sie sie bis dahin hier: ein wenig zurück, sobald der Wind sie nach vorn drückt. |
+| captain.berthWind.also.side |  And the thrusters {side}, each while it glows. |  Dazu die Strahlruder nach {side}, jedes, solange es leuchtet. |
+| captain.berthWind.also.ahead |  And a little ahead whenever the wind pushes her back. |  Dazu ein wenig voraus, sobald der Wind sie zurückdrückt. |
+| captain.berthWind.also.astern |  And a little astern whenever the wind pushes her forward. |  Dazu ein wenig zurück, sobald der Wind sie nach vorn drückt. |
 | captain.offer | Sail to · {goal} | Segeln nach · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mehr Wind drückt sie schneller zur Seite, als kurze Stöße sie zurückbringen. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Stellen Sie die Zeit oben am Bildschirm wieder auf ×1. |

@@ -505,10 +505,17 @@ function holdHere(s: AppState, g: GoalState, b: Berth): Push {
   // The words name the greater part, and change only when it is clearly the other one.
   const keep = before === null || before.params.hold === 'side' ? 1.25 : 0.8;
   const bySide: boolean = Math.abs(cross) * keep > Math.abs(along);
-  const params: Push['params'] = bySide
-    ? { hold: 'side', side: cross > 0 ? 'starboard' : 'port' }
-    : { hold: along > 0 ? 'ahead' : 'astern' };
-  return { act, params };
+  // In a slanting wind they name the lesser part as well.
+  const share =
+    Math.min(Math.abs(cross), Math.abs(along)) / Math.max(Math.abs(cross), Math.abs(along));
+  const both: boolean = share > (before?.params.also ? 0.8 : 1) * C.holdBothShare;
+  const side = cross > 0 ? 'starboard' : 'port';
+  const way = along > 0 ? 'ahead' : 'astern';
+  const [hold, other] = bySide ? ['side', way] : [way, 'side'];
+  return {
+    act,
+    params: { hold, ...(bySide || both ? { side } : {}), ...(both ? { also: other } : {}) },
+  };
 }
 
 /**
@@ -529,7 +536,7 @@ export function turnInLane(s: AppState, g: GoalState, e: number, a: Point, b: Po
   const upM = Math.min(C.laneUpMaxM, cross * C.laneUpMPerKn);
   const { ahead, aside, asideM } = laneDrift(s, a, b, upM);
   // Along the lane the thrusters bring her to its windward side.
-  if (!turning && Math.abs(Math.sin((s.boat.headingDeg - bearing(a, b)) * DEG)) < 0.4) {
+  if (!turning && Math.abs(Math.sin((s.boat.headingDeg - bearing(a, b)) * DEG)) < C.laneAlongSin) {
     if (Math.abs(asideM) > (last === 'toMiddle' ? C.laneThereM : C.laneMoveM)) {
       const way = signOf(asideM);
       const params = { bow: way > 0 ? 'starboard' : 'port' };
@@ -540,7 +547,7 @@ export function turnInLane(s: AppState, g: GoalState, e: number, a: Point, b: Po
   const onLever = before?.params.lever !== undefined && before.params.lever !== 0;
   const lever = Math.abs(ahead) > (onLever ? C.holdOnMps : C.laneLeverMps) ? signOf(ahead) : 0;
   const alone =
-    Math.abs(aside) > (before?.params.how !== 'both' && turning ? 0.03 : C.laneAloneMps);
+    Math.abs(aside) > (before?.params.how !== 'both' && turning ? C.holdOnMps : C.laneAloneMps);
   const bow = !alone || way === signOf(aside);
   const stern = !alone || !bow;
   return {
@@ -566,7 +573,8 @@ export function laneThrust(s: AppState, g: GoalState, e: number, a: Point, b: Po
   if (s.boat.speedMps >= C.laneThrustMps) return {};
   const cross = Math.abs(crossKnOf(s.wind, bearing(a, b)));
   const { aside } = laneDrift(s, a, b, Math.min(C.laneUpMaxM, cross * C.laneUpMPerKn));
-  const turn = Math.max(-0.25, Math.min(0.25, e * 0.02 - s.boat.yawRateDegS * DEG * C.holdArmM));
+  const wanted = e * C.laneTurnGain - s.boat.yawRateDegS * DEG * C.holdArmM;
+  const turn = Math.max(-C.laneTurnMaxMps, Math.min(C.laneTurnMaxMps, wanted));
   const act: AdviceAct = {};
   const ends = { bow: aside + turn, stern: aside - turn };
   for (const end of ['bow', 'stern'] as const) {
@@ -584,7 +592,7 @@ export function laneSteer(s: AppState, a: Point, b: Point): number {
   const up = signOf(cross) * Math.min(C.laneUpMaxM, Math.abs(cross) * C.laneUpMPerKn);
   const [e, n] = toMiddle(at(s), a, b);
   const off = e * Math.cos(lane * DEG) - n * Math.sin(lane * DEG) + up;
-  const v = Math.max(0.8, s.boat.speedMps);
+  const v = Math.max(C.laneSteerMps, s.boat.speedMps);
   const crab = Math.asin(Math.max(-0.9, Math.min(0.9, (C.driftMpsPerKn * cross) / v))) / DEG;
   const turn = Math.atan2(off, C.laneAheadM) / DEG + crab;
   return wrap360(lane + Math.max(-C.laneCrabMaxDeg, Math.min(C.laneCrabMaxDeg, turn)));

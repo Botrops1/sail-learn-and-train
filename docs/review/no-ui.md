@@ -647,6 +647,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.turnOnSpot.why | There is no room for a wide turn. | Det er ikke plass til en vid sving. |
 | captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Spaken i midten, og la båten gli. Styr {hdg}°. |
+| captain.motorOut.help |  Press a thruster whenever it glows. |  Trykk på en thruster når den lyser. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Følg den prikkede linjen mellom bryggene. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drei rattet mot {side} og hold det der. Fir ut begge skjøtene. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Båten har stoppet med baugen i vinden. Mens den driver bakover, dreier roret den bort fra vinden. |
@@ -707,9 +708,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Når båten ligger stille, svarer den ikke på rattet. Med litt fart kommer storseilet lett ut. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | For mye vind for plassen vår. Sett den til {kn} knop eller mindre, eller ankre i en bukt i stedet. |
-| captain.berthWind.side |  Until then hold her against the wind: both thrusters {side}, in short pushes. |  Hold båten mot vinden så lenge: begge thrusterne mot {side}, i korte støt. |
-| captain.berthWind.ahead |  Until then hold her against the wind: a little ahead, again and again. |  Hold båten mot vinden så lenge: litt forover, igjen og igjen. |
-| captain.berthWind.astern |  Until then hold her against the wind: a little astern, again and again. |  Hold båten mot vinden så lenge: litt akterover, igjen og igjen. |
+| captain.berthWind.side |  Until then hold her here: the thrusters {side}, each while it glows. |  Hold båten her så lenge: thrusterne mot {side}, hver av dem mens den lyser. |
+| captain.berthWind.ahead |  Until then hold her here: a little ahead whenever the wind pushes her back. |  Hold båten her så lenge: litt forover når vinden skyver den bakover. |
+| captain.berthWind.astern |  Until then hold her here: a little astern whenever the wind pushes her forward. |  Hold båten her så lenge: litt akterover når vinden skyver den forover. |
+| captain.berthWind.also.side |  And the thrusters {side}, each while it glows. |  Og thrusterne mot {side}, hver av dem mens den lyser. |
+| captain.berthWind.also.ahead |  And a little ahead whenever the wind pushes her back. |  Og litt forover når vinden skyver den bakover. |
+| captain.berthWind.also.astern |  And a little astern whenever the wind pushes her forward. |  Og litt akterover når vinden skyver den forover. |
 | captain.offer | Sail to · {goal} | Seil til · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mer vind skyver båten til siden raskere enn korte støt får den tilbake. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Sett tiden tilbake til ×1, øverst på skjermen. |

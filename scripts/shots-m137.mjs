@@ -48,6 +48,19 @@ export async function liveM137Checks({ openPage, viewports, problems }) {
       (await page.locator('#first-paint').count()) === 0,
       'no #first-paint',
     );
+    // Its line for a slow connection, 20 s on, with the app's script held back.
+    const slow = await context.newPage();
+    await slow.route(/\/assets\/.*\.js/, (route) => route.abort());
+    await slow.goto(page.url());
+    const slowLine = slow.locator('#first-paint p');
+    const early = await slowLine.isVisible();
+    await slow.evaluate(() => {
+      for (const motion of document.getAnimations())
+        if (motion.animationName === 'first-paint-slow') motion.finish();
+    });
+    const late = await slowLine.isVisible();
+    check('loading that takes long says so, not at once', !early && late, `${early} ${late}`);
+    await slow.close();
     await clickAt(page, 'menu-exercises');
     await page.waitForTimeout(400);
     const listed = await inSight(page, FIRST_EXERCISE);

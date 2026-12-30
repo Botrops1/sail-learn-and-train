@@ -306,6 +306,8 @@ function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
       ...turnParams(g, 'motorOut', e, steer),
       pct: lever,
       how: coast ? 'coast' : 'ahead',
+      // Between the yachts the thrusters hold her until she is fast enough.
+      ...(lane && speedMps < boat.captain.berth.laneThrustMps ? { help: 1 } : {}),
     },
   };
 }

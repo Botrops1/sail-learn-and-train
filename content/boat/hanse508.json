@@ -2245,7 +2245,7 @@
       "aimM": 6, "aimDeg": 15, "aimGain": 2, "missM": 1.5, "missDeg": 15, "bowOffDeg": 4, "crossKn": 2, "acrossDeg": 75, "acrossOffM": 4, "rowM": 23, "rowAsideM": 14, "outMps": 0.5, "leverOkPct": 8, "gentleMps": 0.35, "normalTimeM": 90, "asideM": [0.8, 0.4],
       "besideOkM": 1.5, "swayOkMps": 0.2, "sidewaysMPerS": 0.5, "maxSidewaysS": 9, "sidewaysDeg": 10, "driftMpsPerKn": 0.021, "upwindS": 8, "turnS": 30, "farAsideM": 9, "holdBowM": 12, "holdBowKn": 6, "leeMaxM": 1.6, "backAsideMps": 0.15, "backS": 18, "linesS": 10, "takeMps": 0.25,
       "holdMps": 0.05, "holdMaxMps": 0.2, "holdOffMps": 0.08, "holdOnMps": 0.03, "holdLeverPct": 20, "holdArmM": 5,
-      "laneUpMaxM": 2, "laneUpMPerKn": 0.15, "laneMoveM": 1.5, "laneThereM": 0.7, "laneThrustMps": 1, "laneLeverMps": 0.15, "laneAloneMps": 0.12, "laneAheadM": 30, "laneCrabMaxDeg": 25, "laneTurnM": 3, "laneAgainstKn": 10, "laneOutMps": [0.5, 0.7]
+      "laneUpMaxM": 2, "laneUpMPerKn": 0.15, "laneMoveM": 1.5, "laneThereM": 0.7, "laneThrustMps": 1, "laneLeverMps": 0.15, "laneAloneMps": 0.12, "laneAheadM": 30, "laneCrabMaxDeg": 25, "laneTurnM": 3, "laneAgainstKn": 10, "laneOutMps": [0.5, 0.7], "laneAlongSin": 0.4, "laneTurnGain": 0.02, "laneTurnMaxMps": 0.25, "laneSteerMps": 0.8, "holdBothShare": 0.3
     }
   }
 }

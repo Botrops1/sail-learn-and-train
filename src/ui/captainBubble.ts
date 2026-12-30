@@ -84,7 +84,9 @@ export function adviceText(
   if (id === 'stop' && params.bow !== 0) text += t('captain.stop.bow');
   if (id === 'berthWind' && params.hold !== undefined) {
     text += t(`captain.berthWind.${params.hold}` as StringKey, words);
+    if (params.also) text += t(`captain.berthWind.also.${params.also}` as StringKey, words);
   }
+  if (id === 'motorOut' && params.help) text += t('captain.motorOut.help');
   if (id === 'turnRound' && params.lever) {
     text += t(`captain.turnRound.lever.${params.lever}` as StringKey);
   }

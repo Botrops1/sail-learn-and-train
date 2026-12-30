@@ -124,6 +124,24 @@ export async function liveM158Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
+  {
+    const { context, page } = await openPage(size(DESKTOP), 'm158 gennaker', `${SAIL}&gn=4&gx=s`, {
+      testClock: true,
+    });
+    await openLineMap(page);
+    const parked = await page.evaluate(() =>
+      [...document.querySelectorAll('.rope-map-lines g.parked')].map((node) => node.dataset.key),
+    );
+    await page.locator('.rope-map-plate[data-deed="gennakerUp"]').click();
+    const told = await tid(page, 'rope-map-text').textContent();
+    check(
+      '6: with the gennaker up its halyard is in use, only the main halyard is not',
+      parked.length === 1 && /gennaker/i.test(told),
+      `${parked} | ${told}`,
+    );
+    await context.close();
+  }
+
   const { context, page } = await openPage(size(DESKTOP), 'm158 dinghy', '?boat=dinghy&cam=map', {
     testClock: true,
   });

@@ -69,24 +69,6 @@ export function parseRealisticRow(id: string): RealisticRow | null {
   return null;
 }
 
-/** M82: the rows the helm works (in the Realistic bar's stations they stand under Helm). */
-const HELM_ROWS: readonly string[] = [
-  'autopilot:turn',
-  'autopilot:mode',
-  'autopilot:tack',
-  'engine',
-];
-
-/**
- * M82: the station a row of a stations step belongs to: a clutch or winch row's own station, the
- * autopilot and engine rows' `helm`; null for any other row (always shown).
- */
-export function barRowStation(id: BarRowId): StationId | null {
-  const parsed = parseRealisticRow(id);
-  if (parsed) return parsed.station;
-  return HELM_ROWS.includes(id) ? 'helm' : null;
-}
-
 /**
  * True for every row form of the data with a known control id, line code, station, clutch key and
  * winch id.
