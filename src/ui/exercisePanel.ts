@@ -584,7 +584,8 @@ export function createExercisePanel(
       choices.append(button);
     }
     ropes.append(choices, el('p', { class: 'hint' }, [t('exercise.ropes.hint')]));
-    card.append(ropes);
+    // A phone has simple lines only (M174).
+    if (layout() !== 'stacked') card.append(ropes);
     // Level (M74): only for an exercise with levels; a tap loads the start link again.
     if (def.levels) {
       const level = el('div', { class: 'exercise-ropes', 'data-testid': 'exercise-level' }, [

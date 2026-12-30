@@ -265,5 +265,7 @@ export function barGroups(rows: readonly BarRowId[]): BarRowId[][] {
 export function needsMoreRoom(state: AppState, onPhone: boolean): boolean {
   const run = state.exercise;
   if (!onPhone || run === null || run.demo !== null) return false;
-  return barShown(state) && exerciseDef(run.id)?.phone === 'watch';
+  // M174: Realistic lines are worked on the larger screens (a phone folded in the middle of a run).
+  const watched = exerciseDef(run.id)?.phone === 'watch';
+  return barShown(state) && (watched || state.settings.ropesMode === 'realistic');
 }

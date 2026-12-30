@@ -247,7 +247,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.lead.aria | Line “{label}”: {name} (no clutch; it is held on the winch) | Leine „{label}“: {name} (ohne Klemme; sie wird auf der Winsch gehalten) |
 | ropes.strip.label | Selected line | Gewählte Leine |
 | ropes.strip.emptyList | Tap a line in the 3D view or in the list below to work it. | Tippen Sie eine Leine in der 3D-Ansicht oder in der Liste unten an, um sie zu bedienen. |
-| ropes.learnRealistic | Realistic lines: you work this line at its station. Choose Realistic mode to work it. | Realistische Leinen: diese Leine bedienen Sie an ihrer Station. Wählen Sie den Modus Realistisch, um sie zu bedienen. |
 | ropes.shared.twoEnds | One line, two ends. | Eine Leine, zwei Enden. |
 | ropes.shared.workAgainst | These work against each other. | Diese arbeiten gegeneinander. |
 | ropes.sharedDetail.ctl_mainsheet | The “Main sheet” clutch (starboard) and the “MAIN SHEET” clutch (port) hold the two ends of the same line, so it can be worked from either side. | Die Klemme „Main sheet“ (Steuerbord) und die Klemme „MAIN SHEET“ (Backbord) halten die zwei Enden derselben Leine, sie lässt sich also von beiden Seiten bedienen. |
@@ -277,36 +276,19 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.station.port | Port | Backbord |
 | real.station.starboard | Starboard | Steuerbord |
 | real.station.helm | Helm | Ruder |
-| real.paused | Paused: you can open clutches, wrap turns and switch places. Winching, easing and running lines wait for Resume, then all happen together. | Pause: Sie können Klemmen öffnen, Törns auflegen und den Platz wechseln. Dichtholen mit der Winsch, Fieren und laufende Leinen warten auf „Weiter“, dann geschieht alles gleichzeitig. |
-| real.drawing.port | Port station seen from above, forward is up: clutch bank B, the JIB ROLL clutch and the port winch | Station Backbord von oben gesehen, vorn ist oben: Klemmenbank B, die Klemme „JIB ROLL“ und die Backbordwinsch |
-| real.drawing.starboard | Starboard station seen from above, forward is up: clutch bank A and the starboard winch | Station Steuerbord von oben gesehen, vorn ist oben: Klemmenbank A und die Steuerbordwinsch |
-| real.sideDeck | Side deck, further forward | Seitendeck, weiter vorn |
 | real.winch.port | Port winch | Backbordwinsch |
 | real.winch.starboard | Starboard winch | Steuerbordwinsch |
 | real.winch.empty | no line on the winch | keine Leine auf der Winsch |
-| real.hand | in your hand | in Ihrer Hand |
-| real.turns.none | 0 turns | 0 Törns |
-| real.turns.cw | {n} ↻ clockwise | {n} ↻ im Uhrzeigersinn |
-| real.turns.ccw | {n} ↺ wrong way | {n} ↺ falsch herum |
-| real.button.label | hold to winch | halten zum Dichtholen |
-| real.button.cutOut | cut out | abgeschaltet |
-| real.button.aria | Electric winch button: hold it to winch the line in | Taste der elektrischen Winsch: Halten Sie sie, um die Leine dichter zu holen |
 | real.clutch.open | open | offen |
 | real.clutch.closed | closed | geschlossen |
-| real.clutch.openShort | OPEN | OFFEN |
-| real.clutch.closedShort | closed | geschlossen |
-| real.clutch.static | stays shut | bleibt zu |
 | real.tailShort.port | port end | Tampen Backbord |
 | real.tailShort.starboard | starboard end | Tampen Steuerbord |
 | real.tailShort.furl | rolls main in | rollt Groß ein |
 | real.tag.furl | rolls in | rollt ein |
 | real.tag.unfurl | rolls out | rollt aus |
 | real.tailShort.unfurl | rolls main out | rollt Groß aus |
-| real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Tippen Sie eine Klemme an (eine Sicherung, die eine Leine hält), um an ihrer Leine zu arbeiten. Ziehen Sie ihren Hebel nach oben, um sie zu öffnen, nach unten, um sie zu schließen. |
 | help.close | Close | Schließen |
 | real.help.label | Help: what this line does and how to work it | Hilfe: was die Leine macht und wie man sie bedient |
-| real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Die Klemme dieser Leine ist nicht hier: Sie ist an der Station {station}. |
-| real.strip.go | Go to {station} | Zu {station} gehen |
 | real.card.empty | Empty | Leer |
 | real.card.putOn | Put on | Auflegen |
 | real.card.takeOff | Take off | Abnehmen |
@@ -408,21 +390,11 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.notice.staticRope | “{label}” is not worked while sailing: its clutch stays shut. | „{label}“ wird unter Segeln nicht bedient: Ihre Klemme bleibt zu. |
 | real.notice.notHere | You are not there: “{label}” is at the {station} station. | Sie sind nicht dort: „{label}“ liegt an der Station {station}. |
 | real.notice.onWinch | This line is on the winch: use the winch button. | Diese Leine ist auf der Winsch: Nutzen Sie die Winschtaste. |
-| real.action.open | Open clutch | Klemme öffnen |
-| real.action.close | Close clutch | Klemme schließen |
-| real.action.onWinch | Put on winch | Auf die Winsch legen |
-| real.action.offWinch | Take off winch | Von der Winsch nehmen |
 | real.action.addTurn | Add turn ↻ | Törn auflegen ↻ |
 | real.action.removeTurn | Remove turn ↺ | Törn abnehmen ↺ |
-| real.action.intoJaw | Into self-tailer | In den Selbstholer |
-| real.action.outOfJaw | Out of self-tailer | Aus dem Selbstholer |
-| real.action.ease | Ease (hold) | Fieren (halten) |
 | real.action.easeAria | Ease the line out by hand (hold to keep easing) | Die Leine von Hand fieren (halten, um weiter zu fieren) |
-| real.action.winch | Winch in (hold) | Dichtholen (halten) |
-| real.action.pull | Pull in by hand (hold) | Von Hand dichtholen (halten) |
 | real.alert.running | Line running at {station}: “{label}” | Leine läuft an Station {station}: „{label}“ |
 | real.alert.cutOut | Winch cut out at {station} | Winsch an Station {station} abgeschaltet |
-| real.helm.hint | The helm: the wheel turns the rudder, the lever works the engine. | Das Ruder: Das Steuerrad dreht das Ruderblatt, der Hebel bedient den Motor. |
 | real.how.title | How to work a line | So bedienen Sie eine Leine |
 | real.how.1 | 1. A clutch (a lock on the line) holds it when closed. Drag its lever up to open it. A closed clutch still lets the winch pull the line in. | 1. Eine Klemme (eine Sicherung an der Leine) hält die Leine, wenn sie geschlossen ist. Ziehen Sie ihren Hebel nach oben, um sie zu öffnen. Eine geschlossene Klemme lässt trotzdem zu, dass die Winsch die Leine dichter holt. |
 | real.how.2 | 2. Drag the line's tail onto the winch, then circle your finger around the drum clockwise: each circle adds a turn. Anticlockwise takes one off (or wraps it the wrong way). To take the line off the winch again, circle anticlockwise until it shows 0 turns, then drag the tail back up to its clutch. | 2. Ziehen Sie den Tampen der Leine auf die Winsch und kreisen Sie dann mit dem Finger im Uhrzeigersinn um die Trommel: Jeder Kreis legt einen Törn auf. Gegen den Uhrzeigersinn nimmt einen ab (oder legt ihn falsch herum auf). Um die Leine wieder von der Winsch zu nehmen, kreisen Sie gegen den Uhrzeigersinn, bis 0 Törns angezeigt werden, und ziehen Sie den Tampen dann zurück zu ihrer Klemme. |
@@ -431,77 +403,27 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.how.5 | 5. Open a loaded clutch with nothing holding the tail and the line runs out fast. Take the load on the winch first. You stand at one place at a time: switch with Port, Starboard and Helm. | 5. Wenn Sie eine belastete Klemme öffnen, ohne dass etwas den Tampen hält, läuft die Leine schnell aus. Nehmen Sie die Last zuerst auf die Winsch. Sie stehen immer an einem Platz: Wechseln Sie mit Backbord, Steuerbord und Ruder. |
 | real.notice.turnsOn | Take the turns off first: circle the drum anticlockwise until it says 0 turns, then drag the line back to its clutch. | Nehmen Sie zuerst die Törns ab: Kreisen Sie gegen den Uhrzeigersinn um die Trommel, bis 0 Törns angezeigt werden, und ziehen Sie die Leine dann zurück zu ihrer Klemme. |
 | real.station.mast | Mast | Mast |
-| real.drawing.mast | Mast station seen from above, forward is up: the in-mast furling gearbox with its IN/OUT switch and the socket for the winch handle | Station Mast von oben gesehen, vorn ist oben: das Rollreffgetriebe im Mast mit seinem Schalter IN/OUT und die Aufnahme für die Winschkurbel |
-| real.strain.label | load | Last |
 | real.strain.motor | Winch load: about {kn} kN of the {max} kN where it cuts out. | Winschlast: etwa {kn} kN von den {max} kN, bei denen sie abschaltet. |
-| real.strain.handle | The handle needs about {n} N; you can push about {max} N. | Die Kurbel braucht etwa {n} N; Sie können etwa {max} N aufbringen. |
-| real.handle.title | Winch handle | Winschkurbel |
-| real.handle.hereStowed | The winch handle lies here. | Hier liegt die Winschkurbel. |
-| real.handle.hereWinch | The winch handle is in this winch. Circle its grip to crank: clockwise is 1st gear (fast), anticlockwise 2nd gear (slow, about 4 times stronger). Both pull the line in. To take the handle out, drag its grip onto the handle slot. | Die Winschkurbel steckt in dieser Winsch. Kreisen Sie um ihren Griff, um zu kurbeln: im Uhrzeigersinn ist der 1. Gang (schnell), gegen den Uhrzeigersinn der 2. Gang (langsam, etwa 4-mal stärker). Beide holen die Leine dichter. Um die Kurbel herauszunehmen, ziehen Sie ihren Griff auf die Kurbelablage. |
-| real.handle.hereGearbox | The winch handle is in the gearbox. Circle its grip to crank: the main rolls the way the switch says. To take the handle out, drag its grip onto the handle slot. | Die Winschkurbel steckt im Getriebe. Kreisen Sie um ihren Griff, um zu kurbeln: Das Groß rollt so, wie der Schalter zeigt. Um die Kurbel herauszunehmen, ziehen Sie ihren Griff auf die Kurbelablage. |
-| real.handle.carried | You carry the winch handle. Lay it down (tap the handle slot, or “Leave the handle here”) before you work a line. | Sie tragen die Winschkurbel. Legen Sie sie ab (tippen Sie auf die Kurbelablage oder auf „Kurbel hier ablegen“), bevor Sie an einer Leine arbeiten. |
-| real.handle.awayStowed | The winch handle is at {station}. | Die Winschkurbel liegt an Station {station}. |
-| real.handle.awaySocket | The winch handle is in the socket at {station}. | Die Winschkurbel steckt in der Aufnahme an Station {station}. |
-| real.handle.take | Take the handle | Kurbel nehmen |
 | real.handle.leave | Leave the handle here | Kurbel hier ablegen |
-| real.handle.intoWinch | Handle into the winch | Kurbel in die Winsch |
-| real.handle.intoGearbox | Handle into the gearbox | Kurbel ins Getriebe |
-| real.handle.out | Take the handle out | Kurbel herausnehmen |
-| real.handle.crankCw | Crank ↻ 1st gear (hold) | Kurbeln ↻ 1. Gang (halten) |
-| real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Kurbeln ↺ 2. Gang (halten) |
-| real.handle.crank | Crank (hold) | Kurbeln (halten) |
-| real.handle.cranking | Cranking: {speed} m of line a second. | Kurbeln: {speed} m Leine je Sekunde. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | Zu schwer zum Kurbeln: Luven Sie an (drehen Sie zum Wind) oder fieren Sie die Großschot, damit das Segel nicht mehr zieht. |
-| real.handleNote.gearboxIn | The main is fully rolled in. | Das Groß ist ganz eingerollt. |
-| real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Das Groß ist ganz ausgerollt. Um es einzurollen, stellen Sie den Schalter auf IN. |
-| real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | Keine Leine auf dieser Winsch: Die Kurbel dreht nur die leere Trommel. |
 | real.note.stallFirst | Too heavy for 1st gear: the handle will not turn. Crank anticlockwise instead (2nd gear: slower, about 4 times stronger). | Zu schwer für den 1. Gang: Die Kurbel dreht sich nicht. Kurbeln Sie stattdessen gegen den Uhrzeigersinn (2. Gang: langsamer, etwa 4-mal stärker). |
 | real.note.stallSecond | Too heavy even in 2nd gear: luff up (turn towards the wind), ease something else, or check for a fighting line. | Auch im 2. Gang zu schwer: Luven Sie an (drehen Sie zum Wind), fieren Sie etwas anderes oder prüfen Sie, ob eine Leine gegenan läuft. |
 | real.note.stuckFighting | The handle will not turn: this line pulls against another one (fighting). Ease the other line first. | Die Kurbel dreht sich nicht: Diese Leine zieht gegen eine andere (gegenan). Fieren Sie zuerst die andere Leine. |
 | real.note.stuckEnd | The handle will not turn: the line is fully in. | Die Kurbel dreht sich nicht: Die Leine ist ganz eingezogen. |
 | real.note.stuckBlocked | The handle will not turn: the sail cannot roll because other lines are held. Open {clutches} so they can run out. | Die Kurbel dreht sich nicht: Das Segel kann nicht rollen, weil andere Leinen gehalten werden. Öffnen Sie {clutches}, damit sie auslaufen können. |
 | real.gearbox.title | In-mast furling gearbox | Rollreffgetriebe im Mast |
-| real.gearbox.mast | MAST | MAST |
-| real.gearbox.caption | Furling gearbox | Reffgetriebe |
-| real.gearbox.switch | Switch | Schalter |
-| real.gearbox.in | IN | IN |
-| real.gearbox.out | OUT | OUT |
-| real.gearbox.switchAria | Gearbox switch, a toggle: IN to the left, OUT to the right. Now {dir}. Tap to flip it. | Getriebeschalter, ein Umschalter: IN nach links, OUT nach rechts. Jetzt {dir}. Tippen Sie, um ihn umzustellen. |
-| real.gearbox.socket | socket | Aufnahme |
-| real.gearbox.lines | line aft to Starboard | Leine nach achtern, Steuerbord |
-| real.gearbox.mainOut | Main out: {pct} % | Groß ausgerollt: {pct} % |
-| real.gearbox.mustRunIn | To roll the main in, these must run free (clutch open, not on a winch): | Um das Groß einzurollen, müssen diese frei laufen (Klemme offen, nicht auf einer Winsch): |
-| real.gearbox.mustRunOut | To roll the main out, this must run free (clutch open, not on a winch): | Um das Groß auszurollen, muss diese frei laufen (Klemme offen, nicht auf einer Winsch): |
-| real.gearbox.free | “{label}” at {station}: runs free ✓ | „{label}“ an Station {station}: läuft frei ✓ |
-| real.gearbox.held | “{label}” at {station}: held ✗ (open its clutch) | „{label}“ an Station {station}: gehalten ✗ (Klemme öffnen) |
 | real.notice.handleElsewhere | The winch handle is not here: it is at {station}. Go there and take it. | Die Winschkurbel ist nicht hier: Sie ist an Station {station}. Gehen Sie dorthin und nehmen Sie sie. |
 | real.notice.handleNotIn | Put the winch handle in the socket first. | Stecken Sie die Winschkurbel zuerst in die Aufnahme. |
 | real.notice.noSocket | The winch handle fits nowhere here. | Die Winschkurbel passt hier nirgends. |
 | real.notice.gearboxNotHere | The gearbox switch is at the {station}. | Der Getriebeschalter ist an Station {station}. |
 | real.how.6 | 6. The winch handle (one on board) is a backup, and every place has a slot where it lies. Tap the slot to take the handle. In a winch it cranks the drum by hand: clockwise is fast but weak, anticlockwise slow but strong. To take it out again, drag its grip onto the slot (the handle only comes out when you let go on the slot). While you carry the handle your hand is full: tap the slot to lay it down before you work a line. At the Mast it fits the furling gearbox: set the switch to IN, put the handle in and circle its grip to roll the main in, with the “rolls out” line and the outhaul clutches open. | 6. Die Winschkurbel (eine an Bord) ist die Reserve, und jeder Platz hat eine Ablage, auf der sie liegt. Tippen Sie die Ablage an, um die Kurbel zu nehmen. In einer Winsch kurbelt sie die Trommel von Hand: im Uhrzeigersinn schnell, aber schwach, gegen den Uhrzeigersinn langsam, aber kräftig. Um sie wieder herauszunehmen, ziehen Sie ihren Griff auf die Ablage (die Kurbel kommt nur heraus, wenn Sie auf der Ablage loslassen). Solange Sie die Kurbel tragen, ist Ihre Hand voll: Tippen Sie die Ablage an, um sie abzulegen, bevor Sie an einer Leine arbeiten. Am Mast passt sie ins Rollreffgetriebe: Stellen Sie den Schalter auf IN, stecken Sie die Kurbel hinein und kreisen Sie um ihren Griff, um das Groß einzurollen, wobei die Leine „rollt aus“ und die Klemmen des Unterliekstreckers offen sind. |
-| real.practice.title | Practice: the main furling line slips | Übung: Die Reffleine des Großsegels rutscht |
-| real.practice.text | Furling the main at 27 kn while the sail still pulls: the “rolls main in” line has only 1 turn on the Starboard winch. Hold the winch button: the line slips. Fix it by hand at the mast: go to Port and take the winch handle, go to Mast, set the switch to IN, put the handle in and circle its grip. The “rolls out” line and the outhaul are already open. (Two turns on the winch, or luffing first, would also work.) | Das Groß bei 27 kn einrollen, während das Segel noch zieht: Die Leine „rollt Groß ein“ hat nur 1 Törn auf der Steuerbordwinsch. Halten Sie die Winschtaste: Die Leine rutscht. Beheben Sie das von Hand am Mast: Gehen Sie nach Backbord und nehmen Sie die Winschkurbel, gehen Sie zum Mast, stellen Sie den Schalter auf IN, stecken Sie die Kurbel hinein und kreisen Sie um ihren Griff. Die Leine „rollt aus“ und der Unterliekstrecker sind bereits offen. (Zwei Törns auf der Winsch oder vorher anluven würden auch funktionieren.) |
-| real.practice.button | Set it up | Einrichten |
 | real.status.haulLoad | Pulling it in takes about {kn} kN. | Dichtholen braucht etwa {kn} kN. |
-| real.gearbox.flipToIn | Flip the switch left to IN (rolls the main in) | Schalter nach links auf IN stellen (rollt das Groß ein) |
-| real.gearbox.flipToOut | Flip the switch right to OUT (rolls the main out) | Schalter nach rechts auf OUT stellen (rollt das Groß aus) |
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Falsch herum aufgelegt kann die Leine nicht in den Selbstholer. Nehmen Sie die Törns ab und legen Sie sie im Uhrzeigersinn auf. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Die Klemme hat die laufende Leine gestoppt. Auf einem echten Boot kann eine Klemme, die auf eine laufende, belastete Leine zuschnappt, den Mantel aufscheuern: Nehmen Sie die Last zuerst auf die Winsch, dann öffnen oder schließen Sie die Klemme. |
 | real.notice.walking | Still walking: wait until you get there. | Sie gehen noch: Warten Sie, bis Sie dort sind. |
 | real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Sie halten die Winschkurbel: Legen Sie sie zuerst ab (tippen Sie auf die Kurbelablage oder auf „Kurbel hier ablegen“). Merken Sie sich, wo Sie sie gelassen haben. |
-| real.handle.slot.rest | tap to take | tippen zum Nehmen |
-| real.handle.slot.carried | tap: lay down | tippen: ablegen |
-| real.handle.slot.socket | drop it here | hier ablegen |
-| real.handle.slot.away | empty | leer |
-| real.handle.slotAria.rest | Winch handle slot: the handle lies here. Tap to take it. | Kurbelablage: Hier liegt die Kurbel. Tippen Sie, um sie zu nehmen. |
-| real.handle.slotAria.carried | Winch handle slot: you carry the handle. Tap to lay it down here. | Kurbelablage: Sie tragen die Kurbel. Tippen Sie, um sie hier abzulegen. |
-| real.handle.slotAria.socket | Winch handle slot: empty, the handle is in the socket. Drag the handle's grip onto this slot to take it out. | Kurbelablage: leer, die Kurbel steckt in der Aufnahme. Ziehen Sie den Griff der Kurbel auf diese Ablage, um sie herauszunehmen. |
-| real.handle.slotAria.away | Winch handle slot: empty, the handle is at another place. | Kurbelablage: leer, die Kurbel ist an einem anderen Platz. |
-| real.helm.slot | The helm has a slot for the winch handle too. | Auch am Ruder gibt es eine Ablage für die Winschkurbel. |
 | real.helm.away | You are at the {station} station. | Sie stehen an der Station {station}. |
 | real.walking | Walking to {station}… {s} s | Gehe zu {station}… {s} s |
 | real.helm.go | Go to the helm | Zum Ruder gehen |
-| real.atHelm | You are at the helm. Choose a station to work the lines. | Sie stehen am Ruder. Wählen Sie eine Station, um an den Leinen zu arbeiten. |
 | boat.mode.label | Boat | Boot |
 | boat.mode.held | Held still | Festgehalten |
 | boat.mode.sailing | Sailing | Segelnd |
@@ -1485,14 +1407,8 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | section.conditions | Conditions | Bedingungen |
 | section.location | Location | Standort |
 | section.explain | Explain: {name} | Erklären: {name} |
-| quick.easy | Tap a line: its − and + appear here. | Tippen Sie auf eine Leine: Ihr − und + erscheinen hier. |
-| quick.realistic | Pull the panel up to work the clutches and winches. | Ziehen Sie das Panel hoch, um Klemmen und Winschen zu bedienen. |
 | quick.learn | Tap any part of the boat to learn about it. | Tippen Sie auf ein beliebiges Teil des Bootes, um darüber zu lernen. |
 | quick.read | Read | Lesen |
-| quick.harbour.short | {arrow}{n} | {arrow}{n} |
-| quick.harbour.engineOff | Engine off | Motor aus |
-| quick.harbour.engine | Engine | Motor |
-| quick.harbour.thrusters | Thrusters | Strahlruder |
 | minimap.open | Mini-map: tap to open the full map. | Minikarte: Tippen, um die ganze Karte zu öffnen. |
 | map.close | Close the map | Karte schließen |
 | map.closeShort | Close | Schließen |
@@ -1672,7 +1588,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | anchor.cutOut | The windlass stopped: too much load. Motor gently towards the anchor. | Die Ankerwinde ist stehen geblieben: zu große Last. Fahren Sie sanft zum Anker. |
 | anchor.scope | Depth {depth} m (with the roller {eff} m) · scope {ratio} : 1 | Tiefe {depth} m (mit dem Beschlag {eff} m) · Vorlauf {ratio} : 1 |
 | real.station.bow | Bow | Bug |
-| real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | Am Bug: Die Ankerwinsch gibt die Ankerkette aus und holt sie ein. Halten Sie eine Taste; lassen Sie los, um zu stoppen. |
 | anchor.enough | Enough chain for the rules. | Genug Kette für die Regeln. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Lassen Sie {m} m mehr aus (die Regeln verlangen {need} m). |
 | anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Lassen Sie {m} m mehr aus: die ganze Kette (die Regeln verlangen {need} m). |
@@ -2066,3 +1981,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | watch.resume | Resume | Weiter |
 | watch.next | Next | Nächster |
 | watch.fast | Twice as fast | Doppelt so schnell |
+| sail.turnPort | ◀ Port {deg}° | ◀ Backbord {deg}° |
+| sail.turnStarboard | Starboard {deg}° ▶ | Steuerbord {deg}° ▶ |
+| sail.choices | What you change | Was Sie ändern |
+| sail.wind | Wind | Wind |
+| sail.wind.gentle | Gentle | Schwach |
+| sail.wind.moderate | Moderate | Mäßig |
+| sail.wind.fresh | Fresh | Frisch |
+| sail.wind.strong | Strong | Stark |
+| sail.wind.knots | {n} knots | {n} Knoten |
+| sail.wind.from | Where it comes from | Woher er kommt |
+| sail.wind.toPort | Wind {deg}° to port | Wind {deg}° nach Backbord |
+| sail.wind.toStarboard | Wind {deg}° to starboard | Wind {deg}° nach Steuerbord |
+| sail.elsewhere.title | This needs a larger screen | Das braucht einen größeren Bildschirm |
+| sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, Strahlruder, Anker und Festmacher gibt es auf dem Computer, dem quer gehaltenen Tablet oder dem aufgeklappten Handy. Hier segeln Sie auf offenem Wasser. |
+| sail.elsewhere.go | Sail on open water | Auf offenem Wasser segeln |
+| sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Klemmen und Winschen gibt es auf den größeren Bildschirmen. Hier ist jede Leine ein Schieber. |
+| sail.told.map | The full map is on the larger screens. | Die große Karte gibt es auf den größeren Bildschirmen. |
+| settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | Computer, quer gehaltenes Tablet und aufgeklapptes Handy zeigen mehr: realistische Leinen, Motor, Anker und Hafen, die große Karte, andere Reviere, Segeln nach und den Status. |

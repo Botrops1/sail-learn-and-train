@@ -247,7 +247,6 @@
 | real.lead.aria | Line “{label}”: {name} (no clutch; it is held on the winch) | Конец «{label}»: {name} (без стопора; его держат на лебёдке) |
 | ropes.strip.label | Selected line | Выбранный конец |
 | ropes.strip.emptyList | Tap a line in the 3D view or in the list below to work it. | Нажмите на конец в 3D-виде или в списке ниже, чтобы работать с ним. |
-| ropes.learnRealistic | Realistic lines: you work this line at its station. Choose Realistic mode to work it. | Реалистичные концы: с этим концом работают на его месте. Выберите реалистичный режим, чтобы работать с ним. |
 | ropes.shared.twoEnds | One line, two ends. | Одна снасть, два конца. |
 | ropes.shared.workAgainst | These work against each other. | Они тянут друг против друга. |
 | ropes.sharedDetail.ctl_mainsheet | The “Main sheet” clutch (starboard) and the “MAIN SHEET” clutch (port) hold the two ends of the same line, so it can be worked from either side. | Стопор «Main sheet» (правый борт) и стопор «MAIN SHEET» (левый борт) держат два конца одной снасти, поэтому с ней можно работать с любого борта. |
@@ -277,36 +276,19 @@
 | real.station.port | Port | Левый борт |
 | real.station.starboard | Starboard | Правый борт |
 | real.station.helm | Helm | Штурвал |
-| real.paused | Paused: you can open clutches, wrap turns and switch places. Winching, easing and running lines wait for Resume, then all happen together. | Пауза: можно открывать стопоры, накладывать шлаги и переходить с места на место. Выбирание лебёдкой, травление и убегающие концы ждут «Продолжить», потом всё происходит вместе. |
-| real.drawing.port | Port station seen from above, forward is up: clutch bank B, the JIB ROLL clutch and the port winch | Место «Левый борт» сверху, вперёд — вверх: блок стопоров B, стопор «JIB ROLL» и левая лебёдка |
-| real.drawing.starboard | Starboard station seen from above, forward is up: clutch bank A and the starboard winch | Место «Правый борт» сверху, вперёд — вверх: блок стопоров A и правая лебёдка |
-| real.sideDeck | Side deck, further forward | Боковая палуба, вперёд |
 | real.winch.port | Port winch | Левая лебёдка |
 | real.winch.starboard | Starboard winch | Правая лебёдка |
 | real.winch.empty | no line on the winch | на лебёдке нет конца |
-| real.hand | in your hand | в руке |
-| real.turns.none | 0 turns | 0 шлагов |
-| real.turns.cw | {n} ↻ clockwise | {n} ↻ по часовой |
-| real.turns.ccw | {n} ↺ wrong way | {n} ↺ не в ту сторону |
-| real.button.label | hold to winch | держите |
-| real.button.cutOut | cut out | отключилась |
-| real.button.aria | Electric winch button: hold it to winch the line in | Кнопка электрической лебёдки: держите её, чтобы выбирать конец |
 | real.clutch.open | open | открыт |
 | real.clutch.closed | closed | закрыт |
-| real.clutch.openShort | OPEN | ОТКРЫТ |
-| real.clutch.closedShort | closed | закрыт |
-| real.clutch.static | stays shut | заперт |
 | real.tailShort.port | port end | левый конец |
 | real.tailShort.starboard | starboard end | правый конец |
 | real.tailShort.furl | rolls main in | закручивает грот |
 | real.tag.furl | rolls in | закручивает |
 | real.tag.unfurl | rolls out | раскручивает |
 | real.tailShort.unfurl | rolls main out | раскручивает грот |
-| real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Нажмите на стопор (замок, который держит конец), чтобы работать с его концом. Потяните его рычаг вверх, чтобы открыть, и вниз, чтобы закрыть. |
 | help.close | Close | Закрыть |
 | real.help.label | Help: what this line does and how to work it | Справка: что делает снасть и как с ней работать |
-| real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Стопор этого конца не здесь, он на месте: {station}. |
-| real.strip.go | Go to {station} | Перейти: {station} |
 | real.card.empty | Empty | Пусто |
 | real.card.putOn | Put on | Надеть |
 | real.card.takeOff | Take off | Снять |
@@ -408,21 +390,11 @@
 | real.notice.staticRope | “{label}” is not worked while sailing: its clutch stays shut. | «{label}» во время хода не используется: его стопор остаётся закрытым. |
 | real.notice.notHere | You are not there: “{label}” is at the {station} station. | Вы не там: «{label}» находится на месте: {station}. |
 | real.notice.onWinch | This line is on the winch: use the winch button. | Этот конец на лебёдке: пользуйтесь кнопкой лебёдки. |
-| real.action.open | Open clutch | Открыть стопор |
-| real.action.close | Close clutch | Закрыть стопор |
-| real.action.onWinch | Put on winch | Положить на лебёдку |
-| real.action.offWinch | Take off winch | Снять с лебёдки |
 | real.action.addTurn | Add turn ↻ | Добавить шлаг ↻ |
 | real.action.removeTurn | Remove turn ↺ | Снять шлаг ↺ |
-| real.action.intoJaw | Into self-tailer | В самостопорящий зажим |
-| real.action.outOfJaw | Out of self-tailer | Из самостопорящего зажима |
-| real.action.ease | Ease (hold) | Травить (держать) |
 | real.action.easeAria | Ease the line out by hand (hold to keep easing) | Травить конец рукой (держите, чтобы травить дальше) |
-| real.action.winch | Winch in (hold) | Выбрать лебёдкой (держать) |
-| real.action.pull | Pull in by hand (hold) | Выбирать рукой (держать) |
 | real.alert.running | Line running at {station}: “{label}” | Конец убегает ({station}): «{label}» |
 | real.alert.cutOut | Winch cut out at {station} | Лебёдка отключилась: {station} |
-| real.helm.hint | The helm: the wheel turns the rudder, the lever works the engine. | Штурвал: штурвал поворачивает перо руля, рукоятка работает с двигателем. |
 | real.how.title | How to work a line | Как работать с концом |
 | real.how.1 | 1. A clutch (a lock on the line) holds it when closed. Drag its lever up to open it. A closed clutch still lets the winch pull the line in. | 1. Стопор (замок на конце) держит конец, когда закрыт. Потяните его рычаг вверх, чтобы открыть. Закрытый стопор всё равно позволяет лебёдке выбирать конец. |
 | real.how.2 | 2. Drag the line's tail onto the winch, then circle your finger around the drum clockwise: each circle adds a turn. Anticlockwise takes one off (or wraps it the wrong way). To take the line off the winch again, circle anticlockwise until it shows 0 turns, then drag the tail back up to its clutch. | 2. Перетащите хвост конца на лебёдку, затем водите пальцем по барабану по часовой стрелке: каждый круг добавляет шлаг. Против часовой снимает шлаг (или наматывает не в ту сторону). Чтобы снять конец с лебёдки, водите против часовой, пока не будет 0 шлагов, затем перетащите хвост обратно к стопору. |
@@ -431,77 +403,27 @@
 | real.how.5 | 5. Open a loaded clutch with nothing holding the tail and the line runs out fast. Take the load on the winch first. You stand at one place at a time: switch with Port, Starboard and Helm. | 5. Если открыть нагруженный стопор, когда хвост никто не держит, конец убегает быстро. Сначала возьмите нагрузку на лебёдку. Вы стоите на одном месте за раз: переключайтесь кнопками «Левый борт», «Правый борт» и «Штурвал». |
 | real.notice.turnsOn | Take the turns off first: circle the drum anticlockwise until it says 0 turns, then drag the line back to its clutch. | Сначала снимите шлаги: водите по барабану против часовой, пока не будет написано 0 шлагов, потом перетащите конец обратно к стопору. |
 | real.station.mast | Mast | Мачта |
-| real.drawing.mast | Mast station seen from above, forward is up: the in-mast furling gearbox with its IN/OUT switch and the socket for the winch handle | Место «Мачта» сверху, вперёд — вверх: редуктор закрутки грота с переключателем IN/OUT и гнездом для ручки лебёдки |
-| real.strain.label | load | нагрузка |
 | real.strain.motor | Winch load: about {kn} kN of the {max} kN where it cuts out. | Нагрузка на лебёдку: около {kn} кН из {max} кН, при которых она отключается. |
-| real.strain.handle | The handle needs about {n} N; you can push about {max} N. | Ручке нужно около {n} Н; вы можете давить с силой около {max} Н. |
-| real.handle.title | Winch handle | Ручка лебёдки |
-| real.handle.hereStowed | The winch handle lies here. | Ручка лебёдки лежит здесь. |
-| real.handle.hereWinch | The winch handle is in this winch. Circle its grip to crank: clockwise is 1st gear (fast), anticlockwise 2nd gear (slow, about 4 times stronger). Both pull the line in. To take the handle out, drag its grip onto the handle slot. | Ручка лебёдки в этой лебёдке. Водите по её рукоятке по кругу, чтобы вращать: по часовой стрелке — 1-я скорость (быстро), против часовой — 2-я скорость (медленно, примерно в 4 раза сильнее). Обе скорости выбирают конец. Чтобы вынуть ручку, перетащите её рукоятку на место для ручки. |
-| real.handle.hereGearbox | The winch handle is in the gearbox. Circle its grip to crank: the main rolls the way the switch says. To take the handle out, drag its grip onto the handle slot. | Ручка лебёдки в редукторе. Водите по её рукоятке по кругу, чтобы вращать: грот закручивается в ту сторону, которую показывает переключатель. Чтобы вынуть ручку, перетащите её рукоятку на место для ручки. |
-| real.handle.carried | You carry the winch handle. Lay it down (tap the handle slot, or “Leave the handle here”) before you work a line. | Вы несёте ручку лебёдки. Положите её (нажмите на место для ручки или «Оставить ручку здесь»), прежде чем работать с концом. |
-| real.handle.awayStowed | The winch handle is at {station}. | Ручка лебёдки на месте: {station}. |
-| real.handle.awaySocket | The winch handle is in the socket at {station}. | Ручка лебёдки в гнезде, место: {station}. |
-| real.handle.take | Take the handle | Взять ручку |
 | real.handle.leave | Leave the handle here | Оставить ручку здесь |
-| real.handle.intoWinch | Handle into the winch | Ручку в лебёдку |
-| real.handle.intoGearbox | Handle into the gearbox | Ручку в редуктор |
-| real.handle.out | Take the handle out | Вынуть ручку |
-| real.handle.crankCw | Crank ↻ 1st gear (hold) | Вращать ↻ 1-я скорость (держать) |
-| real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Вращать ↺ 2-я скорость (держать) |
-| real.handle.crank | Crank (hold) | Вращать (держать) |
-| real.handle.cranking | Cranking: {speed} m of line a second. | Вращение: {speed} м конца в секунду. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | Слишком тяжело вращать: приведитесь (поверните к ветру) или потравите гика-шкот, чтобы парус перестал тянуть. |
-| real.handleNote.gearboxIn | The main is fully rolled in. | Грот закручен полностью. |
-| real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Грот выпущен полностью. Чтобы закрутить его, поставьте переключатель на IN. |
-| real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | На этой лебёдке нет конца: ручка просто вращает пустой барабан. |
 | real.note.stallFirst | Too heavy for 1st gear: the handle will not turn. Crank anticlockwise instead (2nd gear: slower, about 4 times stronger). | Слишком тяжело для 1-й скорости: ручка не поворачивается. Вращайте против часовой (2-я скорость: медленнее, примерно в 4 раза сильнее). |
 | real.note.stallSecond | Too heavy even in 2nd gear: luff up (turn towards the wind), ease something else, or check for a fighting line. | Слишком тяжело даже для 2-й скорости: приведитесь (поверните к ветру), потравите что-нибудь другое или проверьте, нет ли перетягивания. |
 | real.note.stuckFighting | The handle will not turn: this line pulls against another one (fighting). Ease the other line first. | Ручка не поворачивается: этот конец тянет против другого (перетягивание). Сначала потравите другой конец. |
 | real.note.stuckEnd | The handle will not turn: the line is fully in. | Ручка не поворачивается: конец выбран полностью. |
 | real.note.stuckBlocked | The handle will not turn: the sail cannot roll because other lines are held. Open {clutches} so they can run out. | Ручка не поворачивается: парус не может закручиваться, потому что другие концы удерживаются. Откройте {clutches}, чтобы они могли убежать. |
 | real.gearbox.title | In-mast furling gearbox | Редуктор закрутки грота |
-| real.gearbox.mast | MAST | МАЧТА |
-| real.gearbox.caption | Furling gearbox | Редуктор закрутки |
-| real.gearbox.switch | Switch | Переключатель |
-| real.gearbox.in | IN | IN |
-| real.gearbox.out | OUT | OUT |
-| real.gearbox.switchAria | Gearbox switch, a toggle: IN to the left, OUT to the right. Now {dir}. Tap to flip it. | Переключатель редуктора, тумблер: IN слева, OUT справа. Сейчас: {dir}. Нажмите, чтобы переключить. |
-| real.gearbox.socket | socket | гнездо |
-| real.gearbox.lines | line aft to Starboard | линь к правому борту |
-| real.gearbox.mainOut | Main out: {pct} % | Грот наружу: {pct} % |
-| real.gearbox.mustRunIn | To roll the main in, these must run free (clutch open, not on a winch): | Чтобы закрутить грот, эти концы должны идти свободно (стопор открыт, не на лебёдке): |
-| real.gearbox.mustRunOut | To roll the main out, this must run free (clutch open, not on a winch): | Чтобы раскрутить грот, этот конец должен идти свободно (стопор открыт, не на лебёдке): |
-| real.gearbox.free | “{label}” at {station}: runs free ✓ | «{label}», {station}: идёт свободно ✓ |
-| real.gearbox.held | “{label}” at {station}: held ✗ (open its clutch) | «{label}», {station}: удерживается ✗ (откройте его стопор) |
 | real.notice.handleElsewhere | The winch handle is not here: it is at {station}. Go there and take it. | Ручки лебёдки здесь нет, она на месте: {station}. Идите туда и возьмите её. |
 | real.notice.handleNotIn | Put the winch handle in the socket first. | Сначала вставьте ручку лебёдки в гнездо. |
 | real.notice.noSocket | The winch handle fits nowhere here. | Ручка лебёдки здесь никуда не подходит. |
 | real.notice.gearboxNotHere | The gearbox switch is at the {station}. | Переключатель редуктора на месте: {station}. |
 | real.how.6 | 6. The winch handle (one on board) is a backup, and every place has a slot where it lies. Tap the slot to take the handle. In a winch it cranks the drum by hand: clockwise is fast but weak, anticlockwise slow but strong. To take it out again, drag its grip onto the slot (the handle only comes out when you let go on the slot). While you carry the handle your hand is full: tap the slot to lay it down before you work a line. At the Mast it fits the furling gearbox: set the switch to IN, put the handle in and circle its grip to roll the main in, with the “rolls out” line and the outhaul clutches open. | 6. Ручка лебёдки (одна на борту) — запасной вариант, и на каждом месте есть место для ручки, где она лежит. Нажмите на это место, чтобы взять ручку. В лебёдке она вращает барабан вручную: по часовой стрелке — быстро, но слабо, против часовой — медленно, но сильно. Чтобы вынуть её, перетащите рукоятку на это место (ручка выходит, только когда вы отпускаете палец на месте). Пока вы несёте ручку, ваша рука занята: нажмите на место для ручки, чтобы положить её, прежде чем работать с концом. На мачте она подходит к редуктору закрутки: поставьте переключатель на IN, вставьте ручку и водите рукояткой по кругу, чтобы закрутить грот, при открытых стопорах «выходного» хвоста и оттяжки шкотового угла. |
-| real.practice.title | Practice: the main furling line slips | Тренировка: линь закрутки грота проскальзывает |
-| real.practice.text | Furling the main at 27 kn while the sail still pulls: the “rolls main in” line has only 1 turn on the Starboard winch. Hold the winch button: the line slips. Fix it by hand at the mast: go to Port and take the winch handle, go to Mast, set the switch to IN, put the handle in and circle its grip. The “rolls out” line and the outhaul are already open. (Two turns on the winch, or luffing first, would also work.) | Закрутка грота при 27 уз, пока парус ещё тянет: на конце «закручивает грот» всего 1 шлаг на правой лебёдке. Держите кнопку лебёдки: линь проскальзывает. Исправьте вручную у мачты: перейдите на «Левый борт» и возьмите ручку лебёдки, перейдите на «Мачта», поставьте переключатель на IN, вставьте ручку и водите её рукояткой по кругу. Стопоры «выходного» хвоста и оттяжки шкотового угла уже открыты. (Помогли бы и два шлага на лебёдке, и предварительный поворот к ветру.) |
-| real.practice.button | Set it up | Подготовить |
 | real.status.haulLoad | Pulling it in takes about {kn} kN. | Чтобы выбрать его, нужно около {kn} кН. |
-| real.gearbox.flipToIn | Flip the switch left to IN (rolls the main in) | Переведите переключатель влево на IN (закручивает грот) |
-| real.gearbox.flipToOut | Flip the switch right to OUT (rolls the main out) | Переведите переключатель вправо на OUT (раскручивает грот) |
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Конец, намотанный не в ту сторону, не входит в самостопорящий зажим. Снимите шлаги и намотайте его по часовой. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Стопор остановил убегающий конец. На настоящей яхте резкое закрывание стопора на нагруженном убегающем конце может содрать его оплётку: сначала возьмите нагрузку на лебёдку, потом открывайте или закрывайте стопор. |
 | real.notice.walking | Still walking: wait until you get there. | Вы ещё идёте: подождите, пока дойдёте. |
 | real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Вы держите ручку лебёдки: сначала положите её (нажмите на место для ручки или «Оставить ручку здесь»). Запомните, где вы её оставили. |
-| real.handle.slot.rest | tap to take | взять ручку |
-| real.handle.slot.carried | tap: lay down | положить |
-| real.handle.slot.socket | drop it here | бросьте сюда |
-| real.handle.slot.away | empty | пусто |
-| real.handle.slotAria.rest | Winch handle slot: the handle lies here. Tap to take it. | Место для ручки лебёдки: ручка лежит здесь. Нажмите, чтобы взять её. |
-| real.handle.slotAria.carried | Winch handle slot: you carry the handle. Tap to lay it down here. | Место для ручки лебёдки: вы несёте ручку. Нажмите, чтобы положить её здесь. |
-| real.handle.slotAria.socket | Winch handle slot: empty, the handle is in the socket. Drag the handle's grip onto this slot to take it out. | Место для ручки лебёдки: пусто, ручка в гнезде. Перетащите рукоятку ручки на это место, чтобы вынуть её. |
-| real.handle.slotAria.away | Winch handle slot: empty, the handle is at another place. | Место для ручки лебёдки: пусто, ручка на другом месте. |
-| real.helm.slot | The helm has a slot for the winch handle too. | На штурвале тоже есть место для ручки лебёдки. |
 | real.helm.away | You are at the {station} station. | Вы на месте «{station}». |
 | real.walking | Walking to {station}… {s} s | Идёте к месту «{station}»… {s} с |
 | real.helm.go | Go to the helm | Перейти к штурвалу |
-| real.atHelm | You are at the helm. Choose a station to work the lines. | Вы у штурвала. Выберите место, чтобы работать с концами. |
 | boat.mode.label | Boat | Яхта |
 | boat.mode.held | Held still | Яхта стоит |
 | boat.mode.sailing | Sailing | На ходу |
@@ -1485,14 +1407,8 @@
 | section.conditions | Conditions | Условия |
 | section.location | Location | Локация |
 | section.explain | Explain: {name} | Пояснение: {name} |
-| quick.easy | Tap a line: its − and + appear here. | Нажмите на конец: здесь появятся − и +. |
-| quick.realistic | Pull the panel up to work the clutches and winches. | Поднимите панель, чтобы работать стопорами и лебёдками. |
 | quick.learn | Tap any part of the boat to learn about it. | Нажмите на любую часть яхты, чтобы узнать о ней. |
 | quick.read | Read | Читать |
-| quick.harbour.short | {arrow}{n} | {arrow}{n} |
-| quick.harbour.engineOff | Engine off | Двигатель выключен |
-| quick.harbour.engine | Engine | Двигатель |
-| quick.harbour.thrusters | Thrusters | Подруливающие |
 | minimap.open | Mini-map: tap to open the full map. | Мини-карта: нажмите, чтобы открыть карту. |
 | map.close | Close the map | Закрыть карту |
 | map.closeShort | Close | Закрыть |
@@ -1672,7 +1588,6 @@
 | anchor.cutOut | The windlass stopped: too much load. Motor gently towards the anchor. | Брашпиль остановился: слишком большая нагрузка. Подойдите малым ходом к якорю. |
 | anchor.scope | Depth {depth} m (with the roller {eff} m) · scope {ratio} : 1 | Глубина {depth} м (с роликом {eff} м) · цепь {ratio} : 1 |
 | real.station.bow | Bow | Нос |
-| real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | На носу: брашпиль травит и выбирает якорную цепь. Держите кнопку; отпустите, чтобы остановить. |
 | anchor.enough | Enough chain for the rules. | Цепи достаточно по правилам. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Вытравите ещё {m} м (по правилам нужно {need} м). |
 | anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Вытравите ещё {m} м, то есть всю цепь (по правилам нужно {need} м). |
@@ -2066,3 +1981,21 @@
 | watch.resume | Resume | Продолжить |
 | watch.next | Next | Дальше |
 | watch.fast | Twice as fast | В два раза быстрее |
+| sail.turnPort | ◀ Port {deg}° | ◀ Влево {deg}° |
+| sail.turnStarboard | Starboard {deg}° ▶ | Вправо {deg}° ▶ |
+| sail.choices | What you change | Что вы меняете |
+| sail.wind | Wind | Ветер |
+| sail.wind.gentle | Gentle | Слабый |
+| sail.wind.moderate | Moderate | Умеренный |
+| sail.wind.fresh | Fresh | Свежий |
+| sail.wind.strong | Strong | Сильный |
+| sail.wind.knots | {n} knots | {n} узлов |
+| sail.wind.from | Where it comes from | Откуда он дует |
+| sail.wind.toPort | Wind {deg}° to port | Ветер на {deg}° левее |
+| sail.wind.toStarboard | Wind {deg}° to starboard | Ветер на {deg}° правее |
+| sail.elsewhere.title | This needs a larger screen | Для этого нужен экран побольше |
+| sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Двигатель, подруливающие устройства, якорь и швартовы есть на компьютере, на планшете боком и на разложенном телефоне. Здесь вы ходите под парусом на открытой воде. |
+| sail.elsewhere.go | Sail on open water | На открытую воду |
+| sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Стопоры и лебёдки есть на больших экранах. Здесь каждая снасть — один ползунок. |
+| sail.told.map | The full map is on the larger screens. | Большая карта есть на больших экранах. |
+| settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | На компьютере, на планшете боком и на разложенном телефоне есть больше: реалистичные снасти, двигатель, якорь и гавань, большая карта, другие воды, «Идти к цели» и состояние. |

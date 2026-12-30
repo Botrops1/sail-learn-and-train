@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { needsMoreRoom } from '../src/app/exerciseBar';
+import { createPhoneLimits } from '../src/app/phoneLimits';
+import { needsLargerScreen, openWater, sailChoices, turnBy } from '../src/app/phoneSail';
+import { createStore, reduce, type Action, type AppState } from '../src/app/store';
+import { parseUrlState } from '../src/app/urlState';
+import { wrap180 } from '../src/model/angles';
+import { controlSpec } from '../src/model/controls';
+import { beaufort, PHONE_WINDS } from '../src/model/wind';
+
+const run = (state: AppState, actions: readonly Action[]) => actions.reduce(reduce, state);
+
+describe('M174 Sail on the phone', () => {
+  it('works the mainsheet, the jib sheet or the wind', () => {
+    expect(sailChoices()).toEqual(['mainsheet', 'jib', 'wind']);
+  });
+
+  it('has four winds, one to a force from 3 to 6, in the range of the wind', () => {
+    expect(PHONE_WINDS.map(({ speedKn }) => beaufort(speedKn))).toEqual([3, 4, 5, 6]);
+    const { min, max } = controlSpec('ctl_wind_speed');
+    for (const { speedKn } of PHONE_WINDS) {
+      expect(speedKn).toBeGreaterThan(min);
+      expect(speedKn).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it('a turn sets the autopilot 10° on, also from a boat held still or steered by hand', () => {
+    const start = parseUrlState('?mode=easy&hd=90');
+    const off = reduce(start, { type: 'autopilot', command: 'off' });
+    const held = reduce(off, { type: 'setBoatMode', mode: 'held' });
+    for (const state of [off, held]) {
+      const next = run(state, turnBy(state, 1));
+      expect(next.boat.mode).toBe('sailing');
+      expect(next.autopilot.mode).toBe('heading');
+      expect(Math.round(wrap180(next.autopilot.targetDeg - state.boat.headingDeg))).toBe(10);
+    }
+    const twice = [1, 2].reduce((s) => run(s, turnBy(s, -1)), off);
+    expect(Math.round(wrap180(twice.autopilot.targetDeg - off.boat.headingDeg))).toBe(-20);
+  });
+
+  it('the marina, the engine and sails rolled away need a larger screen; open water does not', () => {
+    const sailing = parseUrlState('?mode=easy');
+    expect(needsLargerScreen(sailing)).toBe(false);
+    const marina = reduce(sailing, { type: 'goToPlace', place: 'marina' });
+    const motor = reduce(sailing, { type: 'engine', command: 'start' });
+    const bare = reduce(sailing, {
+      type: 'setControls',
+      values: { ctl_main_furl: 0, ctl_jib_furl: 0 },
+    });
+    for (const state of [marina, motor, bare]) {
+      expect(needsLargerScreen(state)).toBe(true);
+      const free = run(state, openWater(state));
+      expect(needsLargerScreen(free)).toBe(false);
+      expect(free.boat.mode).toBe('sailing');
+      expect(free.harbour.place).toBe('open');
+    }
+  });
+});
+
+describe('M174 what the phone switches off', () => {
+  const setup = (query: string, onPhone = true) => {
+    const store = createStore(parseUrlState(query));
+    let phone = onPhone;
+    let changed = () => {};
+    const limits = createPhoneLimits(
+      store,
+      () => phone,
+      (listener) => {
+        changed = listener;
+      },
+    );
+    return {
+      store,
+      limits,
+      fold: (to: boolean) => {
+        phone = to;
+        changed();
+      },
+    };
+  };
+
+  it('Realistic lines, the map and a speed of time; it says what was left out until it is read', () => {
+    const { store, limits } = setup('?mode=realistic&cam=map');
+    expect(store.getState().settings.ropesMode).toBe('easy');
+    expect(store.getState().camera.preset).toBe('side-port');
+    expect(limits.told()).toBe('realistic');
+    limits.read();
+    expect(limits.told()).toBeNull();
+    store.dispatch({ type: 'setTimeScale', scale: 4 });
+    expect(store.getState().settings.timeScale).toBe(1);
+  });
+
+  it('leaves a computer alone, and gives Realistic lines back when the phone is unfolded', () => {
+    const { store, fold } = setup('?mode=realistic', false);
+    expect(store.getState().settings.ropesMode).toBe('realistic');
+    fold(true);
+    expect(store.getState().settings.ropesMode).toBe('easy');
+    fold(false);
+    expect(store.getState().settings.ropesMode).toBe('realistic');
+    expect(store.getState().appMode).toBe('realistic');
+  });
+
+  it('an exercise opens with simple lines; a Realistic run in the middle can only be watched', () => {
+    const { store, fold } = setup('?m=exercise&ex=set-sails&mode=realistic', false);
+    const ropes = () => store.getState().settings.ropesMode;
+    expect(ropes()).toBe('realistic');
+    fold(true);
+    expect(ropes()).toBe('easy');
+    fold(false);
+    store.dispatch({ type: 'exercise', command: { ropes: 'realistic' } });
+    store.dispatch({ type: 'exercise', command: 'start' });
+    fold(true);
+    expect(ropes()).toBe('realistic');
+    expect(needsMoreRoom(store.getState(), true)).toBe(true);
+    expect(needsMoreRoom(store.getState(), false)).toBe(false);
+  });
+});

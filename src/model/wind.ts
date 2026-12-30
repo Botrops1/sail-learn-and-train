@@ -12,6 +12,14 @@ export const WIND_PRESETS = [
 ] as const;
 export type WindPresetId = (typeof WIND_PRESETS)[number]['id'];
 
+/** The phone's four winds, kn (M174; the mean of Beaufort 3, 4, 5 and 6 to a knot or two). */
+export const PHONE_WINDS = [
+  { id: 'gentle', speedKn: 8 },
+  { id: 'moderate', speedKn: 14 },
+  { id: 'fresh', speedKn: 19 },
+  { id: 'strong', speedKn: 25 },
+] as const;
+
 /**
  * Upper limits of Beaufort forces 0–11 in knots (force 12 above). Standard WMO table, as given
  * in Wikipedia, "Beaufort scale": 0 < 1 kn, 1: 1–3, 2: 4–6, 3: 7–10, 4: 11–16, 5: 17–21,

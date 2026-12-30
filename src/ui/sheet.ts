@@ -35,6 +35,8 @@ export interface Sheet {
   setRunning(on: boolean): void;
   /** M171: Boat, no entry open: the head of its list shows at the lowest height, no quick row. */
   setList(on: boolean): void;
+  /** M174, Sail: the sheet is as tall as what it shows and does not move (no handle); null: three heights. */
+  setFit(px: number | null): void;
   /**
    * M171: something else takes the sheet's place (the part's card, the quiz): the sheet is out of
    * sight and keeps its height, and what stands above it stands above `px`. null: it is back.
@@ -80,6 +82,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
 
   let running = false;
   let list = false;
+  let fitPx: number | null = null;
   const inPlace = new Map<string, number>();
   const away = () => (inPlace.size > 0 ? Math.max(...inPlace.values()) : null);
   const space = (): SheetSpace => ({
@@ -87,6 +90,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     topAreaPx: topArea.offsetTop + topArea.offsetHeight,
     running,
     list,
+    fitPx,
   });
   /** The phone's bottom safe area, which the sheet pads itself with. */
   const safeBottom = () => parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
@@ -206,8 +210,6 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
 
     target.addEventListener('pointerdown', (event) => {
       if (!stacked() || event.button > 0) return;
-      // A thruster is held for seconds, and a finger slips: it must not drag the sheet.
-      if ((event.target as Element).closest('.thruster-joystick')) return;
       mine = true;
       captured = false;
       suppressClick = false;
@@ -351,6 +353,13 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
       list = on;
       sheet.toggleAttribute('data-list', on);
       if (!drag) place();
+    },
+    setFit(px) {
+      if (fitPx === px) return;
+      fitPx = px;
+      sheet.toggleAttribute('data-fit', px !== null);
+      place();
+      listeners.forEach((listener) => listener(height));
     },
     setAway(who, px) {
       if ((inPlace.get(who) ?? null) === px) return;

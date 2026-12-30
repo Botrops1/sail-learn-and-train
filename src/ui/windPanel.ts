@@ -105,7 +105,7 @@ function bearing(deg: number): string {
 }
 
 /** "60° to starboard of the bow", "dead ahead": where the wind is, seen from the boat. */
-function relativeText(twaDeg: number): string {
+export function relativeText(twaDeg: number): string {
   const side = windSide(twaDeg);
   if (side === 'ahead' || side === 'astern') return t(`wind.relative.${side}`);
   return t(`wind.relative.${side}`, { deg: Math.round(Math.abs(twaDeg)) });

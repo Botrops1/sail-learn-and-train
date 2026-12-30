@@ -5,7 +5,7 @@ Planned on 2026-12-29. The owner asked in chat for a review of the upright phone
 ## 0. How to use this spec
 
 - One PR per milestone, titled `M<N>: <name>` (section 4), built in order; each starts after the one before is merged. M152–M156 belong to the day out plan.
-- Read sections 0–4, then your milestone's section. The section of M174 arrives in its own PR; section 4 says what each must do. General rules are in CLAUDE.md.
+- Read sections 0–4, then your milestone's section. Section 4 says what each must do. General rules are in CLAUDE.md.
 - **Only the upright phone changes** (the `stacked` layout, `src/ui/layout.ts`). A computer, a tablet held sideways and an unfolded phone keep everything they have; a change there is a bug. This lifts "the upright phone layout stays as it is" for these milestones.
 - No formula of the sailing model changes. Every PHYSICS_TRUTHS test keeps passing untouched.
 - English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
@@ -239,3 +239,37 @@ Every exercise can be watched to its end at 360 × 640 with the boat in more tha
 5. In steps of steering and motoring the whole picture stays bright: what matters there is where the boat goes.
 6. Each step waits two seconds before it starts, so the text can be read first.
 7. *Pause* also works while *Alone* is watched on the computer.
+
+## 10. M174: Sail and wind
+
+**Independent review: required** (what the phone shows in every free-sailing state; old controls removed).
+
+### 10.1 Sail (`src/ui/sailCard.ts`)
+
+- The sheet is as tall as one card (`setFit` in `src/ui/sheet.ts`), without a handle: two buttons, **Port 10°** and **Starboard 10°**; one slider; and the buttons that choose what it moves: **Mainsheet**, **Jib sheet**, **Wind**. A sheet tapped on the boat comes to the front.
+- A turn is the autopilot's (`turnBy`): it takes the wheel if nobody has it, so she keeps the new course.
+- **Wind**: four strengths, 8, 14, 19 and 25 kn (`PHONE_WINDS` in `src/model/wind.ts`: forces 3 to 6), and where it comes from, in words from the bow, turned by 10°. A wind that follows a clock becomes steady when one is chosen. The wind in the top line leads here.
+- **The dinghy** has no autopilot: Tiller, Mainsheet, Where you sit, Wind.
+- The bare address opens a phone on open practice water, not in the marina.
+
+### 10.2 What needs a larger screen
+
+In the marina or a bay, with the engine running or with both sails rolled away (`needsLargerScreen`), the card says where the engine, thrusters, anchor and mooring lines are and offers *Sail on open water* (`openWater`). A phone folded in the middle of it keeps the boat as she is until that button is tapped.
+
+### 10.3 Gone from the phone
+
+- **Realistic lines** (`src/app/phoneLimits.ts`): a link or folding turns them into simple ones and Sail says so; unfolding brings them back. An exercise opens with simple lines and its card has no choice of them; a Realistic run folded in the middle can only be watched on.
+- The full map, the choice of your own speed of time, the button of the alerts, Sail to, the choice of area, the status: a button that led there is hidden, and the settings say where it all is.
+- The small map shows only in a step with a buoy or a place, and a tap does not open the full one.
+- The small card of a tapped part in Sail.
+- The code only the phone used: the drawings of the four stations, the Helm station, the winch handle's drawing, the quick row's sliders and thrusters, with their texts and styles, and the browser checks of them. The console's own line blocks, wheel and engine stay as they are, and so do all rules of the model.
+
+### 10.4 Tests
+
+- `tests/phoneSail.test.ts` (the winds, a turn, what needs a larger screen, what is switched off and comes back), `tests/modes.test.ts`.
+- `scripts/shots-m174.mjs`, in the group of M51: the free height, a turn, the winds, the links to what is left out, the four languages at 360 × 640, the dinghy, the small map.
+- Older checks of these controls on a phone run on the console, or went with the controls.
+
+### 10.5 Done when
+
+She can be turned, trimmed and given another wind with one thumb while more than a third of a 360 × 640 screen is hers; no link leads to a control the phone does not have; the larger screens are unchanged.

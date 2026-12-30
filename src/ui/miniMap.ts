@@ -1,4 +1,5 @@
-import type { Store } from '../app/store';
+import type { AppState, Store } from '../app/store';
+import { exerciseDef } from '../model/exercises';
 import { pointOfSail } from '../model/pointsOfSail';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
@@ -20,6 +21,12 @@ export interface MiniMap {
  * setting is on, the camera is not on the map, and (on a phone) the sheet is not at full height.
  * It sets `data-mini-map` on the view while it shows, so the info card can keep clear of it.
  */
+/** The step of the run has a buoy or a place to go to. */
+function markShown({ exercise }: AppState): boolean {
+  if (exercise === null || exercise.status === 'setup') return false;
+  return exerciseDef(exercise.id)?.steps[exercise.step]?.show !== undefined;
+}
+
 export function createMiniMap(
   view: HTMLElement,
   store: Store,
@@ -55,7 +62,8 @@ export function createMiniMap(
     if (hiddenForGood) return false;
     const state = store.getState();
     return (
-      state.settings.miniMap &&
+      // M174: on a phone only in a step with a buoy or a place.
+      (layout.viewport().mode === 'stacked' ? markShown(state) : state.settings.miniMap) &&
       state.boat.mode === 'sailing' &&
       state.camera.preset !== 'map' &&
       !sheet.atFull()
@@ -98,7 +106,9 @@ export function createMiniMap(
     if (
       state.camera.preset !== previous.camera.preset ||
       state.boat.mode !== previous.boat.mode ||
-      state.settings.miniMap !== previous.settings.miniMap
+      state.settings.miniMap !== previous.settings.miniMap ||
+      state.exercise?.step !== previous.exercise?.step ||
+      state.exercise?.status !== previous.exercise?.status
     ) {
       applyVisibility();
     }
@@ -107,6 +117,8 @@ export function createMiniMap(
   sheet.onChange(refresh);
 
   button.addEventListener('click', () => {
+    // The full map is on the larger screens.
+    if (layout.viewport().mode === 'stacked') return;
     store.dispatch({ type: 'setCameraPreset', preset: 'map' });
     // The mini-map hides itself; the focus goes to the Close chip that took its place.
     view.querySelector<HTMLElement>('[data-testid="map-close"]')?.focus();

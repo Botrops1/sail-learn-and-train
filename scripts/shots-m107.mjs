@@ -2,8 +2,7 @@
 // scripts/shots.mjs. Joins the m33 group, on the test clock. The rules (no clutch, holds on the
 // winch, runs out off it, the lazy sheet moves nothing, the links) are unit tests
 // (tests/realistic.test.ts); here only what needs the real drawing and a finger.
-import { touchTools, line } from './shots-m4b.mjs';
-import { setSheet, showSection } from './ui.mjs';
+import { line, setSheet, showSection, touchTools } from './ui.mjs';
 
 const BASE = 'wd=120&ws=12&ms=60&jf=0&gn=4&gx=p&gu=100&gs=25&ap=wind&apt=120&sea=flat&cam=helm';
 const PORT = `?mode=realistic&st=port&${BASE}`;

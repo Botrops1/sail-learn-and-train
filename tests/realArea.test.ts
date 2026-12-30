@@ -284,6 +284,9 @@ describe('the area to start in (4.2)', () => {
     expect(chosenArea()).toBe('trogir');
     expect(startAreaId('')).toBe('trogir');
     expect(startAreaId('?ex=points-of-sail')).toBe('adriatic');
+    // M174: the bare address on an upright phone is open practice water.
+    expect(startAreaId('', true)).toBe('adriatic');
+    expect(startAreaId('?ar=trogir', true)).toBe('trogir');
   });
 
   it('imports only model/area, so main.ts can read it before the app loads', () => {

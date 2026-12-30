@@ -4,6 +4,7 @@ import type { RealLandData } from './model/landObjects';
 import type { RealHarbourData } from './model/realHarbour';
 import { builtInBoat, useBoat } from './model/boat';
 import { startAreaId } from './app/areaStore';
+import { layoutModeFor } from './ui/layoutMode';
 import { startBoatId, storedBoats } from './app/boatStore';
 import { startOwnWindow } from './app/ownWindow';
 
@@ -13,7 +14,10 @@ import { startOwnWindow } from './app/ownWindow';
 startOwnWindow(import.meta.env.PROD ? `${import.meta.env.BASE_URL}sw.js` : null);
 
 const host = document.getElementById('app');
-const areaId = startAreaId(window.location.search);
+const areaId = startAreaId(
+  window.location.search,
+  layoutModeFor(window.innerWidth, window.innerHeight) === 'stacked',
+);
 const id = startBoatId(window.location.search);
 const builtIn = builtInBoat(id);
 const profile = builtIn ? undefined : storedBoats().find((p) => p.id === id);

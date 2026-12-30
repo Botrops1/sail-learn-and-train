@@ -47,10 +47,13 @@ export function linkAreaId(search: string): AreaId {
   return id !== null && isAreaId(id) ? id : DEFAULT_AREA_ID;
 }
 
-/** The area to start in: the link's area when the address has a query; with none, the area chosen last (on a first visit, Trogir). */
-export function startAreaId(search: string): AreaId {
+/**
+ * The area to start in: the link's area when the address has a query; with none, the area chosen
+ * last (on a first visit, Trogir), and on an upright phone the open practice waters (M174).
+ */
+export function startAreaId(search: string, onPhone = false): AreaId {
   if (search.replace(/^\?/, '') !== '') return linkAreaId(search);
-  return chosenArea();
+  return onPhone ? DEFAULT_AREA_ID : chosenArea();
 }
 
 /**

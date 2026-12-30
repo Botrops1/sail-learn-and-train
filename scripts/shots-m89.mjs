@@ -1,8 +1,7 @@
 // M89 (Winches, ropes, anchor and thrusters, PHASE_AUDIO_SPEC 8.5): live checks for scripts/shots.mjs.
 // Labels start with "m89-". No scenes. The pages run on the test clock (`onTestClock`): the probe's
 // targets and events are read after `waitForTimeout`.
-import { touchTools } from './shots-m4b.mjs';
-import { holdThruster, holdWindlass, setCamera, setSheet, soundOn, soundProbe } from './ui.mjs';
+import { holdThruster, holdWindlass, setCamera, setSheet, soundOn, soundProbe, touchTools } from './ui.mjs';
 
 const drawing = (station) => `[data-testid="station-drawing-${station}"]`;
 

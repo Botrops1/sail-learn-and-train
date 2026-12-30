@@ -13,7 +13,7 @@
 //   SHOTS_ONLY_LIVE=1    only the live checks;  SHOTS_ONLY_SMALL=1  only the small-parts taps
 //   SHOTS_NO_SCENES=1    no scenes;  SHOTS_KEEP=1  keep the files already in the folder
 //   SHOTS_NO_TAPS=1      no tap sweep, small-parts taps or sketch comparison
-//   SHOTS_NO_LIVE=1      no live checks;  SHOTS_SKIP=general,m4b  skip these live-check groups
+//   SHOTS_NO_LIVE=1      no live checks;  SHOTS_SKIP=general,m5  skip these live-check groups
 //   SHOTS_SHARD=1/2      only every 2nd scene, starting with the 1st (CI's two scene parts)
 //   (CI splits the full run into parallel parts with these; see .github/workflows/ci.yml)
 //   SHOTS_OUT=<dir>      output folder (default shots/)
@@ -29,8 +29,6 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { createServer, preview } from 'vite';
 import { liveM4aChecks, M4A_SCENES } from './shots-m4a.mjs';
-import { liveM4bChecks, liveM4bFixChecks, liveM4bTouchChecks, M4B_SCENES } from './shots-m4b.mjs';
-import { liveM4cChecks, M4C_SCENES } from './shots-m4c.mjs';
 import { liveM5Checks, M5_SCENES } from './shots-m5.mjs';
 import { liveM6Checks, M6_SCENES } from './shots-m6.mjs';
 import { liveM7Checks, M7_SCENES } from './shots-m7.mjs';
@@ -135,6 +133,7 @@ import { liveM170Checks, M170_SCENES } from './shots-m170.mjs';
 import { liveM171Checks, M171_SCENES } from './shots-m171.mjs';
 import { liveM172Checks, M172_SCENES } from './shots-m172.mjs';
 import { liveM173Checks, M173_SCENES } from './shots-m173.mjs';
+import { liveM174Checks, M174_SCENES } from './shots-m174.mjs';
 import { liveM165Checks } from './shots-m165.mjs';
 import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
@@ -218,8 +217,6 @@ const VIEWPORTS = [
       'pt11-jib-sheet-100-bow',
       'm3-jib-fully-furled-sheet-released',
       'm4a-select-vang-side',
-      'm4b-port-station-helm',
-      'm4c-mast-station-handle-in',
       'm5-labels-side-port',
       'm5-realistic-rope-wrapped-helm',
       'm7-map-close-hauled',
@@ -316,8 +313,6 @@ const SCENES = [
   { name: 'card-jib-sheet', query: '?wd=60&ws=12&cam=side-port&sel=rope_jib_sheet' },
   { name: 'settings-debug', query: '?cam=top&debug=1', settings: 'help' },
   ...M4A_SCENES.map((scene) => ({ ...scene, name: `m4a-${scene.name}` })),
-  ...M4B_SCENES.map((scene) => ({ ...scene, name: `m4b-${scene.name}` })),
-  ...M4C_SCENES.map((scene) => ({ ...scene, name: `m4c-${scene.name}` })),
   ...M5_SCENES.map((scene) => ({ ...scene, name: `m5-${scene.name}` })),
   ...M6_SCENES.map((scene) => ({ ...scene, name: `m6-${scene.name}` })),
   ...M7_SCENES.map((scene) => ({ ...scene, name: `m7-${scene.name}` })),
@@ -391,6 +386,7 @@ const SCENES = [
   ...M171_SCENES.map((scene) => ({ ...scene, name: `m171-${scene.name}` })),
   ...M172_SCENES.map((scene) => ({ ...scene, name: `m172-${scene.name}` })),
   ...M173_SCENES.map((scene) => ({ ...scene, name: `m173-${scene.name}` })),
+  ...M174_SCENES.map((scene) => ({ ...scene, name: `m174-${scene.name}` })),
   ...M52_SCENES.map((scene) => ({ ...scene, name: `m52-${scene.name}` })),
   ...M53_SCENES.map((scene) => ({ ...scene, name: `m53-${scene.name}` })),
   ...M55_SCENES.map((scene) => ({ ...scene, name: `m55-${scene.name}` })),
@@ -534,7 +530,7 @@ log.install();
 let sceneShots = 0;
 
 /**
- * The test clock (live checks of M4a, M4b and M4c; CLAUDE.md, "Running the browser checks"). The app's
+ * The test clock (live checks of M4a and later; CLAUDE.md, "Running the browser checks"). The app's
  * time (timers, animation frames, `performance.now`, `Date`) stands still and moves only when a
  * check waits: `page.waitForTimeout(ms)` then moves it on by exactly `ms`, in animation frames of
  * at most TEST_FRAME_MS. So a check gets the same app time on any machine: a busy runner is slower
@@ -702,7 +698,7 @@ async function openPage(
   return { context, page };
 }
 
-/** `openPage` on the test clock (the M4a, M4b and M4c live checks). */
+/** `openPage` on the test clock (the M4a live checks and most later ones). */
 const openOnTestClock = (viewport, label, query, options = {}) =>
   openPage(viewport, label, query, { ...options, testClock: true });
 
@@ -945,7 +941,7 @@ const ONLY_SCENES = ONLY.flatMap((name) => [
 ]);
 const QUICK = ONLY_LIVE || ONLY.length > 0 || process.env.SHOTS_NO_TAPS === '1';
 const NO_LIVE = process.env.SHOTS_NO_LIVE === '1';
-/** SHOTS_SKIP=general,m4b: live-check groups to leave out (another CI part runs them). */
+/** SHOTS_SKIP=general,m5: live-check groups to leave out (another CI part runs them). */
 const SKIP = (process.env.SHOTS_SKIP ?? '')
   .split(',')
   .map((m) => m.trim().toLowerCase())
@@ -1108,7 +1104,7 @@ try {
         }
       }
       if (scene.scrollTo) await page.locator(scene.scrollTo).scrollIntoViewIfNeeded();
-      // `centre`: scroll the panel so this part sits in the middle of it (M4c).
+      // `centre`: scroll the panel so this part sits in the middle of it.
       if (scene.centre) {
         await page.locator(scene.centre).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       }
@@ -1328,7 +1324,7 @@ try {
     }
   }
 
-  // Live checks: layout, camera and URL, the M2–M4a checklists, then M4b (Realistic mode).
+  // Live checks: layout, camera and URL, the M2–M4a checklists, then a group per milestone.
   const live = {
     openPage,
     browser,
@@ -1359,12 +1355,6 @@ try {
   /** Live checks per milestone; "general" covers M0–M4a (layout, camera, URL, M2–M4a). */
   const liveGroups = {
     general: () => liveGeneralChecks(),
-    m4b: async () => {
-      await liveM4bChecks(onTestClock);
-      await liveM4bTouchChecks(onTestClock);
-      await liveM4bFixChecks(onTestClock);
-    },
-    m4c: () => liveM4cChecks(onTestClock),
     m5: () => liveM5Checks(live),
     // Groups merged in H2 run the checks of the milestones named in `GROUP_ALIASES`
     // (scripts/ci-plan.mjs), one after the other, each on its own pages and clock.
@@ -1444,6 +1434,7 @@ try {
     m50: () => liveM50Checks(onTestClock),
     m51: members(
       ['m170', () => liveM170Checks(onTestClock)],
+      ['m174', () => liveM174Checks(onTestClock)],
       ['m171', () => liveM171Checks(onTestClock)],
       ['m53', () => liveM53Checks(onTestClock)],
       ['m55', () => liveM55Checks(onTestClock)],
