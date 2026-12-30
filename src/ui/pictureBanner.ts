@@ -1,6 +1,7 @@
 import type { Store } from '../app/store';
 import { el } from './dom';
 import { t } from './i18n';
+import type { LayoutShell } from './layout';
 
 /**
  * M109 (PHASE_RIGGING_SPEC 11.5): the card over the 3D view that says what the picture on the boat
@@ -8,7 +9,7 @@ import { t } from './i18n';
  * each layout and looks like it; hidden when no picture shows. M110 (12.3): the traveller picture
  * adds a slider that moves the car.
  */
-export function createPictureBanner(store: Store): HTMLElement {
+export function createPictureBanner(store: Store, layout: LayoutShell): HTMLElement {
   const text = el('p', { class: 'card-short picture-banner-text' });
   const close = el(
     'button',
@@ -39,8 +40,10 @@ export function createPictureBanner(store: Store): HTMLElement {
   const area = el('div', { class: 'info-area picture-area' }, [card]);
   const render = () => {
     const { picture, selection } = store.getState();
-    // A tapped part of the picture opens the part card in the same place: the banner steps aside.
-    card.hidden = picture === null || selection !== null;
+    // A tapped part opens the part card in the same place: the banner steps aside. A phone has no
+    // card there (PHASE_PHONE_SPEC 10.3), so it stays.
+    const covered = selection !== null && layout.viewport().mode !== 'stacked';
+    card.hidden = picture === null || covered;
     sliderRow.hidden = picture !== 'traveller';
     slider.value = String(store.getState().travellerCarPct);
     if (picture !== null) {
@@ -52,6 +55,7 @@ export function createPictureBanner(store: Store): HTMLElement {
       area.removeAttribute('data-picture');
     }
   };
+  layout.onChange(render);
   store.subscribe((state, previous) => {
     if (
       state.picture !== previous.picture ||

@@ -146,20 +146,22 @@ export async function liveM109Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // A tapped part of the picture opens the part card, and the banner steps aside for it.
-  {
+  // A tapped part of the picture opens the part card, and the banner steps aside for it; a phone
+  // has no card there, so the banner stays.
+  for (const viewport of [phone, viewports[2]]) {
     const { context, page } = await openPage(
-      phone,
+      viewport,
       'm109 part card',
       '?pic=spinnaker&wd=150&ws=12&ms=100&jf=0&held=1&sea=flat&cam=side-starboard&sel=sail_spinnaker&debug=1',
       { testClock: true },
     );
     await page.waitForTimeout(1500);
+    const card = await page.getByTestId('info-card').isVisible();
+    const banner = await page.getByTestId('picture-banner').isVisible();
     check(
-      'a selected part of the picture: the part card shows and the banner steps aside',
-      (await page.getByTestId('info-card').isVisible()) &&
-        !(await page.getByTestId('picture-banner').isVisible()),
-      `card ${await page.getByTestId('info-card').isVisible()}, banner ${await page.getByTestId('picture-banner').isVisible()}`,
+      `a selected part of the picture (${viewport.name}): the part card or the banner shows`,
+      viewport === phone ? banner && !card : card && !banner,
+      `card ${card}, banner ${banner}`,
     );
     await context.close();
   }

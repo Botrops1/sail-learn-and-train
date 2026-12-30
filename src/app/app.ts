@@ -508,7 +508,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       panel.showLearnEntry(state.selection);
   });
   // M109: the card that says a picture of a sail not on this boat is showing.
-  layout.view.append(createPictureBanner(store));
+  layout.view.append(createPictureBanner(store, layout));
   panel.onChange(() => card.refresh());
   sheet.onChange(() => {
     card.refresh();
