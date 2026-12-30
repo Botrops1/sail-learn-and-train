@@ -8,7 +8,7 @@
 // Labels contain "m19", so the script opens them Sailing, on Coastal water, with the clock shown.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { openSettings, showSection } from './ui.mjs';
+import { openSettings, showInstruments, showSection } from './ui.mjs';
 
 /** The heaviest case of the owner's checklist (WORKFLOW M19). */
 const HEAVY = '?wd=90&ws=20&ms=40&js=100&sea=open&wm=gusty&tx=16&clk=202606012030&debug=1';
@@ -43,6 +43,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(phone, 'm19 a11y clock', '?wd=90&ws=12&ms=40&js=100');
     await page.waitForTimeout(800);
     await audit(page, 'clock chip');
+    await showInstruments(page);
     await page.getByTestId('clock-chip').click();
     await page.waitForTimeout(300);
     await audit(page, 'clock card');

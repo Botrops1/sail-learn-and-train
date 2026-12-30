@@ -4,7 +4,7 @@
 // step pause's Resume by m69, the ×4 note by m81.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { closeSettings, openSettings, waitForLink } from './ui.mjs';
+import { closeSettings, openSettings, showInstruments, waitForLink } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12&ms=20&js=25&cam=side-port';
 
@@ -37,29 +37,30 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
       return { x: b.x, w: b.width, r: b.right, b: b.bottom };
     });
 
-  // 1. A phone: one row at the top; the widget beside the wind box, the clock in it.
+  // 1. A phone (M170): Pause beside the wind box, the time button with the clock under it.
   {
     const { context, page } = await openPage(phone, 'm92 phone', BOAT);
+    await showInstruments(page);
     await page.waitForTimeout(1000);
     const top = await box(page, 'view-top');
     const strip = await box(page, 'instrument-strip');
-    const bar = await box(page, 'time-bar');
+    const bar = await box(page, 'time-open');
     const clock = await box(page, 'clock-chip');
     const pause = await box(page, 'pause-button');
     check(
-      'phone: the widget is beside the wind box, in the same row',
-      !!bar && !!strip && bar.x >= strip.r - 1 && bar.y < strip.b,
-      JSON.stringify({ strip, bar }),
+      'phone: Pause is beside the wind box, the time button under it',
+      !!bar &&
+        !!strip &&
+        !!pause &&
+        pause.x >= strip.r - 1 &&
+        pause.y < strip.b &&
+        bar.y >= strip.b,
+      JSON.stringify({ strip, bar, pause }),
     );
     check(
-      'phone: the top area is at most 80 px high (108 px before M92)',
-      !!top && top.h <= 80,
-      JSON.stringify(top),
-    );
-    check(
-      'phone: the clock is under the speed, in the left part',
-      !!clock && !!bar && !!pause && clock.y > bar.y + 12 && clock.r <= pause.x + 1,
-      JSON.stringify({ clock, pause }),
+      'phone: the clock is in the time button',
+      !!clock && !!bar && clock.y > bar.y && clock.b <= bar.b + 1 && clock.r <= bar.r + 1,
+      JSON.stringify({ clock, bar }),
     );
     const speed = (await tid(page, 'time-status').innerText()).trim();
     const time = (await tid(page, 'clock-chip').innerText()).trim();
@@ -68,15 +69,15 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
 
     // Pause: Resume, orange, same width; Resume lets time run again.
     await tid(page, 'pause-button').click();
-    const paused = await box(page, 'time-bar');
+    const paused = await box(page, 'pause-button');
     const resumeText = (await tid(page, 'pause-button').textContent())?.trim();
     const orange = await tid(page, 'pause-button').evaluate((n) =>
       n.classList.contains('is-paused'),
     );
     check(
-      'phone: Pause turns into an orange Resume, the widget keeps its width',
-      resumeText === 'Resume' && orange && Math.abs((paused?.w ?? 0) - (bar?.w ?? 0)) < 0.5,
-      JSON.stringify({ resumeText, orange, before: bar?.w, after: paused?.w }),
+      'phone: Pause turns into an orange Resume, it keeps its width',
+      resumeText === 'Resume' && orange && Math.abs((paused?.w ?? 0) - (pause?.w ?? 0)) < 0.5,
+      JSON.stringify({ resumeText, orange, before: pause?.w, after: paused?.w }),
     );
     await shot(page, 'live-phone-paused');
     await tid(page, 'pause-button').click();
@@ -147,6 +148,7 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
   // 2. The Settings switches: Clock off leaves "Time ×1"; both off leave only Pause.
   {
     const { context, page } = await openPage(phone, 'm92 switches', BOAT);
+    await showInstruments(page);
     await openSettings(page, 'see');
     await tid(page, 'clock-switch').uncheck();
     await closeSettings(page);
@@ -178,6 +180,7 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
   // 3. Held still, steady wind, flat water: the clock and the Held still chip; the card has only the clock.
   {
     const { context, page } = await openPage(phone, 'm92 held', `${BOAT}&held=1&sea=flat`);
+    await showInstruments(page);
     await page.waitForTimeout(500);
     check(
       'held: the clock and "Held still", no speed, no Pause',
@@ -246,9 +249,10 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
   // 5. Russian: the words fit, the card opens.
   {
     const { context, page } = await openPage(phone, 'm92 ru', `${BOAT}&lang=ru`);
+    await showInstruments(page);
     await page.waitForTimeout(500);
     const word = (await tid(page, 'pause-button').textContent())?.trim();
-    const bar = await box(page, 'time-bar');
+    const bar = await box(page, 'time-open');
     const view = await viewBox(page);
     check(
       'ru: Пауза, and the widget inside the view',

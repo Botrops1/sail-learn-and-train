@@ -1,7 +1,7 @@
 // M80 (a clear exercise screen, PHASE10_PHONE_SPEC 7.8): live checks for scripts/shots.mjs, on the
 // test clock. Labels contain "m80".
 import path from 'node:path';
-import { setSheet, showSection } from './ui.mjs';
+import { setSheet, showInstruments, showSection } from './ui.mjs';
 
 export const M80_SCENES = [];
 
@@ -130,6 +130,7 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
 
     // 3. The next step folds the hint again. M92: the time card opens by a tap and closes again.
     await tid(page, 'step-card-head').click();
+    await showInstruments(page);
     await tid(page, 'time-open').click();
     check('the time card opens by a tap', await fold(page, 'time-open'), 'aria-expanded');
     await page.keyboard.press('Escape');

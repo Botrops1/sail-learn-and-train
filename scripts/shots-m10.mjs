@@ -4,7 +4,7 @@
 // the script opens them Sailing (older scenes are held still).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { openSettings, showSection } from './ui.mjs';
+import { openSettings, showInstruments, showSection } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M10_SCENES = [
@@ -224,13 +224,14 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
     );
     const status = () => text(page, 'time-status');
     const visible = (id) => page.getByTestId(id).isVisible();
+    await showInstruments(page);
     await page.waitForTimeout(800);
     check('time bar: Time ×1 shows', (await status()) === '×1', await status());
     // It fits the view and does not cover the strip.
     const boxes = await page.evaluate(() => {
       const box = (id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
       const view = document.querySelector('.view').getBoundingClientRect();
-      const bar = box('time-bar');
+      const bar = box('time-open');
       const strip = box('instrument-strip');
       return {
         inside: bar.left >= view.left && bar.right <= view.right,
@@ -411,6 +412,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // The View tab switch and tb=0.
   {
     const { context, page } = await openPage(phone, 'm10 time bar off', '?wd=60&ws=12&tb=0&tx=4');
+    await showInstruments(page);
     await page.waitForTimeout(500);
     check(
       'tb=0: only Pause shows',
@@ -448,6 +450,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       'm10 time bar held wind',
       '?wd=60&ws=12&held=1&wm=gusty',
     );
+    await showInstruments(page);
     await page.waitForTimeout(500);
     check(
       'held, gusty: the speed part shows',

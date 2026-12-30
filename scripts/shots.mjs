@@ -189,6 +189,7 @@ import {
   setCamera,
   setMode,
   setSheet,
+  showInstruments,
   showSection,
   showTab,
   viewBottom,
@@ -1080,7 +1081,10 @@ try {
       }
       // `clickConsole`: the ids where the console has another button for it.
       const clicks = (await isConsole(page)) ? (scene.clickConsole ?? scene.click) : scene.click;
-      for (const id of clicks ?? []) await page.getByTestId(id).click();
+      for (const id of clicks ?? []) {
+        if (id === 'time-open' || id === 'clock-chip') await showInstruments(page);
+        await page.getByTestId(id).click();
+      }
       // `type`: fill an input after the tab and click steps (M21's search box).
       if (scene.type) await page.getByTestId(scene.type.testId).fill(scene.type.text);
       // Since M35 sections start folded: open the one that holds the target (the sheet goes

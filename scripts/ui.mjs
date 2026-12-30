@@ -659,3 +659,13 @@ export async function pictureFrom(page, preset, take) {
   await setCamera(page, 'map');
   await hidePage(page, true);
 }
+
+/**
+ * M170: puts the phone's whole row of instruments and the time card's button on the screen (its top
+ * line shows the speed and the wind alone). Elsewhere, and when they show already, nothing happens.
+ */
+export async function showInstruments(page) {
+  const more = page.locator('[data-testid="view-top"][data-more]');
+  const line = page.getByTestId('strip-short');
+  if ((await line.isVisible()) && (await more.count()) === 0) await line.click();
+}
