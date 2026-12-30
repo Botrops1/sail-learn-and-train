@@ -2,7 +2,7 @@
 // The strip, the apparent wind, the wake, Held still, the autopilot and the Wind tab compass.
 // Their labels contain "m6" so the script opens them Sailing (older scenes are held still).
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each (the wake needs time). */
 export const M6_SCENES = [
@@ -54,7 +54,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M6 ${what}: ${detail}`);
     console.log(`live M6 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const search = (page) => page.evaluate(() => window.location.search);
 

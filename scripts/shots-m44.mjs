@@ -3,7 +3,7 @@
 // waves; a place link sets its own sea). The live checks run on the test clock (shots.mjs passes
 // `onTestClock`): waitForTimeout moves the app's time on by exactly that long.
 import path from 'node:path';
-import { lineAction, setSheet, showSection, waitForLink } from './ui.mjs';
+import { lineAction, setSheet, showSection, waitForLink, lowDetail } from './ui.mjs';
 
 /** In front of our berth, no wind, at rest, engine in neutral. */
 const BERTH = '?pl=marina&m=harbour&pe=2.8&pn=1490.4&hdg=180&ws=0';
@@ -29,7 +29,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M44 ${what}: ${detail}`);
     console.log(`live M44 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {

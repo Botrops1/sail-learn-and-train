@@ -682,6 +682,9 @@ async function openPage(
   ) {
     url += `${url.includes('?') ? '&' : '?'}mm=0`;
   }
+  if (viewport.detail && !/[?&]detail=/.test(url)) {
+    url += `${url.includes('?') ? '&' : '?'}detail=${viewport.detail}`;
+  }
   await page.goto(`${origin}${BASE_PATH}${url}`, { waitUntil: 'networkidle' });
   // On the map (M7) the 3D canvas is hidden but still in the page.
   // A ceiling, not a pause: it returns as soon as the canvas is in the page (a loaded runner can

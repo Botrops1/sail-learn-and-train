@@ -2,6 +2,7 @@
 // Labels contain "m15", so the script opens them Sailing and without the `sea=flat` it adds to
 // the older scenes. The live checks look at numbers the page shows (the address bar, the
 // instrument strip), not at the picture, which headless Chromium draws by software.
+import { lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M15_SCENES = [
@@ -25,7 +26,7 @@ export async function liveM15Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M15 ${what}: ${detail}`);
     console.log(`live M15 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const rudderInLink = (page) =>
     page.evaluate(() => new URLSearchParams(window.location.search).get('rd'));
   const apparentAngle = async (page) => {

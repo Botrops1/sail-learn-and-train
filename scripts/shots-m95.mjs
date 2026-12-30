@@ -1,7 +1,7 @@
 // M95 (time-lapse, PHASE10_SPEC 25.7): scenes and live checks for scripts/shots.mjs, on the test
 // clock (an hour of app time at ×240 is 15 s of the test clock's time).
 import path from 'node:path';
-import { showInstruments, showSection } from './ui.mjs';
+import { showInstruments, showSection, lowDetail } from './ui.mjs';
 
 const ANCHORED =
   '?pl=bay&pe=-1660.0&pn=0.0&hdg=90&bs=0&an=60&ax=-1600.0,0.0&as=1&wd=90&ws=6&sea=sheltered&clk=202606012000&cam=top';
@@ -17,7 +17,7 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M95 ${what}: ${detail}`);
     console.log(`live M95 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const text = async (page, id) => ((await page.getByTestId(id).textContent()) ?? '').trim();
 

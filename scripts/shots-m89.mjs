@@ -1,14 +1,14 @@
 // M89 (Winches, ropes, anchor and thrusters, PHASE_AUDIO_SPEC 8.5): live checks for scripts/shots.mjs.
 // Labels start with "m89-". No scenes. The pages run on the test clock (`onTestClock`): the probe's
 // targets and events are read after `waitForTimeout`.
-import { holdThruster, holdWindlass, setSheet, soundOn, soundProbe } from './ui.mjs';
+import { holdThruster, holdWindlass, setSheet, soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM89Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M89 ${what}: ${detail}`);
     console.log(`live M89 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const voices = async (page) => (await soundProbe(page)).targets?.voices;
 
   // 1. Winch: holding the starboard winch's button hums (or the motor cuts out); letting go is silent.

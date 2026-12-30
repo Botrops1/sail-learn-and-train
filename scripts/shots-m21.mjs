@@ -2,7 +2,7 @@
 // Labels contain "m21", so openPage adds held=1, sea=flat and clock=0 to queries without them.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { readEntry, setMode, showSection } from './ui.mjs';
+import { readEntry, setMode, showSection, lowDetail } from './ui.mjs';
 
 /** Every size: the groups, the search for "vang", an entry with its Back button, the danger zone's scene after the gybe. */
 export const M21_SCENES = [
@@ -29,7 +29,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M21 ${what}: ${detail}`);
     console.log(`live M21 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   /** The address bar is written 300 ms after a change: poll up to 5 s. */

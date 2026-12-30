@@ -4,7 +4,7 @@
 // the script opens them Sailing (older scenes are held still).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { openSettings, showInstruments, showSection } from './ui.mjs';
+import { openSettings, showInstruments, showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M10_SCENES = [
@@ -52,7 +52,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M10 ${what}: ${detail}`);
     console.log(`live M10 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The link; the address bar follows the state at most every 300 ms, so wait a little for it. */
   const search = async (page, pattern) => {

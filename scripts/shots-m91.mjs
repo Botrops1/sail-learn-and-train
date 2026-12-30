@@ -1,14 +1,14 @@
 // M91 (Music, PHASE_AUDIO_SPEC 10.6): live checks for scripts/shots.mjs.
 // Labels start with "m91-". No scenes. The page runs on the test clock (`onTestClock`): the music's
 // clock is the sum of the frames' real seconds, so it moves with `waitForTimeout`.
-import { closeSettings, openSettings, soundOn, soundProbe } from './ui.mjs';
+import { closeSettings, openSettings, soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM91Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M91 ${what}: ${detail}`);
     console.log(`live M91 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const musicEvents = (events) => events.filter((e) => /^(chord|note):/.test(e));
 
   const { context, page } = await openPage(desktop, 'm91-music', '?ws=10&cam=map');

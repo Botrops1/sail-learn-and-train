@@ -3,7 +3,7 @@
 // still on flat water with the clock chip and the mini-map hidden (the Phase 1 picture).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 /** The Show me link of the Anchor entry: the bow from the front. */
 export const M31_SCENES = [
@@ -22,7 +22,7 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M31 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');

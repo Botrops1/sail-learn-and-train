@@ -2,7 +2,7 @@
 // scripts/shots.mjs. Joins the m33 group, on the test clock. The rules (no clutch, holds on the
 // winch, runs out off it, the lazy sheet moves nothing, the links) are unit tests
 // (tests/realistic.test.ts); here only what the console's station cards show of it.
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 const BASE = 'wd=120&ws=12&ms=60&jf=0&gn=4&gx=p&gu=100&gs=25&ap=wind&apt=120&sea=flat&cam=helm';
 const PORT = `?mode=realistic&st=port&${BASE}`;
@@ -24,7 +24,7 @@ export async function liveM107Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M107 ${what}: ${detail}`);
     console.log(`live M107 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const open = async (label, query) => {
     const opened = await openPage(desktop, `m107 ${label}`, `${query}&debug=1`, {
       testClock: true,

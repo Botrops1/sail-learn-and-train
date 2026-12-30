@@ -1,6 +1,6 @@
 // M128 (Buoys, beacons and lights, PHASE_REAL_AREA_SPEC 9.6): a night scene and a live tap that
 // join group m125. The lights' rhythms, the entries and the data are unit tests.
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 import path from 'node:path';
 
 export const M128_SCENES = [
@@ -17,7 +17,7 @@ export async function liveM128Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M128 ${what}: ${detail}`);
     console.log(`live M128 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const { context, page } = await openPage(
     desktop,
     'm128 tap',

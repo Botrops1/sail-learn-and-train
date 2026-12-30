@@ -3,7 +3,7 @@
 // waves; a place link sets its own sea). The live checks run on the test clock (shots.mjs passes
 // `onTestClock`): waitForTimeout moves the app's time on by exactly that long.
 import path from 'node:path';
-import { holdWindlass, showSection, waitForLink } from './ui.mjs';
+import { holdWindlass, showSection, waitForLink, lowDetail } from './ui.mjs';
 
 /** The term_scope Show me link: the anchor 27 m ahead of the roller in 9.4 m of water, 34 m of chain, set. */
 const ANCHORED = '?wd=90&ws=15&cam=top&pl=bay&pe=-1640.0&pn=0.0&hdg=90&an=34.0&ax=-1606.0,0.0&as=1';
@@ -32,7 +32,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M46 ${what}: ${detail}`);
     console.log(`live M46 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const text = async (page, id) => ((await page.getByTestId(id).textContent()) ?? '').trim();
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */

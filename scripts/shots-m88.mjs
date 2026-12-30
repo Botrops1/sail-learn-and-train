@@ -2,14 +2,14 @@
 // Labels start with "m88-". No scenes. The pages run on the test clock (`onTestClock`), as the M87
 // wind and Pause checks do: the probe's targets and events are read after `waitForTimeout`.
 import path from 'node:path';
-import { closeSettings, openSettings, showSection, soundOn, soundProbe } from './ui.mjs';
+import { closeSettings, openSettings, showSection, soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM88Checks({ openPage, viewports, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M88 ${what}: ${detail}`);
     console.log(`live M88 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {

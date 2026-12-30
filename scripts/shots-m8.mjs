@@ -2,7 +2,7 @@
 // The boat leans, the strip says how far, the alerts, the rope loads in kN, the round-up.
 // Their labels contain "m8" so the script opens them Sailing (older scenes are held still).
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each (the alert shows after 2 s). */
 export const M8_SCENES = [
@@ -40,7 +40,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M8 ${what}: ${detail}`);
     console.log(`live M8 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const heelOf = async (page) => {
     const match = /Heel (\d+)° ([PS])/.exec(await text(page, 'strip-heel'));

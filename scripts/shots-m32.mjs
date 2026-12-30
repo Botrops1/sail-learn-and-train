@@ -2,7 +2,7 @@
 // Labels contain "m32", which matches none of openPage's label tests, so every page opens Held
 // still on flat water with the clock chip and the mini-map hidden (the Phase 1 picture).
 import path from 'node:path';
-import { setSheet, waitForLink } from './ui.mjs';
+import { setSheet, waitForLink, lowDetail } from './ui.mjs';
 
 /** The side view with the cleats lit up (what "Show on the boat" writes). */
 export const M32_SCENES = [
@@ -26,7 +26,7 @@ export async function liveM32Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M32 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');

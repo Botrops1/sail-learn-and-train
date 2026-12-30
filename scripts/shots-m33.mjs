@@ -2,7 +2,7 @@
 // (PHASE6_SPEC 9.8). Labels contain "m33", which matches none of openPage's label tests, so every
 // page opens Held still on flat water with the clock chip and the mini-map hidden.
 import path from 'node:path';
-import { setSheet, showSection, waitForLink } from './ui.mjs';
+import { setSheet, showSection, waitForLink, lowDetail } from './ui.mjs';
 
 export const M33_SCENES = [
   {
@@ -28,7 +28,7 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M33 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const search = (page) => page.evaluate(() => window.location.search);
   const option = (page, id) => page.locator(`label:has([data-testid="${id}"])`);
   const linkOrError = async (page, has, hasNot = []) => {

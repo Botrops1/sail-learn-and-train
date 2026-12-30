@@ -4,7 +4,7 @@
 // waves). The live checks run on the test clock (shots.mjs passes `onTestClock`): waitForTimeout
 // moves the app's time on, so "2.5 s" is 2.5 s of app time on every machine.
 import path from 'node:path';
-import { holdThruster, setMode, showSection, waitForLink } from './ui.mjs';
+import { holdThruster, setMode, showSection, waitForLink, lowDetail } from './ui.mjs';
 
 /** Sails away, standing still, engine running in neutral, seen from above. */
 const AWAY = 'wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
@@ -25,7 +25,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M41 ${what}: ${detail}`);
     console.log(`live M41 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The heading on the instrument strip, 0 … 359. */
   const heading = async (page) =>

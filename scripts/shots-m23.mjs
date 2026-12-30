@@ -10,6 +10,7 @@ import {
   openSettings,
   sectionIds,
   showSection,
+  lowDetail,
 } from './ui.mjs';
 
 /** Every size, all in Russian; the section is opened by its id. */
@@ -112,7 +113,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M23 ${what}: ${detail}`);
     console.log(`live M23 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   /** The address bar is written 300 ms after a change: poll up to 5 s. */

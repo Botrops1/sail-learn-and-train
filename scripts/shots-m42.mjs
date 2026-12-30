@@ -3,7 +3,15 @@
 // waves; a place link sets its own sea). The live checks run on the test clock (shots.mjs passes
 // `onTestClock`), but none of them needs app time to pass: the boat stands still (`ws=0`).
 import path from 'node:path';
-import { choosePlace, sectionShown, setCamera, setSheet, showSection, waitForLink } from './ui.mjs';
+import {
+  choosePlace,
+  sectionShown,
+  setCamera,
+  setSheet,
+  showSection,
+  waitForLink,
+  lowDetail,
+} from './ui.mjs';
 
 export const M42_SCENES = [
   {
@@ -41,7 +49,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M42 ${what}: ${detail}`);
     console.log(`live M42 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const cardName = (page) =>
     page.locator('[data-testid="info-card"] .card-name').first().textContent();

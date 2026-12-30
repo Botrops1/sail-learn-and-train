@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setSheet, showSection } from './ui.mjs';
+import { setSheet, showSection, lowDetail } from './ui.mjs';
 
 export const M34_SCENES = [];
 
@@ -62,7 +62,7 @@ const CLOSE_UPS = [
 
 export async function liveM34Checks({ openPage, viewports, outDir, prefix, problems }) {
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
 
   for (const closeUp of CLOSE_UPS) {
     for (const detail of ['high', 'low']) {

@@ -4,7 +4,7 @@
 // live checks read numbers the page offers (the gust profile, the buoy's place on the canvas, the
 // info card) and do not judge colours.
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M16_SCENES = [
@@ -20,7 +20,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M16 ${what}: ${detail}`);
     console.log(`live M16 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const cardName = (page) =>
     page.locator('[data-testid="info-card"] .card-name').first().textContent();

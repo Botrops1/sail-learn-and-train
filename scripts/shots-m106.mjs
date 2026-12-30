@@ -2,7 +2,7 @@
 // scripts/shots.mjs. Joins the m26 group, on the test clock. The bands, the forces and the
 // gybe's route are unit tests (tests/physicsTruthsRigging.test.ts, tests/gennaker.test.ts); here
 // only what needs the real 3D view and a finger.
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 const S = '?wd=120&ws=12&ms=60&jf=0&gn=4&gx=p&gs=25&gu=100&ap=wind&apt=120&sea=flat';
 
@@ -21,7 +21,7 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M106 ${what}: ${detail}`);
     console.log(`live M106 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const startedAt = Date.now();
   const open = async (label, query) => {
     const opened = await openPage(desktop, `m106 ${label}`, `${query}&debug=1`, {

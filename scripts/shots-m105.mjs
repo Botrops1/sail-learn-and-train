@@ -1,7 +1,7 @@
 // M105 (Gennaker rigged, PHASE_RIGGING_SPEC 7.9): scenes and live checks for scripts/shots.mjs.
 // Joins the m8 group, on the test clock. The route of the sheets and the drawing table are unit
 // tests (tests/gennaker.test.ts); here only what needs the real 3D view and a finger.
-import { showSection, waitForLink } from './ui.mjs';
+import { showSection, waitForLink, lowDetail } from './ui.mjs';
 
 const B = '?wd=120&ws=10&ms=60&jf=0&held=1&sea=flat';
 
@@ -17,7 +17,7 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M105 ${what}: ${detail}`);
     console.log(`live M105 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const open = async (label, extra) => {
     const opened = await openPage(desktop, `m105 ${label}`, `${B}&cam=side-port&debug=1${extra}`, {
       testClock: true,

@@ -2,7 +2,7 @@
 // Labels contain "m20", so openPage adds held=1, sea=flat and clock=0 to queries without them.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { sectionShown, setMode, setSheet, showSection } from './ui.mjs';
+import { sectionShown, setMode, setSheet, showSection, lowDetail } from './ui.mjs';
 
 /** Every size: the Learn tab with an entry open, and the card with its More button. */
 export const M20_SCENES = [
@@ -16,7 +16,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M20 ${what}: ${detail}`);
     console.log(`live M20 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   /** The address bar is written 300 ms after a change: poll up to 5 s. */

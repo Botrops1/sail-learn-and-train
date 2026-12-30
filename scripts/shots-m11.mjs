@@ -4,7 +4,7 @@
 // boat turned to 350° and then 340°. Their labels contain "m11" so the script opens them Sailing.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M11_SCENES = [
@@ -23,7 +23,7 @@ export async function liveM11Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M11 ${what}: ${detail}`);
     console.log(`live M11 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const turn = (page, deg) => page.getByTestId(`autopilot-turn-${deg}`);
 

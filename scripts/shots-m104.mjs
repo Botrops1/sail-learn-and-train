@@ -2,7 +2,7 @@
 // (PHASE_HORIZON_SPEC 1.10). Joins the m18 group (the sky's). The outline, the compass frame and
 // the colours are unit tests (tests/horizonLand.test.ts); here only what needs the real 3D view.
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 const BASE = '?wd=0&ws=12&ms=40&js=100&tb=0&clock=0&sea=flat';
 
@@ -48,7 +48,7 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M104 ${what}: ${detail}`);
     console.log(`live M104 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const query = (heading, night) =>
     `?wd=0&ws=0&held=1&tb=0&clock=0&mm=0&sea=flat&detail=low&debug=1&cam=helm&mf=0&jf=0&hdg=${heading}${night ? '&clk=202606012300' : ''}`;

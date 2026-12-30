@@ -4,7 +4,7 @@
 // the app's time on by exactly that long.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** The marina berth stern-to: stern lines on, the anchor ahead under the south row. */
 const MARINA_ANCHOR =
@@ -37,7 +37,7 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M47 ${what}: ${detail}`);
     console.log(`live M47 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** What the harbour gear's "?" explains. */
   const helpWords = async (page) => {

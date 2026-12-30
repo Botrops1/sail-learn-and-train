@@ -3,7 +3,7 @@
 // (tests/people.test.ts, tests/realistic.test.ts); here only the real page: the walk in the 3D
 // view, the panel's line and the taps. No scenes: a scene cannot wait in the middle of a walk.
 import path from 'node:path';
-import { waitForLink } from './ui.mjs';
+import { waitForLink, lowDetail } from './ui.mjs';
 
 export const M112_SCENES = [];
 
@@ -15,7 +15,7 @@ export async function liveM112Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M112 ${what}: ${detail}`);
     console.log(`live M112 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;

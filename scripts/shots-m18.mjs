@@ -2,7 +2,7 @@
 // Labels contain "m18", so the script opens them Sailing and on Coastal water. The clock chip is
 // switched off in the scene queries (`clock=0`) so it does not cover the sky.
 import path from 'node:path';
-import { setSheet, viewBottom } from './ui.mjs';
+import { setSheet, viewBottom, lowDetail } from './ui.mjs';
 
 const BASE = '?wd=90&ws=12&ms=40&js=100&tb=0&clock=0';
 const TIMES = [
@@ -82,7 +82,7 @@ export async function liveM18Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M18 ${what}: ${detail}`);
     console.log(`live M18 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   // The sky alone, noon against night: much darker, with stars.

@@ -3,7 +3,7 @@
 // link (Sailing, default waves; a place link sets its own sea). The live checks run on the test
 // clock (shots.mjs passes `onTestClock`): waitForTimeout moves the app's time on by exactly that long.
 import path from 'node:path';
-import { choosePlace, lineAction, setSheet, waitForLink } from './ui.mjs';
+import { choosePlace, lineAction, setSheet, waitForLink, lowDetail } from './ui.mjs';
 
 /** The term_grounding Show me link: the keel 1 m east of the 2.4 m line, 1 kn towards the shore. */
 const SHALLOW = '?cam=side-port&pl=bay&pe=-1676.4&pn=0.0&hdg=270&bs=1.0';
@@ -32,7 +32,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M45 ${what}: ${detail}`);
     console.log(`live M45 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {

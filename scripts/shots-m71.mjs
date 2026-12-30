@@ -1,10 +1,10 @@
 // M71 (setting and furling the sails, Alone or With crew, PHASE10_SPEC 11.8): scenes and live checks
 // for scripts/shots.mjs, on the test clock (a run depends on app time). Labels contain "m71", so
-// openPage starts with every section folded and sails (no held=1). The long runs are on the phone
-// only (a desktop-size 3D frame is ten times slower to draw, and the cards are the same).
+// openPage starts with every section folded and sails (no held=1). The long runs are in
+// low detail (a frame in high detail is ten times slower to draw, and the cards are the same).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { exerciseLine, listedItemTestIds, showSection } from './ui.mjs';
+import { exerciseLine, listedItemTestIds, showSection, lowDetail } from './ui.mjs';
 
 export const M71_SCENES = [
   {
@@ -30,7 +30,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M71 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const phone = viewports[0];
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());

@@ -3,7 +3,7 @@
 // (tests/people.test.ts); here only what needs the real 3D view and the taps. The live checks
 // run on the test clock (shots.mjs passes `onTestClock`).
 import path from 'node:path';
-import { goToStation, helmView, setCamera, setSheet } from './ui.mjs';
+import { goToStation, helmView, setCamera, setSheet, lowDetail } from './ui.mjs';
 
 const B = '?wd=60&ws=10&ms=40&js=60&held=1&sea=flat';
 
@@ -20,7 +20,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M111 ${what}: ${detail}`);
     console.log(`live M111 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;

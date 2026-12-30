@@ -3,7 +3,7 @@
 // chip shown (the older scenes get `clock=0` so the tap sweeps do not open the clock card).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { openSettings, setSheet, showInstruments, waitForLink } from './ui.mjs';
+import { openSettings, setSheet, showInstruments, waitForLink, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M17_SCENES = [
@@ -55,7 +55,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M17 ${what}: ${detail}`);
     console.log(`live M17 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const chipText = async (page) => (await page.getByTestId('clock-chip').textContent())?.trim();
   const clkParam = (page) =>

@@ -1,7 +1,7 @@
 // M94 (the Adriatic winds, PHASE10_SPEC 24.8): scenes and live checks for scripts/shots.mjs, on the
 // test clock (the wind follows the clock, which runs with app time).
 import path from 'node:path';
-import { showSection, waitForLink } from './ui.mjs';
+import { showSection, waitForLink, lowDetail } from './ui.mjs';
 
 export const M94_SCENES = [
   {
@@ -23,7 +23,7 @@ export async function liveM94Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M94 ${what}: ${detail}`);
     console.log(`live M94 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const text = async (page, id) => (await page.getByTestId(id).textContent()) ?? '';
   /** A wind mode's segment: the radio is hidden inside its label, so tap the label. */

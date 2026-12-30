@@ -1,14 +1,14 @@
 // M90 (Marina and birds, PHASE_AUDIO_SPEC 9.5): live checks for scripts/shots.mjs.
 // Labels start with "m90-". No scenes. The pages run on the test clock (`onTestClock`): the probe's
 // targets and events are read after `waitForTimeout`.
-import { soundOn, soundProbe } from './ui.mjs';
+import { soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM90Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M90 ${what}: ${detail}`);
     console.log(`live M90 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const voices = async (page) => (await soundProbe(page)).targets?.voices;
 
   // 1. Marina, busy, 10 kn: the halyards tap and the water laps; within 90 s of app time a gull or a small bird calls.

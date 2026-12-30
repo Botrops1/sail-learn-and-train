@@ -4,7 +4,7 @@
 // Sailing (older scenes are held still).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setCamera, showSection } from './ui.mjs';
+import { setCamera, showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each (the track needs time). */
 export const M7_SCENES = [
@@ -78,7 +78,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M7 ${what}: ${detail}`);
     console.log(`live M7 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const search = (page) => page.evaluate(() => window.location.search);
   const mapShown = (page) => page.getByTestId('map-canvas').isVisible();

@@ -2,7 +2,7 @@
 // Joins the m8 group, on the test clock. What the dinghy's weight, board and outhaul do is unit
 // tested (tests/physicsTruthsDinghy.test.ts); here only the Balance section on a phone and a
 // finger tap on it.
-import { showSection, waitForLink } from './ui.mjs';
+import { showSection, waitForLink, lowDetail } from './ui.mjs';
 
 const D = '?boat=dinghy&wd=90&ws=16&ms=55&oh=100&sea=flat';
 
@@ -17,7 +17,7 @@ export async function liveM114Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M114 ${what}: ${detail}`);
     console.log(`live M114 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
   const open = async (label, query) => {
     const opened = await openPage(desktop, `m114 ${label}`, query, { testClock: true });

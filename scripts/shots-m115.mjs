@@ -2,7 +2,7 @@
 // scripts/shots.mjs. Joins the m73 group, on the test clock. Where the sailor sits, the facing and
 // the hands are unit tests (tests/people.test.ts); here only what needs the real 3D view, a tack
 // by steering and a finger tap on the camera chip.
-import { waitForLink } from './ui.mjs';
+import { waitForLink, lowDetail } from './ui.mjs';
 
 /** The wind over starboard (the sailor on starboard); `E` over port (the sailor on port). */
 const D = '?boat=dinghy&wd=60&ws=12&ms=40&held=1&sea=flat';
@@ -22,7 +22,7 @@ export async function liveM115Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M115 ${what}: ${detail}`);
     console.log(`live M115 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;
 

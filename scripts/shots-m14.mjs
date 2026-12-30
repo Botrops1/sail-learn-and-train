@@ -3,7 +3,7 @@
 // the older scenes. The 3D view is drawn by software in headless Chromium, so the checks look at
 // the numbers (status line, debug overlay) and at whether the picture moves, not at the speed.
 import path from 'node:path';
-import { setSheet, showSection } from './ui.mjs';
+import { setSheet, showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M14_SCENES = [
@@ -24,7 +24,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M14 ${what}: ${detail}`);
     console.log(`live M14 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   // The radio inputs are hidden; the label around them is what a finger taps.
   const tap = (page, id) => page.locator('label.segment', { has: page.getByTestId(id) }).click();

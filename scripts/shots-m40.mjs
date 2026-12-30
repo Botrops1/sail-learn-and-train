@@ -3,6 +3,7 @@
 // The live checks run on the test clock (shots.mjs passes `onTestClock`): waitForTimeout moves the
 // app's time on, so "3 s" is 3 s of app time on every machine.
 import path from 'node:path';
+import { lowDetail } from './ui.mjs';
 
 /** Sails away (rolled in, jib sheet tight so it stays furled), autopilot off, seen from above. */
 const AWAY = 'mf=0&jf=0&js=100&bs=0&ap=off&cam=top';
@@ -18,7 +19,7 @@ export async function liveM40Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M40 ${what}: ${detail}`);
     console.log(`live M40 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const desktop = viewports[2];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The "Low speed" row of the debug overlay: sway in knots (+ to starboard). */
   const swayKn = async (page) => {
