@@ -154,6 +154,7 @@ export async function liveM174Checks({ openPage, outDir, prefix, problems }) {
     await settled(page);
     const second = await map.isVisible();
     check('the small map in the step with the buoy only', !first && second, `${first} ${second}`);
+    problems.push(...(await auditPage(page, 'm174 buoy')));
     await shot(page, 'm174-phone-buoy');
     await context.close();
   }

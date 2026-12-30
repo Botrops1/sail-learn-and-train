@@ -24,7 +24,6 @@ export const M8_SCENES = [
     name: 'load-realistic',
     query:
       '?mode=realistic&wd=90&ws=20&js=30&st=starboard&wsb=a5.3.t&sel=rope_jib_sheet&cam=side-starboard',
-    centre: '.ropes-realistic .real-status',
     waitMs: 3000,
   },
   {

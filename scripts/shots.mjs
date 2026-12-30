@@ -709,11 +709,21 @@ async function openPage(
 const openOnTestClock = (viewport, label, query, options = {}) =>
   openPage(viewport, label, query, { ...options, testClock: true });
 
+/** Where a tapped part shows its card: on a phone in Boat (M174: Sail has none there). */
+const cardQuery = (viewport) => (viewport.layout === 'stacked' ? '&m=learn' : '');
+
 const cardPart = (page) =>
   page.evaluate(() => {
+    // M171: the phone's own card of a part.
+    const own = document.querySelector('[data-testid="part-card"]');
+    if (own && !own.hidden) {
+      return {
+        id: own.getAttribute('data-part-id'),
+        name: own.querySelector('.part-name')?.textContent ?? '',
+      };
+    }
     const card = document.querySelector('[data-testid="info-card"]');
-    // Stacked layout: a rope shown in the Ropes tab's strip keeps the card away (M4a).
-    if (!card || (card.hidden && !card.hasAttribute('data-in-panel'))) return null;
+    if (!card || card.hidden) return null;
     return {
       id: card.getAttribute('data-part-id'),
       name: card.querySelector('.card-name')?.textContent ?? '',
@@ -751,8 +761,14 @@ async function liveM2Checks() {
       path: path.join(OUT_DIR, `${PREFIX}live-desktop-by-the-lee-wd-170.png`),
     });
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(250);
-    check('gybe at −165', await gybeShown(), 'label shown');
+    const gybed = await page
+      .getByTestId('gybe-label')
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    check('gybe at −165', gybed, 'label shown');
     await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-desktop-gybe-wd-165.png`) });
     await context.close();
   }
@@ -1057,7 +1073,11 @@ try {
     const label = `taps ${viewport.name}/${cam}${fixedStep ? ` (${fixedStep} px)` : ''}`;
     log.begin(label);
     // Labels in 3D off (M5): they are tappable and would stand in front of the parts.
-    const { context, page } = await openPage(viewport, label, `?cam=${cam}&lb=0`);
+    const { context, page } = await openPage(
+      viewport,
+      label,
+      `?cam=${cam}&lb=0${cardQuery(viewport)}`,
+    );
     // The boat is framed largest with the sheet at its lowest (M26).
     await setSheet(page, 'peek');
     await page.waitForTimeout(800);
@@ -1148,7 +1168,11 @@ try {
     for (const view of SMALL_PART_VIEWS) {
       const label = `small parts ${viewport.name}/${view.cam}`;
       log.begin(label);
-      const { context, page } = await openPage(viewport, label, `?cam=${view.cam}&debug=1&lb=0`);
+      const { context, page } = await openPage(
+        viewport,
+        label,
+        `?cam=${view.cam}&debug=1&lb=0${cardQuery(viewport)}`,
+      );
       await setSheet(page, 'peek');
       await page.waitForTimeout(800);
       const box = await page.locator('canvas.scene-canvas').boundingBox();

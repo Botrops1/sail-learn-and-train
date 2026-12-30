@@ -39,6 +39,12 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
   };
   const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
+  /** What the harbour gear's "?" explains. */
+  const helpWords = async (page) => {
+    await page.getByTestId('harbour-help').click();
+    const pop = page.getByTestId('harbour-help-pop');
+    return (await pop.isVisible()) ? ((await pop.textContent()) ?? '').trim() : '';
+  };
   const heading = async (page) =>
     parseInt(
       ((await page.getByTestId('strip-heading').textContent()) ?? '').replace(/\D/g, ''),
@@ -59,12 +65,8 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
       testClock: true,
     });
     await showSection(page, 'harbour');
-    await page.getByTestId('section-explain-harbour').click();
-    const hint = page.getByTestId('mooring-anchor-hint');
-    const shown = await hint.isVisible();
-    check('marina anchor: the hint is shown', shown, `visible: ${shown}`);
-    const words = shown ? ((await hint.textContent()) ?? '').trim() : '';
-    check('marina anchor: it says stern-to', /^Stern-to on your own anchor/.test(words), words);
+    const words = await helpWords(page);
+    check('marina anchor: it says stern-to', /Stern-to on your own anchor/.test(words), words);
     await shot(page, 'm47-marina-anchor');
     await context.close();
   }
@@ -83,9 +85,8 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
     const h = await heading(page);
     check('bay shore: the heading stays between 080° and 100°', h >= 80 && h <= 100, `${h}°`);
     await showSection(page, 'harbour');
-    await page.getByTestId('section-explain-harbour').click();
-    const hint = await page.getByTestId('mooring-anchor-hint').isVisible();
-    check('bay shore: the hint is shown', hint, `visible: ${hint}`);
+    const words = await helpWords(page);
+    check('bay shore: the hint is shown', /Anchor ahead, shore line astern/.test(words), words);
     await shot(page, 'm47-bay-shore');
     await context.close();
   }

@@ -108,9 +108,6 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
       await showTab(page, tab);
       problems.push(...(await auditPage(page, `m59 tab ${tab}`)));
     }
-    await showSection(page, 'status');
-    await page.getByTestId('status-filter-damage').click();
-    problems.push(...(await auditPage(page, 'm59 status damage filter')));
     await openSettings(page, 'boat');
     problems.push(...(await auditPage(page, 'm59 settings boat')));
     await openSettings(page, 'share');
@@ -120,6 +117,9 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(desktop, 'm59 a11y desktop', '?cam=side-port');
     await page.waitForTimeout(500);
+    await showSection(page, 'status');
+    await page.getByTestId('status-filter-damage').click();
+    problems.push(...(await auditPage(page, 'm59 status damage filter')));
     await page.getByTestId('mode-chip').click();
     await page.getByTestId('mode-card').waitFor({ state: 'visible' });
     problems.push(...(await auditPage(page, 'm59 card mode')));
