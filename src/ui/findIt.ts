@@ -7,6 +7,7 @@ import { part, t } from './i18n';
 import type { LayoutShell } from './layout';
 import { endSpotlight, requestSpotlight } from './spotlight';
 import { quietPointing } from './pointing';
+import type { Sheet } from './sheet';
 import { setText } from './stepper';
 import { takeTaps } from './viewTap';
 
@@ -30,13 +31,14 @@ interface Round {
 
 /**
  * Find it on the boat (M148, PHASE_PRACTISE_SPEC 11): a card at the top asks for a part by its name,
- * and a click on the boat answers. Time stands still, and the names the app else shows beside the
+ * and a click (on a phone, a tap) on the boat answers. Time stands still, and the names the app else shows beside the
  * mouse are away (`data-find` on the view).
  */
 export function createFindIt(
   view: HTMLElement,
   store: Store,
   layout: LayoutShell,
+  sheet: Sheet,
   begin: () => void,
   isDrawn: (partId: string) => boolean,
 ): FindIt {
@@ -63,6 +65,7 @@ export function createFindIt(
   );
   view.append(card);
 
+  const onPhone = () => layout.viewport().mode === 'stacked';
   const nameOf = (id: string): string => part(id)?.name ?? id;
   const shortOf = (id: string): string => part(id)?.short ?? '';
 
@@ -81,11 +84,17 @@ export function createFindIt(
       setText(count, t('find.count', { n: round.index + 1, total: asks.length }));
       setText(name, nameOf(ask.id));
       setText(next, t('find.next'));
-      if (!over && round.wrong === 0) say(t('find.ask'), 'ask');
+      if (!over && round.wrong === 0) say(t(onPhone() ? 'find.askTap' : 'find.ask'), 'ask');
       return;
     }
     setText(count, '');
-    setText(name, t('find.done', { right: asks.length - missed.length, total: asks.length }));
+    setText(
+      name,
+      t(onPhone() ? 'find.doneTap' : 'find.done', {
+        right: asks.length - missed.length,
+        total: asks.length,
+      }),
+    );
     say(
       missed.length === 0
         ? t('find.all')
@@ -162,6 +171,7 @@ export function createFindIt(
     card.hidden = true;
     view.removeAttribute('data-find');
     quietPointing(false);
+    sheet.setAway('quiz', null);
     if (stopped && store.getState().paused) store.dispatch({ type: 'setPaused', paused: false });
   }
 
@@ -196,8 +206,11 @@ export function createFindIt(
       store.dispatch({ type: 'select', partId: null });
     }
   });
+  let phone = onPhone();
   layout.onChange(() => {
-    if (layout.viewport().mode !== 'console') stop();
+    // Folded or unfolded: the card and the words are the other screen's.
+    if (onPhone() !== phone) stop();
+    phone = onPhone();
   });
 
   return {
@@ -213,6 +226,8 @@ export function createFindIt(
       if (stopped) store.dispatch({ type: 'setPaused', paused: true });
       view.setAttribute('data-find', '');
       quietPointing(true);
+      // M171: on a phone the boat has the screen to herself.
+      if (onPhone()) sheet.setAway('quiz', 0);
       card.hidden = false;
       takeTaps(answer);
       newRound(stopped);

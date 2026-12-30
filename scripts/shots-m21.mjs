@@ -2,7 +2,7 @@
 // Labels contain "m21", so openPage adds held=1, sea=flat and clock=0 to queries without them.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setMode, showSection } from './ui.mjs';
+import { readEntry, setMode, showSection } from './ui.mjs';
 
 /** Every size: the groups, the search for "vang", an entry with its Back button, the danger zone's scene after the gybe. */
 export const M21_SCENES = [
@@ -57,7 +57,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     const summary = page.locator('[data-testid="learn-group-ropes"] > summary');
     check('the first group is Lines (19)', (await summary.innerText()) === 'Lines (19)', '');
     await summary.click();
-    await page.getByTestId('learn-entry-rope_vang').click();
+    await readEntry(page, 'learn-entry-rope_vang');
     check('the entry opens', (await learnName(page)) === 'Vang', await learnName(page));
     check('the address bar has learn=rope_vang', await has(page, 'learn=rope_vang'), 'missing');
     await page.getByTestId('learn-back').click();
@@ -81,7 +81,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     const text = await hit.innerText();
     check('kicker finds the Vang', text.includes('Vang') && text.includes('also: kicker'), text);
     await shot(page, 'live-phone-m21-search-kicker');
-    await hit.click();
+    await readEntry(page, 'learn-hit-rope_vang');
     check('the hit opens the Vang', (await learnName(page)) === 'Vang', await learnName(page));
     check('the search text stays', (await search.inputValue()) === 'kicker', 'lost');
     await page.getByTestId('learn-back').click();
@@ -90,7 +90,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
       (await page.getByTestId('learn-hit-rope_vang').count()) === 1,
       'no results',
     );
-    await page.getByTestId('learn-hit-rope_vang').click();
+    await readEntry(page, 'learn-hit-rope_vang');
     // Typing with an entry open leaves the entry and shows the results.
     await search.fill('kickerxx');
     const none = await page.getByTestId('learn-results').innerText();

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { setMode, showSection } from './ui.mjs';
+import { readEntry, setMode, showSection } from './ui.mjs';
 
 export const M24_SCENES = [];
 
@@ -66,7 +66,7 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
         const details = document.querySelector(`[data-testid="learn-group-${group}"]`);
         if (details) details.open = true;
       }, entry.group);
-      await page.getByTestId(`learn-entry-${entry.id}`).click();
+      await readEntry(page, `learn-entry-${entry.id}`);
       await page.getByTestId('learn-name').waitFor({ timeout: 5000 });
     };
     const learnName = async () => (await page.getByTestId('learn-name').innerText()).trim();

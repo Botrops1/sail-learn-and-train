@@ -1633,3 +1633,17 @@ On a computer, or the unfolded phone:
 
 - [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — *Do it myself* is there and the harbour gear opens as before.
 - [ ] Folding (an unfolding phone): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — unfolded, press *Do it myself*, then fold the phone. Time stops and the phone offers *Watch the rest*. Unfold it: the exercise goes on.
+
+### M170: Three places
+
+On a phone held upright:
+
+- [ ] The first screen: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — close the welcome. The boat fills the screen, with *Boat*, *Practise* and *Sail* at the foot. Tap a part of her: its name and what it does come up.
+- [ ] The three places: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap *Practise*: the list of exercises. Tap *Sail*: the controls. Tap *Sail* again: they go down and the boat is in view.
+- [ ] The top line: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — it reads the speed and the wind. Tap it: the other instruments and the time come out below. Tap it again: they go away.
+- [ ] The gear: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port — tap the gear at the top right: the settings. Tap it again: you are back where you were.
+- [ ] An exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself*. The three places make room; more of the sea is free than before.
+
+On a computer, or the unfolded phone:
+
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — the menu at the left, the band of controls and the gear are as they were.

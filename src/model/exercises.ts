@@ -302,6 +302,23 @@ export function feelItFor(entryId: string): ExerciseDef | undefined {
   return exercisesForBoat(boatId).find((exercise) => exercise.feelIt?.includes(entryId));
 }
 
+/**
+ * M171: the exercise a part's card offers: the one whose `feelIt` lists the part, or the first one
+ * done on a phone that works the part's control.
+ */
+export function exerciseWith(
+  entryId: string,
+  controlId: ControlId | null,
+): ExerciseDef | undefined {
+  const row = `control:${controlId}`;
+  return (
+    feelItFor(entryId) ??
+    exercisesForBoat(boatId).find(
+      ({ phone, steps }) => phone !== 'watch' && steps.some(({ bar }) => bar.includes(row)),
+    )
+  );
+}
+
 /** Wind direction minus heading, (−180, 180]; + = wind from starboard (PHASE10_SPEC 3.1). */
 export function twaSignedDeg(source: Pick<CheckSource, 'wind' | 'boat'>): number {
   return wrap180(source.wind.dirDeg - source.boat.headingDeg);

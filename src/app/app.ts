@@ -14,6 +14,7 @@ import { el } from '../ui/dom';
 import { currentLanguage, setLanguage, t, type StringKey } from '../ui/i18n';
 import { drawerSections, sectionAvailable, type DrawerId } from '../ui/modes';
 import { createInfoCard } from '../ui/infoCard';
+import { createPartCard } from '../ui/partCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
@@ -87,7 +88,7 @@ import { watchCourse } from './courseProgress';
 import { watchForExercises } from './exerciseReturn';
 import { watchMistakes } from './practiceMemory';
 import { watchTrips } from './tripMemory';
-import { createFindIt } from '../ui/findIt';
+import { createFindIt, type FindIt } from '../ui/findIt';
 import { createCourse } from '../ui/course';
 import { createLogbook } from '../ui/logbook';
 import { watchRemembered, withRemembered } from './remembered';
@@ -288,6 +289,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   };
   showWidget();
   layout.onChange(showWidget);
+  let partCard: ReturnType<typeof createPartCard> | undefined;
+  let findIt: FindIt | null = null;
   const panel: Panel = createPanel(
     layout.panel,
     store,
@@ -305,6 +308,11 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       store.dispatch({ type: 'setCameraPreset', preset: 'map' });
       if (layout.viewport().mode === 'stacked') sheet.setHeight('peek');
       late.map.pickGoal();
+    },
+    // M171: a part of the list shows on the boat; without the 3D view its entry opens.
+    {
+      pick: (id) => (partCard ? partCard.pick(id) : store.dispatch({ type: 'openLearn', id })),
+      quiz: () => findIt?.start(),
     },
   );
   late.panel = panel;
@@ -483,6 +491,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         ? panel.showLearnEntry(id)
         : panel.openLearnEntry(id),
   });
+  if (scene) partCard = createPartCard(layout, store, sheet, panel);
   menu.onChange(() => card.refresh());
   // Owner, PR #317: with the Learn drawer open, tapping another part opens its article there.
   store.subscribe((state, previous) => {
@@ -579,7 +588,9 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     closeUp = createCloseUpWindow(layout.view, chipRow, store, layout, zones.now, () => reframe());
 
   // The welcome (M85): a first visit to the bare address opens it; Settings → About opens it again.
-  const findIt = scene ? createFindIt(layout.view, store, layout, menu.close, scene.isDrawn) : null;
+  findIt = scene
+    ? createFindIt(layout.view, store, layout, sheet, menu.close, scene.isDrawn)
+    : null;
   createLogbook(store, layout);
   const course = createCourse(store, layout, findIt?.start ?? null);
   welcome = createWelcome(

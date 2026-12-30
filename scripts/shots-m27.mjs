@@ -6,6 +6,7 @@ import { auditPage } from './a11y-audit.mjs';
 import { findClipped, scanLatin } from './shots-m23.mjs';
 import {
   eachSection,
+  readEntry,
   sectionShown,
   setMode,
   setSheet,
@@ -142,7 +143,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('learn-group-ropes').evaluate((node) => {
       node.open = true;
     });
-    await page.getByTestId('learn-entry-rope_vang').click();
+    await readEntry(page, 'learn-entry-rope_vang');
     await waitForLink(page, ['learn=rope_vang']);
     await setMode(page, 'easy');
     await waitForLink(page, [], ['&m=', 'learn=']);
@@ -240,7 +241,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('learn-group-ropes').evaluate((node) => {
       node.open = true;
     });
-    await page.getByTestId('learn-entry-rope_vang').click();
+    await readEntry(page, 'learn-entry-rope_vang');
     await page.getByTestId('learn-show-me').click();
     await page.waitForTimeout(800);
     await page.goBack();

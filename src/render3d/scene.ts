@@ -400,7 +400,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     (x, y) => {
       setTapThrough(true);
       // A tap on the 3D view ends the spotlight; its glide back starts after OrbitControls' 'start'.
-      stopSpotlight(true);
+      // (The phone's part card ends its own, once the tap has chosen another part or none.)
+      if (!spot?.stays) stopSpotlight(true);
       const rect = renderer.domElement.getBoundingClientRect();
       const partId = picker.pick(x, y, rect.width, rect.height);
       // M148: the quiz asks for a part.
@@ -834,8 +835,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     // M49: the spotlight ends, and the camera stays, when something else is chosen.
     if (
       spot &&
-      ((state.selection !== previous.selection && state.selection !== null) ||
-        state.appMode !== previous.appMode ||
+      ((!spot.stays &&
+        ((state.selection !== previous.selection && state.selection !== null) ||
+          state.appMode !== previous.appMode)) ||
         state.settings.detail !== previous.settings.detail)
     ) {
       stopSpotlight(false);
@@ -902,6 +904,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   interface ActiveSpot {
     meshes: THREE.Mesh[];
     lit: THREE.Object3D[];
+    /** The phone's part card ends it. */
+    stays: boolean;
     removeListeners: () => void;
   }
   let spot: ActiveSpot | null = null;
@@ -982,13 +986,15 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       }
     }
     const where = request.kind === 'where';
-    rig.focus(
-      { min: box.min.toArray() as Vec3, max: box.max.toArray() as Vec3 },
-      where ? SCENE.spotlight.whereFill : SCENE.spotlight.showFill,
-      SCENE.camera.maxDistance,
-      // "Show it working" only ever comes closer than the pose the camera is at or gliding to.
-      !where,
-    );
+    if (request.still) rig.endFocus(false);
+    else
+      rig.focus(
+        { min: box.min.toArray() as Vec3, max: box.max.toArray() as Vec3 },
+        where ? SCENE.spotlight.whereFill : SCENE.spotlight.showFill,
+        SCENE.camera.maxDistance,
+        // "Show it working" only ever comes closer than the pose the camera is at or gliding to.
+        !where,
+      );
     // The meshes and every light go on layer 1, so the part can be drawn again over the veil.
     const lit: THREE.Object3D[] = [...meshes];
     scene.traverse((object) => {
@@ -998,22 +1004,23 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     // The tap that started it must not end it: the listeners come on the next frame.
     let armed = 0;
     let cancelled = false;
+    const stays = request.stays === true;
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target !== renderer.domElement) stopSpotlight(true);
+      if (!stays && event.target !== renderer.domElement) stopSpotlight(true);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') stopSpotlight(true);
     };
     const onPopState = () => stopSpotlight(false);
     armed = requestAnimationFrame(() => {
-      if (cancelled) return;
-      document.addEventListener('pointerdown', onPointerDown, true);
+      if (!cancelled) document.addEventListener('pointerdown', onPointerDown, true);
     });
     document.addEventListener('keydown', onKey);
     window.addEventListener('popstate', onPopState);
     spot = {
       meshes,
       lit,
+      stays,
       removeListeners: () => {
         cancelled = true;
         cancelAnimationFrame(armed);
@@ -1025,6 +1032,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   }
 
   onSpotlight((request) => {
+    // The part's card was closed: back to the view it was opened from, unless a hand turned it.
+    if (!request && spot?.stays) rig.endFocus(true);
     clearSpot();
     if (request) startSpotlight(request);
   });
@@ -1113,7 +1122,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     } else if (swapped && aim) rig.follow(aim.box, aim.direction);
   };
   rig.onUserDrag(() => {
-    stopSpotlight(false);
+    if (spot?.stays) rig.endFocus(false);
+    else stopSpotlight(false);
     if (swapped) rig.endFocus(false);
     if (whyView) rig.endFocus(false);
     whyView = false;

@@ -68,6 +68,8 @@ export interface Panel {
   openLearnEntry(id: string): void;
   /** openLearn(id), then showSection('learn'): the mode and the places of the sections stay as they are (M36: the alert history's "?"). */
   showLearnEntry(id: string): void;
+  /** The phone's Boat is the place shown (M171). */
+  onBoat(): boolean;
   /** The phone's gear (M170), for the top line. */
   readonly gear: HTMLElement;
   /** Runs after a section opens or folds, the mode changes, the sheet changes height, or the layout changes. */
@@ -104,6 +106,8 @@ export function createPanel(
   pictures: { recorder: RunRecorder; speedPicture: HTMLElement },
   /** Sail to, Choose on the map: opens the map and starts picking (M130). */
   onPickOnMap: () => void,
+  /** M171: the part's card and the quiz, both built after the panel. */
+  boatParts: { pick(id: string): void; quiz(): void },
 ): Panel {
   const body = el('div', { class: 'panel-body panel-scroll' });
   const tabs = createPanelTabs(store);
@@ -144,7 +148,13 @@ export function createPanel(
     autopilot: { content: createSteeringPanel(store), explain: false },
     engine: { content: [createEnginePanel(store), createThrusterPanel(store)], explain: true },
     conditions: { content: createWindPanel(store), explain: true },
-    learn: { content: createLearnTab(store, () => showSection('ropes'), sheet), explain: false },
+    learn: {
+      content: createLearnTab(store, () => showSection('ropes'), sheet, {
+        ...boatParts,
+        onPhone: () => layoutKindOf(layout.viewport()) === 'stacked',
+      }),
+      explain: false,
+    },
     place: { content: createPlacePanel(store), explain: true },
     anchor: { content: createAnchorPanel(store), explain: true },
     harbour: { content: createHarbourPanel(store), explain: true },
@@ -187,6 +197,11 @@ export function createPanel(
   /** The heights the places open at: the boat in view, the list as tall as it goes. */
   const OPENS_AT: Record<PlaceTab, SheetHeight> = { boat: 'peek', practise: 'full', sail: 'half' };
   let beforeSettings: SheetHeight = 'half';
+
+  /** M171: with Boat open and no entry read, the head of its list shows at the lowest height. */
+  const syncList = () =>
+    sheet.setList(tabs.current() === 'boat' && store.getState().learn === null);
+  listeners.push(syncList);
 
   const layoutKindNow = (): LayoutKind => layoutKindOf(layout.viewport());
   let layoutKind = layoutKindNow();
@@ -613,6 +628,7 @@ export function createPanel(
     ) {
       store.dispatch({ type: 'realistic', action: { type: 'station', station: 'helm' } });
     }
+    if (state.learn !== previous.learn) syncList();
     // An entry was opened (also while the Learn section is open: this scrolls it to the top).
     if (state.learn !== previous.learn && state.learn !== null && sections.get('learn')?.isOpen()) {
       scrollToId('learn');
@@ -651,6 +667,7 @@ export function createPanel(
     }
     changed();
   });
+  syncList();
   menu.setActive(layoutKind === 'console');
   layout.onChange(() => {
     const before = layoutKind;
@@ -699,6 +716,7 @@ export function createPanel(
     },
     openLearnEntry,
     showLearnEntry,
+    onBoat: () => tabs.current() === 'boat',
     gear: tabs.gear,
     onChange: (listener) => listeners.push(listener),
   };

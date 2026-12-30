@@ -669,3 +669,16 @@ export async function showInstruments(page) {
   const line = page.getByTestId('strip-short');
   if ((await line.isVisible()) && (await more.count()) === 0) await line.click();
 }
+
+/**
+ * Taps an entry of the Learn list (`learn-entry-…`, `learn-hit-…`) and opens its text: on a phone a
+ * part shows on the boat first (M171), and its card's Read more leads on.
+ */
+export async function readEntry(page, testId) {
+  // Back from a part's text shows its card again.
+  const close = page.getByTestId('part-close');
+  if (await close.isVisible()) await close.click();
+  await page.getByTestId(testId).click();
+  const read = page.getByTestId('part-read');
+  if (await read.isVisible()) await read.click();
+}

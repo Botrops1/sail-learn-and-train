@@ -1145,6 +1145,16 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | card.more | More | Mehr |
 | ropes.strip.learn | Read more in Learn | Mehr lesen unter Lernen |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Tippen Sie ein Teil des Bootes an, dann „Mehr“ auf seiner Karte, um hier darüber zu lesen. |
+| boat.quiz | Quiz | Quiz |
+| boat.search | Find a part or a word | Teil oder Wort suchen |
+| boat.groups | Parts of the boat | Teile des Bootes |
+| boat.group.ropes | Lines | Leinen |
+| boat.group.sails | Sails | Segel |
+| boat.group.rig | Mast | Mast |
+| boat.group.deck | On deck | An Deck |
+| boat.group.cockpit | Cockpit | Plicht |
+| part.read | Read more | Mehr lesen |
+| part.practise | Practise with it: {title} | Damit üben: {title} |
 | learn.kind.rope | Line | Leine |
 | learn.kind.sail | Sail | Segel |
 | learn.kind.sailpart | Part of a sail | Segelteil |
@@ -2014,6 +2024,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | find.title | Find it on the boat | Finden Sie es am Boot |
 | find.count | {n} of {total} | {n} von {total} |
 | find.ask | Click it on the boat. Drag to turn her. | Klicken Sie es am Boot an. Ziehen dreht das Boot. |
+| find.askTap | Tap it on the boat. Drag to turn her. | Tippen Sie es am Boot an. Ziehen dreht das Boot. |
 | find.show | Show me | Zeigen |
 | find.next | Next | Weiter |
 | find.close | End the quiz | Das Quiz beenden |
@@ -2021,6 +2032,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | find.wrong | That is: {name}. Try once more. {short} | Das ist: {name}. Noch ein Versuch. {short} |
 | find.shown | Here it is. {short} | Hier ist es. {short} |
 | find.done | {right} of {total} at the first click | {right} von {total} beim ersten Klick |
+| find.doneTap | {right} of {total} at the first tap | {right} von {total} beim ersten Tippen |
 | find.all | You found them all. Ask again in a few days: names fade. | Sie kennen alle. Fragen Sie in einigen Tagen wieder: Namen verblassen. |
 | find.missed | To repeat: {names}. They come first next time. | Zu wiederholen: {names}. Sie kommen beim nächsten Mal zuerst. |
 | find.again | Once more | Noch einmal |
