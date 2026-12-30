@@ -1,9 +1,8 @@
 import { isControlId } from '../model/controls';
 import { exerciseDef, type ExerciseDef } from '../model/exercises';
 import { isLineCode } from '../model/mooringLines';
-import { stationWinch, tailSpec, type StationId } from '../model/realistic';
+import { stationWinch, tailSpec, type RealisticAction, type StationId } from '../model/realistic';
 import type { RopesMode } from '../model/settings';
-import type { RealisticAction } from '../model/realistic';
 import type { Action, AppState } from './store';
 
 /**
@@ -41,9 +40,6 @@ const PLAIN_ROWS: readonly string[] = [
 
 /** M82: the two stations that have clutches and a winch. */
 const ROPE_STATIONS: readonly string[] = ['port', 'starboard'];
-/** M82: how many turns on the drum before the bar offers the self-tailer (PHASE1_SPEC 7.2.2). */
-export const BAR_TURNS_BEFORE_TAILER = 3;
-
 export type RealisticRow =
   | { kind: 'clutch'; station: StationId; key: string }
   | { kind: 'winch'; station: StationId; winch: string; key: string };
@@ -89,38 +85,6 @@ export function barRowStation(id: BarRowId): StationId | null {
   const parsed = parseRealisticRow(id);
   if (parsed) return parsed.station;
   return HELM_ROWS.includes(id) ? 'helm' : null;
-}
-
-/**
- * M82: the stations that have a row in this step, in the order of the rows; empty unless the step
- * has a `barRealistic` list in Realistic ropes (the other steps have no station switch).
- */
-export function barStationsFor(def: ExerciseDef, step: number, ropes: RopesMode): StationId[] {
-  const rows = ropes === 'realistic' ? def.steps[step]?.barRealistic : undefined;
-  const out: StationId[] = [];
-  for (const row of rows ?? []) {
-    const station = barRowStation(row);
-    if (station !== null && !out.includes(station)) out.push(station);
-  }
-  return out;
-}
-
-/**
- * M82: the rows the learner sees at `here`. A step with stations shows the rows of that station
- * (and the rows without one); any other step shows all its rows.
- */
-export function barRowsAt(
-  def: ExerciseDef,
-  step: number,
-  ropes: RopesMode,
-  here: StationId,
-): BarRowId[] {
-  const rows = barRowsFor(def, step, ropes);
-  if (barStationsFor(def, step, ropes).length === 0) return rows;
-  return rows.filter((id) => {
-    const station = barRowStation(id);
-    return station === null || station === here;
-  });
 }
 
 /**

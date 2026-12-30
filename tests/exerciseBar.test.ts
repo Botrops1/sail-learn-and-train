@@ -3,9 +3,7 @@ import {
   barGroups,
   barRowOf,
   barRowStation,
-  barRowsAt,
   barRowsFor,
-  barStationsFor,
   barShown,
   isBarRowId,
   needsMoreRoom,
@@ -161,38 +159,6 @@ describe('M82 the Realistic rows (PHASE10_PHONE_SPEC 9.2, 9.6)', () => {
     expect(barRowStation('thrusters')).toBeNull();
     expect(barRowStation('windlass')).toBeNull();
     expect(barRowStation('line:' + 'x')).toBeNull();
-  });
-
-  it('barStationsFor lists the stations of a Realistic step, none elsewhere', () => {
-    // Setting the sails: start (nothing), main out (starboard), bear away (starboard + helm), jib out
-    // (port + starboard), engine off (helm).
-    const set = def('set-sails');
-    expect(barStationsFor(set, 0, 'realistic')).toEqual([]);
-    expect(barStationsFor(set, 1, 'realistic')).toEqual(['starboard']);
-    expect(barStationsFor(set, 2, 'realistic')).toEqual(['starboard', 'helm']);
-    expect(barStationsFor(set, 3, 'realistic')).toEqual(['port', 'starboard']);
-    expect(barStationsFor(set, 4, 'realistic')).toEqual(['helm']);
-    // Easy ropes, another exercise and the harbour have no stations in the bar.
-    expect(barStationsFor(set, 2, 'easy')).toEqual([]);
-    expect(barStationsFor(def('points-of-sail'), 1, 'realistic')).toEqual([]);
-    for (const ex of EXERCISES.filter((e) => e.group === 'harbour'))
-      ex.steps.forEach((_, i) => expect(barStationsFor(ex, i, 'realistic'), ex.id).toEqual([]));
-  });
-
-  it("barRowsAt shows the rows of the learner's station only, in a step with stations", () => {
-    const set = def('set-sails');
-    expect(barRowsAt(set, 2, 'realistic', 'starboard')).toEqual([
-      'clutch:starboard:a2',
-      'winch:starboard:winch_primary_starboard:a3',
-    ]);
-    expect(barRowsAt(set, 2, 'realistic', 'helm')).toEqual(['autopilot:mode', 'autopilot:turn']);
-    expect(barRowsAt(set, 2, 'realistic', 'port')).toEqual([]);
-    expect(barRowsAt(set, 4, 'realistic', 'helm')).toEqual(['engine']);
-    // A step without stations shows all its rows wherever the learner stands.
-    expect(barRowsAt(def('points-of-sail'), 1, 'realistic', 'helm')).toEqual(
-      barRowsFor(def('points-of-sail'), 1, 'realistic'),
-    );
-    expect(barRowsAt(set, 2, 'easy', 'port')).toEqual(barRowsFor(set, 2, 'easy'));
   });
 
   it('barRowOf maps the Realistic gestures', () => {

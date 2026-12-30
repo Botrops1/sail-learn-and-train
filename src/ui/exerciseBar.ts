@@ -1,14 +1,10 @@
 import { recipeHidden } from '../app/exerciseRun';
 import {
   BAR_LEVER_STEP_PCT,
-  BAR_TURNS_BEFORE_TAILER,
   barGroups,
-  barRowStation,
-  barRowsAt,
+  barRowsFor,
   barShown,
-  barStationsFor,
   needsMoreRoom,
-  parseRealisticRow,
   type BarRowId,
 } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
@@ -19,7 +15,6 @@ import { atBoard, type Sit } from '../model/dinghy';
 import { exerciseDef, type ExerciseDef } from '../model/exercises';
 import { gennakerTrimState } from '../model/gennaker';
 import type { LineCode } from '../model/mooringLines';
-import { isKeyOpen, tailSpec, type RealisticAction, type StationId } from '../model/realistic';
 import { anchorStatusText, holdButton } from './anchorPanel';
 import { sideLetter } from './autopilotPanel';
 import { el } from './dom';
@@ -31,8 +26,6 @@ import type { LayoutShell } from './layout';
 import { layoutKindOf, type SectionId } from './modes';
 import { createOneSlider } from './oneSlider';
 import type { Sheet } from './sheet';
-import { walkText } from './realisticPanel';
-import { noticeText } from './stationDrawing';
 import { setText, stepButton } from './stepper';
 import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrusterPanel';
 
@@ -41,7 +34,7 @@ import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrust
  * the controls the current step needs, so a phone never has to open the panel. The rows come from
  * the step's `bar` data (`barRowsFor`); each row is built once and refreshed on every store change.
  * M169: one control at a time, chosen with the buttons at the bar's top (PHASE_PHONE_SPEC 5.1); while
- * the app plays, the one it works. A Realistic step with stations keeps its list.
+ * the app plays, the one it works. Simple lines only: Realistic ones are worked on larger screens (M174).
  */
 
 /** What a key does on a row: `down` is false on key-up (it matters only for holds). */
@@ -56,8 +49,6 @@ interface Row {
   element: HTMLElement;
   keys: RowKeys;
   refresh(state: AppState): void;
-  /** M82: lets go of a hold this row started (the winch button); a rebuild and a blur call it. */
-  release?(): void;
 }
 
 const SAFE_ID = (id: string) => id.replace(/[^a-z0-9_]+/gi, '-');
@@ -118,54 +109,6 @@ export function createExerciseBar(
   watchOn.addEventListener('click', () =>
     store.dispatch({ type: 'exercise', command: { demo: 'watch' } }),
   );
-  // M82: the station switch and its notes (Realistic ropes, Setting and Furling the sails): Port,
-  // Starboard and Helm; the autopilot and engine rows stand under Helm.
-  const stationsBox = el('div', {
-    class: 'bar-stations',
-    'data-row': 'stations',
-    'data-testid': 'bar-stations',
-    role: 'group',
-    'aria-label': t('real.stations.label'),
-    hidden: '',
-  });
-  const stationButtons = new Map<string, { button: HTMLButtonElement; dot: HTMLElement }>();
-  for (const station of ['port', 'starboard', 'helm'] as const) {
-    const dot = el('span', { class: 'bar-station-dot', 'aria-hidden': 'true', hidden: '' });
-    const button = el(
-      'button',
-      {
-        type: 'button',
-        class: 'segment bar-mode',
-        'aria-pressed': 'false',
-        'data-testid': `bar-station-${station}`,
-      },
-      [t(`real.station.${station}`), dot],
-    );
-    button.addEventListener('click', () =>
-      store.dispatch({ type: 'realistic', action: { type: 'station', station } }),
-    );
-    stationButtons.set(station, { button, dot });
-    stationsBox.append(button);
-  }
-  const otherStation = el(
-    'p',
-    { class: 'bar-nothing', 'data-testid': 'bar-other-station', hidden: '' },
-    [t('exercise.bar.otherStation')],
-  );
-  const noticeLine = el('p', {
-    class: 'bar-notice',
-    'data-testid': 'bar-notice',
-    'aria-live': 'polite',
-    hidden: '',
-  });
-  // While the captain walks to another station: the same countdown as under the Ropes section's
-  // station buttons (M112), so a tap on the rows ("Still walking") is explained in the bar.
-  const walkLine = el('p', {
-    class: 'bar-walk',
-    'data-testid': 'bar-walk',
-    'aria-live': 'off',
-    hidden: '',
-  });
   const rowsBox = el('div', { class: 'bar-rows' });
   const nothing = el('p', { class: 'bar-nothing', 'data-testid': 'bar-nothing', hidden: '' }, [
     t('exercise.bar.nothing'),
@@ -173,18 +116,7 @@ export function createExerciseBar(
   const keysHint = el('p', { class: 'bar-keys', 'data-testid': 'bar-keys', hidden: '' }, [
     t('exercise.bar.keys'),
   ]);
-  bar.append(
-    tabsBox,
-    stationsBox,
-    otherStation,
-    walkLine,
-    rowsBox,
-    noticeLine,
-    nothing,
-    keysHint,
-    room,
-    head,
-  );
+  bar.append(tabsBox, rowsBox, nothing, keysHint, room, head);
 
   const kind = () => layoutKindOf(layout.viewport());
 
@@ -507,16 +439,6 @@ export function createExerciseBar(
     };
   };
 
-  // ---- Realistic ropes: clutches and winches (M82, PHASE10_PHONE_SPEC 9.3) ---------------------
-
-  /** A rope end's name: the clutch's printed label and, where the station drawing adds one, its tag. */
-  const ropeName = (key: string): string => {
-    const spec = tailSpec(key);
-    if (!spec) return key;
-    const tag = spec.tail === 'furl' || spec.tail === 'unfurl' ? t(`real.tag.${spec.tail}`) : null;
-    return tag ? `${spec.label} · ${tag}` : spec.label;
-  };
-  const gesture = (action: RealisticAction) => store.dispatch({ type: 'realistic', action });
   const textButton = (label: string, testId: string) =>
     el(
       'button',
@@ -675,150 +597,6 @@ export function createExerciseBar(
     };
   };
 
-  const clutchRow = (station: StationId, key: string): Row => {
-    const rowId = `clutch:${station}:${key}`;
-    const line = small('');
-    const { block } = nameBlock(rowId, ropeName(key), line);
-    const button = textButton(t('exercise.bar.open'), `bar-clutch-${key}`);
-    const toggle = () =>
-      gesture({ type: 'clutch', key, open: !isKeyOpen(store.getState().realistic, key) });
-    button.addEventListener('click', toggle);
-    return {
-      id: rowId,
-      element: rowElement(rowId, block, [buttonsBox([button])]),
-      keys: { space: (down) => down && toggle() },
-      refresh(state) {
-        const open = isKeyOpen(state.realistic, key);
-        setText(line, t(open ? 'exercise.bar.clutchOpen' : 'exercise.bar.clutchClosed'));
-        setText(button, t(open ? 'exercise.bar.close' : 'exercise.bar.open'));
-        button.setAttribute('aria-pressed', String(open));
-      },
-    };
-  };
-
-  const winchRow = (station: StationId, winchId: string, key: string): Row => {
-    const rowId = `winch:${station}:${winchId}:${key}`;
-    const line = small('');
-    const { block } = nameBlock(rowId, t(`real.winch.${station as 'port' | 'starboard'}`), line);
-    const on = textButton(
-      t('exercise.bar.onWinch', { rope: ropeName(key) }),
-      `bar-winch-${winchId}-on`,
-    );
-    const turn = textButton(t('exercise.bar.addTurn'), `bar-winch-${winchId}-turn`);
-    const off = textButton(t('exercise.bar.offWinch'), `bar-winch-${winchId}-off`);
-    const tail = textButton(t('exercise.bar.tail'), `bar-winch-${winchId}-tail`);
-    const hold = textButton(t('exercise.bar.hold'), `bar-winch-${winchId}-hold`);
-    on.addEventListener('click', () => gesture({ type: 'onWinch', key }));
-    turn.addEventListener('click', () => gesture({ type: 'turn', winch: winchId, delta: 1 }));
-    off.addEventListener('click', () => gesture({ type: 'offWinch', winch: winchId }));
-    tail.addEventListener('click', () =>
-      gesture({ type: 'selfTailer', winch: winchId, into: true }),
-    );
-    // The motor button is a hold. Only a press that started a hold ends it (as the windlass does).
-    let holding = false;
-    const press = () => {
-      holding = true;
-      gesture({ type: 'button', winch: winchId, held: true });
-    };
-    const letGo = () => {
-      if (!holding) return;
-      holding = false;
-      gesture({ type: 'button', winch: winchId, held: false });
-    };
-    hold.setAttribute('aria-pressed', 'false');
-    hold.addEventListener('pointerdown', (event) => {
-      if (event.button > 0) return;
-      event.preventDefault();
-      try {
-        hold.setPointerCapture(event.pointerId);
-      } catch {
-        // A synthetic or already-ended pointer cannot be captured: the other events still end the hold.
-      }
-      press();
-    });
-    for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
-      hold.addEventListener(type, letGo);
-    }
-    hold.addEventListener('blur', letGo);
-    hold.addEventListener('contextmenu', (event) => event.preventDefault());
-    hold.addEventListener('keydown', (event) => {
-      if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
-        event.preventDefault();
-        press();
-      }
-    });
-    hold.addEventListener('keyup', (event) => {
-      if (event.key === ' ' || event.key === 'Enter') letGo();
-    });
-    const all = [on, turn, tail, hold, off];
-    const usable = () => all.filter((button) => !button.hidden && !button.disabled);
-    const act = (button: HTMLButtonElement | undefined, down: boolean) => {
-      if (!button) return;
-      if (button === hold) {
-        if (down) press();
-        else letGo();
-      } else if (down) button.click();
-    };
-    return {
-      id: rowId,
-      element: rowElement(rowId, block, [buttonsBox(all)]),
-      keys: {
-        left: (down) => act(usable()[0], down),
-        right: (down) => act(usable().at(-1), down),
-        space: (down) => act(usable()[0], down),
-      },
-      release: letGo,
-      refresh(state) {
-        const winch = state.realistic.winches[winchId];
-        const rope = winch?.tail ?? null;
-        const turns = winch?.turns ?? 0;
-        const mine = rope === key;
-        const parts =
-          rope === null
-            ? [t('real.winch.empty')]
-            : [ropeName(rope), t('exercise.bar.turns', { n: turns })];
-        if (rope !== null && winch?.selfTailer) parts.push(t('exercise.bar.tailed'));
-        if (winch?.cutOut) parts.push(t('exercise.bar.cutOut'));
-        setText(line, parts.join(' · '));
-        const wrongWay = mine && turns < 0;
-        const tailed = mine && !wrongWay && winch?.selfTailer === true;
-        const visible = new Set<HTMLButtonElement>();
-        if (rope === null) visible.add(on);
-        else if (!mine || wrongWay) visible.add(off);
-        else if (tailed) [hold, off].forEach((b) => visible.add(b));
-        else if (turns >= BAR_TURNS_BEFORE_TAILER) [tail, off].forEach((b) => visible.add(b));
-        else [turn, off].forEach((b) => visible.add(b));
-        for (const button of all) {
-          const show = visible.has(button);
-          if (button.hidden === show) button.hidden = !show;
-        }
-        hold.setAttribute('aria-pressed', String(winch?.button === true));
-      },
-    };
-  };
-
-  const ropesRow = (): Row => {
-    const rowId = 'ropes';
-    const button = el(
-      'button',
-      {
-        type: 'button',
-        class: 'action-button bar-text-button',
-        'data-testid': 'bar-ropes-stations',
-      },
-      [t('exercise.bar.stations')],
-    );
-    const open = () => panel.showSection('ropes');
-    button.addEventListener('click', open);
-    const { block } = nameBlock(rowId, t('exercise.bar.ropesRealistic'), null);
-    return {
-      id: rowId,
-      element: rowElement(rowId, block, [buttonsBox([button])]),
-      keys: { space: (down) => down && open() },
-      refresh: () => {},
-    };
-  };
-
   // Rows are built once, the first time a step needs them, and kept (they follow the store).
   const cache = new Map<string, Row>();
   const buildRow = (id: BarRowId): Row | null => {
@@ -839,12 +617,6 @@ export function createExerciseBar(
     else if (id === 'dinghy:sit') made = sitRow();
     else if (id === 'dinghy:board') made = boardRow();
     else if (id === 'capsize:steps') made = capsizeStepsRow();
-    else if (id === 'ropes') made = ropesRow();
-    else if (id.startsWith('clutch:') || id.startsWith('winch:')) {
-      const parsed = parseRealisticRow(id);
-      if (parsed?.kind === 'clutch') made = clutchRow(parsed.station, parsed.key);
-      else if (parsed?.kind === 'winch') made = winchRow(parsed.station, parsed.winch, parsed.key);
-    }
     if (made) cache.set(id, made);
     row = made ?? undefined;
     return row ?? null;
@@ -853,8 +625,6 @@ export function createExerciseBar(
   // ---- state ------------------------------------------------------------------------------
 
   let renderKey = '';
-  /** M82: the stations (port / starboard) that have a rope row in this step, for the dots. */
-  let stepStations = new Set<string>();
   let shown: Row[] = [];
   let selected = 0;
   let currentDef: ExerciseDef | undefined;
@@ -887,7 +657,6 @@ export function createExerciseBar(
           [name?.textContent ?? ''],
         );
         tab.addEventListener('click', () => {
-          releaseHolds();
           chosen = first;
           showChosen();
         });
@@ -907,17 +676,9 @@ export function createExerciseBar(
   const rebuild = (state: AppState) => {
     const run = state.exercise;
     currentDef = run ? exerciseDef(run.id) : undefined;
-    const here = state.realistic.station;
-    const stations =
-      run && currentDef ? barStationsFor(currentDef, run.step, state.settings.ropesMode) : [];
-    // M82: a step with stations shows only the rows of the station the learner is at.
-    const ids =
-      run && currentDef ? barRowsAt(currentDef, run.step, state.settings.ropesMode, here) : [];
-    stepStations = new Set<string>(stations);
-    stationsBox.hidden = stations.length === 0;
-    otherStation.hidden = stations.length === 0 || ids.some((id) => barRowStation(id) === here);
+    // With Realistic lines the phone only watches (`needsMoreRoom`), so the bar has no rows for them.
+    const ids = run && currentDef ? barRowsFor(currentDef, run.step, 'easy') : [];
     const keyed = kind() !== 'stacked';
-    releaseHolds();
     shown = [];
     rowsBox.replaceChildren();
     ids.forEach((id) => {
@@ -934,10 +695,10 @@ export function createExerciseBar(
       shown.push(row);
       rowsBox.append(row.element);
     });
-    nothing.hidden = shown.length > 0 || stations.length > 0;
+    nothing.hidden = shown.length > 0;
     keysHint.hidden = !keyed || shown.length === 0;
     select(0);
-    groups = stations.length > 0 ? [] : barGroups(shown.map((row) => row.id));
+    groups = barGroups(shown.map((row) => row.id));
     for (const group of groups) {
       group.forEach((id, i) =>
         shown.find((row) => row.id === id)?.element.classList.toggle('bar-row-mate', i > 0),
@@ -945,11 +706,6 @@ export function createExerciseBar(
     }
     buildTabs();
     showChosen();
-  };
-
-  /** Lets go of every hold a row started (the winch button): a rebuild, a blur, a hidden page. */
-  const releaseHolds = () => {
-    for (const row of cache.values()) row.release?.();
   };
 
   // The step bar is the phone's: the console shows the step's controls in its blocks and outlines
@@ -961,29 +717,6 @@ export function createExerciseBar(
   showMe.addEventListener('click', () =>
     store.dispatch({ type: 'exercise', command: { demo: 'showMe' } }),
   );
-  /** The station switch (pressed = where the learner stands; a dot = a row waits at the other one) and the notice. */
-  const refreshStations = (state: AppState) => {
-    const at = state.realistic.station;
-    for (const [station, { button, dot }] of stationButtons) {
-      button.setAttribute('aria-pressed', String(at === station));
-      const wanted = stepStations.has(station) && at !== station;
-      if (dot.hidden === wanted) dot.hidden = !wanted;
-    }
-    const real = state.realistic;
-    const text =
-      real.notice !== null
-        ? noticeText(real.notice)
-        : real.handle.place === 'carried'
-          ? t('real.notice.handleInHand')
-          : '';
-    const wanted = text !== '' && !stationsBox.hidden;
-    setText(noticeLine, wanted ? text : '');
-    if (noticeLine.hidden === wanted) noticeLine.hidden = !wanted;
-    const walking = real.walk !== null && !stationsBox.hidden;
-    setText(walkLine, real.walk !== null && walking ? walkText(real.walk) : '');
-    if (walkLine.hidden === walking) walkLine.hidden = !walking;
-  };
-
   /** M169: time stands still while the exercise waits for a larger screen, and goes on there. */
   let waiting = false;
   let stoppedTime = false;
@@ -1007,17 +740,8 @@ export function createExerciseBar(
   const refresh = (state: AppState) => {
     waitForRoom(state);
     const run = state.exercise;
-    // M82: a step with stations also rebuilds when the learner walks to another station.
-    const def = run ? exerciseDef(run.id) : undefined;
-    const ropeStep =
-      run !== undefined &&
-      run !== null &&
-      def !== undefined &&
-      barStationsFor(def, run.step, state.settings.ropesMode).length > 0;
     const key = run
-      ? `${run.id}|${run.step}|${state.settings.ropesMode}|${kind()}|${currentLanguage()}${
-          ropeStep ? `|${state.realistic.station}` : ''
-        }`
+      ? `${run.id}|${run.step}|${state.settings.ropesMode}|${kind()}|${currentLanguage()}`
       : '';
     if (key !== renderKey) {
       renderKey = key;
@@ -1042,7 +766,6 @@ export function createExerciseBar(
       recipeHidden(state) ||
       pilotFor(run.id, run.options.level, state.settings.ropesMode) === null;
     for (const row of shown) row.refresh(state);
-    refreshStations(state);
   };
 
   store.subscribe(refresh);
@@ -1145,11 +868,5 @@ export function createExerciseBar(
 
   // The bar is the phone's only since M123 (PHASE_CONSOLE_SPEC 11.5), so it has no keys: on the
   // console the step card's Enter presses Show me (`stepCard.ts`) and the arrows steer (`keyboard.ts`).
-  const releaseAll = () => releaseHolds();
-  window.addEventListener('blur', releaseAll);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') releaseAll();
-  });
-
   refresh(store.getState());
 }

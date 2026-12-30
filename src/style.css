@@ -6527,7 +6527,6 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
 }
 
 .bar-nothing,
-.bar-walk,
 .bar-keys {
   margin: 6px 0 0;
   color: var(--muted);
@@ -6535,7 +6534,6 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
 }
 
 .bar-nothing[hidden],
-.bar-walk[hidden],
 .bar-keys[hidden] {
   display: none;
 }
@@ -6587,51 +6585,9 @@ html[data-layout='console'] .exercise-stack[data-place='above'][style*='left'] {
   flex: 1 1 110px;
 }
 
-/* M82: the station switch, the dots and the notice of the Realistic rope rows in the step bar. */
-.bar-stations {
-  display: flex;
-  gap: 6px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-}
-
-.bar-stations .bar-mode {
-  position: relative;
-  flex: 1 1 0;
-}
-
-.bar-station-dot {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--exercise-warning);
-}
-
-.bar-station-dot[hidden] {
-  display: none;
-}
-
-.bar-notice {
-  margin: 6px 0 0;
-  color: var(--exercise-warning);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.bar-notice[hidden] {
-  display: none;
-}
-
 .exercise-stack .bar-row .bar-buttons {
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.bar-stations[hidden] {
-  display: none;
 }
 
 .exercise-stack .bar-mode[aria-pressed='true'] {

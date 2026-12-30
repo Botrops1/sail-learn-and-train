@@ -282,4 +282,4 @@ She can be turned, trimmed and given another wind with one thumb while more than
 3. A part tapped in Sail shows no card: *Boat* explains the parts, and a card would cover her.
 4. A goal is kept but not shown; Realistic lines come back when the phone is unfolded, after a running exercise if there is one.
 5. A gennaker that is rigged counts as something for a larger screen; *Sail on open water* stows it.
-6. The step bar's Realistic rows and the list of lines stay in the code though no phone reaches them now; removing them is a separate clean-up.
+6. The step bar's Realistic rows stayed in the code though no phone reached them; a later clean-up took them out. The list of lines stays: a phone still reaches it through an exercise's *All controls*.
