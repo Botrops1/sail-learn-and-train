@@ -1303,7 +1303,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.place.marina | Marina | Marina |
 | exercise.place.bay | Bay | Bukt |
 | exercise.startsAt | starts {time} | starter {time} |
+| exercise.setup.more | More about this exercise | Mer om denne øvelsen |
 | exercise.setup.startsAt | Starts at {time} (time on board). | Starter kl. {time} (tid om bord). |
+| exercise.list.steps | {n} steps | {n} trinn |
+| exercise.list.do | Do it | Gjør |
+| exercise.list.watch | Watch | Se |
+| exercise.list.start | Start here | Start her |
+| exercise.list.next | Next | Neste |
+| exercise.list.done | done | gjort |
+| exercise.list.elsewhere | to do it, use a larger screen | for å gjøre den selv, bruk en større skjerm |
+| exercise.list.groups | Kinds of exercises | Typer øvelser |
+| exercise.list.group.sailing | Sailing | Seiling |
+| exercise.list.group.wind | Wind | Vind |
+| exercise.list.group.sails | Sails | Seil |
+| exercise.list.group.harbour | Harbour | Havn |
+| exercise.list.group.dinghy | Dinghy | Jolle |
 | exercise.doneBest | ✓ best {time} | ✓ best {time} |
 | exercise.see | What you see | Hva du ser |
 | exercise.happening | What is happening | Hva som skjer |

@@ -1303,7 +1303,21 @@
 | exercise.place.marina | Marina | Марина |
 | exercise.place.bay | Bay | Бухта |
 | exercise.startsAt | starts {time} | начало в {time} |
+| exercise.setup.more | More about this exercise | Подробнее об упражнении |
 | exercise.setup.startsAt | Starts at {time} (time on board). | Начало в {time} (время на борту). |
+| exercise.list.steps | {n} steps | Шагов: {n} |
+| exercise.list.do | Do it | Делать |
+| exercise.list.watch | Watch | Смотреть |
+| exercise.list.start | Start here | Начните здесь |
+| exercise.list.next | Next | Дальше |
+| exercise.list.done | done | сделано |
+| exercise.list.elsewhere | to do it, use a larger screen | чтобы сделать самому, нужен экран побольше |
+| exercise.list.groups | Kinds of exercises | Виды упражнений |
+| exercise.list.group.sailing | Sailing | Ход |
+| exercise.list.group.wind | Wind | Ветер |
+| exercise.list.group.sails | Sails | Паруса |
+| exercise.list.group.harbour | Harbour | Гавань |
+| exercise.list.group.dinghy | Dinghy | Динги |
 | exercise.doneBest | ✓ best {time} | ✓ лучшее {time} |
 | exercise.see | What you see | Что вы видите |
 | exercise.happening | What is happening | Что происходит |

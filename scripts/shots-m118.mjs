@@ -5,7 +5,7 @@
 // the step bar's mainsheet row moving "Go and stop" on.
 import path from 'node:path';
 import { read, run, setSpeed, waitForStep } from './exercise-drive.mjs';
-import { demoStepCard, exerciseItemTestIds, exerciseLine, setMode, showSection } from './ui.mjs';
+import { demoStepCard, listedItemTestIds, exerciseLine, setMode, showSection } from './ui.mjs';
 
 export const M118_SCENES = [];
 
@@ -39,16 +39,15 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
     const items = await page
       .locator('[data-testid^="exercise-item-"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
-    const titles = await page
-      .locator('[data-testid="exercise-panel"] .section-title')
-      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim()));
+    const chosen = await page.locator('.list-chip[aria-pressed="true"]').innerText();
+    const shown = await page.locator('.list-row:visible').count();
     check(
-      'the dinghy offers Exercise; the list is one group, Dinghy, with its four exercises',
+      'the dinghy offers Exercise; the list opens on its own four exercises',
       modes.join() === 'learn,sail,exercise,easy' &&
-        titles.join() === 'Dinghy' &&
-        JSON.stringify(items) === JSON.stringify(exerciseItemTestIds('dinghy')) &&
-        items.length === 4,
-      JSON.stringify({ modes, titles, items }),
+        chosen === 'Dinghy' &&
+        shown === 4 &&
+        JSON.stringify(items) === JSON.stringify(await listedItemTestIds(page)),
+      JSON.stringify({ modes, chosen, shown, items }),
     );
     await shot(page, 'm118-phone-list');
     await context.close();

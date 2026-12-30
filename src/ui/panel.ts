@@ -428,6 +428,8 @@ export function createPanel(
       section.element.dataset.tabOf = tabOf(id, state);
       section.element.toggleAttribute('data-alone', aloneOnTab(id, state));
     }
+    // M172: before the start a phone shows the exercise's card alone.
+    body.toggleAttribute('data-setup', state.exercise?.status === 'setup');
     syncBlocks();
     menu.update();
   }
@@ -490,7 +492,10 @@ export function createPanel(
     const state = store.getState();
     tabs.select(tab, false);
     syncBody(tab);
-    const alone = SECTION_IDS.find((id) => tabOf(id, state) === tab && aloneOnTab(id, state));
+    const alone =
+      // Before the start the exercise's card stands alone (M172).
+      (tab === 'practise' && state.exercise?.status === 'setup' ? 'exercises' : undefined) ??
+      SECTION_IDS.find((id) => tabOf(id, state) === tab && aloneOnTab(id, state));
     const last =
       lastOpen && tabOf(lastOpen, state) === tab && sectionAvailable(lastOpen, state, layoutKind)
         ? lastOpen
@@ -582,6 +587,10 @@ export function createPanel(
     // The boat herself is what Boat shows first.
     if (start === 'boat') sheet.setHeight(OPENS_AT.boat);
   }
+  // M172: Practise opens as tall as its list or the exercise's card.
+  if (layoutKind === 'stacked' && tabs.current() === 'practise') {
+    if (store.getState().exercise?.status !== 'running') sheet.setHeight(OPENS_AT.practise);
+  }
 
   store.subscribe((state, previous) => {
     if (state.settings.ropesMode !== previous.settings.ropesMode) {
@@ -592,7 +601,10 @@ export function createPanel(
       changed();
     }
     // An exercise loaded or ended hides or brings back the sections it does not use.
-    if (state.exercise?.id !== previous.exercise?.id) {
+    if (
+      state.exercise?.id !== previous.exercise?.id ||
+      state.exercise?.status !== previous.exercise?.status
+    ) {
       applyAvailable(state);
       changed();
     }
@@ -616,6 +628,8 @@ export function createPanel(
       previous.exercise?.status !== 'setup'
     ) {
       showSection('exercises');
+      // M172: the exercise's card, chosen in the list, has the height of the list.
+      if (layoutKind === 'stacked' && previous.exercise === null) sheet.setHeight('full');
     }
     applyLocked(state);
     // M53 (owner, PR 124): with Realistic ropes the Helm camera also walks you to the helm, so the
@@ -641,8 +655,12 @@ export function createPanel(
       state.selection !== previous.selection &&
       entryFor(state.selection) &&
       state.appMode !== 'learn' &&
-      // The phone's list of exercises stays where it is (M170).
-      !(layoutKind === 'stacked' && state.appMode === 'exercise' && !state.exercise) &&
+      // The phone's list of exercises, and an exercise's card before the start, stay (M170, M172).
+      !(
+        layoutKind === 'stacked' &&
+        state.appMode === 'exercise' &&
+        (state.exercise === null || state.exercise.status === 'setup')
+      ) &&
       !sailingInPlace(state)
     ) {
       const wheel = wheelSection(state);

@@ -221,9 +221,12 @@ describe('.github/ci-paths.json', () => {
   });
 
   it('lists exactly the groups whose checks open the exercise list', () => {
-    const files = execSync('grep -l "exercise-item-\\|mode=exercises" scripts/shots-m*.mjs', {
-      encoding: 'utf8',
-    })
+    const files = execSync(
+      'grep -l "exercise-item-\\|mode=exercises\\|pickExercise" scripts/shots-m*.mjs',
+      {
+        encoding: 'utf8',
+      },
+    )
       .split('\n')
       .filter(Boolean)
       .map((file) => groupOf(/shots-(m\d+[a-z]?)\.mjs$/.exec(file)?.[1] ?? file))

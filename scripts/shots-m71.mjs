@@ -4,7 +4,7 @@
 // only (a desktop-size 3D frame is ten times slower to draw, and the cards are the same).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { exerciseItemTestIds, exerciseLine, showSection } from './ui.mjs';
+import { exerciseLine, listedItemTestIds, showSection } from './ui.mjs';
 
 export const M71_SCENES = [
   {
@@ -279,10 +279,10 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
         .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-testid')));
       check(
         `list ${name}`,
-        /Setting and furling the sails/.test(body) &&
+        /Setting and furling the sails|Sails/.test(body) &&
           ids.includes('exercise-item-set-sails') &&
           ids.includes('exercise-item-furl-sails') &&
-          ids.length === exerciseItemTestIds().length,
+          ids.length === (await listedItemTestIds(page)).length,
         JSON.stringify(ids),
       );
       problems.push(...(await auditPage(page, `m71 ${name} list`)));

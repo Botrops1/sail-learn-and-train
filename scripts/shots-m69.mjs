@@ -4,7 +4,7 @@
 // phone only: a desktop-size 3D frame is ten times slower to draw, and the cards are the same.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { exerciseItemTestIds, exerciseLine, showSection } from './ui.mjs';
+import { exerciseLine, listedItemTestIds, showSection } from './ui.mjs';
 
 export const M69_SCENES = [
   {
@@ -260,7 +260,7 @@ export async function liveM69Checks({ openPage, viewports, outDir, prefix, probl
         .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-testid')));
       check(
         `list ${name}`,
-        JSON.stringify(ids) === JSON.stringify(exerciseItemTestIds()),
+        JSON.stringify(ids) === JSON.stringify(await listedItemTestIds(page)),
         JSON.stringify(ids),
       );
       problems.push(...(await auditPage(page, `m69 ${name} list`)));

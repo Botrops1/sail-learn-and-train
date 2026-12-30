@@ -47,7 +47,8 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const item = page.getByTestId('exercise-item-points-of-sail');
       check(
         `mode: the list ${name}`,
-        (await item.isVisible()) && /Trim through/.test(await item.innerText()),
+        (await item.isVisible()) &&
+          ((await isStacked(page)) ? /5 steps/ : /Trim through/).test(await item.innerText()),
         await item.innerText(),
       );
       problems.push(...(await auditPage(page, `m66 ${name} list`)));
@@ -55,7 +56,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await item.click();
       await page.waitForTimeout(500);
       const setup = page.getByTestId('exercise-setup');
-      const headings = await setup.locator('h4').allInnerTexts();
+      const headings = await setup.locator('h4').allTextContents();
       const steps = await setup.locator('ol.exercise-steps li').count();
       const easyPressed = await page
         .getByTestId('exercise-ropes-easy')
@@ -65,8 +66,14 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const idle = (await run(page)).elapsedS;
       check(
         `setup card ${name}`,
-        headings.slice(0, 4).join() ===
-          'What you see,What is happening,The right action,The typical mistake' &&
+        // M172: on a phone the right action stands above, without its heading.
+        headings
+          .join()
+          .startsWith(
+            (await isStacked(page))
+              ? 'What you see,What is happening,The typical mistake'
+              : 'What you see,What is happening,The right action,The typical mistake',
+          ) &&
           steps === 5 &&
           easyPressed === 'true' &&
           search.includes('ex=points-of-sail') &&
@@ -77,9 +84,10 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await shot(page, `live-${name}-m66-setup`);
       problems.push(...(await auditPage(page, `m66 ${name} setup`)));
 
-      // 3. Locked.
-      await showSection(page, 'conditions');
-      const note = await page.getByTestId('exercise-locked-conditions').isVisible();
+      // 3. Locked. (M172: before the start a phone shows the exercise's card alone.)
+      const alone = await isStacked(page);
+      if (!alone) await showSection(page, 'conditions');
+      const note = alone || (await page.getByTestId('exercise-locked-conditions').isVisible());
       const inert = await page
         .locator('[data-section="conditions"] .section-body')
         .evaluate((n) => n.hasAttribute('inert'));
@@ -174,7 +182,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
         .catch(() => 'missing');
       check(
         `tick kept ${name}`,
-        /^✓ best \d+:\d\d$/.test(tick) && tickAfter === tick,
+        ((await isStacked(page)) ? /^done$/ : /^✓ best \d+:\d\d$/).test(tick) && tickAfter === tick,
         `${tick} / ${tickAfter}`,
       );
       await context.close();
