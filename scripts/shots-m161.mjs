@@ -111,8 +111,10 @@ export async function liveM161Checks({ openPage, problems }) {
   );
 
   // 4. Sailed to the buoy and stopped there: the summary leads on to the next exercise.
-  await setSpeed(page, 1);
-  for (let i = 0; i < 600; i += 1) {
+  // On the map, which draws fast, and in quick time.
+  await act(page, { type: 'setCameraPreset', preset: 'map' });
+  await setSpeed(page, 4);
+  for (let i = 0; i < 200; i += 1) {
     const now = await run(page);
     if (now.status !== 'running') break;
     if (now.stepPause) await act(page, { type: 'setPaused', paused: false });
