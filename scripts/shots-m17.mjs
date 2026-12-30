@@ -55,7 +55,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M17 ${what}: ${detail}`);
     console.log(`live M17 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const chipText = async (page) => (await page.getByTestId('clock-chip').textContent())?.trim();
   const clkParam = (page) =>
@@ -63,7 +63,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
 
   // The default link: noon, and the card with the date, sunrise, sunset and the light.
   {
-    const { context, page } = await openPage(phone, 'm17 clock', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(desktop, 'm17 clock', '?wd=90&ws=12&ms=40&js=100');
     await page.waitForTimeout(1000);
     const chip = await chipText(page);
     check('the chip reads 12:00', chip === '12:00', JSON.stringify(chip));
@@ -92,7 +92,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     });
     check('the Set button lies inside the view', fit.setInside, JSON.stringify(fit));
     check('the clock is clear of the instruments', fit.chipClear, JSON.stringify(fit));
-    await shot(page, 'live-phone-clock-card');
+    await shot(page, 'live-desktop-clock-card');
     problems.push(...(await auditPage(page, 'm17 clock card')));
     await page.keyboard.press('Escape');
     check('Escape closes the card', !(await card.isVisible()), 'still open');
@@ -109,7 +109,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
   // a "stopped moving" test over real time stopped too early).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm17 sun disc',
       '?wd=30&ws=12&ms=40&js=100&hdg=290&clk=202606012010&cam=helm&detail=low&debug=1',
       { testClock: true },
@@ -141,10 +141,10 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     const inside =
       spot !== null && spot.x >= 0 && spot.x <= box.width && spot.y >= 0 && spot.y <= box.height;
     check('the low sun is drawn on the canvas', inside, JSON.stringify(spot));
-    await shot(page, 'live-phone-sun-disc');
+    await shot(page, 'live-desktop-sun-disc');
     await context.close();
     const night = await openPage(
-      phone,
+      desktop,
       'm17 sun disc night',
       '?wd=30&ws=12&ms=40&js=100&hdg=290&clk=202606012300&cam=helm&detail=low&debug=1',
     );
@@ -157,7 +157,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
   // The clock runs with the time bar and stops with Pause.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm17 clock runs',
       '?wd=90&ws=12&ms=40&js=100&tx=16',
     );
@@ -180,7 +180,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
 
   // Set a time, Now, the default button, and the link.
   {
-    const { context, page } = await openPage(phone, 'm17 clock set', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(desktop, 'm17 clock set', '?wd=90&ws=12&ms=40&js=100');
     await page.waitForTimeout(800);
     await showInstruments(page);
     await page.getByTestId('clock-chip').click();
@@ -195,7 +195,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
       (await clkParam(page)) === '202612211200',
       String(await clkParam(page)),
     );
-    await shot(page, 'live-phone-clock-december');
+    await shot(page, 'live-desktop-clock-december');
     await page.getByTestId('clock-now').click();
     // After dark in Croatia the first night frame prepares the lights (about a second without a
     // graphics card), so wait for the link itself; the check below judges what it holds.
@@ -216,7 +216,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
   // The Clock switch in the settings.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm17 clock switch',
       '?wd=90&ws=12&ms=40&js=100',
     );
@@ -240,11 +240,11 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
   // Night is darker than noon.
   {
     const base = '?wd=90&ws=12&ms=40&js=100&detail=low&cam=side-port';
-    const day = await openPage(phone, 'm17 noon light', base);
+    const day = await openPage(desktop, 'm17 noon light', base);
     await day.page.waitForTimeout(2500);
     const noon = await canvasLuminance(day.page);
     await day.context.close();
-    const night = await openPage(phone, 'm17 night light', `${base}&clk=202606012300`);
+    const night = await openPage(desktop, 'm17 night light', `${base}&clk=202606012300`);
     await night.page.waitForTimeout(2500);
     const dark = await canvasLuminance(night.page);
     await night.context.close();

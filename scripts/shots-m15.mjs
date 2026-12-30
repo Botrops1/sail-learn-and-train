@@ -25,7 +25,7 @@ export async function liveM15Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M15 ${what}: ${detail}`);
     console.log(`live M15 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const rudderInLink = (page) =>
     page.evaluate(() => new URLSearchParams(window.location.search).get('rd'));
   const apparentAngle = async (page) => {
@@ -45,7 +45,7 @@ export async function liveM15Checks({ openPage, viewports, problems }) {
     ['the wheel stays still on flat water', '&sea=flat', (n) => n <= 2],
   ]) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m15 wheel ${what}`,
       `?wd=135&ws=15&ms=100&js=100${extra}`,
     );
@@ -60,7 +60,7 @@ export async function liveM15Checks({ openPage, viewports, problems }) {
     ['the apparent wind is steady on flat water', '&sea=flat', (n) => n <= 2],
   ]) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m15 apparent ${what}`,
       `?wd=90&ws=15&ms=50&js=100${extra}`,
     );
@@ -71,8 +71,8 @@ export async function liveM15Checks({ openPage, viewports, problems }) {
 
   // Head seas slow her: the mean of 10 strip speeds over 5 s, 30 s after the page loaded.
   {
-    const open = await openPage(phone, 'm15 speed open', '?wd=45&ws=20&ms=20&js=0&sea=open');
-    const flat = await openPage(phone, 'm15 speed flat', '?wd=45&ws=20&ms=20&js=0&sea=flat');
+    const open = await openPage(desktop, 'm15 speed open', '?wd=45&ws=20&ms=20&js=0&sea=open');
+    const flat = await openPage(desktop, 'm15 speed flat', '?wd=45&ws=20&ms=20&js=0&sea=flat');
     await Promise.all([open.page.waitForTimeout(30_000), flat.page.waitForTimeout(30_000)]);
     const speeds = { open: [], flat: [] };
     for (let i = 0; i < 10; i += 1) {

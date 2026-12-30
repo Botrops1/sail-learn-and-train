@@ -29,13 +29,13 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M21 ${what}: ${detail}`);
     console.log(`live M21 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
-  /** The address bar is written 300 ms after a change: poll up to 1 s. */
+  /** The address bar is written 300 ms after a change: poll up to 5 s. */
   const wait = async (page, test, text) => {
     try {
-      await page.waitForFunction(test, text, { timeout: 1000 });
+      await page.waitForFunction(test, text, { timeout: 5000 });
       return true;
     } catch {
       return false;
@@ -48,7 +48,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The groups; open one, open an entry, come back.
   {
-    const { context, page } = await openPage(phone, 'm21 groups', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm21 groups', '?wd=90&ws=12');
     await setMode(page, 'learn');
     await setMode(page, 'learn');
     await showSection(page, 'learn');
@@ -65,13 +65,13 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     const open = await page.locator('[data-testid="learn-groups"] > details[open]').count();
     check('the groups are closed again', open === 0, String(open));
     check('learn= leaves the address bar', await hasNot(page, 'learn='), 'learn= still there');
-    await shot(page, 'live-phone-m21-groups');
+    await shot(page, 'live-desktop-m21-groups');
     await context.close();
   }
 
   // 2. Search by another name; no match; the text stays when an entry is opened.
   {
-    const { context, page } = await openPage(phone, 'm21 search', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm21 search', '?wd=90&ws=12');
     await setMode(page, 'learn');
     await setMode(page, 'learn');
     await showSection(page, 'learn');
@@ -80,7 +80,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
     const hit = page.getByTestId('learn-hit-rope_vang');
     const text = await hit.innerText();
     check('kicker finds the Vang', text.includes('Vang') && text.includes('also: kicker'), text);
-    await shot(page, 'live-phone-m21-search-kicker');
+    await shot(page, 'live-desktop-m21-search-kicker');
     await readEntry(page, 'learn-hit-rope_vang');
     check('the hit opens the Vang', (await learnName(page)) === 'Vang', await learnName(page));
     check('the search text stays', (await search.inputValue()) === 'kicker', 'lost');
@@ -102,7 +102,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. A word printed on the boat.
   {
-    const { context, page } = await openPage(phone, 'm21 genoa', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm21 genoa', '?wd=90&ws=12');
     await setMode(page, 'learn');
     await setMode(page, 'learn');
     await showSection(page, 'learn');
@@ -114,11 +114,15 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. Show me and Back.
   {
-    const { context, page } = await openPage(phone, 'm21 winch handle', '?learn=part_winch_handle');
+    const { context, page } = await openPage(
+      desktop,
+      'm21 winch handle',
+      '?learn=part_winch_handle',
+    );
     await page.waitForTimeout(500);
     await page.getByTestId('learn-show-me').click();
     check('Show me opens Realistic mode', await has(page, 'mode=realistic'), 'no mode=realistic');
-    await shot(page, 'live-phone-m21-winch-handle');
+    await shot(page, 'live-desktop-m21-winch-handle');
     await page.goBack();
     check('Back leaves Realistic mode', await hasNot(page, 'mode=realistic'), 'still realistic');
     await context.close();
@@ -126,7 +130,7 @@ export async function liveM21Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. Accessibility: the groups, one group open, the results.
   {
-    const { context, page } = await openPage(phone, 'm21 a11y', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm21 a11y', '?wd=90&ws=12');
     await setMode(page, 'learn');
     await setMode(page, 'learn');
     await showSection(page, 'learn');

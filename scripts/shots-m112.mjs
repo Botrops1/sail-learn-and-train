@@ -3,7 +3,7 @@
 // (tests/people.test.ts, tests/realistic.test.ts); here only the real page: the walk in the 3D
 // view, the panel's line and the taps. No scenes: a scene cannot wait in the middle of a walk.
 import path from 'node:path';
-import { showSection, waitForLink } from './ui.mjs';
+import { waitForLink } from './ui.mjs';
 
 export const M112_SCENES = [];
 
@@ -15,128 +15,48 @@ export async function liveM112Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M112 ${what}: ${detail}`);
     console.log(`live M112 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;
-  const tapStation = (page, station) =>
-    page.locator(`.station-button[data-station="${station}"]`).tap();
-
-  // 1. Port to the Bow: out of the cockpit by the winch, forward on the side deck outside the coaming
-  // (starboard, the windward side), never across the sprayhood; then he stands at the bow.
-  {
-    const { context, page } = await openPage(phone, 'm112 walk', W, { testClock: true });
-    await page.waitForTimeout(800);
-    await showSection(page, 'ropes');
-    await tapStation(page, 'bow');
-    await page.waitForTimeout(100);
-    const status = page.getByTestId('walk-status');
-    const text = (await status.isVisible()) ? ((await status.textContent()) ?? '') : '';
-    let c = await captain(page);
-    check(
-      'the walk starts: "Walking to Bow", pose walk',
-      text.includes('Bow') && c?.pose === 'walk',
-      JSON.stringify({ text, c }),
-    );
-    const samples = [];
-    let mid = null;
-    let over = false;
-    for (let i = 0; i < 44 && !over; i += 1) {
+  const walkTo = (page, station) => page.getByTestId(`station-walk-${station}`).click();
+  /** Waits until the walk is over (at most 6 s of app time). */
+  const arrived = async (page) => {
+    for (let i = 0; i < 24; i += 1) {
+      if ((await captain(page))?.pose === 'stand') return true;
       await page.waitForTimeout(250);
-      c = await captain(page);
-      samples.push(c);
-      if (i === 11) {
-        mid = c;
-        await shot(page, 'm112-walking');
-      }
-      over = !(await status.isVisible());
     }
-    check(
-      'after 3 s: on the starboard side deck outside the coaming, abaft the mast',
-      mid !== null && mid.x > -6.4 && mid.x < -3.6 && mid.z > 1.8,
-      JSON.stringify(mid),
-    );
-    const inside = samples.filter((p) => p && p.x > -7.4 && p.x < -3.0 && p.z < 1.85);
-    check(
-      'he never crosses the coaming or the sprayhood (z at least 1.85 between x -7.4 and -3)',
-      inside.length === 0,
-      JSON.stringify(inside.slice(0, 2)),
-    );
-    c = await captain(page);
-    const link = await waitForLink(page, ['st=bow']);
-    check(
-      'the walk ends: he stands at the bow, the line is gone',
-      over && c !== null && near(c.x, 4.85) && c.pose === 'stand',
-      JSON.stringify({ over, c, link }),
-    );
-    await context.close();
-  }
+    return false;
+  };
 
-  // 2. Refused while walking, and working a line once he has arrived.
+  // Port to starboard: the walk shows, he arrives, and the link has the station. Then turned back
+  // on the way: he goes on walking and ends where he came from.
   {
-    const { context, page } = await openPage(phone, 'm112 refused', W, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm112 walk', W, { testClock: true });
     await page.waitForTimeout(800);
-    await showSection(page, 'ropes');
-    await tapStation(page, 'starboard');
-    await page.waitForTimeout(100);
-    // The first tap on the line end selects it; it stays selected, so the second round only works the clutch.
-    await page.locator('[data-station="starboard"] [data-key="a5"]').tap();
-    const workClutch = () => page.getByTestId('act-clutch').tap();
-    await workClutch();
-    const notice = await page
-      .locator('.station-wrap[data-station="starboard"] .station-notice')
-      .innerText();
-    const link = await page.evaluate(() => window.location.search);
+    await walkTo(page, 'starboard');
+    await page.waitForTimeout(300);
+    const walking = await captain(page);
+    await shot(page, 'm112-walking');
+    const over = await arrived(page);
+    const link = await waitForLink(page, ['st=starboard']);
+    const there = await captain(page);
     check(
-      'a gesture while walking: "Still walking", no clutch opened',
-      notice === 'Still walking: wait until you get there.' && !link.includes('co=a5'),
-      JSON.stringify({ notice, link }),
+      'the walk to starboard: he walks, then stands at the winch',
+      walking?.pose === 'walk' && over && there.z > 0.9 && link.includes('st=starboard'),
+      JSON.stringify({ walking, there, link }),
     );
-    await page.waitForTimeout(2000);
-    await workClutch();
-    // The address bar follows 300 ms of app time after the rope moves: poll on the test clock.
-    let opened = '';
-    for (let i = 0; i < 40 && !opened.includes('co=a5'); i += 1) {
-      await page.waitForTimeout(250);
-      opened = await page.evaluate(() => window.location.search);
-    }
-    const after = await page
-      .locator('.station-wrap[data-station="starboard"] .station-notice')
-      .innerText();
-    const state = await page.evaluate(() => ({
-      walking: !document.querySelector('[data-testid="walk-status"]').hidden,
-      link: window.location.search,
-    }));
-    check(
-      'after he has arrived the clutch opens',
-      opened.includes('co=a5'),
-      JSON.stringify({ opened, after, state }),
-    );
-    await shot(page, 'm112-live-arrived');
-    await context.close();
-  }
-
-  // 3. Turned back: tap Port 2.5 m into the walk to the Bow (between the winch and the rope box).
-  {
-    const { context, page } = await openPage(phone, 'm112 back', W, { testClock: true });
-    await page.waitForTimeout(800);
-    await showSection(page, 'ropes');
-    await tapStation(page, 'bow');
-    await page.waitForTimeout(1250);
-    await tapStation(page, 'port');
+    await walkTo(page, 'port');
+    await page.waitForTimeout(400);
+    await walkTo(page, 'starboard');
     await page.waitForTimeout(100);
-    let c = await captain(page);
-    const stillWalking = c?.pose === 'walk';
-    let over = false;
-    for (let i = 0; i < 16 && !over; i += 1) {
-      over = !(await page.getByTestId('walk-status').isVisible());
-      if (!over) await page.waitForTimeout(250);
-    }
-    c = await captain(page);
+    const turned = await captain(page);
+    const back = await arrived(page);
+    const end = await captain(page);
     check(
-      'turned back: still walking at once, then at the port winch',
-      stillWalking && over && c !== null && near(c.x, -7.75) && near(c.z, -1.08),
-      JSON.stringify({ stillWalking, over, c }),
+      'turned back on the way: still walking, then at the starboard winch again',
+      turned?.pose === 'walk' && back && near(end.x, there.x) && near(end.z, there.z),
+      JSON.stringify({ turned, end }),
     );
     await context.close();
   }

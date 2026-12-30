@@ -1170,7 +1170,7 @@
 | map.scaleKm | {km} km | {km} км |
 | settings.button | Settings | Настройки |
 | settings.see | What you see | Что вы видите |
-| settings.see.hint | Picture quality, names, mini-map, clock | Качество картинки, названия, мини-карта, часы |
+| settings.see.hint | Picture quality, names and more | Качество картинки, названия и другое |
 | settings.boat | Boat and controls | Яхта и управление |
 | settings.share | Save and share | Сохранить и поделиться |
 | settings.help | Help and about | Помощь и о программе |

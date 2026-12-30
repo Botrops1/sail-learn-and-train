@@ -82,7 +82,7 @@ export async function liveM18Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M18 ${what}: ${detail}`);
     console.log(`live M18 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   // The sky alone, noon against night: much darker, with stars.
@@ -93,13 +93,13 @@ export async function liveM18Checks({ openPage, viewports, outDir, prefix, probl
       ['noon', ''],
       ['night', '&clk=202606012300'],
     ]) {
-      const { context, page } = await openPage(phone, `m18 sky only ${name}`, `${sky}${clk}`);
+      const { context, page } = await openPage(desktop, `m18 sky only ${name}`, `${sky}${clk}`);
       await page.waitForTimeout(1500);
       // M99: a target is held within 25 m of the boat and the camera now moves with it, so this is the target the view was clamped to before.
       await page.evaluate(() => window.__sailDebug.setView([-40, 2, 0], [-25, 22.04, 0]));
       await page.waitForTimeout(1000);
       stats[name] = await canvasStats(page);
-      await shot(page, `live-phone-sky-only-${name}`);
+      await shot(page, `live-desktop-sky-only-${name}`);
       await context.close();
     }
     check(
@@ -117,21 +117,21 @@ export async function liveM18Checks({ openPage, viewports, outDir, prefix, probl
   // The boat is readable at night at both details.
   for (const detail of ['low', 'high']) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m18 boat at night ${detail}`,
       `?wd=90&ws=12&ms=40&js=100&held=1&tb=0&clock=0&clk=202606012300&cam=side-starboard&detail=${detail}`,
     );
     await page.waitForTimeout(3000);
     const { square } = await canvasStats(page);
     check(`the boat at night, ${detail} detail, is readable`, square > 0.08, square.toFixed(3));
-    await shot(page, `live-phone-boat-night-${detail}`);
+    await shot(page, `live-desktop-boat-night-${detail}`);
     await context.close();
   }
 
   // The sun sets at 20:28: its height is within a degree of the horizon.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm18 sunset',
       '?wd=90&ws=12&ms=40&js=100&clk=202606012028&debug=1',
     );

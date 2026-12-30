@@ -20,7 +20,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M113 ${what}: ${detail}`);
     console.log(`live M113 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const canvasReady = (page) =>
     page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
@@ -30,14 +30,14 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   // 1. A fresh page: the welcome card offers the dinghy; a finger tap starts on it. The label also
   // names m85 so openPage adds no `held`, `sea`, `clock` or `mm` key: a bare address shows the card.
   {
-    const { context, page } = await openPage(phone, 'm85 m113 welcome', '', { welcome: true });
+    const { context, page } = await openPage(desktop, 'm85 m113 welcome', '', { welcome: true });
     const button = page.getByTestId('welcome-dinghy');
     await button.waitFor({ state: 'visible', timeout: 15_000 });
     const buttons = await page
       .locator('[data-testid^="welcome-"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
     await shot(page, 'm113-live-welcome');
-    await button.tap();
+    await button.click();
     // The page reloads on the dinghy: wait for the new address, not for a read in the old page.
     let link;
     try {
@@ -55,7 +55,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     );
     await canvasReady(page);
     await context.close();
-    const again = await openPage(phone, 'm113 boat id', `${D}&debug=1`);
+    const again = await openPage(desktop, 'm113 boat id', `${D}&debug=1`);
     await canvasReady(again.page);
     await again.page.waitForTimeout(500);
     check('the app reports the dinghy', (await read(again.page)).boatId === 'dinghy', '');
@@ -65,7 +65,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   // 2. Settings → Boat lists both boats; choosing the dinghy starts on it; no profile download.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm113 chooser',
       '?boat=hanse508&wd=60&ws=8&held=1',
     );
@@ -109,7 +109,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
 
   // 3. Only what the dinghy has: three modes (Exercise from M118), two rope rows, the steering, no other sections.
   {
-    const { context, page } = await openPage(phone, 'm113 sections', `${D}&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 sections', `${D}&debug=1`);
     await canvasReady(page);
     await showSection(page, 'mode');
     const modes = await page
@@ -152,7 +152,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
 
   // 4. The Helm views are not offered: the menu has the Sailor view (M115), and a link that asks for Helm opens it.
   {
-    const { context, page } = await openPage(phone, 'm113 camera', `${D}&cam=helm&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 camera', `${D}&cam=helm&debug=1`);
     await canvasReady(page);
     await page.getByTestId('camera-chip').click();
     const options = await page
@@ -172,7 +172,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
 
   // 5. What is drawn: the dinghy's parts, and none of the Hanse's.
   {
-    const { context, page } = await openPage(phone, 'm113 parts', `${D}&cam=side-port&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 parts', `${D}&cam=side-port&debug=1`);
     await canvasReady(page);
     await page.waitForTimeout(1500);
     const shown = {};

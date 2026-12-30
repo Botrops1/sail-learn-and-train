@@ -52,7 +52,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M10 ${what}: ${detail}`);
     console.log(`live M10 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The link; the address bar follows the state at most every 300 ms, so wait a little for it. */
   const search = async (page, pattern) => {
@@ -69,7 +69,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // Gusts: sped up, the GUST badge shows and goes again; speed and heel rise in the gust.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 gust',
       '?wd=90&ws=12&ms=40&js=100&wm=gusty&seed=7&wg=60&tx=16&cam=side-port',
     );
@@ -79,7 +79,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       seen = await page.getByTestId('strip-gust').isVisible();
     }
     check('GUST badge shows (×16)', seen, String(seen));
-    if (seen) await shot(page, 'live-phone-gust');
+    if (seen) await shot(page, 'live-desktop-gust');
     // The speed of time shows in the time bar only (M37): the strip has no ×16 badge.
     check(
       '×16 shows in the time bar, not in the strip',
@@ -99,7 +99,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // Building: sped up, the wind rises from 10 to 22 kn.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 building',
       '?wd=60&ws=10&ms=20&js=25&wm=build&wg=12&tx=16&cam=bow',
     );
@@ -112,14 +112,14 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
     }
     check('building: rises to 22 kn within 50 s', end === 22, String(end));
     check('building: no GUST badge', !(await page.getByTestId('strip-gust').isVisible()), 'hidden');
-    await shot(page, 'live-phone-building');
+    await shot(page, 'live-desktop-building');
     await context.close();
   }
 
   // Dying: the wind falls to 4 kn.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 dying',
       '?wd=60&ws=14&ms=20&js=25&wm=die&wg=10&tx=16&cam=side-port',
     );
@@ -135,7 +135,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // The Wind tab: five modes, size slider, New pattern, ×1 / ×4 / ×16, thin arrow, link.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 wind tab',
       '?wd=90&ws=12&ms=40&js=100&cam=side-port',
     );
@@ -198,7 +198,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       (await page.locator('label[for="wind-size"]').textContent()) === 'Change 10 kn over 10 min',
       (await page.locator('label[for="wind-size"]').textContent()) ?? '',
     );
-    await shot(page, 'live-phone-wind-tab-building');
+    await shot(page, 'live-desktop-wind-tab-building');
     problems.push(...(await auditPage(page, 'm10 wind tab')));
     check(
       'the Wind tab no longer has time buttons',
@@ -218,7 +218,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // The time bar (issue #25).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 time bar',
       '?wd=60&ws=12&ms=20&js=25&cam=side-port',
     );
@@ -262,7 +262,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       (await page.getByTestId('strip-time').count()) === 0,
       'none',
     );
-    await shot(page, 'live-phone-time-bar-x4');
+    await shot(page, 'live-desktop-time-bar-x4');
     await page.getByTestId('time-scale-0.25').click();
     check('time bar: ¼ gives ×¼', (await status()) === '×¼', await status());
     check(
@@ -271,7 +271,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
         (await page.getByTestId('time-scale-1').getAttribute('aria-pressed')) === 'false',
       'aria-pressed',
     );
-    await shot(page, 'live-phone-time-bar-slow');
+    await shot(page, 'live-desktop-time-bar-slow');
     await page.getByTestId('time-scale-16').click();
     check('time bar: 16 gives ×16', (await status()) === '×16', await status());
     await page.getByTestId('time-scale-1').click();
@@ -285,7 +285,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       (await text(page, 'pause-button')) === 'Resume',
       await text(page, 'pause-button'),
     );
-    await shot(page, 'live-phone-time-bar-paused');
+    await shot(page, 'live-desktop-time-bar-paused');
     await page.getByTestId('pause-button').click();
     problems.push(...(await auditPage(page, 'm10 time bar')));
     await context.close();
@@ -295,7 +295,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // (issue #34); a tap on the chip explains where to change it.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 time bar held',
       '?wd=60&ws=12&held=1&tx=4',
     );
@@ -334,7 +334,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       noteBox.left >= 0 && noteBox.right <= noteBox.width,
       JSON.stringify(noteBox),
     );
-    await shot(page, 'live-phone-held-chip-note');
+    await shot(page, 'live-desktop-held-chip-note');
     await page.getByTestId('held-chip').click();
     check(
       'held chip: a second tap closes the note',
@@ -357,7 +357,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // Held still in Realistic mode keeps Pause (winching takes time).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 time bar held realistic',
       '?mode=realistic&wd=60&ws=12&held=1',
     );
@@ -374,7 +374,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // The wind speed slider follows a wind mode (issue #33).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 wind slider follows',
       '?wd=60&ws=8&held=1&wm=build&tx=16',
     );
@@ -397,7 +397,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('wind-speed-hint').isVisible(),
       'visible',
     );
-    await shot(page, 'live-phone-wind-slider-building');
+    await shot(page, 'live-desktop-wind-slider-building');
     await page.getByText('Steady', { exact: true }).click();
     await page.waitForTimeout(300);
     check(
@@ -411,7 +411,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
 
   // The View tab switch and tb=0.
   {
-    const { context, page } = await openPage(phone, 'm10 time bar off', '?wd=60&ws=12&tb=0&tx=4');
+    const { context, page } = await openPage(desktop, 'm10 time bar off', '?wd=60&ws=12&tb=0&tx=4');
     await showInstruments(page);
     await page.waitForTimeout(500);
     check(
@@ -446,7 +446,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // Held still with a changing wind: the speed part shows again.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 time bar held wind',
       '?wd=60&ws=12&held=1&wm=gusty',
     );
@@ -463,7 +463,7 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
   // Held still: a wind mode still works (the sails answer), the badge shows.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm10 held',
       '?wd=60&ws=10&ms=20&js=25&wm=build&wg=12&tx=16&held=1',
     );

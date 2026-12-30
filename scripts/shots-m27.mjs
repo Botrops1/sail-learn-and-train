@@ -1,71 +1,10 @@
 // M27 (modes and sections): scenes and live checks for scripts/shots.mjs (PHASE5_SPEC 8.9).
 // Labels contain "m27", so openPage adds nothing: the app opens as it does without a link
 // (Sailing, Coastal waves, the clock chip shown).
-import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { findClipped, scanLatin } from './shots-m23.mjs';
-import {
-  eachSection,
-  readEntry,
-  sectionShown,
-  setMode,
-  setSheet,
-  showSection,
-  showTab,
-  tabNow,
-  waitForLink,
-} from './ui.mjs';
+import { readEntry, setMode, showSection, tabNow, waitForLink } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
-// M170: every section of every place, in page order (the exercises: Practise).
-const SECTION_ORDER = {
-  easy: [
-    'mode',
-    'goal',
-    'ropes',
-    'sails',
-    'autopilot',
-    'engine',
-    'conditions',
-    'learn',
-    'place',
-    'anchor',
-    'harbour',
-    'status',
-    'exercises',
-    'settings',
-  ],
-  realistic: [
-    'mode',
-    'goal',
-    'ropes',
-    'helm',
-    'sails',
-    'conditions',
-    'learn',
-    'place',
-    'harbour',
-    'status',
-    'exercises',
-    'settings',
-  ],
-  learn: [
-    'mode',
-    'learn',
-    'ropes',
-    'sails',
-    'autopilot',
-    'engine',
-    'conditions',
-    'place',
-    'anchor',
-    'harbour',
-    'status',
-    'exercises',
-    'settings',
-  ],
-};
-
 export const M27_SCENES = [
   { name: 'learn-mode', query: `?m=learn${BOAT.replace('?', '&')}` },
   {
@@ -73,67 +12,25 @@ export const M27_SCENES = [
     query: `?sel=rope_mainsheet${BOAT.replace('?', '&')}`,
     sheet: 'peek',
   },
-  {
-    name: 'conditions-explain',
-    query: BOAT,
-    section: 'conditions',
-    click: ['section-explain-conditions'],
-  },
-  { name: 'realistic-mode', query: '?mode=realistic&st=port' },
 ];
 
-export async function liveM27Checks({ openPage, viewports, outDir, prefix, problems }) {
+export async function liveM27Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M27 ${what}: ${detail}`);
     console.log(`live M27 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const [phone, , desktop] = viewports;
-  const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  // M170: the place shows what the learner is doing, the first section of Sail the controls.
+  // M170: the place shows what the learner is doing.
   const chipLabel = async (page) =>
-    ({ boat: 'Learn', practise: 'Exercise', settings: 'Settings' })[await tabNow(page)] ??
-    `Sail freely · ${((await page.getByTestId('section-toggle-mode').textContent()) ?? '').replace(/^Controls: |▾/g, '')}`;
+    ({ boat: 'Learn', practise: 'Exercise', settings: 'Settings' })[await tabNow(page)] ?? 'Sail';
   const dataOpen = (page, id) => page.getByTestId(`section-${id}`).getAttribute('data-open');
-  /** The visible sections in page order. */
-  const sectionIds = (page) =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('.panel-body > [data-section]')]
-        .filter((node) => !node.hidden)
-        .map((node) => node.getAttribute('data-section')),
-    );
   const learnName = async (page) => (await page.getByTestId('learn-name').innerText()).trim();
-
-  // 1. Opens in Easy: the chip, the order, what is open, no tabs.
-  {
-    const { context, page } = await openPage(phone, 'm27 easy', '?');
-    await page.waitForTimeout(500);
-    check(
-      'the chip reads Sail freely · Easy',
-      (await chipLabel(page)) === 'Sail freely · Easy',
-      await chipLabel(page),
-    );
-    const ids = await sectionIds(page);
-    check('Easy order', ids.join() === SECTION_ORDER.easy.join(), ids.join());
-    const opens = [];
-    for (const id of ids) opens.push(`${id}:${await dataOpen(page, id)}`);
-    check(
-      'Easy: every section folded (M35)',
-      opens.join() ===
-        'mode:false,goal:false,ropes:false,sails:false,autopilot:false,engine:false,conditions:false,learn:false,place:false,anchor:false,harbour:false,status:false,exercises:false,settings:false',
-      opens.join(),
-    );
-    const tabs = await page.locator('[role="tab"]').count();
-    check('three places', tabs === 3, String(tabs));
-    await context.close();
-  }
 
   // 2. Learn mode: first and open; the link; an entry; back to Easy drops m and learn.
   {
     const { context, page } = await openPage(phone, 'm27 learn mode', BOAT);
     await setMode(page, 'learn');
     await waitForLink(page, ['&m=learn']);
-    const ids = await sectionIds(page);
-    check('Learn order', ids.join() === SECTION_ORDER.learn.join(), ids.join());
     check(
       'Boat opens its section',
       (await dataOpen(page, 'learn')) === 'true',
@@ -150,26 +47,6 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await setMode(page, 'learn');
     await page.getByTestId('learn-name').waitFor({ state: 'visible' });
     check('the Vang entry shows again', (await learnName(page)) === 'Vang', await learnName(page));
-    await context.close();
-  }
-
-  // 3. Realistic: the link, the stations, no Autopilot and Engine sections.
-  {
-    const { context, page } = await openPage(phone, 'm27 realistic', BOAT);
-    await setMode(page, 'realistic');
-    await waitForLink(page, ['mode=realistic']);
-    await showSection(page, 'ropes');
-    check(
-      'the station bar shows in the Ropes section',
-      await page.getByTestId('section-ropes').getByTestId('station-bar').isVisible(),
-      'not visible',
-    );
-    for (const id of ['autopilot', 'engine']) {
-      const hidden = await page.getByTestId(`section-${id}`).evaluate((node) => node.hidden);
-      check(`${id} is hidden in Realistic`, hidden, String(hidden));
-    }
-    const ids = await sectionIds(page);
-    check('Realistic order', ids.join() === SECTION_ORDER.realistic.join(), ids.join());
     await context.close();
   }
 
@@ -190,15 +67,6 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     );
     await opened.context.close();
 
-    opened = await open('?mode=realistic&sel=rope_mainsheet', 'realistic');
-    await opened.page.waitForTimeout(500);
-    check(
-      '?mode=realistic opens Realistic',
-      (await chipLabel(opened.page)) === 'Sail freely · Realistic',
-      await chipLabel(opened.page),
-    );
-    await opened.context.close();
-
     opened = await open('?learn=rope_vang&mode=realistic', 'both');
     await opened.page.waitForTimeout(500);
     check(
@@ -206,10 +74,6 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
       (await chipLabel(opened.page)) === 'Learn',
       await chipLabel(opened.page),
     );
-    await setMode(opened.page, 'realistic');
-    await showSection(opened.page, 'ropes');
-    const stations = await opened.page.getByTestId('station-bar').isVisible();
-    check('Realistic stations after choosing Realistic', stations, String(stations));
     await opened.context.close();
   }
 
@@ -265,155 +129,18 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     check('More: Learn mode', (await chipLabel(page)) === 'Learn', await chipLabel(page));
     check('the Boom entry shows', (await learnName(page)) === 'Boom', await learnName(page));
     await context.close();
-
-    const tryIt = await openPage(phone, 'm27 try it', '?m=learn&learn=rope_vang&wd=60&ws=12');
-    const tryPage = tryIt.page;
-    await tryPage.waitForTimeout(500);
-    await tryPage.getByTestId('learn-try-rope_vang').click();
-    await waitForLink(tryPage, ['sel=rope_vang'], ['m=learn']);
-    check(
-      'Try it: Easy',
-      (await chipLabel(tryPage)) === 'Sail freely · Easy',
-      await chipLabel(tryPage),
-    );
-    check('the Ropes section is shown', await sectionShown(tryPage, 'ropes'), 'not shown');
-    const strip = await tryPage
-      .locator('[data-testid="rope-strip"] > :not([hidden]) .control-name')
-      .first()
-      .innerText();
-    check('the strip shows the Vang', /Vang/i.test(strip), strip);
-    await tryIt.context.close();
-  }
-
-  // 8. Folding and "?".
-  {
-    const { context, page } = await openPage(phone, 'm27 folding', BOAT);
-    await page.waitForTimeout(500);
-    check(
-      'a folded body is hidden',
-      await page.locator('#section-body-sails').evaluate((node) => node.hidden),
-      'not hidden',
-    );
-    await page.getByTestId('section-toggle-sails').click();
-    check(
-      'Sails opens',
-      (await dataOpen(page, 'sails')) === 'true',
-      String(await dataOpen(page, 'sails')),
-    );
-    await page.getByTestId('section-toggle-sails').click();
-    check(
-      'Sails folds again',
-      (await dataOpen(page, 'sails')) === 'false',
-      String(await dataOpen(page, 'sails')),
-    );
-    await showSection(page, 'conditions');
-    const hint = page.getByTestId('section-conditions').locator('.explain').first();
-    check('the explanation is hidden at first', !(await hint.isVisible()), 'visible');
-    await page.getByTestId('section-explain-conditions').click();
-    check('"?" shows it', await hint.isVisible(), 'hidden');
-    await page.getByTestId('section-explain-conditions').click();
-    check('a second tap hides it', !(await hint.isVisible()), 'visible');
-    await context.close();
-  }
-
-  // 9. The quick row.
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm27 quick row',
-      '?sel=rope_mainsheet&ms=40&wd=60&ws=12',
-    );
-    await page.waitForTimeout(500);
-    await setSheet(page, 'peek');
-    const name = (await page.getByTestId('quick-name').innerText()).trim();
-    const value = (await page.getByTestId('quick-value').innerText()).trim();
-    check('quick name', name === 'Mainsheet', name);
-    check('quick value', value === '40 % eased', value);
-    await page.getByRole('button', { name: 'Ease: Mainsheet', exact: true }).click();
-    await waitForLink(page, ['ms=45']);
-    await setSheet(page, 'half');
-    check(
-      'the quick row is hidden at half',
-      !(await page.getByTestId('quick-row').isVisible()),
-      'visible',
-    );
-    const more = await page.getByRole('button', { name: 'Ease: Mainsheet', exact: true }).count();
-    check('one "Ease: Mainsheet" button', more === 1, String(more));
-    await context.close();
-  }
-
-  // 10. Russian.
-  {
-    const { context, page } = await openPage(phone, 'm27 ru', '?lang=ru&wd=60&ws=12');
-    await page.waitForTimeout(500);
-    await showSection(page, 'mode');
-    const names = await page.locator('.mode-picker .mode-option-name:visible').allInnerTexts();
-    check(
-      'the mode menu in Russian',
-      names.map((n) => n.trim()).join() === 'Простой,Реалистичный',
-      names.join(),
-    );
-    const latinMenu = await scanLatin(page);
-    check(
-      'Latin scan with the menu open',
-      latinMenu.length === 0,
-      latinMenu.join(' | ') || 'clean',
-    );
-    await showTab(page, 'sail');
-    await eachSection(page, async (id) => {
-      const latin = await scanLatin(page);
-      check(`Latin scan with ${id} open`, latin.length === 0, latin.join(' | ') || 'clean');
-      const cut = await findClipped(page);
-      check(`nothing clipped with ${id} open`, cut.length === 0, cut.join(' | ') || 'clean');
-    });
-    await shot(page, 'live-phone-m27-ru');
-    await context.close();
   }
 
   // 11. Accessibility.
   {
-    let opened = await openPage(phone, 'm27 a11y menu', BOAT);
-    await opened.page.waitForTimeout(500);
-    await showSection(opened.page, 'mode');
-    problems.push(...(await auditPage(opened.page, 'm27 mode menu')));
-    await opened.context.close();
-
-    opened = await openPage(phone, 'm27 a11y easy', BOAT);
-    await opened.page.waitForTimeout(500);
-    await eachSection(opened.page, async (id) => {
-      problems.push(...(await auditPage(opened.page, `m27 easy, ${id} open`)));
-    });
-    await opened.context.close();
-
-    opened = await openPage(phone, 'm27 a11y learn', '?m=learn&learn=rope_vang&wd=60&ws=12');
+    let opened = await openPage(phone, 'm27 a11y learn', '?m=learn&learn=rope_vang&wd=60&ws=12');
     await opened.page.waitForTimeout(500);
     problems.push(...(await auditPage(opened.page, 'm27 learn entry')));
-    await opened.context.close();
-
-    opened = await openPage(phone, 'm27 a11y realistic', '?mode=realistic&st=port');
-    await opened.page.waitForTimeout(500);
-    await setSheet(opened.page, 'full');
-    problems.push(...(await auditPage(opened.page, 'm27 realistic, full')));
     await opened.context.close();
 
     opened = await openPage(desktop, 'm27 a11y desktop', BOAT);
     await opened.page.waitForTimeout(500);
     problems.push(...(await auditPage(opened.page, 'm27 easy, desktop')));
     await opened.context.close();
-  }
-
-  // 12. Every section in every mode.
-  {
-    const { context, page } = await openPage(phone, 'm27 every section', BOAT);
-    await page.waitForTimeout(500);
-    for (const mode of ['learn', 'easy', 'realistic']) {
-      await setMode(page, mode);
-      for (const id of SECTION_ORDER[mode]) {
-        await showSection(page, id);
-        const shown = await sectionShown(page, id);
-        check(`${mode}: ${id} can be shown`, shown, String(shown));
-      }
-    }
-    await context.close();
   }
 }

@@ -26,7 +26,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M43 ${what}: ${detail}`);
     console.log(`live M43 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {
@@ -44,7 +44,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
   // 1. Bump the wall: the boat motors east along the fairway into the wall (part of the quay).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm43 bump',
       '?pl=marina&m=harbour&ws=0&cam=top&tx=16',
       { testClock: true },
@@ -72,7 +72,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. The fenders in the Harbour gear section: the link gets fd=1 and the status counts nine.
   {
-    const { context, page } = await openPage(phone, 'm43 fenders', '?pl=marina&m=harbour&ws=0', {
+    const { context, page } = await openPage(desktop, 'm43 fenders', '?pl=marina&m=harbour&ws=0', {
       testClock: true,
     });
     await showSection(page, 'harbour');
@@ -99,7 +99,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Fenders left out while motoring at about 8 knots are torn off after 30 s.
   {
-    const { context, page } = await openPage(phone, 'm43 lost', '?ws=0&eng=1&lv=66&fd=1&tx=16', {
+    const { context, page } = await openPage(desktop, 'm43 lost', '?ws=0&eng=1&lv=66&fd=1&tx=16', {
       testClock: true,
     });
     const shown = await poll(page, async () => /torn off/.test(await alertText(page)), 6000);
@@ -121,7 +121,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
     [true, /Moored yacht, at our port side, .*the fender took it/, 'fenders out'],
   ]) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m43 yacht ${label}`,
       `${BUMP}&tx=4${fenders ? '&fd=1' : ''}`,
       { testClock: true },
@@ -139,7 +139,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. A link with the fenders out opens with the status line filled in.
   {
-    const { context, page } = await openPage(phone, 'm43 link', '?pl=marina&m=harbour&fd=1', {
+    const { context, page } = await openPage(desktop, 'm43 link', '?pl=marina&m=harbour&fd=1', {
       testClock: true,
     });
     await showSection(page, 'harbour');
@@ -151,7 +151,7 @@ export async function liveM43Checks({ openPage, viewports, outDir, prefix, probl
   // 6. Held still: nothing touches anything.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm43 held',
       '?pl=marina&m=harbour&ws=0&eng=1&lv=60&cam=top&tx=16&held=1',
       { testClock: true },

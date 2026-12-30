@@ -49,7 +49,7 @@ export async function liveM5Checks({
     console.log(`live M5 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone, foldable, desktop] = viewports;
+  const [, foldable, desktop] = viewports;
   const search = (page) => page.evaluate(() => window.location.search);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
@@ -66,7 +66,7 @@ export async function liveM5Checks({
   const STILL = { testClock: true };
 
   // Labels in 3D: off by default (owner, PR 344); on, a tap on a label selects its part; off again in Settings.
-  for (const viewport of [phone, desktop]) {
+  for (const viewport of [foldable, desktop]) {
     const { context, page } = await openPage(viewport, `labels ${viewport.name}`, '?wd=60&lb=1');
     await page.waitForTimeout(1500);
     const shown = await page.locator('.label3d.label3d-shown').count();
@@ -111,20 +111,6 @@ export async function liveM5Checks({
     await setSheet(page, 'peek');
     await page.waitForTimeout(1000);
     const box = await page.locator('canvas.scene-canvas').boundingBox();
-    // The console has no rope list since M121 (a halyard has no row): the tap checks select it.
-    const selectFromLines = async (p, id) => {
-      await showSection(p, 'ropes');
-      const item = p.locator(`[data-select="${id}"]`);
-      if ((await item.count()) === 0) {
-        // The camera is still settling after the close-up: let it, as the drawer's opening did.
-        await p.waitForTimeout(800);
-        return false;
-      }
-      await item.click();
-      const close = p.getByTestId('drawer-close');
-      if (await close.isVisible()) await close.click();
-      return true;
-    };
     const tapAt = async (partId, fraction) => {
       const p = await page.evaluate(
         ([id, f]) => window.__sailDebug.partPoint(id, f),
@@ -142,52 +128,42 @@ export async function liveM5Checks({
     await shot(page, 'live-desktop-spi-halyard-tapped');
     await page.keyboard.press('Escape');
     await closeUp(page, CLOSE_UPS.mastFoot);
-    const listed = await selectFromLines(page, 'rope_main_halyard');
-    await page.waitForTimeout(800);
-    await shot(page, 'live-desktop-mast-foot-main-halyard-selected');
-    if (listed) {
-      const main = await tapAt('rope_main_halyard', 0.5);
-      check('tap the main halyard at the mast foot', main === 'rope_main_halyard', String(main));
-    }
+    await shot(page, 'live-desktop-mast-foot');
     await closeUp(page, CLOSE_UPS.masthead);
-    await selectFromLines(page, 'rope_spi_halyard');
-    await page.waitForTimeout(800);
-    await shot(page, 'live-desktop-masthead-spi-halyard-selected');
+    await shot(page, 'live-desktop-masthead');
     await context.close();
-    if (!listed) {
-      // The console has no rope list (a halyard has no row): open the link with it selected.
-      const second = await openPage(
-        desktop,
-        'halyards console',
-        '?wd=60&ws=12&cam=side-port&debug=1&detail=high&lb=0&sel=rope_main_halyard',
-        STILL,
+    // A halyard has no row: open the link with it selected.
+    const second = await openPage(
+      desktop,
+      'halyards console',
+      '?wd=60&ws=12&cam=side-port&debug=1&detail=high&lb=0&sel=rope_main_halyard',
+      STILL,
+    );
+    await closeUp(second.page, CLOSE_UPS.mastFoot);
+    const at = await second.page.evaluate(() =>
+      window.__sailDebug.partPoint('rope_main_halyard', 0.5),
+    );
+    let main = null;
+    if (at) {
+      const b2 = await second.page.locator('canvas.scene-canvas').boundingBox();
+      await second.page.mouse.click(b2.x + at.x, b2.y + at.y);
+      await second.page.waitForTimeout(300);
+      main = await second.page.evaluate(() =>
+        document.querySelector('[data-testid="info-card"]')?.getAttribute('data-part-id'),
       );
-      await closeUp(second.page, CLOSE_UPS.mastFoot);
-      const at = await second.page.evaluate(() =>
-        window.__sailDebug.partPoint('rope_main_halyard', 0.5),
-      );
-      let main = null;
-      if (at) {
-        const b2 = await second.page.locator('canvas.scene-canvas').boundingBox();
-        await second.page.mouse.click(b2.x + at.x, b2.y + at.y);
-        await second.page.waitForTimeout(300);
-        main = await second.page.evaluate(() =>
-          document.querySelector('[data-testid="info-card"]')?.getAttribute('data-part-id'),
-        );
-      }
-      check(
-        'tap the main halyard at the mast foot',
-        main === 'rope_main_halyard',
-        `${at ? 'point' : 'no point'} ${main}`,
-      );
-      await second.context.close();
     }
+    check(
+      'tap the main halyard at the mast foot',
+      main === 'rope_main_halyard',
+      `${at ? 'point' : 'no point'} ${main}`,
+    );
+    await second.context.close();
   }
 
   // Realistic mode in 3D: the rope put on a winch is drawn wrapped with its turns. Put the vang
   // on the port winch with the buttons, three turns, into the self-tailer; then the jib sheet on
   // the starboard winch wrapped the wrong way, tail in the hand.
-  for (const viewport of [phone, foldable]) {
+  for (const viewport of [desktop, foldable]) {
     const { context, page } = await openPage(
       viewport,
       `winch wraps ${viewport.name}`,
@@ -227,7 +203,7 @@ export async function liveM5Checks({
   }
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'winch wrong way',
       '?mode=realistic&st=starboard&wd=90&ws=12&wsb=a5.-2.h&debug=1&detail=high',
       STILL,
@@ -235,12 +211,12 @@ export async function liveM5Checks({
     await page.waitForTimeout(800);
     await closeUp(page, CLOSE_UPS.starboardWinch);
     await page.waitForTimeout(800);
-    await shot(page, 'live-phone-starboard-winch-jib-sheet-wrong-way-in-hand');
+    await shot(page, 'live-desktop-starboard-winch-jib-sheet-wrong-way-in-hand');
     await context.close();
   }
 
   // Error boundary 1: no WebGL. The message replaces the 3D view; the panel still works.
-  for (const viewport of [phone, desktop]) {
+  for (const viewport of [foldable, desktop]) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       hasTouch: viewport.width < 1000,
@@ -275,10 +251,6 @@ export async function liveM5Checks({
       message.split('\n')[0],
     );
     await showSection(page, 'ropes');
-    // The console has the vang as a row, not in the Ropes list (M121).
-    if ((await page.locator('[data-select="rope_vang"]').count()) > 0) {
-      await page.locator('[data-select="rope_vang"]').click();
-    }
     await page.getByRole('button', { name: 'More: Vang' }).click();
     await waitUrl(page, () => window.location.search.includes('vg=55'));
     check(
@@ -300,8 +272,7 @@ export async function liveM5Checks({
   // comes back; 3: an uncaught error shows the banner once.
   {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
+      viewport: { width: 1440, height: 900 },
       serviceWorkers: 'block',
     });
     await context.addInitScript(() => {
@@ -328,7 +299,7 @@ export async function liveM5Checks({
       .innerText()
       .catch(() => '');
     check('context lost: message', lost.includes('The 3D view is paused'), lost.split('\n')[0]);
-    await shot(page, 'live-phone-context-lost-message');
+    await shot(page, 'live-desktop-context-lost-message');
     await page.evaluate(() => window.__lose.restoreContext());
     await page.waitForTimeout(1000);
     const back = await page.getByTestId('scene-error').count();
@@ -352,11 +323,10 @@ export async function liveM5Checks({
       failed.split('\n')[0],
     );
     await showSection(page, 'ropes');
-    await page.locator('[data-select="rope_vang"]').click();
     await page.getByRole('button', { name: 'More: Vang' }).click();
     await waitUrl(page, () => window.location.search.includes('vg=55'));
     check('3D failed: the panel works', (await search(page)).includes('vg=55'), await search(page));
-    await shot(page, 'live-phone-3d-failed-message');
+    await shot(page, 'live-desktop-3d-failed-message');
     // An uncaught error anywhere: the banner, once.
     await page.evaluate(() => {
       setTimeout(() => {
@@ -369,7 +339,7 @@ export async function liveM5Checks({
     await page.waitForTimeout(500);
     const banners = await page.getByTestId('error-banner').count();
     check('uncaught error: one banner', banners === 1, `${banners} banner(s)`);
-    await shot(page, 'live-phone-error-banner');
+    await shot(page, 'live-desktop-error-banner');
     await page.getByTestId('error-banner').getByRole('button', { name: 'Close' }).click();
     check('banner closes', (await page.getByTestId('error-banner').count()) === 0, 'closed');
     await context.close();
@@ -385,7 +355,7 @@ export async function liveM5Checks({
     ['realistic-helm', '?mode=realistic&st=helm', null],
     ['realistic-mast', '?mode=realistic&st=mast&hd=mast.w', null],
   ]) {
-    const { context, page } = await openPage(phone, `a11y ${name}`, query);
+    const { context, page } = await openPage(desktop, `a11y ${name}`, query);
     await page.waitForTimeout(600);
     if (tab === 'settings') await openSettings(page);
     else if (tab) await showSection(page, tab);
@@ -396,7 +366,7 @@ export async function liveM5Checks({
 
   // Footer: version, disclaimer and the source link.
   {
-    const { context, page } = await openPage(phone, 'footer', '');
+    const { context, page } = await openPage(desktop, 'footer', '');
     await openSettings(page, 'help');
     const text = await page.getByTestId('settings-page-help').innerText();
     check(
@@ -439,7 +409,7 @@ export async function liveM5Checks({
   }
 
   // Frame times in the debug overlay (headless software rendering: not the phone's numbers).
-  for (const viewport of [phone, desktop]) {
+  for (const viewport of [foldable, desktop]) {
     const { context, page } = await openPage(viewport, `perf ${viewport.name}`, '?debug=1&wd=60');
     await page.waitForTimeout(3000);
     const overlay = await page.getByTestId('debug-overlay').innerText();

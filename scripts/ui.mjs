@@ -256,6 +256,8 @@ async function sheetSettled(page) {
 /** M26: sets the sheet's height by tapping its handle (no-op in the side layout). */
 export async function setSheet(page, height) {
   const sheet = page.getByTestId('sheet');
+  // M174: a phone that sails freely has a sheet as high as its card, without a handle.
+  if (await page.getByTestId('sail-card').isVisible()) return;
   for (let taps = 0; taps <= 3; taps += 1) {
     if (await page.evaluate(() => document.documentElement.dataset.layout !== 'stacked')) return;
     if ((await sheet.getAttribute('data-sheet')) === height) break;
@@ -711,45 +713,4 @@ export async function readEntry(page, testId) {
   await page.getByTestId(testId).click();
   const read = page.getByTestId('part-read');
   if (await read.isVisible()) await read.click();
-}
-
-/**
- * Real touch input (Chrome DevTools Protocol), as a finger on a phone: the mouse does not show
- * what the browser does with a touch. Found on the owner's phone after M4b: the browser took
- * the touch over to scroll the panel and cancelled every drag in the drawing.
- */
-export function touchTools(cdp, page) {
-  const send = (type, x, y) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
-    });
-  const where = async (selector) => {
-    const box = await page.locator(selector).first().boundingBox();
-    if (!box) throw new Error(`no box for ${selector}`);
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
-  };
-  return {
-    where,
-    /** Finger down at the first point, along the rest, up at the last. */
-    async swipe(points, { hold = 0 } = {}) {
-      const [first, ...rest] = points;
-      await send('touchStart', first.x, first.y);
-      for (const p of rest) {
-        await send('touchMove', p.x, p.y);
-        await page.waitForTimeout(20);
-      }
-      if (hold) await page.waitForTimeout(hold);
-      const last = rest.at(-1) ?? first;
-      await send('touchEnd', last.x, last.y);
-    },
-  };
-}
-
-/** Points along a line from a to b. */
-export function line(a, b, steps = 10) {
-  return Array.from({ length: steps + 1 }, (_, i) => ({
-    x: a.x + ((b.x - a.x) * i) / steps,
-    y: a.y + ((b.y - a.y) * i) / steps,
-  }));
 }

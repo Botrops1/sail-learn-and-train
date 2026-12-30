@@ -41,7 +41,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M58 ${what}: ${detail}`);
     console.log(`live M58 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const canvasReady = (page) =>
     page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
@@ -84,7 +84,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
   // 1, 2, 3, 6, 7 in one context (the imported boat lives in its storage).
   let setupFile;
   {
-    const { context, page } = await openPage(phone, 'm58 chain', '?v=1&debug=1');
+    const { context, page } = await openPage(desktop, 'm58 chain', '?v=1&debug=1');
     await openSettings(page, 'boat');
 
     // 1. Import.
@@ -131,7 +131,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     check('choose: Settings → Boat reads Test light', name === 'Test light', name);
     const selected = await page.getByTestId('boat-select').inputValue();
     check('choose: the select shows it', selected === 'test-light', selected);
-    await shot(page, 'live-phone-chosen');
+    await shot(page, 'live-desktop-chosen');
 
     // The bow-only boat: Harbour mode shows the bow joystick only (quick row and Engine section).
     await load(page, '?v=1&boat=test-light&debug=1');
@@ -163,7 +163,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
         !(await quick('thruster-stern')),
       'thrusters-block',
     );
-    await shot(page, 'live-phone-bow-only');
+    await shot(page, 'live-desktop-bow-only');
 
     // 3. The Learn note, on the same page: a full load of a link that names the boat.
     await page.goto(linkOf(page, '?v=1&boat=test-light&m=learn&learn=rope_vang'), {
@@ -175,7 +175,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
     await note.waitFor({ state: 'visible', timeout: 10_000 });
     const noteText = await note.innerText();
     check('learn: the note is shown', noteText === 'Written for the Hanse 508.', noteText);
-    await shot(page, 'live-phone-learn-note');
+    await shot(page, 'live-desktop-learn-note');
 
     // 6. Save the setup with the boat in use.
     await openSettings(page, 'share');
@@ -221,7 +221,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. A link to a boat this device does not have.
   {
-    const { context, page } = await openPage(phone, 'm58 missing', '?v=1&boat=test-light');
+    const { context, page } = await openPage(desktop, 'm58 missing', '?v=1&boat=test-light');
     const note = page.getByTestId('boat-missing');
     await note.waitFor({ state: 'visible', timeout: 10_000 });
     const text = await note.innerText();
@@ -234,7 +234,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       'boat-name',
     );
     await setSheet(page, 'peek');
-    await shot(page, 'live-phone-missing');
+    await shot(page, 'live-desktop-missing');
     await page.getByTestId('boat-missing-close').click();
     check(
       'missing: × removes the note',
@@ -247,7 +247,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. A bad profile lists the problem and keeps nothing; 8. the audit with the list shown.
   for (const [view, size] of [
-    ['phone', phone],
+    ['phone', viewports[0]],
     ['desktop', desktop],
   ]) {
     const { context, page } = await openPage(size, `m58 bad ${view}`, '?v=1');
@@ -293,7 +293,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
 
   // 6. (second half) The setup file opens on the boat in a fresh context.
   {
-    const { context, page } = await openPage(phone, 'm58 setup load', '?v=1');
+    const { context, page } = await openPage(desktop, 'm58 setup load', '?v=1');
     await openSettings(page, 'share');
     await page.getByTestId('setup-load').scrollIntoViewIfNeeded();
     await Promise.all([
@@ -316,7 +316,7 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
 
   // A boat with no thrusters: the Thrusters block, the quick row group, the Helm block and the tunnels are gone.
   {
-    const { context, page } = await openPage(phone, 'm58 no thrusters', '?v=1&debug=1');
+    const { context, page } = await openPage(desktop, 'm58 no thrusters', '?v=1&debug=1');
     await openSettings(page, 'boat');
     const status = await importFile(
       page,
@@ -358,13 +358,13 @@ export async function liveM58Checks({ openPage, viewports, outDir, prefix, probl
       !(await page.getByTestId('thruster-helm').isVisible()),
       'thruster-helm',
     );
-    await shot(page, 'live-phone-none-helm');
+    await shot(page, 'live-desktop-none-helm');
     await context.close();
   }
 
   // The Hanse 508 still has both tunnels (control for the checks above).
   {
-    const { context, page } = await openPage(phone, 'm58 hanse', '?v=1&debug=1');
+    const { context, page } = await openPage(desktop, 'm58 hanse', '?v=1&debug=1');
     check(
       'hanse: both tunnels are drawn',
       (await hasPart(page, 'part_bow_thruster')) && (await hasPart(page, 'part_stern_thruster')),

@@ -37,7 +37,7 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M47 ${what}: ${detail}`);
     console.log(`live M47 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const heading = async (page) =>
     parseInt(
@@ -45,7 +45,7 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
       10,
     );
   const audit = async (name, query, sections) => {
-    const { context, page } = await openPage(phone, `m47 audit ${name}`, query, {
+    const { context, page } = await openPage(desktop, `m47 audit ${name}`, query, {
       testClock: true,
     });
     for (const section of sections) await showSection(page, section);
@@ -55,7 +55,7 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. Marina, stern-to on our own anchor: the hint explains it.
   {
-    const { context, page } = await openPage(phone, 'm47 marina anchor', MARINA_ANCHOR, {
+    const { context, page } = await openPage(desktop, 'm47 marina anchor', MARINA_ANCHOR, {
       testClock: true,
     });
     await showSection(page, 'harbour');
@@ -71,9 +71,14 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. Bay, anchor and shore line: after 5 s she still points about east.
   {
-    const { context, page } = await openPage(phone, 'm47 bay shore', `${BAY_ANCHOR_SHORE}&tx=16`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm47 bay shore',
+      `${BAY_ANCHOR_SHORE}&tx=16`,
+      {
+        testClock: true,
+      },
+    );
     await page.waitForTimeout(5000);
     const h = await heading(page);
     check('bay shore: the heading stays between 080° and 100°', h >= 80 && h <= 100, `${h}°`);
@@ -87,7 +92,7 @@ export async function liveM47Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Keyboard: Space on a thruster half holds it, like a press.
   {
-    const { context, page } = await openPage(phone, 'm47 keyboard', `${HARBOUR_MODE}&tx=4`, {
+    const { context, page } = await openPage(desktop, 'm47 keyboard', `${HARBOUR_MODE}&tx=4`, {
       testClock: true,
     });
     await showSection(page, 'engine');

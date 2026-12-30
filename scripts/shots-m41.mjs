@@ -25,7 +25,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M41 ${what}: ${detail}`);
     console.log(`live M41 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The heading on the instrument strip, 0 … 359. */
   const heading = async (page) =>
@@ -37,9 +37,14 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. Hold the bow joystick to starboard: the status line names it and the heading grows.
   {
-    const { context, page } = await openPage(phone, 'm41 spin', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm41 spin',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     const before = await heading(page);
     let status = '';
     await holdThruster(page, 'bow', 1, 2500, 'section', async () => {
@@ -61,7 +66,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
   // 2. M124: Harbour mode is Sail freely at the marina: the place is in the link and survives a
   // reload; no m= is written.
   {
-    const { context, page } = await openPage(phone, 'm41 mode link', `?${AWAY}`);
+    const { context, page } = await openPage(desktop, 'm41 mode link', `?${AWAY}`);
     await setMode(page, 'harbour');
     const link = await waitForLink(page, ['pl=marina'], ['&m=', '?m=']);
     check('mode link: the link has pl=marina and no m=', !link.includes('m=harbour'), link);
@@ -80,7 +85,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
   // 3. Blur lets go of the joystick.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm41 release',
       `?m=harbour&pl=bay&${AWAY}&tx=4`,
       {
@@ -103,7 +108,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
   // 4. The strip at the bottom: the lever's − / + and two small joysticks fit and work.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm41 quick row',
       `?m=harbour&pl=bay&${AWAY}&tx=4`,
       {
@@ -151,7 +156,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
   // 5. Weak at speed: at 4 kn the status says so.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm41 weak',
       '?m=harbour&pl=bay&wd=0&ws=0&mf=0&jf=0&js=100&bs=4&eng=1&lv=40&ap=off&cam=top',
       { testClock: true },
@@ -171,7 +176,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
   // 6. Realistic mode: the two joysticks are under the engine lever at the Helm station.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm41 helm',
       `?wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&mode=realistic&st=helm&cam=top&tx=4`,
       { testClock: true },
@@ -194,7 +199,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 7. The strip names its two groups (owner, PR #99).
   {
-    const { context, page } = await openPage(phone, 'm41 tags', `?m=harbour&pl=bay&${AWAY}`);
+    const { context, page } = await openPage(desktop, 'm41 tags', `?m=harbour&pl=bay&${AWAY}`);
     await setSheet(page, 'peek');
     const engine = (await page.getByTestId('quick-engine').textContent()) ?? '';
     const thrusters = (await page.getByTestId('quick-thrusters').textContent()) ?? '';
@@ -205,9 +210,14 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
 
   // 8. The keyboard works both thrusters at once, in Harbour mode only.
   {
-    const { context, page } = await openPage(phone, 'm41 keys', `?m=harbour&pl=bay&${AWAY}&tx=4`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm41 keys',
+      `?m=harbour&pl=bay&${AWAY}&tx=4`,
+      {
+        testClock: true,
+      },
+    );
     await page.keyboard.down('KeyA');
     await page.keyboard.down('KeyL');
     await page.waitForTimeout(500);
@@ -225,7 +235,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(100);
     check('keys: both let go', (await dir(page, 'thruster-stern')) === '0', 'data-dir');
     await context.close();
-    const other = await openPage(phone, 'm41 keys easy', `?${AWAY}&tx=4`, { testClock: true });
+    const other = await openPage(desktop, 'm41 keys easy', `?${AWAY}&tx=4`, { testClock: true });
     await other.page.keyboard.down('KeyA');
     await other.page.waitForTimeout(300);
     check(
@@ -242,7 +252,7 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     ['harbour', `?m=harbour&pl=bay&${AWAY}`],
     ['easy with a rope', '?wd=0&ws=0&sel=rope_mainsheet'],
   ]) {
-    const { context, page } = await openPage(phone, `m41 overlap ${what}`, query);
+    const { context, page } = await openPage(desktop, `m41 overlap ${what}`, query);
     await setSheet(page, 'half');
     const over = await page.evaluate(() => {
       const section = document.querySelector('.panel-section[data-open="true"]');

@@ -1170,7 +1170,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Einstellungen |
 | settings.see | What you see | Was Sie sehen |
-| settings.see.hint | Picture quality, names, mini-map, clock | Bildqualität, Namen, Minikarte, Uhr |
+| settings.see.hint | Picture quality, names and more | Bildqualität, Namen und mehr |
 | settings.boat | Boat and controls | Boot und Bedienung |
 | settings.share | Save and share | Speichern und teilen |
 | settings.help | Help and about | Hilfe und Info |

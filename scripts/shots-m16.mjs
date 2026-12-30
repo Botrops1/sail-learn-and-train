@@ -20,7 +20,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M16 ${what}: ${detail}`);
     console.log(`live M16 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const cardName = (page) =>
     page.locator('[data-testid="info-card"] .card-name').first().textContent();
@@ -30,7 +30,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
   // and the strip says GUST within 40 s.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm16 gust coming',
       '?wd=0&ws=12&ms=12&js=0&wm=gusty&seed=1&cam=helm&debug=1',
       { testClock: true },
@@ -49,7 +49,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
       seen !== null,
       seen ? seen.values.map((v) => v.toFixed(2)).join(' ') : 'no profile with a gust ahead',
     );
-    await shot(page, 'live-phone-gust-coming');
+    await shot(page, 'live-desktop-gust-coming');
     // On the test clock: 40 s of app time, however slow the machine draws.
     let badge = false;
     for (let i = 0; i < 80 && !badge; i += 1) {
@@ -63,7 +63,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
   // A buoy on the map: zoom out to 2 m/px, tap 100 px above the boat (the N buoy, 200 m north).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm16 buoy map',
       '?wd=90&ws=12&held=1&cam=map&debug=1',
     );
@@ -75,7 +75,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
     await page.waitForTimeout(500);
     const box = await page.getByTestId('map-canvas').boundingBox();
     const centre = await page.evaluate(() => window.__sailMap.centre());
-    await shot(page, 'live-phone-buoys-map');
+    await shot(page, 'live-desktop-buoys-map');
     await page.mouse.click(box.x + centre.x, box.y + centre.y - 100);
     await page.waitForTimeout(500);
     const name = await cardName(page);
@@ -85,7 +85,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
 
   // A buoy in 3D: from the bow, looking ahead; it lies on the canvas and a tap on it opens its card.
   {
-    const { context, page } = await openPage(phone, 'm16 buoy 3d', '?wd=90&ws=12&held=1&debug=1');
+    const { context, page } = await openPage(desktop, 'm16 buoy 3d', '?wd=90&ws=12&held=1&debug=1');
     await setSheet(page, 'peek');
     await page.waitForTimeout(1500);
     // M99: a target is held within 25 m of the boat and the camera now moves with it, so this is the target the view was clamped to before.
@@ -96,7 +96,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
     const inside =
       spot !== null && spot.x >= 0 && spot.y >= 0 && spot.x <= box.width && spot.y <= box.height;
     check('the N buoy lies on the canvas', inside, JSON.stringify(spot));
-    await shot(page, 'live-phone-buoy-3d');
+    await shot(page, 'live-desktop-buoy-3d');
     if (inside) {
       await page.mouse.click(box.x + spot.x, box.y + spot.y);
       await page.waitForTimeout(500);
@@ -110,7 +110,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
   // for the eye. The check only makes sure the view could be taken.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm16 foam wide',
       '?wd=90&ws=22&ms=50&js=100&sea=open&debug=1',
     );
@@ -121,7 +121,7 @@ export async function liveM16Checks({ openPage, viewports, outDir, prefix, probl
       const overlay = document.querySelector('[data-testid="debug-overlay"]');
       if (overlay) overlay.style.display = 'none';
     });
-    await shot(page, 'live-phone-foam-wide');
+    await shot(page, 'live-desktop-foam-wide');
     await context.close();
   }
 }

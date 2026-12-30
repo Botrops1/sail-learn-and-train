@@ -32,7 +32,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M45 ${what}: ${detail}`);
     console.log(`live M45 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {
@@ -59,7 +59,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The depth on the instrument strip: a number in the bay, gone in open water.
   {
-    const { context, page } = await openPage(phone, 'm45 depth', '?pl=bay&m=harbour', {
+    const { context, page } = await openPage(desktop, 'm45 depth', '?pl=bay&m=harbour', {
       testClock: true,
     });
     const depth = page.getByTestId('strip-depth');
@@ -74,7 +74,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. A mooring buoy: pick it up with the bow; the link keeps the line.
   {
-    const { context, page } = await openPage(phone, 'm45 buoy', BUOY, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm45 buoy', BUOY, { testClock: true });
     await lineAction(page, 'bl', 'take');
     const link = await waitForLink(page, ['ln=bl1:']);
     check('buoy: the link has the bow line to buoy 1', true, link);
@@ -86,7 +86,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. Aground: the keel touches in the shallows and the alert names the bottom and the keel.
   {
-    const { context, page } = await openPage(phone, 'm45 aground', `${SHALLOW}&m=harbour&tx=4`, {
+    const { context, page } = await openPage(desktop, 'm45 aground', `${SHALLOW}&m=harbour&tx=4`, {
       testClock: true,
     });
     const reported = await poll(page, async () => /keel/.test(await alertText(page)), 3000);
@@ -104,7 +104,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. A shore line: the crew takes it ashore in 30 s; the link keeps it.
   {
-    const { context, page } = await openPage(phone, 'm45 shore', `${SHORE}&tx=4`, {
+    const { context, page } = await openPage(desktop, 'm45 shore', `${SHORE}&tx=4`, {
       testClock: true,
     });
     await lineAction(page, 'sl', 'take');
@@ -130,7 +130,7 @@ export async function liveM45Checks({ openPage, viewports, outDir, prefix, probl
   // three are within 1 m per pixel of the canvas).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm45 map taps',
       '?pl=bay&m=harbour&ws=0&cam=map&debug=1&pe=-1560.0&pn=0.0&hdg=90',
       { testClock: true },

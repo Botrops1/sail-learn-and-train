@@ -21,7 +21,7 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M55 ${what}: ${detail}`);
     console.log(`live M55 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {
@@ -47,7 +47,7 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The four blocks.
   {
-    const { context, page } = await openPage(phone, 'm55 sections', '?cam=side-port', {
+    const { context, page } = await openPage(desktop, 'm55 sections', '?cam=side-port', {
       testClock: true,
     });
     await showSection(page, 'status');
@@ -71,13 +71,13 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
       (await count(page, '[data-testid="status-filter"]')) === 1,
       'only the Status list has one',
     );
-    await shot(page, 'live-phone-m55-status');
+    await shot(page, 'live-desktop-m55-status');
     await context.close();
   }
 
   // 2. The sails moved here.
   {
-    const { context, page } = await openPage(phone, 'm55 sails', '?cam=side-port&ws=0&debug=1', {
+    const { context, page } = await openPage(desktop, 'm55 sails', '?cam=side-port&ws=0&debug=1', {
       testClock: true,
     });
     await page.evaluate(() => window.__sailDebug.setDamage(0.9, 0));
@@ -123,7 +123,7 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
   // 3, 4, 5. A bump into a moored yacht: Status holds the damage list, the history has the entry,
   // the filter works, the Attention card shows the same entries.
   {
-    const { context, page, shown } = await bump(phone, 'm55 damage');
+    const { context, page, shown } = await bump(desktop, 'm55 damage');
     check('the bump is in the history', shown, String(shown));
     await showSection(page, 'status');
     const rows = await count(page, '[data-testid="section-status"] .damage-list li.damage-item');
@@ -161,7 +161,7 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
     );
     await page.getByTestId('status-filter-damage').click();
     await page.getByTestId('status-filter-all').scrollIntoViewIfNeeded();
-    await shot(page, 'live-phone-m55-filter-damage');
+    await shot(page, 'live-desktop-m55-filter-damage');
     await page.getByTestId('status-filter-all').click();
     const back = await count(page, '[data-testid="status-alert-item"]');
     check('All brings the rest back', back === all, `${back} of ${all}`);
@@ -173,7 +173,7 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
     const cardTags = await texts(page, 'alert-tag');
     check('the Attention card lists the same entries', cardItems === all, `${cardItems} of ${all}`);
     check('the card rows carry tag chips', cardTags.includes('Damage'), cardTags.join());
-    await shot(page, 'live-phone-m55-card');
+    await shot(page, 'live-desktop-m55-card');
     // 7. The audit with Status open (the card closed again).
     await page.getByTestId('alert-close').click();
     await showSection(page, 'status');
@@ -183,7 +183,9 @@ export async function liveM55Checks({ openPage, viewports, outDir, prefix, probl
 
   // 6. A rope warning in Realistic mode.
   {
-    const { context, page } = await openPage(phone, 'm55 slipping', SLIPPING, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm55 slipping', SLIPPING, {
+      testClock: true,
+    });
     const rows = '[data-testid="status-alert-item"][data-kind="ropeSlipping"]';
     const seen = await poll(page, async () => (await count(page, rows)) > 0, 8000);
     check('the slipping rope is in the history', seen, String(seen));

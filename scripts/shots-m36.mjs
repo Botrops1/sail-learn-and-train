@@ -20,7 +20,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M36 ${what}: ${detail}`);
     console.log(`live M36 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, foldable, desktop, landscape] = viewports;
+  const [, foldable, desktop, landscape] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const box = (page, id) => page.getByTestId(id).boundingBox();
   const items = (page) => page.getByTestId('alert-item');
@@ -42,7 +42,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
 
   // Phone: only the Attention button at the start, next to the clock chip, inside the screen.
   {
-    const { context, page } = await openPage(phone, 'm36 phone start', BOAT);
+    const { context, page } = await openPage(desktop, 'm36 phone start', BOAT);
     const chip = await box(page, 'alert-chip');
     const camera = await box(page, 'camera-chip');
     const chipRow = await box(page, 'view-bottom');
@@ -58,7 +58,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
         !!camera &&
         !!chipRow &&
         chip.x >= camera.x + camera.width &&
-        chip.x + chip.width <= phone.width &&
+        chip.x + chip.width <= desktop.width &&
         chipRow.x + chipRow.width - (chip.x + chip.width) <= 16,
       JSON.stringify({ chip, camera, chipRow }),
     );
@@ -73,7 +73,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       'scrollWidth',
     );
-    await shot(page, 'live-phone-start');
+    await shot(page, 'live-desktop-start');
     await page.getByTestId('alert-chip').click();
     check(
       'a tap opens the empty history',
@@ -89,10 +89,10 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
         open.y + open.height <= row.y &&
         open.y >= 0 &&
         open.x >= 0 &&
-        open.x + open.width <= phone.width,
+        open.x + open.width <= desktop.width,
       JSON.stringify({ open, row }),
     );
-    await shot(page, 'live-phone-empty');
+    await shot(page, 'live-desktop-empty');
     await page.keyboard.press('Escape');
     check('Escape folds it again', !(await cardOpen(page)), 'alert-centre');
     await context.close();
@@ -100,7 +100,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
 
   // Phone: the fender reminder is written, counted, listed, and its "?" opens the Learn entry.
   {
-    const { context, page } = await openPage(phone, 'm36 phone fenders', `${BOAT}&held=1&fd=1`, {
+    const { context, page } = await openPage(desktop, 'm36 phone fenders', `${BOAT}&held=1&fd=1`, {
       testClock: true,
     });
     await showSection(page, 'conditions');
@@ -132,21 +132,21 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
       !!learnBox && learnBox.height >= 44 && learnBox.width >= 44,
       JSON.stringify(learnBox),
     );
-    await shot(page, 'live-phone-fenders');
+    await shot(page, 'live-desktop-fenders');
     problems.push(...(await auditPage(page, 'm36 alert history')));
     await learn.click();
     await page.waitForTimeout(500);
     check('the card folds to show the Learn section', !(await cardOpen(page)), 'alert-centre');
     const name = await page.getByTestId('learn-name').innerText();
     check('the ? opens the Fender entry', name === 'Fender', name);
-    await shot(page, 'live-phone-learn');
+    await shot(page, 'live-desktop-learn');
     await context.close();
   }
 
   // Phone: an accidental gybe is kept after its short messages are gone.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm36 phone gybe',
       '?wd=175&ws=20&ms=100&js=100&tx=0.5&cam=top',
     );
@@ -162,7 +162,7 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
       check('it keeps the report', text.includes('Accidental gybe!') && /kN/.test(text), text);
       const danger = await page.locator('[data-testid="alert-item"].is-danger').count();
       check('an accidental gybe is marked as a danger', danger >= 1, `${danger}`);
-      await shot(page, 'live-phone-gybe');
+      await shot(page, 'live-desktop-gybe');
       // The short report over the view goes away after 8 s; the history keeps it.
       await page.waitForTimeout(20_000);
       check(
@@ -254,13 +254,13 @@ export async function liveM36Checks({ openPage, viewports, outDir, prefix, probl
 
   // Russian: the button and the empty text are translated and fit.
   {
-    const { context, page } = await openPage(phone, 'm36 russian', `${BOAT}&lang=ru`, {
+    const { context, page } = await openPage(desktop, 'm36 russian', `${BOAT}&lang=ru`, {
       testClock: true,
     });
     await page.getByTestId('alert-chip').click();
     const label = (await page.getByTestId('alert-chip').getAttribute('aria-label')) ?? '';
     check('the Russian button says Внимание', label.includes('Внимание'), label);
-    await shot(page, 'live-phone-ru');
+    await shot(page, 'live-desktop-ru');
     await context.close();
   }
 }

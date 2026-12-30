@@ -8,10 +8,10 @@ export async function liveM91Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M91 ${what}: ${detail}`);
     console.log(`live M91 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const musicEvents = (events) => events.filter((e) => /^(chord|note):/.test(e));
 
-  const { context, page } = await openPage(phone, 'm91-music', '?ws=10&cam=map');
+  const { context, page } = await openPage(desktop, 'm91-music', '?ws=10&cam=map');
   await soundOn(page);
   for (let i = 0; i < 12; i += 1) await page.waitForTimeout(1000);
   const heard = musicEvents((await soundProbe(page)).events);

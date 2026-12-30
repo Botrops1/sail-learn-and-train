@@ -28,7 +28,7 @@ export async function liveM53Checks({ openPage, viewports, outDir, prefix, probl
     return (await page.getByTestId(`section-${id}`).getAttribute('data-open')) === 'true';
   };
 
-  for (const viewport of [viewports[0], viewports[2]]) {
+  for (const viewport of [viewports[2]]) {
     const v = viewport.name;
     const open = (what, query) =>
       openPage(viewport, `m53 ${v} ${what}`, `${query}&detail=low`, { testClock: true });

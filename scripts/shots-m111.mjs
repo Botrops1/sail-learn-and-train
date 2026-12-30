@@ -20,16 +20,21 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M111 ${what}: ${detail}`);
     console.log(`live M111 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;
 
   // 1. Easy ropes, port wheel: behind it, steering, in view.
   {
-    const { context, page } = await openPage(phone, 'm111 steering', `${B}&cam=side-port&debug=1`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm111 steering',
+      `${B}&cam=side-port&debug=1`,
+      {
+        testClock: true,
+      },
+    );
     await setSheet(page, 'peek');
     await page.waitForTimeout(1500);
     const c = await captain(page);
@@ -50,7 +55,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
 
   // 2. Through his eyes: hidden in the Helm view, also at the other wheel, back in a side view.
   {
-    const { context, page } = await openPage(phone, 'm111 eyes', `${B}&cam=side-port&debug=1`, {
+    const { context, page } = await openPage(desktop, 'm111 eyes', `${B}&cam=side-port&debug=1`, {
       testClock: true,
     });
     await page.waitForTimeout(800);
@@ -93,7 +98,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
   // 3. Realistic ropes: he stands at the station and walks there when another is chosen (M112).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm111 station',
       `${B}&mode=realistic&st=port&cam=top&debug=1`,
       { testClock: true },
@@ -118,7 +123,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
 
   // 4. A touch tap on his chest opens his card.
   {
-    const { context, page } = await openPage(phone, 'm111 tap', `${B}&cam=side-port&debug=1`, {
+    const { context, page } = await openPage(desktop, 'm111 tap', `${B}&cam=side-port&debug=1`, {
       testClock: true,
     });
     await setSheet(page, 'peek');

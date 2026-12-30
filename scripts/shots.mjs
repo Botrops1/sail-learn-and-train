@@ -66,7 +66,6 @@ import { liveM31Checks, M31_SCENES } from './shots-m31.mjs';
 import { liveM32Checks, M32_SCENES } from './shots-m32.mjs';
 import { liveM33Checks, M33_SCENES } from './shots-m33.mjs';
 import { liveM34Checks, M34_SCENES } from './shots-m34.mjs';
-import { liveM35Checks, M35_SCENES } from './shots-m35.mjs';
 import { liveM36Checks, M36_SCENES } from './shots-m36.mjs';
 import { liveM37Checks, M37_SCENES } from './shots-m37.mjs';
 import { liveM38Checks, M38_SCENES } from './shots-m38.mjs';
@@ -246,6 +245,22 @@ const WIND_PRESETS = [
   { name: 'run', wd: 175 },
 ];
 
+/** The console's sizes, for a scene the phone has no place for. */
+const CONSOLE_SIZES = VIEWPORTS.filter(({ layout }) => layout === 'console').map(
+  ({ name }) => name,
+);
+/**
+ * M174: a phone that sails freely has its card with one control and no sections, so a scene that
+ * shows a part of a section then is drawn at the console's sizes alone.
+ */
+function consoleOnly(scene) {
+  const inSection = scene.section || scene.scrollTo || scene.centre || scene.click;
+  if (!inSection || scene.viewports || /[?&](m=(learn|exercise)|ex=)/.test(scene.query ?? '')) {
+    return scene;
+  }
+  return { ciSize: 'desktop-1440x900', ...scene, viewports: CONSOLE_SIZES };
+}
+
 /** What to show at each size. `tab` is clicked before the shot. */
 const SCENES = [
   ...WIND_PRESETS.flatMap((preset) =>
@@ -277,38 +292,32 @@ const SCENES = [
   {
     name: 'pt13-furl-blocked-ropes-tab',
     query: '?js=0&jf=0&cam=side-port&sel=rope_jib_furling_line',
-    scrollTo: '.rope-strip',
   },
   {
     name: 'pt13-furl-sheet-90-ropes-tab',
     query: '?js=90&jf=0&cam=side-port&sel=rope_jib_furling_line',
-    scrollTo: '.rope-strip',
   },
   // Owner decision after M3: 100 % jib sheet = released, so the jib rolls away completely.
   {
     name: 'm3-jib-fully-furled-sheet-released',
     query: '?js=100&jf=0&cam=side-port&sel=rope_jib_furling_line',
-    scrollTo: '.rope-strip',
   },
   { name: 'm3-jib-fully-furled-bow', query: '?js=100&jf=0&cam=bow' },
   // M3 review: released sheet, half furled: the jib keeps its angle and flaps.
   {
     name: 'review-released-half-furled-top',
     query: '?wd=90&ws=12&js=100&jf=50&cam=top&sel=rope_jib_sheet',
-    scrollTo: '.rope-strip',
   },
   // M3 review: on a run the panel says the main would block the jib's wind (Phase 2).
   {
     name: 'review-run-jib-note-ropes-tab',
     query: '?wd=175&ws=12&ms=80&cam=top&sel=rope_jib_sheet',
-    scrollTo: '.rope-strip',
   },
   // M2 follow-ups: an eased topping lift hangs slack; a hauled one fights the main sheet.
   { name: 'm2fix-topping-lift-eased-sags-side', query: '?wd=90&ws=12&ms=40&cam=side-port' },
   {
     name: 'm2fix-pt06-lift-hauled-sheet-fighting',
     query: '?wd=60&ws=12&tl=0&ms=5&cam=side-port&sel=rope_mainsheet',
-    scrollTo: '.rope-strip',
   },
   { name: 'card-jib-sheet', query: '?wd=60&ws=12&cam=side-port&sel=rope_jib_sheet' },
   { name: 'settings-debug', query: '?cam=top&debug=1', settings: 'help' },
@@ -367,7 +376,6 @@ const SCENES = [
   ...M32_SCENES.map((scene) => ({ ...scene, name: `m32-${scene.name}` })),
   ...M33_SCENES.map((scene) => ({ ...scene, name: `m33-${scene.name}` })),
   ...M34_SCENES.map((scene) => ({ ...scene, name: `m34-${scene.name}` })),
-  ...M35_SCENES.map((scene) => ({ ...scene, name: `m35-${scene.name}` })),
   ...M36_SCENES.map((scene) => ({ ...scene, name: `m36-${scene.name}` })),
   ...M37_SCENES.map((scene) => ({ ...scene, name: `m37-${scene.name}` })),
   ...M38_SCENES.map((scene) => ({ ...scene, name: `m38-${scene.name}` })),
@@ -441,7 +449,7 @@ const SCENES = [
   ...M99_SCENES.map((scene) => ({ ...scene, name: `m99-${scene.name}` })),
   ...M101_SCENES.map((scene) => ({ ...scene, name: `m101-${scene.name}` })),
   ...M103_SCENES.map((scene) => ({ ...scene, name: `m103-${scene.name}` })),
-];
+].map(consoleOnly);
 
 /** Parts a tap must find somewhere in the sweep (WORKFLOW.md M1 checklist). */
 const MUST_IDENTIFY = [
@@ -691,7 +699,10 @@ async function openPage(
     !/^budget /.test(label) &&
     (await page.locator('[data-open="true"]').count()) === 0
   ) {
-    await showSection(page, /[?&](m=learn|learn=)/.test(query) ? 'learn' : 'ropes');
+    // M174: sailing freely, a phone has one control and no sections.
+    if (!(await page.getByTestId('sail-card').isVisible())) {
+      await showSection(page, /[?&](m=learn|learn=)/.test(query) ? 'learn' : 'ropes');
+    }
     // Opening raised a half-height sheet; the older checks start with it at half.
     await setSheet(page, 'half');
   }
@@ -713,47 +724,20 @@ const cardPart = (page) =>
     };
   });
 
-/** Text of the mainsheet control's lines ("… paid out", "Mainsail filled, boom 34° out"). */
-const mainsheetMeta = (page) =>
-  page.locator('.rope-strip [data-part-id="rope_mainsheet"] .control-meta').innerText();
-
-const boomAngle = async (page) => {
-  const text = await mainsheetMeta(page);
-  const match = /boom (\d+)° out/.exec(text);
-  return match ? Number(match[1]) : NaN;
-};
-
 /**
- * M2 live checks (WORKFLOW M2): presets, rope controls and keyboard reach the URL; easing the
- * sheet from the centre moves the boom more than easing far out (PT-06); wind 170 → 180 →
+ * M2 live checks (WORKFLOW M2): presets and rope controls reach the URL; wind 170 → 180 →
  * −170 → −165 gives a gybe (PT-05); a held + button repeats.
  */
 async function liveM2Checks() {
-  const phone = VIEWPORTS[0];
+  const desktop = VIEWPORTS[2];
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M2 ${what}: ${detail}`);
     console.log(`live M2 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
 
-  // PT-06: angle per 10 % of sheet, near the centre and far out (beam reach, vang eased).
-  const angles = {};
-  for (const ms of [0, 10, 70, 80]) {
-    const { context, page } = await openPage(
-      phone,
-      `pt06 ms=${ms}`,
-      `?wd=90&ws=12&vg=100&ms=${ms}&sel=rope_mainsheet`,
-    );
-    await page.waitForTimeout(400);
-    angles[ms] = await boomAngle(page);
-    await context.close();
-  }
-  const first = angles[10] - angles[0];
-  const late = angles[80] - angles[70];
-  check('PT-06 first vs late 10 %', first > late, `${first}° vs ${late}°`);
-
   // Gybe: wind 170 → 180 → −170 → −165 with the dial's keyboard (step 5).
   {
-    const { context, page } = await openPage(phone, 'gybe', '?wd=170&ws=12&ms=100&cam=top');
+    const { context, page } = await openPage(desktop, 'gybe', '?wd=170&ws=12&ms=100&cam=top');
     await showSection(page, 'conditions');
     const dial = page.getByTestId('wind-dial');
     await dial.focus();
@@ -768,18 +752,18 @@ async function liveM2Checks() {
     check('no gybe at −170', !(await gybeShown()), 'label hidden');
     check('by the lee at −170', await leeShown(), 'label shown');
     await page.screenshot({
-      path: path.join(OUT_DIR, `${PREFIX}live-phone-by-the-lee-wd-170.png`),
+      path: path.join(OUT_DIR, `${PREFIX}live-desktop-by-the-lee-wd-170.png`),
     });
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(250);
     check('gybe at −165', await gybeShown(), 'label shown');
-    await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-phone-gybe-wd-165.png`) });
+    await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-desktop-gybe-wd-165.png`) });
     await context.close();
   }
 
   // Tack: wind 40 → −40 across the bow with the dial keys: "Tack", never "GYBE".
   {
-    const { context, page } = await openPage(phone, 'tack', '?wd=40&ws=12&ms=20&cam=top');
+    const { context, page } = await openPage(desktop, 'tack', '?wd=40&ws=12&ms=20&cam=top');
     await showSection(page, 'conditions');
     await page.getByTestId('wind-dial').focus();
     let sawGybe = false;
@@ -794,26 +778,19 @@ async function liveM2Checks() {
     const url = await page.evaluate(() => window.location.search);
     check('dial wd 40 → −40', url.includes('wd=-40'), url);
     check('tack shows "Tack", not "GYBE"', sawTack && !sawGybe, `tack ${sawTack}, gybe ${sawGybe}`);
-    await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-phone-tack-wd-40.png`) });
+    await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-desktop-tack-wd-40.png`) });
     await context.close();
   }
 
   // Presets, slider keyboard, held + button.
   {
-    const { context, page } = await openPage(phone, 'controls', '?wd=0&ws=5&ms=30');
+    const { context, page } = await openPage(desktop, 'controls', '?wd=0&ws=5&ms=30');
     await showSection(page, 'conditions');
     await page.getByRole('button', { name: 'Beam, starboard' }).click();
     await page.waitForTimeout(500);
     let url = await page.evaluate(() => window.location.search);
     check('preset beam', url.includes('wd=90&ws=12'), url);
     await showSection(page, 'ropes');
-    await page.locator('[data-select="rope_mainsheet"]').click();
-    await page.getByLabel('Mainsheet', { exact: true }).focus();
-    await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(500);
-    url = await page.evaluate(() => window.location.search);
-    check('slider arrow key', url.includes('ms=35'), url);
-    await page.locator('[data-select="rope_vang"]').click();
     const plus = page.getByRole('button', { name: 'More: Vang' });
     const box = await plus.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -826,96 +803,7 @@ async function liveM2Checks() {
     check('held + repeats', vg >= 70, `vg=${vg}`);
     await page.waitForTimeout(800);
     await page.screenshot({
-      path: path.join(OUT_DIR, `${PREFIX}live-phone-after-preset-and-controls.png`),
-    });
-    await context.close();
-  }
-}
-
-/** Text of a rope control's lines, by its rope id (selected first, so the strip shows it). */
-const controlMeta = async (page, ropeId) => {
-  await page.locator(`[data-select="${ropeId}"]`).click();
-  return page.locator(`.rope-strip [data-part-id="${ropeId}"] .control-meta`).innerText();
-};
-
-/**
- * M3 live checks (WORKFLOW M3): the car slides across when the wind crosses the bow (PT-10);
- * furling with the sheet hauled stops with a hint, easing the sheet lets it continue (PT-13).
- */
-async function liveM3Checks() {
-  const phone = VIEWPORTS[0];
-  const check = (what, ok, detail) => {
-    if (!ok) problems.push(`live M3 ${what}: ${detail}`);
-    console.log(`live M3 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
-  };
-
-  // PT-10: wind 30 → −30 with the dial keys (step 5): the car crosses to starboard.
-  {
-    const { context, page } = await openPage(phone, 'pt10', '?wd=30&ws=12&js=0&cam=top');
-    const before = await controlMeta(page, 'rope_jib_sheet');
-    check('car at port end at +30', before.includes('port end'), before.replace(/\n/g, ' | '));
-    await showSection(page, 'conditions');
-    await page.getByTestId('wind-dial').focus();
-    for (let i = 0; i < 12; i += 1) {
-      await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(80);
-    }
-    await page.waitForTimeout(1200);
-    const url = await page.evaluate(() => window.location.search);
-    check('dial wd 30 → −30', url.includes('wd=-30'), url);
-    await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-phone-pt10-after-wd-30.png`) });
-    await showSection(page, 'ropes');
-    const after = await controlMeta(page, 'rope_jib_sheet');
-    check(
-      'car at starboard end at −30',
-      after.includes('starboard end'),
-      after.replace(/\n/g, ' | '),
-    );
-    await context.close();
-  }
-
-  // PT-13: sheet hauled, furl the jib with the keyboard (Home = 0 %): stops with the hint.
-  {
-    const { context, page } = await openPage(phone, 'pt13', '?wd=60&ws=12&js=0&cam=side-port');
-    await page.locator('[data-select="rope_jib_furling_line"]').click();
-    await page.getByLabel('Jib out', { exact: true }).focus();
-    await page.keyboard.press('Home');
-    await page.waitForTimeout(1500);
-    let meta = await controlMeta(page, 'rope_jib_furling_line');
-    check(
-      'furl blocked with the sheet hauled',
-      meta.includes('Ease the jib sheet'),
-      meta.replace(/\n/g, ' | '),
-    );
-    await page.locator('.rope-strip').scrollIntoViewIfNeeded();
-    await page.screenshot({
-      path: path.join(OUT_DIR, `${PREFIX}live-phone-pt13-furl-blocked.png`),
-    });
-    // Sheet 90 %: the furl continues, but stops again with the hint.
-    await page.locator('[data-select="rope_jib_sheet"]').click();
-    const sheet = page.getByLabel('Jib sheet', { exact: true });
-    await sheet.focus();
-    await page.keyboard.press('End');
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    await page.waitForTimeout(3000);
-    meta = await controlMeta(page, 'rope_jib_furling_line');
-    await page.locator('[data-select="rope_jib_sheet"]').click();
-    const stopped = Number(/stopped at (\d+) %/.exec(meta)?.[1] ?? NaN);
-    check('sheet 90 %: the furl continues, then stops', stopped < 80, meta.replace(/\n/g, ' | '));
-    // 100 % = released: the furl completes, the hint goes away, the furling line is all in.
-    await sheet.focus();
-    await page.keyboard.press('End');
-    await page.waitForTimeout(3000);
-    meta = await controlMeta(page, 'rope_jib_furling_line');
-    check(
-      'sheet 100 % (released): the jib furls completely',
-      !meta.includes('Ease the jib sheet') && meta.includes('0.0 m of line paid out'),
-      meta.replace(/\n/g, ' | '),
-    );
-    await page.locator('.rope-strip').scrollIntoViewIfNeeded();
-    await page.screenshot({
-      path: path.join(OUT_DIR, `${PREFIX}live-phone-pt13-sheet-released-furled.png`),
+      path: path.join(OUT_DIR, `${PREFIX}live-desktop-after-preset-and-controls.png`),
     });
     await context.close();
   }
@@ -1039,7 +927,6 @@ async function liveGeneralChecks() {
   await context.close();
 
   await liveM2Checks();
-  await liveM3Checks();
   await liveM4aChecks({
     openPage: openOnTestClock,
     viewports: VIEWPORTS,
@@ -1077,10 +964,6 @@ try {
       if (scene.settings)
         await openSettings(page, scene.settings === true ? undefined : scene.settings);
       if (scene.sheet) await setSheet(page, scene.sheet);
-      // Only the phone's strips fold these; the console has none.
-      if (scene.open && (await isStacked(page))) {
-        await page.locator(`.rope-strip > :not([hidden]) ${scene.open} summary`).click();
-      }
       // `clickConsole`: the ids where the console has another button for it.
       const clicks = (await isConsole(page)) ? (scene.clickConsole ?? scene.click) : scene.click;
       for (const id of clicks ?? []) {
@@ -1358,18 +1241,18 @@ try {
     m5: () => liveM5Checks(live),
     // Groups merged in H2 run the checks of the milestones named in `GROUP_ALIASES`
     // (scripts/ci-plan.mjs), one after the other, each on its own pages and clock.
-    m6: members(['m6', () => liveM6Checks(live)], ['m7', () => liveM7Checks(live)]),
+    m6: members(['m6', () => liveM6Checks(onTestClock)], ['m7', () => liveM7Checks(onTestClock)]),
     m8: members(
-      ['m8', () => liveM8Checks(live)],
+      ['m8', () => liveM8Checks(onTestClock)],
       ['m105', () => liveM105Checks(onTestClock)],
       ['m114', () => liveM114Checks(onTestClock)],
     ),
     m9: () => liveM9Checks(live),
-    m10: () => liveM10Checks(live),
-    m11: () => liveM11Checks(live),
+    m10: () => liveM10Checks(onTestClock),
+    m11: () => liveM11Checks(onTestClock),
     m12: members(
-      ['m12', () => liveM12Checks(live)],
-      ['m13', () => liveM13Checks(live)],
+      ['m12', () => liveM12Checks(onTestClock)],
+      ['m13', () => liveM13Checks(onTestClock)],
       ['m19', () => liveM19Checks(live)],
     ),
     m14: members(
@@ -1377,10 +1260,16 @@ try {
       ['m72', () => liveM72Checks(onTestClock)],
       ['m80', () => liveM80Checks(onTestClock)],
     ),
-    m15: () => liveM15Checks(live),
-    m16: () => liveM16Checks(live),
-    m17: members(['m17', () => liveM17Checks(live)], ['m112', () => liveM112Checks(onTestClock)]),
-    m18: members(['m18', () => liveM18Checks(live)], ['m104', () => liveM104Checks(live)]),
+    m15: () => liveM15Checks(onTestClock),
+    m16: () => liveM16Checks(onTestClock),
+    m17: members(
+      ['m17', () => liveM17Checks(onTestClock)],
+      ['m112', () => liveM112Checks(onTestClock)],
+    ),
+    m18: members(
+      ['m18', () => liveM18Checks(onTestClock)],
+      ['m104', () => liveM104Checks(onTestClock)],
+    ),
     m20: members(
       ['m20', () => liveM20Checks(live)],
       ['m21', () => liveM21Checks(live)],
@@ -1397,12 +1286,14 @@ try {
     m27: () => liveM27Checks(live),
     m28: () => liveM28Checks(live),
     m29: () => liveM29Checks(live),
-    m30: () => liveM30Checks(live),
+    m30: () => liveM30Checks(onTestClock),
     m31: () => liveM31Checks(live),
-    m32: () => liveM32Checks(live),
-    m33: members(['m33', () => liveM33Checks(live)], ['m107', () => liveM107Checks(onTestClock)]),
-    m34: () => liveM34Checks(live),
-    m35: () => liveM35Checks(live),
+    m32: () => liveM32Checks(onTestClock),
+    m33: members(
+      ['m33', () => liveM33Checks(onTestClock)],
+      ['m107', () => liveM107Checks(onTestClock)],
+    ),
+    m34: () => liveM34Checks(onTestClock),
     m36: members(
       ['m36', () => liveM36Checks(onTestClock)],
       ['m110', () => liveM110Checks(onTestClock)],

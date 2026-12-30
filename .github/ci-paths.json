@@ -15,7 +15,6 @@
   ],
   "groups": {
     "content/exercises/": [
-      "m14",
       "m38",
       "m51",
       "m66",
@@ -29,7 +28,6 @@
       "m103"
     ],
     "src/app/exerciseRun.ts": [
-      "m14",
       "m38",
       "m51",
       "m66",

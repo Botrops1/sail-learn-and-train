@@ -17,7 +17,7 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M24 ${what}: ${detail}`);
     console.log(`live M24 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
   // 1. What to expect: from the registry, read in Node.
@@ -42,7 +42,7 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
     );
     const label = `m24 ${code}`;
     const errorsBefore = problems.length;
-    const { context, page } = await openPage(phone, label, code === 'en' ? '?' : '?lang=ru');
+    const { context, page } = await openPage(desktop, label, code === 'en' ? '?' : '?lang=ru');
     await setMode(page, 'learn');
     await showSection(page, 'learn');
     await page.waitForTimeout(500);
@@ -160,13 +160,13 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
       if (details) details.open = true;
     });
     clean('one group open', await auditPage(page, `${label} a11y group`));
-    await shot(page, `live-phone-m24-${code}-group`);
+    await shot(page, `live-desktop-m24-${code}-group`);
     await page.getByTestId('learn-search').fill('ma');
     await page.waitForTimeout(300);
     const hits = await page.locator('[data-testid^="learn-hit-"]').count();
     check(`${code}: the search for "ma" finds something`, hits > 0, String(hits));
     clean('search results for "ma"', await auditPage(page, `${label} a11y search`));
-    await shot(page, `live-phone-m24-${code}-search`);
+    await shot(page, `live-desktop-m24-${code}-search`);
 
     // 4. No console error during the whole run (openPage collects them into the problem list).
     const errors = problems

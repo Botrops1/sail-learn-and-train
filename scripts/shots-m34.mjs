@@ -62,12 +62,12 @@ const CLOSE_UPS = [
 
 export async function liveM34Checks({ openPage, viewports, outDir, prefix, problems }) {
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone] = viewports;
+  const desktop = viewports[2];
 
   for (const closeUp of CLOSE_UPS) {
     for (const detail of ['high', 'low']) {
       const { context, page } = await openPage(
-        phone,
+        desktop,
         `m34 ${closeUp.name} ${detail}`,
         `${closeUp.link}&detail=${detail}`,
       );
@@ -83,7 +83,7 @@ export async function liveM34Checks({ openPage, viewports, outDir, prefix, probl
 
   // The Harbour gear block passes the accessibility audit.
   {
-    const { context, page } = await openPage(phone, 'm34 harbour', '?wd=60&ws=12');
+    const { context, page } = await openPage(desktop, 'm34 harbour', '?wd=60&ws=12');
     await showSection(page, 'harbour');
     problems.push(...(await auditPage(page, 'm34 harbour')));
     await context.close();

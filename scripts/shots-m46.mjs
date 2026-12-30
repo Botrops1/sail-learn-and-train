@@ -38,7 +38,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M46 ${what}: ${detail}`);
     console.log(`live M46 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const text = async (page, id) => ((await page.getByTestId(id).textContent()) ?? '').trim();
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
@@ -52,7 +52,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. Let go: the chain goes out, the anchor hangs and then lies on the bottom; the link keeps it.
   {
-    const { context, page } = await openPage(phone, 'm46 let go', LET_GO, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm46 let go', LET_GO, { testClock: true });
     await holdWindlass(page, 'down', 3000);
     const hanging = await text(page, 'anchor-status');
     check('let go: the anchor hangs under the bow', /hanging/.test(hanging), hanging);
@@ -73,7 +73,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. The scope check: 34 m in 9.4 m of water, 15 kn: the rules ask for 47 m.
   {
-    const { context, page } = await openPage(phone, 'm46 check', ANCHORED, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm46 check', ANCHORED, { testClock: true });
     await showSection(page, 'anchor');
     const words = await text(page, 'anchor-check');
     check('check: it asks for 13 m more', /^Pay out 13 m more/.test(words), words);
@@ -85,7 +85,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
   // 3. The Bow station: the windlass buttons are there, the station bar has five stations.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm46 bow station',
       `${ANCHORED}&mode=realistic&st=bow`,
       { testClock: true },
@@ -112,7 +112,7 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
   // 4. The helm has the windlass remote: Chain out works from there.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm46 helm remote',
       `${LET_GO}&mode=realistic&st=helm`,
       { testClock: true },
@@ -126,7 +126,9 @@ export async function liveM46Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. Dragging: a short chain on the sea grass in gusts drags and the alarm sounds.
   {
-    const { context, page } = await openPage(phone, 'm46 dragging', DRAGGING, { testClock: true });
+    const { context, page } = await openPage(desktop, 'm46 dragging', DRAGGING, {
+      testClock: true,
+    });
     const alarm = page.getByTestId('anchor-alarm-alert');
     const sounded = await poll(page, () => alarm.isVisible(), 60000, 500);
     check('dragging: the anchor alarm sounds within a minute', sounded, `alarm shown: ${sounded}`);

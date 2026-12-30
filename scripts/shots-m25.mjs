@@ -44,7 +44,7 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. The camera chip and its menu.
   {
-    const { context, page } = await openPage(phone, 'm25 camera chip', '?');
+    const { context, page } = await openPage(desktop, 'm25 camera chip', '?');
     await page.waitForTimeout(500);
     check('the chip reads Port', (await chipLabel(page)) === 'Port', await chipLabel(page));
     await page.getByTestId('camera-chip').click();
@@ -63,7 +63,7 @@ export async function liveM25Checks({ openPage, viewports, outDir, prefix, probl
       options.join(' | ') === 'Side (port) | Side (starboard) | Top | Bow | Helm | Free | Map',
       options.join(' | '),
     );
-    await shot(page, 'live-phone-m25-camera-menu');
+    await shot(page, 'live-desktop-m25-camera-menu');
     await page.getByTestId('camera-chip').click();
     check(
       'a second tap on the chip closes the menu',

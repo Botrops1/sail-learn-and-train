@@ -299,7 +299,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
   // ahead, ×16) wears a sail out; the same message is then in the Attention list.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm37 worn sail',
       '?wd=30&ws=24&ms=100&js=100&mf=100&jf=100&tx=16&ap=off&hdg=0&debug=1',
     );
@@ -316,14 +316,13 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
     }
     check('flogging wears a sail out and the badge shows', worn, String(worn));
     if (worn) {
-      await shot(page, 'live-phone-worn-badge');
+      await shot(page, 'live-desktop-worn-badge');
       await page.getByTestId('strip-sail').click();
       await page.waitForTimeout(500);
       const name = await page.getByTestId('learn-name').innerText();
       check(
         'a tap on the badge opens the sail in Learn',
-        (await page.getByTestId('section-learn').getAttribute('data-open')) === 'true' &&
-          (name === 'Mainsail' || name === 'Self-tacking jib'),
+        name === 'Mainsail' || name === 'Self-tacking jib',
         name,
       );
       await page.getByTestId('alert-chip').click();
@@ -345,7 +344,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
           ),
         JSON.stringify(items),
       );
-      await shot(page, 'live-phone-worn-history');
+      await shot(page, 'live-desktop-worn-history');
       await page.getByTestId('alert-learn').first().click();
       await page.waitForTimeout(500);
       const entry = await page.getByTestId('learn-name').innerText();

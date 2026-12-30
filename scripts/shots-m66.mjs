@@ -58,9 +58,10 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       const setup = page.getByTestId('exercise-setup');
       const headings = await setup.locator('h4').allTextContents();
       const steps = await setup.locator('ol.exercise-steps li').count();
-      const easyPressed = await page
-        .getByTestId('exercise-ropes-easy')
-        .getAttribute('aria-pressed');
+      // M174: a phone has no choice of the lines: they are Easy there.
+      const easyPressed =
+        (await isStacked(page)) ||
+        (await page.getByTestId('exercise-ropes-easy').getAttribute('aria-pressed')) === 'true';
       const search = await link(page);
       await page.waitForTimeout(3000);
       const idle = (await run(page)).elapsedS;
@@ -75,7 +76,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
               : 'What you see,What is happening,The right action,The typical mistake',
           ) &&
           steps === 5 &&
-          easyPressed === 'true' &&
+          easyPressed &&
           search.includes('ex=points-of-sail') &&
           search.includes('mode=easy') &&
           idle === 0,

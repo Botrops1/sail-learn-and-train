@@ -1170,7 +1170,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Innstillinger |
 | settings.see | What you see | Det du ser |
-| settings.see.hint | Picture quality, names, mini-map, clock | Bildekvalitet, navn, minikart, klokke |
+| settings.see.hint | Picture quality, names and more | Bildekvalitet, navn og mer |
 | settings.boat | Boat and controls | Båt og betjening |
 | settings.share | Save and share | Lagre og dele |
 | settings.help | Help and about | Hjelp og om |

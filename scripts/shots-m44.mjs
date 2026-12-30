@@ -29,7 +29,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M44 ${what}: ${detail}`);
     console.log(`live M44 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** Asks `ready` every `stepMs` of app time until it says yes, at most `maxMs`. */
   const poll = async (page, ready, maxMs, stepMs = 100) => {
@@ -51,7 +51,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. Stern-to: both stern lines, then the lazy line, which the crew walks to the bow.
   {
-    const { context, page } = await openPage(phone, 'm44 stern-to', `${BERTH}&tx=4`, {
+    const { context, page } = await openPage(desktop, 'm44 stern-to', `${BERTH}&tx=4`, {
       testClock: true,
     });
     await lineAction(page, 'sp', 'take');
@@ -94,7 +94,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. Too far from the berth: the take buttons are off, with the reason.
   {
-    const { context, page } = await openPage(phone, 'm44 far', '?pl=marina&m=harbour&ws=0', {
+    const { context, page } = await openPage(desktop, 'm44 far', '?pl=marina&m=harbour&ws=0', {
       testClock: true,
     });
     await showSection(page, 'harbour');
@@ -116,7 +116,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. A slack line with the engine in gear stops the engine.
   {
-    const { context, page } = await openPage(phone, 'm44 fouled', `${BERTH}&tx=4`, {
+    const { context, page } = await openPage(desktop, 'm44 fouled', `${BERTH}&tx=4`, {
       testClock: true,
     });
     await lineAction(page, 'sp', 'take');
@@ -167,7 +167,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
   ]) {
     const ln = lazy ? 'sp:2.55,ss:2.55,ll:12.33' : 'sp:2.55,ss:2.55';
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m44 hold ${lazy}`,
       `?cam=top&pl=marina&tr=empty&m=harbour&pe=2.8&pn=1490.4&hdg=180&ln=${ln}&wd=90&ws=15&tx=16`,
       { testClock: true },
@@ -190,7 +190,7 @@ export async function liveM44Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. Held still: the lines pull nothing, but they can still be taken.
   {
-    const { context, page } = await openPage(phone, 'm44 held', `${BERTH}&held=1`, {
+    const { context, page } = await openPage(desktop, 'm44 held', `${BERTH}&held=1`, {
       testClock: true,
     });
     await lineAction(page, 'sp', 'take');

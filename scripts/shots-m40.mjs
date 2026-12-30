@@ -18,7 +18,7 @@ export async function liveM40Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M40 ${what}: ${detail}`);
     console.log(`live M40 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   /** The "Low speed" row of the debug overlay: sway in knots (+ to starboard). */
   const swayKn = async (page) => {
@@ -30,7 +30,7 @@ export async function liveM40Checks({ openPage, viewports, outDir, prefix, probl
   // 1. A side wind slides her to port and turns the bow to port.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm40 drift',
       `?wd=90&ws=15&${AWAY}&tx=16&debug=1`,
       { testClock: true },
@@ -54,7 +54,7 @@ export async function liveM40Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Sailing is unchanged: with way on there is no sway.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm40 sailing unchanged',
       '?wd=90&ws=15&ms=30&js=30&ap=off&debug=1',
       { testClock: true },

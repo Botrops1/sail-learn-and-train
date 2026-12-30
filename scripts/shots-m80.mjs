@@ -1,7 +1,7 @@
 // M80 (a clear exercise screen, PHASE10_PHONE_SPEC 7.8): live checks for scripts/shots.mjs, on the
 // test clock. Labels contain "m80".
 import path from 'node:path';
-import { pickExercise, setSheet, showInstruments, showSection } from './ui.mjs';
+import { setSheet, showSection } from './ui.mjs';
 
 export const M80_SCENES = [];
 
@@ -75,12 +75,6 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
       !(await fold(page, 'step-card-head')),
       `aria-expanded ${await tid(page, 'step-card-head').getAttribute('aria-expanded')}`,
     );
-    // M92: the time widget is always compact; its card is closed at the start.
-    check(
-      'the time card is closed at the start',
-      !(await fold(page, 'time-open')),
-      `aria-expanded ${await tid(page, 'time-open').getAttribute('aria-expanded')}`,
-    );
     check('no 3D label shows', (await labelsShown(page)) === 0, `${await labelsShown(page)} shown`);
     await centred(page, 'phone, peek');
     await shot(page, 'm80-phone-start');
@@ -128,12 +122,8 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
       `bottom ${back.bottom.toFixed(1)} (was ${peek.bottom.toFixed(1)})`,
     );
 
-    // 3. The next step folds the hint again. M92: the time card opens by a tap and closes again.
+    // 3. The next step folds the hint again.
     await tid(page, 'step-card-head').click();
-    await showInstruments(page);
-    await tid(page, 'time-open').click();
-    check('the time card opens by a tap', await fold(page, 'time-open'), 'aria-expanded');
-    await page.keyboard.press('Escape');
     await act(page, { type: 'setControls', values: { ctl_mainsheet: 12 } });
     for (let i = 0; i < 80 && (await run(page)).step === 0; i += 1) await page.waitForTimeout(250);
     check('step 1 is done', (await run(page)).step === 1, `step ${(await run(page)).step}`);
@@ -141,15 +131,6 @@ export async function liveM80Checks({ openPage, viewports, outDir, prefix, probl
       'the next step folds the hint again',
       !(await fold(page, 'step-card-head')),
       'aria-expanded after the step change',
-    );
-    await act(page, { type: 'exercise', command: 'stop' });
-    await showSection(page, 'exercises');
-    await pickExercise(page, 'points-of-sail');
-    await start(page);
-    check(
-      'the next Start shows the time card closed',
-      !(await fold(page, 'time-open')),
-      'aria-expanded after a new Start',
     );
     await context.close();
   }

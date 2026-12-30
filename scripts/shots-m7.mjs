@@ -78,7 +78,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M7 ${what}: ${detail}`);
     console.log(`live M7 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const search = (page) => page.evaluate(() => window.location.search);
   const mapShown = (page) => page.getByTestId('map-canvas').isVisible();
@@ -102,7 +102,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
   // The map: close-hauled, winds, bold point of sail, a track after a while.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm7 map close-hauled',
       '?wd=45&ws=12&ms=12&js=0&cam=map&debug=1',
     );
@@ -218,7 +218,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
       (await search(page)).includes('cam=side-port'),
       await search(page),
     );
-    await shot(page, 'live-phone-back-to-3d');
+    await shot(page, 'live-desktop-back-to-3d');
     await setCamera(page, 'map');
     await page.waitForTimeout(600);
     check('Map button opens the map again', await mapShown(page), 'map');
@@ -232,7 +232,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
     ['beam reach', '?wd=90&ws=12&ms=40&js=100&cam=map&debug=1', 'beam_reach'],
     ['in the no-go zone', '?wd=20&ws=12&ms=10&js=10&bs=2&ap=off&cam=map&debug=1', 'no_go'],
   ]) {
-    const { context, page } = await openPage(phone, `m7 point of sail ${label}`, query);
+    const { context, page } = await openPage(desktop, `m7 point of sail ${label}`, query);
     await page.waitForTimeout(1500);
     const bold = await page.evaluate(() => window.__sailMap?.currentPointOfSail() ?? null);
     check(`point of sail while ${label}`, bold === expected, String(bold));
@@ -243,7 +243,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
   // and the frame loop spends almost nothing. Only the layout is checked here.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm7 map debug',
       '?wd=45&ws=12&ms=12&js=0&cam=map&debug=1',
     );
@@ -252,7 +252,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
     console.log(
       `live M7 map frames: ${overlay.replace(/\s+/g, ' ').slice(0, 160)} (software rendering)`,
     );
-    await shot(page, 'live-phone-map-debug');
+    await shot(page, 'live-desktop-map-debug');
     await context.close();
   }
 
@@ -261,7 +261,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
     ['map', '?wd=45&ws=12&ms=12&js=0&cam=map', null],
     ['wind tab with the instrument', '?wd=90&ws=12&ms=40&js=100', 'conditions'],
   ]) {
-    const { context, page } = await openPage(phone, `m7 a11y ${name}`, query);
+    const { context, page } = await openPage(desktop, `m7 a11y ${name}`, query);
     await page.waitForTimeout(800);
     if (tab) await showSection(page, tab);
     const found = await auditPage(page, `a11y ${name}`);
@@ -271,9 +271,14 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
 
   // The wind instrument.
   {
-    const { context, page } = await openPage(phone, 'm7 instrument', '?wd=90&ws=12&ms=40&js=100', {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm7 instrument',
+      '?wd=90&ws=12&ms=40&js=100',
+      {
+        testClock: true,
+      },
+    );
     await showSection(page, 'conditions');
     await page.waitForTimeout(3000);
     const aws = parseFloat((await text(page, 'instrument-aws')).replace(/[^\d.]/g, ''));
@@ -298,7 +303,7 @@ export async function liveM7Checks({ openPage, viewports, outDir, prefix, proble
   }
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm7 instrument held',
       '?wd=90&ws=12&ms=40&js=100&held=1',
     );

@@ -17,9 +17,9 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M105 ${what}: ${detail}`);
     console.log(`live M105 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const open = async (label, extra) => {
-    const opened = await openPage(phone, `m105 ${label}`, `${B}&cam=side-port&debug=1${extra}`, {
+    const opened = await openPage(desktop, `m105 ${label}`, `${B}&cam=side-port&debug=1${extra}`, {
       testClock: true,
     });
     await opened.page.waitForTimeout(800);
@@ -39,14 +39,14 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await open('settings', '');
     await showSection(page, 'sails');
-    await page.getByTestId('gennaker-rigged').tap();
+    await page.getByTestId('gennaker-rigged').click();
     const rigged = await link(page, ['gn=4']);
     await page.waitForTimeout(300);
     check('Rigged: the link has gn=4', rigged.includes('gn=4'), rigged);
     check('Rigged: the sock is drawn', await visible(page, 'part_gennaker_sock'), 'not visible');
     const pressed = await page.getByTestId('gennaker-rigged').getAttribute('aria-pressed');
     check('Rigged: the button shows pressed', pressed === 'true', String(pressed));
-    await page.getByTestId('gennaker-stowed').tap();
+    await page.getByTestId('gennaker-stowed').click();
     const stowed = await link(page, [], ['gn=']);
     await page.waitForTimeout(300);
     check('Stowed: gn leaves the link', !stowed.includes('gn='), stowed);
@@ -76,15 +76,15 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
       (box?.height ?? 0) >= 44,
       String(box?.height),
     );
-    await next.tap();
-    await next.tap();
+    await next.click();
+    await next.click();
     const three = await link(page, ['gn=3']);
     check(
       'steps: Next twice gives gn=3 (and a side)',
       three.includes('gn=3') && three.includes('gx=p'),
       three,
     );
-    await page.getByTestId('gennaker-back').tap();
+    await page.getByTestId('gennaker-back').click();
     const two = await link(page, ['gn=2']);
     await page.waitForTimeout(300);
     check('steps: Undo once gives gn=2', two.includes('gn=2'), two);
@@ -100,20 +100,19 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await open('ropes list', '&gn=4');
     await showSection(page, 'ropes');
-    const row = (id) => page.locator(`.rope-item[data-select="${id}"]`);
+    const row = (id) => page.getByTestId(`line-row-${id}`);
     const shown = async (id) => (await row(id).count()) > 0 && (await row(id).first().isVisible());
     check(
       'ropes list: the sheet and the sock line are listed',
-      (await shown('rope_gennaker_sheet_port')) && (await shown('rope_gennaker_sock_line')),
+      (await shown('ctl_gennaker_sheet')) && (await shown('ctl_gennaker_sock')),
       'an entry is missing',
     );
-    await row('rope_gennaker_sheet_port').first().tap();
-    const plus = page.locator('[data-part-id="rope_gennaker_sheet_port"] .step-button').last();
-    check('ropes list: the sheet has − / +', (await plus.count()) > 0, 'no stepper');
+    const steps = await row('ctl_gennaker_sheet').getByRole('button').count();
+    check('ropes list: the sheet has − / +', steps >= 2, `${steps} buttons`);
     await context.close();
     const early = await open('ropes list early', '&gn=2');
     await showSection(early.page, 'ropes');
-    const earlyRow = early.page.locator('.rope-item[data-select="rope_gennaker_sheet_port"]');
+    const earlyRow = early.page.getByTestId('line-row-ctl_gennaker_sheet');
     check(
       'ropes list: the sheets are not listed before the sock is hoisted',
       (await earlyRow.count()) === 0 || !(await earlyRow.first().isVisible()),
@@ -125,7 +124,7 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
   // 5. Learn, from stowed: "Where is it?" on the port sheet rigs the sheets and flies to them.
   {
     const opened = await openPage(
-      phone,
+      desktop,
       'm105 learn',
       `${B}&m=learn&learn=rope_gennaker_sheet_port&cam=side-starboard&debug=1`,
       { testClock: true },
@@ -137,7 +136,7 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
       !(await visible(page, 'rope_gennaker_sheet_port')),
       'drawn',
     );
-    await page.getByTestId('learn-show-on-boat').tap();
+    await page.getByTestId('learn-show-on-boat').click();
     await page.waitForTimeout(1500);
     const now = await link(page, ['gn=2']);
     check('learn: Where is it? rigs the sheets (gn=2)', now.includes('gn=2'), now);
@@ -152,14 +151,14 @@ export async function liveM105Checks({ openPage, viewports, problems }) {
   // 6. Learn, hoisted: "Where is it?" on the bag leaves the sail up and says the bag is packed away.
   {
     const opened = await openPage(
-      phone,
+      desktop,
       'm105 learn packed away',
       `${B}&gn=4&gu=100&m=learn&learn=part_gennaker_bag&cam=side-starboard&debug=1`,
       { testClock: true },
     );
     const { context, page } = opened;
     await page.waitForTimeout(800);
-    await page.getByTestId('learn-show-on-boat').tap();
+    await page.getByTestId('learn-show-on-boat').click();
     await page.waitForTimeout(1500);
     const now = await link(page, ['gn=4']);
     check('learn packed away: the gennaker stays hoisted (gn=4)', now.includes('gn=4'), now);

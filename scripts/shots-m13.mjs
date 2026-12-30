@@ -41,7 +41,7 @@ export async function liveM13Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M13 ${what}: ${detail}`);
     console.log(`live M13 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
 
   // Accessibility of the Phase 2 controls (phone).
   for (const [name, query, tab, scrollTo] of [
@@ -66,7 +66,7 @@ export async function liveM13Checks({ openPage, viewports, problems }) {
     ],
     ['engine at Detail Low', '?ws=0&eng=1&lv=66&detail=low', 'engine', 'engine-panel'],
   ]) {
-    const { context, page } = await openPage(phone, `m13 a11y ${name}`, query);
+    const { context, page } = await openPage(desktop, `m13 a11y ${name}`, query);
     await page.waitForTimeout(800);
     if (tab) await showSection(page, tab);
     if (scrollTo) {

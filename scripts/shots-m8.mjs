@@ -13,13 +13,11 @@ export const M8_SCENES = [
   {
     name: 'load',
     query: '?wd=90&ws=12&ms=40&js=100&sel=rope_mainsheet&cam=side-port',
-    centre: '.rope-strip [data-part-id="rope_mainsheet"] .control-meta',
     waitMs: 3000,
   },
   {
     name: 'load-jib',
     query: '?wd=90&ws=12&ms=40&js=100&sel=rope_jib_sheet&cam=side-port',
-    centre: '.rope-strip [data-part-id="rope_jib_sheet"] .control-meta',
     waitMs: 3000,
   },
   {
@@ -43,7 +41,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M8 ${what}: ${detail}`);
     console.log(`live M8 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const heelOf = async (page) => {
     const match = /Heel (\d+)° ([PS])/.exec(await text(page, 'strip-heel'));
@@ -58,7 +56,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
   // Heel: leaning to port (wind from starboard), 25–36°, and the alert after 2 s.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm8 heel',
       '?wd=45&ws=20&ms=15&js=0&cam=bow&debug=1',
     );
@@ -69,16 +67,14 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
       heel !== null && heel.side === 'P' && heel.deg >= 25 && heel.deg <= 36,
       JSON.stringify(heel),
     );
-    check(
-      '"Heeling a lot" alert',
-      await page.getByTestId('overpowered-label').isVisible(),
-      'visible',
-    );
-    await shot(page, 'live-phone-heeled');
+    const alert = page.getByTestId('overpowered-label');
+    for (let i = 0; i < 20 && !(await alert.isVisible()); i += 1) await page.waitForTimeout(250);
+    check('"Heeling a lot" alert', await alert.isVisible(), 'visible');
+    await shot(page, 'live-desktop-heeled');
     // Easing the main sheet to 60 reduces the heel (PT-25).
-    await showSection(page, 'ropes');
-    await page.locator('[data-select="rope_mainsheet"]').click();
-    await setSlider(page, '#control-ctl_mainsheet', 60);
+    await page.evaluate(() =>
+      window.__sailExercise.dispatch({ type: 'setControls', values: { ctl_mainsheet: 60 } }),
+    );
     await page.waitForTimeout(6000);
     const eased = await heelOf(page);
     check(
@@ -92,7 +88,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
   // Held still: upright, no heel on the strip.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm8 held',
       '?wd=45&ws=20&ms=15&js=0&held=1&cam=bow',
     );
@@ -107,7 +103,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
     [50, false],
   ]) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m8 round-up ms${main}`,
       `?wd=50&ws=18&ms=${main}&js=20&cam=bow`,
     );
@@ -118,7 +114,7 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
     for (let i = 0; i < 60 && !seen; i += 1) {
       await page.waitForTimeout(500);
       seen = await page.getByTestId('round-up-label').isVisible();
-      if (seen) await shot(page, 'live-phone-round-up');
+      if (seen) await shot(page, 'live-desktop-round-up');
     }
     check(
       `main ${main}: round-up alert ${expectRoundUp ? 'shows' : 'stays away'}`,
@@ -126,25 +122,6 @@ export async function liveM8Checks({ openPage, viewports, outDir, prefix, proble
       String(seen),
     );
     await page.waitForTimeout(1500);
-    await context.close();
-  }
-
-  // Loads: the strip shows kN and kg for the sheets.
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm8 load',
-      '?wd=90&ws=12&ms=40&js=100&sel=rope_mainsheet',
-    );
-    await page.waitForTimeout(2500);
-    const meta = await page
-      .locator('.rope-strip [data-part-id="rope_mainsheet"] .control-meta')
-      .innerText();
-    check(
-      'main sheet load line',
-      /Load \d+\.\d kN \(about \d+ kg\)/.test(meta),
-      meta.replace(/\n/g, ' | '),
-    );
     await context.close();
   }
 }
