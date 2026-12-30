@@ -107,7 +107,7 @@ export function createPanel(
   /** Sail to, Choose on the map: opens the map and starts picking (M130). */
   onPickOnMap: () => void,
   /** M171: the part's card and the quiz, both built after the panel. */
-  boatParts: { pick(id: string): void; quiz(): void },
+  boatParts: { pick(id: string): void; drawn(id: string): boolean; quiz(): void },
 ): Panel {
   const body = el('div', { class: 'panel-body panel-scroll' });
   const tabs = createPanelTabs(store);

@@ -153,6 +153,8 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
     await openEntry(widestEntry);
     clean(`the longest entry (${widest.id})`, await auditPage(page, `${label} a11y entry`));
     await page.getByTestId('learn-back').click();
+    // M171: Back from a part's text shows its card again.
+    await page.getByTestId('part-close').click();
     await page.evaluate(() => {
       const details = document.querySelector('[data-testid="learn-group-ropes"]');
       if (details) details.open = true;

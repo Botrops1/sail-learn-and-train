@@ -841,6 +841,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         state.settings.detail !== previous.settings.detail)
     ) {
       stopSpotlight(false);
+      // The boat is built anew: what was lit is gone, whoever holds it.
+      endSpotlight();
     }
     if (state.settings.detail !== detail) {
       detail = state.settings.detail;
@@ -916,7 +918,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   function stopSpotlight(glide: boolean | null): void {
     if (!spot) return;
     if (glide !== null) rig.endFocus(glide);
-    endSpotlight();
+    // M171: the phone's card holds the fading until it closes; only the camera moves on.
+    if (!spot.stays) endSpotlight();
   }
 
   function clearSpot(): void {
@@ -1009,7 +1012,7 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       if (!stays && event.target !== renderer.domElement) stopSpotlight(true);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') stopSpotlight(true);
+      if (!stays && event.key === 'Escape') stopSpotlight(true);
     };
     const onPopState = () => stopSpotlight(false);
     armed = requestAnimationFrame(() => {

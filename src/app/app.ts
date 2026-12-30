@@ -14,6 +14,7 @@ import { el } from '../ui/dom';
 import { currentLanguage, setLanguage, t, type StringKey } from '../ui/i18n';
 import { drawerSections, sectionAvailable, type DrawerId } from '../ui/modes';
 import { createInfoCard } from '../ui/infoCard';
+import { highlightIds } from '../model/panelEntries';
 import { createPartCard } from '../ui/partCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
@@ -312,6 +313,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
     // M171: a part of the list shows on the boat; without the 3D view its entry opens.
     {
       pick: (id) => (partCard ? partCard.pick(id) : store.dispatch({ type: 'openLearn', id })),
+      drawn: (id) => highlightIds(id).some((one) => scene?.isDrawn(one)),
       quiz: () => findIt?.start(),
     },
   );

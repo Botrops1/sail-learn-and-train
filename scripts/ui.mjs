@@ -23,6 +23,9 @@ export async function isStacked(page) {
 export async function showTab(page, tab) {
   if (!(await isStacked(page))) return;
   if ((await tabNow(page)) !== tab) {
+    // M171: a part's card stands in the place of the sheet and its places.
+    const card = page.getByTestId('part-close');
+    if (await card.isVisible()) await card.click();
     await page.getByTestId(`panel-tab-${tab}`).click();
     await sheetSettled(page);
   }

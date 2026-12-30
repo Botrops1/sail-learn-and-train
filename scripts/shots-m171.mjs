@@ -100,6 +100,14 @@ export async function liveM171Checks({ openPage, viewports, problems }) {
         (await spotlight(page)) === 'rope_vang',
       `${await spotlight(page)}`,
     );
+    await page.getByTestId('camera-chip').click();
+    await page.getByTestId('camera-option-bow').click();
+    await settle(page);
+    check(
+      'another view keeps the card and the fading',
+      (await tid('part-card').isVisible()) && (await spotlight(page)) === 'rope_vang',
+      `${await spotlight(page)}`,
+    );
     await tid('part-show').click();
     await settle(page);
     check(
@@ -109,6 +117,15 @@ export async function liveM171Checks({ openPage, viewports, problems }) {
       `${await spotlight(page)}`,
     );
     await tid('part-close').click();
+    await tid('learn-search').fill('fender');
+    await settle(page);
+    await tid('learn-hit-fit_fender').click();
+    await settle(page);
+    check(
+      'a part that is stowed now opens its entry',
+      (await tid('learn-name').isVisible()) && !(await tid('part-card').isVisible()),
+      'card',
+    );
     await tid('learn-search').fill('beam reach');
     await settle(page);
     await tid('learn-hit-term_beam_reach').click();

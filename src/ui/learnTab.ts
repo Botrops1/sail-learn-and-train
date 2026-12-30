@@ -56,7 +56,7 @@ export function showItWorking(store: Store, query: string): void {
   openScene(store, query);
 }
 
-/** True if the part is drawn on the boat now, so the phone can show it there (M171). */
+/** True if the part belongs to the boat as she is rigged now, so the phone can show it there (M171). */
 function onTheBoat(id: string, stage: GennakerStage): boolean {
   const kind = learnEntry(id)?.kind;
   if (kind === undefined || kind === 'term' || kind === 'environment') return false;
@@ -72,6 +72,8 @@ const PART_GROUPS = ['ropes', 'sails', 'rig', 'deck', 'cockpit'] as const;
 export interface BoatList {
   /** Shows a part on the boat with its card. */
   pick(id: string): void;
+  /** True if the part is drawn on the boat at this moment. */
+  drawn(id: string): boolean;
   /** Starts the quiz. */
   quiz(): void;
   onPhone(): boolean;
@@ -229,11 +231,14 @@ export function createLearnTab(
     );
     node.addEventListener('click', () => {
       // M171: on a phone a part is shown on the boat; its card leads to the entry.
-      if (boatList?.onPhone() && onTheBoat(id, store.getState().gennaker.stage)) boatList.pick(id);
+      if (boatList?.onPhone() && isOnBoat(id)) boatList.pick(id);
       else store.dispatch({ type: 'openLearn', id });
     });
     return node;
   };
+
+  const isOnBoat = (id: string) =>
+    onTheBoat(id, store.getState().gennaker.stage) && boatList?.drawn(id) === true;
 
   /** M171: the one group chosen with its button. */
   const groupView = (id: GroupId): HTMLElement =>

@@ -62,7 +62,12 @@ export function createPartCard(
 
   function fill(entry: LearnEntry): void {
     const control = controlOfEntry(entry);
-    slider = control ? createOneSlider(store, control, 'part') : null;
+    // Realistic lines are worked at their stations: Learn shows them, but does not move them.
+    const atStation =
+      control !== null &&
+      control.startsWith('rope_') &&
+      store.getState().settings.ropesMode === 'realistic';
+    slider = control && !atStation ? createOneSlider(store, control, 'part') : null;
     const color = ropeCss(entry.id);
     const tick = el('span', { class: 'part-tick', 'aria-hidden': 'true' });
     if (color) tick.style.background = color;
@@ -95,6 +100,13 @@ export function createPartCard(
       el('h2', { class: 'part-name', 'data-testid': 'part-name' }, [entry.text.name]),
       el('p', { class: 'part-short' }, [entry.text.short ?? '']),
       ...(slider ? [el('div', { class: 'part-slider' }, [slider.top, slider.line])] : []),
+      ...(atStation
+        ? [
+            el('p', { class: 'hint', 'data-testid': 'part-at-station' }, [
+              t('ropes.learnRealistic'),
+            ]),
+          ]
+        : []),
       el('div', { class: 'part-buttons' }, [
         ...(scene
           ? [
@@ -176,6 +188,8 @@ export function createPartCard(
       state.learn !== null &&
       state.learn === previous.learn &&
       state.selection !== state.learn &&
+      // The water beside the boat: "tap anywhere to see the whole boat again" keeps the text.
+      !state.selection.startsWith('env_') &&
       state.appMode === 'learn' &&
       state.exercise === null &&
       layout.viewport().mode === 'stacked'
@@ -189,6 +203,10 @@ export function createPartCard(
 
   return {
     pick(id) {
+      // From the map: the boat first.
+      if (store.getState().camera.preset === 'map') {
+        store.dispatch({ type: 'setCameraPreset', preset: 'side-port' });
+      }
       fromList = true;
       if (store.getState().selection === id) store.dispatch({ type: 'select', partId: null });
       store.dispatch({ type: 'select', partId: id });
