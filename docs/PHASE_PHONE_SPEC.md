@@ -193,3 +193,9 @@ Before the start a phone shows the card alone: the title, what the learner does 
 ### 8.4 Done when
 
 Every exercise is two taps from the list at most, each row says what the phone offers, nothing is cut in the four languages; the larger screens are unchanged.
+
+### 8.5 Decided in the M172 PR (recommended; merging accepts it)
+
+1. *Do it* at the top of Practise starts the exercise at once, without its card first.
+2. A row of the phone's list says done or watched, not the best time; the time stands in the exercise's result.
+3. The exercises of the other boat are offered too, with the line that the app changes the boat.
