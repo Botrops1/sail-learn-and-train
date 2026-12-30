@@ -4836,10 +4836,6 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   overflow: hidden;
 }
 
-.thruster-joystick-quick .joystick-track {
-  width: 88px;
-}
-
 .joystick-half {
   position: relative;
   z-index: 1;
@@ -4899,13 +4895,8 @@ html[data-layout='console'] .mode-picker > .mode-choices {
   pointer-events: none;
 }
 
-.thruster-joystick-section .joystick-track,
-.thruster-joystick-helm .joystick-track {
+.thruster-joystick-section .joystick-track {
   --knob-travel: 44px;
-}
-
-.thruster-joystick-quick .joystick-track {
-  --knob-travel: 28px;
 }
 
 .thruster-joystick[data-dir='-1'] .joystick-knob {
@@ -6549,7 +6540,7 @@ html[data-layout='console'] .exercise-buttons [data-testid='exercise-list'] {
   display: none;
 }
 
-/* The thruster pair in the bar: the quick variant's look at 48 px high. */
+/* The thruster pair in the bar, 48 px high. */
 .thruster-pair-bar {
   display: flex;
   gap: 8px;

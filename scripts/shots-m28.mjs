@@ -41,7 +41,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('map-close').click();
   };
 
-  // 1. Where it sits: 96 px, 8 px above the chip row, above the sheet; hidden at full height.
+  // 1. It shows while she sails (on a phone only in a step with a buoy or a place: M174's checks).
   {
     const { context, page } = await openPage(desktop, 'm28 place', BOAT);
     await page.waitForTimeout(500);
@@ -49,35 +49,10 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     check('mini-map shown while sailing', await map.isVisible(), 'visible');
     const box = await map.boundingBox();
     check(
-      'size 96 x 96',
-      Math.abs(box.width - 96) <= 1 && Math.abs(box.height - 96) <= 1,
+      'size 160 x 160',
+      Math.abs(box.width - 160) <= 1 && Math.abs(box.height - 160) <= 1,
       `${box.width} x ${box.height}`,
     );
-    // Owner, PR 152: bottom-left corner, in the chip row's row (its bottom edge on the row's).
-    const row = await page.getByTestId('view-bottom').boundingBox();
-    const viewBox = await page.locator('.view').first().boundingBox();
-    check(
-      'in the bottom-left corner, level with the chip row',
-      Math.abs(box.x - viewBox.x - 8) <= 1 &&
-        Math.abs(box.y + box.height - (row.y + row.height)) <= 1,
-      `x ${box.x - viewBox.x}, bottom ${box.y + box.height}, row bottom ${row.y + row.height}`,
-    );
-    const camera = await page.getByTestId('camera-chip').boundingBox();
-    check(
-      'the chips stand right of it',
-      camera.x >= box.x + box.width + 4,
-      `chip ${camera.x}, map ends ${box.x + box.width}`,
-    );
-    const sheet = await page.getByTestId('sheet').boundingBox();
-    check(
-      'above the sheet',
-      box.y + box.height <= sheet.y,
-      `bottom ${box.y + box.height}, sheet ${sheet.y}`,
-    );
-    await setSheet(page, 'full');
-    check('hidden at full', !(await map.isVisible()), 'hidden');
-    await setSheet(page, 'half');
-    check('back at half', await map.isVisible(), 'visible');
     await context.close();
   }
 
@@ -187,21 +162,10 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 8. Accessibility with the mini-map shown, on a phone and on a desktop (160 px).
+  // 8. Accessibility with the mini-map shown.
   {
-    let opened = await openPage(desktop, 'm28 a11y phone', BOAT);
+    const opened = await openPage(desktop, 'm28 a11y desktop', BOAT);
     await opened.page.waitForTimeout(500);
-    problems.push(...(await auditPage(opened.page, 'm28 mini-map, phone')));
-    await opened.context.close();
-
-    opened = await openPage(desktop, 'm28 a11y desktop', BOAT);
-    await opened.page.waitForTimeout(500);
-    const box = await opened.page.getByTestId('mini-map').boundingBox();
-    check(
-      'desktop size 160 x 160',
-      Math.abs(box.width - 160) <= 1 && Math.abs(box.height - 160) <= 1,
-      `${box.width} x ${box.height}`,
-    );
     problems.push(...(await auditPage(opened.page, 'm28 mini-map, desktop')));
     await opened.page.screenshot({ path: path.join(outDir, `${prefix}live-m28-desktop.png`) });
     await opened.context.close();

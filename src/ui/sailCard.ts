@@ -133,7 +133,7 @@ export function createSailCard(store: Store, sheet: Sheet, limits: PhoneLimits):
     );
     node.setAttribute(
       'aria-label',
-      t(side < 0 ? 'sail.wind.toPort' : 'sail.wind.toStarboard', { deg: turnDeg }),
+      t(side < 0 ? 'sail.wind.anticlockwise' : 'sail.wind.clockwise', { deg: turnDeg }),
     );
     return node;
   };

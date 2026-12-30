@@ -1403,6 +1403,7 @@
   "quick.learn": "Tippen Sie auf ein beliebiges Teil des Bootes, um darüber zu lernen.",
   "quick.read": "Lesen",
   "minimap.open": "Minikarte: Tippen, um die ganze Karte zu öffnen.",
+  "minimap.name": "Minikarte.",
   "map.close": "Karte schließen",
   "map.closeShort": "Schließen",
   "settings.miniMap.label": "Minikarte",
@@ -1984,12 +1985,13 @@
   "sail.wind.strong": "Stark",
   "sail.wind.knots": "{n} Knoten",
   "sail.wind.from": "Woher er kommt",
-  "sail.wind.toPort": "Wind {deg}° nach Backbord",
-  "sail.wind.toStarboard": "Wind {deg}° nach Steuerbord",
+  "sail.wind.anticlockwise": "Wind um {deg}° gegen den Uhrzeigersinn drehen",
+  "sail.wind.clockwise": "Wind um {deg}° im Uhrzeigersinn drehen",
   "sail.elsewhere.title": "Das braucht einen größeren Bildschirm",
   "sail.elsewhere.text": "Motor, Strahlruder, Anker und Festmacher gibt es auf dem Computer, dem quer gehaltenen Tablet oder dem aufgeklappten Handy. Hier segeln Sie auf offenem Wasser.",
   "sail.elsewhere.go": "Auf offenem Wasser segeln",
   "sail.told.realistic": "Klemmen und Winschen gibt es auf den größeren Bildschirmen. Hier ist jede Leine ein Schieber.",
   "sail.told.map": "Die große Karte gibt es auf den größeren Bildschirmen.",
+  "sail.told.goal": "Den Weg zu einem Ziel und die Ratschläge vom Kapitän gibt es auf den größeren Bildschirmen.",
   "settings.phoneNote": "Computer, quer gehaltenes Tablet und aufgeklapptes Handy zeigen mehr: realistische Leinen, Motor, Anker und Hafen, die große Karte, andere Reviere, Segeln nach und den Status."
 }

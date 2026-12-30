@@ -613,7 +613,7 @@ export function createPanel(
 
   store.subscribe((state, previous) => {
     if (state.settings.ropesMode !== previous.settings.ropesMode) {
-      // The console puts the wheel or the Helm station in its block by the ropes mode.
+      // The console sets its blocks by the ropes mode.
       if (layoutKind === 'console') place(state);
       applyAvailable(state);
       applyModeTitle(state);

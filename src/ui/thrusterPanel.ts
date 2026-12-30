@@ -13,11 +13,10 @@ import { exerciseDef } from '../model/exercises';
  * The thrusters (M41, PHASE7_SPEC 7.6): a left-right joystick for the bow and one for the stern.
  * A thruster acts only while its joystick is held (3.1: pointer down, or Space / Enter on the
  * keyboard) and stops when it is let go, when the page loses focus or goes to the background.
- * The same joystick sits in the Engine section (under the engine lever), the quick row and the
- * Helm station; all follow `state.thrusters`. In Harbour mode the keyboard works both at once
+ * The same joystick sits in the console's engine block and in the exercise bar; both follow `state.thrusters`. In Harbour mode the keyboard works both at once
  * (owner, PR #99): A / D push the bow to port / starboard, J / L the stern.
  */
-export type JoystickVariant = 'section' | 'quick' | 'helm' | 'bar';
+export type JoystickVariant = 'section' | 'bar';
 
 type End = 'bow' | 'stern';
 
@@ -111,7 +110,7 @@ function guardPage(store: Store): void {
   });
 }
 
-/** One end's joystick. `variant` picks the size and the test ids (`-quick`, `-helm`). */
+/** One end's joystick. `variant` picks the size and the test ids (`-bar`). */
 export function createThrusterJoystick(
   store: Store,
   which: End,
@@ -190,12 +189,10 @@ export function createThrusterJoystick(
       role: 'group',
       'aria-label': t(GROUP_LABELS[which]),
     },
-    variant === 'quick'
-      ? [track]
-      : variant === 'bar'
-        ? // The bar's joysticks have the quick look, with the end's name under each (M79 review).
-          [track, el('span', { class: 'joystick-label' }, [t(END_LABELS[which])])]
-        : [el('span', { class: 'joystick-label' }, [t(END_LABELS[which])]), track],
+    variant === 'bar'
+      ? // The end's name stands under each (M79 review).
+        [track, el('span', { class: 'joystick-label' }, [t(END_LABELS[which])])]
+      : [el('span', { class: 'joystick-label' }, [t(END_LABELS[which])]), track],
   );
 
   const refresh = (state: AppState) => {
@@ -234,7 +231,7 @@ export function thrusterStatusText(state: AppState): string {
 }
 
 /**
- * The joysticks of the thrusters this boat has, side by side, as in the Helm station (none when
+ * The joysticks of the thrusters this boat has, side by side (none when
  * the boat has no thruster: callers hide their wrapper then, see `hasAnyThruster`).
  */
 export function createThrusterPair(store: Store, variant: JoystickVariant): HTMLElement {

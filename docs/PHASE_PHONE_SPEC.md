@@ -254,11 +254,12 @@ Every exercise can be watched to its end at 360 × 640 with the boat in more tha
 
 ### 10.2 What needs a larger screen
 
-In the marina or a bay, with the engine running or with both sails rolled away (`needsLargerScreen`), the card says where the engine, thrusters, anchor and mooring lines are and offers *Sail on open water* (`openWater`). A phone folded in the middle of it keeps the boat as she is until that button is tapped.
+In the marina or a bay, with the engine running, the gennaker rigged or both sails rolled away (`needsLargerScreen`), the card says where the engine, thrusters, anchor and mooring lines are and offers *Sail on open water* (`openWater`). A phone folded in the middle of it keeps the boat as she is until that button is tapped.
 
 ### 10.3 Gone from the phone
 
-- **Realistic lines** (`src/app/phoneLimits.ts`): a link or folding turns them into simple ones and Sail says so; unfolding brings them back. An exercise opens with simple lines and its card has no choice of them; a Realistic run folded in the middle can only be watched on.
+- **Realistic lines** (`src/app/phoneLimits.ts`): a link or folding turns them into simple ones and Sail says so; unfolding brings them back, after the exercise if one runs. An exercise opens with simple lines and its card has no choice of them; a Realistic run folded in the middle can only be watched on.
+- **A goal** (Sail to) stays for the unfolded phone, but the dotted way, the flag and the captain are not shown, and Sail says where they are.
 - The full map, the choice of your own speed of time, the button of the alerts, Sail to, the choice of area, the status: a button that led there is hidden, and the settings say where it all is.
 - The small map shows only in a step with a buoy or a place, and a tap does not open the full one.
 - The small card of a tapped part in Sail.
@@ -268,7 +269,7 @@ In the marina or a bay, with the engine running or with both sails rolled away (
 
 - `tests/phoneSail.test.ts` (the winds, a turn, what needs a larger screen, what is switched off and comes back), `tests/modes.test.ts`.
 - `scripts/shots-m174.mjs`, in the group of M51: the free height, a turn, the winds, the links to what is left out, the four languages at 360 × 640, the dinghy, the small map.
-- Older checks of these controls on a phone run on the console, or went with the controls.
+- Older checks of these controls on a phone run on the console, or went with the controls. PT-06 (little rope near the centreline, much further out) keeps its unit tests.
 
 ### 10.5 Done when
 

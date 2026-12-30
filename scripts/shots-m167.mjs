@@ -125,16 +125,21 @@ export async function liveM167Checks({ openPage, viewports, outDir, prefix, prob
       .getByTestId('settings-content')
       .locator('[data-testid^="gennaker"]')
       .count();
+    check('no gennaker in Settings', inSettings === 0, `${inSettings}`);
+    await context.close();
+  }
+  {
+    const { context, page } = await openPage(desktop, 'm167 gennaker', '?detail=low&held=1');
     await showSection(page, 'sails');
     const steps = page.getByTestId('gennaker-steps');
     const before = await steps.isVisible();
     await page.getByTestId('gennaker-rigged').click();
     check(
       'the gennaker: rigged in Sails, then its steps show',
-      inSettings === 0 && !before && (await steps.isVisible()),
-      `${inSettings} in Settings, steps ${before}`,
+      !before && (await steps.isVisible()),
+      `steps before: ${before}`,
     );
-    problems.push(...(await auditPage(page, 'm167 phone sails')));
+    problems.push(...(await auditPage(page, 'm167 sails')));
     await context.close();
   }
 }

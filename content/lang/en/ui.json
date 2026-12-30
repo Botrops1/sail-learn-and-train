@@ -1403,6 +1403,7 @@
   "quick.learn": "Tap any part of the boat to learn about it.",
   "quick.read": "Read",
   "minimap.open": "Mini-map: tap to open the full map.",
+  "minimap.name": "Mini-map.",
   "map.close": "Close the map",
   "map.closeShort": "Close",
   "settings.miniMap.label": "Mini-map",
@@ -1984,12 +1985,13 @@
   "sail.wind.strong": "Strong",
   "sail.wind.knots": "{n} knots",
   "sail.wind.from": "Where it comes from",
-  "sail.wind.toPort": "Wind {deg}° to port",
-  "sail.wind.toStarboard": "Wind {deg}° to starboard",
+  "sail.wind.anticlockwise": "Turn the wind {deg}° anticlockwise",
+  "sail.wind.clockwise": "Turn the wind {deg}° clockwise",
   "sail.elsewhere.title": "This needs a larger screen",
   "sail.elsewhere.text": "Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water.",
   "sail.elsewhere.go": "Sail on open water",
   "sail.told.realistic": "Clutches and winches are on the larger screens. Here every line is one slider.",
   "sail.told.map": "The full map is on the larger screens.",
+  "sail.told.goal": "A way to a goal and the captain's advice are on the larger screens.",
   "settings.phoneNote": "A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status."
 }

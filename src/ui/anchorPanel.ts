@@ -11,8 +11,7 @@ import { setText } from './stepper';
  * The Anchor section (M46, PHASE7_SPEC 12.6): the windlass buttons (held to act, like the
  * thrusters: pointer down, or Space / Enter, and let go when released, when the page loses focus
  * or goes to the background), the chain counter, the status, the scope check of PT-31 and the
- * alarm. The Bow station of Realistic mode shows the same block (`suffix` `-bow`), the Helm
- * station only the buttons and the counter (`compact`, `-helm`, the remote).
+ * alarm. It stands in the console's harbour gear.
  */
 
 /** Stores that already let go of the windlass when the page is hidden or loses focus. */
@@ -110,37 +109,33 @@ export function holdButton(
   return button;
 }
 
-export function createAnchorPanel(store: Store, suffix = '', compact = false): HTMLElement[] {
+export function createAnchorPanel(store: Store): HTMLElement[] {
   guardPage(store);
-  const id = (name: string) => `${name}${suffix}`;
-  const partId = suffix === '-helm' ? 'fit_windlass_remote' : 'fit_anchor_windlass';
-  const down = holdButton(store, 'down', id('windlass-down'), partId);
-  const up = holdButton(store, 'up', id('windlass-up'), partId);
+  const down = holdButton(store, 'down', 'windlass-down', 'fit_anchor_windlass');
+  const up = holdButton(store, 'up', 'windlass-up', 'fit_anchor_windlass');
   const buttons = el('div', { class: 'windlass-buttons real-actions', 'data-target': 'windlass' }, [
     down,
     up,
   ]);
   const counter = el('p', {
     class: 'chain-counter',
-    'data-testid': id('chain-counter'),
+    'data-testid': 'chain-counter',
     'aria-live': 'off',
   });
 
   const status = el('p', {
     class: 'hint',
-    'data-testid': id('anchor-status'),
+    'data-testid': 'anchor-status',
     'aria-live': 'polite',
   });
-  const scope = el('p', { class: 'hint', 'data-testid': id('anchor-scope') });
-  const check = el('p', { class: 'anchor-check', 'data-testid': id('anchor-check') });
-  const alarm = el(
-    'p',
-    { class: 'anchor-alarm', 'data-testid': id('anchor-alarm'), role: 'alert' },
-    [t('anchor.alarm')],
-  );
+  const scope = el('p', { class: 'hint', 'data-testid': 'anchor-scope' });
+  const check = el('p', { class: 'anchor-check', 'data-testid': 'anchor-check' });
+  const alarm = el('p', { class: 'anchor-alarm', 'data-testid': 'anchor-alarm', role: 'alert' }, [
+    t('anchor.alarm'),
+  ]);
   const silence = el(
     'button',
-    { type: 'button', class: 'segment', 'data-testid': id('alarm-silence') },
+    { type: 'button', class: 'segment', 'data-testid': 'alarm-silence' },
     [t('anchor.silence')],
   );
   silence.addEventListener('click', () => store.dispatch({ type: 'silenceAnchorAlarm' }));
@@ -164,7 +159,6 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
       up.classList.toggle('is-pressed', anchor.windlass === 'up');
       setText(counter, t('anchor.counter', { m: Math.round(anchor.chainOutM) }));
     }
-    if (compact) return;
     if (moved || wind || boatMoved) gauge.set(state);
     if (!moved && !wind && !(boatMoved && anchor.phase === 'hanging')) return;
     setText(status, anchorStatusText(state));
@@ -199,7 +193,5 @@ export function createAnchorPanel(store: Store, suffix = '', compact = false): H
   sync(store.getState());
   // The word "Anchor" beside the counter, shown only in the console's harbour gear (owner, after M122).
   const label = el('span', { class: 'anchor-label' }, [t('anchor.label')]);
-  return compact
-    ? [buttons, counter]
-    : [label, buttons, counter, gauge.element, status, scope, check, alarmRow, hint];
+  return [label, buttons, counter, gauge.element, status, scope, check, alarmRow, hint];
 }

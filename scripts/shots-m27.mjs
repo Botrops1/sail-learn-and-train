@@ -81,9 +81,10 @@ export async function liveM27Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(phone, 'm27 show me', '?m=learn&learn=rope_vang');
     await page.waitForTimeout(500);
-    // The boat's speed (`bs`) and the rudder (`rd`, the autopilot moves it) change all the time:
+    // The boat's speed (`bs`), the rudder (`rd`, the autopilot moves it) and the heading change all the time:
     // compare the rest of the link.
-    const link = () => page.evaluate(() => window.location.search.replace(/&(bs|rd)=[^&]*/g, ''));
+    const link = () =>
+      page.evaluate(() => window.location.search.replace(/&(bs|rd|hdg|ap|apt)=[^&]*/g, ''));
     const before = await link();
     await page.getByTestId('learn-show-me').click();
     await page.waitForTimeout(800);
@@ -122,11 +123,10 @@ export async function liveM27Checks({ openPage, viewports, problems }) {
 
   // 6. More and Try it.
   {
-    const { context, page } = await openPage(phone, 'm27 more', '?sel=part_boom&wd=60&ws=12');
+    const { context, page } = await openPage(desktop, 'm27 more', '?sel=part_boom&wd=60&ws=12');
     await page.waitForTimeout(500);
     await page.getByTestId('card-more').click();
     await waitForLink(page, ['m=learn', 'learn=part_boom']);
-    check('More: Learn mode', (await chipLabel(page)) === 'Learn', await chipLabel(page));
     check('the Boom entry shows', (await learnName(page)) === 'Boom', await learnName(page));
     await context.close();
   }

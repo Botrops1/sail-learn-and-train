@@ -34,17 +34,18 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
   const heightOf = (page) => page.getByTestId('sheet').getAttribute('data-sheet');
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
-  // 1. Opens at half; the canvas fills the view; the page does not scroll.
+  // 1. The boat's place opens low; the canvas fills the view; the page does not scroll.
   {
     const { context, page } = await openPage(phone, 'm26 half', BOAT);
     await page.waitForTimeout(500);
+    check('Boat opens low', (await heightOf(page)) === 'peek', await heightOf(page));
+    await setSheet(page, 'half');
     const box = await sheetBox(page);
     const canvas = await page.locator('canvas.scene-canvas').boundingBox();
     const scroll = await page.evaluate(() => ({
       w: document.documentElement.scrollWidth - window.innerWidth,
       h: document.documentElement.scrollHeight - window.innerHeight,
     }));
-    check('opens at half', (await heightOf(page)) === 'half', await heightOf(page));
     check('half is 422 px', near(box.height, 422), `${box.height}`);
     check('the canvas is 844 px tall', near(canvas.height, 844), `${canvas.height}`);
     check('the page does not scroll', scroll.w <= 0 && scroll.h <= 0, JSON.stringify(scroll));
@@ -54,6 +55,7 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
   // 2. Taps on the handle: half → full → peek → half.
   {
     const { context, page } = await openPage(phone, 'm26 taps', BOAT);
+    await setSheet(page, 'half');
     const handle = page.getByTestId('sheet-handle');
     const settle = () =>
       page.waitForFunction(
@@ -79,15 +81,11 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
     await handle.click();
     await settle();
     box = await sheetBox(page);
-    const visibility = await page
-      .locator('.panel-body')
-      .evaluate((body) => getComputedStyle(body).visibility);
     check(
       'full → peek',
       (await heightOf(page)) === 'peek' && near(box.height, 188),
       `${box.height}`,
     );
-    check('at peek the panel body is hidden', visibility === 'hidden', visibility);
     await handle.click();
     await settle();
     box = await sheetBox(page);
@@ -102,6 +100,7 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
   // 3. Drags: slow past halfway, a fling, and a short slow drag that falls back.
   {
     const { context, page } = await openPage(phone, 'm26 drag', BOAT);
+    await setSheet(page, 'half');
     await dragHandle(page, -190, 12, 50);
     check('drag up 190 px slowly → full', (await heightOf(page)) === 'full', await heightOf(page));
     await dragHandle(page, 120, 6, 0);

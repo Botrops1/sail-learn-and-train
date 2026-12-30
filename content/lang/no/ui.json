@@ -1403,6 +1403,7 @@
   "quick.learn": "Trykk på en hvilken som helst del av båten for å lære om den.",
   "quick.read": "Les",
   "minimap.open": "Minikart: trykk for å åpne hele kartet.",
+  "minimap.name": "Minikart.",
   "map.close": "Lukk kartet",
   "map.closeShort": "Lukk",
   "settings.miniMap.label": "Minikart",
@@ -1984,12 +1985,13 @@
   "sail.wind.strong": "Sterk",
   "sail.wind.knots": "{n} knop",
   "sail.wind.from": "Hvor den kommer fra",
-  "sail.wind.toPort": "Vind {deg}° mot babord",
-  "sail.wind.toStarboard": "Vind {deg}° mot styrbord",
+  "sail.wind.anticlockwise": "Drei vinden {deg}° mot klokka",
+  "sail.wind.clockwise": "Drei vinden {deg}° med klokka",
   "sail.elsewhere.title": "Dette trenger en større skjerm",
   "sail.elsewhere.text": "Motor, thrustere, anker og fortøyninger finnes på datamaskin, nettbrett på tvers eller utbrettet telefon. Her seiler du på åpent vann.",
   "sail.elsewhere.go": "Seil på åpent vann",
   "sail.told.realistic": "Stoppere og vinsjer finnes på de større skjermene. Her er hvert tau én skyver.",
   "sail.told.map": "Det store kartet finnes på de større skjermene.",
+  "sail.told.goal": "Veien til et mål og rådene fra kapteinen finnes på de større skjermene.",
   "settings.phoneNote": "Datamaskin, nettbrett på tvers og utbrettet telefon viser mer: realistiske tau, motor, anker og havn, det store kartet, andre farvann, Seil til og status."
 }

@@ -2,11 +2,12 @@ import { hasFeature } from '../model/boat';
 import type { AppState, Store } from './store';
 
 /**
- * What an upright phone leaves to the larger screens (M174, PHASE_PHONE_SPEC 10.3) and simply
- * switches off: Realistic lines, the full map and a speed of time of your own. A running exercise
- * keeps its lines (it is watched to its end, `needsMoreRoom`).
+ * What an upright phone leaves to the larger screens (M174, PHASE_PHONE_SPEC 10.3): Realistic
+ * lines, the full map and a speed of time of your own are switched off; a goal (Sail to) stays,
+ * unseen, for the unfolded phone. A running exercise keeps its lines (it is watched to its end,
+ * `needsMoreRoom`).
  */
-export type Limited = 'realistic' | 'map';
+export type Limited = 'realistic' | 'map' | 'goal';
 
 export interface PhoneLimits {
   /** What a link or folding brought that the phone does not show; null: nothing (or read). */
@@ -14,13 +15,9 @@ export interface PhoneLimits {
   read(): void;
 }
 
-function mayChange(state: AppState): boolean {
-  return state.exercise === null || state.exercise.status === 'setup';
-}
-
 /**
  * Keeps the state inside what the phone shows while `onPhone()`. Realistic lines come back when
- * the phone is unfolded again and the learner did not change the lines in between.
+ * the phone is unfolded again; if an exercise runs then, once it is over.
  */
 export function createPhoneLimits(
   store: Store,
@@ -28,30 +25,57 @@ export function createPhoneLimits(
   onLayout: (listener: () => void) => void,
 ): PhoneLimits {
   let told: Limited | null = null;
-  let tookRealistic = false;
+  /** Realistic lines the phone took: from sailing freely, and from an exercise's start card. */
+  let tookFree = false;
+  let tookStart = false;
+  let goalTold = false;
 
+  const giveBack = ({ exercise }: AppState) => {
+    const start = exercise?.status === 'setup' && (tookFree || tookStart);
+    const free = exercise === null && tookFree;
+    tookStart = false;
+    if (free) tookFree = false;
+    if (!hasFeature('winches')) return;
+    if (start) store.dispatch({ type: 'exercise', command: { ropes: 'realistic' } });
+    if (free) store.dispatch({ type: 'setRopesMode', mode: 'realistic' });
+  };
+
+  let phone = false;
   const apply = () => {
+    const state = store.getState();
+    const { exercise, settings } = state;
     if (!onPhone()) {
-      if (tookRealistic && mayChange(store.getState()) && hasFeature('winches')) {
-        store.dispatch({ type: 'setRopesMode', mode: 'realistic' });
-      }
-      tookRealistic = false;
       told = null;
+      goalTold = false;
+      // At the unfolding, and once more when the exercise that ran then is left.
+      if (phone || (tookFree && exercise === null)) {
+        phone = false;
+        giveBack(state);
+      }
       return;
     }
-    const state = store.getState();
+    phone = true;
+    if (exercise === null && (state.goal !== null) !== goalTold) {
+      goalTold = !goalTold;
+      if (goalTold) told = 'goal';
+      else if (told === 'goal') told = null;
+    }
     if (state.camera.preset === 'map') {
-      if (state.exercise === null) told = 'map';
+      if (exercise === null) told = 'map';
       store.dispatch({ type: 'setCameraPreset', preset: 'side-port' });
     }
-    if (state.settings.ropesMode === 'realistic' && mayChange(state)) {
-      if (state.exercise === null) {
+    if (settings.ropesMode === 'realistic') {
+      if (exercise === null) {
         told = 'realistic';
-        tookRealistic = true;
+        tookFree = true;
         store.dispatch({ type: 'setRopesMode', mode: 'easy' });
-      } else store.dispatch({ type: 'exercise', command: { ropes: 'easy' } });
+      } else if (exercise.status === 'setup') {
+        tookStart = true;
+        store.dispatch({ type: 'exercise', command: { ropes: 'easy' } });
+      }
     }
-    if (state.settings.timeScale !== 1 && state.exercise === null) {
+    // The app's own playing sets its speed itself, and so does a day out.
+    if (settings.timeScale !== 1 && !exercise?.demo && state.trip === null) {
       store.dispatch({ type: 'setTimeScale', scale: 1 });
     }
   };
@@ -60,6 +84,9 @@ export function createPhoneLimits(
     if (
       state.settings !== previous.settings ||
       state.camera.preset !== previous.camera.preset ||
+      (state.goal === null) !== (previous.goal === null) ||
+      state.trip !== previous.trip ||
+      state.exercise?.demo !== previous.exercise?.demo ||
       state.exercise?.status !== previous.exercise?.status
     ) {
       apply();

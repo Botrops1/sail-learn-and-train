@@ -47,12 +47,15 @@ describe('M174 Sail on the phone', () => {
       type: 'setControls',
       values: { ctl_main_furl: 0, ctl_jib_furl: 0 },
     });
-    for (const state of [marina, motor, bare]) {
+    const gennaker = parseUrlState('?mode=easy&gn=4');
+    expect(gennaker.gennaker.stage).toBe(4);
+    for (const state of [marina, motor, bare, gennaker]) {
       expect(needsLargerScreen(state)).toBe(true);
       const free = run(state, openWater(state));
       expect(needsLargerScreen(free)).toBe(false);
       expect(free.boat.mode).toBe('sailing');
       expect(free.harbour.place).toBe('open');
+      expect(free.gennaker.stage).toBe(0);
     }
   });
 });
@@ -113,5 +116,49 @@ describe('M174 what the phone switches off', () => {
     expect(ropes()).toBe('realistic');
     expect(needsMoreRoom(store.getState(), true)).toBe(true);
     expect(needsMoreRoom(store.getState(), false)).toBe(false);
+  });
+
+  it('an exercise folded at ×4 goes on at ×1; the speed the app plays at stays', () => {
+    const { store, fold } = setup('?m=exercise&ex=first-sail', false);
+    store.dispatch({ type: 'exercise', command: 'start' });
+    store.dispatch({ type: 'setTimeScale', scale: 4 });
+    expect(store.getState().settings.timeScale).toBe(4);
+    fold(true);
+    expect(store.getState().settings.timeScale).toBe(1);
+  });
+
+  it('gives Realistic lines back after an exercise that ran while it was unfolded', () => {
+    const { store, fold } = setup('?mode=realistic', false);
+    const ropes = () => store.getState().settings.ropesMode;
+    fold(true);
+    store.dispatch({ type: 'load', state: parseUrlState('?m=exercise&ex=first-sail') });
+    store.dispatch({ type: 'exercise', command: 'start' });
+    fold(false);
+    expect(ropes()).toBe('easy');
+    store.dispatch({ type: 'exercise', command: 'stop' });
+    expect(ropes()).toBe('realistic');
+  });
+
+  it('a start card gets its Realistic lines back too, and a later choice of Easy stays', () => {
+    const { store, fold } = setup('?m=exercise&ex=set-sails&mode=realistic', false);
+    const ropes = () => store.getState().settings.ropesMode;
+    fold(true);
+    fold(false);
+    expect(ropes()).toBe('realistic');
+    store.dispatch({ type: 'exercise', command: { ropes: 'easy' } });
+    expect(ropes()).toBe('easy');
+  });
+
+  it('a goal is kept for the unfolded phone, and said once', () => {
+    const { store, limits, fold } = setup('?mode=easy', false);
+    store.dispatch({ type: 'setGoal', target: { eastM: 400, northM: 400 } });
+    expect(store.getState().goal).not.toBeNull();
+    fold(true);
+    expect(limits.told()).toBe('goal');
+    limits.read();
+    store.dispatch({ type: 'setControls', values: { ctl_mainsheet: 40 } });
+    expect(limits.told()).toBeNull();
+    fold(false);
+    expect(store.getState().goal).not.toBeNull();
   });
 });

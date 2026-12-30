@@ -1410,6 +1410,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | quick.learn | Tap any part of the boat to learn about it. | Tippen Sie auf ein beliebiges Teil des Bootes, um darüber zu lernen. |
 | quick.read | Read | Lesen |
 | minimap.open | Mini-map: tap to open the full map. | Minikarte: Tippen, um die ganze Karte zu öffnen. |
+| minimap.name | Mini-map. | Minikarte. |
 | map.close | Close the map | Karte schließen |
 | map.closeShort | Close | Schließen |
 | settings.miniMap.label | Mini-map | Minikarte |
@@ -1991,11 +1992,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | sail.wind.strong | Strong | Stark |
 | sail.wind.knots | {n} knots | {n} Knoten |
 | sail.wind.from | Where it comes from | Woher er kommt |
-| sail.wind.toPort | Wind {deg}° to port | Wind {deg}° nach Backbord |
-| sail.wind.toStarboard | Wind {deg}° to starboard | Wind {deg}° nach Steuerbord |
+| sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Wind um {deg}° gegen den Uhrzeigersinn drehen |
+| sail.wind.clockwise | Turn the wind {deg}° clockwise | Wind um {deg}° im Uhrzeigersinn drehen |
 | sail.elsewhere.title | This needs a larger screen | Das braucht einen größeren Bildschirm |
 | sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, Strahlruder, Anker und Festmacher gibt es auf dem Computer, dem quer gehaltenen Tablet oder dem aufgeklappten Handy. Hier segeln Sie auf offenem Wasser. |
 | sail.elsewhere.go | Sail on open water | Auf offenem Wasser segeln |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Klemmen und Winschen gibt es auf den größeren Bildschirmen. Hier ist jede Leine ein Schieber. |
 | sail.told.map | The full map is on the larger screens. | Die große Karte gibt es auf den größeren Bildschirmen. |
+| sail.told.goal | A way to a goal and the captain's advice are on the larger screens. | Den Weg zu einem Ziel und die Ratschläge vom Kapitän gibt es auf den größeren Bildschirmen. |
 | settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | Computer, quer gehaltenes Tablet und aufgeklapptes Handy zeigen mehr: realistische Leinen, Motor, Anker und Hafen, die große Karte, andere Reviere, Segeln nach und den Status. |

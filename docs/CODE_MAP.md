@@ -282,9 +282,9 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `ropesTab.ts`, `ropeControls.ts`, `stepper.ts`, `ropeColours.ts` | The Ropes section (rope list and the selected rope's strip; on a phone in an exercise's *All controls*), − / + buttons, rope colours and dash patterns. |
 | `realisticPanel.ts`, `stationDrawing.ts` | Texts of Realistic lines that the console's line blocks, the station cards and the step bar share: what a line's end is doing, alerts from the other stations, the walk, names for a screen reader. |
 | `windPanel.ts`, `windModePanel.ts`, `wavesPanel.ts`, `skyPanel.ts`, `windIndicator.ts`, `windInstrument.ts` | The Conditions section (wind dial, speed, wind modes with the local winds row, waves, sky, presets), the alert stack over the 3D view, the wind instrument dial. |
-| `thrusterPanel.ts` | The Thrusters block under the engine lever and the joystick itself (also in the quick row and at the Helm station); hidden when the boat has none; A / D and J / L keys in Harbour. |
+| `thrusterPanel.ts` | The Thrusters block under the engine lever and the joystick itself (also in the exercise bar); hidden when the boat has none; A / D and J / L keys in Harbour. |
 | `keyboard.ts`, `keyHelp.ts` | Keys on a computer: `keyAction` (← → steer or move the autopilot, W / S main, R / F jib, P autopilot, ↑ ↓ engine lever, H or ? key list; on the console also Space pause, T tack, M map, 1–7 views) and the one `keydown` listener; the key list dialog. |
-| `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm; also the Bow station's block and the Helm station's remote. |
+| `anchorPanel.ts` | The Anchor section: the windlass buttons (held to act), the chain counter, the status, the scope check and the alarm. |
 | `placePanel.ts` | The Location section: the Area chooser (a change reloads the app in that area), then, on a boat with harbour gear, Open water / Marina / Bay, the marina's layout and traffic, the berth arrow box and a status line. |
 | `captainBubble.ts`, `bubblePlace.ts` | The captain's speech bubble: the advice in words, folding, when the text changes, the button for another goal; and, pure, where it stands (above or beside him, or docked at the top). |
 | `goalPanel.ts` | The Sail to section: the area's goals with their distance, Choose on the map, the status line, Show the way, Advice from the captain, Stop; `goalName`, `goalDistance`, `goalStatus`, and `createPlanner` (shows the planning text before the search). |
@@ -296,7 +296,7 @@ Store actions (see `store.ts`): `step`, `setControls`, `select`, `openLearn`, `r
 | `alertCentre.ts` | The alert history list with tag chips and filter, the Attention button and the history card. |
 | `dinghyPanel.ts` | The dinghy's Balance section: where the sailor sits, the centreboard and the outhaul steppers. |
 | `capsizePanel.ts` | The capsize card over the 3D view (swim round, push the board down, stand on it), the "Right the boat first" line and the lock that greys the ropes, steering and seat controls while the dinghy is over. |
-| `enginePanel.ts` | The Engine section (Start/Stop, lever slider, tachometer) and the lever at the Helm station. |
+| `enginePanel.ts` | The Engine section (Start/Stop, lever slider, tachometer). |
 | `gybeReport.ts` | The gybe report (boom speed, energy, peak main sheet load) in the alert stack. |
 | `statusPanel.ts` | The Status section: Sails, Gear, Damage and What happened (history with tag filter). |
 | `instrumentStrip.ts`, `autopilotPanel.ts`, `sailsPanel.ts`, `timeBar.ts` | The instrument strip (cells, badges that open their Learn entry, depth in a place; on a phone a short line with speed and wind that shows the rest when tapped), the Steering and Sails sections, and the time widget (`Time ×1` over the clock; its card has the speeds, the time-lapse row and the clock; the right button is Pause, Resume, Carry on or "Held still"). |

@@ -1410,6 +1410,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | quick.learn | Tap any part of the boat to learn about it. | Trykk på en hvilken som helst del av båten for å lære om den. |
 | quick.read | Read | Les |
 | minimap.open | Mini-map: tap to open the full map. | Minikart: trykk for å åpne hele kartet. |
+| minimap.name | Mini-map. | Minikart. |
 | map.close | Close the map | Lukk kartet |
 | map.closeShort | Close | Lukk |
 | settings.miniMap.label | Mini-map | Minikart |
@@ -1991,11 +1992,12 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | sail.wind.strong | Strong | Sterk |
 | sail.wind.knots | {n} knots | {n} knop |
 | sail.wind.from | Where it comes from | Hvor den kommer fra |
-| sail.wind.toPort | Wind {deg}° to port | Vind {deg}° mot babord |
-| sail.wind.toStarboard | Wind {deg}° to starboard | Vind {deg}° mot styrbord |
+| sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Drei vinden {deg}° mot klokka |
+| sail.wind.clockwise | Turn the wind {deg}° clockwise | Drei vinden {deg}° med klokka |
 | sail.elsewhere.title | This needs a larger screen | Dette trenger en større skjerm |
 | sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, thrustere, anker og fortøyninger finnes på datamaskin, nettbrett på tvers eller utbrettet telefon. Her seiler du på åpent vann. |
 | sail.elsewhere.go | Sail on open water | Seil på åpent vann |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Stoppere og vinsjer finnes på de større skjermene. Her er hvert tau én skyver. |
 | sail.told.map | The full map is on the larger screens. | Det store kartet finnes på de større skjermene. |
+| sail.told.goal | A way to a goal and the captain's advice are on the larger screens. | Veien til et mål og rådene fra kapteinen finnes på de større skjermene. |
 | settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | Datamaskin, nettbrett på tvers og utbrettet telefon viser mer: realistiske tau, motor, anker og havn, det store kartet, andre farvann, Seil til og status. |

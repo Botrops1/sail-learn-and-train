@@ -30,21 +30,23 @@ const PUT_AWAY_PCT = 5;
 
 /**
  * True where the phone's few controls cannot sail her: in the marina or a bay (engine, thrusters,
- * anchor, mooring lines), with the engine running, or with both sails rolled away.
+ * anchor, mooring lines), with the engine running, the gennaker rigged, or both sails rolled away.
  */
 export function needsLargerScreen(state: AppState): boolean {
   if (placeKind(state.harbour.place) !== 'open' || state.engine.running) return true;
+  if (state.gennaker.stage > 0) return true;
   const { ctl_main_furl: main, ctl_jib_furl: jib } = state.controls;
   return main <= PUT_AWAY_PCT && (jib <= PUT_AWAY_PCT || !hasFeature('jib'));
 }
 
-/** Out of the marina, engine off, sails out: what the phone can sail. */
+/** Out of the marina, engine off, the gennaker away, sails out: what the phone can sail. */
 export function openWater(state: AppState): Action[] {
   return [
     ...(placeKind(state.harbour.place) === 'open'
       ? []
       : [{ type: 'goToPlace', place: 'open' } as const]),
     { type: 'engine', command: 'stop' },
+    { type: 'gennaker', command: 'stow' },
     { type: 'setControls', values: { ctl_main_furl: 100, ctl_jib_furl: 100 } },
     { type: 'setBoatMode', mode: 'sailing' },
   ];

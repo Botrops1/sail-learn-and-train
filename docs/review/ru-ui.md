@@ -1410,6 +1410,7 @@
 | quick.learn | Tap any part of the boat to learn about it. | Нажмите на любую часть яхты, чтобы узнать о ней. |
 | quick.read | Read | Читать |
 | minimap.open | Mini-map: tap to open the full map. | Мини-карта: нажмите, чтобы открыть карту. |
+| minimap.name | Mini-map. | Мини-карта. |
 | map.close | Close the map | Закрыть карту |
 | map.closeShort | Close | Закрыть |
 | settings.miniMap.label | Mini-map | Мини-карта |
@@ -1991,11 +1992,12 @@
 | sail.wind.strong | Strong | Сильный |
 | sail.wind.knots | {n} knots | {n} узлов |
 | sail.wind.from | Where it comes from | Откуда он дует |
-| sail.wind.toPort | Wind {deg}° to port | Ветер на {deg}° левее |
-| sail.wind.toStarboard | Wind {deg}° to starboard | Ветер на {deg}° правее |
+| sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Повернуть ветер на {deg}° против часовой стрелки |
+| sail.wind.clockwise | Turn the wind {deg}° clockwise | Повернуть ветер на {deg}° по часовой стрелке |
 | sail.elsewhere.title | This needs a larger screen | Для этого нужен экран побольше |
 | sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Двигатель, подруливающие устройства, якорь и швартовы есть на компьютере, на планшете боком и на разложенном телефоне. Здесь вы ходите под парусом на открытой воде. |
 | sail.elsewhere.go | Sail on open water | На открытую воду |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Стопоры и лебёдки есть на больших экранах. Здесь каждая снасть — один ползунок. |
 | sail.told.map | The full map is on the larger screens. | Большая карта есть на больших экранах. |
+| sail.told.goal | A way to a goal and the captain's advice are on the larger screens. | Путь к цели и советы капитана есть на больших экранах. |
 | settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | На компьютере, на планшете боком и на разложенном телефоне есть больше: реалистичные снасти, двигатель, якорь и гавань, большая карта, другие воды, «Идти к цели» и состояние. |
