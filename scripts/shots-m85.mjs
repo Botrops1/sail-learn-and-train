@@ -59,11 +59,15 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. The first sail (M161): from the first visit's real area the page reloads into the practice
-  // waters (the exercises' area) and the lesson runs there, for the learner to do.
-  {
-    const { context, page } = await openPage(phone, 'm85-first', '', { welcome: true });
-    await Promise.all([page.waitForEvent('load'), tid(page, 'welcome-first').click()]);
+  // 3. The first sail (M161): the lesson runs in the practice waters, for the learner to do. From a
+  // computer's first visit (the real area) the page reloads into them; a phone is there already.
+  for (const viewport of [phone, wide]) {
+    const { context, page } = await openPage(viewport, `m85-first ${viewport.name}`, '', {
+      welcome: true,
+    });
+    const loaded = viewport === phone ? null : page.waitForEvent('load');
+    await tid(page, 'welcome-first').click();
+    await loaded;
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(1000);
     const link = await waitForLink(page, ['ex=first-sail']);

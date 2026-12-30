@@ -110,12 +110,12 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
       c !== null && near(c.x, -7.75) && near(c.z, -1.08) && c.pose === 'stand',
       JSON.stringify(c),
     );
-    // M112: he walks there (about 19 s); the check waits for the arrival.
-    await goToStation(page, 'bow');
+    // M112: he walks there; the check waits for the arrival.
+    await goToStation(page, 'starboard');
     c = await captain(page);
     check(
-      'Bow station: on the foredeck once he has walked',
-      c !== null && near(c.x, 4.85),
+      'Starboard station: beside the other winch once he has walked',
+      c !== null && near(c.x, -7.75) && near(c.z, 1.08),
       JSON.stringify(c),
     );
     await context.close();
