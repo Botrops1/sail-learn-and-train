@@ -56,7 +56,7 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await item.click();
       await page.waitForTimeout(500);
       const setup = page.getByTestId('exercise-setup');
-      const headings = await setup.locator('h4').allInnerTexts();
+      const headings = await setup.locator('h4').allTextContents();
       const steps = await setup.locator('ol.exercise-steps li').count();
       const easyPressed = await page
         .getByTestId('exercise-ropes-easy')

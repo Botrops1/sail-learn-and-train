@@ -2,7 +2,7 @@
 // scripts/shots.mjs, on the test clock, in the group of M96 (GROUP_ALIASES).
 import { auditPage } from './a11y-audit.mjs';
 import { findClipped } from './shots-m23.mjs';
-import { setMode } from './ui.mjs';
+import { showSection } from './ui.mjs';
 
 export const M172_SCENES = [
   { name: 'list', query: '?m=exercise', sheet: 'full' },
@@ -124,8 +124,8 @@ export async function liveM172Checks({ openPage, viewports, problems }) {
   // 3. A computer keeps its list.
   {
     const desktop = viewports.find(({ name }) => name === 'desktop-1440x900');
-    const { context, page } = await openPage(desktop, 'm172 desktop', '', clock);
-    await setMode(page, 'exercise');
+    const { context, page } = await openPage(desktop, 'm172 desktop', '?m=exercise', clock);
+    await showSection(page, 'exercises');
     await settle(page);
     const phone = await page.locator('.list-row, .list-next, .list-chip').count();
     const items = await page.locator('.exercise-item').count();
