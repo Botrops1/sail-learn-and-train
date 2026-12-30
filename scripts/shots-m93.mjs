@@ -167,51 +167,6 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 2. Phone, Watch: Step done in the card, two boxes over the view.
-  {
-    const { context, page } = await openPage(phone, 'm93 phone watch', POS, { testClock: true });
-    await watch(page);
-    for (let step = 1; step <= 2; step += 1) {
-      const shown = await untilRow(page, ['2']);
-      const tone = shown ? await tid(page, 'step-card').getAttribute('data-tone') : '';
-      const buttons =
-        shown &&
-        (await insideView(page, 'exercise-demo-next')) &&
-        (await insideView(page, 'exercise-demo-try'));
-      const boxes = shown ? await boxCount(page) : -1;
-      check(
-        `phone: Watch, step ${step} done is row 2, green, buttons inside the view, two boxes`,
-        shown && tone === 'done' && buttons && boxes === 2 && (await oldParts(page)) === 0,
-        JSON.stringify({ shown, tone, buttons, boxes }),
-      );
-      if (step === 1) await shot(page, 'm93-phone-watch-done');
-      if (!shown) break;
-      await tid(page, 'exercise-demo-next').click();
-      await page.waitForTimeout(400);
-    }
-    check(
-      'phone: Next step goes on (row 7)',
-      (await row(page)) === '7' || (await row(page)) === '2',
-      String(await row(page)),
-    );
-    await context.close();
-  }
-  {
-    const { context, page } = await openPage(phone, 'm93 phone try', POS, { testClock: true });
-    await watch(page);
-    const shown = await untilRow(page, ['2']);
-    const before = (await run(page)).step;
-    await tid(page, 'exercise-demo-try').click();
-    await page.waitForTimeout(400);
-    const r = await run(page);
-    check(
-      'phone: Let me try it goes back to the start of the step',
-      shown && r.step === before - 1 && r.demo === null && r.status === 'running',
-      JSON.stringify({ shown, before, step: r.step, demo: r.demo }),
-    );
-    await context.close();
-  }
-
   // 3. Phone, mistake: the light touch.
   for (const which of ['carry', 'back']) {
     const { context, page } = await openPage(phone, `m93 phone mistake ${which}`, GYBE, {

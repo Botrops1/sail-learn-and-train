@@ -3,6 +3,7 @@
 // (exerciseBar.test.ts, exercisePilots.test.ts, sheet.test.ts).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
+import { act } from './exercise-drive.mjs';
 import { setSheet, showBarControl, showSection } from './ui.mjs';
 
 export async function liveM169Checks({ openPage, viewports, outDir, prefix, problems }) {
@@ -97,11 +98,12 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
     const free = await clear(page);
     check('watching leaves a third of the screen free', free >= 33, `${free} %`);
     await shot(page, 'm169-phone-watch-berth');
-    await tid(page, 'exercise-bar-stopdemo').click();
+    // (What an own run met on the phone looks like, without unfolding and folding.)
+    await act(page, { type: 'exercise', command: { demo: null } });
     await page.waitForTimeout(300);
     const stopped = { paused: (await read(page)).paused, rows: await rowsShown(page) };
     check(
-      'Stop watching pauses and offers to watch the rest',
+      'a run of the learner pauses and offers to watch the rest',
       stopped.paused &&
         stopped.rows === 0 &&
         (await tid(page, 'pause-button').isDisabled()) &&

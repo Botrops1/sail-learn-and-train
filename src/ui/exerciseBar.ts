@@ -9,7 +9,6 @@ import {
   barStationsFor,
   needsMoreRoom,
   parseRealisticRow,
-  rowMatches,
   type BarRowId,
 } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
@@ -35,7 +34,6 @@ import type { Sheet } from './sheet';
 import { walkText } from './realisticPanel';
 import { noticeText } from './stationDrawing';
 import { setText, stepButton } from './stepper';
-import type { ExerciseDemo } from './exerciseDemo';
 import { createThrusterPair, hasAnyThruster, thrusterStatusText } from './thrusterPanel';
 
 /**
@@ -74,7 +72,6 @@ export function createExerciseBar(
   sheet: Sheet,
   panel: { showSection(id: SectionId): void },
   onStackResize: () => void,
-  demo: ExerciseDemo,
 ): void {
   const bar = el('section', {
     class: 'exercise-bar',
@@ -99,17 +96,7 @@ export function createExerciseBar(
     },
     [t('exercise.bar.showMe')],
   );
-  const stopDemo = el(
-    'button',
-    {
-      type: 'button',
-      class: 'exercise-bar-stopdemo',
-      'data-testid': 'exercise-bar-stopdemo',
-      hidden: '',
-    },
-    [t('exercise.bar.stopDemo')],
-  );
-  const head = el('div', { class: 'exercise-bar-head' }, [showMe, stopDemo, all]);
+  const head = el('div', { class: 'exercise-bar-head' }, [showMe, all]);
   /** M169: the step's controls by name; one is chosen. */
   const tabsBox = el('div', {
     class: 'bar-tabs',
@@ -968,85 +955,12 @@ export function createExerciseBar(
   // The step bar is the phone's: the console shows the step's controls in its blocks and outlines
   // them (PHASE_CONSOLE_SPEC 11.5), so there the stack stays hidden.
   const atPeek = () => kind() === 'stacked' && sheet.height() === 'peek';
-  const visible = (state: AppState) => barShown(state) && atPeek();
-
-  // ---- Watch and Show me (M81) ------------------------------------------------------------
-
-  /** The row the app just worked lights up for 600 ms; a rebuild drops it. */
-  const FLASH_MS = 600;
-  const flashes = new Map<string, { timer: number; element: HTMLElement }>();
-  const clearFlashes = () => {
-    for (const { timer, element } of flashes.values()) {
-      window.clearTimeout(timer);
-      element.classList.remove('bar-row-flash');
-    }
-    flashes.clear();
-  };
-  demo.onActions((rows) => {
-    // M169: the control the app works comes to the front.
-    const front = groups.find((group) =>
-      group.some((id) => rows.some((worked) => rowMatches(id, worked))),
-    );
-    if (front && !chosenGroup()?.some((id) => rows.includes(id))) {
-      chosen = front[0] ?? '';
-      showChosen();
-    }
-    for (const worked of rows) {
-      // M82: a winch gesture names the winch (`:*`), the station switch flashes for a walk.
-      const targets: Array<[string, HTMLElement]> =
-        worked === 'stations'
-          ? stationsBox.hidden
-            ? []
-            : [['stations', stationsBox]]
-          : shown.filter((r) => rowMatches(r.id, worked)).map((r) => [r.id, r.element]);
-      for (const [id, element] of targets) {
-        window.clearTimeout(flashes.get(id)?.timer);
-        element.classList.add('bar-row-flash');
-        flashes.set(id, {
-          element,
-          timer: window.setTimeout(() => {
-            element.classList.remove('bar-row-flash');
-            flashes.delete(id);
-          }, FLASH_MS),
-        });
-      }
-    }
-  });
-
-  /**
-   * While the app plays, the row buttons are disabled. `releaseRows` gives back what this switched
-   * off (before the rows refresh, so a button a row switches off itself stays off); `lockRows`
-   * then switches off every button that is still on (after the rows refreshed).
-   */
-  const releaseRows = () => {
-    for (const box of [rowsBox, stationsBox]) {
-      for (const button of box.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-        '[data-demo-off]',
-      )) {
-        button.disabled = false;
-        delete button.dataset.demoOff;
-      }
-    }
-  };
-  const lockRows = () => {
-    for (const box of [rowsBox, stationsBox]) {
-      for (const button of box.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
-        'button, input',
-      )) {
-        if (button.disabled) continue;
-        button.disabled = true;
-        button.dataset.demoOff = '1';
-      }
-    }
-  };
+  // While the app plays, the watching card stands there (M173).
+  const visible = (state: AppState) => barShown(state) && state.exercise?.demo == null && atPeek();
 
   showMe.addEventListener('click', () =>
     store.dispatch({ type: 'exercise', command: { demo: 'showMe' } }),
   );
-  stopDemo.addEventListener('click', () =>
-    store.dispatch({ type: 'exercise', command: { demo: null } }),
-  );
-
   /** The station switch (pressed = where the learner stands; a dot = a row waits at the other one) and the notice. */
   const refreshStations = (state: AppState) => {
     const at = state.realistic.station;
@@ -1107,7 +1021,6 @@ export function createExerciseBar(
       : '';
     if (key !== renderKey) {
       renderKey = key;
-      clearFlashes();
       rebuild(state);
     }
     const onPhone = kind() === 'stacked';
@@ -1116,25 +1029,20 @@ export function createExerciseBar(
     const show = visible(state);
     if (bar.hidden === show) bar.hidden = !show;
     if (!show) return;
-    const playing = run?.demo != null;
     const wantsRoom = needsMoreRoom(state, onPhone);
     if (room.hidden === wantsRoom) room.hidden = !wantsRoom;
     if (rowsBox.hidden !== wantsRoom) rowsBox.hidden = wantsRoom;
-    all.hidden = wantsRoom || playing;
+    all.hidden = wantsRoom;
     head.hidden = wantsRoom;
-    const tabs = groups.length > 1 && !playing && !wantsRoom;
+    const tabs = groups.length > 1 && !wantsRoom;
     if (tabsBox.hidden === tabs) tabsBox.hidden = !tabs;
     bar.toggleAttribute('data-tabs', tabs);
     showMe.hidden =
-      playing ||
       run?.status !== 'running' ||
       recipeHidden(state) ||
       pilotFor(run.id, run.options.level, state.settings.ropesMode) === null;
-    stopDemo.hidden = !playing;
-    releaseRows();
     for (const row of shown) row.refresh(state);
     refreshStations(state);
-    if (playing) lockRows();
   };
 
   store.subscribe(refresh);

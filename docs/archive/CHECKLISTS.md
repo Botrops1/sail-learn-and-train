@@ -1660,3 +1660,16 @@ On a phone held upright:
 On a computer, or the unfolded phone:
 
 - [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port&sel=rope_mainsheet — the part's small card at the right and the *Learn* list are as they were.
+
+### M172: Practise
+
+On a phone held upright:
+
+- [ ] The list: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise — at the top stands the exercise to do next (*First sail* at the start). Tap *Do it*: it starts at once.
+- [ ] The groups: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise — tap *Wind*, *Sails*, *Harbour*. Each row says *Do it* or *Watch*; the harbour rows say that doing them needs a larger screen.
+- [ ] The dinghy: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise — tap *Dinghy*, then *Go and stop*: the app changes to the small boat.
+- [ ] An exercise's card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=tacking — what to do, and the buttons. *More about this exercise* shows the rest.
+
+On a computer, or the unfolded phone:
+
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise — the list and the exercises' cards are as they were.

@@ -2050,5 +2050,13 @@
   "course.repeat": "Verdt å gjenta",
   "course.repeat.none": "Ingenting ennå. Det som går galt mer enn én gang i en øvelse, huskes her.",
   "course.repeat.line": "{title}: {mistake}, {n} ganger.",
-  "course.repeat.go": "Prøv igjen"
+  "course.repeat.go": "Prøv igjen",
+  "watch.head": "Ser på · steg {n} av {total}",
+  "watch.headShow": "Viser · steg {n} av {total}",
+  "watch.close": "Lukk",
+  "watch.again": "Igjen",
+  "watch.pause": "Pause",
+  "watch.resume": "Fortsett",
+  "watch.next": "Neste",
+  "watch.fast": "Dobbelt så fort"
 }

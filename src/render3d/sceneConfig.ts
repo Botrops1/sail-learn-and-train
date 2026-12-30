@@ -1274,6 +1274,10 @@ export const SCENE = {
     /** Share of the free view the part's box takes: "Where is it?" (closer) and "Show it working". */
     whereFill: 0.8,
     showFill: 0.25,
+    /** M173, watching: the lines and the chain count this near to the boat's middle, above the water, metres. */
+    gearReachM: 11,
+    /** M173: room round what works, metres, so that its place on the boat is seen. */
+    watchRoomM: 1.5,
     /** Never closer than this, metres (the orbit's own limit is SCENE.camera.minDistance, 3 m). */
     minDistanceM: 1.2,
     /** A part drawn several times in one mesh (cleats, fenders): the box around the nearest one, half-size in metres. */

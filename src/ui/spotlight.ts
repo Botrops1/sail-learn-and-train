@@ -12,6 +12,8 @@ export interface Spotlight {
   stays?: boolean;
   /** The part was tapped where it is: the camera does not go there. */
   still?: boolean;
+  /** M173, watching: these parts are lit too. */
+  also?: readonly string[];
 }
 
 let current: Spotlight | null = null;
@@ -26,7 +28,7 @@ function set(next: Spotlight | null): void {
 export function requestSpotlight(
   partId: string,
   kind: SpotlightKind,
-  how: Pick<Spotlight, 'stays' | 'still'> = {},
+  how: Pick<Spotlight, 'stays' | 'still' | 'also'> = {},
 ): void {
   set({ partId, kind, ...how });
 }

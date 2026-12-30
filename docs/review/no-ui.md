@@ -2058,3 +2058,11 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Ingenting ennå. Det som går galt mer enn én gang i en øvelse, huskes her. |
 | course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, {n} ganger. |
 | course.repeat.go | Try it again | Prøv igjen |
+| watch.head | Watching · step {n} of {total} | Ser på · steg {n} av {total} |
+| watch.headShow | Showing · step {n} of {total} | Viser · steg {n} av {total} |
+| watch.close | Close | Lukk |
+| watch.again | Again | Igjen |
+| watch.pause | Pause | Pause |
+| watch.resume | Resume | Fortsett |
+| watch.next | Next | Neste |
+| watch.fast | Twice as fast | Dobbelt så fort |

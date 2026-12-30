@@ -1,4 +1,3 @@
-import { barRowOf, type BarRowId } from '../app/exerciseBar';
 import { pilotActions, pilotFor, type Pilot } from '../app/exercisePilots';
 import type { Action, AppState, Store } from '../app/store';
 
@@ -10,8 +9,6 @@ import type { Action, AppState, Store } from '../app/store';
 export interface ExerciseDemo {
   /** Called by app.ts before each 0.05 s part of a frame while run.demo !== null. */
   frame(): void;
-  /** The rows each dispatched demo batch worked (barRowOf of its actions), for the bar's flash. */
-  onActions(cb: (rows: BarRowId[]) => void): void;
 }
 
 /** One `demo` batch that lets go of every hold the pilot may have left (thrusters, windlass, winch button). */
@@ -32,7 +29,6 @@ function releases(state: AppState): Action[] {
 
 export function createExerciseDemo(store: Store): ExerciseDemo {
   let pilot: Pilot | null = null;
-  const listeners: Array<(rows: BarRowId[]) => void> = [];
 
   store.subscribe((state) => {
     const run = state.exercise;
@@ -59,11 +55,6 @@ export function createExerciseDemo(store: Store): ExerciseDemo {
       const actions = pilotActions(pilot, state);
       if (actions.length === 0) return;
       store.dispatch({ type: 'demo', actions });
-      const rows = [...new Set(actions.flatMap((a) => barRowOf(a)))];
-      for (const cb of listeners) cb(rows);
-    },
-    onActions(cb) {
-      listeners.push(cb);
     },
   };
 }

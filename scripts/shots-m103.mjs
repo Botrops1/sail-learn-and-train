@@ -1,7 +1,7 @@
 // M103 (Word tours, PHASE_FEEDBACK_SPEC 10.7): live checks for scripts/shots.mjs, on the test clock.
 // No scenes. A Learn entry's "Feel it" plays an exercise in Watch mode; only a browser shows the
 // button, the tap and the step card that follows.
-import { waitForLink } from './ui.mjs';
+import { demoStepCard, waitForLink } from './ui.mjs';
 
 export const M103_SCENES = [];
 
@@ -18,7 +18,13 @@ export async function liveM103Checks({ openPage, problems }) {
     await opened.page.waitForTimeout(500);
     return opened;
   };
-  const cardText = async (page) =>
+  const cardText = async (page) => {
+    // M173: a phone watches with its own card.
+    const watched = page.getByTestId('watch-title');
+    if (await watched.isVisible()) return watched.innerText();
+    return stepText(page);
+  };
+  const stepText = async (page) =>
     (await page.getByTestId('step-card-text').count()) > 0
       ? ((await page.getByTestId('step-card-text').first().textContent()) ?? '')
       : '';
@@ -50,31 +56,31 @@ export async function liveM103Checks({ openPage, problems }) {
       now,
     );
     let first = '';
-    for (let i = 0; i < 10 && !first.includes('Wait for the wind to shift'); i += 1) {
+    for (let i = 0; i < 10 && !first.includes('The wind turns towards her bow'); i += 1) {
       await page.waitForTimeout(300);
       first = await cardText(page);
     }
     check(
       'phone: the step card shows the first goal',
-      first.includes('Wait for the wind to shift'),
+      first.includes('The wind turns towards her bow'),
       first.slice(0, 80),
     );
     let stopped = false;
     for (let i = 0; i < 40 && !stopped; i += 1) {
       await page.waitForTimeout(1000);
-      stopped = await page.getByTestId('exercise-demo-next').isVisible();
+      stopped = await demoStepCard(page).isVisible();
     }
     check('phone: Watch mode stops after the first step', stopped, `stopped ${stopped}`);
     if (stopped) {
       await page.getByTestId('exercise-demo-next').tap();
       let second = '';
-      for (let i = 0; i < 5 && !second.includes('Bear away 20°'); i += 1) {
+      for (let i = 0; i < 5 && !second.includes('She turns 20°'); i += 1) {
         await page.waitForTimeout(1000);
         second = await cardText(page);
       }
       check(
-        'phone: Next step goes on to "Bear away 20°"',
-        second.includes('Bear away 20°'),
+        'phone: Next step goes on to "She turns 20°"',
+        second.includes('She turns 20°'),
         second.slice(0, 80),
       );
     }

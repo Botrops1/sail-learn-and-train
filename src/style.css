@@ -7080,15 +7080,7 @@ html[data-layout='console'] .exercise-stack {
   background: var(--accent-soft);
 }
 
-/* M81: the row the app just worked (Watch, Show me) lights up for a moment. */
-.bar-row-flash {
-  outline: 3px solid var(--exercise-warning);
-  outline-offset: -3px;
-  background: color-mix(in srgb, var(--exercise-warning) 14%, transparent);
-}
-
-.exercise-bar-showme,
-.exercise-bar-stopdemo {
+.exercise-bar-showme {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--accent);
@@ -7101,14 +7093,8 @@ html[data-layout='console'] .exercise-stack {
   cursor: pointer;
 }
 
-.exercise-bar-showme[hidden],
-.exercise-bar-stopdemo[hidden] {
+.exercise-bar-showme[hidden] {
   display: none;
-}
-
-.exercise-bar-stopdemo {
-  background: var(--surface);
-  color: var(--accent);
 }
 
 /* Watch it comes first on a phone; on a computer: Do it myself, Watch it, then the list. */
@@ -13534,3 +13520,87 @@ html[data-layout='stacked'] .panel-body[data-setup] > [data-section='exercises']
   background: var(--accent);
   color: var(--on-accent);
 }
+
+/* M173: watching an exercise on a phone. Its card stands in the place of the sheet, its head in the place of the top line. */
+.watch-head {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+
+.watch-head[hidden] {
+  display: none;
+}
+
+.watch-where {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: var(--touch);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.watch-close {
+  width: var(--touch);
+  height: var(--touch);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.watch-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.watch-buttons .part-button {
+  padding: 4px 6px;
+}
+
+.watch-buttons [data-main] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.watch-buttons .watch-fast {
+  flex: 0 0 56px;
+}
+
+.watch-buttons .watch-fast[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.watch-buttons .part-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.watch-buttons .part-button[hidden] {
+  display: none;
+}
+
+.watch-close:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+html[data-layout='stacked'] .view[data-watch] .view-top {
+  visibility: hidden;
+}
+

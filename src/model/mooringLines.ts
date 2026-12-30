@@ -29,6 +29,15 @@ export type LineCode = 'sp' | 'ss' | 'll' | 'bl' | 'sl';
 /** The codes in the order the link and the Harbour gear section list them. */
 export const LINE_CODES: readonly LineCode[] = ['sp', 'ss', 'll', 'bl', 'sl'];
 
+/** The registry id of each line's rope. */
+export const LINE_ROPE_IDS: Record<LineCode, string> = {
+  sp: 'rope_stern_line_port',
+  ss: 'rope_stern_line_starboard',
+  ll: 'rope_lazy_line',
+  bl: 'rope_bow_line',
+  sl: 'rope_shore_line',
+};
+
 /** The lines of each place, in the order the Harbour gear section lists them. */
 export const MARINA_LINE_CODES: readonly LineCode[] = ['sp', 'ss', 'll'];
 export const BAY_LINE_CODES: readonly LineCode[] = ['bl', 'sl'];

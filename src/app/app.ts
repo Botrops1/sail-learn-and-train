@@ -16,6 +16,7 @@ import { drawerSections, sectionAvailable, type DrawerId } from '../ui/modes';
 import { createInfoCard } from '../ui/infoCard';
 import { highlightIds } from '../model/panelEntries';
 import { createPartCard } from '../ui/partCard';
+import { createWatchCard } from '../ui/watchCard';
 import { createPictureBanner } from '../ui/pictureBanner';
 import { createLabels3d, type Labels3d } from '../ui/labels3d';
 import { createConsole } from '../ui/console';
@@ -408,7 +409,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The step bar over the bottom of the view; `reframe` is assigned further down (a no-op without 3D).
   let reframe = () => {};
   const demo = createExerciseDemo(store);
-  createExerciseBar(layout.view, store, layout, sheet, panel, () => reframe(), demo);
+  createExerciseBar(layout.view, store, layout, sheet, panel, () => reframe());
+  const watching = createWatchCard(layout, store, sheet, (id) => scene?.isDrawn(id) ?? false);
   // After the step bar, so its key listener runs first and keeps ← → and the number keys in a run.
   createKeyboard(store, keyHelp, {
     toggleConsole: () => consoleView.setShown(!consoleView.shown()),
@@ -641,10 +643,13 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
         const appDt = Math.min(raw, MAX_STEP_S) * scale;
         const partS = isTimeLapseScale(scale) ? boat.windModes.timeLapseSliceS : DEMO_PART_S;
         const parts = Math.max(1, Math.ceil(appDt / partS));
-        for (let i = 0; i < parts; i += 1) {
+        const play = (dt: number) => {
           demo.frame();
-          store.dispatch({ type: 'step', dt: appDt / parts / settings.timeScale });
-        }
+          store.dispatch({ type: 'step', dt });
+        };
+        for (let i = 0; i < parts && !watching.reading(); i += 1)
+          play(appDt / parts / settings.timeScale);
+        watching.hurry(() => play(partS / store.getState().settings.timeScale));
       } else {
         store.dispatch({ type: 'step', dt: raw });
       }

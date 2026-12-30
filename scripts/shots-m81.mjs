@@ -24,14 +24,6 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
   // M93: the demo card is rows 1 and 2 of the step card.
   const cardShown = (page) => demoStepCard(page).isVisible();
   const cardTitle = (page) => demoStepTitle(page);
-  const flashing = (page, row) =>
-    page.evaluate(
-      (id) =>
-        document.querySelector(`[data-testid="${id}"]`)?.classList.contains('bar-row-flash') ??
-        false,
-      row,
-    );
-
   /** Polls (app time) until the demo card shows or the run is over; returns false on a timeout. */
   const untilCard = async (page, limitPolls, onTick = async () => {}) => {
     for (let i = 0; i < limitPolls; i += 1) {
@@ -101,22 +93,7 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     );
     await tid(page, 'exercise-watch').click();
     await page.waitForTimeout(500);
-    const line = (await exerciseLine(page)) ?? '';
-    check('the step line starts "Watching ·"', line.startsWith('Watching ·'), `"${line}"`);
-    // M92: the note shows under the compact time widget (it has no fold any more).
     await act(page, { type: 'setTimeScale', scale: 16 });
-    await page.waitForTimeout(300);
-    check(
-      'the ×4 cap is said under the time bar',
-      await tid(page, 'time-demo-capped').isVisible(),
-      'time-demo-capped visible at ×16',
-    );
-    await page.waitForTimeout(6500);
-    check(
-      'the ×4 note goes away after a few seconds',
-      !(await tid(page, 'time-demo-capped').isVisible()),
-      'time-demo-capped hidden after 6.5 s',
-    );
     let ok = true;
     const titles = [];
     for (let step = 1; step <= 2; step += 1) {
@@ -125,12 +102,9 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
         ok = false;
         break;
       }
-      const title = await cardTitle(page);
-      const how = (
-        (await tid(page, 'step-card-body').locator('p').first().textContent()) ?? ''
-      ).trim();
-      titles.push(`${title} / ${how.slice(0, 24)}…`);
-      if (title !== `✓ Step ${step} done` || how.length < 10) ok = false;
+      const title = await tid(page, 'watch-where').innerText();
+      titles.push(title);
+      if (title !== `✓ Watching · step ${step} of 3`) ok = false;
       if (step === 1) await shot(page, 'm81-phone-watch-step-done');
       await tid(page, 'exercise-demo-next').click();
       await page.waitForTimeout(300);
@@ -167,12 +141,9 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     );
     await watch(page);
     await act(page, { type: 'setTimeScale', scale: 4 });
-    let sawFlash = false;
     let cards = 0;
     for (let guard = 0; guard < 60; guard += 1) {
-      const shown = await untilCard(page, 600, async () => {
-        if (await flashing(page, 'bar-row-control-ctl_mainsheet')) sawFlash = true;
-      });
+      const shown = await untilCard(page, 600);
       if (!shown) break;
       cards += 1;
       await tid(page, 'exercise-demo-next').click();
@@ -184,7 +155,6 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
       r.status === 'done' && r.elapsedS <= 70 && cards === 3,
       `status ${r.status}, ${r.elapsedS.toFixed(1)} s, ${cards} cards`,
     );
-    check('the main sheet row flashed', sawFlash, `seen with bar-row-flash: ${sawFlash}`);
     await context.close();
   }
 
@@ -209,24 +179,18 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     );
     await tid(page, 'exercise-bar-showme').click();
     await page.waitForTimeout(300);
-    const line = (await exerciseLine(page)) ?? '';
-    check('the step line starts "Showing ·"', line.startsWith('Showing ·'), `"${line}"`);
     await act(page, { type: 'setTimeScale', scale: 4 });
     const shown = await untilCard(page, 400);
     const title = shown ? await cardTitle(page) : '';
     check('the Now you card appears', shown && title === 'Now you', `"${title}"`);
-    check(
-      'the bar buttons are disabled while the app plays',
-      await tid(page, 'bar-ctl_mainsheet-less').isDisabled(),
-      'bar-ctl_mainsheet-less disabled',
-    );
     const nowLine = (await exerciseLine(page)) ?? '';
     // M93: the step card is the way on (rows 1–2); the time widget's Resume is off.
     check(
-      'the card points the way and Resume is off',
+      'the card points the way, Resume is off and no control shows',
       (await tid(page, 'step-card').getAttribute('data-row')) === '1' &&
         /Now you$/.test(nowLine) &&
-        (await tid(page, 'pause-button').isDisabled()),
+        (await tid(page, 'pause-button').isDisabled()) &&
+        !(await tid(page, 'exercise-bar').isVisible()),
       `"${nowLine}"`,
     );
     await shot(page, 'm81-phone-now-you');
@@ -301,61 +265,6 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 4. Let me try it, Watch Points of sail.
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm81 let me try it',
-      '?m=exercise&ex=points-of-sail&step=1&debug=1',
-      { testClock: true },
-    );
-    await watch(page);
-    const shown = await untilCard(page, 200);
-    check('the card after step 1 shows', shown, `shown ${shown}`);
-    await tid(page, 'exercise-demo-try').click();
-    await page.waitForTimeout(400);
-    const r = await run(page);
-    check(
-      'Let me try it goes back to step 1 with no demo',
-      r.step === 0 && r.demo === null && r.status === 'running',
-      `step ${r.step}, demo ${r.demo}`,
-    );
-    await context.close();
-  }
-
-  // 7. Stop watching on a paused card keeps a row's own disabled buttons off (Tacking step 4: the
-  // autopilot is off, so its ±10° buttons stay disabled).
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm81 stop watching keeps disabled buttons',
-      '?m=exercise&ex=tacking&step=1&debug=1',
-      { testClock: true },
-    );
-    await watch(page);
-    await act(page, { type: 'setTimeScale', scale: 4 });
-    let reached = false;
-    for (let guard = 0; guard < 6; guard += 1) {
-      if (!(await untilCard(page, 700))) break;
-      if ((await run(page)).step === 3) {
-        reached = true;
-        break;
-      }
-      await tid(page, 'exercise-demo-next').click();
-      await page.waitForTimeout(300);
-    }
-    const lockedWhile = reached && (await tid(page, 'bar-ap-port').isDisabled());
-    if (reached) await tid(page, 'exercise-bar-stopdemo').click();
-    await page.waitForTimeout(300);
-    const r = await run(page);
-    check(
-      'Stop watching keeps the autopilot buttons off while the autopilot is off',
-      reached && lockedWhile && r.demo === null && (await tid(page, 'bar-ap-port').isDisabled()),
-      `reached step 4: ${reached}, demo ${r.demo}`,
-    );
-    await context.close();
-  }
-
   // 6. Accessibility with the demo card shown, and the Russian card.
   {
     const { context, page } = await openPage(
@@ -382,7 +291,7 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     await act(page, { type: 'setTimeScale', scale: 16 });
     const shown = await untilCard(page, 400);
     const fit = await page.evaluate(() => {
-      const card = document.querySelector('[data-testid="step-card"]');
+      const card = document.querySelector('.watch-card');
       const box = card.getBoundingClientRect();
       return {
         right: Math.round(box.right),
