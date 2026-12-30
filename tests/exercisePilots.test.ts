@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { barRowOf, barRowStation, barRowsFor, rowMatches } from '../src/app/exerciseBar';
+import { barRowOf, barRowsFor, rowMatches } from '../src/app/exerciseBar';
 import {
   parseProgress,
   PROGRESS_KEY,
@@ -447,7 +447,9 @@ describe('M82 Realistic pilots (Setting and Furling the sails, Alone)', () => {
             const station =
               row.startsWith('clutch:') || row.startsWith('winch:')
                 ? row.split(':')[1]
-                : barRowStation(row);
+                : /^(autopilot:|engine$)/.test(row)
+                  ? 'helm'
+                  : null;
             if (station)
               expect(stands, `${id} step ${step + 1}: ${row} at ${stands}`).toBe(station);
           }

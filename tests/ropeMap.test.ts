@@ -6,6 +6,7 @@ import { defaultControls } from '../src/model/controls';
 import { ropeDrawings, type RopeStrand } from '../src/model/ropePaths';
 import {
   hasRopeMap,
+  isParked,
   quizDeeds,
   ROPE_PLACES,
   ropeMapRopes,
@@ -21,6 +22,14 @@ const strandsOf = (rope: MapRope): RopeStrand[] =>
   drawings.find((drawing) => drawing.id === rope.ropeId)?.strands ?? [];
 
 describe('M158 the rope map says what the boat file says', () => {
+  it('the gennaker halyard is in use while that sail is up, the main halyard never', () => {
+    const rope = (deed: string) => ropes.find((r) => r.deed === deed) as MapRope;
+    for (const stage of [0, 3]) expect(isParked(rope('gennakerUp'), stage)).toBe(true);
+    for (const stage of [4, 5]) expect(isParked(rope('gennakerUp'), stage)).toBe(false);
+    expect(isParked(rope('mainUp'), 5)).toBe(true);
+    expect(ropes.filter((r) => r.deed !== 'mainUp' && isParked(r, 5))).toEqual([]);
+  });
+
   it('has every clutch once, from left to right as they lie on the boat', () => {
     const { clutchBanks, jibRollClutch } = boat.cockpitHardware;
     const count = clutchBanks.reduce((sum, bank) => sum + bank.clutches.length, 1);

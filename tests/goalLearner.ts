@@ -61,12 +61,15 @@ export function sailToGoal(
     slow = false,
     pilot = false,
     trace,
+    stop,
   }: {
     maxS: number;
     readS?: number;
     slow?: boolean;
     pilot?: boolean;
     trace?: (t: number, s: AppState) => void;
+    /** Ends the run early. */
+    stop?: (s: AppState) => boolean;
   },
 ): SailResult {
   let s = typeof link === 'string' ? parseUrlState(link) : link;
@@ -95,7 +98,7 @@ export function sailToGoal(
   let steer: number | undefined;
   let rudder: number | undefined;
   let doing: AdviceAct = {};
-  while (s.goal && !s.goal.done && seconds < maxS) {
+  while (s.goal && !s.goal.done && seconds < maxS && !stop?.(s)) {
     const { advice } = s.goal;
     if (advice && advice.id !== id) {
       id = advice.id;

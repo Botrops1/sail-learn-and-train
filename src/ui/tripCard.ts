@@ -7,6 +7,7 @@ import { area } from '../model/area';
 import { boat } from '../model/boat';
 import { exerciseDef } from '../model/exercises';
 import { TRIPS, type TripDef } from '../model/trips';
+import { captainSpeaks } from './captainBubble';
 import { clockTime } from './clockPanel';
 import { el } from './dom';
 import { exerciseTextHere } from './exercisePlaces';
@@ -24,6 +25,10 @@ const button = (testId: string, className = '') =>
 
 const partText = (trip: TripDef, id: string, what: 'title' | 'plan' | 'go', values = {}): string =>
   t(`trip.${trip.id}.${id}.${what}` as StringKey, values);
+
+/** What the card says while the anchor does not hold: more where the captain does not speak. */
+export const notHeldKey = (state: AppState): StringKey =>
+  captainSpeaks(state) ? 'trip.notHeld' : 'trip.notHeld.alone';
 
 /**
  * The day out's card (PHASE_DAYOUT_SPEC 4.1), at the right of the view above the console: before
@@ -100,7 +105,7 @@ export function createTripCard(view: HTMLElement, store: Store): void {
         ? t('trip.waiting', { until })
         : held
           ? partText(def, id, 'plan')
-          : t('trip.notHeld'),
+          : t(notHeldKey(state)),
     );
     const known = open ? (trip.log ?? keptLog(state, trip)) : null;
     const log = known && known.moments.length > 0 ? known : null;

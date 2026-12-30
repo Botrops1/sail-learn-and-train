@@ -3,9 +3,11 @@
 // and shows the next one to read. The steps' sailing is in tests/firstSail.test.ts, the welcome
 // card's button in the M85 check.
 import { exerciseLine } from './ui.mjs';
-import { run, setSpeed, waitForStep } from './exercise-drive.mjs';
+import { act, controls, read, run, setSpeed, waitForStep } from './exercise-drive.mjs';
 
 const SIZE = { name: 'desktop-1440x900', width: 1440, height: 900 };
+/** Where the buoy lies (content/exercises/exercises.json), metres east and north. */
+const BUOY = [-200, 0];
 const START = '?m=exercise&ex=first-sail&cam=side-port&debug=1';
 
 export const M161_SCENES = [
@@ -107,5 +109,27 @@ export async function liveM161Checks({ openPage, problems }) {
     line.startsWith('2/5') && /now \d+° off/.test(await row()),
     `${line} | ${await row()}`,
   );
+
+  // 4. Sailed to the buoy and stopped there: the summary leads on to the next exercise.
+  // On the map, which draws fast, and in quick time.
+  await act(page, { type: 'setCameraPreset', preset: 'map' });
+  await setSpeed(page, 4);
+  for (let i = 0; i < 200; i += 1) {
+    const now = await run(page);
+    if (now.status !== 'running') break;
+    if (now.stepPause) await act(page, { type: 'setPaused', paused: false });
+    const her = await read(page);
+    const [toE, toN] = [BUOY[0] - her.eastM, BUOY[1] - her.northM];
+    const off = (Math.atan2(toE, toN) * 180) / Math.PI - her.headingDeg;
+    const letGo = now.step === 2 || (now.step > 2 && Math.hypot(toE, toN) < 95);
+    await controls(page, {
+      ctl_mainsheet: letGo ? 100 : 25,
+      ctl_rudder: Math.max(-20, Math.min(20, ((off + 540) % 360) - 180)),
+    });
+    await page.waitForTimeout(500);
+  }
+  const ended = await run(page);
+  const leads = await tid('exercise-next').isVisible();
+  check('sailed by hand to the end, its summary has Next', leads, `${ended.status} ${ended.step}`);
   await context.close();
 }

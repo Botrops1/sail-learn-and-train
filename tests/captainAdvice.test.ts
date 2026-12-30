@@ -516,7 +516,8 @@ describe('the texts, the switch and the link', () => {
         urgent: false,
       });
     for (const id of ['motorOut', 'motorOn', 'headUp', 'toGate'] as const) {
-      expect(under(id, id === 'headUp' ? { why: 'set' } : {}), id).toMatch(
+      const more = { headUp: { why: 'set' }, motorOut: { how: 'ahead' } };
+      expect(under(id, id in more ? more[id as keyof typeof more] : {}), id).toMatch(
         /090°.*\. Use the autopilot's buttons\.$/,
       );
     }
@@ -528,6 +529,9 @@ describe('the texts, the switch and the link', () => {
     const en = UI_STRINGS.en as Readonly<Record<string, string>>;
     const variants: Partial<Record<AdviceId, string[]>> = {
       toGate: ['', '.coast'],
+      motorOut: ['.ahead', '.coast', '.help'],
+      turnRound: ['.both', '.bow', '.stern', '.lever.ahead', '.lever.astern'],
+      berthWind: ['', '.side', '.ahead', '.astern', '.also.side', '.also.ahead', '.also.astern'],
       approach: ['.ahead', '.coast', '.astern'],
       stop: ['.astern', '.ahead', '.wait', '.bow'],
       parked: ['.anchor', '.buoy', '.berth'],

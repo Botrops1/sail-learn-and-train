@@ -124,6 +124,17 @@ const EXIT_PASSED_M = 14;
 /** Further than this from the way out she is no longer in the marina, metres. */
 const EXIT_LEFT_M = 60;
 
+/**
+ * How near a point of the way out counts as passed, metres. In the made-up marina she turns on the first
+ * one: it is passed only where she comes to rest near it, clear of the yachts beside the berth.
+ */
+function passedM(s: AppState, g: GoalState): number {
+  if (g.memo.exit > 0 || areaExits()[s.harbour.place]?.length !== 0) return EXIT_PASSED_M;
+  const C = boat.captain.berth;
+  const v = Math.max(0, s.boat.speedMps);
+  return Math.min(EXIT_PASSED_M, C.laneTurnM + v * C.stopReactS + (v * v) / (2 * C.stopMps2));
+}
+
 const at = (s: AppState): Point => [s.boat.eastM, s.boat.northM];
 const targetPoint = (g: GoalState): Point => [g.target.eastM, g.target.northM];
 /** Where the way over open water ends: the goal, or for a berth the way into its marina. */
@@ -353,7 +364,7 @@ function stepExit(s: AppState, g: GoalState): GoalState {
     g.memo.exit === exit.length - 1 &&
     waterOk(here[0], here[1], boat.captain.tightClearM) &&
     Math.abs(wrap180(bearing(next, here) - bearing(before, next))) < 90;
-  const passed = beyond || (next !== undefined && distance(here, next) < EXIT_PASSED_M);
+  const passed = beyond || (next !== undefined && distance(here, next) < passedM(s, g));
   const index = g.memo.exit + (passed ? 1 : 0);
   const out = index >= exit.length;
   if (out) return replan(s, { ...g, memo: { ...g.memo, exit: index, out } });

@@ -1,3 +1,4 @@
+import { notHeldKey } from '../src/ui/tripCard';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import harbourFile from '../content/areas/trogir-harbour.json';
 import trogirFile from '../content/areas/trogir.json';
@@ -116,6 +117,12 @@ describe('time on the day out', () => {
     const loose = day('night');
     const slipping = { ...loose, anchor: { ...loose.anchor, phase: 'bottom' as const } };
     expect(go(slipping).trip?.phase).toBe('plan');
+    // Nobody but the card says what to do: no goal, or the captain is switched off.
+    expect(notHeldKey({ ...slipping, goal: null })).toBe('trip.notHeld.alone');
+    const { goal } = go(day('sail'));
+    expect(notHeldKey({ ...slipping, goal })).toBe('trip.notHeld');
+    const alone = reduce({ ...slipping, goal }, { type: 'setCaptain', on: false });
+    expect(notHeldKey(alone)).toBe('trip.notHeld.alone');
   });
 
   it('time runs fast after some quiet seconds, and slowly again when he speaks', () => {

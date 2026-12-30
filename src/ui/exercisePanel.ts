@@ -1049,7 +1049,8 @@ export function createExercisePanel(
         el('div', { class: 'exercise-buttons' }, [
           ...(learner || watchOnly ? [] : [doIt]),
           ...own,
-          ...(picture ? nextButton(def) : []),
+          // First sail has no picture, but it leads on too.
+          ...(onConsole && isRecorded(run) ? nextButton(def) : []),
           again,
           listButton(),
           ...(onConsole && isRecorded(run) ? [speedsButton()] : []),

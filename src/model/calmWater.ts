@@ -2,6 +2,7 @@ import { DEG } from './angles';
 import { area, type AreaData } from './area';
 import bays from '../../content/areas/bays.json';
 import { FETCH, fanWeights, fetchDirDeg, mapFetchKm, raySteps } from './fetch';
+import { localWindMean } from './localWinds';
 import { coastIndex, gridAt, gridBox } from './realArea';
 import { seaSize } from './waves';
 
@@ -21,6 +22,9 @@ export const CALM = {
   /** Less open water than this (km) counts as land close by (assumption). */
   landKm: 1,
 } as const;
+
+/** Long enough after a wind was chosen that it blows at full strength, seconds. */
+const RISEN_S = 3600;
 
 export const CALM_BANDS = ['calm', 'some', 'rolling', 'rough'] as const;
 export type CalmBand = (typeof CALM_BANDS)[number];
@@ -64,6 +68,21 @@ export function calmWinds(areaData: AreaData = area): CalmWind[] {
     { id: 'jugo', fromDeg: jugo.fromDeg, kn: jugo.sizeKn.max },
     { id: 'summer', fromDeg: summer.seaBreeze.fromDeg, kn: summer.sizeKn.max },
   ];
+}
+
+/**
+ * The strength to start a wind of the card with, so that it blows as hard as the card says at this
+ * hour: the bura is stronger after dark.
+ */
+export function startSizeKn(
+  wind: { id: CalmWindId; kn: number },
+  utcMs: number,
+  areaData: AreaData = area,
+): number {
+  const { twsKn } = localWindMean(wind.id, wind.kn, utcMs, RISEN_S, areaData);
+  if (twsKn <= wind.kn) return wind.kn;
+  const size = Math.round((wind.kn * wind.kn) / twsKn);
+  return Math.max(areaData.localWinds[wind.id].sizeKn.min, size);
 }
 
 /** The waves at a place in a wind, exactly as the boat would get them there. */

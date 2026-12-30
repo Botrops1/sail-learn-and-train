@@ -63,7 +63,7 @@ On the big map of the Trogir area a button, *Calm water…*, opens a card, *Wher
 1. The learner picks a wind: bura, jugo, maestral, or the wind blowing now.
 2. The card asks in which bay they would anchor. The bays carry their names, nothing else. They pick one on the card or tap any water. *Just show the colours* skips the question.
 3. The water takes its colour, every bay shows its wave height, and the card says in two sentences how the chosen place does and why: land close by on the wind's side, or so many kilometres of open water. It names the calmer bays.
-4. *Let this wind blow* starts that wind in the app; *Sail here* makes the place the goal. So the night at anchor can be tried.
+4. *Let this wind blow* starts that wind in the app; *Sail here* makes the place the goal. So the night at anchor can be tried. The bura is stronger after dark, so there it is started weaker (`startSizeKn`) and blows as hard as the card says; one started by day still grows at sunset.
 
 Picking another wind asks again, once per wind.
 
@@ -146,7 +146,7 @@ Clutches, words, sides, winches and order come from `cockpitHardware` through `t
 
 ### 7.5 Limits
 
-The gennaker halyard is called parked also while the gennaker is up. The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
+The gennaker halyard is called parked only until the gennaker is up (`isParked`). The gennaker's sheets have no clutch and are not on the map. The jib halyard is not either: the boat file has no clutch for it.
 
 ### 7.6 Tests
 

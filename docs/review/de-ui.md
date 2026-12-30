@@ -272,13 +272,11 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | pause.pauseAria | Pause: freeze time | Pause: die Zeit anhalten |
 | pause.resumeAria | Resume: let time run again | Fortsetzen: die Zeit wieder laufen lassen |
 | pause.carryOnAria | Carry on: close the mistake and let time run again | Weiter: den Fehler schließen und die Zeit wieder laufen lassen |
-| real.stations.label | Where you stand | Wo Sie stehen |
 | real.station.port | Port | Backbord |
 | real.station.starboard | Starboard | Steuerbord |
 | real.station.helm | Helm | Ruder |
 | real.winch.port | Port winch | Backbordwinsch |
 | real.winch.starboard | Starboard winch | Steuerbordwinsch |
-| real.winch.empty | no line on the winch | keine Leine auf der Winsch |
 | real.clutch.open | open | offen |
 | real.clutch.closed | closed | geschlossen |
 | real.tailShort.port | port end | Tampen Backbord |
@@ -420,7 +418,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Falsch herum aufgelegt kann die Leine nicht in den Selbstholer. Nehmen Sie die Törns ab und legen Sie sie im Uhrzeigersinn auf. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Die Klemme hat die laufende Leine gestoppt. Auf einem echten Boot kann eine Klemme, die auf eine laufende, belastete Leine zuschnappt, den Mantel aufscheuern: Nehmen Sie die Last zuerst auf die Winsch, dann öffnen oder schließen Sie die Klemme. |
 | real.notice.walking | Still walking: wait until you get there. | Sie gehen noch: Warten Sie, bis Sie dort sind. |
-| real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Sie halten die Winschkurbel: Legen Sie sie zuerst ab (tippen Sie auf die Kurbelablage oder auf „Kurbel hier ablegen“). Merken Sie sich, wo Sie sie gelassen haben. |
 | real.helm.away | You are at the {station} station. | Sie stehen an der Station {station}. |
 | real.walking | Walking to {station}… {s} s | Gehe zu {station}… {s} s |
 | real.helm.go | Go to the helm | Zum Ruder gehen |
@@ -570,6 +567,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | trip.stopShort | End | Beenden |
 | trip.close | Close | Schließen |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Zuerst muss der Anker wieder halten. Dann geht der Tag weiter. |
+| trip.notHeld.alone | First the anchor must hold again. Lower more chain and wait a moment; if it goes on slipping, take it up and drop it in another place. Then the day goes on. | Zuerst muss der Anker wieder halten. Geben Sie mehr Kette und warten Sie einen Moment; schleift er weiter, holen Sie ihn auf und lassen Sie ihn an einer anderen Stelle fallen. Dann geht der Tag weiter. |
 | trip.log.title | How it went | So lief es |
 | trip.log.leave.ok | Left the berth without a bump. | Ohne Anstoßen abgelegt. |
 | trip.log.leave.again | Touched something on the way out. | Beim Ablegen etwas berührt. |
@@ -647,7 +645,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.fendersIn.why | Outside the harbour they only drag in the water. | Außerhalb des Hafens schleifen sie nur im Wasser. |
 | captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Drehen Sie das Boot nach {side}: Bugstrahlruder nach {side}, Heckstrahlruder zur anderen Seite, ein wenig voraus. |
 | captain.turnOnSpot.why | There is no room for a wide turn. | Für einen weiten Bogen ist kein Platz. |
-| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
+| captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Hebel in die Mitte, lassen Sie sie gleiten. Steuern Sie {hdg}°. |
+| captain.motorOut.help |  Press a thruster whenever it glows. |  Drücken Sie ein Strahlruder, sobald es leuchtet. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Folgen Sie der gepunkteten Linie zwischen den Stegen. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drehen Sie das Steuerrad nach {side} und halten Sie es dort. Fieren Sie beide Schoten. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Sie steht mit dem Bug im Wind. Während sie rückwärts treibt, dreht das Ruder sie vom Wind weg. |
@@ -708,6 +708,12 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Im Stillstand gehorcht sie dem Steuerrad nicht. Mit etwas Fahrt kommt das Großsegel leicht heraus. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Zu viel Wind für unseren Liegeplatz. Stellen Sie ihn auf höchstens {kn} Knoten oder ankern Sie lieber in einer Bucht. |
+| captain.berthWind.side |  Until then hold her here: the thrusters {side}, each while it glows. |  Halten Sie sie bis dahin hier: Strahlruder nach {side}, jedes, solange es leuchtet. |
+| captain.berthWind.ahead |  Until then hold her here: a little ahead whenever the wind pushes her back. |  Halten Sie sie bis dahin hier: ein wenig voraus, sobald der Wind sie zurückdrückt. |
+| captain.berthWind.astern |  Until then hold her here: a little astern whenever the wind pushes her forward. |  Halten Sie sie bis dahin hier: ein wenig zurück, sobald der Wind sie nach vorn drückt. |
+| captain.berthWind.also.side |  And the thrusters {side}, each while it glows. |  Dazu die Strahlruder nach {side}, jedes, solange es leuchtet. |
+| captain.berthWind.also.ahead |  And a little ahead whenever the wind pushes her back. |  Dazu ein wenig voraus, sobald der Wind sie zurückdrückt. |
+| captain.berthWind.also.astern |  And a little astern whenever the wind pushes her forward. |  Dazu ein wenig zurück, sobald der Wind sie nach vorn drückt. |
 | captain.offer | Sail to · {goal} | Segeln nach · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mehr Wind drückt sie schneller zur Seite, als kurze Stöße sie zurückbringen. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Stellen Sie die Zeit oben am Bildschirm wieder auf ×1. |
@@ -717,8 +723,14 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Langsam voraus, Hebel auf etwa {pct} %. Steuern Sie {hdg}°. |
 | captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Hebel in die Mitte, lassen Sie sie gleiten. Steuern Sie {hdg}°. |
 | captain.motorIn.why | Follow the dotted line to our berth. | Folgen Sie der gepunkteten Linie zu unserem Liegeplatz. |
-| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drehen Sie das Boot auf der Stelle nach {side}: Bugstrahlruder nach {side}, Heckstrahlruder zur anderen Seite. |
+| captain.turnRound.both | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drehen Sie das Boot auf der Stelle nach {side}: Bugstrahlruder nach {side}, Heckstrahlruder zur anderen Seite. |
+| captain.turnRound.bow | Turn her to {side} on the spot with the bow thruster alone: {side}. | Drehen Sie das Boot auf der Stelle nach {side}, nur mit dem Bugstrahlruder: nach {side}. |
+| captain.turnRound.stern | Turn her to {side} on the spot with the stern thruster alone: {other}. | Drehen Sie das Boot auf der Stelle nach {side}, nur mit dem Heckstrahlruder: nach {other}. |
+| captain.turnRound.lever.ahead |  And the lever a little ahead. |  Dazu den Hebel ein wenig voraus. |
+| captain.turnRound.lever.astern |  And the lever a little astern. |  Dazu den Hebel ein wenig zurück. |
 | captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Sie zeigt in die falsche Richtung, und für einen weiten Bogen ist kein Platz. |
+| captain.toMiddle | Move her sideways: both thrusters {bow}, until she lies near the side the wind comes from. | Schieben Sie sie seitwärts: beide Strahlruder nach {bow}, bis sie nahe an der Seite liegt, von der der Wind kommt. |
+| captain.toMiddle.why | While she turns, the wind sets her towards the yachts on the other side. | Während sie dreht, drückt der Wind sie zu den Yachten auf der anderen Seite. |
 | captain.stop.why.turn | She must stand still before she turns round. | Sie muss stillstehen, bevor sie umdreht. |
 | captain.stop.why.berth | She must stand still in front of the berth before she turns. | Sie muss vor dem Liegeplatz stillstehen, bevor sie dreht. |
 | captain.stop.why.quay | The stern is close enough to the quay for the lines. | Das Heck ist für die Leinen nah genug am Kai. |
@@ -881,6 +893,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | ropemap.does.mainUp | holds the mainsail up | hält das Großsegel oben |
 | ropemap.does.jibIn | pulls the jib in | holt die Fock ein |
 | ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Bleibt weggehängt, bis der Gennaker (ein großes, leichtes Segel) gebraucht wird. |
+| ropemap.up.gennakerUp | {way}. It is in use: the gennaker (a big, light sail) hangs on it. | {way}. Es ist in Gebrauch: Der Gennaker (ein großes, leichtes Segel) hängt daran. |
 | ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Das Segel bleibt die ganze Saison oben, in den Mast gerollt: Diese Leine nicht anrühren. |
 | ropemap.foot | Foot of the mast | Mastfuß |
 | ropemap.footNote | every line but one turns here | alle Leinen außer einer werden hier umgelenkt |
@@ -1630,8 +1643,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | exercise.bar.fendersIn | In | Ein |
 | exercise.bar.fendersOut | Out | Aus |
 | exercise.bar.windlass | Anchor chain | Ankerkette |
-| exercise.bar.ropesRealistic | Lines: work them at the stations | Leinen: an den Stationen bedienen |
-| exercise.bar.stations | Stations | Stationen |
 | exercise.bar.lessAria | Less: {name} | Weniger: {name} |
 | exercise.bar.moreAria | More: {name} | Mehr: {name} |
 | exercise.bar.trimAria | Trim {name} | Trimmen: {name} |
@@ -1715,22 +1726,9 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | speedPicture.polar | Sailors call this a polar diagram. | Segler nennen das ein Polardiagramm. |
 | speedPicture.working | Working out how fast she can go… | Es wird ausgerechnet, wie schnell sie sein kann … |
 | exercise.demo.doIt | Now do it myself | Jetzt selbst machen |
-| exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | An dieser Station ist für diesen Schritt nichts zu tun. Der Punkt zeigt, wohin. |
-| exercise.bar.clutchOpen | Open: the line can run | Offen: die Leine kann laufen |
-| exercise.bar.clutchClosed | Closed: holds the line | Zu: hält die Leine |
-| exercise.bar.open | Open | Öffnen |
 | exercise.bar.swim | Swim round | Hinschwimmen |
 | exercise.bar.boardDown | Board down | Schwert runter |
 | exercise.bar.stand | Stand on it | Daraufstehen |
-| exercise.bar.close | Close | Schließen |
-| exercise.bar.turns | Turns: {n} | Umschläge: {n} |
-| exercise.bar.cutOut | the motor cut out: ease the load | der Winschmotor hat abgeschaltet: Last verringern |
-| exercise.bar.tailed | in the self-tailer | im Selbstholer |
-| exercise.bar.onWinch | Put {rope} on | {rope} auflegen |
-| exercise.bar.addTurn | + Turn | + Umschlag |
-| exercise.bar.offWinch | Off | Ab |
-| exercise.bar.tail | Into the self-tailer | In den Selbstholer |
-| exercise.bar.hold | Hold ▲ | Halten ▲ |
 | sound.label | Sound | Ton |
 | sound.on | Sound on | Ton an |
 | sound.music | Music | Musik |

@@ -29,15 +29,49 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- The picture shown while the app loads, on the console layout's windows only
-         (PHASE_DESKTOP_SPEC 6.7); src/main.ts takes it away when the app has started. -->
+         (PHASE_DESKTOP_SPEC 6.7), and on every window a line with a way out when loading takes
+         long; src/main.ts takes both away when the app has started. -->
     <style>
       #first-paint {
+        position: absolute;
+        inset: 0;
+      }
+      #first-paint svg {
         display: none;
+      }
+      #first-paint p {
+        position: absolute;
+        top: 24px;
+        left: 50%;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        margin: 0;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #0c1a28;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        text-align: center;
+        transform: translateX(-50%);
+        visibility: hidden;
+        animation: first-paint-slow 0s linear 20s forwards;
+      }
+      #first-paint a {
+        display: inline-block;
+        padding: 10px 6px;
+        color: #0b5c8f;
+        font-weight: 700;
+      }
+      @keyframes first-paint-slow {
+        to {
+          visibility: visible;
+        }
       }
       @media (min-width: 800px) and (min-height: 480px) and (min-aspect-ratio: 4 / 5) {
         #first-paint {
-          position: absolute;
-          inset: 0;
           display: flex;
           align-items: flex-end;
           justify-content: center;
@@ -45,6 +79,7 @@
           background: linear-gradient(#a5d0ea, #e4f2fa 60%, #74b6d9 60%, #1d6590);
         }
         #first-paint svg {
+          display: block;
           height: 60%;
           margin-bottom: 30vh;
           transform-origin: 50% 96%;
@@ -68,8 +103,8 @@
   </head>
   <body>
     <div id="app">
-      <div id="first-paint" role="img" aria-label="Loading">
-        <svg viewBox="0 0 200 240" aria-hidden="true">
+      <div id="first-paint">
+        <svg viewBox="0 0 200 240" role="img" aria-label="Loading">
           <path d="M31 207 L86.5 26 C83 84 82 142 85 197 Z" fill="#f4f8fb" />
           <path d="M90 24 C107 74 132 134 145 191 L90 196 Z" fill="#ffffff" />
           <path d="M88 207 V20 M88 197 L146 192" stroke="#31465a" stroke-width="2.4" />
@@ -80,6 +115,7 @@
           <path d="M60 217 H78 M88 217.5 H106 M116 218 H134" stroke="#31465a" stroke-width="2.2" />
           <ellipse cx="102" cy="233" rx="86" ry="3" fill="#0d2f47" opacity="0.22" />
         </svg>
+        <p>This is taking long. Check your connection, then <a href="">load the page again</a></p>
       </div>
     </div>
     <noscript
