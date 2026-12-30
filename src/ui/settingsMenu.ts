@@ -136,6 +136,10 @@ export function createSettingsContent(
       }),
       frontRow('share', 'settings-open-share', t('settings.share'), () => open('share')),
       frontRow('help', 'settings-open-help', t('settings.help'), () => open('help')),
+      // M174: where to find what the phone leaves out.
+      el('p', { class: 'settings-note phone-only', 'data-testid': 'phone-note' }, [
+        t('settings.phoneNote'),
+      ]),
     ],
     [
       { id: 'sound', title: t('sound.label'), body: buildSoundPage() },
@@ -411,7 +415,7 @@ function buildSeePage(store: Store): HTMLElement[] {
       remember({ miniMap: on });
       store.dispatch({ type: 'setMiniMap', miniMap: on });
     },
-    { testId: 'mini-map-switch' },
+    { testId: 'mini-map-switch', class: 'console-only' },
   );
   const clock = switchRow(
     'clock-toggle',
@@ -420,7 +424,7 @@ function buildSeePage(store: Store): HTMLElement[] {
       remember({ clock: on });
       store.dispatch({ type: 'setClockShown', shown: on });
     },
-    { testId: 'clock-switch' },
+    { testId: 'clock-switch', class: 'console-only' },
   );
   const timeBar = switchRow('time-bar-toggle', t('view.timeBar.label'), (on) => {
     remember({ timeBar: on });

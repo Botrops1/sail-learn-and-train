@@ -1,4 +1,5 @@
-import type { Store } from '../app/store';
+import type { AppState, Store } from '../app/store';
+import { exerciseDef } from '../model/exercises';
 import { pointOfSail } from '../model/pointsOfSail';
 import { el } from './dom';
 import { t, type StringKey } from './i18n';
@@ -14,9 +15,15 @@ export interface MiniMap {
   hide(): void;
 }
 
+/** The step of the run has a buoy or a place to go to. */
+function markShown({ exercise }: AppState): boolean {
+  if (exercise === null || exercise.status === 'setup') return false;
+  return exerciseDef(exercise.id)?.steps[exercise.step]?.show !== undefined;
+}
+
 /**
  * The mini-map (M28, PHASE5_SPEC 9.4): a small north-up map in the corner of the 3D view while
- * the boat is Sailing, just above the chip row. A tap opens the full map. It shows only when the
+ * the boat is Sailing, just above the chip row. A tap opens the full map (not on a phone). It shows only when the
  * setting is on, the camera is not on the map, and (on a phone) the sheet is not at full height.
  * It sets `data-mini-map` on the view while it shows, so the info card can keep clear of it.
  */
@@ -55,7 +62,8 @@ export function createMiniMap(
     if (hiddenForGood) return false;
     const state = store.getState();
     return (
-      state.settings.miniMap &&
+      // M174: on a phone only in a step with a buoy or a place.
+      (layout.viewport().mode === 'stacked' ? markShown(state) : state.settings.miniMap) &&
       state.boat.mode === 'sailing' &&
       state.camera.preset !== 'map' &&
       !sheet.atFull()
@@ -72,6 +80,21 @@ export function createMiniMap(
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = canvas.width;
     }
+  };
+
+  /** What a screen reader hears; a phone has no full map, so there it is no button to press. */
+  const label = () => {
+    const stacked = layout.viewport().mode === 'stacked';
+    const id = button.dataset.pointOfSail;
+    const point = id === undefined ? '' : t(`pos.short.${id}` as StringKey);
+    const text = stacked
+      ? t('minimap.name')
+      : id === undefined
+        ? t('minimap.open')
+        : t('minimap.openWithPoint', { point });
+    button.setAttribute('aria-label', text);
+    button.setAttribute('role', stacked ? 'img' : 'button');
+    button.tabIndex = stacked ? -1 : 0;
   };
 
   /** Applies the visibility rule and the `data-mini-map` attribute (no layout read). */
@@ -98,15 +121,21 @@ export function createMiniMap(
     if (
       state.camera.preset !== previous.camera.preset ||
       state.boat.mode !== previous.boat.mode ||
-      state.settings.miniMap !== previous.settings.miniMap
+      state.settings.miniMap !== previous.settings.miniMap ||
+      state.exercise?.step !== previous.exercise?.step ||
+      state.exercise?.status !== previous.exercise?.status
     ) {
       applyVisibility();
     }
   });
   layout.onChange(refresh);
+  layout.onChange(label);
+  label();
   sheet.onChange(refresh);
 
   button.addEventListener('click', () => {
+    // The full map is on the larger screens.
+    if (layout.viewport().mode === 'stacked') return;
     store.dispatch({ type: 'setCameraPreset', preset: 'map' });
     // The mini-map hides itself; the focus goes to the Close chip that took its place.
     view.querySelector<HTMLElement>('[data-testid="map-close"]')?.focus();
@@ -144,10 +173,7 @@ export function createMiniMap(
       const id = pointOfSail(state.rig.wind.twaDeg).id;
       if (button.dataset.pointOfSail !== id) {
         button.dataset.pointOfSail = id;
-        button.setAttribute(
-          'aria-label',
-          t('minimap.openWithPoint', { point: t(`pos.short.${id}` as StringKey) }),
-        );
+        label();
       }
     },
     hide() {

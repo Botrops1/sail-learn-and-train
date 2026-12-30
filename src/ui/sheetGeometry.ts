@@ -37,10 +37,13 @@ export interface SheetSpace {
   running?: boolean;
   /** M171: Boat, no entry open: the head of its list shows at the lowest height. */
   list?: boolean;
+  /** M174, Sail: the sheet is as tall as what it shows, at every height. */
+  fitPx?: number | null;
 }
 
 /** The sheet's height in CSS px. */
 export function sheetHeightPx(height: SheetHeight, space: SheetSpace): number {
+  if (space.fitPx != null) return space.fitPx;
   const half = Math.max(SHEET.peekPx, Math.round(space.viewHeightPx * SHEET.halfShare));
   if (height === 'peek') {
     if (space.running) return SHEET.peekPx - SHEET.runHidesPx;

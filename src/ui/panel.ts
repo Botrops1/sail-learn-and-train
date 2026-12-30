@@ -1,4 +1,5 @@
 import { modeFor, sailingInPlace } from '../app/activity';
+import type { PhoneLimits } from '../app/phoneLimits';
 import type { RunRecorder } from '../app/runRecorder';
 import type { AppState, Store } from '../app/store';
 import { modesForBoat } from '../app/appMode';
@@ -36,8 +37,8 @@ import { createEnginePanel } from './enginePanel';
 import { createHarbourPanel } from './harbourPanel';
 import { createPlacePanel } from './placePanel';
 import { createQuickRow } from './quickRow';
-import { createHelmStation } from './realisticPanel';
 import { createRopesTab, revealRopeStrip } from './ropesTab';
+import { createSailCard } from './sailCard';
 import { createSailsPanel } from './sailsPanel';
 import { createStatusPanel } from './statusPanel';
 import { createSection, type SectionView } from './sections';
@@ -108,6 +109,8 @@ export function createPanel(
   onPickOnMap: () => void,
   /** M171: the part's card and the quiz, both built after the panel. */
   boatParts: { pick(id: string): void; drawn(id: string): boolean; quiz(): void },
+  /** M174: what the phone switched off, for a line in its Sail card. */
+  limits: PhoneLimits,
 ): Panel {
   const body = el('div', { class: 'panel-body panel-scroll' });
   const tabs = createPanelTabs(store);
@@ -141,9 +144,10 @@ export function createPanel(
       ),
       explain: true,
     },
-    ropes: { content: createRopesTab(store, openLearnEntry, showSection), explain: true },
+    ropes: { content: createRopesTab(store, openLearnEntry), explain: true },
     dinghy: { content: createDinghyPanel(store), explain: true },
-    helm: { content: [createHelmStation(store)], explain: true },
+    // The console's wheel block is the helm; a phone has no Realistic lines (M174).
+    helm: { content: [], explain: false },
     sails: { content: [createSailsPanel(store), pictures.speedPicture], explain: true },
     autopilot: { content: createSteeringPanel(store), explain: false },
     engine: { content: [createEnginePanel(store), createThrusterPanel(store)], explain: true },
@@ -194,6 +198,14 @@ export function createPanel(
     placeOf: (id: SectionId) => consolePlace(id, store.getState().settings.ropesMode),
   };
 
+  // M174: Sail has a card of its own, as tall as what it shows.
+  const sailCard = createSailCard(store, sheet, limits);
+  host.insertBefore(sailCard.element, sheet.tabs);
+  const syncSail = () =>
+    sailCard.setShown(
+      layoutKind === 'stacked' && tabs.current() === 'sail' && store.getState().exercise === null,
+    );
+
   /** The heights the places open at: the boat in view, the list as tall as it goes. */
   const OPENS_AT: Record<PlaceTab, SheetHeight> = { boat: 'peek', practise: 'full', sail: 'half' };
   let beforeSettings: SheetHeight = 'half';
@@ -202,6 +214,7 @@ export function createPanel(
   const syncList = () =>
     sheet.setList(tabs.current() === 'boat' && store.getState().learn === null);
   listeners.push(syncList);
+  listeners.push(syncSail);
 
   const layoutKindNow = (): LayoutKind => layoutKindOf(layout.viewport());
   let layoutKind = layoutKindNow();
@@ -568,6 +581,12 @@ export function createPanel(
     const raise = sheet.atPeek();
     // M51: on a phone the section's tab is shown first.
     if (layoutKind === 'stacked') tabs.select(tabOf(id, store.getState()), true);
+    // M174: Sail has no sections; the wind and the lines are in its card.
+    if (tabs.current() === 'sail') {
+      if (id === 'conditions') sailCard.choose('wind');
+      changed();
+      return;
+    }
     openOnly(id);
     if (raise) sheet.setHeight('half');
     scrollToId(id);
@@ -594,7 +613,7 @@ export function createPanel(
 
   store.subscribe((state, previous) => {
     if (state.settings.ropesMode !== previous.settings.ropesMode) {
-      // The console puts the wheel or the Helm station in its block by the ropes mode.
+      // The console sets its blocks by the ropes mode.
       if (layoutKind === 'console') place(state);
       applyAvailable(state);
       applyModeTitle(state);
@@ -686,6 +705,7 @@ export function createPanel(
     changed();
   });
   syncList();
+  syncSail();
   menu.setActive(layoutKind === 'console');
   layout.onChange(() => {
     const before = layoutKind;

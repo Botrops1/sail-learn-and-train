@@ -6,7 +6,6 @@ import { auditPage } from './a11y-audit.mjs';
 import { findClipped } from './shots-m23.mjs';
 import {
   chooseLanguage,
-  choosePlace,
   dragHandle,
   setSheet,
   showSection,
@@ -87,17 +86,7 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     await shot(page, 'm170-phone-practise');
     await go(page, 'sail');
     await waitForLink(page, [], ['&m=']);
-    check('Sail: half height', (await state(page)) === 'sail half', await state(page));
-    await showSection(page, 'ropes');
-    await go(page, 'boat');
-    await go(page, 'sail');
-    check('Sail opens where it was', (await dataOpen(page, 'ropes')) === 'true', 'Lines');
-    await choosePlace(page, 'marina');
-    check(
-      'at the marina the engine is open first',
-      (await tabNow(page)) === 'sail' && (await dataOpen(page, 'engine')) === 'true',
-      await state(page),
-    );
+    check('Sail: its card', await tid(page, 'sail-card').isVisible(), await state(page));
     await context.close();
   }
 
@@ -110,7 +99,7 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 3. The top line: speed and wind; a tap shows the rest and the time card's button.
+  // 3. The top line: speed and wind; a tap shows the rest.
   for (const lang of ['en', 'ru', 'de', 'no']) {
     const { context, page } = await openPage(
       small,
@@ -129,11 +118,7 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     const cut = (await findClipped(page)).filter((text) => /strip|panel-tab|quick/.test(text));
     check(`${lang}: nothing cut in the line and the places`, cut.length === 0, cut.join(' | '));
     await tid(page, 'strip-short').click();
-    check(
-      `${lang}: a tap shows the rest`,
-      (await tid(page, 'strip-heading').isVisible()) && (await tid(page, 'time-open').isVisible()),
-      'hidden',
-    );
+    check(`${lang}: a tap shows the rest`, await tid(page, 'strip-heading').isVisible(), 'hidden');
     if (lang === 'en') {
       await shot(page, 'm170-phone-more');
       problems.push(...(await auditPage(page, 'm170 more instruments')));
@@ -183,32 +168,24 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 5b. The place and the mode agree, whatever opened the place; a held thruster does not drag.
+  // 5b. The place and the mode agree, whatever opened the place.
   {
     const { context, page } = await openPage(phone, 'm170 agree', `${SIDE}&m=learn`, clock);
     await tid(page, 'strip-short').click();
     await tid(page, 'strip-main').click();
     await settled(page);
     await waitForLink(page, [], ['&m=']);
-    check('the numbers open Conditions, in Sail', (await tabNow(page)) === 'sail', '');
-    await go(page, 'boat');
-    await tid(page, 'panel-tab-sail').click();
-    await choosePlace(page, 'marina');
-    await setSheet(page, 'peek');
-    const box = await tid(page, 'thruster-bow-quick-port').boundingBox();
-    await page.mouse.move(box.x + 20, box.y + 20);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 20, box.y - 4, { steps: 4 });
-    const height = (await tid(page, 'sheet').boundingBox()).height;
-    await page.mouse.up();
-    check('a thruster held with a slipping finger leaves the sheet', height === 140, `${height}`);
+    check(
+      'the numbers open the wind, in Sail',
+      await tid(page, 'sail-wind-gentle').isVisible(),
+      '',
+    );
     await context.close();
   }
 
   // 6. Links and the ways there.
   for (const [query, tab, section] of [
     ['?m=learn&learn=rope_vang', 'boat', 'learn'],
-    ['?sel=rope_vang', 'sail', 'ropes'],
     ['?m=exercise&ex=tacking', 'practise', 'exercises'],
   ]) {
     const { context, page } = await openPage(phone, `m170 link ${tab}`, query, clock);
@@ -223,9 +200,11 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
   // 7. The quick row drags the sheet; the arrow keys go through the places; each is accessible.
   {
     const { context, page } = await openPage(phone, 'm170 hands', SIDE, clock);
+    await showTab(page, 'practise');
     await setSheet(page, 'peek');
     await dragHandle(page, -260, 8, 0, 'quick-row');
     check('a drag from the quick row raises the sheet', (await sheetAt(page)) !== 'peek', '');
+    await showTab(page, 'sail');
     await tid(page, 'panel-tab-sail').focus();
     await page.keyboard.press('ArrowLeft');
     await settled(page);

@@ -286,7 +286,8 @@ export function createCaptainBubble(
       const dt = Math.max(0, now - lastNow) / 1000;
       lastNow = now;
       const { goal } = state;
-      if (!goal?.advice || !captainSpeaks(state)) {
+      // Sail to, and with it the captain, is on the console only (PHASE_PHONE_SPEC 10.3).
+      if (console.root.hidden || !goal?.advice || !captainSpeaks(state)) {
         if (!bubble.hidden) hide();
         return;
       }

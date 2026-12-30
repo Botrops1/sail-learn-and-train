@@ -3,7 +3,15 @@
 // waves; a place link sets its own sea). The live checks run on the test clock (shots.mjs passes
 // `onTestClock`), but none of them needs app time to pass: the boat stands still (`ws=0`).
 import path from 'node:path';
-import { choosePlace, sectionShown, setCamera, setSheet, showSection, waitForLink } from './ui.mjs';
+import {
+  choosePlace,
+  sectionShown,
+  setCamera,
+  setSheet,
+  showSection,
+  waitForLink,
+  lowDetail,
+} from './ui.mjs';
 
 export const M42_SCENES = [
   {
@@ -41,7 +49,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M42 ${what}: ${detail}`);
     console.log(`live M42 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const cardName = (page) =>
     page.locator('[data-testid="info-card"] .card-name').first().textContent();
@@ -63,7 +71,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // 1. Choose the marina: the link gets the place and her position; on the map a tap on the quay
   // (35 m east and 39 m north of her) opens the quay's card.
   {
-    const { context, page } = await openPage(phone, 'm42 choose', '?m=harbour&ws=0&debug=1', {
+    const { context, page } = await openPage(desktop, 'm42 choose', '?m=harbour&ws=0&debug=1', {
       testClock: true,
     });
     await choosePlace(page, 'marina');
@@ -89,7 +97,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // 2. A tap on a moored yacht on the map names it (busy: every berth but ours is taken).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm42 yacht tap',
       '?pl=marina&tr=busy&m=harbour&ws=0&cam=map&debug=1',
       { testClock: true },
@@ -108,7 +116,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // link changes), then layout and traffic: Tight sends her to north 1472 and is in the link.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm42 layout',
       '?pl=marina&m=harbour&ws=0&pe=-60.0&pn=1460.0',
       { testClock: true },
@@ -135,7 +143,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // 4. A shared link opens the same place, layout and traffic (a reload is the link opened again).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm42 reload',
       '?pl=marina&ml=spacious&tr=empty&m=harbour&ws=0&pe=-60.0&pn=1470.0&hdg=90',
       { testClock: true },
@@ -156,7 +164,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. Open water: no place keys, the layout rows are hidden; choosing Marina shows them.
   {
-    const { context, page } = await openPage(phone, 'm42 old link', '?wd=60&ws=12');
+    const { context, page } = await openPage(desktop, 'm42 old link', '?wd=60&ws=12');
     await page.waitForTimeout(600);
     const link = await page.evaluate(() => window.location.search);
     check('old link: no place key in the written link', !/[?&](pl|ml|tr|pe|pn)=/.test(link), link);
@@ -179,7 +187,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // 6. The arrow over our berth: a box in the Place section (marina only), on by default, and `ba=0`
   // in the link when it is off.
   {
-    const { context, page } = await openPage(phone, 'm42 arrow', '?pl=marina&m=harbour&ws=0', {
+    const { context, page } = await openPage(desktop, 'm42 arrow', '?pl=marina&m=harbour&ws=0', {
       testClock: true,
     });
     await showSection(page, 'place');
@@ -208,7 +216,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // 7. A boat pointing north in the marina keeps her heading in the link (review of PR #101).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm42 north',
       '?pl=marina&m=harbour&ws=0&hdg=0&pe=20.0&pn=1468.0',
       { testClock: true },
@@ -225,7 +233,7 @@ export async function liveM42Checks({ openPage, viewports, outDir, prefix, probl
   // (issue #102).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm42 more',
       '?pl=marina&m=harbour&ws=0&sel=sail_main',
       { testClock: true },

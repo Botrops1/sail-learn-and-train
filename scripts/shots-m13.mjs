@@ -5,7 +5,7 @@
 // - The scene of the heaviest case (gusty wind at ×16, debug overlay). Its step-time check is the
 //   one of the M19 group, on a heavier case. Labels contain "m13" so the script opens them Sailing.
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** The heaviest case of the owner's checklist. */
 const HEAVY = '?wd=90&ws=16&ms=40&js=100&wm=gusty&tx=16&debug=1';
@@ -41,7 +41,7 @@ export async function liveM13Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M13 ${what}: ${detail}`);
     console.log(`live M13 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
 
   // Accessibility of the Phase 2 controls (phone).
   for (const [name, query, tab, scrollTo] of [
@@ -66,7 +66,7 @@ export async function liveM13Checks({ openPage, viewports, problems }) {
     ],
     ['engine at Detail Low', '?ws=0&eng=1&lv=66&detail=low', 'engine', 'engine-panel'],
   ]) {
-    const { context, page } = await openPage(phone, `m13 a11y ${name}`, query);
+    const { context, page } = await openPage(desktop, `m13 a11y ${name}`, query);
     await page.waitForTimeout(800);
     if (tab) await showSection(page, tab);
     if (scrollTo) {

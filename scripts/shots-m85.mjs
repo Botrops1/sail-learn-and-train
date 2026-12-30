@@ -36,9 +36,10 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     }));
     check('phone no page scroll', !scroll.x && !scroll.y, JSON.stringify(scroll));
     await shot(page, 'm85-welcome-phone');
-    // A first visit opens the real map round Trogir, the showcase (owner, 2026-12-08).
-    const first = await waitForLink(page, ['ar=trogir']);
-    check('first visit opens Trogir', first.includes('ar=trogir'), first);
+    // A first visit opens the real map round Trogir, the showcase (owner, 2026-12-08); a phone,
+    // which has no engine for its marina, opens on open practice water (PHASE_PHONE_SPEC 10.1).
+    const first = await page.evaluate(() => window.location.search);
+    check('first visit on a phone: practice water', !/[?&](ar|pl)=/.test(first), first);
     await tid(page, 'welcome-close').click();
     check('phone close hides it', !(await welcomeShown(page)), 'gone after Close');
     check('phone close stores the flag', (await settingsKey(page)) === '1', 'flag is 1');
@@ -58,11 +59,17 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. The first sail (M161): from the first visit's real area the page reloads into the practice
-  // waters (the exercises' area) and the lesson runs there, for the learner to do.
-  {
-    const { context, page } = await openPage(phone, 'm85-first', '', { welcome: true });
-    await Promise.all([page.waitForEvent('load'), tid(page, 'welcome-first').click()]);
+  // 3. The first sail (M161): the lesson runs in the practice waters, for the learner to do. From a
+  // computer's first visit (the real area) the page reloads into them; a phone is there already.
+  for (const viewport of [phone, { ...wide, scale: 0.5 }]) {
+    const { context, page } = await openPage(viewport, `m85-first ${viewport.name}`, '', {
+      welcome: true,
+    });
+    // The computer leaves the real area, which a slow machine is still drawing: it gets its time.
+    const wait = { timeout: 120_000 };
+    const loaded = viewport === phone ? null : page.waitForEvent('load', wait);
+    await tid(page, 'welcome-first').click(wait);
+    await loaded;
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(1000);
     const link = await waitForLink(page, ['ex=first-sail']);
@@ -109,6 +116,14 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     const dy = box ? Math.abs(box.y + box.height / 2 - wide.height / 2) : 9999;
     check('wide centred', dx <= 20 && dy <= 20, `off by ${dx.toFixed(1)}, ${dy.toFixed(1)} px`);
     await shot(page, 'm85-welcome-wide');
+    await context.close();
+  }
+
+  // A computer's first visit opens the real map round Trogir (owner, 2026-12-08).
+  {
+    const { context, page } = await openPage(viewports[2], 'm85-computer', '', { welcome: true });
+    const first = await waitForLink(page, ['ar=trogir']).catch((error) => String(error));
+    check('first visit on a computer opens Trogir', first.startsWith('?'), first);
     await context.close();
   }
 }

@@ -28,7 +28,7 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
 
   // 1. The anchor sign is the last thing the map draws.
   {
-    const { context, page } = await openPage(phone, 'm59 anchor on top', SWINGING);
+    const { context, page } = await openPage(desktop, 'm59 anchor on top', SWINGING);
     await page.waitForFunction(() => window.__sailMap?.drawOrder().length > 0, null, {
       timeout: 15_000,
     });
@@ -43,7 +43,7 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
 
   // 2. The arrow keys work either windlass button: down pays the chain out, up brings it in.
   {
-    const { context, page } = await openPage(phone, 'm59 windlass keys', LET_GO, {
+    const { context, page } = await openPage(desktop, 'm59 windlass keys', LET_GO, {
       testClock: true,
     });
     await showSection(page, 'anchor');
@@ -73,31 +73,20 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 3. Backing in with the fenders in the locker: the hint shows, and the "!" list has it.
+  // 3. Backing in with the fenders in the locker: the "!" list has it.
   {
-    const { context, page } = await openPage(phone, 'm59 fenders hint', BACKING, {
+    const { context, page } = await openPage(desktop, 'm59 fenders hint', BACKING, {
       testClock: true,
     });
-    await showSection(page, 'harbour');
-    const hint = page.getByTestId('fenders-in-hint');
-    check(
-      'the hint is hidden while the stern is far from the rings',
-      !(await hint.isVisible()),
-      '18 m',
-    );
+    await page.getByTestId('alert-chip').click();
+    const entry = page.getByTestId('alert-item').filter({ hasText: 'Put the fenders out' });
+    check('no entry while the stern is far from the rings', (await entry.count()) === 0, '18 m');
     let shown = false;
     for (let waited = 0; waited <= 30_000 && !shown; waited += 500) {
-      shown = await hint.isVisible();
+      shown = (await entry.count()) > 0;
       if (!shown) await page.waitForTimeout(500);
     }
-    check(
-      'the hint shows once the stern is within 15 m',
-      shown,
-      shown ? await hint.innerText() : 'never',
-    );
-    await setSheet(page, 'peek');
-    await page.getByTestId('alert-chip').click();
-    await page.waitForTimeout(400);
+    check('the entry comes once the stern is within 15 m', shown, String(shown));
     const tags = await page
       .getByTestId('alert-item')
       .filter({ hasText: 'Put the fenders out' })
@@ -119,9 +108,6 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
       await showTab(page, tab);
       problems.push(...(await auditPage(page, `m59 tab ${tab}`)));
     }
-    await showSection(page, 'status');
-    await page.getByTestId('status-filter-damage').click();
-    problems.push(...(await auditPage(page, 'm59 status damage filter')));
     await openSettings(page, 'boat');
     problems.push(...(await auditPage(page, 'm59 settings boat')));
     await openSettings(page, 'share');
@@ -131,6 +117,9 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(desktop, 'm59 a11y desktop', '?cam=side-port');
     await page.waitForTimeout(500);
+    await showSection(page, 'status');
+    await page.getByTestId('status-filter-damage').click();
+    problems.push(...(await auditPage(page, 'm59 status damage filter')));
     await page.getByTestId('mode-chip').click();
     await page.getByTestId('mode-card').waitFor({ state: 'visible' });
     problems.push(...(await auditPage(page, 'm59 card mode')));

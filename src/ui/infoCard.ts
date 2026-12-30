@@ -4,19 +4,6 @@ import { part, quoted, t } from './i18n';
 import type { LayoutShell } from './layout';
 
 export interface InfoCardOptions {
-  /**
-   * True if the panel already shows this part with its name and explanation (the Ropes section's
-   * strip). In the stacked layout the card then stays away, leaving the panel its room.
-   */
-  shownInPanel?: (partId: string) => boolean;
-  /** True while the phone sheet sits at its lowest height: the panel shows nothing then. */
-  atPeek?: () => boolean;
-  /**
-   * True while the phone sheet is at full height: the boat is hidden and there is no room above
-   * the sheet for the card (it would cover the instruments), so the card waits until the sheet
-   * comes down.
-   */
-  atFull?: () => boolean;
   /** True while a drawer with the same kind of text (the console's Learn drawer) is open: the card waits. */
   besideDrawer?: () => boolean;
   /** Opens the entry in the Learn section ("More"; sailing in a place stays as it is), also when it is already open there. */
@@ -33,9 +20,7 @@ export interface InfoCard {
  * on the boat (if any) and a one-line explanation from the registry. Closed with × or Escape;
  * tapping the sky closes it too.
  *
- * Both layouts: a small card over the 3D view, side by side from the top, stacked just above the
- * chip row (PHASE5_SPEC 7.5). Stacked, it stays away while the sheet shows the same part in the
- * Ropes section (not at the sheet's lowest height, where the panel shows nothing).
+ * The console only, side by side from the top: a phone shows a part in Boat (partCard.ts).
  */
 export function createInfoCard(
   layout: LayoutShell,
@@ -75,27 +60,11 @@ export function createInfoCard(
   const render = () => {
     const id = store.getState().selection;
     const info = id ? part(id) : undefined;
-    const inPanel = Boolean(
-      info &&
-      layout.viewport().mode === 'stacked' &&
-      !options.atPeek?.() &&
-      options.shownInPanel?.(info.id),
-    );
     // Owner, PR 144: in Exercises mode the card covers the step line and the wind, so it stays away.
     const inExercise = store.getState().appMode === 'exercise';
-    // M171: in the phone's Boat the part's own card shows it (partCard.ts).
-    const { appMode, camera } = store.getState();
-    const inBoat =
-      layout.viewport().mode === 'stacked' && appMode === 'learn' && camera.preset !== 'map';
-    card.hidden =
-      !info ||
-      inPanel ||
-      inBoat ||
-      inExercise ||
-      Boolean(options.atFull?.()) ||
-      Boolean(options.besideDrawer?.());
-    // The selection is still the card's (a tap found it); the panel shows it instead.
-    card.toggleAttribute('data-in-panel', inPanel);
+    // M171, M174: a phone has the part's own card in Boat (partCard.ts), and none in Sail.
+    const onPhone = layout.viewport().mode === 'stacked';
+    card.hidden = !info || onPhone || inExercise || Boolean(options.besideDrawer?.());
     if (!info) {
       card.removeAttribute('data-part-id');
       return;

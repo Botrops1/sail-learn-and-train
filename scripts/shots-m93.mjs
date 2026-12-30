@@ -1,7 +1,7 @@
 // M93 (one step card, PHASE_STEP_CARD_SPEC 4.9): scenes and live checks for scripts/shots.mjs. Labels
 // contain "m93". Every live page runs on the test clock (`onTestClock`): app time moves only with
 // page.waitForTimeout. The step card replaces the step line, the hint window and the step bar's
-// demo card; the older groups (m66, m67, m69, m80, m81, m82) read it through the same testids.
+// demo card; the older groups (m66, m67, m69, m80, m81) read it through the same testids.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { showSection } from './ui.mjs';

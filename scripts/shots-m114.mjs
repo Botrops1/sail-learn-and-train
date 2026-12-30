@@ -2,7 +2,7 @@
 // Joins the m8 group, on the test clock. What the dinghy's weight, board and outhaul do is unit
 // tested (tests/physicsTruthsDinghy.test.ts); here only the Balance section on a phone and a
 // finger tap on it.
-import { showSection, waitForLink } from './ui.mjs';
+import { showSection, waitForLink, lowDetail } from './ui.mjs';
 
 const D = '?boat=dinghy&wd=90&ws=16&ms=55&oh=100&sea=flat';
 
@@ -17,10 +17,10 @@ export async function liveM114Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M114 ${what}: ${detail}`);
     console.log(`live M114 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
   const open = async (label, query) => {
-    const opened = await openPage(phone, `m114 ${label}`, query, { testClock: true });
+    const opened = await openPage(desktop, `m114 ${label}`, query, { testClock: true });
     await opened.page.waitForSelector('canvas.scene-canvas', { state: 'attached' });
     await opened.page.waitForTimeout(800);
     return opened;
@@ -43,7 +43,7 @@ export async function liveM114Checks({ openPage, viewports, problems }) {
       (await page.getByTestId('sit-side').getAttribute('aria-pressed')) === 'true',
       '',
     );
-    await page.getByTestId('sit-out').tap();
+    await page.getByTestId('sit-out').click();
     const link = await waitForLink(page, ['sp=out']).catch(() => 'no sp=out');
     await page.waitForTimeout(5000);
     const out = await read(page);
@@ -52,7 +52,7 @@ export async function liveM114Checks({ openPage, viewports, problems }) {
       link.includes('sp=out') && out.heelDeg > -3,
       JSON.stringify({ link, heel: out.heelDeg, sit: out.dinghy.sit }),
     );
-    await page.getByTestId('sit-in').tap();
+    await page.getByTestId('sit-in').click();
     // She heels far over within a few seconds, and the warning shows while she is over. Then she may
     // round up into the wind and come back up (the dinghy turns tightly, M115), so the check watches
     // for the worst heel and for the warning at any time in 15 s of test time, not for the clamp.

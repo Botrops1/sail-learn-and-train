@@ -138,32 +138,32 @@ export async function liveM29Checks({ openPage, viewports, outDir, prefix, probl
       found.length ? found.join(' | ') : 'clean',
     );
   };
+  /** Each control of the phone's Sail card in turn (M174). */
+  const eachSailChoice = async (page, label) => {
+    const choices = await page.locator('[data-testid^="sail-choice-"]:visible').all();
+    check(`${label}: the Sail card offers its controls`, choices.length > 1, `${choices.length}`);
+    for (const choice of choices) {
+      await choice.click();
+      await audit(page, `${label} ${await choice.getAttribute('data-testid')}`);
+    }
+  };
   {
     const { context, page } = await openPage(phone, 'm29 audit phone', BOAT);
-    for (const mode of MODES) {
+    // M174: sailing freely is one card there, always with the easy ropes.
+    for (const mode of ['easy', 'learn']) {
       await setMode(page, mode);
       for (const height of ['peek', 'half', 'full']) {
         await setSheet(page, height);
         await audit(page, `phone ${mode} ${height}, all folded`);
       }
       await setSheet(page, 'half');
-      await eachSection(page, (id) => audit(page, `phone ${mode} ${id} open`));
+      if (mode === 'easy') await eachSailChoice(page, 'phone easy');
+      else await eachSection(page, (id) => audit(page, `phone ${mode} ${id} open`));
     }
-    // The camera menu and the mode menu, open.
+    // The camera menu, open.
     await page.getByTestId('camera-chip').click();
     await audit(page, 'camera menu');
     await page.keyboard.press('Escape');
-    // M170: the kind of controls is the first section of Sail.
-    await showSection(page, 'mode');
-    await audit(page, 'mode menu');
-    // The mini-map (Sailing, sheet at half: the sections above raised it to full).
-    await setSheet(page, 'half');
-    check(
-      'the mini-map is shown for its audit',
-      await page.getByTestId('mini-map').isVisible(),
-      'visible',
-    );
-    await audit(page, 'mini-map');
     await openSettings(page);
     await audit(page, 'settings card');
     await closeSettings(page);
@@ -172,7 +172,7 @@ export async function liveM29Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm29 audit russian', `${BOAT}&lang=ru`);
     await setSheet(page, 'half');
-    await eachSection(page, (id) => audit(page, `phone Russian easy ${id} open`));
+    await eachSailChoice(page, 'phone Russian easy');
     await context.close();
   }
   {

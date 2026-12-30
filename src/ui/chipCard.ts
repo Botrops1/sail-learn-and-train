@@ -72,12 +72,15 @@ export function createChipCard(
   let isOpen = false;
   let release: (() => void) | undefined;
 
+  /** A dialog lies over the card (the languages over Settings): Escape and taps are the dialog's. */
+  const covered = () => element.closest('[inert]') !== null;
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || covered()) return;
     event.stopPropagation();
     close(true);
   };
   const onPointerDown = (event: PointerEvent) => {
+    if (covered()) return;
     const target = event.target as Node | null;
     if (target && (element.contains(target) || chip.contains(target))) return;
     close(false);

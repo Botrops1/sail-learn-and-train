@@ -2,7 +2,7 @@
 // Labels contain "m32", which matches none of openPage's label tests, so every page opens Held
 // still on flat water with the clock chip and the mini-map hidden (the Phase 1 picture).
 import path from 'node:path';
-import { setSheet, waitForLink } from './ui.mjs';
+import { setSheet, waitForLink, lowDetail } from './ui.mjs';
 
 /** The side view with the cleats lit up (what "Show on the boat" writes). */
 export const M32_SCENES = [
@@ -26,7 +26,7 @@ export async function liveM32Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M32 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');
@@ -38,7 +38,11 @@ export async function liveM32Checks({ openPage, viewports, outDir, prefix, probl
 
   // The three stations, at both details.
   for (const detail of ['high', 'low']) {
-    const { context, page } = await openPage(phone, `m32 close-ups ${detail}`, closeUpLink(detail));
+    const { context, page } = await openPage(
+      desktop,
+      `m32 close-ups ${detail}`,
+      closeUpLink(detail),
+    );
     await page.waitForTimeout(1000);
     for (const view of CLOSE_UPS) {
       await closeUp(page, view);
@@ -50,7 +54,7 @@ export async function liveM32Checks({ openPage, viewports, outDir, prefix, probl
   // "Show on the boat" in the Mooring cleat entry selects the cleats.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm32 show cleat',
       '?learn=fit_mooring_cleat&m=learn&wd=0&ws=0&cam=side-starboard&lb=0',
     );
@@ -82,7 +86,7 @@ export async function liveM32Checks({ openPage, viewports, outDir, prefix, probl
     { id: 'fit_fairlead', view: CLOSE_UPS[0], name: 'Fairlead' },
   ];
   for (const { id, view, name } of TAPS) {
-    const { context, page } = await openPage(phone, `m32 tap ${id}`, closeUpLink('high'));
+    const { context, page } = await openPage(desktop, `m32 tap ${id}`, closeUpLink('high'));
     await page.waitForTimeout(1000);
     await closeUp(page, view);
     const box = await page.locator('canvas.scene-canvas').boundingBox();

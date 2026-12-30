@@ -3,7 +3,7 @@
 // the older scenes. The 3D view is drawn by software in headless Chromium, so the checks look at
 // the numbers (status line, debug overlay) and at whether the picture moves, not at the speed.
 import path from 'node:path';
-import { setSheet, showSection } from './ui.mjs';
+import { setSheet, showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M14_SCENES = [
@@ -24,7 +24,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M14 ${what}: ${detail}`);
     console.log(`live M14 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   // The radio inputs are hidden; the label around them is what a finger taps.
   const tap = (page, id) => page.locator('label.segment', { has: page.getByTestId(id) }).click();
@@ -37,7 +37,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
 
   // Coastal link: the status line and a heave that moves.
   {
-    const { context, page } = await openPage(phone, 'm14 coastal status', '?wd=90&ws=15&debug=1');
+    const { context, page } = await openPage(desktop, 'm14 coastal status', '?wd=90&ws=15&debug=1');
     await showSection(page, 'conditions');
     await page.waitForTimeout(2000);
     const line = await status(page);
@@ -57,7 +57,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
       heaves.some((value) => Math.abs(value) > 0.005),
       heaves.join(' '),
     );
-    await shot(page, 'live-phone-m14-wind-tab-waves');
+    await shot(page, 'live-desktop-m14-wind-tab-waves');
 
     // Tap Open sea: 1.5 m, and the link says so; Coastal again: the link has no sea.
     await tap(page, 'sea-open');
@@ -78,7 +78,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
   // Pause (issue #32): the picture stands still, then moves again after Resume. On the test clock,
   // in frames of 100 ms like a busy runner's: the captain's easing still moved after Pause (#308).
   {
-    const { context, page } = await openPage(phone, 'm14 pause', '?wd=90&ws=15&cam=side-port', {
+    const { context, page } = await openPage(desktop, 'm14 pause', '?wd=90&ws=15&cam=side-port', {
       testClock: true,
     });
     await page.waitForTimeout(2500);
@@ -98,7 +98,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
 
   // Held still: she still rolls on the waves; the top line says "Held still"; the time bar shows Pause, and the "Held still" chip only in Flat.
   {
-    const { context, page } = await openPage(phone, 'm14 held', '?wd=90&ws=15&held=1&debug=1');
+    const { context, page } = await openPage(desktop, 'm14 held', '?wd=90&ws=15&held=1&debug=1');
     await page.waitForTimeout(3000);
     const rolls = [];
     for (let i = 0; i < 5; i += 1) {
@@ -117,7 +117,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
     const chip = await page.getByTestId('held-chip').isVisible();
     check('Held still with waves keeps Pause', pause && !chip, `pause ${pause}, chip ${chip}`);
     await context.close();
-    const flat = await openPage(phone, 'm14 held flat', '?wd=90&ws=15&held=1&sea=flat');
+    const flat = await openPage(desktop, 'm14 held flat', '?wd=90&ws=15&held=1&sea=flat');
     await flat.page.waitForTimeout(1500);
     const flatChip = await flat.page.getByTestId('held-chip').isVisible();
     check('Held still + Flat shows the chip', flatChip, `chip ${flatChip}`);
@@ -126,7 +126,7 @@ export async function liveM14Checks({ openPage, viewports, outDir, prefix, probl
 
   // Tap on open water: the info card says "Water surface".
   {
-    const { context, page } = await openPage(phone, 'm14 tap water', '?wd=90&ws=15&cam=top');
+    const { context, page } = await openPage(desktop, 'm14 tap water', '?wd=90&ws=15&cam=top');
     // At peek the boat is framed larger: the sails and their labels now cover the left side, so
     // the tap is on the open water to the right of the hull.
     await setSheet(page, 'peek');

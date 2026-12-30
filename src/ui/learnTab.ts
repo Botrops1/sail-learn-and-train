@@ -195,7 +195,12 @@ export function createLearnTab(
   let packedAwayNote: HTMLElement | undefined;
   // (Reads the spotlight itself: a spotlight that finds nothing to light is ended inside its own call.)
   onSpotlight(() => {
-    if (spotlightHint) spotlightHint.hidden = spotlightNow() === null;
+    if (!spotlightHint) return;
+    // The tap that ends it may be on a button below the line: the line keeps its place, or the
+    // button would move away from under the finger.
+    const on = spotlightNow() !== null;
+    if (on) spotlightHint.hidden = false;
+    spotlightHint.style.visibility = on ? '' : 'hidden';
   });
 
   const render = (id: string | null) => {

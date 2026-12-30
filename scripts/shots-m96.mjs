@@ -2,7 +2,7 @@
 // live checks for scripts/shots.mjs, on the test clock (the checks depend on app time).
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showInstruments, showSection } from './ui.mjs';
+import { showSection } from './ui.mjs';
 
 export const M96_SCENES = [
   { name: 'maestral-setup', query: '?m=exercise&ex=maestral', section: 'exercises', sheet: 'half' },
@@ -69,8 +69,6 @@ export async function liveM96Checks({ openPage, viewports, outDir, prefix, probl
     const starts = await text(page, 'exercise-setup-start');
     check('the setup card says "Starts at 12:20"', /Starts at 12:20/.test(starts), starts);
     await tid(page, 'exercise-start').click();
-    await showInstruments(page);
-    await tid(page, 'time-open').click();
     const status = await text(page, 'time-status');
     check('Start runs time at ×16', status === '×16', status);
     await page.waitForTimeout(100000);

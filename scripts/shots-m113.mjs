@@ -4,7 +4,7 @@
 // dinghy's data and its steering do is unit-tested (tests/dinghyBoat.test.ts); here only what
 // needs the real page: the welcome card, the chooser, the hidden sections and keys, and the 3D.
 import path from 'node:path';
-import { openSettings, sectionIds, setSheet, showSection, waitForLink } from './ui.mjs';
+import { openSettings, sectionIds, showSection, waitForLink } from './ui.mjs';
 
 const D = '?boat=dinghy&wd=60&ws=8&ms=40&held=1&sea=flat';
 
@@ -20,7 +20,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M113 ${what}: ${detail}`);
     console.log(`live M113 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const canvasReady = (page) =>
     page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
@@ -30,14 +30,16 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   // 1. A fresh page: the welcome card offers the dinghy; a finger tap starts on it. The label also
   // names m85 so openPage adds no `held`, `sea`, `clock` or `mm` key: a bare address shows the card.
   {
-    const { context, page } = await openPage(phone, 'm85 m113 welcome', '', { welcome: true });
+    const { context, page } = await openPage(viewports[0], 'm85 m113 welcome', '', {
+      welcome: true,
+    });
     const button = page.getByTestId('welcome-dinghy');
     await button.waitFor({ state: 'visible', timeout: 15_000 });
     const buttons = await page
       .locator('[data-testid^="welcome-"]')
       .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-testid')));
     await shot(page, 'm113-live-welcome');
-    await button.tap();
+    await button.click();
     // The page reloads on the dinghy: wait for the new address, not for a read in the old page.
     let link;
     try {
@@ -55,7 +57,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
     );
     await canvasReady(page);
     await context.close();
-    const again = await openPage(phone, 'm113 boat id', `${D}&debug=1`);
+    const again = await openPage(desktop, 'm113 boat id', `${D}&debug=1`);
     await canvasReady(again.page);
     await again.page.waitForTimeout(500);
     check('the app reports the dinghy', (await read(again.page)).boatId === 'dinghy', '');
@@ -65,7 +67,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   // 2. Settings → Boat lists both boats; choosing the dinghy starts on it; no profile download.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm113 chooser',
       '?boat=hanse508&wd=60&ws=8&held=1',
     );
@@ -109,7 +111,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
 
   // 3. Only what the dinghy has: three modes (Exercise from M118), two rope rows, the steering, no other sections.
   {
-    const { context, page } = await openPage(phone, 'm113 sections', `${D}&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 sections', `${D}&debug=1`);
     await canvasReady(page);
     await showSection(page, 'mode');
     const modes = await page
@@ -119,40 +121,31 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
           (node) => node.getAttribute('data-activity') ?? node.getAttribute('data-controls'),
         ),
       );
-    await showSection(page, 'ropes');
+    await page.keyboard.press('Escape');
     const rows = await page
-      .locator('.rope-item')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-select')));
-    const names = await page
-      .locator('.rope-item .rope-item-name')
-      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim()));
-    await showSection(page, 'autopilot');
-    const steeringSection = page.getByTestId('section-autopilot');
-    const steering = await steeringSection.locator('#control-ctl_rudder').count();
-    const autopilot = await steeringSection.getByTestId('autopilot').count();
-    const label = await steeringSection.locator('label[for="control-ctl_rudder"]').innerText();
+      .locator('.console-line[data-testid^="line-row-"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.innerText.split('\n')[0].trim()));
+    const label = await page.getByTestId('wheel-drag').getAttribute('aria-label');
+    const autopilot = await page.locator('[data-testid^="autopilot-turn"]').count();
     const ids = await sectionIds(page);
     // The Location section (place) stays for the area (owner, 2026-12-08).
     const bad = ['engine', 'anchor', 'harbour', 'helm'].filter((id) => ids.includes(id));
     check(
       'sections: Learn, Easy and Exercise, two lines, the steering without autopilot buttons',
       modes.join() === 'learn,sail,exercise,easy' &&
-        rows.join() === 'rope_mainsheet,rope_vang' &&
-        names[1] === 'Kicker' &&
-        steering === 1 &&
+        rows.join() === 'Mainsheet,Kicker' &&
         autopilot === 0 &&
-        label.trim() === 'Tiller' &&
+        label === 'Tiller' &&
         bad.length === 0,
-      JSON.stringify({ modes, rows, names, steering, autopilot, label, bad, ids }),
+      JSON.stringify({ modes, rows, autopilot, label, bad, ids }),
     );
-    await setSheet(page, 'half');
     await shot(page, 'm113-live-sections');
     await context.close();
   }
 
   // 4. The Helm views are not offered: the menu has the Sailor view (M115), and a link that asks for Helm opens it.
   {
-    const { context, page } = await openPage(phone, 'm113 camera', `${D}&cam=helm&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 camera', `${D}&cam=helm&debug=1`);
     await canvasReady(page);
     await page.getByTestId('camera-chip').click();
     const options = await page
@@ -172,7 +165,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
 
   // 5. What is drawn: the dinghy's parts, and none of the Hanse's.
   {
-    const { context, page } = await openPage(phone, 'm113 parts', `${D}&cam=side-port&debug=1`);
+    const { context, page } = await openPage(desktop, 'm113 parts', `${D}&cam=side-port&debug=1`);
     await canvasReady(page);
     await page.waitForTimeout(1500);
     const shown = {};

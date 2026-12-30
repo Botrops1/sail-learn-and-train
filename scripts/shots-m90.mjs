@@ -1,20 +1,20 @@
 // M90 (Marina and birds, PHASE_AUDIO_SPEC 9.5): live checks for scripts/shots.mjs.
 // Labels start with "m90-". No scenes. The pages run on the test clock (`onTestClock`): the probe's
 // targets and events are read after `waitForTimeout`.
-import { soundOn, soundProbe } from './ui.mjs';
+import { soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM90Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M90 ${what}: ${detail}`);
     console.log(`live M90 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const voices = async (page) => (await soundProbe(page)).targets?.voices;
 
   // 1. Marina, busy, 10 kn: the halyards tap and the water laps; within 90 s of app time a gull or a small bird calls.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm90-marina',
       '?pl=marina&tr=busy&m=harbour&ws=10&cam=map',
     );
@@ -38,7 +38,7 @@ export async function liveM90Checks({ openPage, viewports, problems }) {
 
   // 2. Open water at noon: no halyards, but a distant gull is possible.
   {
-    const { context, page } = await openPage(phone, 'm90-open', '?ws=10&cam=map');
+    const { context, page } = await openPage(desktop, 'm90-open', '?ws=10&cam=map');
     await soundOn(page);
     await page.waitForTimeout(500);
     const v = await voices(page);
@@ -53,7 +53,7 @@ export async function liveM90Checks({ openPage, viewports, problems }) {
   // 3. The marina at 01:00 local on 2 June: no birds, the halyards go on.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm90-night',
       '?pl=marina&tr=busy&m=harbour&ws=10&clk=202606020100&cam=map',
     );

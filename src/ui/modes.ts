@@ -272,10 +272,10 @@ export function layoutOrder(state: Pick<AppState, 'appMode' | 'harbour'>): reado
 
 /**
  * True if the section is shown at all in this state. The autopilot and the engine have their own
- * sections only in Easy (M53: in Realistic they are in the Helm section, which only Realistic
- * ropes show), the anchor too (M46: the windlass is at the Bow station); the Mode and Settings sections only on a phone (elsewhere the mode chip
- * and the gear open cards). Owner, PR 144: with an
- * exercise loaded only the sections listed in its `sections` stay (besides those three).
+ * sections only in Easy (the console has its own blocks for them), the anchor too; the Mode
+ * and Settings sections only on a phone (elsewhere the mode chip and the gear open cards). Owner,
+ * PR 144: with an exercise loaded only the sections listed in its `sections` stay (besides those
+ * three).
  */
 export function sectionAvailable(
   id: SectionId,
@@ -290,6 +290,8 @@ export function sectionAvailable(
     const kept: readonly string[] | undefined = exerciseDef(state.exercise.id)?.sections;
     if (kept && !kept.includes(id)) return false;
   }
+  // M174: sailing freely on a phone has its own card (sailCard.ts), no sections.
+  if (layout === 'stacked' && state.exercise === null && TAB_OF[id] === 'sail') return false;
   // M113 (PHASE_DINGHY_SPEC 7.5): a section for a thing the boat does not have is not shown. The
   // autopilot section is the Steering section: the steering stays whatever the boat has.
   switch (id) {
@@ -307,8 +309,11 @@ export function sectionAvailable(
       return hasFeature('harbour');
     case 'dinghy':
       return isDinghy();
+    // The console's wheel block; a phone has simple lines only (M174).
     case 'helm':
-      return state.settings.ropesMode === 'realistic' && hasFeature('winches');
+      return (
+        layout === 'console' && state.settings.ropesMode === 'realistic' && hasFeature('winches')
+      );
     // M137: on the console the list is always one click away, whatever the learner is doing and in
     // whichever waters (PHASE_DESKTOP_SPEC 6.2). M170: so is the phone's Practise.
     case 'exercises':
@@ -316,9 +321,9 @@ export function sectionAvailable(
     // M130: a goal is for sailing freely (PHASE_GOAL_SPEC 6.5).
     case 'goal':
       return !isDinghy() && (state.appMode === 'easy' || state.appMode === 'realistic');
-    // An exercise sets the kind of controls itself.
+    // The console's mode chip has it; a phone has simple lines only (M174).
     case 'mode':
-      return layout === 'stacked' && state.exercise === null;
+      return false;
     case 'settings':
       return layout === 'stacked';
     default:

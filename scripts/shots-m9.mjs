@@ -61,7 +61,7 @@ export async function liveM9Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M9 ${what}: ${detail}`);
     console.log(`live M9 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, foldable, desktop] = viewports;
+  const [, foldable, desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');
@@ -79,7 +79,7 @@ export async function liveM9Checks({ openPage, viewports, outDir, prefix, proble
     ['luffing', '?wd=60&ws=12&ms=100&js=50', 'Luffing', null],
     ['run', '?wd=175&ws=12&ms=100&js=100', 'Pushed (running)', 'Blanketed by the main'],
   ]) {
-    const { context, page } = await openPage(phone, `m9 ${label}`, query);
+    const { context, page } = await openPage(desktop, `m9 ${label}`, query);
     // Wait for the chips to say what is expected (at most 2.5 s, as the fixed pause was), then read them.
     await page
       .waitForFunction(
@@ -108,7 +108,7 @@ export async function liveM9Checks({ openPage, viewports, outDir, prefix, proble
 
   // Telltale close-ups at the three sizes: both streaming (good), the leeward ones hanging
   // (stalled, seen from the leeward side), the windward ones lifting (luffing).
-  for (const viewport of [phone, foldable, desktop]) {
+  for (const viewport of [foldable, desktop]) {
     for (const [name, query, side, lean] of [
       ['good-windward', '?wd=60&ws=12&ms=25&js=50&cam=side-starboard&debug=1', 1, 14],
       ['good-leeward', '?wd=60&ws=12&ms=25&js=50&cam=side-port&debug=1', -1, 14],
@@ -130,7 +130,7 @@ export async function liveM9Checks({ openPage, viewports, outDir, prefix, proble
   // Flogging: the wear bar, then torn, with the tear on the sail and the Repair button.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm9 torn',
       '?wd=0&ws=25&held=1&cam=side-port&debug=1',
     );

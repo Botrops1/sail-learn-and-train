@@ -12,7 +12,6 @@ import {
   openSettings,
   setMode,
   showSection,
-  setSheet,
 } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
@@ -31,7 +30,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M38 ${what}: ${detail}`);
     console.log(`live M38 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, foldable, desktop] = viewports;
+  const [, foldable, desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const box = async (page, id) => {
     const node = page.getByTestId(id).first();
@@ -419,55 +418,6 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // Phone (issues #91, #93; M51 rewrote this block): the mode chip and the gear are tabs now; the
-  // chip row holds the camera chip and "!"; the mode list (a line under each mode) is the Mode
-  // tab; the Mode section is the first of Sail, the settings open from the gear; no Rope colours section.
-  {
-    const { context, page } = await openPage(phone, 'm38 phone', BOAT);
-    const camera = await box(page, 'camera-chip');
-    const alert = await box(page, 'alert-chip');
-    check(
-      'phone: the chip row holds the camera chip and the Attention button, no mode chip or gear',
-      !!camera &&
-        !!alert &&
-        camera.x < alert.x &&
-        !(await visible(page, 'mode-chip')) &&
-        !(await visible(page, 'settings-button')),
-      JSON.stringify({ camera, alert }),
-    );
-    const ids = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-section]')]
-        .filter((node) => !node.hidden)
-        .map((node) => node.getAttribute('data-section')),
-    );
-    check(
-      'phone: the Mode and Settings sections are there, no Rope colours section',
-      ids.join() ===
-        'mode,goal,ropes,sails,autopilot,engine,conditions,learn,place,anchor,harbour,status,exercises,settings',
-      ids.join(),
-    );
-    await showSection(page, 'mode');
-    const hints = await page.locator('.mode-picker .mode-option-hint:visible').allInnerTexts();
-    check(
-      'phone: the choice of controls has a line under each',
-      hints.length === 2 && hints.every((hint) => hint.length > 10),
-      JSON.stringify(hints),
-    );
-    await shot(page, 'live-phone-mode-menu');
-    await setSheet(page, 'half');
-    const mini = await box(page, 'mini-map');
-    check(
-      'phone: the mini-map is in the bottom-left corner, left of the camera chip (owner, PR 152)',
-      !!mini &&
-        !!camera &&
-        mini.x <= 12 &&
-        mini.x + mini.w <= camera.x &&
-        mini.y + mini.h >= camera.y,
-      JSON.stringify({ mini, camera }),
-    );
-    await context.close();
-  }
-
   // Old links: lg=0 (the removed Rope colours setting) opens the same picture, with no error.
   {
     const { context, page } = await openPage(desktop, 'm38 old link', `${BOAT}&lg=0`);
@@ -477,43 +427,6 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
       !ids.includes('mode') && !(await search(page)).includes('lg='),
       `${ids.join()} ${await search(page)}`,
     );
-    await context.close();
-  }
-
-  // The Ropes section shows every rope's colour (issue #90): each row has a swatch with a stroke,
-  // and the red "fighting" colour is explained.
-  {
-    // The phone: the console has no Ropes list (its lines are rows, M121).
-    const { context, page } = await openPage(phone, 'm38 rope colours', BOAT);
-    await showSection(page, 'ropes');
-    const rows = await page.locator('.rope-list .rope-item').count();
-    const strokes = await page.evaluate(() =>
-      [...document.querySelectorAll('.rope-list .rope-item .rope-item-swatch line')].map((node) =>
-        node.getAttribute('stroke'),
-      ),
-    );
-    const staticRows = await page
-      .locator('.rope-list .rope-item')
-      .evaluateAll(
-        (nodes) => nodes.filter((node) => !node.querySelector('.rope-item-swatch line')).length,
-      );
-    check(
-      'the Ropes list shows a colour for every rope (the wheel is in Steering since PR 144)',
-      rows >= 8 && strokes.length === rows && staticRows === 0 && new Set(strokes).size >= 4,
-      JSON.stringify({
-        rows,
-        strokes: strokes.length,
-        distinct: new Set(strokes).size,
-        staticRows,
-      }),
-    );
-    const fighting = await page.getByText('Red: this line pulls against another one').count();
-    check(
-      'the red "fighting" colour is explained in the Ropes section',
-      fighting > 0,
-      String(fighting),
-    );
-    await shot(page, 'live-wide-ropes-colours');
     await context.close();
   }
 }

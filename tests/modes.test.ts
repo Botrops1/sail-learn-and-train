@@ -33,15 +33,17 @@ describe('MODE_LAYOUTS (PHASE5_SPEC 4.4, 8.8 test 1)', () => {
 });
 
 describe('sectionAvailable (8.8 test 2)', () => {
-  it('autopilot and engine only in Easy; Mode and Settings on the phone only (M52: the chips open cards elsewhere); the rest always', () => {
+  it('autopilot and engine only in Easy; Settings on the phone only (M52: the chips open cards elsewhere); the rest always', () => {
     const easy = initialState();
     const real = reduce(easy, { type: 'setAppMode', mode: 'realistic' });
     for (const id of ['autopilot', 'engine'] as const) {
       expect(sectionAvailable(id, easy)).toBe(true);
       expect(sectionAvailable(id, real)).toBe(false);
     }
+    // M174: a phone has simple lines only, so no choice of controls.
+    expect(sectionAvailable('settings', easy, 'stacked')).toBe(true);
+    expect(sectionAvailable('mode', easy, 'stacked')).toBe(false);
     for (const id of ['mode', 'settings'] as const) {
-      expect(sectionAvailable(id, easy, 'stacked')).toBe(true);
       expect(sectionAvailable(id, easy, 'console')).toBe(false);
       expect(sectionAvailable(id, easy)).toBe(false);
       expect(sectionAvailable(id, real, 'console')).toBe(false);
@@ -59,11 +61,12 @@ describe('M130: the section Sail to (PHASE_GOAL_SPEC 6.5)', () => {
     expect(TAB_OF.goal).toBe('sail');
   });
 
-  it('shows while sailing freely, on both layouts; not in Learn, Exercises or on the dinghy', () => {
+  it('shows while sailing freely, on the console; not on a phone (M174), in Learn, Exercises or on the dinghy', () => {
     const easy = initialState();
     for (const layout of ['stacked', 'console'] as const) {
-      expect(sectionAvailable('goal', easy, layout)).toBe(true);
-      expect(sectionAvailable('goal', { ...easy, appMode: 'realistic' }, layout)).toBe(true);
+      const wide = layout === 'console';
+      expect(sectionAvailable('goal', easy, layout)).toBe(wide);
+      expect(sectionAvailable('goal', { ...easy, appMode: 'realistic' }, layout)).toBe(wide);
       expect(sectionAvailable('goal', { ...easy, appMode: 'learn' }, layout)).toBe(false);
       expect(sectionAvailable('goal', { ...easy, appMode: 'exercise' }, layout)).toBe(false);
     }
@@ -279,7 +282,7 @@ describe('M53: the Helm section (11.5)', () => {
     const real = reduce(easy, { type: 'setAppMode', mode: 'realistic' });
     expect(sectionAvailable('helm', easy)).toBe(false);
     expect(sectionAvailable('helm', real)).toBe(true);
-    expect(sectionAvailable('helm', real, 'stacked')).toBe(true);
+    expect(sectionAvailable('helm', real, 'stacked')).toBe(false);
     expect(sectionAvailable('helm', real, 'console')).toBe(true);
   });
 
@@ -299,13 +302,11 @@ describe('M53: the Helm section (11.5)', () => {
 });
 
 describe('M55: the Status section (13.4)', () => {
-  it('is always available, in Sail, and follows the Harbour gear in every mode', () => {
+  it('is always available on the console and follows the Harbour gear in every mode', () => {
     const easy = initialState();
     const real = reduce(easy, { type: 'setAppMode', mode: 'realistic' });
-    for (const layout of ['stacked', 'console'] as const) {
-      expect(sectionAvailable('status', easy, layout)).toBe(true);
-      expect(sectionAvailable('status', real, layout)).toBe(true);
-    }
+    expect(sectionAvailable('status', easy, 'console')).toBe(true);
+    expect(sectionAvailable('status', real, 'console')).toBe(true);
     expect(TAB_OF.status).toBe('sail');
     for (const order of [
       ...(['easy', 'realistic', 'learn'] as const).map((mode) => MODE_LAYOUTS[mode].order),
@@ -387,12 +388,12 @@ describe('console places (PHASE_CONSOLE_SPEC 7.4)', () => {
     }
   });
 
-  it('M122: the anchor is available on the console in both ropes modes; the phone keeps its rule', () => {
+  it('M122: the anchor is available on the console in both ropes modes; the phone has none (M174)', () => {
     const base = initialState();
     const realistic = reduce(base, { type: 'setRopesMode', mode: 'realistic' });
     expect(sectionAvailable('anchor', realistic, 'console')).toBe(true);
     expect(sectionAvailable('anchor', realistic, 'stacked')).toBe(false);
-    expect(sectionAvailable('anchor', base, 'stacked')).toBe(true);
+    expect(sectionAvailable('anchor', base, 'stacked')).toBe(false);
   });
 
   it('a drawer holds the sections whose place is that drawer', () => {

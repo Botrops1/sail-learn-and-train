@@ -94,6 +94,11 @@ export async function showSection(page, id) {
   if ((await section.count()) === 0) throw new Error(`showSection: unknown section ${id}`);
   // On a phone the section's place first (this also raises a sheet at peek).
   await showTab(page, await placeTabOf(page, id));
+  // M174: sailing freely on a phone has its own card and no sections.
+  if (await page.getByTestId('sail-card').isVisible()) {
+    if (id === 'conditions') return void (await page.getByTestId('sail-choice-wind').click());
+    throw new Error(`showSection: ${id} is not on the phone while sailing freely (M174)`);
+  }
   // A folded section's header may sit under a sheet at peek: raise the sheet first.
   if (await sheetAtPeek(page)) await setSheet(page, 'half');
   if ((await section.getAttribute('data-open')) === 'false') {
@@ -135,6 +140,13 @@ export async function sectionShown(page, id) {
     !(await section.evaluate((node) => node.hidden))
   );
 }
+
+/**
+ * M174: a computer's window that opens in low detail and draws half as many pixels each way, for a
+ * check on the test clock that is not about the picture: drawing every app second in high detail
+ * takes ten times as long as on a phone. The layout and the taps are the same.
+ */
+export const lowDetail = (viewport) => ({ ...viewport, detail: 'low', scale: 0.5 });
 
 /** True on the console layout (a computer, a tablet held sideways, an unfolded foldable). */
 export async function isConsole(page) {
@@ -251,6 +263,8 @@ async function sheetSettled(page) {
 /** M26: sets the sheet's height by tapping its handle (no-op in the side layout). */
 export async function setSheet(page, height) {
   const sheet = page.getByTestId('sheet');
+  // M174: a phone that sails freely has a sheet as high as its card, without a handle.
+  if (await page.getByTestId('sail-card').isVisible()) return;
   for (let taps = 0; taps <= 3; taps += 1) {
     if (await page.evaluate(() => document.documentElement.dataset.layout !== 'stacked')) return;
     if ((await sheet.getAttribute('data-sheet')) === height) break;

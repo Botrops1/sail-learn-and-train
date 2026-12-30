@@ -1,3 +1,4 @@
+import { createPhoneLimits } from './phoneLimits';
 import { sailingInPlace } from './activity';
 import { area, isRealArea, type AreaId } from '../model/area';
 import { createScene, type SceneView } from '../render3d/scene';
@@ -70,7 +71,6 @@ import { createRewindBar } from '../ui/rewindBar';
 import { sheetWord } from '../ui/sailsPanel';
 import { ghostNow } from './ghost';
 import { createTimeBar, topClearance, trackTopHeight } from '../ui/timeBar';
-import { ropesTabShows } from '../ui/ropesTab';
 import { createExerciseBack } from '../ui/exerciseBack';
 import { START_AFTER_RELOAD, WATCH_AFTER_RELOAD, playForLearner } from '../ui/exercisePanel';
 import { createInstrumentStrip } from '../ui/instrumentStrip';
@@ -131,6 +131,12 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
 
   removeOldDeviceKeys();
   const layout = createLayout(host);
+  // M174: an upright phone has simple lines, no map and one speed of time.
+  const limits = createPhoneLimits(
+    store,
+    () => layout.viewport().mode === 'stacked',
+    layout.onChange,
+  );
   const reportError = installErrorBanner(layout.root);
   // The top area (strip, time bar, clock) is built first: the sheet sizes itself below it. It
   // joins the view further down, in its old place among the overlays.
@@ -317,6 +323,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       drawn: (id) => highlightIds(id).some((one) => scene?.isDrawn(one)),
       quiz: () => findIt?.start(),
     },
+    limits,
   );
   late.panel = panel;
   // The day out's card stands there too: a part's plan and its end come forward.
@@ -480,14 +487,6 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   trackTopHeight(layout.view, top, () => reframe());
   createWindIndicator(layout.view, store);
   const card = createInfoCard(layout, store, {
-    shownInPanel: (partId) =>
-      (panel.shows('ropes') &&
-        ropesTabShows(partId) &&
-        store.getState().appMode !== 'learn' &&
-        !sailingInPlace(store.getState())) ||
-      (panel.shows('learn') && store.getState().learn === partId),
-    atPeek: sheet.atPeek,
-    atFull: sheet.atFull,
     // Owner, PR #311: on the console the Learn drawer is the one card; the part card waits.
     besideDrawer: () => layout.viewport().mode !== 'stacked' && menu.openId() === 'learn',
     // Sailing in a place stays (issue #102; was Harbour mode); the other modes switch to Learn mode.
@@ -509,7 +508,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
       panel.showLearnEntry(state.selection);
   });
   // M109: the card that says a picture of a sail not on this boat is showing.
-  layout.view.append(createPictureBanner(store));
+  layout.view.append(createPictureBanner(store, layout));
   panel.onChange(() => card.refresh());
   sheet.onChange(() => {
     card.refresh();

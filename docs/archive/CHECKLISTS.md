@@ -1673,3 +1673,16 @@ On a phone held upright:
 On a computer, or the unfolded phone:
 
 - [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise — the list and the exercises' cards are as they were.
+
+### M173: Watching
+
+On a phone held upright:
+
+- [ ] A harbour exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — press *Watch it*. The view goes to the bow and its line stays bright; at the foot of the screen stands what happens.
+- [ ] The four buttons: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — press *Watch it*, then try *Again*, *Pause*, *Next* and *×2*. When a step is over the screen waits for *Next*.
+- [ ] A sail: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=gybing — press *Watch it*: only the sail that works and its line stay bright. The × at the top leads back to the list.
+- [ ] Show me in your own run: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself*, then *Show me*: the same screen, then it is your turn.
+
+On a computer, or the unfolded phone:
+
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — press *Watch it*: the card on the right speaks as before.

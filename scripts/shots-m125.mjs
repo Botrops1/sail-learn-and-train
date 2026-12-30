@@ -1,5 +1,5 @@
 // M125 (Choose the area, real map, PHASE_REAL_AREA_SPEC 6.9): live checks for
-// scripts/shots.mjs, new group m125 (M126–M129 join it). On the phone with touch: Location →
+// scripts/shots.mjs, new group m125 (M126–M129 join it). On a computer: Location →
 // Area switches to the real map and back; the depth sounder and the places follow the area. The formulas (depth, coast index, places, link keys) are unit tests.
 import path from 'node:path';
 import { openSettings, showSection, showTab, waitForLink } from './ui.mjs';
@@ -11,7 +11,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M125 ${what}: ${detail}`);
     console.log(`live M125 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports.find((v) => v.name.startsWith('phone-390')) ?? viewports[0];
+  const [phone, , desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const depthShown = async (page) => {
     const text = await page.getByTestId('strip-depth').innerText();
@@ -33,7 +33,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
   // 1. The map of the real area opens with the coast round the boat in the picture (not on the
   // boat alone), zooms out to the whole area, and its chart gets painted at both scales.
   {
-    const { context, page } = await openPage(phone, 'm125 map', '?ar=trogir&cam=map&debug=1');
+    const { context, page } = await openPage(desktop, 'm125 map', '?ar=trogir&cam=map&debug=1');
     const painted = async () => {
       const ready = () =>
         page.evaluate(
@@ -46,7 +46,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     const near = await painted();
     const scale = await page.getByTestId('map-scale').innerText();
     for (let i = 0; i < 4; i += 1) {
-      await page.getByTestId('map-zoom-out').tap();
+      await page.getByTestId('map-zoom-out').click();
       await page.waitForTimeout(150);
     }
     const far = await painted();
@@ -56,19 +56,19 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
       near && far && scale === '200 m' && order[0] === 'chart' && order.includes('mapEdge'),
       `${scale}, close ${near}, far ${far}: ${order.join(',')}`,
     );
-    await shot(page, 'phone-map-far');
+    await shot(page, 'desktop-map-far');
     await context.close();
-    const adriatic = await openPage(phone, 'm125 adriatic map', '?cam=map&debug=1');
+    const adriatic = await openPage(desktop, 'm125 adriatic map', '?cam=map&debug=1');
     await adriatic.page.waitForTimeout(500);
     const plain = await adriatic.page.evaluate(() => window.__sailMap.drawOrder());
     check('1: the Adriatic map has no map edge', !plain.includes('mapEdge'), plain.join(','));
     await adriatic.context.close();
   }
 
-  // 2. Location → Area on the phone (in Settings until 2026-12-08): to the real map, the sounder,
+  // 2. Location → Area (in Settings until 2026-12-08): to the real map, the sounder,
   // the places, and back. After each reload the Location section is open again.
   {
-    const { context, page } = await openPage(phone, 'm125 switch', '?wd=60&ws=8', {
+    const { context, page } = await openPage(desktop, 'm125 switch', '?wd=60&ws=8', {
       testClock: true,
     });
     await page.waitForTimeout(500);
@@ -102,8 +102,8 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await showSection(page, 'place');
     const places = await page.locator('[data-testid="place-choice"] button').count();
     check('2: the Location section lists five places', places === 5, String(places));
-    await shot(page, 'phone-trogir-places');
-    await page.getByTestId('place-channel').tap();
+    await shot(page, 'desktop-trogir-places');
+    await page.getByTestId('place-channel').click();
     const deep = await waitDepth(page, 50, 200);
     check('2: Split channel: the sounder shows more than 50 m', deep > 50, String(deep));
     await showSection(page, 'place');
@@ -119,7 +119,7 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
 
   // 2b. The dinghy (no harbour gear) still has the Location section, with only the area.
   {
-    const { context, page } = await openPage(phone, 'm125 dinghy area', '?boat=dinghy');
+    const { context, page } = await openPage(desktop, 'm125 dinghy area', '?boat=dinghy');
     await showSection(page, 'place');
     const area = await page.getByTestId('area-select').isVisible();
     const places = await page.getByTestId('place-choice').count();

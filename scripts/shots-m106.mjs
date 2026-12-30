@@ -2,7 +2,7 @@
 // scripts/shots.mjs. Joins the m26 group, on the test clock. The bands, the forces and the
 // gybe's route are unit tests (tests/physicsTruthsRigging.test.ts, tests/gennaker.test.ts); here
 // only what needs the real 3D view and a finger.
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 const S = '?wd=120&ws=12&ms=60&jf=0&gn=4&gx=p&gs=25&gu=100&ap=wind&apt=120&sea=flat';
 
@@ -21,10 +21,10 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M106 ${what}: ${detail}`);
     console.log(`live M106 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const startedAt = Date.now();
   const open = async (label, query) => {
-    const opened = await openPage(phone, `m106 ${label}`, `${query}&debug=1`, {
+    const opened = await openPage(desktop, `m106 ${label}`, `${query}&debug=1`, {
       testClock: true,
     });
     await opened.page.waitForTimeout(800);
@@ -46,7 +46,7 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     for (let i = 0; i < max; i += 1) {
       const link = await page.evaluate(() => window.location.search);
       if (link.includes(part)) return true;
-      await button.tap();
+      await button.click();
       await page.waitForTimeout(350);
     }
     return (await page.evaluate(() => window.location.search)).includes(part);
@@ -87,7 +87,7 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     const { context, page } = await open('gybe', S);
     await showSection(page, 'sails');
     const gybe = page.getByTestId('gennaker-gybe');
-    await gybe.tap();
+    await gybe.click();
     await page.waitForTimeout(500);
     check(
       'gybe: the trim reads the crossing',
@@ -96,7 +96,7 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     );
     const backed = await waitForTrim(page, 'backed', 7);
     check('gybe: after the crossing the sail is backed', backed !== null, String(await trim(page)));
-    await gybe.tap();
+    await gybe.click();
     const good = await waitForTrim(page, 'good', 15);
     check(
       'gybe: tapping again fills it again within 15 s',
@@ -132,7 +132,7 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 4. The sail is drawn when set and not when the sock is down; the Ropes list shows the two controls from stage 4.
+  // 4. The sail is drawn when set and not when the sock is down.
   {
     const { context, page } = await open('drawn', S);
     const visible = (id) => page.evaluate((part) => window.__sailDebug.partVisible(part), id);
@@ -140,14 +140,6 @@ export async function liveM106Checks({ openPage, viewports, problems }) {
       'drawn: the sail is visible with the sock up',
       await visible('sail_gennaker'),
       'not visible',
-    );
-    await showSection(page, 'ropes');
-    const row = (id) => page.locator(`.rope-item[data-select="${id}"]`);
-    const shown = async (id) => (await row(id).count()) > 0 && (await row(id).first().isVisible());
-    check(
-      'drawn: the sheet and the sock line are listed at stage 4',
-      (await shown('rope_gennaker_sheet_port')) && (await shown('rope_gennaker_sock_line')),
-      'missing',
     );
     await context.close();
     const down = await open('drawn-down', S.replace('&gu=100', ''));

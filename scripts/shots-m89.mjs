@@ -1,59 +1,28 @@
 // M89 (Winches, ropes, anchor and thrusters, PHASE_AUDIO_SPEC 8.5): live checks for scripts/shots.mjs.
 // Labels start with "m89-". No scenes. The pages run on the test clock (`onTestClock`): the probe's
 // targets and events are read after `waitForTimeout`.
-import { touchTools } from './shots-m4b.mjs';
-import { holdThruster, holdWindlass, setCamera, setSheet, soundOn, soundProbe } from './ui.mjs';
-
-const drawing = (station) => `[data-testid="station-drawing-${station}"]`;
-
-/** Scrolls the panel so the part is in its middle, then lets it settle (copied from shots-m4c.mjs, not exported there). */
-async function centreOn(page, selector) {
-  await page
-    .locator(selector)
-    .first()
-    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(300);
-}
-
-/** A finger on the screen: down, up (CDP touch events; copied from shots-m4c.mjs). */
-function finger(cdp) {
-  const send = (type, x, y) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
-    });
-  return {
-    down: (p) => send('touchStart', p.x, p.y),
-    up: (p) => send('touchEnd', p.x, p.y),
-  };
-}
+import { holdThruster, holdWindlass, setSheet, soundOn, soundProbe, lowDetail } from './ui.mjs';
 
 export async function liveM89Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M89 ${what}: ${detail}`);
     console.log(`live M89 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const voices = async (page) => (await soundProbe(page)).targets?.voices;
 
   // 1. Winch: holding the starboard winch's button hums (or the motor cuts out); letting go is silent.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm89-winch',
       '?v=1&mode=realistic&wd=90&ws=20&js=30&st=starboard&wsb=a5.4.t&sel=rope_jib_sheet&cam=helm',
     );
-    // As M4c opens its phone winch checks: the sheet at full and the camera on the map, so the drum and the button fit.
-    await setSheet(page, 'full');
-    await setCamera(page, 'map');
     await soundOn(page);
     await page.waitForTimeout(600);
-    const cdp = await context.newCDPSession(page);
-    const t = touchTools(cdp, page);
-    const f = finger(cdp);
-    await centreOn(page, `${drawing('starboard')} .real-drum`);
-    const button = await t.where(`${drawing('starboard')} .real-button-disc`);
-    await f.down(button);
+    const button = await page.getByTestId('act-button').boundingBox();
+    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+    await page.mouse.down();
     await page.waitForTimeout(700);
     const held = await soundProbe(page);
     const humming = held.targets?.voices.winchMotor.gain > 0;
@@ -63,7 +32,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
       humming || cutOut,
       `${JSON.stringify(held.targets?.voices.winchMotor)} events ${JSON.stringify(held.events)}`,
     );
-    await f.up(button);
+    await page.mouse.up();
     await page.waitForTimeout(500);
     const after = await voices(page);
     check(
@@ -77,7 +46,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
   // 2. Easy ropes: the + and − of a sheet run a short winch sound.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm89-easy',
       '?v=1&wd=90&ws=12&ms=40&sel=rope_mainsheet',
     );
@@ -86,7 +55,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
     let rate = 0;
     let gain = 0;
     for (let i = 0; i < 5; i += 1) {
-      await page.getByRole('button', { name: 'Ease: Mainsheet', exact: true }).click();
+      await page.getByRole('button', { name: 'Ease: Mainsheet', exact: true }).first().click();
       // Read after each 50 ms of app time for 200 ms: the sheet moves only for a moment after a press.
       for (let step = 0; step < 4; step += 1) {
         await page.waitForTimeout(50);
@@ -120,7 +89,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
   // 3. Anchor: letting go gives the clank (the windlass and chain levels are in the unit tests).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm89-anchor',
       '?v=1&pl=bay&m=harbour&pe=-1640.0&pn=0.0&hdg=270&wd=-90&ws=10&tx=4',
     );
@@ -134,7 +103,7 @@ export async function liveM89Checks({ openPage, viewports, problems }) {
   // 4. Thrusters: the bow thruster hums while held and is silent after.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm89-thruster',
       '?v=1&m=harbour&pl=bay&wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top&tx=4',
     );

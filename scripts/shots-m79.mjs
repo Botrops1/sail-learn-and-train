@@ -180,29 +180,6 @@ export async function liveM79Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 4. Realistic ropes: one placeholder row that opens the Ropes section.
-  {
-    const { context, page } = await openPage(
-      phone,
-      'm79 realistic placeholder',
-      '?m=exercise&ex=points-of-sail&mode=realistic&step=1&debug=1',
-      { testClock: true },
-    );
-    await start(page);
-    const shown = await tid(page, 'bar-row-ropes').isVisible();
-    await tid(page, 'bar-ropes-stations').click();
-    await page.waitForTimeout(300);
-    const open = await page.evaluate(() =>
-      document.querySelector('[data-testid="section-ropes"]')?.getAttribute('data-open'),
-    );
-    check(
-      'Realistic placeholder row',
-      shown && open === 'true',
-      `row ${shown}, ropes open ${open}`,
-    );
-    await context.close();
-  }
-
   // 5. Keys on a computer (M123, PHASE_CONSOLE_SPEC 11.6): the step bar's 1–4 and Space do
   //    nothing on the console; W / S work the main sheet as always.
   {

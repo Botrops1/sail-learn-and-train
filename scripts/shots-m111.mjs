@@ -3,7 +3,7 @@
 // (tests/people.test.ts); here only what needs the real 3D view and the taps. The live checks
 // run on the test clock (shots.mjs passes `onTestClock`).
 import path from 'node:path';
-import { goToStation, helmView, setCamera, setSheet } from './ui.mjs';
+import { goToStation, helmView, setCamera, setSheet, lowDetail } from './ui.mjs';
 
 const B = '?wd=60&ws=10&ms=40&js=60&held=1&sea=flat';
 
@@ -20,16 +20,21 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M111 ${what}: ${detail}`);
     console.log(`live M111 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const captain = (page) => page.evaluate(() => window.__sailDebug.captain());
   const near = (a, b) => Math.abs(a - b) <= 0.01;
 
   // 1. Easy ropes, port wheel: behind it, steering, in view.
   {
-    const { context, page } = await openPage(phone, 'm111 steering', `${B}&cam=side-port&debug=1`, {
-      testClock: true,
-    });
+    const { context, page } = await openPage(
+      desktop,
+      'm111 steering',
+      `${B}&cam=side-port&debug=1`,
+      {
+        testClock: true,
+      },
+    );
     await setSheet(page, 'peek');
     await page.waitForTimeout(1500);
     const c = await captain(page);
@@ -50,7 +55,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
 
   // 2. Through his eyes: hidden in the Helm view, also at the other wheel, back in a side view.
   {
-    const { context, page } = await openPage(phone, 'm111 eyes', `${B}&cam=side-port&debug=1`, {
+    const { context, page } = await openPage(desktop, 'm111 eyes', `${B}&cam=side-port&debug=1`, {
       testClock: true,
     });
     await page.waitForTimeout(800);
@@ -65,7 +70,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     );
     // His invisible tap area is just ahead of the eye: a tap at the middle of the view must not open his card.
     const view = await page.locator('canvas.scene-canvas').boundingBox();
-    await page.touchscreen.tap(view.x + view.width / 2, view.y + view.height * 0.3);
+    await page.mouse.click(view.x + view.width / 2, view.y + view.height * 0.3);
     await page.waitForTimeout(400);
     const cardText = (await page.getByTestId('info-card').isVisible())
       ? ((await page.getByTestId('info-card').textContent()) ?? '')
@@ -93,7 +98,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
   // 3. Realistic ropes: he stands at the station and walks there when another is chosen (M112).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm111 station',
       `${B}&mode=realistic&st=port&cam=top&debug=1`,
       { testClock: true },
@@ -105,12 +110,12 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
       c !== null && near(c.x, -7.75) && near(c.z, -1.08) && c.pose === 'stand',
       JSON.stringify(c),
     );
-    // M112: he walks there (about 19 s); the check waits for the arrival.
-    await goToStation(page, 'bow');
+    // M112: he walks there; the check waits for the arrival.
+    await goToStation(page, 'starboard');
     c = await captain(page);
     check(
-      'Bow station: on the foredeck once he has walked',
-      c !== null && near(c.x, 4.85),
+      'Starboard station: beside the other winch once he has walked',
+      c !== null && near(c.x, -7.75) && near(c.z, 1.08),
       JSON.stringify(c),
     );
     await context.close();
@@ -118,14 +123,14 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
 
   // 4. A touch tap on his chest opens his card.
   {
-    const { context, page } = await openPage(phone, 'm111 tap', `${B}&cam=side-port&debug=1`, {
+    const { context, page } = await openPage(desktop, 'm111 tap', `${B}&cam=side-port&debug=1`, {
       testClock: true,
     });
     await setSheet(page, 'peek');
     await page.waitForTimeout(1500);
     const p = await page.evaluate(() => window.__sailDebug.project(-7.85, 2.2, -0.88));
     const box = await page.locator('canvas.scene-canvas').boundingBox();
-    await page.touchscreen.tap(box.x + p.x, box.y + p.y);
+    await page.mouse.click(box.x + p.x, box.y + p.y);
     await page.waitForTimeout(500);
     const card = page.getByTestId('info-card');
     const visible = await card.isVisible();

@@ -2,7 +2,7 @@
 // The strip, the apparent wind, the wake, Held still, the autopilot and the Wind tab compass.
 // Their labels contain "m6" so the script opens them Sailing (older scenes are held still).
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each (the wake needs time). */
 export const M6_SCENES = [
@@ -54,13 +54,13 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     if (!ok) problems.push(`live M6 ${what}: ${detail}`);
     console.log(`live M6 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const search = (page) => page.evaluate(() => window.location.search);
 
   // Sailing across the wind: about 7.7–8.8 kn, AUTO 0°, the apparent wind further forward.
   {
-    const { context, page } = await openPage(phone, 'm6 beam reach', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(desktop, 'm6 beam reach', '?wd=90&ws=12&ms=40&js=100');
     await page.waitForTimeout(2500);
     const speed = parseFloat(await text(page, 'strip-speed'));
     check('beam reach speed', speed >= 7.7 && speed <= 8.8, `${speed} kn`);
@@ -80,7 +80,11 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
 
   // Held still is Phase 1.
   {
-    const { context, page } = await openPage(phone, 'm6 held', '?wd=90&ws=12&ms=40&js=100&held=1');
+    const { context, page } = await openPage(
+      desktop,
+      'm6 held',
+      '?wd=90&ws=12&ms=40&js=100&held=1',
+    );
     await page.waitForTimeout(1500);
     check(
       'held strip',
@@ -99,7 +103,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
 
   // Old links still work: the Phase 1 picture, the autopilot holds the course.
   {
-    const { context, page } = await openPage(phone, 'm6 old link', '?wd=60');
+    const { context, page } = await openPage(desktop, 'm6 old link', '?wd=60');
     await page.waitForTimeout(1500);
     check(
       'old link: true wind',
@@ -115,12 +119,14 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     await context.close();
   }
 
-  // Autopilot: +10 turns her 10° to starboard; then the wheel takes it to Standby with a notice.
+  // Autopilot: +10 turns her 10° to starboard; the wheel is hers until it is switched off.
   {
-    const { context, page } = await openPage(phone, 'm6 autopilot', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(desktop, 'm6 autopilot', '?wd=90&ws=12&ms=40&js=100', {
+      testClock: true,
+    });
     await page.waitForTimeout(1000);
     await showSection(page, 'autopilot');
-    await page.locator('[data-section="autopilot"]').getByTestId('autopilot-turn-10').click();
+    await page.getByTestId('autopilot-turn-10').click();
     check(
       'autopilot +10 target',
       (await text(page, 'strip-auto')) === 'AUTO 10°',
@@ -129,27 +135,24 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     await page.waitForTimeout(6000);
     const heading = parseInt((await text(page, 'strip-heading')).replace(/\D/g, ''), 10);
     check('autopilot turns her', heading >= 5 && heading <= 14, `HDG ${heading}`);
-    await shot(page, 'live-phone-autopilot-plus10');
-    // Owner, PR 144: the wheel is in the Steering section (the autopilot's), not in the rope list.
+    await shot(page, 'live-desktop-autopilot-plus10');
     await showSection(page, 'autopilot');
-    await page
-      .locator('[data-section="autopilot"]')
-      .getByRole('button', { name: 'Turn the wheel to starboard' })
-      .click();
+    await page.getByTestId('wheel-drag').focus();
+    await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(400);
     check(
-      'wheel takes the autopilot',
-      (await text(page, 'strip-auto')) === '',
+      'the wheel leaves the autopilot on and says so',
+      (await text(page, 'strip-auto')) === 'AUTO 10°' &&
+        (await page.getByTestId('wheel-note').isVisible()),
       `badge "${await text(page, 'strip-auto')}"`,
     );
-    check('notice shown', await page.getByTestId('autopilot-notice').isVisible(), 'visible');
-    await shot(page, 'live-phone-autopilot-standby-notice');
+    await shot(page, 'live-desktop-autopilot-standby-notice');
     await context.close();
   }
 
   // Wind presets are relative to the bow.
   {
-    const { context, page } = await openPage(phone, 'm6 preset', '?wd=90&ws=12&hdg=40', {
+    const { context, page } = await openPage(desktop, 'm6 preset', '?wd=90&ws=12&hdg=40', {
       testClock: true,
     });
     await showSection(page, 'conditions');
@@ -162,7 +165,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
 
   // Boat mode switch.
   {
-    const { context, page } = await openPage(phone, 'm6 switch', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(desktop, 'm6 switch', '?wd=90&ws=12&ms=40&js=100');
     await showSection(page, 'conditions');
     await page.getByTestId('boat-mode').getByText('Held still', { exact: true }).click();
     await page.waitForTimeout(600);
@@ -186,7 +189,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
   // Frame rate (the headless browser is software-rendered: the numbers are only a floor).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm6 frames',
       '?wd=90&ws=12&ms=40&js=100&debug=1',
     );
@@ -194,7 +197,7 @@ export async function liveM6Checks({ openPage, viewports, outDir, prefix, proble
     const overlay = await page.getByTestId('debug-overlay').innerText();
     const fps = /FPS\s+(\d+)/.exec(overlay)?.[1];
     console.log(`live M6 frames: FPS ${fps} (software rendering)`);
-    await shot(page, 'live-phone-debug');
+    await shot(page, 'live-desktop-debug');
     await context.close();
   }
 }

@@ -21,7 +21,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M19 ${what}: ${detail}`);
     console.log(`live M19 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, desktop] = viewports;
+  const [, foldable, desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const audit = async (page, name) => {
     const found = await auditPage(page, `m19 a11y ${name}`);
@@ -30,7 +30,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
 
   // Accessibility of the Phase 3 controls (phone).
   {
-    const { context, page } = await openPage(phone, 'm19 a11y wind tab', '?wd=90&ws=12&sea=open');
+    const { context, page } = await openPage(desktop, 'm19 a11y wind tab', '?wd=90&ws=12&sea=open');
     await page.waitForTimeout(800);
     await showSection(page, 'conditions');
     const block = page.getByTestId('sea-setting');
@@ -40,7 +40,11 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm19 a11y clock', '?wd=90&ws=12&ms=40&js=100');
+    const { context, page } = await openPage(
+      desktop,
+      'm19 a11y clock',
+      '?wd=90&ws=12&ms=40&js=100',
+    );
     await page.waitForTimeout(800);
     await audit(page, 'clock chip');
     await showInstruments(page);
@@ -50,7 +54,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm19 a11y settings', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm19 a11y settings', '?wd=90&ws=12');
     await page.waitForTimeout(800);
     await openSettings(page, 'see');
     const toggle = page.getByTestId('clock-switch');
@@ -59,7 +63,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
   {
-    const { context, page } = await openPage(phone, 'm19 a11y map', '?wd=90&ws=12&cam=map');
+    const { context, page } = await openPage(desktop, 'm19 a11y map', '?wd=90&ws=12&cam=map');
     await page.waitForTimeout(1500);
     for (let i = 0; i < 4; i += 1) {
       await page.getByTestId('map-zoom-out').click();
@@ -67,12 +71,12 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
     }
     await page.waitForTimeout(500);
     await audit(page, 'map with buoys at 2 m/px');
-    await shot(page, 'live-phone-m19-map-buoys');
+    await shot(page, 'live-desktop-m19-map-buoys');
     await context.close();
   }
 
   // The heaviest case at Detail Low and High: the overlay's frame numbers, no crash, no stall.
-  for (const viewport of [phone, desktop]) {
+  for (const viewport of [foldable, desktop]) {
     for (const detail of ['low', 'high']) {
       const { context, page } = await openPage(
         viewport,
@@ -98,7 +102,7 @@ export async function liveM19Checks({ openPage, viewports, outDir, prefix, probl
         Number.isFinite(stepMs) && stepMs < 8,
         `step ${stepMs} ms per frame (of ${steps.join(', ')}); ${overlay.slice(0, 100)}`,
       );
-      if (viewport === phone) await shot(page, `live-phone-m19-heavy-${detail}`);
+      if (viewport === desktop) await shot(page, `live-desktop-m19-heavy-${detail}`);
       await context.close();
     }
   }

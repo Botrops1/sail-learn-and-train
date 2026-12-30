@@ -4,7 +4,7 @@
 // page: the console and its band, the menu and the drawer, the boat's framing above the band, the
 // resize between layouts, a finger on a tablet and the phone as before.
 import { auditPage } from './a11y-audit.mjs';
-import { sectionShown, setMode, showSection, waitForLink } from './ui.mjs';
+import { setMode, showSection, waitForLink } from './ui.mjs';
 
 const E = '?wd=60&ws=12&ms=40&held=1&sea=flat';
 const DESKTOP = 'desktop-1440x900';
@@ -265,7 +265,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       tabs: await page.locator('[data-testid^="panel-tab-"]').count(),
     };
     const tab = await page.locator('[data-testid="panel-tab-sail"]').getAttribute('aria-selected');
-    const ropes = await sectionShown(page, 'ropes');
+    const card = await visible(page, 'sail-card');
     check(
       'the phone has the sheet and its places; no console, no menu',
       facts.layout === 'stacked' &&
@@ -274,8 +274,8 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
         facts.sheet &&
         facts.tabs === 4 &&
         tab === 'true' &&
-        ropes,
-      JSON.stringify({ ...facts, tab, ropes }),
+        card,
+      JSON.stringify({ ...facts, tab, card }),
     );
     await context.close();
   }

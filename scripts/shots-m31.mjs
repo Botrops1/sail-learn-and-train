@@ -3,7 +3,7 @@
 // still on flat water with the clock chip and the mini-map hidden (the Phase 1 picture).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 /** The Show me link of the Anchor entry: the bow from the front. */
 export const M31_SCENES = [
@@ -22,7 +22,7 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M31 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');
@@ -35,7 +35,11 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
 
   // The bow from above and from the side, at both details.
   for (const detail of ['high', 'low']) {
-    const { context, page } = await openPage(phone, `m31 close-ups ${detail}`, closeUpLink(detail));
+    const { context, page } = await openPage(
+      desktop,
+      `m31 close-ups ${detail}`,
+      closeUpLink(detail),
+    );
     await page.waitForTimeout(1000);
     for (const view of CLOSE_UPS) {
       await closeUp(page, view);
@@ -66,7 +70,7 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
     { id: 'fit_anchor_windlass', view: { ...CLOSE_UPS[0], fov: 52 } },
   ];
   for (const { id, view, point } of TAPS) {
-    const { context, page } = await openPage(phone, `m31 tap ${id}`, closeUpLink('high'));
+    const { context, page } = await openPage(desktop, `m31 tap ${id}`, closeUpLink('high'));
     await page.waitForTimeout(1000);
     await closeUp(page, view);
     const box = await page.locator('canvas.scene-canvas').boundingBox();
@@ -96,7 +100,7 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
   // The Anchor entry: its name, Show me writes the bow view, the phone's Back returns to the entry.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm31 show me anchor',
       '?learn=fit_anchor&m=learn&held=1&sea=flat',
     );
@@ -123,7 +127,7 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
   // drawn), and the chain, which lights up.
   for (const id of ['fit_bow_roller', 'fit_anchor_windlass', 'fit_anchor_chain', 'fit_anchor']) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m31 show on the boat ${id}`,
       `?learn=${id}&m=learn&held=1&sea=flat`,
     );

@@ -33,7 +33,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M28 ${what}: ${detail}`);
     console.log(`live M28 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = viewports[2];
   const visible = (page, id) => page.getByTestId(id).isVisible();
   const focused = (page) =>
     page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? '');
@@ -41,49 +41,24 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('map-close').click();
   };
 
-  // 1. Where it sits: 96 px, 8 px above the chip row, above the sheet; hidden at full height.
+  // 1. It shows while she sails (on a phone only in a step with a buoy or a place: M174's checks).
   {
-    const { context, page } = await openPage(phone, 'm28 place', BOAT);
+    const { context, page } = await openPage(desktop, 'm28 place', BOAT);
     await page.waitForTimeout(500);
     const map = page.getByTestId('mini-map');
     check('mini-map shown while sailing', await map.isVisible(), 'visible');
     const box = await map.boundingBox();
     check(
-      'size 96 x 96',
-      Math.abs(box.width - 96) <= 1 && Math.abs(box.height - 96) <= 1,
+      'size 160 x 160',
+      Math.abs(box.width - 160) <= 1 && Math.abs(box.height - 160) <= 1,
       `${box.width} x ${box.height}`,
     );
-    // Owner, PR 152: bottom-left corner, in the chip row's row (its bottom edge on the row's).
-    const row = await page.getByTestId('view-bottom').boundingBox();
-    const viewBox = await page.locator('.view').first().boundingBox();
-    check(
-      'in the bottom-left corner, level with the chip row',
-      Math.abs(box.x - viewBox.x - 8) <= 1 &&
-        Math.abs(box.y + box.height - (row.y + row.height)) <= 1,
-      `x ${box.x - viewBox.x}, bottom ${box.y + box.height}, row bottom ${row.y + row.height}`,
-    );
-    const camera = await page.getByTestId('camera-chip').boundingBox();
-    check(
-      'the chips stand right of it',
-      camera.x >= box.x + box.width + 4,
-      `chip ${camera.x}, map ends ${box.x + box.width}`,
-    );
-    const sheet = await page.getByTestId('sheet').boundingBox();
-    check(
-      'above the sheet',
-      box.y + box.height <= sheet.y,
-      `bottom ${box.y + box.height}, sheet ${sheet.y}`,
-    );
-    await setSheet(page, 'full');
-    check('hidden at full', !(await map.isVisible()), 'hidden');
-    await setSheet(page, 'half');
-    check('back at half', await map.isVisible(), 'visible');
     await context.close();
   }
 
   // 2. Held still hides it; Sailing brings it back.
   {
-    const { context, page } = await openPage(phone, 'm28 held', `${BOAT}&held=1`);
+    const { context, page } = await openPage(desktop, 'm28 held', `${BOAT}&held=1`);
     await page.waitForTimeout(500);
     check('hidden in Held still', !(await visible(page, 'mini-map')), 'hidden');
     await showSection(page, 'conditions');
@@ -96,7 +71,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. A tap opens the full map, Close returns to the view it came from.
   {
-    const { context, page } = await openPage(phone, 'm28 open', BOAT);
+    const { context, page } = await openPage(desktop, 'm28 open', BOAT);
     await page.waitForTimeout(500);
     await page.getByTestId('mini-map').click();
     await waitForLink(page, ['cam=map']);
@@ -117,7 +92,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
 
   // 4. A link that opens on the map: Close goes to Port.
   {
-    const { context, page } = await openPage(phone, 'm28 link map', `?cam=map&wd=60&ws=12`);
+    const { context, page } = await openPage(desktop, 'm28 link map', `?cam=map&wd=60&ws=12`);
     await page.waitForTimeout(500);
     await close(page);
     await waitForLink(page, ['cam=side-port']);
@@ -126,7 +101,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
 
   // 5. The switch in Settings.
   {
-    const { context, page } = await openPage(phone, 'm28 switch', BOAT);
+    const { context, page } = await openPage(desktop, 'm28 switch', BOAT);
     await page.waitForTimeout(500);
     await openSettings(page, 'see');
     await page.getByTestId('mini-map-switch').uncheck();
@@ -143,7 +118,7 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
 
   // 6. Not blank: the boat is drawn in the middle; the track grows. A picture of the mini-map.
   {
-    const { context, page } = await openPage(phone, 'm28 drawn', `${BOAT}&debug=1&tx=16`);
+    const { context, page } = await openPage(desktop, 'm28 drawn', `${BOAT}&debug=1&tx=16`);
     const centre = () =>
       page.evaluate(() => {
         const canvas = document.querySelector('[data-testid="mini-map-canvas"]');
@@ -174,7 +149,11 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
 
   // 7. Show me keeps the setting.
   {
-    const { context, page } = await openPage(phone, 'm28 show me', '?mm=0&m=learn&learn=rope_vang');
+    const { context, page } = await openPage(
+      desktop,
+      'm28 show me',
+      '?mm=0&m=learn&learn=rope_vang',
+    );
     await page.waitForTimeout(500);
     await page.getByTestId('learn-show-me').click();
     await page.waitForTimeout(500);
@@ -183,21 +162,10 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 8. Accessibility with the mini-map shown, on a phone and on a desktop (160 px).
+  // 8. Accessibility with the mini-map shown.
   {
-    let opened = await openPage(phone, 'm28 a11y phone', BOAT);
+    const opened = await openPage(desktop, 'm28 a11y desktop', BOAT);
     await opened.page.waitForTimeout(500);
-    problems.push(...(await auditPage(opened.page, 'm28 mini-map, phone')));
-    await opened.context.close();
-
-    opened = await openPage(desktop, 'm28 a11y desktop', BOAT);
-    await opened.page.waitForTimeout(500);
-    const box = await opened.page.getByTestId('mini-map').boundingBox();
-    check(
-      'desktop size 160 x 160',
-      Math.abs(box.width - 160) <= 1 && Math.abs(box.height - 160) <= 1,
-      `${box.width} x ${box.height}`,
-    );
     problems.push(...(await auditPage(opened.page, 'm28 mini-map, desktop')));
     await opened.page.screenshot({ path: path.join(outDir, `${prefix}live-m28-desktop.png`) });
     await opened.context.close();
@@ -224,37 +192,10 @@ export async function liveM28Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 9. Four chips fit a 360 px phone in Russian with the map open.
-  {
-    const small = { name: 'phone-360x740', width: 360, height: 740, layout: 'stacked' };
-    const { context, page } = await openPage(
-      small,
-      'm28 russian chips',
-      '?lang=ru&cam=map&wd=60&ws=12',
-    );
-    await page.waitForTimeout(500);
-    const boxes = await page.evaluate(() =>
-      // M36: the Attention button hides itself (CSS) while the map shows, so it has no box.
-      [...document.querySelectorAll('[data-testid="view-bottom"] > :not([hidden])')]
-        .filter((node) => node.getBoundingClientRect().width > 0)
-        .map((node) => {
-          const r = node.getBoundingClientRect();
-          return { id: node.getAttribute('data-testid'), left: r.left, right: r.right };
-        }),
-    );
-    const inside = boxes.every((b) => b.left >= 0 && b.right <= 360);
-    // Left to right (the Close chip stands left of the View button since PR 152: `order: -1`).
-    boxes.sort((a, b) => a.left - b.left);
-    const apart = boxes.every((b, i) => i === 0 || b.left >= boxes[i - 1].right - 0.5);
-    check('chips inside 360 px', inside && apart, JSON.stringify(boxes));
-    await page.screenshot({ path: path.join(outDir, `${prefix}live-m28-russian-chips.png`) });
-    await context.close();
-  }
-
   // 11. M102: the mini-map names the point of sail and draws it darker (PHASE_FEEDBACK_SPEC 9.7).
   {
     const closeHauled = '?wd=0&ws=12&hdg=315&ms=12&js=0&ap=hdg&sea=flat&lb=0';
-    for (const size of [phone, desktop]) {
+    for (const size of [desktop]) {
       const { context, page } = await openPage(size, `m28 point ${size.name}`, closeHauled);
       await page.waitForTimeout(1000);
       const map = page.getByTestId('mini-map');

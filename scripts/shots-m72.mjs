@@ -1,7 +1,7 @@
 // M72 (what pushes the boom across in a gybe, PHASE10_SPEC 14.7): one scene and two live checks for
 // scripts/shots.mjs, on the test clock (the swing is timed in app seconds). Labels contain "m72".
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 const GYBING_ACCIDENTAL =
   '?v=1&ms=85&js=50&vg=50&tl=100&mf=100&jf=100&rd=0&wd=0&ws=12&cam=side-port&m=exercise&step=5&detail=high&hdg=171&bs=4.8&ap=wind&apt=-171&sea=flat&clk=202606011202&ex=gybing&exw=3&mode=easy';
@@ -20,7 +20,7 @@ export async function liveM72Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M72 ${what}: ${detail}`);
     console.log(`live M72 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
   const act = (page, action) => page.evaluate((a) => window.__sailExercise.dispatch(a), action);
@@ -37,7 +37,7 @@ export async function liveM72Checks({ openPage, viewports, outDir, prefix, probl
   //    170° (the boom is by the lee on port), then the wind goes to 195° (-165).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm72 swing',
       '?wd=170&ws=15&ms=100&js=100&held=1&sea=flat&cam=top&debug=1',
       { testClock: true },
@@ -92,7 +92,7 @@ export async function liveM72Checks({ openPage, viewports, outDir, prefix, probl
   ]) {
     const query =
       lang === 'ru' ? `${GYBING_ACCIDENTAL}&lang=ru&debug=1` : `${GYBING_ACCIDENTAL}&debug=1`;
-    const { context, page } = await openPage(phone, `m72 texts ${lang}`, query, {
+    const { context, page } = await openPage(desktop, `m72 texts ${lang}`, query, {
       testClock: true,
     });
     // A waypoint link opens at the exercise's setup card: tap Start, then How?.

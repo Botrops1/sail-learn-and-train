@@ -89,26 +89,27 @@ export async function liveM24Checks({ openPage, viewports, outDir, prefix, probl
       if (headings.length > widest.headings) widest = { id: entry.id, headings: headings.length };
 
       if (code === 'en' && entry.showMe) {
+        // Generous waits: a scene in the real area loads the page anew, there and back.
         try {
           await page.waitForFunction((id) => location.search.includes(`learn=${id}`), entry.id, {
-            timeout: 3000,
+            timeout: 15_000,
           });
           const recorded = await search(page);
           await page.getByTestId('learn-show-me').click();
           await page.waitForFunction((before) => location.search !== before, recorded, {
-            timeout: 3000,
+            timeout: 15_000,
           });
           // `null` for same-page history; the return value is not used.
           await page.goBack();
           await page.waitForFunction((before) => location.search === before, recorded, {
-            timeout: 3000,
+            timeout: 15_000,
           });
           await page.waitForFunction(
             (expected) =>
               document.querySelector('[data-testid="learn-name"]')?.textContent?.trim() ===
               expected,
             names[entry.id],
-            { timeout: 3000 },
+            { timeout: 15_000 },
           );
         } catch (error) {
           showMeFailures.push(`${entry.id}: ${String(error.message).split('\n')[0]}`);

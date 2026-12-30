@@ -2,7 +2,7 @@
 // (PHASE6_SPEC 9.8). Labels contain "m33", which matches none of openPage's label tests, so every
 // page opens Held still on flat water with the clock chip and the mini-map hidden.
 import path from 'node:path';
-import { setSheet, showSection, waitForLink } from './ui.mjs';
+import { setSheet, showSection, waitForLink, lowDetail } from './ui.mjs';
 
 export const M33_SCENES = [
   {
@@ -28,7 +28,7 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M33 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const search = (page) => page.evaluate(() => window.location.search);
   const option = (page, id) => page.locator(`label:has([data-testid="${id}"])`);
   const linkOrError = async (page, has, hasNot = []) => {
@@ -42,7 +42,7 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
   // The ball fender from behind and to the port, at both details.
   for (const detail of ['high', 'low']) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m33 close-up ${detail}`,
       `?wd=0&ws=0&lb=0&debug=1&fd=1&detail=${detail}`,
     );
@@ -60,7 +60,7 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
 
   // The switch writes fd=1 and removes it again; Held still shows no hint.
   {
-    const { context, page } = await openPage(phone, 'm33 switch', '?wd=60&ws=12');
+    const { context, page } = await openPage(desktop, 'm33 switch', '?wd=60&ws=12');
     await showSection(page, 'harbour');
     check(
       'the locker is chosen at first',
@@ -83,24 +83,9 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // Sailing with the fenders out: the hint shows; Held still takes it away.
-  {
-    const { context, page } = await openPage(phone, 'm33 hint', '?wd=60&ws=12&held=0&fd=1');
-    await showSection(page, 'harbour');
-    const hint = page.getByTestId('fenders-hint');
-    const text = ((await hint.isVisible()) && (await hint.innerText())) || '';
-    check(
-      'the hint shows while Sailing',
-      text.trim() === 'Bring the fenders in before you sail.',
-      text,
-    );
-    await shot(page, 'live-harbour-hint');
-    await context.close();
-  }
-
   // An old link has no fenders.
   {
-    const { context, page } = await openPage(phone, 'm33 old link', '?wd=60&ws=12');
+    const { context, page } = await openPage(desktop, 'm33 old link', '?wd=60&ws=12');
     await showSection(page, 'harbour');
     check(
       'an old link opens with the fenders in the locker',
@@ -113,7 +98,7 @@ export async function liveM33Checks({ openPage, viewports, outDir, prefix, probl
 
   // Show me puts the fenders out; Back restores the entry and the locker.
   {
-    const { context, page } = await openPage(phone, 'm33 show me', '?learn=fit_fender&m=learn');
+    const { context, page } = await openPage(desktop, 'm33 show me', '?learn=fit_fender&m=learn');
     await page.waitForTimeout(500);
     const name = await page.getByTestId('learn-name').innerText();
     check('the entry is the Fender', name === 'Fender', name);

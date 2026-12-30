@@ -247,7 +247,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.lead.aria | Line “{label}”: {name} (no clutch; it is held on the winch) | Tau «{label}»: {name} (uten stopper; det holdes på vinsjen) |
 | ropes.strip.label | Selected line | Valgt tau |
 | ropes.strip.emptyList | Tap a line in the 3D view or in the list below to work it. | Trykk på et tau i 3D-visningen eller i listen under for å bruke det. |
-| ropes.learnRealistic | Realistic lines: you work this line at its station. Choose Realistic mode to work it. | Realistiske tau: du betjener dette tauet på plassen sin. Velg Realistisk modus for å bruke det. |
 | ropes.shared.twoEnds | One line, two ends. | Ett tau, to ender. |
 | ropes.shared.workAgainst | These work against each other. | Disse motarbeider hverandre. |
 | ropes.sharedDetail.ctl_mainsheet | The “Main sheet” clutch (starboard) and the “MAIN SHEET” clutch (port) hold the two ends of the same line, so it can be worked from either side. | Stopperen «Main sheet» (styrbord) og stopperen «MAIN SHEET» (babord) holder de to endene av samme tau, så det kan betjenes fra begge sider. |
@@ -277,36 +276,19 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.station.port | Port | Babord |
 | real.station.starboard | Starboard | Styrbord |
 | real.station.helm | Helm | Rorplass |
-| real.paused | Paused: you can open clutches, wrap turns and switch places. Winching, easing and running lines wait for Resume, then all happen together. | Pauset: du kan åpne stoppere, legge slag og bytte plass. Vinsjing, fiing og løpende tau venter til Fortsett, og så skjer alt samtidig. |
-| real.drawing.port | Port station seen from above, forward is up: clutch bank B, the JIB ROLL clutch and the port winch | Babord plass sett ovenfra, forover er opp: stopperrekke B, stopperen JIB ROLL og babord vinsj |
-| real.drawing.starboard | Starboard station seen from above, forward is up: clutch bank A and the starboard winch | Styrbord plass sett ovenfra, forover er opp: stopperrekke A og styrbord vinsj |
-| real.sideDeck | Side deck, further forward | Sidedekk, lenger fram |
 | real.winch.port | Port winch | Babord vinsj |
 | real.winch.starboard | Starboard winch | Styrbord vinsj |
 | real.winch.empty | no line on the winch | ingen tau på vinsjen |
-| real.hand | in your hand | i hånden din |
-| real.turns.none | 0 turns | 0 slag |
-| real.turns.cw | {n} ↻ clockwise | {n} ↻ med klokken |
-| real.turns.ccw | {n} ↺ wrong way | {n} ↺ feil vei |
-| real.button.label | hold to winch | hold for vinsj |
-| real.button.cutOut | cut out | koblet ut |
-| real.button.aria | Electric winch button: hold it to winch the line in | Elektrisk vinsjknapp: hold den inne for å vinsje tauet inn |
 | real.clutch.open | open | åpen |
 | real.clutch.closed | closed | lukket |
-| real.clutch.openShort | OPEN | ÅPEN |
-| real.clutch.closedShort | closed | lukket |
-| real.clutch.static | stays shut | forblir lukket |
 | real.tailShort.port | port end | babord ende |
 | real.tailShort.starboard | starboard end | styrbord ende |
 | real.tailShort.furl | rolls main in | ruller storseilet inn |
 | real.tag.furl | rolls in | ruller inn |
 | real.tag.unfurl | rolls out | ruller ut |
 | real.tailShort.unfurl | rolls main out | ruller storseilet ut |
-| real.strip.empty | Tap a clutch (a lock that holds a line) to work its line. Drag its lever up to open it, down to close it. | Trykk på en stopper (en lås som holder et tau) for å bruke tauet. Dra spaken opp for å åpne den, ned for å lukke den. |
 | help.close | Close | Lukk |
 | real.help.label | Help: what this line does and how to work it | Hjelp: hva tauet gjør og hvordan du bruker det |
-| real.strip.elsewhere | This line's clutch is not here: it is at the {station} station. | Stopperen til dette tauet er ikke her: den er på plassen {station}. |
-| real.strip.go | Go to {station} | Gå til {station} |
 | real.card.empty | Empty | Tom |
 | real.card.putOn | Put on | Legg på |
 | real.card.takeOff | Take off | Ta av |
@@ -408,21 +390,11 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.notice.staticRope | “{label}” is not worked while sailing: its clutch stays shut. | «{label}» betjenes ikke under seiling: stopperen forblir lukket. |
 | real.notice.notHere | You are not there: “{label}” is at the {station} station. | Du er ikke der: «{label}» er på plassen {station}. |
 | real.notice.onWinch | This line is on the winch: use the winch button. | Dette tauet er på vinsjen: bruk vinsjknappen. |
-| real.action.open | Open clutch | Åpne stopperen |
-| real.action.close | Close clutch | Lukk stopperen |
-| real.action.onWinch | Put on winch | Legg på vinsj |
-| real.action.offWinch | Take off winch | Ta av vinsj |
 | real.action.addTurn | Add turn ↻ | Legg på slag ↻ |
 | real.action.removeTurn | Remove turn ↺ | Ta av slag ↺ |
-| real.action.intoJaw | Into self-tailer | Inn i selvtaileren |
-| real.action.outOfJaw | Out of self-tailer | Ut av selvtaileren |
-| real.action.ease | Ease (hold) | Fire (hold) |
 | real.action.easeAria | Ease the line out by hand (hold to keep easing) | Fire tauet ut for hånd (hold for å fortsette å fire) |
-| real.action.winch | Winch in (hold) | Vinsj inn (hold) |
-| real.action.pull | Pull in by hand (hold) | Hal inn for hånd (hold) |
 | real.alert.running | Line running at {station}: “{label}” | Tau løper ut ved {station}: «{label}» |
 | real.alert.cutOut | Winch cut out at {station} | Vinsjen koblet ut ved {station} |
-| real.helm.hint | The helm: the wheel turns the rudder, the lever works the engine. | Rorplassen: rattet dreier roret, spaken styrer motoren. |
 | real.how.title | How to work a line | Slik betjener du et tau |
 | real.how.1 | 1. A clutch (a lock on the line) holds it when closed. Drag its lever up to open it. A closed clutch still lets the winch pull the line in. | 1. En stopper (en lås på tauet) holder tauet når den er lukket. Dra spaken opp for å åpne den. En lukket stopper lar fortsatt vinsjen hale tauet inn. |
 | real.how.2 | 2. Drag the line's tail onto the winch, then circle your finger around the drum clockwise: each circle adds a turn. Anticlockwise takes one off (or wraps it the wrong way). To take the line off the winch again, circle anticlockwise until it shows 0 turns, then drag the tail back up to its clutch. | 2. Dra tauenden til vinsjen, og sirkel så med fingeren rundt trommelen med klokken: hver sirkel legger på et slag. Mot klokken tar du av et slag (eller legger det feil vei). For å ta tauet av vinsjen igjen sirkler du mot klokken til det står 0 slag, og drar så tauenden tilbake opp til stopperen. |
@@ -431,77 +403,27 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.how.5 | 5. Open a loaded clutch with nothing holding the tail and the line runs out fast. Take the load on the winch first. You stand at one place at a time: switch with Port, Starboard and Helm. | 5. Åpner du en belastet stopper uten at noe holder tauenden, løper tauet fort ut. Ta belastningen på vinsjen først. Du står på ett sted om gangen: bytt med Babord, Styrbord og Rorplass. |
 | real.notice.turnsOn | Take the turns off first: circle the drum anticlockwise until it says 0 turns, then drag the line back to its clutch. | Ta slagene av først: sirkel trommelen mot klokken til det står 0 slag, og dra så tauet tilbake til stopperen. |
 | real.station.mast | Mast | Mast |
-| real.drawing.mast | Mast station seen from above, forward is up: the in-mast furling gearbox with its IN/OUT switch and the socket for the winch handle | Mastplassen sett ovenfra, forover er opp: rullegiret i masten med IN/OUT-bryteren og uttaket for vinsjsveiven |
-| real.strain.label | load | belastning |
 | real.strain.motor | Winch load: about {kn} kN of the {max} kN where it cuts out. | Vinsjbelastning: omtrent {kn} kN av de {max} kN der den kobler ut. |
-| real.strain.handle | The handle needs about {n} N; you can push about {max} N. | Sveiven trenger omtrent {n} N; du kan skyve omtrent {max} N. |
-| real.handle.title | Winch handle | Vinsjsveiv |
-| real.handle.hereStowed | The winch handle lies here. | Vinsjsveiven ligger her. |
-| real.handle.hereWinch | The winch handle is in this winch. Circle its grip to crank: clockwise is 1st gear (fast), anticlockwise 2nd gear (slow, about 4 times stronger). Both pull the line in. To take the handle out, drag its grip onto the handle slot. | Vinsjsveiven sitter i denne vinsjen. Sirkel med gripet for å sveive: med klokken er 1. gir (raskt), mot klokken 2. gir (sakte, omtrent 4 ganger sterkere). Begge haler tauet inn. For å ta sveiven ut drar du gripet til sveivfestet. |
-| real.handle.hereGearbox | The winch handle is in the gearbox. Circle its grip to crank: the main rolls the way the switch says. To take the handle out, drag its grip onto the handle slot. | Vinsjsveiven sitter i giret. Sirkel med gripet for å sveive: storseilet ruller den veien bryteren sier. For å ta sveiven ut drar du gripet til sveivfestet. |
-| real.handle.carried | You carry the winch handle. Lay it down (tap the handle slot, or “Leave the handle here”) before you work a line. | Du bærer vinsjsveiven. Legg den fra deg (trykk på sveivfestet, eller «Legg sveiven her») før du betjener et tau. |
-| real.handle.awayStowed | The winch handle is at {station}. | Vinsjsveiven er ved {station}. |
-| real.handle.awaySocket | The winch handle is in the socket at {station}. | Vinsjsveiven sitter i uttaket ved {station}. |
-| real.handle.take | Take the handle | Ta sveiven |
 | real.handle.leave | Leave the handle here | Legg sveiven her |
-| real.handle.intoWinch | Handle into the winch | Sveiv i vinsjen |
-| real.handle.intoGearbox | Handle into the gearbox | Sveiv i giret |
-| real.handle.out | Take the handle out | Ta sveiven ut |
-| real.handle.crankCw | Crank ↻ 1st gear (hold) | Sveiv ↻ 1. gir (hold) |
-| real.handle.crankCcw | Crank ↺ 2nd gear (hold) | Sveiv ↺ 2. gir (hold) |
-| real.handle.crank | Crank (hold) | Sveiv (hold) |
-| real.handle.cranking | Cranking: {speed} m of line a second. | Sveiver: {speed} m tau i sekundet. |
-| real.handleNote.stallGearbox | Too heavy to crank: luff up (turn towards the wind) or ease the mainsheet so the sail stops pulling. | For tungt å sveive: luff opp (sving mot vinden) eller fire storskjøtet slik at seilet slutter å trekke. |
-| real.handleNote.gearboxIn | The main is fully rolled in. | Storseilet er helt rullet inn. |
-| real.handleNote.gearboxOut | The main is fully out. To roll it in, set the switch to IN. | Storseilet er helt ute. For å rulle det inn, sett bryteren til IN. |
-| real.handleNote.noRope | No line on this winch: the handle just turns the empty drum. | Ikke noe tau på denne vinsjen: sveiven dreier bare den tomme trommelen. |
 | real.note.stallFirst | Too heavy for 1st gear: the handle will not turn. Crank anticlockwise instead (2nd gear: slower, about 4 times stronger). | For tungt for 1. gir: sveiven vil ikke dreie. Sveiv mot klokken i stedet (2. gir: saktere, omtrent 4 ganger sterkere). |
 | real.note.stallSecond | Too heavy even in 2nd gear: luff up (turn towards the wind), ease something else, or check for a fighting line. | For tungt selv i 2. gir: luff opp (sving mot vinden), fire noe annet, eller se etter et tau som motarbeider. |
 | real.note.stuckFighting | The handle will not turn: this line pulls against another one (fighting). Ease the other line first. | Sveiven vil ikke dreie: dette tauet trekker mot et annet (motarbeider). Fire det andre tauet først. |
 | real.note.stuckEnd | The handle will not turn: the line is fully in. | Sveiven vil ikke dreie: tauet er helt inne. |
 | real.note.stuckBlocked | The handle will not turn: the sail cannot roll because other lines are held. Open {clutches} so they can run out. | Sveiven vil ikke dreie: seilet kan ikke rulle fordi andre tau holdes. Åpne {clutches} slik at de kan løpe ut. |
 | real.gearbox.title | In-mast furling gearbox | Rullegir i masten |
-| real.gearbox.mast | MAST | MAST |
-| real.gearbox.caption | Furling gearbox | Rullegir |
-| real.gearbox.switch | Switch | Bryter |
-| real.gearbox.in | IN | IN |
-| real.gearbox.out | OUT | OUT |
-| real.gearbox.switchAria | Gearbox switch, a toggle: IN to the left, OUT to the right. Now {dir}. Tap to flip it. | Girbryter, en vippebryter: IN til venstre, OUT til høyre. Nå {dir}. Trykk for å vippe den. |
-| real.gearbox.socket | socket | uttak |
-| real.gearbox.lines | line aft to Starboard | tau akter til Styrbord |
-| real.gearbox.mainOut | Main out: {pct} % | Storseil ute: {pct} % |
-| real.gearbox.mustRunIn | To roll the main in, these must run free (clutch open, not on a winch): | For å rulle storseilet inn må disse løpe fritt (stopper åpen, ikke på vinsj): |
-| real.gearbox.mustRunOut | To roll the main out, this must run free (clutch open, not on a winch): | For å rulle storseilet ut må dette løpe fritt (stopper åpen, ikke på vinsj): |
-| real.gearbox.free | “{label}” at {station}: runs free ✓ | «{label}» ved {station}: løper fritt ✓ |
-| real.gearbox.held | “{label}” at {station}: held ✗ (open its clutch) | «{label}» ved {station}: holdt ✗ (åpne stopperen) |
 | real.notice.handleElsewhere | The winch handle is not here: it is at {station}. Go there and take it. | Vinsjsveiven er ikke her: den er ved {station}. Gå dit og ta den. |
 | real.notice.handleNotIn | Put the winch handle in the socket first. | Sett vinsjsveiven i uttaket først. |
 | real.notice.noSocket | The winch handle fits nowhere here. | Vinsjsveiven passer ingen steder her. |
 | real.notice.gearboxNotHere | The gearbox switch is at the {station}. | Girbryteren er ved {station}. |
 | real.how.6 | 6. The winch handle (one on board) is a backup, and every place has a slot where it lies. Tap the slot to take the handle. In a winch it cranks the drum by hand: clockwise is fast but weak, anticlockwise slow but strong. To take it out again, drag its grip onto the slot (the handle only comes out when you let go on the slot). While you carry the handle your hand is full: tap the slot to lay it down before you work a line. At the Mast it fits the furling gearbox: set the switch to IN, put the handle in and circle its grip to roll the main in, with the “rolls out” line and the outhaul clutches open. | 6. Vinsjsveiven (det er én om bord) er en reserve, og hver plass har et sveivfeste der den ligger. Trykk på sveivfestet for å ta sveiven. I en vinsj sveiver den trommelen for hånd: med klokken er raskt men svakt, mot klokken sakte men sterkt. For å ta den ut igjen drar du gripet til sveivfestet (sveiven kommer bare ut når du slipper på festet). Mens du bærer sveiven er hånden full: trykk på sveivfestet for å legge den fra deg før du betjener et tau. Ved masten passer den i rullegiret: sett bryteren til IN, sett sveiven i og sirkel med gripet for å rulle storseilet inn, med «ruller ut»-tauet og utholerstopperne åpne. |
-| real.practice.title | Practice: the main furling line slips | Øving: rulletauet til storseilet glir |
-| real.practice.text | Furling the main at 27 kn while the sail still pulls: the “rolls main in” line has only 1 turn on the Starboard winch. Hold the winch button: the line slips. Fix it by hand at the mast: go to Port and take the winch handle, go to Mast, set the switch to IN, put the handle in and circle its grip. The “rolls out” line and the outhaul are already open. (Two turns on the winch, or luffing first, would also work.) | Å rulle inn storseilet ved 27 kn mens seilet fortsatt trekker: «ruller storseilet inn»-tauet har bare 1 slag på Styrbord vinsj. Hold vinsjknappen: tauet glir. Fiks det for hånd ved masten: gå til Babord og ta vinsjsveiven, gå til Mast, sett bryteren til IN, sett sveiven i og sirkel med gripet. «Ruller ut»-tauet og utholeren er allerede åpne. (To slag på vinsjen, eller å luffe opp først, ville også virke.) |
-| real.practice.button | Set it up | Sett det opp |
 | real.status.haulLoad | Pulling it in takes about {kn} kN. | Å hale det inn tar omtrent {kn} kN. |
-| real.gearbox.flipToIn | Flip the switch left to IN (rolls the main in) | Vipp bryteren til venstre til IN (ruller storseilet inn) |
-| real.gearbox.flipToOut | Flip the switch right to OUT (rolls the main out) | Vipp bryteren til høyre til OUT (ruller storseilet ut) |
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Lagt feil vei, så tauet kan ikke gå inn i selvtaileren. Ta slagene av og legg det med klokken. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Stopperen stoppet det løpende tauet. På en ekte båt kan det å smekke en stopper igjen på et belastet tau som løper, rive av kappen: ta belastningen på vinsjen først, og åpne eller lukk så stopperen. |
 | real.notice.walking | Still walking: wait until you get there. | Du går fortsatt: vent til du er framme. |
 | real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Du holder vinsjsveiven: legg den fra deg først (trykk på sveivfestet, eller «Legg sveiven her»). Husk hvor du la den. |
-| real.handle.slot.rest | tap to take | trykk for å ta |
-| real.handle.slot.carried | tap: lay down | trykk: legg fra deg |
-| real.handle.slot.socket | drop it here | slipp den her |
-| real.handle.slot.away | empty | tomt |
-| real.handle.slotAria.rest | Winch handle slot: the handle lies here. Tap to take it. | Sveivfeste: sveiven ligger her. Trykk for å ta den. |
-| real.handle.slotAria.carried | Winch handle slot: you carry the handle. Tap to lay it down here. | Sveivfeste: du bærer sveiven. Trykk for å legge den fra deg her. |
-| real.handle.slotAria.socket | Winch handle slot: empty, the handle is in the socket. Drag the handle's grip onto this slot to take it out. | Sveivfeste: tomt, sveiven sitter i uttaket. Dra gripet på sveiven til dette festet for å ta den ut. |
-| real.handle.slotAria.away | Winch handle slot: empty, the handle is at another place. | Sveivfeste: tomt, sveiven er på en annen plass. |
-| real.helm.slot | The helm has a slot for the winch handle too. | Rorplassen har også et feste for vinsjsveiven. |
 | real.helm.away | You are at the {station} station. | Du er på plassen {station}. |
 | real.walking | Walking to {station}… {s} s | Går til {station}… {s} s |
 | real.helm.go | Go to the helm | Gå til rorplassen |
-| real.atHelm | You are at the helm. Choose a station to work the lines. | Du er på rorplassen. Velg en plass for å betjene tauene. |
 | boat.mode.label | Boat | Båt |
 | boat.mode.held | Held still | Holdt i ro |
 | boat.mode.sailing | Sailing | Seiler |
@@ -1248,7 +1170,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | map.scaleKm | {km} km | {km} km |
 | settings.button | Settings | Innstillinger |
 | settings.see | What you see | Det du ser |
-| settings.see.hint | Picture quality, names, mini-map, clock | Bildekvalitet, navn, minikart, klokke |
+| settings.see.hint | Picture quality, names and more | Bildekvalitet, navn og mer |
 | settings.boat | Boat and controls | Båt og betjening |
 | settings.share | Save and share | Lagre og dele |
 | settings.help | Help and about | Hjelp og om |
@@ -1485,15 +1407,10 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | section.conditions | Conditions | Forhold |
 | section.location | Location | Posisjon |
 | section.explain | Explain: {name} | Forklaring: {name} |
-| quick.easy | Tap a line: its − and + appear here. | Trykk på et tau: − og + vises her. |
-| quick.realistic | Pull the panel up to work the clutches and winches. | Dra panelet opp for å betjene stoppere og vinsjer. |
 | quick.learn | Tap any part of the boat to learn about it. | Trykk på en hvilken som helst del av båten for å lære om den. |
 | quick.read | Read | Les |
-| quick.harbour.short | {arrow}{n} | {arrow}{n} |
-| quick.harbour.engineOff | Engine off | Motor av |
-| quick.harbour.engine | Engine | Motor |
-| quick.harbour.thrusters | Thrusters | Thrustere |
 | minimap.open | Mini-map: tap to open the full map. | Minikart: trykk for å åpne hele kartet. |
+| minimap.name | Mini-map. | Minikart. |
 | map.close | Close the map | Lukk kartet |
 | map.closeShort | Close | Lukk |
 | settings.miniMap.label | Mini-map | Minikart |
@@ -1672,7 +1589,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | anchor.cutOut | The windlass stopped: too much load. Motor gently towards the anchor. | Ankerspillet stoppet: for stor belastning. Motor sakte mot ankeret. |
 | anchor.scope | Depth {depth} m (with the roller {eff} m) · scope {ratio} : 1 | Dybde {depth} m (med rullen {eff} m) · kjettingforhold {ratio} : 1 |
 | real.station.bow | Bow | Baug |
-| real.bow.hint | At the bow: the windlass pays the anchor chain out and brings it in. Hold a button; let go to stop. | Ved baugen: ankerspillet fyrer ut ankerkjettingen og henter den inn. Hold en knapp; slipp for å stoppe. |
 | anchor.enough | Enough chain for the rules. | Nok kjetting etter reglene. |
 | anchor.more | Pay out {m} m more (the rules ask for {need} m). | Fire ut {m} m til (reglene krever {need} m). |
 | anchor.moreAll | Pay out {m} m more: all her chain (the rules ask for {need} m). | Fire ut {m} m til: hele kjettingen (reglene krever {need} m). |
@@ -2066,3 +1982,22 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | watch.resume | Resume | Fortsett |
 | watch.next | Next | Neste |
 | watch.fast | Twice as fast | Dobbelt så fort |
+| sail.turnPort | ◀ Port {deg}° | ◀ Babord {deg}° |
+| sail.turnStarboard | Starboard {deg}° ▶ | Styrbord {deg}° ▶ |
+| sail.choices | What you change | Det du endrer |
+| sail.wind | Wind | Vind |
+| sail.wind.gentle | Gentle | Svak |
+| sail.wind.moderate | Moderate | Moderat |
+| sail.wind.fresh | Fresh | Frisk |
+| sail.wind.strong | Strong | Sterk |
+| sail.wind.knots | {n} knots | {n} knop |
+| sail.wind.from | Where it comes from | Hvor den kommer fra |
+| sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Drei vinden {deg}° mot klokka |
+| sail.wind.clockwise | Turn the wind {deg}° clockwise | Drei vinden {deg}° med klokka |
+| sail.elsewhere.title | This needs a larger screen | Dette trenger en større skjerm |
+| sail.elsewhere.text | Engine, thrusters, anchor, mooring lines and the gennaker (a large light sail) are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, thrustere, anker, fortøyninger og gennaker (et stort, lett seil) finnes på datamaskin, nettbrett på tvers eller utbrettet telefon. Her seiler du på åpent vann. |
+| sail.elsewhere.go | Sail on open water | Seil på åpent vann |
+| sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Stoppere og vinsjer finnes på de større skjermene. Her er hvert tau én skyver. |
+| sail.told.map | The full map is on the larger screens. | Det store kartet finnes på de større skjermene. |
+| sail.told.goal | A way to a goal and the captain's advice are on the larger screens. | Veien til et mål og rådene fra kapteinen finnes på de større skjermene. |
+| settings.phoneNote | A computer, a tablet held sideways and an unfolded phone show more: Realistic lines, engine, anchor and harbour, the full map, other waters, Sail to and the status. | Datamaskin, nettbrett på tvers og utbrettet telefon viser mer: realistiske tau, motor, anker og havn, det store kartet, andre farvann, Seil til og status. |

@@ -2,7 +2,7 @@
 // Labels contain "m20", so openPage adds held=1, sea=flat and clock=0 to queries without them.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { sectionShown, setMode, setSheet, showSection } from './ui.mjs';
+import { sectionShown, setMode, setSheet, showSection, lowDetail } from './ui.mjs';
 
 /** Every size: the Learn tab with an entry open, and the card with its More button. */
 export const M20_SCENES = [
@@ -11,21 +11,18 @@ export const M20_SCENES = [
   { name: 'card-more', query: '?sel=sail_main', waitMs: 800 },
 ];
 
-const ROPES_STRIP_LEARN = '.rope-strip > :not([hidden]) [data-testid="strip-learn"]';
-const ROPES_STRIP_FOLD = '.rope-strip > :not([hidden]) details.strip-more > summary';
-
 export async function liveM20Checks({ openPage, viewports, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
     if (!ok) problems.push(`live M20 ${what}: ${detail}`);
     console.log(`live M20 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone, , desktop] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
-  /** The address bar is written 300 ms after a change: poll up to 1 s. */
+  /** The address bar is written 300 ms after a change: poll up to 5 s. */
   const wait = async (page, test, text) => {
     try {
-      await page.waitForFunction(test, text, { timeout: 1000 });
+      await page.waitForFunction(test, text, { timeout: 5000 });
       return true;
     } catch {
       return false;
@@ -38,7 +35,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. More on the card opens the entry.
   {
-    const { context, page } = await openPage(phone, 'm20 card more', '?sel=sail_main');
+    const { context, page } = await openPage(desktop, 'm20 card more', '?sel=sail_main');
     await page.waitForTimeout(500);
     await page.getByTestId('card-more').click();
     check('More on the card opens the Learn tab', await learnOpen(page), 'Learn tab not selected');
@@ -48,7 +45,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
       await learnName(page),
     );
     check('the address bar has learn=sail_main', await has(page, 'learn=sail_main'), 'missing');
-    await shot(page, 'live-phone-m20-card-more-opened');
+    await shot(page, 'live-desktop-m20-card-more-opened');
     // More again on the entry that is already open (owner, PR #54): Learn opens all the same.
     await setMode(page, 'easy');
     // Learn stays open after the mode change and shows the entry, so the card stays away until
@@ -62,7 +59,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
 
   // 2. A rope's entry, Show me and Back.
   {
-    const { context, page } = await openPage(phone, 'm20 show me', '?learn=rope_vang');
+    const { context, page } = await openPage(desktop, 'm20 show me', '?learn=rope_vang');
     await page.waitForTimeout(500);
     check('the Learn tab is open', await learnOpen(page), 'Learn tab not selected');
     const alternatives = await page.getByTestId('learn-alternatives').innerText();
@@ -74,7 +71,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('learn-show-me').click();
     check('Show me writes the scene', await has(page, 'vg=100'), 'no vg=100');
     check('Show me keeps the entry open', await has(page, 'learn=rope_vang'), 'no learn=rope_vang');
-    await shot(page, 'live-phone-m20-show-me');
+    await shot(page, 'live-desktop-m20-show-me');
     await page.goBack();
     check('Back leaves the scene', await hasNot(page, 'vg=100'), 'vg=100 still in the address bar');
     check('Back keeps the entry', await has(page, 'learn=rope_vang'), 'learn lost');
@@ -96,32 +93,18 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. From the Ropes strip, and Try it.
+  // 3. Try it.
   {
-    const { context, page } = await openPage(phone, 'm20 strip', '?sel=rope_vang');
+    const { context, page } = await openPage(desktop, 'm20 try it', '?learn=rope_vang');
     await page.waitForTimeout(500);
-    await page.locator(ROPES_STRIP_FOLD).click();
-    await page.locator(ROPES_STRIP_LEARN).click();
-    check('the strip opens the Learn tab', await learnOpen(page), 'Learn tab not selected');
-    check('the entry is the Vang', (await learnName(page)) === 'Vang', await learnName(page));
     await page.getByTestId('learn-try-rope_vang').click();
-    // The strip's button on the entry that is already open (review finding 1). The fold is
-    // still open from before.
-    await page.locator('.rope-strip > :not([hidden]) details.strip-more').evaluate((fold) => {
-      fold.open = true;
-    });
-    await page.locator(ROPES_STRIP_LEARN).click();
-    check('the strip opens Learn on the open entry', await learnOpen(page), 'stayed on Ropes');
-    await page.getByTestId('learn-try-rope_vang').click();
-    const ropes = await sectionShown(page, 'ropes');
-    check('Try it opens the Ropes tab', ropes, 'Ropes tab not selected');
     check('Try it selects the vang', await has(page, 'sel=rope_vang'), 'no sel=rope_vang');
     await context.close();
   }
 
   // 4. Show on the boat keeps the Learn tab; See also.
   {
-    const { context, page } = await openPage(phone, 'm20 show on boat', '?learn=rope_vang');
+    const { context, page } = await openPage(desktop, 'm20 show on boat', '?learn=rope_vang');
     await page.waitForTimeout(500);
     await page.getByTestId('learn-show-on-boat').click();
     check(
@@ -141,21 +124,17 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 5. Realistic mode's strip.
+  // 5. The "?" of a station card (Realistic).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm20 realistic',
       '?sel=rope_mainsheet&mode=realistic',
     );
     await page.waitForTimeout(500);
-    await page.locator('[data-testid="real-strip"] details.strip-more > summary').click();
+    await page.locator('[data-testid="console-help"]:visible').first().click();
     await page.getByTestId('real-learn').click();
-    check(
-      'the Realistic strip opens the Learn tab',
-      await learnOpen(page),
-      'Learn tab not selected',
-    );
+    check('the station card opens the Learn tab', await learnOpen(page), 'Learn tab not selected');
     check(
       'the entry is the Mainsheet',
       (await learnName(page)) === 'Mainsheet',
@@ -186,7 +165,7 @@ export async function liveM20Checks({ openPage, viewports, outDir, prefix, probl
 
   // 7. Accessibility with an entry open.
   {
-    const { context, page } = await openPage(phone, 'm20 a11y', '?learn=rope_vang');
+    const { context, page } = await openPage(desktop, 'm20 a11y', '?learn=rope_vang');
     await page.waitForTimeout(800);
     const found = await auditPage(page, 'm20 a11y learn tab');
     check(

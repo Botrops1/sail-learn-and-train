@@ -3,7 +3,7 @@
 // two groups, What you are doing (Learn, Sail freely, Exercise) and Controls (Easy, Realistic); the
 // chip reads "Sail freely · Easy" (the controls alone where that does not fit: German on the
 // 820 px console); an old m=harbour link opens Sail freely.
-import { showSection, showTab, waitForLink } from './ui.mjs';
+import { showTab, waitForLink } from './ui.mjs';
 
 export async function liveM124Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
@@ -84,7 +84,7 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 3. An old Harbour-mode link: Sail freely, Easy, at the marina; the phone puts the engine first.
+  // 3. An old Harbour-mode link: Sail freely, Easy, at the marina.
   {
     const old = '?m=harbour&pl=marina&wd=60&ws=8';
     const wide = await openPage(desktop, 'm124 old link', old, { testClock: true });
@@ -95,35 +95,12 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
       await chip(wide.page),
     );
     await wide.context.close();
-    const { context, page } = await openPage(phone, 'm124 old link phone', old, {
-      testClock: true,
-    });
-    await page.waitForTimeout(500);
-    await showTab(page, 'sail');
-    const first = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('.panel-body > [data-section]')]
-          // The kind of controls and Sail to stand above them.
-          .filter(
-            (node) => !node.hidden && !['mode', 'goal'].includes(node.getAttribute('data-section')),
-          )
-          .map((node) => node.getAttribute('data-section'))[0] ?? null,
-    );
-    check('3: phone: Sail lists the engine first', first === 'engine', String(first));
-    await context.close();
   }
 
-  // 4. Phone: the first section of Sail has the controls; Practise opens the exercise list.
+  // 4. Phone: Practise opens the exercise list.
   {
     const { context, page } = await openPage(phone, 'm124 phone picker', E, { testClock: true });
     await page.waitForTimeout(500);
-    await showSection(page, 'mode');
-    check(
-      '4: phone: the picker has the controls only (M170)',
-      !(await page.getByTestId('activity-choices').isVisible()) &&
-        (await page.getByTestId('controls-choices').isVisible()),
-      'groups',
-    );
     await showTab(page, 'practise');
     await page.waitForTimeout(500);
     const list = page.locator('[data-testid^="exercise-item-"]').first();

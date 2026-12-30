@@ -1495,6 +1495,8 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
       if (!madeUp) seamarks.update(state, water.heightAt, elevationDeg);
       exerciseTarget.update(state);
       goalWay.update(state, water.heightAt);
+      // Sail to is on the larger screens (PHASE_PHONE_SPEC 10.3).
+      goalWay.object.visible = !stackedLayout;
       mooringLines.update(state, ropeView);
       anchorChain.update(state, ropeView);
       ghostBoat.update(ghostNow, boatState);

@@ -1,5 +1,5 @@
 import type { AppState, Store } from '../app/store';
-import { hasFeature, isDinghy } from '../model/boat';
+import { isDinghy } from '../model/boat';
 import { createCapsizeLockedLine, lockWhileCapsized } from './capsizePanel';
 import { entryFor, panelEntries, type PanelEntry } from '../model/panelEntries';
 import { SCENE } from '../render3d/sceneConfig';
@@ -13,17 +13,10 @@ import {
   type ControlView,
 } from './ropeControls';
 import { GENNAKER_ROPE_STAGE } from './consoleLines';
-import { createRealisticPanel } from './realisticPanel';
 import { ropeColorKey, ROPE_DASH } from './ropeColours';
 import { setText } from './stepper';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-/** True if the Ropes section shows this selection in its strip (the info card can then stay away). */
-export function ropesTabShows(selection: string | null): boolean {
-  const entry = entryFor(selection);
-  return entry !== undefined && entry.controlId !== WHEEL;
-}
 
 /** The wheel is in the Steering section (owner, PR 144), not in the rope list. */
 const WHEEL = 'ctl_rudder';
@@ -37,8 +30,7 @@ const WHEEL = 'ctl_rudder';
  * sections of their own (panel.ts).
  *
  * The selection is the store's: tapping a list row or a rope in 3D selects the same
- * thing everywhere. Realistic mode (settings.ropesMode, M4b) shows the stations instead, with
- * clutches and winches worked by hand (realisticPanel.ts); the mode chip changes mode.
+ * thing everywhere. A phone shows it in an exercise's *All controls* only.
  */
 
 /** Hints shown with an entry, besides its shared-control hint. */
@@ -124,7 +116,6 @@ export function revealRopeStrip(): void {
 export function createRopesTab(
   store: Store,
   openEntry: (id: string) => void = () => undefined,
-  showSection: (id: 'helm') => void = () => undefined,
 ): HTMLElement[] {
   const select = (entry: PanelEntry) => store.dispatch({ type: 'select', partId: entry.selectId });
 
@@ -188,24 +179,11 @@ export function createRopesTab(
   });
 
   const empty = el('p', { class: 'strip-empty' }, [t('ropes.strip.emptyList')]);
-  const learnRealistic = el('p', { class: 'hint', 'data-testid': 'ropes-learn-realistic' }, [
-    t('ropes.learnRealistic'),
-  ]);
   const strip = el(
     'section',
     { class: 'rope-strip', 'data-testid': 'rope-strip', 'aria-label': t('ropes.strip.label') },
     [empty, ...views.map((view) => view.block)],
   );
-
-  /** Learn mode with Realistic ropes: the strip shows the rope's value but cannot move it (6.3). */
-  const setReadOnly = (on: boolean) => {
-    for (const control of strip.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
-      'input, button',
-    )) {
-      control.disabled = on && control.getAttribute('data-testid') !== 'strip-learn';
-    }
-    learnRealistic.hidden = !on;
-  };
 
   // The wheel's row is followed by the autopilot and engine blocks in Phase 2; since M27 they are
   // sections of their own (PHASE5_SPEC 8.4).
@@ -268,44 +246,13 @@ export function createRopesTab(
     ...(isDinghy() ? [createCapsizeLockedLine(store)] : []),
     modeParagraph,
     strip,
-    learnRealistic,
     el('h3', { class: 'section-title' }, [t('ropes.list.title')]),
     list,
     el('p', { class: 'hint explain' }, [t('ropes.mode.easyHint')]),
     el('p', { class: 'hint explain' }, [t('ropes.fighting')]),
   ]);
 
-  // Realistic mode (M4b): stations, clutches and winches worked by hand.
-  // A boat without winches (the dinghy, M113) has no Realistic mode: nothing is built for it.
-  const realistic = el(
-    'div',
-    { class: 'ropes-realistic', 'data-testid': 'ropes-realistic' },
-    hasFeature('winches')
-      ? [
-          ...createRealisticPanel(store, openEntry, showSection),
-          el('p', { class: 'hint explain' }, [t('ropes.fighting')]),
-        ]
-      : [],
-  );
-
-  const showMode = (state: AppState, previous?: AppState) => {
-    if (
-      previous &&
-      state.settings.ropesMode === previous.settings.ropesMode &&
-      state.appMode === previous.appMode
-    ) {
-      return;
-    }
-    const learn = state.appMode === 'learn';
-    const real = state.settings.ropesMode === 'realistic';
-    easy.hidden = real && !learn;
-    realistic.hidden = !real || learn;
-    setReadOnly(real && learn);
-    modeParagraph.hidden = real && learn;
-  };
-  store.subscribe(showMode);
-  showMode(store.getState());
-  return [easy, realistic];
+  return [easy];
 }
 
 /** Scrolls the open section just enough to show the strip. */

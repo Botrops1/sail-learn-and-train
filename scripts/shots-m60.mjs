@@ -136,8 +136,8 @@ export async function liveM60Checks({ openPage, viewports, outDir, prefix, probl
       await context.close();
     }
 
-    // 3. Realistic with a rope on the winch: more points, 11 whipped tails.
-    {
+    // 3. Realistic (not on a phone) with a rope on the winch: more points, 11 whipped tails.
+    if (viewport === desktop) {
       const { context, page } = await open(
         viewport,
         'realistic',

@@ -61,7 +61,6 @@ export async function liveM50Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M50 ${what}: ${detail}`);
     console.log(`live M50 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
   const desktop = viewports[2];
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const handle = (page) =>
@@ -91,8 +90,8 @@ export async function liveM50Checks({ openPage, viewports, outDir, prefix, probl
     return opened;
   };
 
-  // Close-ups (phone and desktop).
-  for (const viewport of [phone, desktop]) {
+  // Close-ups. (An upright phone has no Realistic lines, so no handle: PHASE_PHONE_SPEC 10.3.)
+  for (const viewport of [desktop]) {
     for (const view of CLOSE_UPS) {
       const { context, page } = await open(viewport, view.name, view.q);
       await setSheet(page, 'peek');
@@ -104,14 +103,12 @@ export async function liveM50Checks({ openPage, viewports, outDir, prefix, probl
     }
   }
 
-  // The phone only: the console has no station bar or Ropes section (M121).
-  for (const viewport of [phone]) {
+  for (const viewport of [desktop]) {
     const v = viewport.name;
 
     // 1-3. The handle lies at port; a first tap selects it, a second takes it.
     {
       const { context, page } = await open(viewport, 'tap', 'mode=realistic&cam=top');
-      await showSection(page, 'ropes');
       await setSheet(page, 'peek');
       await lookDownAt(page, [-7.6, 1.43, -1.55]);
       check(`${v} lies at port: drawn`, Boolean(await handle(page)), 'hitCentres');
@@ -122,10 +119,6 @@ export async function liveM50Checks({ openPage, viewports, outDir, prefix, probl
       const link = await waitForLink(page, ['hd=c']);
       check(`${v} second tap takes it: carried, hidden`, !(await handle(page)), link);
       await page.waitForTimeout(300);
-      const pressed = await page
-        .locator('.station-button[data-station="port"][aria-pressed="true"]')
-        .count();
-      check(`${v} the port station is current`, pressed > 0, `${pressed}`);
       problems.push(...(await auditPage(page, `m50 ${v} handle taken`)));
       await context.close();
     }

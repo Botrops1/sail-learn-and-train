@@ -3,7 +3,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { chooseLanguage, closeSettings, openSettings, sectionIds, showSection } from './ui.mjs';
+import {
+  chooseLanguage,
+  closeSettings,
+  goToStation,
+  openSettings,
+  sectionIds,
+  showSection,
+  lowDetail,
+} from './ui.mjs';
 
 /** Every size, all in Russian; the section is opened by its id. */
 export const M23_SCENES = [
@@ -33,7 +41,7 @@ function allowedLatin() {
 }
 
 /** The section titles in Russian (M27: the tabs are sections). */
-const SECTION_NAMES = { ropes: 'Концы', conditions: 'Условия', learn: 'Обучение' };
+const MENU_NAMES = { exercises: 'Упражнения', learn: 'Учёба', sails: 'Паруса' };
 
 /** Latin runs not in the allowed set and curly quotes, in the visible text of the page. */
 export function scanLatin(page) {
@@ -68,6 +76,8 @@ export function findClipped(page) {
     for (const element of document.querySelectorAll('button, .segment, label')) {
       if (element.closest('[hidden], [aria-hidden="true"], .visually-hidden')) continue;
       if (element.classList.contains('visually-hidden')) continue;
+      // A switch's words are for a screen reader (the console's fenders).
+      if (getComputedStyle(element).color === 'rgba(0, 0, 0, 0)') continue;
       const rect = element.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) continue;
       if (element.scrollWidth > element.clientWidth + 1) {
@@ -103,13 +113,13 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M23 ${what}: ${detail}`);
     console.log(`live M23 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
 
-  /** The address bar is written 300 ms after a change: poll up to 1 s. */
+  /** The address bar is written 300 ms after a change: poll up to 5 s. */
   const wait = async (page, test, text) => {
     try {
-      await page.waitForFunction(test, text, { timeout: 1000 });
+      await page.waitForFunction(test, text, { timeout: 5000 });
       return true;
     } catch {
       return false;
@@ -122,19 +132,17 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
 
   // 1. The Russian page: html lang, the section titles, the language control.
   {
-    const { context, page } = await openPage(phone, 'm23 basics', '?lang=ru');
+    const { context, page } = await openPage(desktop, 'm23 basics', '?lang=ru');
     await page.waitForTimeout(500);
     const lang = await page.evaluate(() => document.documentElement.lang);
     check('html lang is ru', lang === 'ru', lang);
     const titles = {};
-    for (const id of Object.keys(SECTION_NAMES)) {
-      titles[id] = (
-        await page.getByTestId(`section-toggle-${id}`).locator('.section-head-title').innerText()
-      ).trim();
+    for (const id of Object.keys(MENU_NAMES)) {
+      titles[id] = (await page.getByTestId(`menu-${id}`).innerText()).trim();
     }
     check(
-      'the section titles in Russian',
-      JSON.stringify(titles) === JSON.stringify(SECTION_NAMES),
+      'the menu in Russian',
+      JSON.stringify(titles) === JSON.stringify(MENU_NAMES),
       JSON.stringify(titles),
     );
     await openSettings(page);
@@ -152,7 +160,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
       ['?lang=ru&cam=map', []],
     ];
     for (const [query, extra] of views) {
-      const { context, page } = await openPage(phone, `m23 scan ${query}`, query);
+      const { context, page } = await openPage(desktop, `m23 scan ${query}`, query);
       await page.waitForTimeout(600);
       // One section is open at a time (M35): each section in turn, then the extras.
       const tabs = [...(await sectionIds(page)), ...extra];
@@ -175,11 +183,8 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
         if (tab === 'settings') await closeSettings(page);
       }
       if (query.includes('realistic')) {
-        await showSection(page, 'ropes');
-        // The Mast and Bow stations have their own drawings and texts; the Helm is its own
-        // section since M53 (scanned after the loop).
-        for (const station of ['starboard', 'mast', 'bow']) {
-          await page.locator(`button.station-button[data-station="${station}"]`).click();
+        for (const station of ['starboard', 'helm']) {
+          await goToStation(page, station);
           await page.waitForTimeout(300);
           const latin = await scanText(page);
           check(
@@ -194,20 +199,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
             cut.length ? cut.join(' | ') : 'clean',
           );
         }
-        await showSection(page, 'helm');
-        const helmLatin = await scanText(page);
-        check(
-          'Latin scan realistic helm',
-          helmLatin.length === 0,
-          helmLatin.length ? helmLatin.join(' | ') : 'clean',
-        );
-        const helmCut = await clipped(page);
-        check(
-          'nothing clipped realistic helm',
-          helmCut.length === 0,
-          helmCut.length ? helmCut.join(' | ') : 'clean',
-        );
-        await shot(page, 'live-phone-m23-realistic-mast');
+        await shot(page, 'live-desktop-m23-realistic-helm');
       }
       await context.close();
     }
@@ -216,36 +208,28 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
   // 4. The Language control: English and back, each a page reload.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm23 switch to English',
       '?lang=ru&wd=90&ws=12',
     );
     await openSettings(page);
     await chooseLanguage(page, 'en');
     await page.waitForURL((url) => !url.search.includes('lang='), { timeout: 5000 });
-    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 10_000 });
-    const ropeTitle = (
-      await page.getByTestId('section-toggle-ropes').locator('.section-head-title').innerText()
-    ).trim();
-    check(
-      'English: no lang in the address bar and the Lines section',
-      ropeTitle === 'Lines',
-      ropeTitle,
-    );
+    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
+    const english = (await page.getByTestId('menu-sails').innerText()).trim();
+    check('English: no lang in the address bar and the Sails button', english === 'Sails', english);
     await openSettings(page);
     await chooseLanguage(page, 'ru');
     await page.waitForURL((url) => url.search.includes('lang=ru'), { timeout: 5000 });
-    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 10_000 });
-    const title = (
-      await page.getByTestId('section-toggle-ropes').locator('.section-head-title').innerText()
-    ).trim();
-    check('Russian again: the section reads Концы', title === 'Концы', title);
+    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
+    const title = (await page.getByTestId('menu-sails').innerText()).trim();
+    check('Russian again: the button reads Паруса', title === 'Паруса', title);
     await context.close();
   }
 
   // 4b. The Language dialog: one button in Settings, a dialog with every language, Norwegian on its own link.
   {
-    const { context, page } = await openPage(phone, 'm23 language dialog', '?wd=90&ws=12');
+    const { context, page } = await openPage(desktop, 'm23 language dialog', '?wd=90&ws=12');
     await openSettings(page);
     check(
       'Settings show one Language button, no row of languages',
@@ -270,7 +254,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('language-en').isChecked(),
       'en',
     );
-    await shot(page, 'live-phone-m23-language-dialog');
+    await shot(page, 'live-desktop-m23-language-dialog');
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     const back = await page.evaluate(
@@ -288,27 +272,25 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
     check('a tap beside the card closes the dialog', true, 'closed');
     await chooseLanguage(page, 'no');
     await page.waitForURL((url) => url.search.includes('lang=no'), { timeout: 5000 });
-    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 10_000 });
+    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     const lang = await page.evaluate(() => document.documentElement.lang);
-    const ropes = (
-      await page.getByTestId('section-toggle-ropes').locator('.section-head-title').innerText()
-    ).trim();
+    const sails = (await page.getByTestId('menu-sails').innerText()).trim();
     check(
-      'Norwegian: html lang is no and the Ropes section reads Tau',
-      lang === 'no' && ropes === 'Tau',
-      `${lang} ${ropes}`,
+      'Norwegian: html lang is no and the button reads Seil',
+      lang === 'no' && sails === 'Seil',
+      `${lang} ${sails}`,
     );
     await openSettings(page);
     const shown = (await page.getByTestId('language-now').innerText()).trim();
     check('the Language button names Norsk', shown === 'Norsk', shown);
-    await shot(page, 'live-phone-m23-norwegian-settings');
+    await shot(page, 'live-desktop-m23-norwegian-settings');
     problems.push(...(await auditPage(page, 'm23 Norwegian settings')));
     await context.close();
   }
 
   // 5. A Russian entry: name, other names, the draft line, and search by the other name.
   {
-    const { context, page } = await openPage(phone, 'm23 north', '?lang=ru&learn=term_north');
+    const { context, page } = await openPage(desktop, 'm23 north', '?lang=ru&learn=term_north');
     await page.waitForTimeout(500);
     const name = (await page.getByTestId('learn-name').innerText()).trim();
     check('term_north is "север"', name === 'север', name);
@@ -319,9 +301,9 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('learn-text-status').isVisible(),
       'text status',
     );
-    await shot(page, 'live-phone-m23-north');
+    await shot(page, 'live-desktop-m23-north');
     await context.close();
-    const search = await openPage(phone, 'm23 search', '?lang=ru&wd=90&ws=12');
+    const search = await openPage(desktop, 'm23 search', '?lang=ru&wd=90&ws=12');
     await showSection(search.page, 'learn');
     await search.page.getByTestId('learn-search').fill('норд');
     const hit = await search.page.getByTestId('learn-hit-term_north').count();
@@ -331,14 +313,18 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
 
   // 6. The checked names.
   {
-    const { context, page } = await openPage(phone, 'm23 gennaker', '?lang=ru&learn=sail_gennaker');
+    const { context, page } = await openPage(
+      desktop,
+      'm23 gennaker',
+      '?lang=ru&learn=sail_gennaker',
+    );
     await page.waitForTimeout(500);
     const name = (await page.getByTestId('learn-name').innerText()).trim();
     check('sail_gennaker is "геннакер"', name === 'геннакер', name);
     const alternatives = await page.getByTestId('learn-alternatives').innerText();
     check('its other names contain "генакер"', alternatives.includes('генакер'), alternatives);
     await page.goto(page.url().replace('learn=sail_gennaker', 'learn=term_round_up'));
-    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 10_000 });
+    await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(500);
     const roundUp = (await page.getByTestId('learn-name').innerText()).trim();
     check('term_round_up is "брочинг"', roundUp === 'брочинг', roundUp);
@@ -347,14 +333,14 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
 
   // 7. Show me and Back keep the language and do not reload the page.
   {
-    const { context, page } = await openPage(phone, 'm23 show me', '?lang=ru&learn=rope_vang');
+    const { context, page } = await openPage(desktop, 'm23 show me', '?lang=ru&learn=rope_vang');
     await page.waitForTimeout(500);
     await page.evaluate(() => {
       window.__m23 = 1;
     });
     await page.getByTestId('learn-show-me').click();
     check('Show me keeps lang=ru', await has(page, 'lang=ru'), 'in the address bar');
-    await shot(page, 'live-phone-m23-show-me');
+    await shot(page, 'live-desktop-m23-show-me');
     await page.goBack();
     check('Back keeps lang=ru', await has(page, 'lang=ru'), 'in the address bar');
     const marker = await page.evaluate(() => window.__m23);
@@ -364,7 +350,7 @@ export async function liveM23Checks({ openPage, viewports, outDir, prefix, probl
 
   // 8. Accessibility of the Learn tab and the settings in Russian.
   {
-    const { context, page } = await openPage(phone, 'm23 a11y', '?lang=ru&learn=rope_vang');
+    const { context, page } = await openPage(desktop, 'm23 a11y', '?lang=ru&learn=rope_vang');
     await page.waitForTimeout(500);
     const learn = await auditPage(page, 'm23 a11y learn');
     check(

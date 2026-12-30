@@ -2,7 +2,7 @@
 // (PHASE_HORIZON_SPEC 1.10). Joins the m18 group (the sky's). The outline, the compass frame and
 // the colours are unit tests (tests/horizonLand.test.ts); here only what needs the real 3D view.
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 const BASE = '?wd=0&ws=12&ms=40&js=100&tb=0&clock=0&sea=flat';
 
@@ -48,14 +48,14 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
     if (!ok) problems.push(`live M104 ${what}: ${detail}`);
     console.log(`live M104 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const query = (heading, night) =>
     `?wd=0&ws=0&held=1&tb=0&clock=0&mm=0&sea=flat&detail=low&debug=1&cam=helm&mf=0&jf=0&hdg=${heading}${night ? '&clk=202606012300' : ''}`;
 
   /** Opens the page, peeks the sheet, hides the overlays and looks level from just ahead of the bow. */
   const open = async (label, heading, night) => {
-    const { context, page } = await openPage(phone, label, query(heading, night));
+    const { context, page } = await openPage(desktop, label, query(heading, night));
     await page.waitForTimeout(1500);
     await setSheet(page, 'peek');
     await page.addStyleTag({
@@ -106,7 +106,7 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
       );
     }
     landNoon = await luminanceAt(page, 15, 3);
-    await shot(page, 'live-phone-land-noon');
+    await shot(page, 'live-desktop-land-noon');
     await context.close();
   }
 
@@ -120,7 +120,7 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
       p.inside && p.hit === null && landNoon < 0.95 * skyNoon,
       `inside ${p.inside}, hit ${p.hit}, land ${landNoon.toFixed(3)}, sky ${skyNoon.toFixed(3)}`,
     );
-    await shot(page, 'live-phone-gap-noon');
+    await shot(page, 'live-desktop-gap-noon');
     await context.close();
   }
 
@@ -129,7 +129,7 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
   {
     const { context, page } = await open('m104 land night', 15, true);
     landNight = await luminanceAt(page, 15, 3);
-    await shot(page, 'live-phone-land-night');
+    await shot(page, 'live-desktop-land-night');
     await context.close();
   }
   {
@@ -140,14 +140,14 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
       landNight < 0.9 * skyNight,
       `land ${landNight.toFixed(3)}, sky ${skyNight.toFixed(3)}`,
     );
-    await shot(page, 'live-phone-gap-night');
+    await shot(page, 'live-desktop-gap-night');
     await context.close();
   }
 
   // 4. Learn: the entry has Show it working and no Where is it?
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm104 learn',
       '?m=learn&learn=env_distant_land&sea=flat',
     );
@@ -160,7 +160,7 @@ export async function liveM104Checks({ openPage, viewports, outDir, prefix, prob
       name && showMe > 0 && showOnBoat === 0,
       `name ${name}, show-me ${showMe}, show-on-boat ${showOnBoat}`,
     );
-    await shot(page, 'live-phone-land-learn');
+    await shot(page, 'live-desktop-land-learn');
     await context.close();
   }
 }

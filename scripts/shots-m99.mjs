@@ -28,7 +28,7 @@ export async function liveM99Checks({ openPage, problems }) {
     await opened.page.waitForTimeout(800);
     return opened;
   };
-  /** Touch events through a CDP session (touchTools in shots-m4b.mjs only swipes with one finger). */
+  /** Touch events through a CDP session (Playwright's own touch has one finger). */
   const touch = (cdp, type, points) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
   const point = (x, y, id = 1) => ({ x, y, id });

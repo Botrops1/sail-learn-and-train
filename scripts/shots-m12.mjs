@@ -5,7 +5,7 @@
 // them Sailing.
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
-import { showSection } from './ui.mjs';
+import { showSection, lowDetail } from './ui.mjs';
 
 /** Screenshots at every size. The script waits `waitMs` before each. */
 export const M12_SCENES = [
@@ -40,14 +40,18 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
     if (!ok) problems.push(`live M12 ${what}: ${detail}`);
     console.log(`live M12 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const speedKn = async (page) => parseFloat(await text(page, 'strip-speed'));
-  const easy = (page) => page.locator('[data-section="engine"]');
+  const engine = (page) => page.getByTestId('console-block-engine');
 
   // Idle ahead: "Engine 8xx rpm", and the speed it settles at (a link opens settled).
   {
-    const { context, page } = await openPage(phone, 'm12 idle', '?ws=0&eng=1&lv=11&cam=side-port');
+    const { context, page } = await openPage(
+      desktop,
+      'm12 idle',
+      '?ws=0&eng=1&lv=11&cam=side-port',
+    );
     await page.waitForTimeout(1500);
     const rpm = await text(page, 'strip-engine');
     const number = Number(/Engine ([\d,]+) rpm/.exec(rpm)?.[1]?.replace(',', ''));
@@ -63,7 +67,7 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
     [100, 9.0, 9.8, 'full ahead'],
   ]) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m12 ${name}`,
       `?ws=0&eng=1&lv=${lever}&cam=side-port`,
     );
@@ -79,9 +83,9 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
 
   // Start and Stop, and the lever slider (Easy mode).
   {
-    const { context, page } = await openPage(phone, 'm12 start stop', '?ws=0&cam=top');
+    const { context, page } = await openPage(desktop, 'm12 start stop', '?ws=0&cam=top');
     await showSection(page, 'engine');
-    const panel = easy(page).getByTestId('engine-panel');
+    const panel = engine(page);
     await panel.scrollIntoViewIfNeeded();
     check(
       'easy: the strip shows no engine while it is stopped',
@@ -107,7 +111,7 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
       url,
     );
     await panel.scrollIntoViewIfNeeded();
-    await shot(page, 'live-phone-engine-easy');
+    await shot(page, 'live-desktop-engine-easy');
     problems.push(...(await auditPage(page, 'm12 engine easy')));
     await panel.getByTestId('engine-startstop').click();
     await page.waitForTimeout(500);
@@ -122,7 +126,7 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
   // Astern: she goes backwards; the autopilot says it does not steer then.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm12 astern',
       '?ws=0&eng=1&lv=-100&tx=16&cam=top',
     );
@@ -132,41 +136,38 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
       kn = await speedKn(page);
     }
     check('astern: the speed goes negative', kn < -1, String(kn));
-    const status = await page
-      .locator('[data-section="autopilot"]')
-      .getByTestId('autopilot-status')
-      .textContent();
+    const status = await page.getByTestId('autopilot-status').textContent();
     check(
       'astern: the autopilot says it does not steer',
       /does not steer/.test(status ?? ''),
       status ?? '',
     );
-    await shot(page, 'live-phone-astern');
+    await shot(page, 'live-desktop-astern');
     await context.close();
   }
 
   // Shifting: from full ahead straight to full astern pauses in neutral (slow motion shows it).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm12 shifting',
       '?ws=0&eng=1&lv=100&tx=0.25&cam=top',
     );
     await showSection(page, 'engine');
-    const panel = easy(page).getByTestId('engine-panel');
+    const panel = engine(page);
     await panel.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    // A finger swipe from the far right to the far left, through the middle: about 0.15 s real
+    // A swipe from the top to the bottom, through the middle: about 0.15 s real
     // time = 0.04 s of simulated time at this speed, far less than the half second the gearbox waits.
     const lever = panel.getByTestId('engine-lever');
     const box = await lever.boundingBox();
     if (!box) check('shifting: the lever slider is on screen', false, 'no box');
     else {
-      const y = box.y + box.height / 2;
-      await page.mouse.move(box.x + box.width - 4, y);
+      const x = box.x + box.width / 2;
+      await page.mouse.move(x, box.y + 4);
       await page.mouse.down();
       for (let i = 1; i <= 12; i += 1) {
-        await page.mouse.move(box.x + box.width - 4 - ((box.width - 8) * i) / 12, y);
+        await page.mouse.move(x, box.y + 4 + ((box.height - 8) * i) / 12);
         await page.waitForTimeout(12);
       }
       await page.mouse.up();
@@ -193,19 +194,19 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
   // Helm station (Realistic mode): Start, drag the lever forward, rpm and speed rise.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm12 helm lever',
       '?mode=realistic&st=helm&ws=0&cam=side-port',
     );
     await showSection(page, 'helm');
-    const helm = page.getByTestId('engine-helm');
+    const helm = engine(page);
     await helm.scrollIntoViewIfNeeded();
     await helm.getByTestId('engine-startstop').click();
     // The rpm climbs to idle with a 1 s lag.
     await page.waitForTimeout(4000);
     const idle = await helm.getByTestId('engine-rpm').textContent();
-    check('helm: after Start the rpm reads idle', /^[78]\d\d rpm$/.test(idle ?? ''), idle ?? '');
-    const lever = helm.getByTestId('engine-lever-drawing');
+    check('helm: after Start the rpm reads idle', /^[78]\d\d( rpm)?$/.test(idle ?? ''), idle ?? '');
+    const lever = helm.getByTestId('engine-lever');
     const box = await lever.boundingBox();
     if (!box) {
       check('helm: the lever is drawn', false, 'no box');
@@ -223,7 +224,7 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
       const kn = await speedKn(page);
       check('helm: she is moving', kn > 0.5, String(kn));
       await helm.scrollIntoViewIfNeeded();
-      await shot(page, 'live-phone-engine-helm');
+      await shot(page, 'live-desktop-engine-helm');
       problems.push(...(await auditPage(page, 'm12 engine helm')));
     }
     await context.close();
@@ -232,11 +233,11 @@ export async function liveM12Checks({ openPage, viewports, outDir, prefix, probl
   // Motor-sailing is faster than the sails alone.
   {
     const base = '?wd=60&ws=12&ms=20&js=25&cam=side-port';
-    const sails = await openPage(phone, 'm12 sails alone', base);
+    const sails = await openPage(desktop, 'm12 sails alone', base);
     await sails.page.waitForTimeout(1500);
     const sailsKn = await speedKn(sails.page);
     await sails.context.close();
-    const both = await openPage(phone, 'm12 motor-sailing', `${base}&eng=1&lv=66`);
+    const both = await openPage(desktop, 'm12 motor-sailing', `${base}&eng=1&lv=66`);
     await both.page.waitForTimeout(1500);
     const bothKn = await speedKn(both.page);
     check(

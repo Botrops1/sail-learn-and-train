@@ -2,7 +2,7 @@
 // Labels contain "m30", which matches none of openPage's label tests, so every page opens Held
 // still on flat water with the clock chip and the mini-map hidden (the Phase 1 picture).
 import path from 'node:path';
-import { setSheet } from './ui.mjs';
+import { setSheet, lowDetail } from './ui.mjs';
 
 export const M30_SCENES = [];
 
@@ -21,7 +21,7 @@ export async function liveM30Checks({ openPage, viewports, outDir, prefix, probl
     console.log(`live M30 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  const [phone] = viewports;
+  const desktop = lowDetail(viewports[2]);
   /** A close-up from a boat position; the debug overlay (needed for the hook) is hidden. */
   const closeUp = async (page, view) => {
     await setSheet(page, 'peek');
@@ -33,7 +33,7 @@ export async function liveM30Checks({ openPage, viewports, outDir, prefix, probl
   // The junction of the coachroof, the channels and the cockpit, and the deck edge, at both details.
   for (const detail of ['high', 'low']) {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       `m30 close-ups ${detail}`,
       `?wd=60&ws=12&lb=0&debug=1&detail=${detail}`,
     );
@@ -49,7 +49,7 @@ export async function liveM30Checks({ openPage, viewports, outDir, prefix, probl
   // (that would mean the tap went through a hole).
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm30 junction tap',
       '?wd=60&ws=12&lb=0&debug=1',
     );
