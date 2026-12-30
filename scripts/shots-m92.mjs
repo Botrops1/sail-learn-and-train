@@ -42,7 +42,6 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(phone, 'm92 phone', BOAT);
     await showInstruments(page);
     await page.waitForTimeout(1000);
-    const top = await box(page, 'view-top');
     const strip = await box(page, 'instrument-strip');
     const bar = await box(page, 'time-open');
     const clock = await box(page, 'clock-chip');

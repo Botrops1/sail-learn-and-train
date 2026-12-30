@@ -13347,6 +13347,7 @@ html[data-layout='stacked'] .sheet[data-away] {
 }
 
 .part-slider {
+  --bar-touch: var(--touch);
   margin-top: 10px;
 }
 
@@ -13376,7 +13377,9 @@ html[data-layout='stacked'] .sheet[data-away] {
   color: var(--accent);
 }
 
-:is(.part-button, .learn-quiz, .learn-group-button):focus-visible {
+.part-button:focus-visible,
+.learn-quiz:focus-visible,
+.learn-group-button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }

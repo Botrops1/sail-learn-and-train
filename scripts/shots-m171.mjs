@@ -176,7 +176,7 @@ export async function liveM171Checks({ openPage, viewports, problems }) {
       box.free >= 1 / 3 && !box.scrolls && cut.length === 0,
       JSON.stringify({ ...box, cut }),
     );
-    const faults = await auditPage(page);
+    const faults = await auditPage(page, `m171 card ${lang}`);
     check(`${lang}: the audit of the card`, faults.length === 0, JSON.stringify(faults));
     await page.getByTestId('part-close').click();
     await settle(page);

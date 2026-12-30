@@ -248,7 +248,6 @@ export async function liveM10Checks({ openPage, viewports, outDir, prefix, probl
     check('time bar: does not cover the instrument strip', !boxes.overlap, JSON.stringify(boxes));
     check('time bar: at least 44 px high', boxes.barHeight >= 44, JSON.stringify(boxes));
     // M92: the speeds are choices in the time card that the widget's left part opens.
-    await showInstruments(page);
     await page.getByTestId('time-open').click();
     await page.getByTestId('time-scale-4').click();
     check('time bar: the 4 choice gives ×4', (await status()) === '×4', await status());
