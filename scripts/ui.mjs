@@ -142,10 +142,11 @@ export async function sectionShown(page, id) {
 }
 
 /**
- * M174: a computer's window that opens in low detail, for a check on the test clock that is not
- * about the picture: drawing every app second in high detail takes ten times as long as on a phone.
+ * M174: a computer's window that opens in low detail and draws half as many pixels each way, for a
+ * check on the test clock that is not about the picture: drawing every app second in high detail
+ * takes ten times as long as on a phone. The layout and the taps are the same.
  */
-export const lowDetail = (viewport) => ({ ...viewport, detail: 'low' });
+export const lowDetail = (viewport) => ({ ...viewport, detail: 'low', scale: 0.5 });
 
 /** True on the console layout (a computer, a tablet held sideways, an unfolded foldable). */
 export async function isConsole(page) {

@@ -599,7 +599,7 @@ async function openPage(
 ) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: viewport.scale ?? 1,
     hasTouch: viewport.width < 1000 || touch,
     isMobile: false,
     // The worker for use without internet (M162) would load every file once more on every page.
