@@ -260,7 +260,7 @@ In the marina or a bay, with the engine running, the gennaker rigged or both sai
 
 - **Realistic lines** (`src/app/phoneLimits.ts`): a link or folding turns them into simple ones and Sail says so; unfolding brings them back, after the exercise if one runs. An exercise opens with simple lines and its card has no choice of them; a Realistic run folded in the middle can only be watched on.
 - **A goal** (Sail to) stays for the unfolded phone, but the dotted way, the flag and the captain are not shown, and Sail says where they are.
-- The full map, the choice of your own speed of time, the button of the alerts, Sail to, the choice of area, the status: a button that led there is hidden, and the settings say where it all is.
+- The full map, the choice of your own speed of time (a step of waiting still runs fast by itself), the button of the alerts, Sail to, the choice of area, the status: a button that led there is hidden, and the settings say where it all is.
 - The small map shows only in a step with a buoy or a place, and a tap does not open the full one.
 - The small card of a tapped part in Sail.
 - The code only the phone used: the drawings of the four stations, the Helm station, the winch handle's drawing, the quick row's sliders and thrusters, with their texts and styles, and the browser checks of them. The console's own line blocks, wheel and engine stay as they are, and so do all rules of the model.
@@ -269,7 +269,7 @@ In the marina or a bay, with the engine running, the gennaker rigged or both sai
 
 - `tests/phoneSail.test.ts` (the winds, a turn, what needs a larger screen, what is switched off and comes back), `tests/modes.test.ts`.
 - `scripts/shots-m174.mjs`, in the group of M51: the free height, a turn, the winds, the links to what is left out, the four languages at 360 × 640, the dinghy, the small map.
-- Older checks of these controls on a phone run on the console, or went with the controls. PT-06 (little rope near the centreline, much further out) keeps its unit tests.
+- Older checks of these controls on a phone run on the console, or went with the controls (the groups m4b, m4c, m35, m48 and m82: the four stations, the list of lines and the Realistic rows of the step bar). PT-06 (little rope near the centreline, much further out) keeps its unit tests.
 
 ### 10.5 Done when
 

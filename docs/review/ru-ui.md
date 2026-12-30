@@ -1995,7 +1995,7 @@
 | sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Повернуть ветер на {deg}° против часовой стрелки |
 | sail.wind.clockwise | Turn the wind {deg}° clockwise | Повернуть ветер на {deg}° по часовой стрелке |
 | sail.elsewhere.title | This needs a larger screen | Для этого нужен экран побольше |
-| sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Двигатель, подруливающие устройства, якорь и швартовы есть на компьютере, на планшете боком и на разложенном телефоне. Здесь вы ходите под парусом на открытой воде. |
+| sail.elsewhere.text | Engine, thrusters, anchor, mooring lines and the gennaker (a large light sail) are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Двигатель, подруливающие устройства, якорь, швартовы и геннакер (большой лёгкий парус) есть на компьютере, на планшете боком и на разложенном телефоне. Здесь вы ходите под парусом на открытой воде. |
 | sail.elsewhere.go | Sail on open water | На открытую воду |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Стопоры и лебёдки есть на больших экранах. Здесь каждая снасть — один ползунок. |
 | sail.told.map | The full map is on the larger screens. | Большая карта есть на больших экранах. |

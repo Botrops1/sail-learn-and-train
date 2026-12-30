@@ -1988,7 +1988,7 @@
   "sail.wind.anticlockwise": "Turn the wind {deg}° anticlockwise",
   "sail.wind.clockwise": "Turn the wind {deg}° clockwise",
   "sail.elsewhere.title": "This needs a larger screen",
-  "sail.elsewhere.text": "Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water.",
+  "sail.elsewhere.text": "Engine, thrusters, anchor, mooring lines and the gennaker (a large light sail) are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water.",
   "sail.elsewhere.go": "Sail on open water",
   "sail.told.realistic": "Clutches and winches are on the larger screens. Here every line is one slider.",
   "sail.told.map": "The full map is on the larger screens.",

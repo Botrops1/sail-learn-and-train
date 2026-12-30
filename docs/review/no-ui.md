@@ -1995,7 +1995,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Drei vinden {deg}° mot klokka |
 | sail.wind.clockwise | Turn the wind {deg}° clockwise | Drei vinden {deg}° med klokka |
 | sail.elsewhere.title | This needs a larger screen | Dette trenger en større skjerm |
-| sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, thrustere, anker og fortøyninger finnes på datamaskin, nettbrett på tvers eller utbrettet telefon. Her seiler du på åpent vann. |
+| sail.elsewhere.text | Engine, thrusters, anchor, mooring lines and the gennaker (a large light sail) are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, thrustere, anker, fortøyninger og gennaker (et stort, lett seil) finnes på datamaskin, nettbrett på tvers eller utbrettet telefon. Her seiler du på åpent vann. |
 | sail.elsewhere.go | Sail on open water | Seil på åpent vann |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Stoppere og vinsjer finnes på de større skjermene. Her er hvert tau én skyver. |
 | sail.told.map | The full map is on the larger screens. | Det store kartet finnes på de større skjermene. |

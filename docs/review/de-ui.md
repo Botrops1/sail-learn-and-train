@@ -1995,7 +1995,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | sail.wind.anticlockwise | Turn the wind {deg}° anticlockwise | Wind um {deg}° gegen den Uhrzeigersinn drehen |
 | sail.wind.clockwise | Turn the wind {deg}° clockwise | Wind um {deg}° im Uhrzeigersinn drehen |
 | sail.elsewhere.title | This needs a larger screen | Das braucht einen größeren Bildschirm |
-| sail.elsewhere.text | Engine, thrusters, anchor and mooring lines are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, Strahlruder, Anker und Festmacher gibt es auf dem Computer, dem quer gehaltenen Tablet oder dem aufgeklappten Handy. Hier segeln Sie auf offenem Wasser. |
+| sail.elsewhere.text | Engine, thrusters, anchor, mooring lines and the gennaker (a large light sail) are on a computer, a tablet held sideways or an unfolded phone. Here you sail on open water. | Motor, Strahlruder, Anker, Festmacher und Gennaker (ein großes leichtes Segel) gibt es auf dem Computer, dem quer gehaltenen Tablet oder dem aufgeklappten Handy. Hier segeln Sie auf offenem Wasser. |
 | sail.elsewhere.go | Sail on open water | Auf offenem Wasser segeln |
 | sail.told.realistic | Clutches and winches are on the larger screens. Here every line is one slider. | Klemmen und Winschen gibt es auf den größeren Bildschirmen. Hier ist jede Leine ein Schieber. |
 | sail.told.map | The full map is on the larger screens. | Die große Karte gibt es auf den größeren Bildschirmen. |
