@@ -229,3 +229,13 @@ Every exercise is two taps from the list at most, each row says what the phone o
 ### 9.4 Done when
 
 Every exercise can be watched to its end at 360 × 640 with the boat in more than half the screen, and somebody who has never sailed can say what happened in each step. The larger screens are unchanged.
+
+### 9.5 Decided in the M173 PR (recommended; merging accepts it)
+
+1. × on the watching card ends watching and goes back to the list of exercises.
+2. *Next* plays the rest of the step at once and goes on to the next one.
+3. On the phone the way over to doing it is offered at the end (*Now do it myself*), not half-way.
+4. *Show me* inside an exercise uses the same card, without *Next*.
+5. In steps of steering and motoring the whole picture stays bright: what matters there is where the boat goes.
+6. Each step waits two seconds before it starts, so the text can be read first.
+7. *Pause* also works while *Alone* is watched on the computer.
