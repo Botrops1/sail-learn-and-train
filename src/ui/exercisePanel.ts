@@ -27,6 +27,7 @@ import { boatId, HANSE_508 } from '../model/boat';
 import { COURSE_IDS, courseNext } from '../model/course';
 import {
   exercisesForBoat,
+  nextOnPhone,
   EXERCISE_SETTINGS,
   exerciseDef,
   type ExerciseDef,
@@ -266,14 +267,135 @@ export function createExercisePanel(
     ]);
   }
 
-  function renderList(): void {
+  const awayNote = (): HTMLElement =>
+    el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]);
+
+  /** M172: the group the phone's list shows; null: the one of the exercise at its top. */
+  let listGroup: ExerciseGroup | null = null;
+
+  /**
+   * The phone's list (M172, PHASE_PHONE_SPEC 8): the one to do next at the top, then one group at a
+   * time, each row marked with what the phone offers: Do it or Watch.
+   */
+  function renderPhoneList(): void {
     const progress = readProgress();
-    if (layout() === 'console') root.append(courseRow());
-    if (isRealArea()) {
+    const { ropesMode } = store.getState().settings;
+    const all = [HANSE_508.meta.id, 'dinghy'].flatMap(exercisesForBoat);
+    const steps = (def: ExerciseDef) => t('exercise.list.steps', { n: def.steps.length });
+    const next = nextOnPhone(progress.done, boatId);
+    if (next) {
+      const text = exerciseTextHere(next.id, ropesMode);
+      const go = el(
+        'button',
+        { type: 'button', class: 'exercise-start', 'data-testid': 'list-next-go' },
+        [t('exercise.list.do')],
+      );
+      go.addEventListener('click', () => {
+        startExercise(store, next.id, next.ropes);
+        sheet.setHeight('peek');
+      });
+      const first = Object.keys(progress.done).length === 0;
       root.append(
-        el('p', { class: 'hint', 'data-testid': 'exercise-away-note' }, [t('exercise.awayNote')]),
+        el('section', { class: 'list-next', 'data-testid': 'list-next' }, [
+          el('p', { class: 'list-next-over' }, [
+            `${t(first ? 'exercise.list.start' : 'exercise.list.next')} · ${steps(next)}`,
+          ]),
+          el('h3', { class: 'list-next-title' }, [text.title]),
+          el('p', {}, [text.summary]),
+          go,
+        ]),
       );
     }
+    listGroup ??= next?.group ?? exercisesForBoat(boatId)[0]?.group ?? 'sailing';
+    const groups = GROUPS.map((group) => {
+      const own = all.filter((def) => def.group === group);
+      const chip = el(
+        'button',
+        { type: 'button', class: 'list-chip', 'data-testid': `exercise-group-${group}` },
+        [t(`exercise.list.group.${group}`)],
+      );
+      const other = own[0] !== undefined && boatOf(own[0].id) !== boatId;
+      const box = el('div', { 'data-testid': `exercise-rows-${group}` }, [
+        ...(other
+          ? [
+              el('p', { class: 'hint' }, [
+                t(group === 'dinghy' ? 'course.toDinghy' : 'course.toYacht'),
+              ]),
+            ]
+          : []),
+        ...own.map((def) => {
+          const starts = startTimeOf(def);
+          const own = doneAlone(progress, def);
+          const mark = (testId: string, className: string, text: string) =>
+            el('span', { class: className, 'data-testid': `${testId}-${def.id}` }, [text]);
+          const watch = def.phone === 'watch';
+          const meta = el(
+            'span',
+            { class: 'exercise-item-meta', 'data-testid': `exercise-meta-${def.id}` },
+            [
+              steps(def),
+              ...(starts ? [` · ${t('exercise.startsAt', { time: starts })}`] : []),
+              ...(watch ? [` · ${t('exercise.list.elsewhere')}`] : []),
+            ],
+          );
+          if (progress.done[def.id]) {
+            meta.append(' · ', mark('exercise-tick', 'exercise-tick', t('exercise.list.done')));
+          } else if (progress.watched[def.id]) {
+            meta.append(' · ', mark('exercise-watched', '', t('exercise.watched')));
+          }
+          if (own)
+            meta.append(' · ', mark('exercise-alone', 'exercise-tick', t('exercise.own.mark')));
+          const row = el(
+            'button',
+            { type: 'button', class: 'list-row', 'data-testid': `exercise-item-${def.id}` },
+            [
+              el('span', { class: 'list-row-text' }, [
+                el('strong', { class: 'exercise-item-title' }, [
+                  exerciseTextHere(def.id, ropesMode).title,
+                ]),
+                meta,
+              ]),
+              el('span', { class: 'list-row-mark', ...(watch ? { 'data-watch': '' } : {}) }, [
+                t(watch ? 'exercise.list.watch' : 'exercise.list.do'),
+              ]),
+            ],
+          );
+          row.addEventListener('click', () => loadExercise(store, def.id, def.ropes));
+          return row;
+        }),
+      ]);
+      chip.addEventListener('click', () => {
+        listGroup = group;
+        choose();
+      });
+      return { group, chip, box };
+    });
+    const choose = () => {
+      for (const { group, chip, box } of groups) {
+        chip.setAttribute('aria-pressed', String(group === listGroup));
+        box.hidden = group !== listGroup;
+      }
+    };
+    choose();
+    root.append(
+      el(
+        'div',
+        { class: 'list-chips', role: 'group', 'aria-label': t('exercise.list.groups') },
+        groups.map(({ chip }) => chip),
+      ),
+      ...groups.map(({ box }) => box),
+    );
+  }
+
+  function renderList(): void {
+    if (layout() === 'stacked') {
+      if (isRealArea()) root.append(awayNote());
+      renderPhoneList();
+      return;
+    }
+    const progress = readProgress();
+    root.append(courseRow());
+    if (isRealArea()) root.append(awayNote());
     for (const group of GROUPS) {
       const inGroup = exercisesForBoat(boatId).filter((exercise) => exercise.group === group);
       if (inGroup.length === 0) continue;
@@ -597,7 +719,26 @@ export function createExercisePanel(
         ]),
       );
     }
-    card.append(el('div', { class: 'exercise-buttons' }, [...buttons, listButton()]));
+    const row = el('div', { class: 'exercise-buttons' }, [...buttons, listButton()]);
+    if (layout() === 'stacked') {
+      // M172: what the learner does and the buttons; the rest is one tap away.
+      const [title, ...rest] = [...card.children];
+      const shown = rest.filter((node) =>
+        /exercise-(own-wind|setup-start|from-step|watch-only)/.test(
+          (node as HTMLElement).dataset.testid ?? '',
+        ),
+      );
+      card.replaceChildren(
+        title as Element,
+        ...(def.ownTry ? [] : [el('p', {}, [text.action])]),
+        ...shown,
+        row,
+        el('details', { class: 'setup-more', 'data-testid': 'exercise-setup-more' }, [
+          el('summary', {}, [t('exercise.setup.more')]),
+          ...rest.filter((node) => !shown.includes(node)),
+        ]),
+      );
+    } else card.append(row);
     root.append(card);
   }
 

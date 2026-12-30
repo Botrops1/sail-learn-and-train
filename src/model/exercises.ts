@@ -319,6 +319,14 @@ export function exerciseWith(
   );
 }
 
+/** M172: the exercise at the top of the phone's list: the first one not done yet that is done there. */
+export function nextOnPhone(
+  done: Readonly<Record<string, unknown>>,
+  boat: string,
+): ExerciseDef | undefined {
+  return exercisesForBoat(boat).find(({ id, phone }) => phone !== 'watch' && !(id in done));
+}
+
 /** Wind direction minus heading, (−180, 180]; + = wind from starboard (PHASE10_SPEC 3.1). */
 export function twaSignedDeg(source: Pick<CheckSource, 'wind' | 'boat'>): number {
   return wrap180(source.wind.dirDeg - source.boat.headingDeg);
