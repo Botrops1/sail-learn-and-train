@@ -163,3 +163,9 @@ Each place opens with one tap and brings its mode; the top line is one row in th
 ### 7.5 Done when
 
 Every part drawn on the boat can be tapped or found, seen lit, moved if a line moves it, and read about, with a third of a 360 × 640 screen free for the boat in the four languages; the quiz runs by taps; the larger screens are unchanged.
+
+### 7.6 Decided in the M171 PR (recommended; merging accepts it)
+
+1. With a part's card open the rest of the boat stays pale until the card closes, also while the boat is turned.
+2. A sail's card moves the sail with its sheet: the first line its entry names.
+3. The parts are in five groups; the words of wind, sailing and harbour show under them when no group is chosen.
