@@ -95,7 +95,11 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
     );
     await tid(page, 'exercise-watch').click();
     await page.waitForTimeout(1500);
-    const free = await clear(page);
+    const free = await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="watch-card"]').getBoundingClientRect();
+      const head = document.querySelector('.watch-head').getBoundingClientRect();
+      return Math.round((100 * (card.top - head.bottom)) / window.innerHeight);
+    });
     check('watching leaves a third of the screen free', free >= 33, `${free} %`);
     await shot(page, 'm169-phone-watch-berth');
     // (What an own run met on the phone looks like, without unfolding and folding.)

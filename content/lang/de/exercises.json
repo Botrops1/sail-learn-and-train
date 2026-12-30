@@ -306,7 +306,7 @@
       "header-comes": {
         "goal": "Warten Sie, bis der Wind dreht.",
         "how": "Die Zeit läuft ×8. Der Wind dreht um 20° zum Bug hin: Das Großsegel beginnt zu killen, und die Fahrt fällt.",
-        "watch": "Der Wind dreht zum Bug hin. Das Großsegel beginnt zu schlagen, und das Boot wird langsamer. Segler nennen das einen Schraler."
+        "watch": "Der Wind dreht zum Bug hin. Das Großsegel beginnt zu schlagen, und das Boot wird langsamer. Segler nennen das einen Header."
       },
       "bear-away": {
         "goal": "Fallen Sie um 20° ab, damit die Segel wieder stehen.",
@@ -316,12 +316,12 @@
       "lift-comes": {
         "goal": "Warten Sie, bis der Wind weiter zurückdreht.",
         "how": "Die Zeit läuft ×16. Der Wind dreht um 40° zum Heck hin: Die Segel sind nun zu dicht für den Wind.",
-        "watch": "Jetzt dreht der Wind andersherum, zum Heck hin. Segler nennen das einen Raumer: Das Boot kann höher steuern als zuvor."
+        "watch": "Jetzt dreht der Wind andersherum, zum Heck hin. Segler nennen das einen Lift: Das Boot kann höher steuern als zuvor."
       },
       "head-up": {
         "goal": "Gehen Sie um 40° höher, um wieder hart am Wind zu segeln.",
         "how": "Tippen Sie {steering} viermal auf +10. Das Boot dreht auf 65°: höher als am Anfang, dank des Lifts.",
-        "watch": "Das Boot dreht 40° zum Wind hin. Dank des Raumers segelt es jetzt einen besseren Kurs als am Anfang."
+        "watch": "Das Boot dreht 40° zum Wind hin. Dank des Lifts segelt es jetzt einen besseren Kurs als am Anfang."
       }
     },
     "mistakes": {
@@ -1280,7 +1280,7 @@
       "gybe": {
         "goal": "Ziehen Sie die Pinne zu sich und halten Sie die Großschot in der Hand: Der Baum schwingt hinüber. Kopf runter.",
         "how": "Mit der Großschot weiter dicht (höchstens 10 %) steuern Sie nach Backbord (−) und halten das, bis der Baum hinübergeschwungen ist. Ein weit ausgestellter Baum schlägt mit Kraft hinüber: Das gilt als unbeabsichtigtes Halsen.",
-        "watch": "Das Heck dreht durch den Wind, und der Baum schwingt herüber. Die Schot ist kurz, darum schlägt er nicht hart. Kopf runter!"
+        "watch": "Das Heck dreht durch den Wind, und der Baum schwingt herüber. Die Schot ist kurz, darum schlägt er nicht hart. Der Segler duckt sich."
       },
       "broad-reach": {
         "goal": "Steuern Sie auf der neuen Seite geradeaus und halten Sie das Boot flach.",

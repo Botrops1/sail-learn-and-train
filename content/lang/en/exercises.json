@@ -1280,7 +1280,7 @@
       "gybe": {
         "goal": "Pull the tiller towards you and keep the mainsheet in hand: the boom swings across. Keep your head down.",
         "how": "With the mainsheet still in (10 % or less), steer to port (−) and keep it there until the boom has crossed. A boom that is far out swings across with force: that counts as an accidental gybe.",
-        "watch": "The stern turns through the wind and the boom swings across. The sheet is held short, so it does not hit hard. Heads down!"
+        "watch": "The stern turns through the wind and the boom swings across. The sheet is held short, so it does not hit hard. The sailor ducks."
       },
       "broad-reach": {
         "goal": "Steer straight on the new side and keep her flat.",

@@ -53,8 +53,9 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 2. Watch plays "Capsize and right her" at ×4: every "Step done" card is tapped on; the capsize
-  // card shows while she is over; the run ends with the done card inside 60 s of test time.
+  // 2. Watch plays "Capsize and right her" at ×4: every "Step done" card is tapped on;
+  // the run ends with the done card inside 60 s of test time (the capsize card stays away: the
+  // watching card tells what happens, M173).
   {
     const { context, page } = await openPage(
       phone,
@@ -69,7 +70,6 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
     await setSpeed(page, 4);
     const seen = new Set();
     const phases = new Set();
-    let cardShown = false;
     let testS = 0;
     let state = await run(page);
     while (testS < 60 && state !== null && state.status !== 'done' && state.status !== 'failed') {
@@ -84,18 +84,16 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
       state = await run(page);
       if (state !== null) seen.add(state.step);
       phases.add((await read(page))?.dinghy?.capsize?.phase);
-      cardShown ||= await tid(page, 'capsize-card').isVisible();
     }
     const end = await run(page);
     const mistakes = (end?.log ?? []).filter((entry) => entry.kind === 'mistake').length;
     await showSection(page, 'exercises');
     const doIt = await tid(page, 'exercise-demo-doit').isVisible();
     check(
-      'Watch: the pilot passes the swim step at once, then board, stand and climb-in, with the capsize card showing, and ends on the done card within 60 s',
+      'Watch: the pilot passes the swim step at once, then board, stand and climb-in, and ends on the done card within 60 s',
       end?.status === 'done' &&
         doIt &&
         mistakes === 0 &&
-        cardShown &&
         [1, 2, 3].every((step) => seen.has(step)) &&
         phases.has('swimming') &&
         phases.has('righting') &&
@@ -104,7 +102,6 @@ export async function liveM118Checks({ openPage, viewports, outDir, prefix, prob
         status: end?.status,
         doIt,
         mistakes,
-        cardShown,
         steps: [...seen],
         phases: [...phases],
         testS: Math.round(testS),

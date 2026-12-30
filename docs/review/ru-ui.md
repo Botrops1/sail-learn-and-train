@@ -2063,6 +2063,6 @@
 | watch.close | Close | Закрыть |
 | watch.again | Again | Ещё раз |
 | watch.pause | Pause | Пауза |
-| watch.resume | Resume | Дальше |
-| watch.next | Next | Вперёд |
+| watch.resume | Resume | Продолжить |
+| watch.next | Next | Дальше |
 | watch.fast | Twice as fast | В два раза быстрее |

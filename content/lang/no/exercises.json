@@ -316,12 +316,12 @@
       "lift-comes": {
         "goal": "Vent på at vinden skifter videre tilbake.",
         "how": "Tiden går ×16. Vinden dreier 40° mot hekken: seilene er nå for stramme for vinden.",
-        "watch": "Nå dreier vinden den andre veien, mot hekken. Seilere kaller det et løft: båten kan peke høyere enn før."
+        "watch": "Nå dreier vinden den andre veien, mot hekken. Seilere kaller det et romskift: båten kan peke høyere enn før."
       },
       "head-up": {
         "goal": "Luv opp 40° for å seile bidevind igjen.",
         "how": "{steering}, trykk +10 fire ganger. Båten dreier til 65°: høyere enn der du begynte, takket være romskiftet.",
-        "watch": "Båten svinger 40° mot vinden. Takket være løftet seiler den nå en bedre kurs enn i starten."
+        "watch": "Båten svinger 40° mot vinden. Takket være romskiftet seiler den nå en bedre kurs enn i starten."
       }
     },
     "mistakes": {
@@ -1280,7 +1280,7 @@
       "gybe": {
         "goal": "Trekk rorpinnen mot deg og hold storskjøtet i hånden: bommen svinger over. Hold hodet nede.",
         "how": "Med storskjøtet fortsatt inne (10 % eller mindre) styrer du mot babord (−) og holder det til bommen har gått over. En bom som står langt ute slår over med kraft: det regnes som en utilsiktet jibb.",
-        "watch": "Hekken svinger gjennom vinden og bommen går over. Skjøtet holdes kort, så den ikke slår hardt. Hodet ned!"
+        "watch": "Hekken svinger gjennom vinden og bommen går over. Skjøtet holdes kort, så den ikke slår hardt. Seileren dukker."
       },
       "broad-reach": {
         "goal": "Styr rett frem på den nye siden og hold båten flat.",

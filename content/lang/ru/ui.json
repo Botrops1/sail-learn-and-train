@@ -2056,7 +2056,7 @@
   "watch.close": "Закрыть",
   "watch.again": "Ещё раз",
   "watch.pause": "Пауза",
-  "watch.resume": "Дальше",
-  "watch.next": "Вперёд",
+  "watch.resume": "Продолжить",
+  "watch.next": "Дальше",
   "watch.fast": "В два раза быстрее"
 }

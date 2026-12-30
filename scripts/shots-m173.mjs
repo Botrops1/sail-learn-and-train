@@ -92,10 +92,13 @@ export async function liveM173Checks({ openPage, problems }) {
     const scale = await page.evaluate(() => window.__sailExercise.read().timeScale);
     check(
       '×2',
-      (await tid('watch-fast').getAttribute('aria-pressed')) === 'true' &&
-        (scale === undefined || scale === 2),
+      (await tid('watch-fast').getAttribute('aria-pressed')) === 'true' && scale === 2,
       `${scale}`,
     );
+    await tid('watch-again').click();
+    await settle(page);
+    const after = await page.evaluate(() => window.__sailExercise.read().timeScale);
+    check('Again keeps ×2', after === 2, `${after}`);
     await tid('watch-close').click();
     await settle(page);
     check(

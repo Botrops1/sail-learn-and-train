@@ -265,6 +265,25 @@ export async function liveM81Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
+  // 4. The time widget says that the app plays at ×4 at most (a computer: the phone has ×2 only).
+  {
+    const { context, page } = await openPage(
+      viewports.find((v) => v.name === 'desktop-1440x900'),
+      'm81 the ×4 note',
+      '?m=exercise&ex=reduce-sail&step=1&debug=1',
+      { testClock: true },
+    );
+    await tid(page, 'exercise-watch').click();
+    await page.waitForTimeout(500);
+    await act(page, { type: 'setTimeScale', scale: 16 });
+    await page.waitForTimeout(300);
+    const said = await tid(page, 'time-demo-capped').isVisible();
+    await page.waitForTimeout(6500);
+    const gone = !(await tid(page, 'time-demo-capped').isVisible());
+    check('the ×4 note shows and goes away', said && gone, `shown ${said}, gone ${gone}`);
+    await context.close();
+  }
+
   // 6. Accessibility with the demo card shown, and the Russian card.
   {
     const { context, page } = await openPage(

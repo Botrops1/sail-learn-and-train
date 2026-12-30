@@ -68,10 +68,15 @@ export function createWatchCard(
     const now = watchingNow(store.getState());
     if (!run || !now) return;
     hurryIn = null;
+    // The words are read again; between the two commands the card stays as it is (and ×2 with it).
+    shownText = '';
+    restarting = true;
     if (run.demo === 'watch') {
       store.dispatch({ type: 'exercise', command: { back: now.step } });
       store.dispatch({ type: 'exercise', command: { demo: 'watch' } });
     } else store.dispatch({ type: 'exercise', command: { demo: 'showMe' } });
+    restarting = false;
+    render();
   });
   const pause = button('watch-pause', t('watch.pause'), () => {
     hurryIn = null;
@@ -111,6 +116,8 @@ export function createWatchCard(
   let shownText = '';
   let lit = '';
   let readUntil = 0;
+  /** Again is between its two commands. */
+  let restarting = false;
 
   /** Lights what works in the step and is drawn now; the view goes to small gear. */
   const light = () => {
@@ -132,6 +139,7 @@ export function createWatchCard(
   };
 
   function render(): void {
+    if (restarting) return;
     const state = store.getState();
     const now = layout.viewport().mode === 'stacked' ? watchingNow(state) : null;
     const run = state.exercise;
