@@ -1,5 +1,6 @@
 import type { Store } from '../app/store';
 import {
+  isParked,
   quizDeeds,
   ropeMapRopes,
   type MapRope,
@@ -127,8 +128,14 @@ export function createRopeMap(
     return pointed ?? kept;
   };
 
+  const parked = (rope: MapRope) => isParked(rope, store.getState().gennaker.stage);
+
   function light(): void {
     const now = lit();
+    for (const line of board.querySelectorAll('.rope-map-lines [data-key]')) {
+      const rope = ropes.find(({ key }) => key === line.getAttribute('data-key'));
+      line.classList.toggle('parked', rope !== undefined && parked(rope));
+    }
     if (now) root.dataset.lit = now;
     else delete root.dataset.lit;
     for (const node of board.querySelectorAll('[data-deed]')) {
@@ -199,7 +206,14 @@ export function createRopeMap(
     const rope = firstOf(now);
     setText(strong, `${mapRopeName(rope)}: ${t(`ropemap.does.${now}`)}.`);
     const way = rope.three ? `${wayOf(now)}. ${t('ropemap.three')}` : wayOf(now);
-    setText(text, rope.parked ? t(`ropemap.parked.${now}` as 'ropemap.parked.mainUp') : way);
+    setText(
+      text,
+      parked(rope)
+        ? t(`ropemap.parked.${now}` as 'ropemap.parked.mainUp')
+        : rope.parked
+          ? t('ropemap.up.gennakerUp', { way })
+          : way,
+    );
   }
 
   /** The stops of a rope, from where it pulls to the winch; both winches for the main sheet. */
@@ -376,6 +390,7 @@ export function createRopeMap(
       kept = rope?.deed ?? null;
       refresh();
     }
+    if (opened && state.gennaker.stage !== previous.gennaker.stage) refresh();
     if ((state.exercise === null) !== (previous.exercise === null)) syncButtons();
   });
   new ResizeObserver(() => draw()).observe(board);

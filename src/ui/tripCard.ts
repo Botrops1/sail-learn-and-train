@@ -100,7 +100,8 @@ export function createTripCard(view: HTMLElement, store: Store): void {
         ? t('trip.waiting', { until })
         : held
           ? partText(def, id, 'plan')
-          : t('trip.notHeld'),
+          : // A part opened by itself has no goal, so the captain does not say what to do.
+            t(state.goal === null ? 'trip.notHeld.alone' : 'trip.notHeld'),
     );
     const known = open ? (trip.log ?? keptLog(state, trip)) : null;
     const log = known && known.moments.length > 0 ? known : null;

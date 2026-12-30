@@ -11,6 +11,7 @@ import {
   calmWinds,
   growFetchField,
   newFetchField,
+  startSizeKn,
   wavesAt,
   type CalmBand,
   type CalmWind,
@@ -355,10 +356,10 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
     if (!grown) map.redraw();
   }
 
-  const blowing = ({ windMode, sea }: AppState): boolean =>
+  const blowing = ({ windMode, sea, clock }: AppState): boolean =>
     choice !== 'now' &&
     windMode.mode === choice &&
-    windMode.size === wind().kn &&
+    windMode.size === startSizeKn({ id: choice, kn: wind().kn }, clock.utcMs) &&
     sea.setting === 'auto';
 
   /** The longest answer any bay gets in any of the winds. */
@@ -516,9 +517,9 @@ export function createCalmLayer(host: HTMLElement, store: Store, map: CalmMap): 
   });
   blow.addEventListener('click', () => {
     if (choice === 'now') return;
-    const { kn } = wind();
+    const size = startSizeKn({ id: choice, kn: wind().kn }, store.getState().clock.utcMs);
     store.dispatch({ type: 'setWindMode', mode: choice });
-    store.dispatch({ type: 'setWindSize', size: kn });
+    store.dispatch({ type: 'setWindSize', size });
     // The waves have to come from the map, or the bay would feel like any other.
     store.dispatch({ type: 'setSeaSetting', setting: 'auto' });
     refresh();

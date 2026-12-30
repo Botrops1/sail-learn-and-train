@@ -11,10 +11,12 @@ import {
   calmWinds,
   growFetchField,
   newFetchField,
+  startSizeKn,
   wavesAt,
   type CalmWindId,
   type FetchField,
 } from '../src/model/calmWater';
+import { localWindMean } from '../src/model/localWinds';
 import { mapFetchKm } from '../src/model/fetch';
 import { coastIndex } from '../src/model/realArea';
 import { depthAt } from '../src/model/seabed';
@@ -156,6 +158,23 @@ describe('the words on the card', () => {
     expect([why(maslinica, 24), why(stomorska, 24)]).toEqual(['land', 'open']);
     expect([why(maslinica, 10), why(stomorska, 10)]).toEqual(['land', 'small']);
     expect([why(maslinica, 3), why(stomorska, 3)]).toEqual(['light', 'light']);
+  });
+});
+
+describe('“Let this wind blow” blows no harder than the card says', () => {
+  it('at any hour, although a bura is stronger after dark', () => {
+    for (const { id, kn } of calmWinds()) {
+      for (let hour = 0; hour < 24; hour += 3) {
+        const utcMs = Date.UTC(2026, 6, 1, hour);
+        const size = startSizeKn({ id, kn }, utcMs);
+        const { twsKn } = localWindMean(id, size, utcMs, 3600);
+        expect(twsKn, `${id} at ${hour}`).toBeLessThanOrEqual(kn + 1);
+      }
+    }
+    const bura = calmWinds().find(({ id }) => id === 'bura');
+    if (!bura) throw new Error('no bura');
+    expect(startSizeKn(bura, Date.UTC(2026, 6, 1, 0))).toBeLessThan(bura.kn);
+    expect(startSizeKn(bura, Date.UTC(2026, 6, 1, 12))).toBe(bura.kn);
   });
 });
 

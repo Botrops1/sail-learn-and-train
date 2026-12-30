@@ -36,6 +36,9 @@ export type RopeDeed =
 /** The halyards stay as they are while sailing, so the quiz does not ask for them. */
 export type QuizDeed = Exclude<RopeDeed, 'gennakerUp' | 'mainUp'>;
 
+/** The rigging step at which the gennaker is hoisted on its halyard. */
+const GENNAKER_UP_STAGE = 4;
+
 /** Per rope, or per end where the two ends do different things. */
 const PULLS: Readonly<
   Record<string, { place: RopePlace; deed: RopeDeed; via?: 'masthead'; three?: true }>
@@ -69,8 +72,13 @@ export interface MapRope {
   three?: true;
   /** False for the one rope that runs along the side deck. */
   mastFoot: boolean;
-  /** A halyard that stays as it is while sailing (no control of its own). */
+  /** A halyard that stays as it is while sailing (no control of its own); in use now: `isParked`. */
   parked: boolean;
+}
+
+/** Whether a rope is out of use now: the gennaker's halyard works once that sail is up. */
+export function isParked(rope: MapRope, gennakerStage: number): boolean {
+  return rope.parked && !(rope.deed === 'gennakerUp' && gennakerStage >= GENNAKER_UP_STAGE);
 }
 
 /** True on a boat with clutches: the dinghy has none, so no map. */
