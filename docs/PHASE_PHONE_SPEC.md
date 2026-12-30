@@ -128,3 +128,9 @@ The places and the quick row go; the sheet's lowest height is its handle (27 px)
 ### 6.5 Done when
 
 Each place opens with one tap and brings its mode; the top line is one row in the four languages at 360 × 640; every step done on the phone leaves the boat a third of the screen, in Russian too; the larger screens are unchanged.
+
+### 6.6 Decided in the M170 PR (recommended; merging accepts it)
+
+1. The bare address opens on Boat on an upright phone, not on Sail as before.
+2. The choice between Easy and Realistic is the first section of Sail until M174 takes Realistic lines off the phone.
+3. The top line leaves out the heading, the heel, the autopilot (outside an exercise) and the clock; one tap shows them.
