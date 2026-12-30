@@ -127,7 +127,7 @@ export async function liveM92Checks({ openPage, viewports, outDir, prefix, probl
       (await tid(page, 'time-status').innerText()).trim() === '×4',
       await tid(page, 'time-status').innerText(),
     );
-    const same = await box(page, 'time-bar');
+    const same = await box(page, 'time-open');
     check(
       'phone: ×4 keeps the widget width',
       Math.abs((same?.w ?? 0) - (bar?.w ?? 0)) < 0.5,
