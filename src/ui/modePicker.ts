@@ -8,10 +8,10 @@ import { t } from './i18n';
 
 /**
  * The mode picker (M38; M124, PHASE_CONSOLE_SPEC 12.6): two radiogroups, "What you are doing"
- * (Learn, Sail freely, Exercise) and "Controls" (Easy, Realistic). It is the body of the phone's
- * Mode tab and of the console's mode card (`panel.ts` puts it there). An activity dispatches
- * `setAppMode` with `modeFor`, then `onChosen` runs (the Mode tab goes to Controls or Learn, the
- * card closes); a control style dispatches `setRopesMode` and stays. Only what the boat offers is
+ * (Learn, Sail freely, Exercise) and "Controls" (Easy, Realistic). It is the body of the
+ * console's mode card, and with the controls alone of the first section of the phone's Sail
+ * (`panel.ts` puts it there). An activity dispatches
+ * `setAppMode` with `modeFor`, then `onChosen` runs (the card closes); a control style dispatches `setRopesMode` and stays. Only what the boat offers is
  * listed (M113); Controls is disabled while an exercise is loaded (it sets its own ropes mode).
  */
 export function createModePicker(store: Store, onChosen?: () => void): HTMLElement {

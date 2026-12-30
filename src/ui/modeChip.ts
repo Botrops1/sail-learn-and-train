@@ -15,7 +15,7 @@ export interface ModeChip extends ChipCard {
  * WebGL. A tap opens the mode card, whose body holds the one mode picker (`panel.ts` puts it
  * there). The label reads the activity, and for Sail freely the controls too ("Sail freely ·
  * Easy"; M124, PHASE_CONSOLE_SPEC 12.6), on both console widths; on a phone the chip is hidden
- * (the Mode tab does its job). Where "Sail freely · Realistic" does not fit (a narrow console in
+ * (its places do its job). Where "Sail freely · Realistic" does not fit (a narrow console in
  * German or Russian, issue #318), the label reads the controls alone; the aria label and the card
  * keep the full name. The sails strip beside it goes first: before it would leave out more than
  * the sails' names, the chip takes its short label. Returns the card.
@@ -86,7 +86,7 @@ export function createModeChip(row: HTMLElement, store: Store, layout: LayoutShe
 }
 
 /**
- * The mode's name as the chip, the phone's Mode tab and the Mode section read it (12.10a item 1):
+ * The mode's name as the chip reads it (12.10a item 1):
  * "Learn", "Exercise", or "Sail freely · Easy".
  */
 export function modeName(state: Pick<AppState, 'appMode' | 'settings'>): string {

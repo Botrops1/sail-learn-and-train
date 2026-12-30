@@ -82,6 +82,9 @@ export function createTimeBar(
   pause.dataset.ghostResume = t('pause.resume');
   // The key that does the same, drawn by CSS on the console, so the button's text stays its word.
   pause.dataset.cap = 'Space';
+  // On a phone the button shows a picture, and the word is for a screen reader.
+  const pauseWord = el('span', { class: 'pause-word' });
+  pause.append(pauseWord);
   let pauseDoes: 'pause' | 'resume' | 'carryOn' = 'pause';
   pause.addEventListener('click', () => {
     if (pauseDoes === 'carryOn') store.dispatch({ type: 'exercise', command: 'continue' });
@@ -319,7 +322,7 @@ export function createTimeBar(
     pause.classList.toggle('is-paused', stopped);
     pause.dataset.does = pauseDoes;
     setText(
-      pause,
+      pauseWord,
       t(
         pauseDoes === 'carryOn'
           ? 'exercise.continue'

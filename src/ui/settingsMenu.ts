@@ -79,7 +79,7 @@ export function gearIcon(): SVGSVGElement {
   return icon;
 }
 
-/** Set before the page reloads for a new language, so the Settings tab or card is open again afterwards (M38, M52). */
+/** Set before the page reloads for a new language, so the settings are open again afterwards (M38, M52). */
 const OPEN_AFTER_RELOAD_KEY = 'sail.openSectionAfterReload';
 
 /** The section to open at the start because the page reloaded from it (once), or null. */
@@ -113,7 +113,7 @@ export interface SettingsContent {
 
 /**
  * Everything the settings hold (PHASE_LOOK_SPEC 3): six rows on the front page, and the pages
- * behind them. Built once. On a phone it is the body of the Settings section (the Settings tab);
+ * behind them. Built once. On a phone it is the body of the Settings section (the gear of its top line);
  * elsewhere the body of the settings card the gear opens (`createSettingsMenu`). `panel.ts` moves
  * it.
  */
@@ -204,7 +204,7 @@ function buildHelpPage(store: Store, showWelcome: () => void, keyHelp: KeyHelp):
 
 /**
  * The gear in the chip row and the settings card it opens (PHASE5_SPEC 6.4; M52, PHASE8_SPEC
- * 10.3) on the side and wide layouts; on a phone the gear is hidden (the Settings tab). The card
+ * 10.3) on the side and wide layouts; on a phone this gear is hidden (its top line has one). The card
  * is not modal. It opens on the front page; on another page its head shows that page's title and a
  * way back. `reopen` opens it at the start (the page reloaded for a new language or boat). Returns
  * the card; `panel.ts` puts the settings into its body.

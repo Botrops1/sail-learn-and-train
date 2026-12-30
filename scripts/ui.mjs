@@ -10,7 +10,7 @@ async function placeTabOf(page, id) {
   return page.getByTestId(`section-${id}`).getAttribute('data-tab-of');
 }
 
-/** M51: true on a phone (the stacked layout), where the panel has five tabs. */
+/** M51: true on a phone (the stacked layout), where the panel is a sheet with three places. */
 export async function isStacked(page) {
   return page.evaluate(() => document.documentElement.dataset.layout === 'stacked');
 }

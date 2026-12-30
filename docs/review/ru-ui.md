@@ -232,7 +232,7 @@
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Переложить румпель к левому борту (нос уйдёт вправо) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Румпель и руль (перо под кормой лодки) двигаются вместе, в сторону, противоположную той, куда идёт нос: румпель влево — лодка поворачивает вправо. Лодка поворачивает только на ходу. |
 | ropes.mode.easy | Easy mode: | Простой режим: |
-| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Mode) works the lines as on the boat: clutches, the winch and your hand. | Простой режим: каждый конец — ползунок. Реалистичный режим (выберите его в разделе «Режим») работает с концами как на яхте: стопоры, лебёдка и ваша рука. |
+| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Controls) works the lines as on the boat: clutches, the winch and your hand. | Простой режим: каждый конец — ползунок. Реалистичный режим (выберите его в разделе «Управление») работает с концами как на яхте: стопоры, лебёдка и ваша рука. |
 | clutch.drawingLabel | Clutch banks: tap a clutch to select its line | Блоки стопоров: нажмите на стопор, чтобы выбрать его конец |
 | clutch.bankB | Bank B · port | Блок B · левый борт |
 | clutch.bankA | Bank A · starboard | Блок A · правый борт |
@@ -1141,7 +1141,6 @@
 | instruments.short.ahead | from ahead | прямо в нос |
 | instruments.short.astern | from astern | прямо в корму |
 | tab.learn | Learn | Обучение |
-| tab.controls | Controls | Управление |
 | tabs.label | Places | Разделы |
 | card.more | More | Подробнее |
 | ropes.strip.learn | Read more in Learn | Читать дальше в «Обучение» |
@@ -1270,7 +1269,6 @@
 | sheet.height.full | full height | во весь экран |
 | mode.label | Mode | Режим |
 | mode.chip | Mode: {name}. Tap to change it. | Режим: {name}. Нажмите, чтобы сменить. |
-| mode.section | Mode: {name} | Режим: {name} |
 | mode.activity | What you are doing | Что вы делаете |
 | mode.controls | Controls | Управление |
 | mode.sailWith | {activity} · {controls} | {activity} · {controls} |

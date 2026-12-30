@@ -184,6 +184,28 @@ export async function liveM170Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
+  // 5b. The place and the mode agree, whatever opened the place; a held thruster does not drag.
+  {
+    const { context, page } = await openPage(phone, 'm170 agree', `${SIDE}&m=learn`, clock);
+    await tid(page, 'strip-short').click();
+    await tid(page, 'strip-main').click();
+    await settled(page);
+    await waitForLink(page, [], ['&m=']);
+    check('the numbers open Conditions, in Sail', (await tabNow(page)) === 'sail', '');
+    await go(page, 'boat');
+    await tid(page, 'panel-tab-sail').click();
+    await choosePlace(page, 'marina');
+    await setSheet(page, 'peek');
+    const box = await tid(page, 'thruster-bow-quick-port').boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 20, box.y - 4, { steps: 4 });
+    const height = (await tid(page, 'sheet').boundingBox()).height;
+    await page.mouse.up();
+    check('a thruster held with a slipping finger leaves the sheet', height === 140, `${height}`);
+    await context.close();
+  }
+
   // 6. Links and the ways there.
   for (const [query, tab, section] of [
     ['?m=learn&learn=rope_vang', 'boat', 'learn'],

@@ -8,7 +8,7 @@ import { chooseLanguage, closeSettings, openSettings, setMode } from './ui.mjs';
 
 const SIDE = '?cam=side-port';
 
-/** The `card: 'mode'` field opens the mode card (a no-op on the phone, which has the Mode tab). */
+/** The `card: 'mode'` field opens the mode card (a no-op on the phone, which has its places). */
 export const M52_SCENES = [
   { name: 'wide-chips', query: SIDE },
   { name: 'wide-mode-card', query: SIDE, card: 'mode' },

@@ -232,7 +232,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Flytt rorpinnen mot babord (baugen svinger mot styrbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Rorpinnen og roret (bladet under bakenden av båten) beveger seg sammen, motsatt vei av der baugen skal: rorpinnen mot babord, båten svinger mot styrbord. Båten svinger bare mens den er i fart. |
 | ropes.mode.easy | Easy mode: | Enkel modus: |
-| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Mode) works the lines as on the boat: clutches, the winch and your hand. | Enkel modus: hvert tau er en glidebryter. Realistisk modus (velg den under Modus) betjener tauene som på båten: med stoppere, vinsjen og hånden din. |
+| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Controls) works the lines as on the boat: clutches, the winch and your hand. | Enkel modus: hvert tau er en glidebryter. Realistisk modus (velg den under Betjening) betjener tauene som på båten: med stoppere, vinsjen og hånden din. |
 | clutch.drawingLabel | Clutch banks: tap a clutch to select its line | Stopperrekker: trykk på en stopper for å velge tauet |
 | clutch.bankB | Bank B · port | Rekke B · babord |
 | clutch.bankA | Bank A · starboard | Rekke A · styrbord |
@@ -1141,7 +1141,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | instruments.short.ahead | from ahead | rett forfra |
 | instruments.short.astern | from astern | rett aktenfra |
 | tab.learn | Learn | Lær |
-| tab.controls | Controls | Kontroller |
 | tabs.label | Places | Steder |
 | card.more | More | Mer |
 | ropes.strip.learn | Read more in Learn | Les mer under Lær |
@@ -1270,7 +1269,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | sheet.height.full | full height | full høyde |
 | mode.label | Mode | Modus |
 | mode.chip | Mode: {name}. Tap to change it. | Modus: {name}. Trykk for å endre den. |
-| mode.section | Mode: {name} | Modus: {name} |
 | mode.activity | What you are doing | Hva du gjør |
 | mode.controls | Controls | Betjening |
 | mode.sailWith | {activity} · {controls} | {activity} · {controls} |

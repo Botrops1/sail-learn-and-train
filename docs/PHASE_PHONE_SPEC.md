@@ -114,7 +114,7 @@ At 360 × 640 every step done on the phone leaves the boat a third of the screen
 ### 6.2 The top line
 
 - One row: the speed, the wind with a small picture of where it comes from and the side in words, Pause as a picture, the gear. A tap on the numbers shows the instruments of before and the time card's button; another tap puts them away. In an exercise the line also names what the autopilot steers to.
-- The gear opens the settings at full height; the gear again goes back to the place and the height of before. It replaces the Settings tab.
+- The gear opens the settings at full height; the gear again goes back to the place and the height of before. After a new language the settings are open again, and the gear goes back in the same way. It replaces the Settings tab.
 
 ### 6.3 A running exercise
 
@@ -128,4 +128,3 @@ The places and the quick row go; the sheet's lowest height is its handle (27 px)
 ### 6.5 Done when
 
 Each place opens with one tap and brings its mode; the top line is one row in the four languages at 360 × 640; every step done on the phone leaves the boat a third of the screen, in Russian too; the larger screens are unchanged.
-

@@ -194,6 +194,8 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
 
     target.addEventListener('pointerdown', (event) => {
       if (!stacked() || event.button > 0) return;
+      // A thruster is held for seconds, and a finger slips: it must not drag the sheet.
+      if ((event.target as Element).closest('.thruster-joystick')) return;
       mine = true;
       captured = false;
       suppressClick = false;

@@ -273,8 +273,8 @@ export function layoutOrder(state: Pick<AppState, 'appMode' | 'harbour'>): reado
 /**
  * True if the section is shown at all in this state. The autopilot and the engine have their own
  * sections only in Easy (M53: in Realistic they are in the Helm section, which only Realistic
- * ropes show), the anchor too (M46: the windlass is at the Bow station); the Mode and Settings sections only on a phone (M51: its Mode
- * and Settings tabs; M52: elsewhere the mode chip and the gear open cards). Owner, PR 144: with an
+ * ropes show), the anchor too (M46: the windlass is at the Bow station); the Mode and Settings sections only on a phone (elsewhere the mode chip
+ * and the gear open cards). Owner, PR 144: with an
  * exercise loaded only the sections listed in its `sections` stay (besides those three).
  */
 export function sectionAvailable(

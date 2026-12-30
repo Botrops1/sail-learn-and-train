@@ -1943,7 +1943,16 @@ html[data-layout='stacked'] .time-held {
 
 /* Pause and Resume are pictures here; the button's text stays for a screen reader. */
 html[data-layout='stacked'] .pause-button {
-  font-size: 0;
+  position: relative;
+}
+
+html[data-layout='stacked'] .pause-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 html[data-layout='stacked'] .pause-button::before {

@@ -184,6 +184,10 @@ export function createPanel(
     placeOf: (id: SectionId) => consolePlace(id, store.getState().settings.ropesMode),
   };
 
+  /** The heights the places open at: the boat in view, the list as tall as it goes. */
+  const OPENS_AT: Record<PlaceTab, SheetHeight> = { boat: 'peek', practise: 'full', sail: 'half' };
+  let beforeSettings: SheetHeight = 'half';
+
   const layoutKindNow = (): LayoutKind => layoutKindOf(layout.viewport());
   let layoutKind = layoutKindNow();
 
@@ -325,9 +329,13 @@ export function createPanel(
     for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
     const target = fromLink ? linkTarget(state) : null;
     if (target) openOnly(target);
-    // A new language reloads the page: the Settings tab it was chosen in is open again (M38, M52;
+    // A new language reloads the page: the settings it was chosen in are open again (M38, M52;
     // on the console the settings card reopens, settingsMenu.ts).
-    if (fromLink && reopen === 'settings' && layoutKind === 'stacked') openOnly('settings');
+    if (fromLink && reopen === 'settings' && layoutKind === 'stacked') {
+      openOnly('settings');
+      beforeSettings = OPENS_AT[tabs.place()];
+      sheet.setHeight('full');
+    }
     // A new area reloads the page (the app's own link, whose place would open the Engine first):
     // the Location section it was chosen in is open again.
     if (fromLink && reopen === 'place') showSection('place');
@@ -488,12 +496,15 @@ export function createPanel(
   }
   tabs.onSelect(onTab);
 
-  /** The heights the places open at: the boat in view, the list as tall as it goes. */
-  const OPENS_AT: Record<PlaceTab, SheetHeight> = { boat: 'peek', practise: 'full', sail: 'half' };
-  let beforeSettings: SheetHeight = 'half';
   /** M170: the learner tapped a place (it brings its app mode) or the gear (again: back). */
   tabs.onTap((tab, previous) => {
     if (layoutKind !== 'stacked') return;
+    const { appMode, settings } = store.getState();
+    const activity = tab === 'boat' ? 'learn' : tab === 'practise' ? 'exercise' : 'sail';
+    const mode = modeFor(activity, settings.ropesMode);
+    // In the real waters there is no Exercises mode: the list shows, and choosing one moves her.
+    const brings =
+      tab !== 'settings' && placeOf(appMode) !== tab && modesForBoat(boat, boatId).includes(mode);
     if (tab === 'settings') {
       if (previous === 'settings') {
         showTab(tabs.place());
@@ -503,17 +514,11 @@ export function createPanel(
         showTab('settings');
         sheet.setHeight('full');
       }
-    } else if (tab === previous) {
+    } else if (tab === previous && !brings) {
       // The place shown now: up for its list, down for the boat.
       sheet.setHeight(sheet.atPeek() ? (tab === 'practise' ? 'full' : 'half') : 'peek');
     } else {
-      const state = store.getState();
-      if (placeOf(state.appMode) !== tab) {
-        const activity = tab === 'boat' ? 'learn' : tab === 'practise' ? 'exercise' : 'sail';
-        const mode = modeFor(activity, state.settings.ropesMode);
-        // In the real waters there is no Exercises mode: the list shows, and choosing one moves her.
-        if (modesForBoat(boat, boatId).includes(mode)) store.dispatch({ type: 'setAppMode', mode });
-      }
+      if (brings) store.dispatch({ type: 'setAppMode', mode });
       showTab(tab);
       sheet.setHeight(OPENS_AT[tab]);
     }
@@ -620,6 +625,8 @@ export function createPanel(
       state.selection !== previous.selection &&
       entryFor(state.selection) &&
       state.appMode !== 'learn' &&
+      // The phone's list of exercises stays where it is (M170).
+      !(layoutKind === 'stacked' && state.appMode === 'exercise' && !state.exercise) &&
       !sailingInPlace(state)
     ) {
       const wheel = wheelSection(state);

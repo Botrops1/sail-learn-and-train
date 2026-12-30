@@ -421,7 +421,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
 
   // Phone (issues #91, #93; M51 rewrote this block): the mode chip and the gear are tabs now; the
   // chip row holds the camera chip and "!"; the mode list (a line under each mode) is the Mode
-  // tab; the Mode and Settings sections are the Mode and Settings tabs; no Rope colours section.
+  // tab; the Mode section is the first of Sail, the settings open from the gear; no Rope colours section.
   {
     const { context, page } = await openPage(phone, 'm38 phone', BOAT);
     const camera = await box(page, 'camera-chip');

@@ -669,7 +669,10 @@ async function openPage(
   }
   // Since M28 the mini-map shows while sailing. Everything but the M28, M29 and M38 checks hides it,
   // so it never changes an older picture or tap.
-  if (!/m(28|29|38|39|4[0-7]|4[89]|5\d|6\d|7\d|8\d|9\d)/.test(label) && !/[?&]mm=/.test(query)) {
+  if (
+    !/m(17\d|28|29|38|39|4[0-7]|4[89]|5\d|6\d|7\d|8\d|9\d)/.test(label) &&
+    !/[?&]mm=/.test(query)
+  ) {
     url += `${url.includes('?') ? '&' : '?'}mm=0`;
   }
   await page.goto(`${origin}${BASE_PATH}${url}`, { waitUntil: 'networkidle' });
@@ -681,7 +684,7 @@ async function openPage(
   // with Ropes (Learn mode: Learn) open, so they start from that; the M27, M29, M35, M36, M37 and M38 checks are
   // about the folded start and open what they need themselves.
   if (
-    !/m(27|29|35|36|37|38|39|4[89]|5\d|6\d|7\d|8\d|9\d)/.test(label) &&
+    !/m(17\d|27|29|35|36|37|38|39|4[89]|5\d|6\d|7\d|8\d|9\d)/.test(label) &&
     !/^budget /.test(label) &&
     (await page.locator('[data-open="true"]').count()) === 0
   ) {
@@ -1063,7 +1066,7 @@ try {
       if (scene.section) await showSection(page, scene.section);
       // M170: a place of the phone (a no-op at the wider sizes).
       if (scene.tab) await showTab(page, scene.tab);
-      // M52: the mode card (a no-op on the phone, which has the Mode tab).
+      // M52: the mode card (a no-op on the phone, which has its places).
       if (scene.card === 'mode' && !(await isStacked(page))) {
         await page.getByTestId('mode-chip').click();
       }
