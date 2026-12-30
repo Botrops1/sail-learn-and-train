@@ -350,7 +350,7 @@
       "main-in": {
         "goal": "Rollen Sie das Großsegel auf etwas mehr als die Hälfte ein.",
         "how": "Stellen Sie {lines} „Großsegel ausrollen“ auf 60 %.",
-        "watch": "Das Großsegel wird in den Mast gerollt, bis etwas mehr als die Hälfte bleibt. Weniger Segel heißt weniger Druck zur Seite."
+        "watch": "Das Großsegel rollt in den Mast, bis gut die Hälfte bleibt. Weniger Segel heißt weniger Druck zur Seite."
       },
       "settle": {
         "goal": "Holen Sie die Großschot dicht, bis „Gut“ angezeigt wird, bei weniger als 20° Krängung.",
