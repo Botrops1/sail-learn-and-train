@@ -345,6 +345,13 @@ export async function liveM66Checks({ openPage, viewports, outDir, prefix, probl
       await showSection(page, 'exercises');
       await page.getByTestId('exercise-start').click();
       await page.waitForTimeout(300);
+      // M170: the phone's places are out of reach during a run: Stop (asked twice) ends it first.
+      if (await isStacked(page)) {
+        await showSection(page, 'exercises');
+        await page.getByTestId('exercise-stop').click();
+        await page.getByTestId('exercise-stop').click();
+        await page.waitForTimeout(300);
+      }
       await setMode(page, 'easy');
       await page.waitForTimeout(300);
       const hidden = !(await page.getByTestId('step-card').isVisible());

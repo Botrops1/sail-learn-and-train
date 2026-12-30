@@ -62,7 +62,8 @@ export async function liveM31Checks({ openPage, viewports, outDir, prefix, probl
         cheek.centreZ + cheek.halfWidth,
       ],
     },
-    { id: 'fit_anchor_windlass', view: CLOSE_UPS[0] },
+    // A little wider: on a tall narrow canvas the windlass sits at its left edge.
+    { id: 'fit_anchor_windlass', view: { ...CLOSE_UPS[0], fov: 52 } },
   ];
   for (const { id, view, point } of TAPS) {
     const { context, page } = await openPage(phone, `m31 tap ${id}`, closeUpLink('high'));

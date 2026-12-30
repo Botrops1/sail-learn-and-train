@@ -77,7 +77,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     const text = (await card.textContent()) ?? '';
     check('the zone and the light', /CEST \(UTC\+2\)/.test(text) && /Light: Day/.test(text), text);
     // Everything of the card is reachable on a phone: the Set button lies inside the view, the
-    // chip shares the strip's row (the top area stays one strip high, review of the M17 PR).
+    // clock does not lie on the instruments (M170: it has its own row under them).
     const fit = await page.evaluate(() => {
       const view = document.querySelector('.view').getBoundingClientRect();
       const card = document.querySelector('[data-testid="clock-card"]').getBoundingClientRect();
@@ -87,11 +87,11 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
       return {
         setInside:
           set.bottom <= card.bottom + 1 && set.top >= card.top && set.bottom <= view.bottom + 1,
-        chipOnStripRow: chipBox.top < strip.bottom && chipBox.left >= strip.right - 1,
+        chipClear: chipBox.top >= strip.bottom - 1 || chipBox.left >= strip.right - 1,
       };
     });
     check('the Set button lies inside the view', fit.setInside, JSON.stringify(fit));
-    check('the chip shares the strip row', fit.chipOnStripRow, JSON.stringify(fit));
+    check('the clock is clear of the instruments', fit.chipClear, JSON.stringify(fit));
     await shot(page, 'live-phone-clock-card');
     problems.push(...(await auditPage(page, 'm17 clock card')));
     await page.keyboard.press('Escape');
@@ -232,6 +232,7 @@ export async function liveM17Checks({ openPage, viewports, outDir, prefix, probl
     check('the link has clock=0', /[?&]clock=0(&|$)/.test(search), search);
     await page.getByTestId('clock-switch').check();
     await page.waitForTimeout(300);
+    await showInstruments(page);
     check('the chip comes back', await page.getByTestId('clock-chip').isVisible(), 'hidden');
     await context.close();
   }
