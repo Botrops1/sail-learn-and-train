@@ -127,6 +127,12 @@ describe('M174 what the phone switches off', () => {
     expect(store.getState().settings.timeScale).toBe(1);
   });
 
+  it('a step of waiting keeps the fast time the exercise gives it', () => {
+    const { store } = setup('?m=exercise&ex=maestral');
+    store.dispatch({ type: 'exercise', command: 'start' });
+    expect(store.getState().settings.timeScale).toBe(16);
+  });
+
   it('gives Realistic lines back after an exercise that ran while it was unfolded', () => {
     const { store, fold } = setup('?mode=realistic', false);
     const ropes = () => store.getState().settings.ropesMode;

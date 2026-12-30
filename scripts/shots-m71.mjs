@@ -83,10 +83,10 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
     return false;
   };
 
-  if (phone) {
+  if (desktop) {
     // 1. Setup: Realistic and Alone are chosen; Easy hides the crew row.
     {
-      const { context, page } = await openPage(phone, 'm71 setup', '?m=exercise&ex=set-sails', {
+      const { context, page } = await openPage(desktop, 'm71 setup', '?m=exercise&ex=set-sails', {
         testClock: true,
       });
       await open(page);
@@ -104,15 +104,15 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
         realistic === 'true' && alone === 'true' && hidden && back,
         JSON.stringify({ realistic, alone, hidden, back }),
       );
-      await shot(page, `live-${phone.name}-m71-set-sails-setup`);
-      problems.push(...(await auditPage(page, `m71 ${phone.name} setup`)));
+      await shot(page, `live-${desktop.name}-m71-set-sails-setup`);
+      problems.push(...(await auditPage(page, `m71 ${desktop.name} setup`)));
       await context.close();
     }
 
     // 2 and 3. Alone: Pause is off with its reason, and the good run reaches the done card.
     {
       const { context, page } = await openPage(
-        phone,
+        desktop,
         'm71 alone',
         '?m=exercise&ex=set-sails&debug=1',
         { testClock: true },
@@ -124,11 +124,11 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
       await open(page);
       const note = await page.getByTestId('exercise-alone-note').isVisible();
       check(
-        `alone ${phone.name}`,
+        `alone ${desktop.name}`,
         disabled && name === 'Alone: no Pause in this exercise' && note,
         JSON.stringify({ disabled, name, note }),
       );
-      await shot(page, `live-${phone.name}-m71-alone-step`);
+      await shot(page, `live-${desktop.name}-m71-alone-step`);
       const first = await exerciseLine(page);
       const s1 = await waitForStep(page, 1, 15);
       await goTo(page, 'starboard');
@@ -169,7 +169,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
       await page.waitForTimeout(200);
       const listText = await page.getByTestId('debrief-list').innerText();
       check(
-        `set-sails good run ${phone.name}`,
+        `set-sails good run ${desktop.name}`,
         first?.startsWith('1/5 ·') &&
           s1 &&
           s2 &&
@@ -180,15 +180,15 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
           /Opened the clutch: Main furling/.test(listText),
         JSON.stringify({ first, s1, s2, s3, s4, s5, done, listText: listText.slice(0, 200) }),
       );
-      await shot(page, `live-${phone.name}-m71-set-sails-done`);
-      problems.push(...(await auditPage(page, `m71 ${phone.name} set-sails done`)));
+      await shot(page, `live-${desktop.name}-m71-set-sails-done`);
+      problems.push(...(await auditPage(page, `m71 ${desktop.name} set-sails done`)));
       await context.close();
     }
 
     // 4. With crew: Pause works and stops app time.
     {
       const { context, page } = await openPage(
-        phone,
+        desktop,
         'm71 crew',
         '?m=exercise&ex=set-sails&exc=1&debug=1',
         { testClock: true },
@@ -205,7 +205,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
       await page.waitForTimeout(2000);
       const t2 = (await run(page)).elapsedS;
       check(
-        `with crew ${phone.name}`,
+        `with crew ${desktop.name}`,
         chosen === 'true' && enabled && t2 === t1,
         JSON.stringify({ chosen, enabled, t1, t2 }),
       );
@@ -215,7 +215,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
     // 5. furl-sails: the good run reaches the done card.
     {
       const { context, page } = await openPage(
-        phone,
+        desktop,
         'm71 furl',
         '?m=exercise&ex=furl-sails&debug=1',
         { testClock: true },
@@ -255,12 +255,12 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
       await open(page);
       const done = await waitVisible(page, 'exercise-done');
       check(
-        `furl-sails good run ${phone.name}`,
+        `furl-sails good run ${desktop.name}`,
         s1 && s2 && s3 && s4 && done,
         JSON.stringify({ s1, s2, s3, s4, done }),
       );
-      await shot(page, `live-${phone.name}-m71-furl-sails-done`);
-      problems.push(...(await auditPage(page, `m71 ${phone.name} furl-sails done`)));
+      await shot(page, `live-${desktop.name}-m71-furl-sails-done`);
+      problems.push(...(await auditPage(page, `m71 ${desktop.name} furl-sails done`)));
       await context.close();
     }
   }
@@ -324,7 +324,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
   // 7. Easy choice: Easy is chosen and the Crew row is hidden.
   {
     const { context, page } = await openPage(
-      phone,
+      desktop,
       'm71 easy',
       '?m=exercise&ex=set-sails&mode=easy',
       { testClock: true },

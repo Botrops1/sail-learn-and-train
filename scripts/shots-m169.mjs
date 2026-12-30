@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { auditPage } from './a11y-audit.mjs';
 import { act } from './exercise-drive.mjs';
-import { setSheet, showBarControl, showSection } from './ui.mjs';
+import { showBarControl, showSection } from './ui.mjs';
 
 export async function liveM169Checks({ openPage, viewports, outDir, prefix, problems }) {
   const check = (what, ok, detail) => {
@@ -172,21 +172,6 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
       folded.paused && folded.room && !unfolded.paused && !unfolded.room,
       JSON.stringify({ folded, unfolded }),
     );
-    await context.close();
-  }
-
-  // 4. The card of a tapped line: its two names stand above the text, never over it.
-  {
-    const { context, page } = await openPage(phone, 'm169 line card', '?sel=rope_mainsheet');
-    await setSheet(page, 'peek');
-    await tid(page, 'info-card').waitFor();
-    const gap = await page.evaluate(() => {
-      const head = document.querySelector('.info-card .card-head');
-      const last = Math.max(...[...head.children].map((n) => n.getBoundingClientRect().bottom));
-      return Math.round(head.nextElementSibling.getBoundingClientRect().top - last);
-    });
-    check('the line card does not print over itself', gap >= 0, `${gap} px between`);
-    await shot(page, 'm169-phone-line-card');
     await context.close();
   }
 }

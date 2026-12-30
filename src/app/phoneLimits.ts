@@ -1,4 +1,5 @@
 import { hasFeature } from '../model/boat';
+import { stepSpeedUp } from './exerciseRun';
 import type { AppState, Store } from './store';
 
 /**
@@ -74,9 +75,15 @@ export function createPhoneLimits(
         store.dispatch({ type: 'exercise', command: { ropes: 'easy' } });
       }
     }
-    // The app's own playing sets its speed itself, and so does a day out.
-    if (settings.timeScale !== 1 && !exercise?.demo && state.trip === null) {
-      store.dispatch({ type: 'setTimeScale', scale: 1 });
+    // The app's own playing sets its speed itself, and so do a day out and a step of waiting (M96).
+    const own = stepSpeedUp(state) ?? 1;
+    if (
+      settings.timeScale !== 1 &&
+      settings.timeScale !== own &&
+      !exercise?.demo &&
+      state.trip === null
+    ) {
+      store.dispatch({ type: 'setTimeScale', scale: own });
     }
   };
   apply();

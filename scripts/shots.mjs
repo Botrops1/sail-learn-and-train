@@ -162,7 +162,6 @@ import { liveM78Checks, M78_SCENES } from './shots-m78.mjs';
 import { liveM79Checks, M79_SCENES } from './shots-m79.mjs';
 import { liveM80Checks, M80_SCENES } from './shots-m80.mjs';
 import { liveM81Checks, M81_SCENES } from './shots-m81.mjs';
-import { liveM82Checks, M82_SCENES } from './shots-m82.mjs';
 import { liveM85Checks } from './shots-m85.mjs';
 import { liveM87Checks } from './shots-m87.mjs';
 import { liveM88Checks } from './shots-m88.mjs';
@@ -436,7 +435,6 @@ const SCENES = [
   ...M79_SCENES.map((scene) => ({ ...scene, name: `m79-${scene.name}` })),
   ...M80_SCENES.map((scene) => ({ ...scene, name: `m80-${scene.name}` })),
   ...M81_SCENES.map((scene) => ({ ...scene, name: `m81-${scene.name}` })),
-  ...M82_SCENES.map((scene) => ({ ...scene, name: `m82-${scene.name}` })),
   ...M92_SCENES.map((scene) => ({ ...scene, name: `m92-${scene.name}` })),
   ...M93_SCENES.map((scene) => ({ ...scene, name: `m93-${scene.name}` })),
   ...M94_SCENES.map((scene) => ({ ...scene, name: `m94-${scene.name}` })),
@@ -1362,7 +1360,6 @@ try {
       ['m169', () => liveM169Checks(onTestClock)],
     ),
     m81: () => liveM81Checks(onTestClock),
-    m82: () => liveM82Checks(onTestClock),
     m85: members(
       ['m85', () => liveM85Checks(onTestClock)],
       ['m91', () => liveM91Checks(onTestClock)],

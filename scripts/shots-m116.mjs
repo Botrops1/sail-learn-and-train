@@ -18,11 +18,11 @@ export async function liveM116Checks({ openPage, viewports, problems }) {
     if (!ok) problems.push(`live M116 ${what}: ${detail}`);
     console.log(`live M116 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const [phone] = viewports;
+  const [phone, , desktop] = viewports;
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
   const link = (page) => page.evaluate(() => window.location.search);
-  const open = async (label, query) => {
-    const opened = await openPage(phone, `m116 ${label}`, query, { testClock: true });
+  const open = async (label, query, viewport = phone) => {
+    const opened = await openPage(viewport, `m116 ${label}`, query, { testClock: true });
     await opened.page.waitForSelector('canvas.scene-canvas', { state: 'attached' });
     await opened.page.waitForTimeout(800);
     return opened;
@@ -84,16 +84,17 @@ export async function liveM116Checks({ openPage, viewports, problems }) {
     const { context, page } = await open(
       'goes over',
       '?boat=dinghy&wd=90&ws=18&ms=55&sp=in&held=1&debug=1',
+      desktop,
     );
     const upright = (await read(page)).dinghy.capsize.phase === 'upright';
     await showSection(page, 'conditions');
-    await page.locator('label:has([data-testid="boat-mode-sailing"])').tap();
+    await page.locator('label:has([data-testid="boat-mode-sailing"])').click();
     let phase = 'upright';
     for (let i = 0; i < 20 && phase === 'upright'; i += 1) {
       await page.waitForTimeout(500);
       phase = (await read(page)).dinghy.capsize.phase;
     }
-    await page.getByTestId('alert-chip').tap();
+    await page.getByTestId('alert-chip').click();
     await page.waitForTimeout(300);
     const texts = await page
       .locator('[data-testid="alert-item"]')
@@ -109,15 +110,16 @@ export async function liveM116Checks({ openPage, viewports, problems }) {
   // 4. Locked: with her over, the seat and outhaul buttons and the tiller are greyed with "Right
   // the boat first"; the centreboard stepper is not.
   {
-    const { context, page } = await open('locked', free);
+    const { context, page } = await open('locked', free, desktop);
     await showSection(page, 'dinghy');
     const seat = await page.getByTestId('sit-out').isDisabled();
     const outhaul = await page.getByTestId('dinghy-outhaul-plus').isDisabled();
     const board = await page.getByTestId('dinghy-board-minus').isEnabled();
     const line = await page.getByTestId('section-dinghy').getByTestId('capsize-locked').isVisible();
-    await showSection(page, 'autopilot');
-    const tiller = await page.getByTestId('section-autopilot').locator('input[type=range]').first();
-    const tillerOff = await tiller.isDisabled();
+    const tillerOff = await page
+      .getByTestId('console-block-wheel')
+      .getByTestId('capsize-locked')
+      .isVisible();
     check(
       'locked: the seat, outhaul and tiller are greyed with the line; the board stepper works',
       seat && outhaul && board && line && tillerOff,

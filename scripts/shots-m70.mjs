@@ -42,7 +42,7 @@ export async function liveM70Checks({ openPage, viewports, outDir, prefix, probl
   // on the full map. Pictures for the owner to look at, and the profile as a number.
   {
     const query = '?wd=0&ws=12&ms=12&js=0&wm=gusty&wg=60&seed=1&debug=1';
-    const { context, page } = await openPage(phone, 'm70 gust coming', `${query}&cam=top`, {
+    const { context, page } = await openPage(desktop, 'm70 gust coming', `${query}&cam=top`, {
       testClock: true,
     });
     // Wait (app time) until a gust is 100-200 m upwind (values 5-10 of the profile).
@@ -60,14 +60,14 @@ export async function liveM70Checks({ openPage, viewports, outDir, prefix, probl
       near > 0.5,
       `strongest value 100-200 m upwind ${near.toFixed(2)}`,
     );
-    await shot(page, 'live-phone-m70-gust-coming-top');
+    await shot(page, 'live-desktop-m70-gust-coming-top');
     await page.locator('.mini-map').screenshot({
-      path: path.join(outDir, `${prefix}live-phone-m70-gust-coming-minimap.png`),
+      path: path.join(outDir, `${prefix}live-desktop-m70-gust-coming-minimap.png`),
     });
     // The same page, the same gust: the camera changes to the full map for the third picture.
     await setCamera(page, 'map');
     await page.waitForTimeout(500);
-    await shot(page, 'live-phone-m70-gust-coming-map');
+    await shot(page, 'live-desktop-m70-gust-coming-map');
     await context.close();
   }
 

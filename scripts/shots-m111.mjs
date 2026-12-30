@@ -70,7 +70,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     );
     // His invisible tap area is just ahead of the eye: a tap at the middle of the view must not open his card.
     const view = await page.locator('canvas.scene-canvas').boundingBox();
-    await page.touchscreen.tap(view.x + view.width / 2, view.y + view.height * 0.3);
+    await page.mouse.click(view.x + view.width / 2, view.y + view.height * 0.3);
     await page.waitForTimeout(400);
     const cardText = (await page.getByTestId('info-card').isVisible())
       ? ((await page.getByTestId('info-card').textContent()) ?? '')
@@ -130,7 +130,7 @@ export async function liveM111Checks({ openPage, viewports, outDir, prefix, prob
     await page.waitForTimeout(1500);
     const p = await page.evaluate(() => window.__sailDebug.project(-7.85, 2.2, -0.88));
     const box = await page.locator('canvas.scene-canvas').boundingBox();
-    await page.touchscreen.tap(box.x + p.x, box.y + p.y);
+    await page.mouse.click(box.x + p.x, box.y + p.y);
     await page.waitForTimeout(500);
     const card = page.getByTestId('info-card');
     const visible = await card.isVisible();

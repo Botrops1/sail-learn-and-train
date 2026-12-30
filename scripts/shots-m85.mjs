@@ -36,9 +36,10 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     }));
     check('phone no page scroll', !scroll.x && !scroll.y, JSON.stringify(scroll));
     await shot(page, 'm85-welcome-phone');
-    // A first visit opens the real map round Trogir, the showcase (owner, 2026-12-08).
-    const first = await waitForLink(page, ['ar=trogir']);
-    check('first visit opens Trogir', first.includes('ar=trogir'), first);
+    // A first visit opens the real map round Trogir, the showcase (owner, 2026-12-08); a phone,
+    // which has no engine for its marina, opens on open practice water (PHASE_PHONE_SPEC 10.1).
+    const first = await page.evaluate(() => window.location.search);
+    check('first visit on a phone: practice water', !/[?&](ar|pl)=/.test(first), first);
     await tid(page, 'welcome-close').click();
     check('phone close hides it', !(await welcomeShown(page)), 'gone after Close');
     check('phone close stores the flag', (await settingsKey(page)) === '1', 'flag is 1');
@@ -109,6 +110,14 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
     const dy = box ? Math.abs(box.y + box.height / 2 - wide.height / 2) : 9999;
     check('wide centred', dx <= 20 && dy <= 20, `off by ${dx.toFixed(1)}, ${dy.toFixed(1)} px`);
     await shot(page, 'm85-welcome-wide');
+    await context.close();
+  }
+
+  // A computer's first visit opens the real map round Trogir (owner, 2026-12-08).
+  {
+    const { context, page } = await openPage(viewports[2], 'm85-computer', '', { welcome: true });
+    const first = await waitForLink(page, ['ar=trogir']).catch((error) => String(error));
+    check('first visit on a computer opens Trogir', first.startsWith('?'), first);
     await context.close();
   }
 }
