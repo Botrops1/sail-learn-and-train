@@ -1090,6 +1090,7 @@ try {
     // (SCENE.picking.doubleTapMaxPx).
     const stride = Math.floor(24 / step) + 1;
     const recent = [];
+    let last = null;
     const sweepStart = Date.now();
     let changedAt = '';
     for (let y = box.y + step / 2; y < barTop - 4; y += step) {
@@ -1100,20 +1101,22 @@ try {
         for (let i = first; i < columns.length; i += stride) order.push(columns[i]);
       }
       for (const x of order) {
+        // Only the 3D view: a tap on the wind at the top of a phone opens the wind in Sail, where
+        // no part has a card.
+        const onCanvas = await page.evaluate(
+          ([px, py]) => document.elementFromPoint(px, py) instanceof HTMLCanvasElement,
+          [x, y],
+        );
+        if (!onCanvas) continue;
+        // A row with few free columns would bring two neighbours together: not a double tap either.
+        if (last && Math.hypot(x - last.x, y - last.y) <= 24) await page.waitForTimeout(400);
+        last = { x, y };
         await page.mouse.click(x, y);
         taps += 1;
         // Issue #205: on a camera change, name the taps just before it (page.url() costs no round trip).
         recent.push(`#${taps} (${Math.round(x)},${Math.round(y)}) +${Date.now() - sweepStart} ms`);
         if (recent.length > 6) recent.shift();
         if (!changedAt && !page.url().includes(`cam=${cam}`)) changedAt = recent.join(', ');
-        // M170: a tap on the gear raises the sheet, which would then take the taps below it (the
-        // settings show the language buttons): lower it again.
-        if (
-          viewport.layout === 'stacked' &&
-          (await page.getByTestId('sheet').getAttribute('data-sheet')) !== 'peek'
-        ) {
-          await setSheet(page, 'peek');
-        }
         const part = await cardPart(page);
         if (!part) continue;
         if (!part.id || !part.name) problems.push(`${label}: tap at ${x},${y} gave an empty card`);
