@@ -1755,7 +1755,17 @@ html[data-layout='stacked'] .strip-ghost-wide {
 html[data-layout='stacked'] .instrument-strip {
   flex: 1 1 0;
   min-width: 0;
-  padding: 4px;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+html[data-layout='stacked'] .strip-flags {
+  box-sizing: border-box;
+  padding: 0 8px 4px;
+}
+
+html[data-layout='stacked'] .strip-flags:not(:has(> :not([hidden]))) {
+  display: none;
 }
 
 html[data-layout='stacked'] .strip-line {
@@ -1774,6 +1784,7 @@ html[data-layout='stacked'] .view-top {
 }
 
 html[data-layout='stacked'] .strip-main {
+  padding: 0 8px 6px;
   flex-flow: row wrap;
   align-items: baseline;
   align-content: center;
