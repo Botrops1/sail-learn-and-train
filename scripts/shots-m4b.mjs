@@ -42,6 +42,9 @@ async function dragPath(page, points, { holdMs = 0 } = {}) {
   await page.mouse.up();
 }
 
+/** M170: Sail shows more titles above and under the lines; the station's drawing needs a tall phone to have the hand and the clutch on screen at once. */
+const tallPhone = (viewports) => ({ ...viewports[0], height: 1000 });
+
 const drawing = (station) => `[data-testid="station-drawing-${station}"]`;
 
 /** The station drawing's parts. */
@@ -162,7 +165,7 @@ export async function liveM4bTouchChecks({ openPage, viewports, outDir, prefix, 
     if (!ok) problems.push(`live M4b touch ${what}: ${detail}`);
     console.log(`live M4b touch ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
-  const phone = viewports[0];
+  const phone = tallPhone(viewports);
   const { context, page } = await openPage(
     phone,
     'm4b touch',
@@ -174,6 +177,7 @@ export async function liveM4bTouchChecks({ openPage, viewports, outDir, prefix, 
     new URLSearchParams(await page.evaluate(() => window.location.search)).get(name);
   const settle = () => page.waitForTimeout(700);
   const dr = drawing('port');
+  await showSection(page, 'ropes');
   // Scroll the drum into view first: positions are measured after the panel stops moving.
   const ready = () => page.locator(`${dr} .real-drum`).scrollIntoViewIfNeeded();
 
@@ -323,7 +327,7 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
 
   // The phone only: the console has no Ropes section or station bar (its lines are on the port
   // and starboard blocks, M121).
-  for (const viewport of [viewports[0]]) {
+  for (const viewport of [tallPhone(viewports)]) {
     const v = viewport.name;
     const { context, page } = await openPage(
       viewport,
@@ -450,7 +454,7 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  const phone = viewports[0];
+  const phone = tallPhone(viewports);
 
   // PT-18: Genoa sheet, nothing on the winch, open the clutch: runs fast at 20 kn, not at 4 kn.
   for (const ws of [20, 4]) {
@@ -686,6 +690,8 @@ export async function liveM4bChecks({ openPage, viewports, outDir, prefix, probl
     await other.close();
     await showSection(page, 'ropes');
     await setMode(page, 'easy');
+    // The Controls section was opened for the choice: back to the lines.
+    await showSection(page, 'ropes');
     await page.waitForTimeout(400);
     const easyShown = await page.getByTestId('ropes-easy').isVisible();
     const slider = await page.getByLabel('Jib sheet', { exact: true }).isVisible();
@@ -711,7 +717,7 @@ export async function liveM4bFixChecks({ openPage, viewports, outDir, prefix, pr
   };
   const search = (page) => page.evaluate(() => window.location.search);
   const param = async (page, name) => new URLSearchParams(await search(page)).get(name);
-  const phone = viewports[0];
+  const phone = tallPhone(viewports);
   // A light jib sheet (4 kn, about 0.1 kN on the tail): the hand holds it with no turns.
   const light = '?mode=realistic&wd=90&ws=4&js=30&st=starboard&co=a5&sel=rope_jib_sheet&cam=top';
 

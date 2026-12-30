@@ -12,7 +12,7 @@ import {
   openSettings,
   setMode,
   showSection,
-  showTab,
+  setSheet,
 } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
@@ -421,7 +421,7 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
 
   // Phone (issues #91, #93; M51 rewrote this block): the mode chip and the gear are tabs now; the
   // chip row holds the camera chip and "!"; the mode list (a line under each mode) is the Mode
-  // tab; the Mode and Settings sections are the Mode and Settings tabs; no Rope colours section.
+  // tab; the Mode section is the first of Sail, the settings open from the gear; no Rope colours section.
   {
     const { context, page } = await openPage(phone, 'm38 phone', BOAT);
     const camera = await box(page, 'camera-chip');
@@ -441,20 +441,20 @@ export async function liveM38Checks({ openPage, viewports, outDir, prefix, probl
         .map((node) => node.getAttribute('data-section')),
     );
     check(
-      'phone: the Mode and Settings sections are there (their tabs), no Rope colours section',
+      'phone: the Mode and Settings sections are there, no Rope colours section',
       ids.join() ===
-        'mode,goal,ropes,sails,autopilot,engine,conditions,learn,place,anchor,harbour,status,settings',
+        'mode,goal,ropes,sails,autopilot,engine,conditions,learn,place,anchor,harbour,status,exercises,settings',
       ids.join(),
     );
-    await showTab(page, 'mode');
+    await showSection(page, 'mode');
     const hints = await page.locator('.mode-picker .mode-option-hint:visible').allInnerTexts();
     check(
-      'phone: the Mode tab has a line under each choice',
-      hints.length === 5 && hints.every((hint) => hint.length > 10),
+      'phone: the choice of controls has a line under each',
+      hints.length === 2 && hints.every((hint) => hint.length > 10),
       JSON.stringify(hints),
     );
     await shot(page, 'live-phone-mode-menu');
-    await showTab(page, 'controls');
+    await setSheet(page, 'half');
     const mini = await box(page, 'mini-map');
     check(
       'phone: the mini-map is in the bottom-left corner, left of the camera chip (owner, PR 152)',

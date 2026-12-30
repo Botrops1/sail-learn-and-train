@@ -1,5 +1,6 @@
 // M128 (Buoys, beacons and lights, PHASE_REAL_AREA_SPEC 9.6): a night scene and a live tap that
 // join group m125. The lights' rhythms, the entries and the data are unit tests.
+import { setSheet } from './ui.mjs';
 import path from 'node:path';
 
 export const M128_SCENES = [
@@ -22,6 +23,8 @@ export async function liveM128Checks({ openPage, viewports, outDir, prefix, prob
     'm128 tap',
     '?ar=trogir&pe=300&pn=-45&hdg=90&clk=202606011200&cam=bow&debug=1',
   );
+  // The sheet low, so that the mark is clear of the top line and the gear.
+  await setSheet(page, 'peek');
   await page.waitForTimeout(1500);
   const spot = await page.evaluate(() => window.__sailWater.seamarkScreen('port'));
   check('a port mark is on the screen', spot !== null, JSON.stringify(spot));

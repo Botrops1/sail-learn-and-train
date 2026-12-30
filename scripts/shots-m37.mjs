@@ -55,6 +55,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
         top: r('view-top'),
         strip: r('instrument-strip'),
         bar: r('time-bar'),
+        pause: r('pause-button'),
         clock: r('clock-chip'),
         alert: r('alert-chip'),
         open: r('time-open'),
@@ -161,8 +162,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
   }
 
   // The same width for every set of numbers while sailing (separate pages: calm, wind autopilot,
-  // big values). Held still has no heel and no autopilot, so its box is narrower (as it was); on a
-  // phone that keeps the Pause chip beside it, so the top area stays one strip high.
+  // big values). Held still has no heel and no autopilot, so its box is narrower (as it was).
   for (const viewport of [desktop, phone]) {
     const widths = [];
     for (const [label, query] of [
@@ -191,13 +191,14 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
       new Set(sailing.map((w) => w.w)).size === 1 && sameHeight,
       JSON.stringify(widths),
     );
-    // M92: on a phone the box's numbers flow into the room the time widget leaves, so Held still
-    // (no heel, no AUTO) makes the box lower there rather than narrower.
-    check(
-      `${viewport.name}: Held still has a smaller box`,
-      !!held && (held.w < sailing[0].w || held.h < sailing[0].h),
-      JSON.stringify(widths),
-    );
+    // M170: the phone's top line has the same three things whatever she does, so only the console's
+    // box gets smaller.
+    if (viewport.layout === 'console')
+      check(
+        `${viewport.name}: Held still has a smaller box`,
+        !!held && (held.w < sailing[0].w || held.h < sailing[0].h),
+        JSON.stringify(widths),
+      );
   }
 
   // Phone: the box keeps its width, never wider than the view, and the top row stays as it was.
@@ -219,16 +220,13 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
       !!b.strip && b.strip.x + b.strip.w <= phone.width,
       JSON.stringify(b.strip),
     );
-    // M92 (issue #172): the time widget, with the clock in it, sits beside the wind box.
+    // M170: Pause as a picture, in the same row (the clock is one tap away: m170 checks it).
     check(
-      'phone: the time widget is beside the wind box, the clock in it',
-      !!b.bar &&
+      'phone: Pause is beside the wind box',
+      !!b.pause &&
         !!b.strip &&
-        !!b.clock &&
-        b.bar.x >= b.strip.x + b.strip.w &&
-        b.bar.y < b.strip.y + b.strip.h &&
-        b.clock.y >= b.bar.y &&
-        b.clock.y + b.clock.h <= b.bar.y + b.bar.h,
+        b.pause.x >= b.strip.x + b.strip.w &&
+        b.pause.y < b.strip.y + b.strip.h,
       JSON.stringify(b),
     );
     check(
@@ -257,7 +255,7 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
     const b = await boxes(page);
     check(
       'phone, Held still: Pause is beside the box and the top area is one strip high',
-      !!b.top && !!b.strip && !!b.bar && b.bar.y < b.strip.y + b.strip.h && b.top.h <= 70,
+      !!b.top && !!b.strip && !!b.pause && b.pause.y < b.strip.y + b.strip.h && b.top.h <= 70,
       JSON.stringify(b),
     );
     check(
@@ -415,6 +413,8 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('learn-name').innerText(),
     );
     await showSection(page, 'ropes');
+    // M170: the numbers are under the phone's short line.
+    await page.getByTestId('strip-short').click();
     await page.getByTestId('strip-main').click();
     await page.waitForTimeout(500);
     check(

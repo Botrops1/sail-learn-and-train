@@ -7,10 +7,10 @@ export type SheetHeight = (typeof SHEET_HEIGHTS)[number];
 
 /** Sheet sizes and gesture thresholds (PHASE5_SPEC 3.3). Presentation values, not boat data. */
 export const SHEET = {
-  /** M51: the handle strip (27), the tabs (44) with the rule above them (1) and the quick row (56). */
-  peekPx: 128,
-  /** M169: the quick row's part of it, which an exercise does without. */
-  quickRowPx: 56,
+  /** M170: the handle strip (27), the quick row (56) and the bar with the three places (57). */
+  peekPx: 140,
+  /** The quick row's and the places' part of it, which a running exercise does without. */
+  runHidesPx: 113,
   /** Half height: this share of the view's height. */
   halfShare: 0.5,
   /** A full sheet stops this far below the top area, so the chip row (3.2) fits between them. */
@@ -31,14 +31,14 @@ export const SHEET = {
 export interface SheetSpace {
   viewHeightPx: number;
   topAreaPx: number;
-  /** M169: an exercise runs: the lowest height has no quick row. */
-  noQuickRow?: boolean;
+  /** M169, M170: a step bar shows: the lowest height is the handle alone. */
+  running?: boolean;
 }
 
 /** The sheet's height in CSS px. */
 export function sheetHeightPx(height: SheetHeight, space: SheetSpace): number {
   const half = Math.max(SHEET.peekPx, Math.round(space.viewHeightPx * SHEET.halfShare));
-  if (height === 'peek') return SHEET.peekPx - (space.noQuickRow ? SHEET.quickRowPx : 0);
+  if (height === 'peek') return SHEET.peekPx - (space.running ? SHEET.runHidesPx : 0);
   if (height === 'half') return half;
   return Math.max(half, Math.round(space.viewHeightPx - space.topAreaPx - SHEET.fullGapPx));
 }

@@ -1,7 +1,7 @@
 // M95 (time-lapse, PHASE10_SPEC 25.7): scenes and live checks for scripts/shots.mjs, on the test
 // clock (an hour of app time at ×240 is 15 s of the test clock's time).
 import path from 'node:path';
-import { showSection } from './ui.mjs';
+import { showInstruments, showSection } from './ui.mjs';
 
 const ANCHORED =
   '?pl=bay&pe=-1660.0&pn=0.0&hdg=90&bs=0&an=60&ax=-1600.0,0.0&as=1&wd=90&ws=6&sea=sheltered&clk=202606012000&cam=top';
@@ -24,6 +24,7 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
   // 1. At anchor: the row is there; ×240 runs an hour in 15 s of app time.
   {
     const { context, page } = await openPage(phone, 'm95 anchored', ANCHORED, { testClock: true });
+    await showInstruments(page);
     await page.getByTestId('time-open').click();
     const row = page.getByTestId('time-lapse');
     check(
@@ -61,6 +62,7 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
     const { context, page } = await openPage(phone, 'm95 open water', '?clk=202606012000', {
       testClock: true,
     });
+    await showInstruments(page);
     await page.getByTestId('time-open').click();
     check(
       'open water: the hint shows',
@@ -83,6 +85,7 @@ export async function liveM95Checks({ openPage, viewports, outDir, prefix, probl
   // 3. Raising the anchor: the speed drops to ×1 when it leaves the bottom.
   {
     const { context, page } = await openPage(phone, 'm95 raise', ANCHORED, { testClock: true });
+    await showInstruments(page);
     await page.getByTestId('time-open').click();
     await page.getByTestId('time-scale-240').click();
     await page.getByTestId('time-card-close').click();

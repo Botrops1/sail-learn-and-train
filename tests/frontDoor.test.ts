@@ -36,11 +36,11 @@ function fakeStorage(): Storage {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('M137: exercises from anywhere', () => {
-  it('the list is on the console in every mode, on a phone in Exercise mode only', () => {
+  it('the list is there in every mode, on a phone too (M170)', () => {
     for (const mode of ['easy', 'realistic', 'learn', 'exercise'] as const) {
       const state = { ...initialState(), appMode: mode };
       expect(sectionAvailable('exercises', state, 'console')).toBe(true);
-      expect(sectionAvailable('exercises', state, 'stacked')).toBe(mode === 'exercise');
+      expect(sectionAvailable('exercises', state, 'stacked')).toBe(true);
     }
   });
 

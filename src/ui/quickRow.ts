@@ -17,8 +17,8 @@ import { createThrusterJoystick, hasAnyThruster } from './thrusterPanel';
  * The quick row in the sheet's head (PHASE5_SPEC 8.5): what the sheet shows at its lowest height,
  * under the handle. Easy: the selected rope's name and value with − and + (same steps as the
  * slider). Harbour (M41, PHASE7_SPEC 7.6) with Easy ropes: the engine lever's − and + and the two
- * thruster joysticks. Realistic and Learn: one line of advice, or in Learn the open entry with a
- * Read button. CSS alone shows it at peek (`.quick-row` is `display: none` otherwise); the content
+ * thruster joysticks. Realistic: one line of advice. Learn and
+ * Exercises (M170): one line with a button that opens the list, or the open entry with a Read button. CSS alone shows it at peek (`.quick-row` is `display: none` otherwise); the content
  * follows the store.
  */
 export function createQuickRow(head: HTMLElement, store: Store, sheet: Sheet): void {
@@ -30,7 +30,9 @@ export function createQuickRow(head: HTMLElement, store: Store, sheet: Sheet): v
     { type: 'button', class: 'action-button quick-read', 'data-testid': 'quick-read' },
     [t('quick.read')],
   );
-  read.addEventListener('click', () => sheet.setHeight('half'));
+  read.addEventListener('click', () => sheet.setHeight(reads === 'exercise' ? 'full' : 'half'));
+  /** What the button at the end of the row opens: the open entry, the list of parts, the exercises. */
+  let reads: 'entry' | 'parts' | 'exercise' = 'entry';
 
   let controlId: ControlId | null = null;
   const nudge = (direction: 1 | -1) => {
@@ -141,13 +143,17 @@ export function createQuickRow(head: HTMLElement, store: Store, sheet: Sheet): v
       text = t('quick.realistic');
     } else if (state.learn) {
       showRead = true;
+      reads = 'entry';
       setText(name, nameOf(state.learn));
     } else {
-      text = t('quick.learn');
+      reads = state.appMode === 'exercise' ? 'exercise' : 'parts';
+      text = t(reads === 'exercise' ? 'quick.exercise' : 'quick.learn');
+      showRead = true;
     }
+    setText(read, t(reads === 'entry' ? 'quick.read' : 'quick.list'));
     hint.hidden = text === '';
     setText(hint, text);
-    name.hidden = !showControl && !showRead;
+    name.hidden = text !== '' || (!showControl && !showRead);
     value.hidden = !showControl;
     buttons.hidden = !showControl;
     read.hidden = !showRead;

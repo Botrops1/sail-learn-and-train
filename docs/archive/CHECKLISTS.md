@@ -1618,3 +1618,18 @@ On a computer:
 - [ ] A link wins, for that visit only: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?mm=1&lb=0 — the small map is there and no names. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ again: your own choices are back.
 - [ ] The language: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port — click the gear, then *Language*, and choose German. Open https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ : it is still German. Change it back the same way.
 - [ ] Start again: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=120&ws=20 — click the gear, then *Save and share*, and *Start again* twice. The wind and the lines are back at the start; names and mini-map stay as you chose.
+
+### The upright phone
+
+#### M169: One control at a time
+
+On a phone held upright:
+
+- [ ] One control at a time: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — pull the sheet up and press *Do it myself*. The boat is well seen between the text and one large control. Move the slider; from step 2 on, tap the names above it to change to the autopilot (it steers for you) or another line.
+- [ ] A harbour exercise is watched: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — pull the sheet up. There is only *Watch it*, with a sentence why. Press it: the app berths her and one control at a time shows what it uses. Press *Stop watching*: time stops and *Watch the rest* goes on.
+- [ ] A line's card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?sel=rope_mainsheet — the two names stand above the text, nothing is printed over anything else.
+
+On a computer, or the unfolded phone:
+
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — *Do it myself* is there and the harbour gear opens as before.
+- [ ] Folding (an unfolding phone): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — unfolded, press *Do it myself*, then fold the phone. Time stops and the phone offers *Watch the rest*. Unfold it: the exercise goes on.

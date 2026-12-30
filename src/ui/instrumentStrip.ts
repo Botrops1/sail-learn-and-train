@@ -78,12 +78,49 @@ function chip(
   return node;
 }
 
+/** The boat from above with an arrow that comes from where the wind blows (M170). */
+function windRose(): { svg: SVGElement; turn(deg: number): void } {
+  const ns = 'http://www.w3.org/2000/svg';
+  const shape = (tag: string, attributes: Record<string, string>) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  };
+  const svg = shape('svg', {
+    viewBox: '-17 -17 34 34',
+    class: 'strip-rose',
+    'aria-hidden': 'true',
+  });
+  const arrow = shape('path', {
+    d: 'M0-16V-7M-3.500-10.500L0-6.500L3.500-10.500',
+    class: 'strip-rose-wind',
+  });
+  svg.append(
+    shape('circle', { r: '15', class: 'strip-rose-ring' }),
+    shape('path', {
+      d: 'M0-6.500c3.500 3.500 3.500 9 2 13h-4c-1.500-4-1.500-9.500 2-13z',
+      class: 'strip-rose-boat',
+    }),
+    arrow,
+  );
+  let at: number | null = null;
+  return {
+    svg,
+    turn: (deg) => {
+      if (deg === at) return;
+      at = deg;
+      arrow.setAttribute('transform', `rotate(${deg})`);
+    },
+  };
+}
+
 /**
  * The instrument strip over the 3D view (PHASE2_SPEC 6.5), top left, replacing Phase 1's wind
  * chip: speed, heading, heel and the autopilot; true and apparent wind. A tap opens the
  * Conditions section. The text changes only when a displayed value does. The box has one width
  * whatever the numbers (every cell reserves its widest text; M37, issue #86). Below, a row of
  * badges shows only while one applies: a worn sail, a gust, the engine; each opens its Learn entry.
+ * On a phone (M170) a short line stands in its place, and a tap on that shows these numbers.
  */
 export function createInstrumentStrip(
   host: HTMLElement,
@@ -155,6 +192,34 @@ export function createInstrumentStrip(
       ]),
     ],
   );
+  // M170: the phone's short line: the speed, and the wind with a small picture of where it comes
+  // from. A tap shows the rest (`data-more`), another tap puts it away.
+  const shortSpeed = el('span', { class: 'strip-short-speed', 'data-testid': 'strip-short-speed' });
+  const shortWind = el('span', { class: 'strip-short-wind', 'data-testid': 'strip-short-wind' });
+  const shortSide = el('span', { class: 'strip-short-side', 'data-testid': 'strip-short-side' });
+  const shortAuto = el('span', { class: 'strip-short-auto', 'data-testid': 'strip-short-auto' });
+  const rose = windRose();
+  const short = el(
+    'button',
+    {
+      type: 'button',
+      class: 'strip-short',
+      'data-testid': 'strip-short',
+      'aria-expanded': 'false',
+      'aria-label': t('instruments.shortLabel'),
+    },
+    [
+      shortSpeed,
+      rose.svg,
+      el('span', { class: 'strip-short-winds' }, [shortWind, shortSide]),
+      shortAuto,
+    ],
+  );
+  short.addEventListener('click', () => {
+    const more = !host.hasAttribute('data-more');
+    host.toggleAttribute('data-more', more);
+    short.setAttribute('aria-expanded', String(more));
+  });
   const strip = el(
     'div',
     {
@@ -162,7 +227,7 @@ export function createInstrumentStrip(
       'data-testid': 'instrument-strip',
       'data-part-id': 'fit_instrument_display',
     },
-    [main, flags],
+    [short, main, flags],
   );
   main.addEventListener('click', openConditions);
   host.append(strip);
@@ -204,6 +269,27 @@ export function createInstrumentStrip(
       badge = tidy(t(key, { deg: Math.abs(target), side: sideLetter(target) }));
     }
     setText(auto, badge);
+    setText(shortSpeed, speed.textContent ?? '');
+    shortSpeed.classList.toggle('is-held', held);
+    // Whole numbers with the side in words, so that nobody has to know what S and P mean.
+    const { twaDeg, twsKn } = rig.wind;
+    const angle = Math.round(Math.abs(wrap180(twaDeg)));
+    setText(shortWind, t('instruments.short.wind', { speed: Math.round(twsKn) }));
+    setText(
+      shortSide,
+      angle <= 2
+        ? t('instruments.short.ahead')
+        : angle >= 178
+          ? t('instruments.short.astern')
+          : t(twaDeg > 0 ? 'instruments.short.starboard' : 'instruments.short.port', {
+              deg: angle,
+            }),
+    );
+    rose.turn(Math.round(twaDeg));
+    // What the autopilot steers to, without the side: the short line has no room for more.
+    const aim = held || autopilot.mode === 'off' ? null : Math.round(Math.abs(autopilot.targetDeg));
+    setText(shortAuto, aim === null ? '' : t('instruments.auto.heading', { deg: aim % 360 }));
+    shortAuto.hidden = aim === null;
     auto.hidden = badge === '';
     // GUST: the wind is well above the average the dial sets (gusty mode and the clock winds;
     // a building wind is not a gust). The speed of time is shown in the time bar (M37, issue #87).

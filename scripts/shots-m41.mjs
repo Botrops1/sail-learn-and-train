@@ -4,7 +4,7 @@
 // waves). The live checks run on the test clock (shots.mjs passes `onTestClock`): waitForTimeout
 // moves the app's time on, so "2.5 s" is 2.5 s of app time on every machine.
 import path from 'node:path';
-import { holdThruster, setMode, setSheet, showSection, waitForLink } from './ui.mjs';
+import { holdThruster, setMode, setSheet, showSection, tabNow, waitForLink } from './ui.mjs';
 
 /** Sails away, standing still, engine running in neutral, seen from above. */
 const AWAY = 'wd=0&ws=0&mf=0&jf=0&js=100&bs=0&ap=off&eng=1&lv=0&cam=top';
@@ -67,11 +67,11 @@ export async function liveM41Checks({ openPage, viewports, outDir, prefix, probl
     check('mode link: the link has pl=marina and no m=', !link.includes('m=harbour'), link);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
-    // M51: on the phone the mode is named on the Mode tab.
-    const chip = (await page.getByTestId('panel-tab-mode').textContent()) ?? '';
+    // M170: on the phone the place and its first section name the mode.
+    const chip = `${await tabNow(page)} ${await page.getByTestId('section-toggle-mode').textContent()}`;
     check(
-      'mode link: after a reload the tab reads "Sail freely · Easy"',
-      /Sail freely · Easy/.test(chip),
+      'mode link: after a reload Sail shows, with Easy controls',
+      /^sail Controls: Easy/.test(chip),
       chip.trim(),
     );
     await context.close();

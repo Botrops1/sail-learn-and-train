@@ -232,7 +232,7 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Die Pinne nach Backbord legen (der Bug dreht nach Steuerbord) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Pinne und Ruder (das Blatt unter dem Heck des Bootes) bewegen sich gemeinsam, entgegengesetzt zur Richtung des Bugs: Pinne nach Backbord, das Boot dreht nach Steuerbord. Das Boot dreht nur, solange es fährt. |
 | ropes.mode.easy | Easy mode: | Einfach-Modus: |
-| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Mode) works the lines as on the boat: clutches, the winch and your hand. | Einfach-Modus: jede Leine ist ein Schieberegler. Im Modus Realistisch arbeiten die Leinen wie auf dem Boot: mit Klemmen, Winsch und Hand. |
+| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Controls) works the lines as on the boat: clutches, the winch and your hand. | Einfach-Modus: jede Leine ist ein Schieberegler. Im Modus Realistisch arbeiten die Leinen wie auf dem Boot: mit Klemmen, Winsch und Hand. |
 | clutch.drawingLabel | Clutch banks: tap a clutch to select its line | Klemmenbänke: Tippen Sie auf eine Klemme, um ihre Leine auszuwählen |
 | clutch.bankB | Bank B · port | Bank B · Backbord |
 | clutch.bankA | Bank A · starboard | Bank A · Steuerbord |
@@ -1128,9 +1128,20 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | instruments.depth | Depth {m} m | Tiefe {m} m |
 | autopilot.astern | The autopilot does not steer while she goes astern (backwards): you steer. | Der Autopilot steuert nicht, solange das Boot rückwärts fährt: Sie steuern. |
 | language.name | English | Deutsch |
+| place.boat | Boat | Boot |
+| place.practise | Practise | Üben |
+| place.sail | Sail | Segeln |
+| mode.controlsNow | Controls: {name} | Bedienung: {name} |
+| quick.exercise | Pick an exercise to do or to watch. | Wählen Sie eine Übung zum Mitmachen oder Zuschauen. |
+| quick.list | List | Liste |
+| instruments.shortLabel | Speed and wind: tap to show or hide the other instruments | Fahrt und Wind: antippen, um die anderen Instrumente ein- oder auszublenden |
+| instruments.short.wind | Wind {speed} kn | Wind {speed} kn |
+| instruments.short.starboard | {deg}° starboard | {deg}° Steuerbord |
+| instruments.short.port | {deg}° port | {deg}° Backbord |
+| instruments.short.ahead | from ahead | von vorn |
+| instruments.short.astern | from astern | von achtern |
 | tab.learn | Learn | Lernen |
-| tab.controls | Controls | Bedienung |
-| tabs.label | Panel | Panel |
+| tabs.label | Places | Bereiche |
 | card.more | More | Mehr |
 | ropes.strip.learn | Read more in Learn | Mehr lesen unter Lernen |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Tippen Sie ein Teil des Bootes an, dann „Mehr“ auf seiner Karte, um hier darüber zu lesen. |
@@ -1258,7 +1269,6 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | sheet.height.full | full height | volle Höhe |
 | mode.label | Mode | Modus |
 | mode.chip | Mode: {name}. Tap to change it. | Modus: {name}. Tippen, um ihn zu ändern. |
-| mode.section | Mode: {name} | Modus: {name} |
 | mode.activity | What you are doing | Was Sie tun |
 | mode.controls | Controls | Bedienung |
 | mode.sailWith | {activity} · {controls} | {activity} · {controls} |

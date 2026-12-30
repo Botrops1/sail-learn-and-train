@@ -85,7 +85,7 @@ export async function liveM167Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 2. A phone: the same pages in the Settings tab; the switch on the Sound row works on its own.
+  // 2. A phone: the same pages behind the gear of the top line; the switch on the Sound row works on its own.
   {
     const { context, page } = await openPage(phone, 'm167 phone', '?detail=low&held=1');
     await showTab(page, 'settings');

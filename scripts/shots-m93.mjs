@@ -116,11 +116,11 @@ export async function liveM93Checks({ openPage, viewports, outDir, prefix, probl
     await start(page);
     await page.waitForTimeout(600);
     const strip = await box(page, 'instrument-strip');
-    const bar = await box(page, 'time-bar');
+    const bar = await box(page, 'pause-button');
     const card = await box(page, 'step-card');
     const v = await viewBox(page);
     check(
-      'phone: the strip and the time widget share one row',
+      'phone: the strip and Pause share one row',
       !!strip && !!bar && Math.abs(strip.y - bar.y) <= 2,
       JSON.stringify({ strip, bar }),
     );

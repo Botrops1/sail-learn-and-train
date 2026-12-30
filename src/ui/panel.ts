@@ -1,8 +1,8 @@
-import { sailingInPlace } from '../app/activity';
-import { modeName } from './modeChip';
+import { modeFor, sailingInPlace } from '../app/activity';
 import type { RunRecorder } from '../app/runRecorder';
 import type { AppState, Store } from '../app/store';
-import { hasFeature, isDinghy } from '../model/boat';
+import { modesForBoat } from '../app/appMode';
+import { boat, boatId, hasFeature, isDinghy } from '../model/boat';
 import { entryFor } from '../model/panelEntries';
 import { createAnchorPanel } from './anchorPanel';
 import { createSteeringPanel } from './autopilotPanel';
@@ -18,17 +18,17 @@ import {
   layoutOrder,
   SECTION_IDS,
   SECTION_TITLES,
-  TAB_OF,
+  aloneOnTab,
   consolePlace,
   layoutKindOf,
   sectionAvailable,
-  sharesTab,
+  tabOf,
   type BlockId,
   type LayoutKind,
   type SectionId,
 } from './modes';
 import type { ChipCard } from './chipCard';
-import { createPanelTabs, type PanelTab } from './panelTabs';
+import { createPanelTabs, placeOf, type PanelTab, type PlaceTab } from './panelTabs';
 import { createExercisePanel } from './exercisePanel';
 import { createGoalPanel } from './goalPanel';
 import { createDinghyPanel } from './dinghyPanel';
@@ -43,6 +43,7 @@ import { createStatusPanel } from './statusPanel';
 import { createSection, type SectionView } from './sections';
 import { createThrusterPanel } from './thrusterPanel';
 import type { Sheet } from './sheet';
+import type { SheetHeight } from './sheetGeometry';
 import { createWindPanel } from './windPanel';
 
 /**
@@ -50,8 +51,8 @@ import { createWindPanel } from './windPanel';
  * (first), Ropes, Sails, Autopilot, Engine, Conditions (the old Wind tab), Learn, (M42) Place,
  * (M46) Anchor, (M33) Harbour gear and Settings (last). Mode and Settings are on the phone only
  * (M51, M52); elsewhere their chips open cards. The mode (modes.ts) decides their order. On a
- * phone (M51) five tabs under the sheet's handle (panelTabs.ts) decide which sections show
- * (`TAB_OF` in modes.ts). Since M35 all
+ * phone (M170) the three places at the sheet's foot (panelTabs.ts) decide which sections show
+ * (`tabOf` in modes.ts). Since M35 all
  * start folded (so every title is on screen) and one opens at a time per column: the headers
  * stay above and below the open section, whose body scrolls on its own. Each section is built
  * once and never copied. Elsewhere the mode, the settings and the camera are in the chip row
@@ -67,8 +68,8 @@ export interface Panel {
   openLearnEntry(id: string): void;
   /** openLearn(id), then showSection('learn'): the mode and the places of the sections stay as they are (M36: the alert history's "?"). */
   showLearnEntry(id: string): void;
-  /** The mode was chosen in the picker (M52): on a phone the Learn tab in Learn mode, else Controls. */
-  modeChosen(): void;
+  /** The phone's gear (M170), for the top line. */
+  readonly gear: HTMLElement;
   /** Runs after a section opens or folds, the mode changes, the sheet changes height, or the layout changes. */
   onChange(listener: () => void): void;
 }
@@ -107,6 +108,8 @@ export function createPanel(
   const body = el('div', { class: 'panel-body panel-scroll' });
   const tabs = createPanelTabs(store);
   sheet.tabs.append(tabs.element);
+  /** M51, M170: the section of the Sail place (or of a loaded exercise) that was open last. */
+  let lastOpen: SectionId | null = null;
   const listeners: (() => void)[] = [];
   const changed = () => listeners.forEach((listener) => listener());
 
@@ -152,12 +155,9 @@ export function createPanel(
   for (const id of SECTION_IDS) {
     const { content, explain } = built[id];
     const section = createSection(id, t(SECTION_TITLES[id]), content, explain);
-    section.element.dataset.tabOf = TAB_OF[id];
     // After the section's own handler has folded or opened it.
     section.element.querySelector('.section-toggle')?.addEventListener('click', () => {
-      // M51: a section that is alone on its tab stays open while its tab is shown.
-      if (layoutKind === 'stacked' && TAB_OF[id] !== 'controls') section.setOpen(true);
-      if (!section.isOpen() && lastControls === id) lastControls = null;
+      if (!section.isOpen() && lastOpen === id) lastOpen = null;
       if (section.isOpen()) {
         openOnly(id);
         // M53: opening the Helm section by its title walks to the helm (code that shows it does not).
@@ -175,6 +175,8 @@ export function createPanel(
 
   createQuickRow(sheet.head, store, sheet);
   host.append(body);
+  // The bar with the places stands at the sheet's foot, under what they show.
+  host.append(sheet.tabs);
   const { console: consoleView, menu } = consoleParts;
   menu.onChange(() => changed());
   // For the browser checks: where a section is on the console layout (read-only).
@@ -182,10 +184,12 @@ export function createPanel(
     placeOf: (id: SectionId) => consolePlace(id, store.getState().settings.ropesMode),
   };
 
+  /** The heights the places open at: the boat in view, the list as tall as it goes. */
+  const OPENS_AT: Record<PlaceTab, SheetHeight> = { boat: 'peek', practise: 'full', sail: 'half' };
+  let beforeSettings: SheetHeight = 'half';
+
   const layoutKindNow = (): LayoutKind => layoutKindOf(layout.viewport());
   let layoutKind = layoutKindNow();
-  /** M51: the Controls section that was open last (the Controls tab opens it again). */
-  let lastControls: SectionId | null = null;
 
   /** M51: the tab state of the body (`data-tab`, which CSS reads, and the tabpanel's label). */
   function syncBody(tab: PanelTab): void {
@@ -199,7 +203,7 @@ export function createPanel(
     }
   }
   body.id = 'panel-body';
-  syncBody('controls');
+  syncBody(tabs.current());
 
   /**
    * Puts each section where the layout says. On the console layout (PHASE_CONSOLE_SPEC 7.4) a
@@ -272,18 +276,19 @@ export function createPanel(
     if (!section) return;
     section.setOpen(true);
     openedAt.set(id, (openCount += 1));
-    if (TAB_OF[id] === 'controls') lastControls = id;
+    const state = store.getState();
+    if (!aloneOnTab(id, state)) lastOpen = id;
     // M51: the tab and the open section stay in step; the sheet does not move.
     if (layoutKind === 'stacked') {
-      syncBody(TAB_OF[id]);
-      tabs.select(TAB_OF[id], false);
+      const tab = tabOf(id, state);
+      syncBody(tab);
+      tabs.select(tab, false);
     }
     if (layoutKind === 'console') return;
     for (const other of SECTION_IDS) {
       const view = sections.get(other);
       if (other !== id && view && view.element.parentElement === section.element.parentElement) {
-        // Sail to stays open under the mode picker, and the other way round (M130).
-        view.setOpen(sharesTab(id, other));
+        view.setOpen(false);
       }
     }
   }
@@ -294,9 +299,7 @@ export function createPanel(
     const open = SECTION_IDS.filter((id) => sections.get(id)?.isOpen()).sort(
       (a, b) => (openedAt.get(b) ?? 0) - (openedAt.get(a) ?? 0),
     );
-    for (const id of open.slice(1)) {
-      if (!sharesTab(id, open[0] as SectionId)) sections.get(id)?.setOpen(false);
-    }
+    for (const id of open.slice(1)) sections.get(id)?.setOpen(false);
   }
 
   /**
@@ -326,9 +329,13 @@ export function createPanel(
     for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
     const target = fromLink ? linkTarget(state) : null;
     if (target) openOnly(target);
-    // A new language reloads the page: the Settings tab it was chosen in is open again (M38, M52;
+    // A new language reloads the page: the settings it was chosen in are open again (M38, M52;
     // on the console the settings card reopens, settingsMenu.ts).
-    if (fromLink && reopen === 'settings' && layoutKind === 'stacked') openOnly('settings');
+    if (fromLink && reopen === 'settings' && layoutKind === 'stacked') {
+      openOnly('settings');
+      beforeSettings = OPENS_AT[tabs.place()];
+      sheet.setHeight('full');
+    }
     // A new area reloads the page (the app's own link, whose place would open the Engine first):
     // the Location section it was chosen in is open again.
     if (fromLink && reopen === 'place') showSection('place');
@@ -401,7 +408,10 @@ export function createPanel(
   function applyAvailable(state: AppState): void {
     for (const id of SECTION_IDS) {
       const section = sections.get(id);
-      if (section) section.element.hidden = !sectionAvailable(id, state, layoutKind);
+      if (!section) continue;
+      section.element.hidden = !sectionAvailable(id, state, layoutKind);
+      section.element.dataset.tabOf = tabOf(id, state);
+      section.element.toggleAttribute('data-alone', aloneOnTab(id, state));
     }
     syncBlocks();
     menu.update();
@@ -444,10 +454,10 @@ export function createPanel(
   }
   onConditionsSetupChange(() => applyLocked(store.getState()));
 
-  /** The Mode section's title names the mode in force ("Mode: Easy"), so it shows folded too. */
+  /** The Mode section's title names the kind of controls ("Controls: Easy"), so it shows folded too. */
   function applyModeTitle(state: AppState): void {
-    const name = modeName(state);
-    sections.get('mode')?.setTitle(t('mode.section', { name }));
+    const name = t(`controls.${state.settings.ropesMode}`);
+    sections.get('mode')?.setTitle(t('mode.controlsNow', { name }));
   }
 
   /** The section's top at the top of its column (once the sheet has its new height). */
@@ -458,30 +468,62 @@ export function createPanel(
   }
 
   /**
-   * M51: a tab was chosen (a tap, a key, `showTab`, code that means "go there"). The tab's one
-   * section opens (Controls: the one open there last, or none), a sheet at peek goes to half.
+   * Shows a tab: its one section, or the section of Sail (of the loaded exercise) open there last.
+   * The sheet does not move.
    */
+  function showTab(tab: PanelTab): void {
+    const state = store.getState();
+    tabs.select(tab, false);
+    syncBody(tab);
+    const alone = SECTION_IDS.find((id) => tabOf(id, state) === tab && aloneOnTab(id, state));
+    const last =
+      lastOpen && tabOf(lastOpen, state) === tab && sectionAvailable(lastOpen, state, layoutKind)
+        ? lastOpen
+        : null;
+    const open = alone ?? last ?? (tab === 'practise' ? 'exercises' : null);
+    if (open) openOnly(open);
+    else for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
+    body.scrollTop = 0;
+    if (open) scrollToId(open);
+  }
+
+  /** M51: code that means "go there" (`showSection`): a sheet at its lowest height goes to half. */
   function onTab(tab: PanelTab): void {
     if (layoutKind !== 'stacked') return;
-    syncBody(tab);
-    if (tab === 'controls') {
-      if (lastControls && sectionAvailable(lastControls, store.getState(), layoutKind)) {
-        openOnly(lastControls);
-      } else {
-        for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
-      }
-    } else {
-      const only = SECTION_IDS.find((id) => TAB_OF[id] === tab);
-      if (only) openOnly(only);
-    }
+    showTab(tab);
     if (sheet.atPeek()) sheet.setHeight('half');
-    body.scrollTop = 0;
-    for (const id of SECTION_IDS) {
-      if (TAB_OF[id] === tab) scrollToId(id);
-    }
     changed();
   }
   tabs.onSelect(onTab);
+
+  /** M170: the learner tapped a place (it brings its app mode) or the gear (again: back). */
+  tabs.onTap((tab, previous) => {
+    if (layoutKind !== 'stacked') return;
+    const { appMode, settings } = store.getState();
+    const activity = tab === 'boat' ? 'learn' : tab === 'practise' ? 'exercise' : 'sail';
+    const mode = modeFor(activity, settings.ropesMode);
+    // In the real waters there is no Exercises mode: the list shows, and choosing one moves her.
+    const brings =
+      tab !== 'settings' && placeOf(appMode) !== tab && modesForBoat(boat, boatId).includes(mode);
+    if (tab === 'settings') {
+      if (previous === 'settings') {
+        showTab(tabs.place());
+        sheet.setHeight(beforeSettings);
+      } else {
+        beforeSettings = sheet.height();
+        showTab('settings');
+        sheet.setHeight('full');
+      }
+    } else if (tab === previous && !brings) {
+      // The place shown now: up for its list, down for the boat.
+      sheet.setHeight(sheet.atPeek() ? (tab === 'practise' ? 'full' : 'half') : 'peek');
+    } else {
+      if (brings) store.dispatch({ type: 'setAppMode', mode });
+      showTab(tab);
+      sheet.setHeight(OPENS_AT[tab]);
+    }
+    changed();
+  });
 
   function showSection(id: SectionId): void {
     const section = sections.get(id);
@@ -505,7 +547,7 @@ export function createPanel(
     }
     const raise = sheet.atPeek();
     // M51: on a phone the section's tab is shown first.
-    if (layoutKind === 'stacked') tabs.select(TAB_OF[id], true);
+    if (layoutKind === 'stacked') tabs.select(tabOf(id, store.getState()), true);
     openOnly(id);
     if (raise) sheet.setHeight('half');
     scrollToId(id);
@@ -518,12 +560,12 @@ export function createPanel(
   applyLocked(store.getState());
   applyModeTitle(store.getState());
   applyMode(store.getState(), true);
+  // M170: at the start the place of the app's mode shows.
   if (layoutKind === 'stacked' && !SECTION_IDS.some((id) => sections.get(id)?.isOpen())) {
-    // M51: at the start the Learn tab shows an entry, else the Controls tab (nothing open).
-    const state = store.getState();
-    const tab = state.appMode === 'learn' && state.learn !== null ? 'learn' : 'controls';
-    syncBody(tab);
-    tabs.select(tab, false);
+    const start = placeOf(store.getState().appMode);
+    showTab(start);
+    // The boat herself is what Boat shows first.
+    if (start === 'boat') sheet.setHeight(OPENS_AT.boat);
   }
 
   store.subscribe((state, previous) => {
@@ -546,6 +588,10 @@ export function createPanel(
       applyMode(state);
       // Exercises mode opens its own section (PHASE10_SPEC 6.5).
       if (state.appMode === 'exercise') showSection('exercises');
+      // M170: the place follows the mode, whatever changed it.
+      else if (layoutKind === 'stacked' && state.appMode !== previous.appMode) {
+        showTab(placeOf(state.appMode));
+      }
       changed();
     }
     // An exercise link or a Try again loads a run in setup: show its card.
@@ -579,6 +625,8 @@ export function createPanel(
       state.selection !== previous.selection &&
       entryFor(state.selection) &&
       state.appMode !== 'learn' &&
+      // The phone's list of exercises stays where it is (M170).
+      !(layoutKind === 'stacked' && state.appMode === 'exercise' && !state.exercise) &&
       !sailingInPlace(state)
     ) {
       const wheel = wheelSection(state);
@@ -614,16 +662,10 @@ export function createPanel(
     applyAvailable(store.getState());
     applyLocked(store.getState());
     if (now === 'stacked') {
-      // Leaving the console: every section folds, the Controls section open last opens again.
+      // Leaving the console: every section folds, the one open last opens again.
       for (const id of SECTION_IDS) sections.get(id)?.setOpen(false);
-      if (lastControls && sectionAvailable(lastControls, store.getState(), now)) {
-        openOnly(lastControls);
-      }
-      // M51: the tab of the open section, or Controls.
-      const open = SECTION_IDS.find((id) => sections.get(id)?.isOpen());
-      const tab = open ? TAB_OF[open] : 'controls';
-      syncBody(tab);
-      tabs.select(tab, false);
+      // M170: the place of the app's mode.
+      showTab(placeOf(store.getState().appMode));
     } else {
       syncBody(tabs.current());
     }
@@ -652,15 +694,12 @@ export function createPanel(
         section.isOpen() &&
         !section.element.hidden &&
         !sheet.atPeek() &&
-        (layoutKind !== 'stacked' || tabs.current() === TAB_OF[id]),
+        (layoutKind !== 'stacked' || tabs.current() === tabOf(id, store.getState())),
       );
     },
     openLearnEntry,
     showLearnEntry,
-    modeChosen: () => {
-      if (layoutKind !== 'stacked') return;
-      tabs.select(store.getState().appMode === 'learn' ? 'learn' : 'controls', true);
-    },
+    gear: tabs.gear,
     onChange: (listener) => listeners.push(listener),
   };
 }

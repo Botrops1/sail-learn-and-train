@@ -1,7 +1,7 @@
 // M48 (Ropes as a list in Easy and Learn, PHASE8_SPEC 6): scenes and live checks for
 // scripts/shots.mjs. Labels contain "m48", so openPage starts with every section folded.
 import { auditPage } from './a11y-audit.mjs';
-import { setMode, setSheet, showSection, waitForLink } from './ui.mjs';
+import { setSheet, showSection, waitForLink } from './ui.mjs';
 
 export const M48_SCENES = [
   {
@@ -84,27 +84,6 @@ export async function liveM48Checks({ openPage, viewports, problems }) {
         !drawing && link.includes('vg=55'),
         `drawing ${drawing} ${link}`,
       );
-      await context.close();
-    }
-
-    // 3. Learn with Realistic ropes: read-only, then Easy frees it.
-    {
-      const { context, page } = await open(
-        'learn realistic',
-        '?mode=realistic&m=learn&sel=rope_vang',
-      );
-      const plus = page.getByRole('button', { name: 'More: Vang' });
-      const before =
-        (await page.getByTestId('ropes-easy').isVisible()) &&
-        !(await page.getByTestId('ropes-realistic').isVisible()) &&
-        (await page.getByTestId('ropes-learn-realistic').isVisible()) &&
-        (await plus.isDisabled());
-      check(`${v} learn realistic: read-only`, before, 'note shown, + disabled');
-      await setMode(page, 'easy');
-      await showSection(page, 'ropes');
-      const after =
-        !(await page.getByTestId('ropes-learn-realistic').isVisible()) && (await plus.isEnabled());
-      check(`${v} learn realistic → easy: free`, after, 'note hidden, + enabled');
       await context.close();
     }
 

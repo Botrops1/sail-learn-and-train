@@ -11,7 +11,6 @@ import {
   setSheet,
   showSection,
   sectionShown,
-  showTab,
   waitForLink,
 } from './ui.mjs';
 
@@ -154,10 +153,9 @@ export async function liveM29Checks({ openPage, viewports, outDir, prefix, probl
     await page.getByTestId('camera-chip').click();
     await audit(page, 'camera menu');
     await page.keyboard.press('Escape');
-    // M51: the mode list is the Mode tab on a phone.
-    await showTab(page, 'mode');
+    // M170: the kind of controls is the first section of Sail.
+    await showSection(page, 'mode');
     await audit(page, 'mode menu');
-    await showTab(page, 'controls');
     // The mini-map (Sailing, sheet at half: the sections above raised it to full).
     await setSheet(page, 'half');
     check(

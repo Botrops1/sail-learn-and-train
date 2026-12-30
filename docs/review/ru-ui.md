@@ -232,7 +232,7 @@
 | tiller.more | Move the tiller to port (the bow turns to starboard) | Переложить румпель к левому борту (нос уйдёт вправо) |
 | tiller.note | The tiller and the rudder (the blade under the back of the boat) move together, the opposite way to where the bow goes: tiller to port, the boat turns to starboard. The boat turns only while she is moving. | Румпель и руль (перо под кормой лодки) двигаются вместе, в сторону, противоположную той, куда идёт нос: румпель влево — лодка поворачивает вправо. Лодка поворачивает только на ходу. |
 | ropes.mode.easy | Easy mode: | Простой режим: |
-| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Mode) works the lines as on the boat: clutches, the winch and your hand. | Простой режим: каждый конец — ползунок. Реалистичный режим (выберите его в разделе «Режим») работает с концами как на яхте: стопоры, лебёдка и ваша рука. |
+| ropes.mode.easyHint | Easy mode: each line is a slider. Realistic mode (choose it under Controls) works the lines as on the boat: clutches, the winch and your hand. | Простой режим: каждый конец — ползунок. Реалистичный режим (выберите его в разделе «Управление») работает с концами как на яхте: стопоры, лебёдка и ваша рука. |
 | clutch.drawingLabel | Clutch banks: tap a clutch to select its line | Блоки стопоров: нажмите на стопор, чтобы выбрать его конец |
 | clutch.bankB | Bank B · port | Блок B · левый борт |
 | clutch.bankA | Bank A · starboard | Блок A · правый борт |
@@ -1128,9 +1128,20 @@
 | instruments.depth | Depth {m} m | Глубина {m} м |
 | autopilot.astern | The autopilot does not steer while she goes astern (backwards): you steer. | Авторулевой не рулит, пока яхта идёт кормой вперёд: рулите вы. |
 | language.name | English | Русский |
+| place.boat | Boat | Яхта |
+| place.practise | Practise | Практика |
+| place.sail | Sail | Плавание |
+| mode.controlsNow | Controls: {name} | Управление: {name} |
+| quick.exercise | Pick an exercise to do or to watch. | Выберите упражнение: выполнить или посмотреть. |
+| quick.list | List | Список |
+| instruments.shortLabel | Speed and wind: tap to show or hide the other instruments | Скорость и ветер: нажмите, чтобы показать или скрыть остальные приборы |
+| instruments.short.wind | Wind {speed} kn | Ветер {speed} уз |
+| instruments.short.starboard | {deg}° starboard | {deg}° справа |
+| instruments.short.port | {deg}° port | {deg}° слева |
+| instruments.short.ahead | from ahead | прямо в нос |
+| instruments.short.astern | from astern | прямо в корму |
 | tab.learn | Learn | Обучение |
-| tab.controls | Controls | Управление |
-| tabs.label | Panel | Панель |
+| tabs.label | Places | Разделы |
 | card.more | More | Подробнее |
 | ropes.strip.learn | Read more in Learn | Читать дальше в «Обучение» |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Нажмите на любую часть яхты, затем «Подробнее» на её карточке, чтобы прочитать о ней здесь. |
@@ -1258,7 +1269,6 @@
 | sheet.height.full | full height | во весь экран |
 | mode.label | Mode | Режим |
 | mode.chip | Mode: {name}. Tap to change it. | Режим: {name}. Нажмите, чтобы сменить. |
-| mode.section | Mode: {name} | Режим: {name} |
 | mode.activity | What you are doing | Что вы делаете |
 | mode.controls | Controls | Управление |
 | mode.sailWith | {activity} · {controls} | {activity} · {controls} |

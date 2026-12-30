@@ -253,7 +253,7 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
     await context.close();
   }
 
-  // 8. The phone: no console, no menu; sheet and tabs.
+  // 8. The phone: no console, no menu; sheet and places.
   {
     const { context, page } = await openPage(phone, 'm119 phone', E, { testClock: true });
     await page.waitForTimeout(500);
@@ -264,18 +264,15 @@ export async function liveM119Checks({ openPage, viewports, problems }) {
       sheet: await visible(page, 'sheet'),
       tabs: await page.locator('[data-testid^="panel-tab-"]').count(),
     };
-    await tid(page, 'panel-tab-controls').click();
-    const tab = await page
-      .locator('[data-testid="panel-tab-controls"]')
-      .getAttribute('aria-selected');
+    const tab = await page.locator('[data-testid="panel-tab-sail"]').getAttribute('aria-selected');
     const ropes = await sectionShown(page, 'ropes');
     check(
-      'the phone keeps the sheet and tabs; no console, no menu',
+      'the phone has the sheet and its places; no console, no menu',
       facts.layout === 'stacked' &&
         !facts.console &&
         !facts.menu &&
         facts.sheet &&
-        facts.tabs === 5 &&
+        facts.tabs === 4 &&
         tab === 'true' &&
         ropes,
       JSON.stringify({ ...facts, tab, ropes }),

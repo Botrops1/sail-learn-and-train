@@ -131,15 +131,14 @@ export async function liveM125Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 3. The real area offers no Exercise; About shows the map credits.
+  // 3. The real area keeps the list of exercises; About shows the map credits.
   {
     const { context, page } = await openPage(phone, 'm125 no exercise', '?ar=trogir');
     await page.waitForTimeout(500);
-    // On the phone the mode picker is the Mode tab.
-    await showTab(page, 'mode');
-    await page.getByTestId('activity-choice-sail').waitFor({ state: 'visible' });
-    const exercise = await page.getByTestId('activity-choice-exercise').count();
-    check('3: the mode picker offers no Exercise', exercise === 0, String(exercise));
+    // M170: the phone's Practise says that an exercise moves her to the practice waters.
+    await showTab(page, 'practise');
+    const away = await page.getByTestId('exercise-away-note').isVisible();
+    check('3: Practise says that she moves', away, String(away));
     await openSettings(page, 'help');
     const credits = page.getByTestId('area-credits');
     const text = (await credits.count()) > 0 ? await credits.innerText() : '';
