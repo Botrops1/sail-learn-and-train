@@ -107,6 +107,12 @@ export function createLearnTab(
     t('boat.quiz'),
   ]);
   quiz.addEventListener('click', () => boatList?.quiz());
+  /** Looking for another part: the card of the last one does not come back over the list. */
+  const dropPart = () => {
+    if (boatList?.onPhone() && store.getState().selection !== null) {
+      store.dispatch({ type: 'select', partId: null });
+    }
+  };
   let group: GroupId | null = null;
   const groupButtons = PART_GROUPS.map((id) => {
     const node = el(
@@ -122,6 +128,7 @@ export function createLearnTab(
     node.addEventListener('click', () => {
       group = group === id && sheetControl?.height() !== 'peek' ? null : id;
       searchInput.value = '';
+      dropPart();
       if (sheetControl?.height() === 'peek') sheetControl.setHeight('half');
       if (store.getState().learn !== null) store.dispatch({ type: 'openLearn', id: null });
       else render(null);
@@ -272,6 +279,7 @@ export function createLearnTab(
 
   searchInput.addEventListener('input', () => {
     group = null;
+    dropPart();
     // A search while an entry is open shows the results: leaving the entry re-renders the list.
     if (store.getState().learn !== null) store.dispatch({ type: 'openLearn', id: null });
     else render(null);
