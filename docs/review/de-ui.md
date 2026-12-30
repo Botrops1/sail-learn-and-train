@@ -2058,3 +2058,11 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Noch nichts. Was in einer Übung mehr als einmal misslingt, merkt sich die App hier. |
 | course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, {n}-mal. |
 | course.repeat.go | Try it again | Noch einmal versuchen |
+| watch.head | Watching · step {n} of {total} | Ansehen · Schritt {n} von {total} |
+| watch.headShow | Showing · step {n} of {total} | Vorführung · Schritt {n} von {total} |
+| watch.close | Close | Schließen |
+| watch.again | Again | Nochmal |
+| watch.pause | Pause | Pause |
+| watch.resume | Resume | Weiter |
+| watch.next | Next | Nächster |
+| watch.fast | Twice as fast | Doppelt so schnell |

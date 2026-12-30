@@ -2058,3 +2058,11 @@
 | course.repeat.none | Nothing yet. What goes wrong more than once in an exercise is remembered here. | Пока ничего. Здесь запоминается то, что в упражнении не получилось больше одного раза. |
 | course.repeat.line | {title}: {mistake}, {n} times. | {title}: {mistake}, раз: {n}. |
 | course.repeat.go | Try it again | Попробовать ещё раз |
+| watch.head | Watching · step {n} of {total} | Просмотр · шаг {n} из {total} |
+| watch.headShow | Showing · step {n} of {total} | Показ · шаг {n} из {total} |
+| watch.close | Close | Закрыть |
+| watch.again | Again | Ещё раз |
+| watch.pause | Pause | Пауза |
+| watch.resume | Resume | Продолжить |
+| watch.next | Next | Дальше |
+| watch.fast | Twice as fast | В два раза быстрее |

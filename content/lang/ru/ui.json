@@ -2050,5 +2050,13 @@
   "course.repeat": "Стоит повторить",
   "course.repeat.none": "Пока ничего. Здесь запоминается то, что в упражнении не получилось больше одного раза.",
   "course.repeat.line": "{title}: {mistake}, раз: {n}.",
-  "course.repeat.go": "Попробовать ещё раз"
+  "course.repeat.go": "Попробовать ещё раз",
+  "watch.head": "Просмотр · шаг {n} из {total}",
+  "watch.headShow": "Показ · шаг {n} из {total}",
+  "watch.close": "Закрыть",
+  "watch.again": "Ещё раз",
+  "watch.pause": "Пауза",
+  "watch.resume": "Продолжить",
+  "watch.next": "Дальше",
+  "watch.fast": "В два раза быстрее"
 }

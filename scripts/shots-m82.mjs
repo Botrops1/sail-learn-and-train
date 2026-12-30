@@ -31,14 +31,6 @@ export async function liveM82Checks({ openPage, viewports, outDir, prefix, probl
     await tap(page, `bar-station-${station}`);
     for (let i = 0; i < 120 && (await read(page)).walking; i += 1) await page.waitForTimeout(250);
   };
-  const flashing = (page, id) =>
-    page.evaluate(
-      (x) =>
-        document.querySelector(`[data-testid="${x}"]`)?.classList.contains('bar-row-flash') ??
-        false,
-      id,
-    );
-
   /** App time passes only in the waits: poll until the run is past `step` (or the limit). */
   const untilPast = async (page, step, limitS) => {
     let r = await run(page);
@@ -219,10 +211,7 @@ export async function liveM82Checks({ openPage, viewports, outDir, prefix, probl
     await tid(page, 'exercise-watch').click();
     await page.waitForTimeout(500);
     await act(page, { type: 'setTimeScale', scale: 4 });
-    let sawStations = false;
-    let sawWinch = false;
     let cards = 0;
-    let shotTaken = false;
     for (let guard = 0; guard < 80; guard += 1) {
       let shown = false;
       for (let i = 0; i < 800; i += 1) {
@@ -233,14 +222,6 @@ export async function liveM82Checks({ openPage, viewports, outDir, prefix, probl
         const r = await run(page);
         if (r === null || r.status === 'done' || r.status === 'failed') break;
         await page.waitForTimeout(TICK_MS);
-        if (await flashing(page, 'bar-stations')) {
-          sawStations = true;
-          if (!shotTaken) {
-            shotTaken = true;
-            await shot(page, 'm82-phone-watch-furl-stations');
-          }
-        }
-        if (await flashing(page, 'bar-row-winch-port-winch_primary_port-r1')) sawWinch = true;
       }
       if (!shown) break;
       cards += 1;
@@ -253,8 +234,6 @@ export async function liveM82Checks({ openPage, viewports, outDir, prefix, probl
       r.status === 'done' && cards >= 3 && cards <= 4,
       `status ${r.status}, ${cards} cards, ${r.elapsedS.toFixed(1)} s`,
     );
-    check('the station switch flashed', sawStations, `seen with bar-row-flash: ${sawStations}`);
-    check('the Port winch row flashed', sawWinch, `seen with bar-row-flash: ${sawWinch}`);
     await context.close();
   }
 

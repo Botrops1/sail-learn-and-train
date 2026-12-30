@@ -11,23 +11,28 @@
     "steps": {
       "go": {
         "goal": "Make her go: pull the mainsheet in.",
-        "how": "The sail flaps, so nothing pushes her. {lines}, press − on Mainsheet until it reads about 30 %. The sail goes quiet and she picks up speed. She weighs as much as ten cars, so give her half a minute."
+        "how": "The sail flaps, so nothing pushes her. {lines}, press − on Mainsheet until it reads about 30 %. The sail goes quiet and she picks up speed. She weighs as much as ten cars, so give her half a minute.",
+        "watch": "The mainsheet is pulled in. The sail stops flapping, the wind fills it and pushes her forward. She is heavy, so it takes half a minute until she moves well."
       },
       "steer": {
         "goal": "Steer towards the yellow buoy.",
-        "how": "It is ahead, a little to the right, under the orange arrow. Turn the wheel to the right. When the bow (her front end) points at the buoy, turn the wheel back to the middle."
+        "how": "It is ahead, a little to the right, under the orange arrow. Turn the wheel to the right. When the bow (her front end) points at the buoy, turn the wheel back to the middle.",
+        "watch": "She turns to the yellow buoy. The wheel goes to the right until her bow (the front end) points at it, then back to the middle."
       },
       "let-go": {
         "goal": "Now the brake: let the mainsheet go.",
-        "how": "Press + on Mainsheet until it reads 100 %. The sail flaps and pushes no more. She glides on for a while and slows down: a boat has no brake pedal, so think ahead."
+        "how": "Press + on Mainsheet until it reads 100 %. The sail flaps and pushes no more. She glides on for a while and slows down: a boat has no brake pedal, so think ahead.",
+        "watch": "The mainsheet is eased right out. The sail flaps and pushes no more. She glides on for a while: a boat has no brake pedal."
       },
       "stop-there": {
         "goal": "Sail to the buoy and stop beside it.",
-        "how": "She is back at the start, standing still. Pull the mainsheet in to about 30 % and steer at the buoy. Let the mainsheet go when you are about 100 metres away: she glides the rest. Too short? Pull it in a little again."
+        "how": "She is back at the start, standing still. Pull the mainsheet in to about 30 % and steer at the buoy. Let the mainsheet go when you are about 100 metres away: she glides the rest. Too short? Pull it in a little again.",
+        "watch": "She sails to the buoy and stops beside it. The mainsheet is eased about 100 metres before, and she glides the rest."
       },
       "other-side": {
         "goal": "Once more, with the wind from the other side.",
-        "how": "She is back at the start, and now the wind comes from the left. The sail swings to the right side; everything else stays the same. Pull in, steer at the buoy, let go in time."
+        "how": "She is back at the start, and now the wind comes from the left. The sail swings to the right side; everything else stays the same. Pull in, steer at the buoy, let go in time.",
+        "watch": "The same again, with the wind from the left. The sail now stands on the right side. Everything else works as before."
       }
     },
     "mistakes": {
@@ -74,23 +79,28 @@
     "steps": {
       "close-hauled": {
         "goal": "Close-hauled: trim the main until it stops flapping.",
-        "how": "{lines}, tap − on Mainsheet until it reads about 12 %. Watch the sails {sails}: both read Good when they are trimmed."
+        "how": "{lines}, tap − on Mainsheet until it reads about 12 %. Watch the sails {sails}: both read Good when they are trimmed.",
+        "watch": "Close-hauled: as close to the wind as she can sail. The mainsheet is pulled in until the front edge of the sail stops flapping."
       },
       "close-reach": {
         "goal": "Close reach: turn 20° away from the wind, then ease the main.",
-        "how": "{steering}, tap −10 twice (the autopilot's buttons). Each tap turns her 10° to port (left), away from the wind, which comes over the starboard side. Then, {lines}, ease Mainsheet to about 25 %."
+        "how": "{steering}, tap −10 twice (the autopilot's buttons). Each tap turns her 10° to port (left), away from the wind, which comes over the starboard side. Then, {lines}, ease Mainsheet to about 25 %.",
+        "watch": "Close reach: 20° further away from the wind. The mainsheet is eased a little, so the wind still flows along the sail."
       },
       "beam-reach": {
         "goal": "Beam reach: wind from the side. Ease the main and ease the jib sheet right out.",
-        "how": "{steering}, tap −10 three more times. Then, {lines}, ease Mainsheet to about 50 % and Jib sheet to 100 %. On a reach the self-tacking jib (it changes sides by itself) cannot go out far enough to read Good: ease its sheet right out."
+        "how": "{steering}, tap −10 three more times. Then, {lines}, ease Mainsheet to about 50 % and Jib sheet to 100 %. On a reach the self-tacking jib (it changes sides by itself) cannot go out far enough to read Good: ease its sheet right out.",
+        "watch": "Beam reach: the wind comes from the side. The mainsail goes about halfway out, and the jib (the front sail) all the way."
       },
       "broad-reach": {
         "goal": "Broad reach: wind from behind the side. Ease the main right out.",
-        "how": "{steering}, tap −10 four more times. {lines}, ease Mainsheet to 85 % or more: the boom stops at the shrouds (the wires that hold the mast up), so the main cannot go further out."
+        "how": "{steering}, tap −10 four more times. {lines}, ease Mainsheet to 85 % or more: the boom stops at the shrouds (the wires that hold the mast up), so the main cannot go further out.",
+        "watch": "Broad reach: the wind comes from behind the side. The boom goes right out until it stops at the shrouds, the wires that hold the mast."
       },
       "run": {
         "goal": "Run: wind from behind. Hold the course for 10 seconds without a gybe.",
-        "how": "{steering}, tap −10 three more times, to about 165° from the wind. Do not go further: with the wind dead behind or on the other side, the boom can swing across by itself."
+        "how": "{steering}, tap −10 three more times, to about 165° from the wind. Do not go further: with the wind dead behind or on the other side, the boom can swing across by itself.",
+        "watch": "Run: the wind comes from behind. She keeps a little to one side, because dead before the wind the boom can swing across by itself."
       }
     },
     "mistakes": {
@@ -125,20 +135,24 @@
     "steps": {
       "tack-autopilot": {
         "goal": "Tack with the autopilot, then let her speed up to 4 knots.",
-        "how": "{steering}, tap Tack. The autopilot turns her through the wind and holds the same angle on the other side. Wait until the speed on the strip reads 4 knots or more."
+        "how": "{steering}, tap Tack. The autopilot turns her through the wind and holds the same angle on the other side. Wait until the speed on the strip reads 4 knots or more.",
+        "watch": "She tacks: the bow turns through the wind. The boom swings over, the wind now comes from the other side, and she picks up speed again."
       },
       "tack-by-hand": {
         "goal": "Now tack back by hand: autopilot to Standby, wheel hard to port.",
         "ownGoal": "Now tack back by hand: autopilot to Standby, wheel hard over towards the wind.",
-        "how": "{steering}, tap Standby (the autopilot stops steering), then set Wheel to −25° (to port: the wind now comes from port, so port is towards it) and keep it there while the bow crosses the wind."
+        "how": "{steering}, tap Standby (the autopilot stops steering), then set Wheel to −25° (to port: the wind now comes from port, so port is towards it) and keep it there while the bow crosses the wind.",
+        "watch": "Now a tack with the wheel. It is turned hard to port and stays there while the bow crosses the wind. The sails flap for a moment."
       },
       "centre-wheel": {
         "goal": "When the wind is 35° on the new side, centre the wheel.",
-        "how": "Watch the wind angle on the strip. When it reads about 35° from starboard, set Wheel to 0° {steering}. Centring earlier leaves her stuck head to wind."
+        "how": "Watch the wind angle on the strip. When it reads about 35° from starboard, set Wheel to 0° {steering}. Centring earlier leaves her stuck head to wind.",
+        "watch": "The wheel goes back to the middle. The wind is about 35° on the new side by now. Straightened too early, she would stop with the bow in the wind."
       },
       "pick-up-speed": {
         "goal": "Sail close-hauled and let her speed up to 4 knots.",
-        "how": "{steering}, tap Wind (it holds the angle she has now), then −10 once (10° to port), to about 45° from the wind. Both sails should read Good."
+        "how": "{steering}, tap Wind (it holds the angle she has now), then −10 once (10° to port), to about 45° from the wind. Both sails should read Good.",
+        "watch": "She speeds up on the new side. At about 45° from the wind both sails fill again, and she reaches 4 knots."
       }
     },
     "mistakes": {
@@ -161,15 +175,18 @@
     "steps": {
       "ease-sheets": {
         "goal": "Ease both sheets about halfway or more.",
-        "how": "{lines}, set Mainsheet and Jib sheet to about 60 %."
+        "how": "{lines}, set Mainsheet and Jib sheet to about 60 %.",
+        "watch": "Both sheets are eased about halfway. Her bow points straight into the wind and she stands still: sailors say she is \"in irons\"."
       },
       "wheel-over": {
         "goal": "Put the wheel hard over and wait until the wind is 35° or more on the bow.",
-        "how": "{steering}, set Wheel to +30° and keep it there. She drifts backwards and the bow slowly falls away from the wind. This takes about a minute."
+        "how": "{steering}, set Wheel to +30° and keep it there. She drifts backwards and the bow slowly falls away from the wind. This takes about a minute.",
+        "watch": "The wheel is turned hard over. She drifts backwards, and the rudder slowly pushes the bow away from the wind. This takes about a minute."
       },
       "sail-away": {
         "goal": "Centre the wheel, trim and sail away at 3 knots or more.",
-        "how": "{steering}, set Wheel to 0°. {lines}, set Mainsheet to about 12 % and Jib sheet to about 30 %. Both sails should read Good."
+        "how": "{steering}, set Wheel to 0°. {lines}, set Mainsheet to about 12 % and Jib sheet to about 30 %. Both sails should read Good.",
+        "watch": "She sails away again. The wheel goes back to the middle and both sheets are pulled in until the sails fill."
       }
     },
     "mistakes": {}
@@ -185,19 +202,23 @@
     "steps": {
       "haul-main": {
         "goal": "Trim the main until the boom is near the centre.",
-        "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line."
+        "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line.",
+        "watch": "First the mainsail is pulled in. The boom comes close to the middle, so later it can only swing a short way."
       },
       "gybe": {
         "goal": "Gybe: turn until the wind is on the other side.",
-        "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way."
+        "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way.",
+        "watch": "She gybes: the stern turns through the wind. The boom crosses to the other side, gently, because it is held short."
       },
       "ease-main": {
         "goal": "Ease the main right out on the new side.",
-        "how": "{lines}, set Mainsheet to 85 % or more."
+        "how": "{lines}, set Mainsheet to 85 % or more.",
+        "watch": "The mainsail goes right out again. The wind now comes from the other side, and she sails on."
       },
       "accidental": {
         "goal": "Now see an accidental gybe on purpose: turn 30° further from the wind, past dead downwind.",
-        "how": "{steering}, tap Heading, then +10 three times (10° to starboard each): she turns from 15° short of dead downwind to 15° past it. At first the wind still holds the boom out; at sea a roll, a wave or a small turn starts it across (the app gives it that start), and once the boom is past the line of the wind (pointing straight at where the wind comes from), the wind throws it the rest of the way. Watch the gybe report: the boom’s speed and the load on the mainsheet."
+        "how": "{steering}, tap Heading, then +10 three times (10° to starboard each): she turns from 15° short of dead downwind to 15° past it. At first the wind still holds the boom out; at sea a roll, a wave or a small turn starts it across (the app gives it that start), and once the boom is past the line of the wind (pointing straight at where the wind comes from), the wind throws it the rest of the way. Watch the gybe report: the boom’s speed and the load on the mainsheet.",
+        "watch": "Now the mistake, on purpose. She turns past dead downwind with the sail right out: the wind throws the boom across with a bang."
       }
     },
     "mistakes": {
@@ -220,11 +241,13 @@
     "steps": {
       "feel-the-helm": {
         "goal": "Watch the wheel as the wind rises.",
-        "how": "The wind goes from 10 to 20 knots in a minute (time runs ×4). She heels to about 30° and the autopilot turns the wheel further and further away from the wind to hold the course."
+        "how": "The wind goes from 10 to 20 knots in a minute (time runs ×4). She heels to about 30° and the autopilot turns the wheel further and further away from the wind to hold the course.",
+        "watch": "The wind rises from 10 to 20 knots. She leans further over and wants to turn into the wind, so the wheel is turned against it more and more."
       },
       "ease-main": {
         "goal": "Ease the main until she heels less than 22°.",
-        "how": "{lines}, ease Mainsheet to about 30 %. The heel drops to about 18° and the wheel comes back to only a few degrees."
+        "how": "{lines}, ease Mainsheet to about 30 %. The heel drops to about 18° and the wheel comes back to only a few degrees.",
+        "watch": "The mainsheet is eased. She stands up straighter, and the wheel goes back almost to the middle: she steers easily again."
       }
     },
     "mistakes": {
@@ -247,11 +270,13 @@
     "steps": {
       "three-gusts": {
         "goal": "Get through three gusts: ease the main in each one, trim after.",
-        "how": "Watch the strip: GUST shows while a gust blows (from about 16.5 knots). {lines}, set Mainsheet to about 45 % when it shows, and back to about 25 % when it has gone. Three strong gusts take about two and a half minutes."
+        "how": "Watch the strip: GUST shows while a gust blows (from about 16.5 knots). {lines}, set Mainsheet to about 45 % when it shows, and back to about 25 % when it has gone. Three strong gusts take about two and a half minutes.",
+        "watch": "Three gusts go by. In each one the mainsheet is eased, so she does not lean too far. When the gust has passed, it is pulled in again."
       },
       "trim-back": {
         "goal": "Trim both sails to Good.",
-        "how": "When GUST has gone from the strip, set Mainsheet to about 25 % and Jib sheet to about 50 %. Both sails should read Good; ease the main again if a gust comes."
+        "how": "When GUST has gone from the strip, set Mainsheet to about 25 % and Jib sheet to about 50 %. Both sails should read Good; ease the main again if a gust comes.",
+        "watch": "Both sails are set for the steady wind again. The gusts are over, and pulled in like this the sails pull best."
       }
     },
     "mistakes": {
@@ -280,19 +305,23 @@
     "steps": {
       "header-comes": {
         "goal": "Wait for the wind to shift.",
-        "how": "Time runs ×8. The wind turns 20° towards the bow: the main starts to flap and the speed falls."
+        "how": "Time runs ×8. The wind turns 20° towards the bow: the main starts to flap and the speed falls.",
+        "watch": "The wind turns towards her bow. The mainsail starts to flap and she slows down. Sailors call this a header."
       },
       "bear-away": {
         "goal": "Bear away 20° to fill the sails again.",
-        "how": "{steering}, tap −10 twice. She turns to 25° and the sails read Good again."
+        "how": "{steering}, tap −10 twice. She turns to 25° and the sails read Good again.",
+        "watch": "She turns 20° away from the wind. The sails fill again, although nobody touched a sheet."
       },
       "lift-comes": {
         "goal": "Wait for the wind to shift back further.",
-        "how": "Time runs ×16. The wind turns 40° towards the stern: the sails are now too tight for the wind."
+        "how": "Time runs ×16. The wind turns 40° towards the stern: the sails are now too tight for the wind.",
+        "watch": "Now the wind turns the other way, towards her stern. Sailors call this a lift: she can point higher than before."
       },
       "head-up": {
         "goal": "Head up 40° to sail close-hauled again.",
-        "how": "{steering}, tap +10 four times. She turns to 65°: higher than where you started, thanks to the lift."
+        "how": "{steering}, tap +10 four times. She turns to 65°: higher than where you started, thanks to the lift.",
+        "watch": "She turns 40° towards the wind. Thanks to the lift she now sails a better course than at the start."
       }
     },
     "mistakes": {
@@ -315,15 +344,18 @@
     "steps": {
       "jib-in": {
         "goal": "Roll the jib in to well under half: ease its sheet first.",
-        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling."
+        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. Then set Jib sheet to about 75 % so the jib stops flapping. With the sheet tight the jib stops rolling.",
+        "watch": "The jib is rolled up to less than half. Its sheet is eased first: under load the sail would not roll."
       },
       "main-in": {
         "goal": "Roll the main in to a little over half.",
-        "how": "{lines}, set Mainsail out to 60 %."
+        "how": "{lines}, set Mainsail out to 60 %.",
+        "watch": "The mainsail is rolled into the mast until a little over half is left. Less sail means less push to the side."
       },
       "settle": {
         "goal": "Trim the main until it reads Good, with less than 20° of heel.",
-        "how": "{lines}, set Mainsheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %."
+        "how": "{lines}, set Mainsheet to about 35 % and hold it for 10 seconds. The smaller jib reads Good too, with its sheet at about 75 %.",
+        "watch": "The mainsheet is pulled in a little. The small sails now pull well, and she leans over less than 20°."
       }
     },
     "mistakes": {
@@ -358,23 +390,28 @@
     "steps": {
       "head-to-wind": {
         "goal": "Motor slowly with the bow into the wind (within 20°).",
-        "how": "The engine runs slow ahead and the autopilot holds the heading. Nothing to do yet: watch the wind angle on the strip."
+        "how": "The engine runs slow ahead and the autopilot holds the heading. Nothing to do yet: watch the wind angle on the strip.",
+        "watch": "She motors slowly with the bow into the wind. That way the sails can come out without filling."
       },
       "main-out": {
         "goal": "Roll the main all the way out while the bow points into the wind.",
-        "how": "Go to the starboard station. Open the left “Main furling” clutch (the line that rolls the sail in) so it can run out. Put the right “Main furling” line on the winch: three turns, into the self-tailer, then hold the winch button. Let go when the main is out."
+        "how": "Go to the starboard station. Open the left “Main furling” clutch (the line that rolls the sail in) so it can run out. Put the right “Main furling” line on the winch: three turns, into the self-tailer, then hold the winch button. Let go when the main is out.",
+        "watch": "The mainsail rolls out of the mast. A line pulls it out along the boom. It flaps a little, and that is right."
       },
       "bear-away": {
         "goal": "Turn to a close reach (50–75° from the wind) with the main reading Good.",
-        "how": "Close the left “Main furling” clutch and take the line off the winch. {steering}, set the autopilot to Wind and tap −10 six times (10° to port each). The mainsheet at 30 % is about right."
+        "how": "Close the left “Main furling” clutch and take the line off the winch. {steering}, set the autopilot to Wind and tap −10 six times (10° to port each). The mainsheet at 30 % is about right.",
+        "watch": "She turns away from the wind. The mainsail fills and begins to pull."
       },
       "jib-out": {
         "goal": "Roll the jib out and sheet it to Good.",
-        "how": "At the port station, open the JIB ROLL clutch. At the starboard station, put the Genoa sheet on the winch (three turns, self-tailer) and hold the button: the jib unrolls as the sheet comes in. Let go when the jib reads Good. Close JIB ROLL when the jib has stopped moving."
+        "how": "At the port station, open the JIB ROLL clutch. At the starboard station, put the Genoa sheet on the winch (three turns, self-tailer) and hold the button: the jib unrolls as the sheet comes in. Let go when the jib reads Good. Close JIB ROLL when the jib has stopped moving.",
+        "watch": "The jib rolls out. The more its sheet is pulled in, the more of the sail unrolls, until it fills too."
       },
       "engine-off": {
         "goal": "Stop the engine and sail at 4 knots or more.",
-        "how": "{engine}, put the engine lever in neutral, then tap Stop."
+        "how": "{engine}, put the engine lever in neutral, then tap Stop.",
+        "watch": "The engine stops. From now on the wind alone moves her, at 4 knots or more."
       }
     },
     "mistakes": {
@@ -415,19 +452,23 @@
     "steps": {
       "engine-on": {
         "goal": "Start the engine and leave it in neutral.",
-        "how": "{engine}, tap Start. Leave the lever in the middle (neutral)."
+        "how": "{engine}, tap Start. Leave the lever in the middle (neutral).",
+        "watch": "The engine starts. It stays in neutral: ready, but not pushing yet."
       },
       "jib-in": {
         "goal": "Roll the jib in completely.",
-        "how": "At the starboard station, open the Genoa sheet clutch so the sheet can run. At the port station, put JIB ROLL on the winch (three turns, self-tailer) and hold the button until the jib is rolled up."
+        "how": "At the starboard station, open the Genoa sheet clutch so the sheet can run. At the port station, put JIB ROLL on the winch (three turns, self-tailer) and hold the button until the jib is rolled up.",
+        "watch": "The jib is rolled up round the wire at the front. Its sheet is eased first, then one line rolls it away."
       },
       "head-to-wind": {
         "goal": "Motor slow ahead and turn the bow into the wind (within 20°).",
-        "how": "{engine}, put the engine lever slow ahead (about 30 %). {steering}, set the autopilot to Heading and tap +10 six times (10° to starboard each)."
+        "how": "{engine}, put the engine lever slow ahead (about 30 %). {steering}, set the autopilot to Heading and tap +10 six times (10° to starboard each).",
+        "watch": "She turns her bow into the wind, with the engine slow ahead. The mainsail loses the wind and starts to flap."
       },
       "main-in": {
         "goal": "Roll the main completely into the mast with the bow into the wind.",
-        "how": "Take JIB ROLL off the port winch and open the Main outhaul clutch there. At the starboard station, open the right “Main furling” clutch (the line that rolls the sail out), put the left “Main furling” line on the winch (three turns, self-tailer) and hold the button until the main is in."
+        "how": "Take JIB ROLL off the port winch and open the Main outhaul clutch there. At the starboard station, open the right “Main furling” clutch (the line that rolls the sail out), put the left “Main furling” line on the winch (three turns, self-tailer) and hold the button until the main is in.",
+        "watch": "The mainsail rolls into the mast. With the bow in the wind there is no load on it, so it rolls up cleanly."
       }
     },
     "mistakes": {
@@ -468,31 +509,38 @@
     "steps": {
       "tack-line": {
         "goal": "Take the bag to the bow and clip the tack line to the gennaker's tack.",
-        "how": "Tap Next step ({gennaker}). The bag goes to the bow and its tack line is clipped to the sail's tack (its front lower corner)."
+        "how": "Tap Next step ({gennaker}). The bag goes to the bow and its tack line is clipped to the sail's tack (its front lower corner).",
+        "watch": "The sail bag goes to the bow. The gennaker is a big light sail for wind from behind; its front corner is clipped on first."
       },
       "sheets": {
         "goal": "Lead both sheets outside everything (shrouds, stanchions, lifelines) to the blocks at the stern.",
-        "how": "Tap Next step. Both sheets are led outside everything, then through the blocks at the stern to the winches."
+        "how": "Tap Next step. Both sheets are led outside everything, then through the blocks at the stern to the winches.",
+        "watch": "Its two sheets are led to the stern. They run outside everything, so that later the sail can move to either side."
       },
       "halyard": {
         "goal": "Clip the halyard to the head, in front of the forestay.",
-        "how": "Tap Next step. The halyard is clipped to the head (the top corner), in front of the forestay (the wire from the mast to the bow)."
+        "how": "Tap Next step. The halyard is clipped to the head (the top corner), in front of the forestay (the wire from the mast to the bow).",
+        "watch": "The halyard is clipped to the top corner. That is the line that will pull the sail up the mast."
       },
       "furl-jib": {
         "goal": "Roll the jib away: it would take the gennaker's wind.",
-        "how": "{lines}, ease Jib sheet to 100 % (the jib only rolls away when its sheet is loose), then set Jib out to 0 %: the jib rolls away."
+        "how": "{lines}, ease Jib sheet to 100 % (the jib only rolls away when its sheet is loose), then set Jib out to 0 %: the jib rolls away.",
+        "watch": "The jib is rolled away. It would take the wind out of the gennaker."
       },
       "hoist": {
         "goal": "Hoist the gennaker in its sock.",
-        "how": "Tap Next step: the gennaker is hoisted, still shut in its sock."
+        "how": "Tap Next step: the gennaker is hoisted, still shut in its sock.",
+        "watch": "The gennaker goes up in its sock. The long bag keeps it shut, so the wind cannot fill it yet."
       },
       "sock-up": {
         "goal": "Pull the sock up: the sail opens.",
-        "how": "{lines}, set Gennaker sock to 100 %: the sock goes up and the sail opens."
+        "how": "{lines}, set Gennaker sock to 100 %: the sock goes up and the sail opens.",
+        "watch": "The sock is pulled up. The sail opens from the bottom and fills with wind."
       },
       "trim": {
         "goal": "Ease the sheet until the front edge starts to curl, then trim a little and hold it there.",
-        "how": "Ease Gennaker sheet ({lines}) until the front edge starts to curl, then trim a little, until the gennaker reads “Drawing well” {sails}. Hold it."
+        "how": "Ease Gennaker sheet ({lines}) until the front edge starts to curl, then trim a little, until the gennaker reads “Drawing well” {sails}. Hold it.",
+        "watch": "The sheet is eased until the front edge curls a little. Then it is pulled in slightly: this is where the sail pulls best."
       }
     },
     "mistakes": {
@@ -527,23 +575,28 @@
     "steps": {
       "bear-away": {
         "goal": "Bear away towards a run.",
-        "how": "{steering}, tap −10 three times (10° to port each): she turns from a broad reach towards a run (wind 160–175° from the bow)."
+        "how": "{steering}, tap −10 three times (10° to port each): she turns from a broad reach towards a run (wind 160–175° from the bow).",
+        "watch": "She turns almost straight downwind. The mainsail now shelters the gennaker, and the load on it drops."
       },
       "haul-main": {
         "goal": "Trim the main until the boom is near the centre.",
-        "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line."
+        "how": "{lines}, set Mainsheet to 5 %. The boom comes within 16° of the centre line.",
+        "watch": "The mainsail is pulled in. The boom comes close to the middle, so it swings only a short way."
       },
       "gybe-main": {
         "goal": "Gybe: turn the stern through the wind.",
-        "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way."
+        "how": "{steering}, tap Gybe (the Tack button reads Gybe on a run). She turns through the wind and the boom crosses a short way.",
+        "watch": "She gybes: the stern turns through the wind. The boom crosses first, the gennaker follows in the next step."
       },
       "gybe-gennaker": {
         "goal": "Gybe the gennaker: the new sheet takes over and the sail goes round the front.",
-        "how": "Tap Gybe the gennaker ({gennaker}). The new sheet takes over and the sail goes round the front of the boat to the new side."
+        "how": "Tap Gybe the gennaker ({gennaker}). The new sheet takes over and the sail goes round the front of the boat to the new side.",
+        "watch": "The gennaker changes sides. One sheet is eased, the other takes over, and the sail goes round the front of the boat."
       },
       "come-up": {
         "goal": "Come up to a broad reach on the new side, ease the main and trim the gennaker.",
-        "how": "{steering}, tap +10 three times (towards the wind). Then, {lines}, set Mainsheet to about 90 % and Gennaker sheet to about 40 % until the gennaker reads “Drawing well” {sails}."
+        "how": "{steering}, tap +10 three times (towards the wind). Then, {lines}, set Mainsheet to about 90 % and Gennaker sheet to about 40 % until the gennaker reads “Drawing well” {sails}.",
+        "watch": "She turns up a little towards the wind. Both sails are set for the new side, and she speeds up."
       }
     },
     "mistakes": {
@@ -572,23 +625,28 @@
     "steps": {
       "bear-away": {
         "goal": "Bear away until the main hides the gennaker.",
-        "how": "{steering}, turn to port (a few taps on −10) until the wind is 170° or more from the bow. {sails}, the gennaker then reads as hidden behind the main."
+        "how": "{steering}, turn to port (a few taps on −10) until the wind is 170° or more from the bow. {sails}, the gennaker then reads as hidden behind the main.",
+        "watch": "She turns almost straight downwind. The mainsail hides the gennaker from the wind, so it becomes easy to handle."
       },
       "ease": {
         "goal": "Ease the sheet.",
-        "how": "{lines}, set Gennaker sheet to 70 % or more."
+        "how": "{lines}, set Gennaker sheet to 70 % or more.",
+        "watch": "The gennaker's sheet is eased. The sail goes soft."
       },
       "sock-down": {
         "goal": "Pull the sock down over the sail.",
-        "how": "{lines}, set Gennaker sock to 0 %: the sock comes down over the sail."
+        "how": "{lines}, set Gennaker sock to 0 %: the sock comes down over the sail.",
+        "watch": "The sock comes down over the sail. It closes the gennaker from top to bottom like a sleeve."
       },
       "lower": {
         "goal": "Lower it and unclip everything, in the reverse order.",
-        "how": "Tap Undo a step four times: the halyard comes off, the sheets and the tack line are unclipped, and the gennaker is put away."
+        "how": "Tap Undo a step four times: the halyard comes off, the sheets and the tack line are unclipped, and the gennaker is put away.",
+        "watch": "The sail is lowered and unclipped. Everything comes off in the reverse order, and the bag goes away."
       },
       "jib-out": {
         "goal": "Unroll the jib.",
-        "how": "{lines}, set Jib out to 100 %: the jib rolls out again."
+        "how": "{lines}, set Jib out to 100 %: the jib rolls out again.",
+        "watch": "The jib rolls out again. She sails on with her two normal sails."
       }
     },
     "mistakes": {
@@ -617,19 +675,23 @@
     "steps": {
       "lazy-off": {
         "goal": "Let go the lazy line.",
-        "how": "Open Harbour gear. Under Mooring lines, tap Let go on \"Lazy line (to the bow)\". It sinks to the bottom, clear of the propeller."
+        "how": "Open Harbour gear. Under Mooring lines, tap Let go on \"Lazy line (to the bow)\". It sinks to the bottom, clear of the propeller.",
+        "watch": "The lazy line is let go. It runs from the bow down to the seabed. Now only the two stern lines hold her."
       },
       "stern-off": {
         "goal": "Let go both stern lines.",
-        "how": "In Harbour gear, tap Let go on both stern lines. Now only the engine and the thrusters hold her."
+        "how": "In Harbour gear, tap Let go on both stern lines. Now only the engine and the thrusters hold her.",
+        "watch": "Both stern lines are let go. She is free: only the engine and the thrusters hold her now."
       },
       "motor-out": {
         "goal": "Motor ahead until the stern is out of the berth, in the fairway (inside the magenta outline).",
-        "how": "Open Engine. Drag the engine lever just past Neutral towards Ahead (the line under it says \"In gear: ahead\"): slow ahead. Keep the wheel straight. In a strong side wind push it a little further (about a third of the way to Ahead) so she does not drift onto the boat next door."
+        "how": "Open Engine. Drag the engine lever just past Neutral towards Ahead (the line under it says \"In gear: ahead\"): slow ahead. Keep the wheel straight. In a strong side wind push it a little further (about a third of the way to Ahead) so she does not drift onto the boat next door.",
+        "watch": "She motors slowly ahead. The wheel stays straight until her stern is clear of the boats on both sides."
       },
       "turn-out": {
         "goal": "Turn until she points west (270°, towards the entrance) and motor slowly ahead.",
-        "how": "Lever back to Neutral. Hold the bow thruster to starboard and the stern thruster to port: she turns on the spot to the right. When the compass shows about 270°, let go of both and give slow ahead."
+        "how": "Lever back to Neutral. Hold the bow thruster to starboard and the stern thruster to port: she turns on the spot to the right. When the compass shows about 270°, let go of both and give slow ahead.",
+        "watch": "She turns on the spot towards the entrance. The two thrusters push bow and stern in opposite directions. Then she goes slowly ahead."
       }
     },
     "mistakes": {
@@ -670,27 +732,33 @@
     "steps": {
       "fenders": {
         "goal": "Put the fenders out.",
-        "how": "Open Harbour gear and choose Fenders: Out. In a tight berth they take the knocks."
+        "how": "Open Harbour gear and choose Fenders: Out. In a tight berth they take the knocks.",
+        "watch": "The fenders are put out. These cushions hang along her sides and take the knocks."
       },
       "line-up": {
         "goal": "Stop past the berth and turn until the stern points at it (bow 180°, south), the stern within 3 m of the berth's middle.",
-        "how": "Engine: lever just past Neutral towards Ahead (slow ahead) until the mast is about 18 m before the berth, then the lever a third of the way towards Astern until she stops (the wind is behind her, so she glides further than you expect), then Neutral. Hold the bow thruster to starboard and the stern thruster to port until the compass shows 180°."
+        "how": "Engine: lever just past Neutral towards Ahead (slow ahead) until the mast is about 18 m before the berth, then the lever a third of the way towards Astern until she stops (the wind is behind her, so she glides further than you expect), then Neutral. Hold the bow thruster to starboard and the stern thruster to port until the compass shows 180°.",
+        "watch": "She stops just past the berth and turns. The thrusters turn her on the spot until her stern points at the gap."
       },
       "reverse-in": {
         "goal": "Back into the berth slowly and stop with the stern 0.5–2.8 m from the quay.",
-        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the thrusters: if the stern drifts left, a short push of the stern thruster to starboard, and the other way round. Near the quay, Neutral, and a touch ahead to stop."
+        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the thrusters: if the stern drifts left, a short push of the stern thruster to starboard, and the other way round. Near the quay, Neutral, and a touch ahead to stop.",
+        "watch": "She backs in slowly. Short pushes of the thrusters keep her straight. A touch ahead stops her just before the quay."
       },
       "stern-lines": {
         "goal": "Throw both stern lines to the quay.",
-        "how": "Harbour gear → Mooring lines: tap \"Throw it to the quay\" on both stern lines. The stern must be within 4 m and nearly stopped."
+        "how": "Harbour gear → Mooring lines: tap \"Throw it to the quay\" on both stern lines. The stern must be within 4 m and nearly stopped.",
+        "watch": "Both stern lines go to the quay. They hold her stern, so she cannot drift out again."
       },
       "lazy-line": {
         "goal": "Pick up the lazy line and take it to the bow.",
-        "how": "Tap \"Pick it up\" on the lazy line. The crew walks it to the bow (about 20 s). Keep the engine in neutral meanwhile."
+        "how": "Tap \"Pick it up\" on the lazy line. The crew walks it to the bow (about 20 s). Keep the engine in neutral meanwhile.",
+        "watch": "The crew picks up the lazy line. It lies ready at the quay and is walked to the bow, where it will hold the front of the boat."
       },
       "made-fast": {
         "goal": "Tighten the lazy line until it is hand tight, engine in neutral.",
-        "how": "Tap Tighten on the lazy line until it says hand tight. It holds the bow off, the stern lines hold the stern: she cannot swing."
+        "how": "Tap Tighten on the lazy line until it says hand tight. It holds the bow off, the stern lines hold the stern: she cannot swing.",
+        "watch": "The lazy line is pulled tight. It holds the bow, the stern lines hold the stern: she cannot swing any more."
       }
     },
     "mistakes": {
@@ -737,11 +805,13 @@
     "steps": {
       "kick": {
         "goal": "Turn her to about 120° (105°–135°) with the engine and the wheel, staying in the circle.",
-        "how": "Steering: wheel hard to starboard (slider right to the end). Engine: push the lever about two thirds towards Ahead for 2 seconds, then Neutral; after 4 seconds pull it about two thirds towards Astern until she starts moving back, then Neutral. Repeat once."
+        "how": "Steering: wheel hard to starboard (slider right to the end). Engine: push the lever about two thirds towards Ahead for 2 seconds, then Neutral; after 4 seconds pull it about two thirds towards Astern until she starts moving back, then Neutral. Repeat once.",
+        "watch": "Short bursts of the engine turn her. The water from the propeller hits the turned rudder and pushes the stern round before she moves far."
       },
       "spin": {
         "goal": "Spin her on the spot until she points west (260°–280°) and stop.",
-        "how": "Wheel straight. Hold the bow thruster to starboard and the stern thruster to port. Let go when the compass shows 270°."
+        "how": "Wheel straight. Hold the bow thruster to starboard and the stern thruster to port. Let go when the compass shows 270°.",
+        "watch": "The thrusters finish the turn. The bow goes one way and the stern the other, so she spins on the spot."
       }
     },
     "mistakes": {
@@ -776,23 +846,28 @@
     "steps": {
       "approach": {
         "goal": "Bring the bow to the buoy (inside the small ring) at under half a knot.",
-        "how": "Engine slow ahead (the lever just past Neutral towards Ahead) and steer straight at the buoy. About 10 m before it, Neutral; if she still runs on, a moment just past Neutral towards Astern, then Neutral again."
+        "how": "Engine slow ahead (the lever just past Neutral towards Ahead) and steer straight at the buoy. About 10 m before it, Neutral; if she still runs on, a moment just past Neutral towards Astern, then Neutral again.",
+        "watch": "She comes to the buoy slowly, against the wind. The engine goes to neutral early, and she glides the last metres."
       },
       "bow-line": {
         "goal": "Pick up the buoy with the bow line.",
-        "how": "Harbour gear → Mooring lines: tap \"Pick up the buoy\". It works only with the bow within 2.5 m and almost stopped."
+        "how": "Harbour gear → Mooring lines: tap \"Pick up the buoy\". It works only with the bow within 2.5 m and almost stopped.",
+        "watch": "The crew takes the buoy with the bow line. A heavy weight on the seabed holds the buoy, and now it holds her too."
       },
       "lie": {
         "goal": "Lie to the buoy for 10 seconds with the engine in neutral.",
-        "how": "Lever to Neutral and wait: the wind keeps her bow to the buoy."
+        "how": "Lever to Neutral and wait: the wind keeps her bow to the buoy.",
+        "watch": "She lies to the buoy. The wind keeps her bow towards it, all by itself."
       },
       "let-go": {
         "goal": "Let go the bow line.",
-        "how": "Harbour gear → Mooring lines: Let go on \"Bow line to the buoy\"."
+        "how": "Harbour gear → Mooring lines: Let go on \"Bow line to the buoy\".",
+        "watch": "The bow line is let go. Nothing holds her now."
       },
       "back-away": {
         "goal": "Back away until you are well clear of the buoy (outside the big ring).",
-        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). The buoy stays ahead, clear of the propeller."
+        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). The buoy stays ahead, clear of the propeller.",
+        "watch": "She backs away. The buoy stays in sight ahead, and its line keeps clear of the propeller."
       }
     },
     "mistakes": {
@@ -821,27 +896,33 @@
     "steps": {
       "to-spot": {
         "goal": "Back slowly until the bow is over the spot (inside the ring), nearly stopped.",
-        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the bow thruster. Over the spot, Neutral, and a touch ahead to stop."
+        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the bow thruster. Over the spot, Neutral, and a touch ahead to stop.",
+        "watch": "She backs slowly to the ring. The anchor should fall there: sand, 10 metres deep."
       },
       "let-go-anchor": {
         "goal": "Let the anchor go to the bottom.",
-        "how": "Open Anchor and hold \"Chain out ▼\". Watch the chain counter: the anchor reaches the bottom at about 12 m."
+        "how": "Open Anchor and hold \"Chain out ▼\". Watch the chain counter: the anchor reaches the bottom at about 12 m.",
+        "watch": "The anchor goes down. The windlass, a motor at the bow, lets the chain run until the anchor lies on the bottom."
       },
       "scope": {
         "goal": "Pay out enough chain (the Anchor section shows how much is needed: about 47 m).",
-        "how": "Keep \"Chain out\" going (or hold it again) while the engine goes slow astern, so the chain lies along the bottom, not in a heap."
+        "how": "Keep \"Chain out\" going (or hold it again) while the engine goes slow astern, so the chain lies along the bottom, not in a heap.",
+        "watch": "More chain goes out while she backs away. A long chain lies flat on the bottom and pulls the anchor sideways, not up."
       },
       "dig-in": {
         "goal": "Dig the anchor in.",
-        "how": "Stop the chain. Engine astern a little harder (the lever about 40 % of the way towards Astern) for about half a minute: the chain comes tight and the anchor digs in. The Anchor section then says it is set."
+        "how": "Stop the chain. Engine astern a little harder (the lever about 40 % of the way towards Astern) for about half a minute: the chain comes tight and the anchor digs in. The Anchor section then says it is set.",
+        "watch": "The engine pulls backwards. The chain comes tight and the anchor digs itself into the sand."
       },
       "shore-line": {
         "goal": "Back towards the shore and take a line to a ring.",
-        "how": "Pay out chain again and go slowly astern until the stern is within about 35 m of the shore, then Neutral. Harbour gear → Mooring lines: \"Take a line ashore\". The crew swims it to a ring (about 30 s)."
+        "how": "Pay out chain again and go slowly astern until the stern is within about 35 m of the shore, then Neutral. Harbour gear → Mooring lines: \"Take a line ashore\". The crew swims it to a ring (about 30 s).",
+        "watch": "A line goes ashore. She backs towards the rocks, and one of the crew swims with the line to a ring on the shore."
       },
       "settled": {
         "goal": "Tighten the shore line and lie still with the engine in neutral.",
-        "how": "Tap Tighten on the shore line until it is hand tight. The anchor holds the bow, the line the stern."
+        "how": "Tap Tighten on the shore line until it is hand tight. The anchor holds the bow, the line the stern.",
+        "watch": "The shore line is pulled tight. The anchor holds the bow, the line holds the stern, and she lies still."
       }
     },
     "mistakes": {
@@ -882,23 +963,28 @@
     "steps": {
       "to-spot": {
         "goal": "Motor slowly forward until the bow is over the ring, nearly stopped.",
-        "how": "Engine slow ahead (the lever just past Neutral towards Ahead); she already points south at the empty berth across the fairway: keep her straight with the thrusters. Neutral over the ring, a touch astern to stop."
+        "how": "Engine slow ahead (the lever just past Neutral towards Ahead); she already points south at the empty berth across the fairway: keep her straight with the thrusters. Neutral over the ring, a touch astern to stop.",
+        "watch": "She motors slowly to the ring. The anchor should fall there, well in front of her berth."
       },
       "let-go-anchor": {
         "goal": "Let the anchor go to the bottom (5 m).",
-        "how": "Anchor: hold \"Chain out ▼\" until the anchor is on the bottom."
+        "how": "Anchor: hold \"Chain out ▼\" until the anchor is on the bottom.",
+        "watch": "The anchor goes down to the bottom. This quay has no lazy lines, so her own anchor will hold the bow."
       },
       "reverse-in": {
         "goal": "Back into your berth, paying out chain, and stop with the stern 0.5–2.8 m from the quay.",
-        "how": "Engine slow astern. Tap \"Chain out\" whenever the chain counter is less than the distance to the anchor plus a few metres, so the chain is never tight while you move. Keep her straight with the thrusters. Neutral near the quay."
+        "how": "Engine slow astern. Tap \"Chain out\" whenever the chain counter is less than the distance to the anchor plus a few metres, so the chain is never tight while you move. Keep her straight with the thrusters. Neutral near the quay.",
+        "watch": "She backs into the berth while the chain runs out. It must never come tight on the way: that would pull the anchor out."
       },
       "stern-lines": {
         "goal": "Throw both stern lines to the quay.",
-        "how": "Harbour gear → Mooring lines: \"Throw it to the quay\" on both stern lines."
+        "how": "Harbour gear → Mooring lines: \"Throw it to the quay\" on both stern lines.",
+        "watch": "Both stern lines go to the quay. They hold her stern."
       },
       "chain-tight": {
         "goal": "Take in chain until the anchor is set and the chain holds the bow, engine in neutral.",
-        "how": "Anchor: hold \"Chain in ▲\" until the section says the anchor is set. If the windlass cuts out, the chain is too tight: pay out 1 m."
+        "how": "Anchor: hold \"Chain in ▲\" until the section says the anchor is set. If the windlass cuts out, the chain is too tight: pay out 1 m.",
+        "watch": "The windlass takes in chain until the anchor holds. Now the chain pulls her forward, the lines pull her back, and she stays between them."
       }
     },
     "mistakes": {
@@ -939,19 +1025,23 @@
     "steps": {
       "wait": {
         "goal": "Sail on until the wind reaches 15 knots.",
-        "how": "Nothing to do yet: time runs 16 times faster in this step. Watch TWS (the true wind speed) in the numbers at the top. Pause works as usual."
+        "how": "Nothing to do yet: time runs 16 times faster in this step. Watch TWS (the true wind speed) in the numbers at the top. Pause works as usual.",
+        "watch": "The wind grows. On a summer afternoon the land gets warm and draws in air from the sea. Time runs faster here."
       },
       "jib-in": {
         "goal": "Roll the jib in to well under half: ease its sheet first.",
-        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. With the sheet tight the jib does not roll."
+        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 40 %. With the sheet tight the jib does not roll.",
+        "watch": "The jib is made smaller in good time. Its sheet is eased first, then less than half of the sail is left."
       },
       "main-in": {
         "goal": "Roll the main in to a little over half.",
-        "how": "{lines}, set Jib sheet to about 75 % so the jib stops flapping, then set Mainsail out to 60 %."
+        "how": "{lines}, set Jib sheet to about 75 % so the jib stops flapping, then set Mainsail out to 60 %.",
+        "watch": "Now the mainsail is made smaller too. A little over half of it stays out."
       },
       "peak": {
         "goal": "Sail on until 13:30 with less than 22° of heel.",
-        "how": "Time runs 16 times faster again. Set Mainsheet to about 40 %. If she heels too far in a gust, ease the mainsheet."
+        "how": "Time runs 16 times faster again. Set Mainsheet to about 40 %. If she heels too far in a gust, ease the mainsheet.",
+        "watch": "The strongest hour of the day. With less sail she stays upright enough and still sails fast."
       }
     },
     "mistakes": {
@@ -986,15 +1076,18 @@
     "steps": {
       "jib-away": {
         "goal": "Roll the jib away, before the bura arrives.",
-        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 0 %."
+        "how": "{lines}, set Jib sheet to 100 %, then Jib out to 0 %.",
+        "watch": "The jib is rolled away while it is still calm. The bura, a cold wind from the mountains, arrives suddenly."
       },
       "main-small": {
         "goal": "Roll the main in to a little under half.",
-        "how": "{lines}, set Mainsail out to 45 %."
+        "how": "{lines}, set Mainsail out to 45 %.",
+        "watch": "The mainsail is rolled in to less than half. For the strong wind that is coming, this is enough sail."
       },
       "three-gusts": {
         "goal": "Keep her upright through three gusts.",
-        "how": "Time runs 4 times faster in this step. In each gust set Mainsheet to about 70 %, and back to about 45 % when it has passed."
+        "how": "Time runs 4 times faster in this step. In each gust set Mainsheet to about 70 %, and back to about 45 % when it has passed.",
+        "watch": "The bura is here. In each gust the mainsheet is eased so that she does not lean too far, and afterwards it is pulled in again."
       }
     },
     "mistakes": {
@@ -1029,31 +1122,38 @@
     "steps": {
       "to-spot": {
         "goal": "Back slowly until the bow is over the spot (inside the ring), nearly stopped.",
-        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the bow thruster. Over the spot, Neutral, and a touch ahead to stop."
+        "how": "Engine slow astern: the lever just past Neutral towards Astern (\"In gear: astern\"). Keep her straight with the bow thruster. Over the spot, Neutral, and a touch ahead to stop.",
+        "watch": "She backs slowly to the ring. The anchor should fall there: sand, 10 metres deep."
       },
       "let-go-anchor": {
         "goal": "Let the anchor go to the bottom.",
-        "how": "Open Anchor and hold \"Chain out ▼\". Watch the chain counter: the anchor reaches the bottom at about 12 m."
+        "how": "Open Anchor and hold \"Chain out ▼\". Watch the chain counter: the anchor reaches the bottom at about 12 m.",
+        "watch": "The anchor goes down. The windlass, a motor at the bow, lets the chain run until the anchor lies on the bottom."
       },
       "scope": {
         "goal": "Pay out enough chain (the Anchor section shows how much is needed: about 47 m).",
-        "how": "Keep \"Chain out\" going (or hold it again) while the engine goes slow astern, so the chain lies along the bottom, not in a heap."
+        "how": "Keep \"Chain out\" going (or hold it again) while the engine goes slow astern, so the chain lies along the bottom, not in a heap.",
+        "watch": "More chain goes out while she backs away. A long chain lies flat on the bottom and pulls the anchor sideways, not up."
       },
       "dig-in": {
         "goal": "Dig the anchor in.",
-        "how": "Stop the chain. Engine astern a little harder (the lever about 40 % of the way towards Astern) for about half a minute: the chain comes tight and the anchor digs in. The Anchor section then says it is set."
+        "how": "Stop the chain. Engine astern a little harder (the lever about 40 % of the way towards Astern) for about half a minute: the chain comes tight and the anchor digs in. The Anchor section then says it is set.",
+        "watch": "The engine pulls backwards. The chain comes tight and the anchor digs itself into the sand."
       },
       "shore-line": {
         "goal": "Back towards the shore and take a line to a ring.",
-        "how": "Pay out chain again and go slowly astern until the stern is within about 35 m of the shore, then Neutral. Harbour gear → Mooring lines: \"Take a line ashore\". The crew swims it to a ring (about 30 s). For a night: about 60 m of chain by the time the line is ashore."
+        "how": "Pay out chain again and go slowly astern until the stern is within about 35 m of the shore, then Neutral. Harbour gear → Mooring lines: \"Take a line ashore\". The crew swims it to a ring (about 30 s). For a night: about 60 m of chain by the time the line is ashore.",
+        "watch": "A line goes ashore. For a whole night she gets more chain than for a lunch stop: about 60 metres."
       },
       "settled": {
         "goal": "Tighten the shore line and lie still with the engine in neutral.",
-        "how": "Tap Tighten on the shore line until it is hand tight. The anchor holds the bow, the line the stern."
+        "how": "Tap Tighten on the shore line until it is hand tight. The anchor holds the bow, the line the stern.",
+        "watch": "The shore line is pulled tight. The anchor holds the bow, the line holds the stern, and she lies still."
       },
       "the-night": {
         "goal": "Watch the night: the wind turns, and a squall comes at 04:00.",
-        "how": "Nothing to do: time runs 240 times faster (a time-lapse) until 07:00. Tap Pause to stop and look around."
+        "how": "Nothing to do: time runs 240 times faster (a time-lapse) until 07:00. Tap Pause to stop and look around.",
+        "watch": "The night goes by in a few seconds. The wind turns, and at 04:00 a squall comes. The anchor and the line must hold."
       }
     },
     "mistakes": {
@@ -1100,15 +1200,18 @@
     "steps": {
       "pull-in": {
         "goal": "Pull the mainsheet in until the sail stops flapping and the boat picks up speed.",
-        "how": "Tap − on Mainsheet (it pulls the line in) until the sail reads Good and the speed on the strip passes 3 knots. Hold it there for five seconds."
+        "how": "Tap − on Mainsheet (it pulls the line in) until the sail reads Good and the speed on the strip passes 3 knots. Hold it there for five seconds.",
+        "watch": "The mainsheet is pulled in. The sail stops flapping, fills, and the dinghy shoots off: she is light."
       },
       "stop": {
         "goal": "Let the mainsheet go: the sail flaps and the boat slows down.",
-        "how": "Tap + on Mainsheet until it reads 90 % or more (all the way out). The sail flaps and stops pushing; wait until the speed is under 2 knots."
+        "how": "Tap + on Mainsheet until it reads 90 % or more (all the way out). The sail flaps and stops pushing; wait until the speed is under 2 knots.",
+        "watch": "The mainsheet is eased right out. The sail flaps and she slows down. This is how a dinghy brakes."
       },
       "go-again": {
         "goal": "Pull it in again and sail on.",
-        "how": "Tap − on Mainsheet until the sail reads Good and the speed passes 3 knots again."
+        "how": "Tap − on Mainsheet until the sail reads Good and the speed passes 3 knots again.",
+        "watch": "The mainsheet is pulled in again. The sail fills and she sails on."
       }
     },
     "mistakes": {
@@ -1131,15 +1234,18 @@
     "steps": {
       "close-hauled": {
         "goal": "Sail as close to the wind as the sail allows: pull the tiller towards you if she points too high and the sail flaps.",
-        "how": "Steer with the rudder row until the wind is 38 to 55° from the bow and the sail reads Good. − turns her to port, + to starboard."
+        "how": "Steer with the rudder row until the wind is 38 to 55° from the bow and the sail reads Good. − turns her to port, + to starboard.",
+        "watch": "She sails as close to the wind as the sail allows. Any closer, and the sail would start to flap."
       },
       "tack": {
         "goal": "Push the tiller away from you, towards the sail, and keep it there: the bow turns through the wind.",
-        "how": "Set the rudder to + (to starboard, towards the wind) and keep it there while the bow crosses the wind. The boom swings over by itself."
+        "how": "Set the rudder to + (to starboard, towards the wind) and keep it there while the bow crosses the wind. The boom swings over by itself.",
+        "watch": "The tiller goes towards the sail and she tacks. The bow turns through the wind, and the boom swings over."
       },
       "settle": {
         "goal": "Centre the tiller on the new course and sit on the new high side.",
-        "how": "When the wind is about 45° on the new side, bring the rudder back to the middle, then tap Sit on the side (or Lean out)."
+        "how": "When the wind is about 45° on the new side, bring the rudder back to the middle, then tap Sit on the side (or Lean out).",
+        "watch": "The tiller goes back to the middle. The sailor moves to the new high side, and the weight keeps the boat flat."
       }
     },
     "mistakes": {
@@ -1168,15 +1274,18 @@
     "steps": {
       "run": {
         "goal": "Bear away until the wind is behind you, the centreboard mostly up.",
-        "how": "Steer with the rudder row until the wind is 150 to 172° from the bow. Raise the centreboard with − (about halfway is enough) and pull the mainsheet in to 10 % or less, so the boom sits nearly in the middle."
+        "how": "Steer with the rudder row until the wind is 150 to 172° from the bow. Raise the centreboard with − (about halfway is enough) and pull the mainsheet in to 10 % or less, so the boom sits nearly in the middle.",
+        "watch": "She turns until the wind is behind her. The centreboard, the fin under the boat, is half up, and the boom is held near the middle."
       },
       "gybe": {
         "goal": "Pull the tiller towards you and keep the mainsheet in hand: the boom swings across. Keep your head down.",
-        "how": "With the mainsheet still in (10 % or less), steer to port (−) and keep it there until the boom has crossed. A boom that is far out swings across with force: that counts as an accidental gybe."
+        "how": "With the mainsheet still in (10 % or less), steer to port (−) and keep it there until the boom has crossed. A boom that is far out swings across with force: that counts as an accidental gybe.",
+        "watch": "The stern turns through the wind and the boom swings across. The sheet is held short, so it does not hit hard. The sailor ducks."
       },
       "broad-reach": {
         "goal": "Steer straight on the new side and keep her flat.",
-        "how": "Bring the rudder back to the middle when the wind is 120 to 150° on the new side. If she heels, sit further out."
+        "how": "Bring the rudder back to the middle when the wind is 120 to 150° on the new side. If she heels, sit further out.",
+        "watch": "She sails straight on, on the new side. The sailor's weight keeps her flat."
       }
     },
     "mistakes": {
@@ -1205,19 +1314,23 @@
     "steps": {
       "swim": {
         "goal": "Swim round the stern to the centreboard. Stay with the boat.",
-        "how": "Tap Swim round to the centreboard and wait while the sailor swims round the stern."
+        "how": "Tap Swim round to the centreboard and wait while the sailor swims round the stern.",
+        "watch": "The dinghy has capsized: she lies on her side. The sailor swims round the stern to the centreboard, the fin under the boat."
       },
       "board": {
         "goal": "The centreboard is up: push it down.",
-        "how": "Tap Push the centreboard down."
+        "how": "Tap Push the centreboard down.",
+        "watch": "The centreboard is pushed out. It is the lever that brings her up again."
       },
       "stand": {
         "goal": "Stand on the centreboard and lean back: your weight brings her up.",
-        "how": "Tap Stand on the centreboard and wait while she comes up."
+        "how": "Tap Stand on the centreboard and wait while she comes up.",
+        "watch": "The sailor stands on the centreboard and leans back. The weight lifts mast and sail out of the water."
       },
       "climb-in": {
         "goal": "Climb in over the side and sit on the high side, the mainsheet still free.",
-        "how": "Tap Sit on the side, and leave the mainsheet all the way out for two seconds."
+        "how": "Tap Sit on the side, and leave the mainsheet all the way out for two seconds.",
+        "watch": "The sailor climbs in and sits on the high side. The mainsheet stays loose, so she does not sail off at once."
       }
     },
     "mistakes": {}

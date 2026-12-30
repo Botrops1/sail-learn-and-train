@@ -2050,5 +2050,13 @@
   "course.repeat": "Lohnt die Wiederholung",
   "course.repeat.none": "Noch nichts. Was in einer Übung mehr als einmal misslingt, merkt sich die App hier.",
   "course.repeat.line": "{title}: {mistake}, {n}-mal.",
-  "course.repeat.go": "Noch einmal versuchen"
+  "course.repeat.go": "Noch einmal versuchen",
+  "watch.head": "Ansehen · Schritt {n} von {total}",
+  "watch.headShow": "Vorführung · Schritt {n} von {total}",
+  "watch.close": "Schließen",
+  "watch.again": "Nochmal",
+  "watch.pause": "Pause",
+  "watch.resume": "Weiter",
+  "watch.next": "Nächster",
+  "watch.fast": "Doppelt so schnell"
 }

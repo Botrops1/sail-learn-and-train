@@ -212,12 +212,13 @@ export function setRunOptions(state: AppState, options: Partial<ExerciseOptions>
 /**
  * Alone (PHASE10_SPEC 11.3): while a Realistic exercise that has a crew choice runs Alone, the
  * learner cannot pause: they set the autopilot before leaving the wheel, as a single-hander does.
- * Only the running state blocks; the coach's own pauses (a mistake, a done step) still happen.
+ * While the app plays (M173) the viewer may pause. Only the running state blocks; the coach's own pauses (a mistake, a done step) still happen.
  */
 export function exercisePauseBlocked(state: AppState): boolean {
   const run = state.exercise;
   return (
     run?.status === 'running' &&
+    run.demo === null &&
     run.options.crew === 'alone' &&
     state.settings.ropesMode === 'realistic' &&
     exerciseDef(run.id)?.crew === true

@@ -244,8 +244,11 @@ export interface ExerciseText {
   action: string;
   mistake: string;
   done: string;
-  /** `ownGoal` (M163): the goal of an own try, where the goal itself names a side. */
-  steps: Readonly<Record<string, { goal: string; how: string; ownGoal?: string }>>;
+  /**
+   * `ownGoal` (M163): the goal of an own try, where the goal itself names a side. `watch` (M173):
+   * what happens in the step, for the phone's watching card; its first sentence is the heading.
+   */
+  steps: Readonly<Record<string, { goal: string; how: string; watch: string; ownGoal?: string }>>;
   mistakes: Readonly<Record<string, { name: string; what: string; why: string; fix: string }>>;
 }
 
@@ -735,7 +738,7 @@ export function exerciseText(id: string, language: string): ExerciseText {
     Object.fromEntries(Object.entries(all).map(([key, one]) => [key, change(one)]));
   return {
     ...text,
-    steps: each(text.steps, ({ goal, ownGoal }) => ({ goal: ownGoal ?? goal, how: '' })),
+    steps: each(text.steps, ({ goal, ownGoal }) => ({ goal: ownGoal ?? goal, how: '', watch: '' })),
     mistakes: each(text.mistakes, (mistake) => ({ ...mistake, fix: '' })),
   };
 }

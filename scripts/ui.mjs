@@ -454,9 +454,12 @@ export async function exerciseLine(page) {
  * card the step bar used to hold (`exercise-demo-card`).
  */
 export function demoStepCard(page) {
-  return page.locator(
-    '[data-testid="step-card"][data-row="1"], [data-testid="step-card"][data-row="2"]',
-  );
+  // M173: a phone's watching card stands for "Step done".
+  return page
+    .locator(
+      '.watch-card[data-ended]:visible, .step-card[data-row="1"]:visible, .step-card[data-row="2"]:visible',
+    )
+    .first();
 }
 
 /** M93: the title of the demo moment: the card's head without the "Watching ·" / "Showing ·" prefix. */

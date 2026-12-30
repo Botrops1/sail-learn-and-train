@@ -5,7 +5,7 @@ Planned on 2026-12-29. The owner asked in chat for a review of the upright phone
 ## 0. How to use this spec
 
 - One PR per milestone, titled `M<N>: <name>` (section 4), built in order; each starts after the one before is merged. M152–M156 belong to the day out plan.
-- Read sections 0–4, then your milestone's section. The sections of M173–M174 arrive in their own PRs; section 4 says what each must do. General rules are in CLAUDE.md.
+- Read sections 0–4, then your milestone's section. The section of M174 arrives in its own PR; section 4 says what each must do. General rules are in CLAUDE.md.
 - **Only the upright phone changes** (the `stacked` layout, `src/ui/layout.ts`). A computer, a tablet held sideways and an unfolded phone keep everything they have; a change there is a bug. This lifts "the upright phone layout stays as it is" for these milestones.
 - No formula of the sailing model changes. Every PHYSICS_TRUTHS test keeps passing untouched.
 - English strings are final; German, Norwegian and Russian are drafts by the builder. After changing them run `npm run review-doc -- de`, `-- no`, `-- ru`.
@@ -199,3 +199,43 @@ Every exercise is two taps from the list at most, each row says what the phone o
 1. *Do it* at the top of Practise starts the exercise at once, without its card first.
 2. A row of the phone's list says done or watched, not the best time; the time stands in the exercise's result.
 3. The exercises of the other boat are offered too, with the line that the app changes the boat.
+
+## 9. M173: Watching
+
+**Independent review: required** (every exercise the app plays on a phone; the 3D view's fading). Replaces "part B, phone Watch" of PHASE_CONSOLE_SPEC and closes issue #272.
+
+### 9.1 The screen (`src/ui/watchCard.ts`)
+
+- While the app plays (*Watch it*, *Show me*, *Watch the rest*) a card stands in the place of the sheet and a head in the place of the top line. No control and no step card shows.
+- **The head**: "Watching · step 1 of 4" ("Showing · …" for *Show me*), a ✓ once the step is over, and ×. × leads back to the list; after *Show me* it gives the run back to the learner.
+- **The words**: what happens in the step and why, in two or three short sentences, the first as the heading. They tell and never ask: `watch` of every step in `content/lang/*/exercises.json`.
+- **The buttons**: *Again* (the step from its start), *Pause*, *Next*, *×2*. At the end of a step time stands still until *Next*. *Next* in the middle of a step plays it to its end at once and goes on (`hurry`, called in the frame loop: the same small parts of time, so the run is the same). *×2* is off in a step with a speed of its own. *Show me* has no *Next*.
+- A step waits two seconds before it starts, for its words and for the view.
+- A mistake, *Now you* and the summary keep their cards.
+
+### 9.2 What stays bright (`src/app/watching.ts`, `watchedParts`)
+
+- From the step's controls (`bar`): a sheet or a furling line lights its line and its sail, a mooring line itself, the windlass the chain and the anchor, the fenders and the gennaker their parts. The rest fades as in *Show it working*; nothing glows (PHASE_CONSOLE_SPEC 13, answer 7).
+- The view goes to mooring lines and the anchor (their end at the boat: a line runs far off and under the water), and back afterwards. For a sail it stays where it is.
+- A step of steering, engine and thrusters only keeps the whole picture bright: there the boat's way through the harbour is what to look at.
+- What is drawn is looked up twice a second: a line lights up once it is thrown.
+
+### 9.3 Tests
+
+- `tests/watching.test.ts`: every step has its words in the four languages, short enough; the heading; what lights up; which step the card speaks of.
+- `scripts/shots-m173.mjs`, in the group of M96: the free height, the words, the bright line, *Again*, *Pause*, *Next*, *×2*, ×, *Show me*, the four languages at 360 × 640.
+- Gone with the controls: the flashing of a row the app works, *Stop watching* and *Let me try it* on a phone, and their checks in m81, m82 and m93 (the console's stay).
+
+### 9.4 Done when
+
+Every exercise can be watched to its end at 360 × 640 with the boat in more than half the screen, and somebody who has never sailed can say what happened in each step. The larger screens are unchanged.
+
+### 9.5 Decided in the M173 PR (recommended; merging accepts it)
+
+1. × on the watching card ends watching and goes back to the list of exercises.
+2. *Next* plays the rest of the step at once and goes on to the next one.
+3. On the phone the way over to doing it is offered at the end (*Now do it myself*), not half-way.
+4. *Show me* inside an exercise uses the same card, without *Next*.
+5. In steps of steering and motoring the whole picture stays bright: what matters there is where the boat goes.
+6. Each step waits two seconds before it starts, so the text can be read first.
+7. *Pause* also works while *Alone* is watched on the computer.

@@ -39,7 +39,7 @@ export interface Sheet {
    * M171: something else takes the sheet's place (the part's card, the quiz): the sheet is out of
    * sight and keeps its height, and what stands above it stands above `px`. null: it is back.
    */
-  setAway(who: 'part' | 'quiz', px: number | null): void;
+  setAway(who: 'part' | 'quiz' | 'watch', px: number | null): void;
 }
 
 /** The longest a height change may stay `moving` without a `transitionend`, ms. */

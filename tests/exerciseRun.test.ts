@@ -1016,6 +1016,9 @@ describe('setting and furling the sails (PHASE10_SPEC 11.7)', () => {
     });
     expect(exercisePauseBlocked(alone)).toBe(true);
     expect(reduce(alone, { type: 'setPaused', paused: true })).toBe(alone);
+    // While the app plays it is only watched: Pause works (M173).
+    const watched = reduce(alone, { type: 'exercise', command: { demo: 'watch' } });
+    expect(reduce(watched, { type: 'setPaused', paused: true }).paused).toBe(true);
     // A mistake: the coach pauses, the block lifts, Continue brings it back.
     const written = alone.alerts.written + 1;
     const flagged = stepExercise(alone, {

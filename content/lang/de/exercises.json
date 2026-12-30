@@ -11,23 +11,28 @@
     "steps": {
       "go": {
         "goal": "Losfahren: Holen Sie die Großschot dicht.",
-        "how": "Das Segel schlägt, also schiebt nichts. {lines}: Drücken Sie bei Großschot auf −, bis etwa 30 % angezeigt wird. Das Segel wird ruhig, und das Boot nimmt Fahrt auf. Es wiegt so viel wie zehn Autos, geben Sie ihm eine halbe Minute."
+        "how": "Das Segel schlägt, also schiebt nichts. {lines}: Drücken Sie bei Großschot auf −, bis etwa 30 % angezeigt wird. Das Segel wird ruhig, und das Boot nimmt Fahrt auf. Es wiegt so viel wie zehn Autos, geben Sie ihm eine halbe Minute.",
+        "watch": "Die Großschot wird dichtgeholt. Das Segel hört auf zu schlagen, der Wind füllt es und schiebt das Boot an. Es ist schwer, darum dauert es eine halbe Minute."
       },
       "steer": {
         "goal": "Steuern Sie auf die gelbe Boje zu.",
-        "how": "Sie liegt voraus, etwas rechts, unter dem orangen Pfeil. Drehen Sie das Steuerrad nach rechts. Zeigt der Bug (die Spitze des Bootes) auf die Boje, drehen Sie das Rad zurück in die Mitte."
+        "how": "Sie liegt voraus, etwas rechts, unter dem orangen Pfeil. Drehen Sie das Steuerrad nach rechts. Zeigt der Bug (die Spitze des Bootes) auf die Boje, drehen Sie das Rad zurück in die Mitte.",
+        "watch": "Das Boot dreht zur gelben Boje. Das Steuerrad geht nach rechts, bis der Bug (das vordere Ende) auf sie zeigt, dann zurück in die Mitte."
       },
       "let-go": {
         "goal": "Jetzt die Bremse: Lassen Sie die Großschot los.",
-        "how": "Drücken Sie bei Großschot auf +, bis 100 % angezeigt wird. Das Segel schlägt und schiebt nicht mehr. Das Boot gleitet noch eine Weile und wird langsamer: Ein Bremspedal hat es nicht, denken Sie also voraus."
+        "how": "Drücken Sie bei Großschot auf +, bis 100 % angezeigt wird. Das Segel schlägt und schiebt nicht mehr. Das Boot gleitet noch eine Weile und wird langsamer: Ein Bremspedal hat es nicht, denken Sie also voraus.",
+        "watch": "Die Großschot wird ganz gefiert. Das Segel schlägt und schiebt nicht mehr. Das Boot gleitet noch eine Weile: Ein Bremspedal gibt es nicht."
       },
       "stop-there": {
         "goal": "Segeln Sie zur Boje und halten Sie daneben an.",
-        "how": "Das Boot liegt wieder am Start. Holen Sie die Großschot auf etwa 30 % dicht und steuern Sie auf die Boje zu. Lassen Sie die Großschot rund 100 Meter vorher los: Den Rest gleitet das Boot. Zu kurz? Holen Sie sie noch einmal ein wenig dicht."
+        "how": "Das Boot liegt wieder am Start. Holen Sie die Großschot auf etwa 30 % dicht und steuern Sie auf die Boje zu. Lassen Sie die Großschot rund 100 Meter vorher los: Den Rest gleitet das Boot. Zu kurz? Holen Sie sie noch einmal ein wenig dicht.",
+        "watch": "Das Boot segelt zur Boje und hält daneben an. Etwa 100 Meter vorher wird die Großschot gefiert, den Rest gleitet es."
       },
       "other-side": {
         "goal": "Noch einmal, mit dem Wind von der anderen Seite.",
-        "how": "Das Boot liegt wieder am Start, und der Wind kommt jetzt von links. Das Segel schwingt auf die rechte Seite, alles andere bleibt gleich: dichtholen, auf die Boje zusteuern, rechtzeitig loslassen."
+        "how": "Das Boot liegt wieder am Start, und der Wind kommt jetzt von links. Das Segel schwingt auf die rechte Seite, alles andere bleibt gleich: dichtholen, auf die Boje zusteuern, rechtzeitig loslassen.",
+        "watch": "Noch einmal, mit dem Wind von links. Das Segel steht jetzt auf der rechten Seite. Alles andere geht wie vorher."
       }
     },
     "mistakes": {
@@ -74,23 +79,28 @@
     "steps": {
       "close-hauled": {
         "goal": "Am Wind: Dichten Sie das Großsegel an, bis es nicht mehr killt.",
-        "how": "Tippen Sie {lines} auf − bei „Großschot“, bis etwa 12 % angezeigt werden. Beobachten Sie die Segel {sails}: Beide zeigen „Gut“, wenn sie richtig getrimmt sind."
+        "how": "Tippen Sie {lines} auf − bei „Großschot“, bis etwa 12 % angezeigt werden. Beobachten Sie die Segel {sails}: Beide zeigen „Gut“, wenn sie richtig getrimmt sind.",
+        "watch": "Am Wind: so nah am Wind, wie das Boot segeln kann. Die Großschot wird dichtgeholt, bis die Vorderkante des Segels nicht mehr schlägt."
       },
       "close-reach": {
         "goal": "Anlieger: Drehen Sie 20° vom Wind weg, dann fieren Sie das Großsegel.",
-        "how": "Tippen Sie {steering} zweimal auf −10 (die Tasten des Autopiloten). Jeder Tipp dreht das Boot um 10° nach Backbord (links), vom Wind weg, der von Steuerbord kommt. Fieren Sie dann {lines} die „Großschot“ auf etwa 25 %."
+        "how": "Tippen Sie {steering} zweimal auf −10 (die Tasten des Autopiloten). Jeder Tipp dreht das Boot um 10° nach Backbord (links), vom Wind weg, der von Steuerbord kommt. Fieren Sie dann {lines} die „Großschot“ auf etwa 25 %.",
+        "watch": "Anlieger: 20° weiter weg vom Wind. Die Großschot wird etwas gefiert, damit der Wind weiter am Segel entlangströmt."
       },
       "beam-reach": {
         "goal": "Halbwind: Wind von der Seite. Fieren Sie das Großsegel und die Fockschot ganz.",
-        "how": "Tippen Sie {steering} noch dreimal auf −10. Fieren Sie dann {lines} die „Großschot“ auf etwa 50 % und die „Fockschot“ auf 100 %. Auf Kursen quer zum Wind kann die Selbstwendefock (sie wechselt die Seite von selbst) nicht weit genug ausfahren, um „Gut“ anzuzeigen: Fieren Sie ihre Schot ganz."
+        "how": "Tippen Sie {steering} noch dreimal auf −10. Fieren Sie dann {lines} die „Großschot“ auf etwa 50 % und die „Fockschot“ auf 100 %. Auf Kursen quer zum Wind kann die Selbstwendefock (sie wechselt die Seite von selbst) nicht weit genug ausfahren, um „Gut“ anzuzeigen: Fieren Sie ihre Schot ganz.",
+        "watch": "Halbwind: Der Wind kommt von der Seite. Das Großsegel geht etwa halb hinaus, die Fock (das vordere Segel) ganz."
       },
       "broad-reach": {
         "goal": "Raumschots: Wind von schräg hinten. Fieren Sie das Großsegel ganz.",
-        "how": "Tippen Sie {steering} noch viermal auf −10. Fieren Sie {lines} die „Großschot“ auf 85 % oder mehr: Der Baum stößt an die Wanten (die Drähte, die den Mast halten), weiter kommt das Großsegel nicht aus."
+        "how": "Tippen Sie {steering} noch viermal auf −10. Fieren Sie {lines} die „Großschot“ auf 85 % oder mehr: Der Baum stößt an die Wanten (die Drähte, die den Mast halten), weiter kommt das Großsegel nicht aus.",
+        "watch": "Raumschots: Der Wind kommt von schräg hinten. Der Baum geht ganz hinaus, bis er an den Wanten anliegt, den Drähten, die den Mast halten."
       },
       "run": {
         "goal": "Vor dem Wind: Wind von hinten. Halten Sie den Kurs 10 Sekunden ohne Halse.",
-        "how": "Tippen Sie {steering} noch dreimal auf −10, auf etwa 165° zum Wind. Gehen Sie nicht weiter: Steht der Wind genau von hinten oder schon von der anderen Seite, kann der Baum von selbst herüberschwingen."
+        "how": "Tippen Sie {steering} noch dreimal auf −10, auf etwa 165° zum Wind. Gehen Sie nicht weiter: Steht der Wind genau von hinten oder schon von der anderen Seite, kann der Baum von selbst herüberschwingen.",
+        "watch": "Vor dem Wind: Der Wind kommt von hinten. Das Boot bleibt etwas daneben, denn genau vor dem Wind kann der Baum von selbst herüberschlagen."
       }
     },
     "mistakes": {
@@ -125,20 +135,24 @@
     "steps": {
       "tack-autopilot": {
         "goal": "Wenden Sie mit dem Autopiloten und lassen Sie das Boot dann auf 4 Knoten Fahrt aufnehmen.",
-        "how": "Tippen Sie {steering} auf „Wende“. Der Autopilot dreht das Boot durch den Wind und hält auf der anderen Seite denselben Winkel. Warten Sie, bis die Geschwindigkeit in der Leiste 4 Knoten oder mehr anzeigt."
+        "how": "Tippen Sie {steering} auf „Wende“. Der Autopilot dreht das Boot durch den Wind und hält auf der anderen Seite denselben Winkel. Warten Sie, bis die Geschwindigkeit in der Leiste 4 Knoten oder mehr anzeigt.",
+        "watch": "Das Boot wendet: Der Bug dreht durch den Wind. Der Baum schwingt herüber, der Wind kommt jetzt von der anderen Seite, und es wird wieder schneller."
       },
       "tack-by-hand": {
         "goal": "Wenden Sie jetzt von Hand zurück: Autopilot auf „Standby“, Steuerrad hart nach Backbord.",
         "ownGoal": "Wenden Sie jetzt von Hand zurück: Autopilot auf „Standby“, Steuerrad hart zum Wind.",
-        "how": "Tippen Sie {steering} auf „Standby“ (der Autopilot steuert nicht mehr), stellen Sie dann das „Steuerrad“ auf −25° (nach Backbord: Der Wind kommt jetzt von Backbord, Backbord liegt also zum Wind hin) und halten Sie es dort, während der Bug durch den Wind geht."
+        "how": "Tippen Sie {steering} auf „Standby“ (der Autopilot steuert nicht mehr), stellen Sie dann das „Steuerrad“ auf −25° (nach Backbord: Der Wind kommt jetzt von Backbord, Backbord liegt also zum Wind hin) und halten Sie es dort, während der Bug durch den Wind geht.",
+        "watch": "Jetzt eine Wende mit dem Steuerrad. Es liegt hart nach Backbord und bleibt dort, während der Bug durch den Wind geht. Die Segel schlagen kurz."
       },
       "centre-wheel": {
         "goal": "Wenn der Wind 35° auf der neuen Seite steht, stellen Sie das Steuerrad gerade.",
-        "how": "Beobachten Sie den Windwinkel in der Leiste. Wenn er etwa 35° von Steuerbord anzeigt, stellen Sie das „Steuerrad“ {steering} auf 0°. Stellen Sie früher gerade, bleibt das Boot mit dem Bug im Wind hängen."
+        "how": "Beobachten Sie den Windwinkel in der Leiste. Wenn er etwa 35° von Steuerbord anzeigt, stellen Sie das „Steuerrad“ {steering} auf 0°. Stellen Sie früher gerade, bleibt das Boot mit dem Bug im Wind hängen.",
+        "watch": "Das Steuerrad geht zurück in die Mitte. Der Wind steht jetzt etwa 35° auf der neuen Seite. Zu früh geradegestellt, bliebe das Boot im Wind stehen."
       },
       "pick-up-speed": {
         "goal": "Segeln Sie am Wind und lassen Sie das Boot auf 4 Knoten Fahrt aufnehmen.",
-        "how": "Tippen Sie {steering} auf „Wind“ (er hält den Winkel, den das Boot jetzt hat), dann einmal auf −10 (10° nach Backbord), auf etwa 45° zum Wind. Beide Segel sollten „Gut“ anzeigen."
+        "how": "Tippen Sie {steering} auf „Wind“ (er hält den Winkel, den das Boot jetzt hat), dann einmal auf −10 (10° nach Backbord), auf etwa 45° zum Wind. Beide Segel sollten „Gut“ anzeigen.",
+        "watch": "Auf der neuen Seite wird das Boot schneller. Bei etwa 45° zum Wind füllen sich beide Segel wieder, und es erreicht 4 Knoten."
       }
     },
     "mistakes": {
@@ -161,15 +175,18 @@
     "steps": {
       "ease-sheets": {
         "goal": "Fieren Sie beide Schoten etwa halb aus oder weiter.",
-        "how": "Stellen Sie {lines} „Großschot“ und „Fockschot“ auf etwa 60 %."
+        "how": "Stellen Sie {lines} „Großschot“ und „Fockschot“ auf etwa 60 %.",
+        "watch": "Beide Schoten werden etwa halb gefiert. Der Bug zeigt genau in den Wind, und das Boot steht: Es ist „im Wind gefangen“."
       },
       "wheel-over": {
         "goal": "Legen Sie das Steuerrad hart über und warten Sie, bis der Wind 35° oder mehr auf dem Bug steht.",
-        "how": "Stellen Sie {steering} das „Steuerrad“ auf +30° und halten Sie es dort. Das Boot treibt rückwärts, und der Bug fällt langsam vom Wind weg. Das dauert etwa eine Minute."
+        "how": "Stellen Sie {steering} das „Steuerrad“ auf +30° und halten Sie es dort. Das Boot treibt rückwärts, und der Bug fällt langsam vom Wind weg. Das dauert etwa eine Minute.",
+        "watch": "Das Steuerrad wird hart übergelegt. Das Boot treibt rückwärts, und das Ruder drückt den Bug langsam vom Wind weg. Das dauert etwa eine Minute."
       },
       "sail-away": {
         "goal": "Steuerrad gerade stellen, Schoten dichtholen und mit 3 Knoten oder mehr lossegeln.",
-        "how": "Stellen Sie {steering} das „Steuerrad“ auf 0°. Stellen Sie {lines} die „Großschot“ auf etwa 12 % und die „Fockschot“ auf etwa 30 %. Beide Segel sollten „Gut“ anzeigen."
+        "how": "Stellen Sie {steering} das „Steuerrad“ auf 0°. Stellen Sie {lines} die „Großschot“ auf etwa 12 % und die „Fockschot“ auf etwa 30 %. Beide Segel sollten „Gut“ anzeigen.",
+        "watch": "Das Boot segelt wieder los. Das Steuerrad geht in die Mitte, und beide Schoten werden dichtgeholt, bis sich die Segel füllen."
       }
     },
     "mistakes": {}
@@ -185,19 +202,23 @@
     "steps": {
       "haul-main": {
         "goal": "Holen Sie das Großsegel dicht, bis der Baum fast in der Mitte steht.",
-        "how": "Stellen Sie {lines} die „Großschot“ auf 5 %. Der Baum kommt bis auf 16° an die Mittellinie heran."
+        "how": "Stellen Sie {lines} die „Großschot“ auf 5 %. Der Baum kommt bis auf 16° an die Mittellinie heran.",
+        "watch": "Zuerst wird das Großsegel dichtgeholt. Der Baum kommt fast in die Mitte und kann später nur ein kurzes Stück schwingen."
       },
       "gybe": {
         "goal": "Halsen: Drehen Sie, bis der Wind auf der anderen Seite ist.",
-        "how": "Tippen Sie {steering} auf „Halse“ (auf Vorwindkurs heißt die Taste „Wende“ „Halse“). Das Boot dreht durch den Wind, und der Baum geht ein kurzes Stück herüber."
+        "how": "Tippen Sie {steering} auf „Halse“ (auf Vorwindkurs heißt die Taste „Wende“ „Halse“). Das Boot dreht durch den Wind, und der Baum geht ein kurzes Stück herüber.",
+        "watch": "Das Boot halst: Das Heck dreht durch den Wind. Der Baum geht sanft auf die andere Seite, weil er kurz gehalten wird."
       },
       "ease-main": {
         "goal": "Fieren Sie das Großsegel auf der neuen Seite ganz.",
-        "how": "Stellen Sie {lines} die „Großschot“ auf 85 % oder mehr."
+        "how": "Stellen Sie {lines} die „Großschot“ auf 85 % oder mehr.",
+        "watch": "Das Großsegel geht wieder ganz hinaus. Der Wind kommt jetzt von der anderen Seite, und das Boot segelt weiter."
       },
       "accidental": {
         "goal": "Sehen Sie jetzt absichtlich eine unbeabsichtigte Halse: Drehen Sie 30° weiter vom Wind weg, über den genauen Vor-dem-Wind-Kurs hinaus.",
-        "how": "Tippen Sie {steering} auf „Kurs“ und dann dreimal auf +10 (je 10° nach Steuerbord): Das Boot dreht von 15° vor dem genauen Vor-dem-Wind-Kurs auf 15° dahinter. Zuerst hält der Wind den Baum noch draußen; auf See bringt eine Rollbewegung, eine Welle oder eine kleine Kursänderung ihn in Bewegung (die App gibt ihm diesen Anstoß), und sobald der Baum über die Windlinie hinaus ist (genau dorthin zeigt, woher der Wind kommt), wirft der Wind ihn den Rest des Weges herüber. Beobachten Sie den Halsen-Bericht: die Geschwindigkeit des Baums und die Last auf der Großschot."
+        "how": "Tippen Sie {steering} auf „Kurs“ und dann dreimal auf +10 (je 10° nach Steuerbord): Das Boot dreht von 15° vor dem genauen Vor-dem-Wind-Kurs auf 15° dahinter. Zuerst hält der Wind den Baum noch draußen; auf See bringt eine Rollbewegung, eine Welle oder eine kleine Kursänderung ihn in Bewegung (die App gibt ihm diesen Anstoß), und sobald der Baum über die Windlinie hinaus ist (genau dorthin zeigt, woher der Wind kommt), wirft der Wind ihn den Rest des Weges herüber. Beobachten Sie den Halsen-Bericht: die Geschwindigkeit des Baums und die Last auf der Großschot.",
+        "watch": "Jetzt der Fehler, mit Absicht. Das Boot dreht mit weit offenem Segel zu weit: Der Wind schleudert den Baum mit einem Schlag herüber."
       }
     },
     "mistakes": {
@@ -220,11 +241,13 @@
     "steps": {
       "feel-the-helm": {
         "goal": "Beobachten Sie das Rad, während der Wind steigt.",
-        "how": "Der Wind steigt in einer Minute von 10 auf 20 Knoten (die Zeit läuft ×4). Das Boot krängt auf etwa 30°, und der Autopilot dreht das Rad immer weiter vom Wind weg, um den Kurs zu halten."
+        "how": "Der Wind steigt in einer Minute von 10 auf 20 Knoten (die Zeit läuft ×4). Das Boot krängt auf etwa 30°, und der Autopilot dreht das Rad immer weiter vom Wind weg, um den Kurs zu halten.",
+        "watch": "Der Wind nimmt von 10 auf 20 Knoten zu. Das Boot neigt sich stärker und will in den Wind drehen; das Steuerrad muss immer mehr dagegenhalten."
       },
       "ease-main": {
         "goal": "Fieren Sie die Großschot, bis das Boot weniger als 22° krängt.",
-        "how": "Fieren Sie {lines} die „Großschot“ auf etwa 30 %. Die Krängung sinkt auf etwa 18°, und das Rad geht auf nur wenige Grad zurück."
+        "how": "Fieren Sie {lines} die „Großschot“ auf etwa 30 %. Die Krängung sinkt auf etwa 18°, und das Rad geht auf nur wenige Grad zurück.",
+        "watch": "Die Großschot wird gefiert. Das Boot richtet sich auf, und das Steuerrad geht fast in die Mitte zurück: Es steuert sich wieder leicht."
       }
     },
     "mistakes": {
@@ -247,11 +270,13 @@
     "steps": {
       "three-gusts": {
         "goal": "Kommen Sie durch drei Böen: Fieren Sie in jeder die Großschot und holen Sie danach wieder dicht.",
-        "how": "Beobachten Sie die Leiste: Während einer Bö wird GUST angezeigt (ab etwa 16,5 Knoten). Stellen Sie {lines} die „Großschot“ auf etwa 45 %, sobald es erscheint, und zurück auf etwa 25 %, wenn es weg ist. Drei starke Böen dauern etwa zweieinhalb Minuten."
+        "how": "Beobachten Sie die Leiste: Während einer Bö wird GUST angezeigt (ab etwa 16,5 Knoten). Stellen Sie {lines} die „Großschot“ auf etwa 45 %, sobald es erscheint, und zurück auf etwa 25 %, wenn es weg ist. Drei starke Böen dauern etwa zweieinhalb Minuten.",
+        "watch": "Drei Böen ziehen durch. In jeder wird die Großschot gefiert, damit das Boot sich nicht zu stark neigt. Danach wird sie wieder dichtgeholt."
       },
       "trim-back": {
         "goal": "Trimmen Sie beide Segel auf „Gut“.",
-        "how": "Wenn GUST aus der Leiste verschwunden ist, stellen Sie die „Großschot“ auf etwa 25 % und die „Fockschot“ auf etwa 50 %. Beide Segel sollten „Gut“ anzeigen; fieren Sie die Großschot wieder, wenn eine Bö kommt."
+        "how": "Wenn GUST aus der Leiste verschwunden ist, stellen Sie die „Großschot“ auf etwa 25 % und die „Fockschot“ auf etwa 50 %. Beide Segel sollten „Gut“ anzeigen; fieren Sie die Großschot wieder, wenn eine Bö kommt.",
+        "watch": "Beide Segel werden wieder für den gleichmäßigen Wind eingestellt. Die Böen sind vorbei, und so ziehen die Segel am besten."
       }
     },
     "mistakes": {
@@ -280,19 +305,23 @@
     "steps": {
       "header-comes": {
         "goal": "Warten Sie, bis der Wind dreht.",
-        "how": "Die Zeit läuft ×8. Der Wind dreht um 20° zum Bug hin: Das Großsegel beginnt zu killen, und die Fahrt fällt."
+        "how": "Die Zeit läuft ×8. Der Wind dreht um 20° zum Bug hin: Das Großsegel beginnt zu killen, und die Fahrt fällt.",
+        "watch": "Der Wind dreht zum Bug hin. Das Großsegel beginnt zu schlagen, und das Boot wird langsamer. Segler nennen das einen Header."
       },
       "bear-away": {
         "goal": "Fallen Sie um 20° ab, damit die Segel wieder stehen.",
-        "how": "Tippen Sie {steering} zweimal auf −10. Das Boot dreht auf 25°, und die Segel zeigen wieder „Gut“."
+        "how": "Tippen Sie {steering} zweimal auf −10. Das Boot dreht auf 25°, und die Segel zeigen wieder „Gut“.",
+        "watch": "Das Boot dreht 20° vom Wind weg. Die Segel füllen sich wieder, obwohl niemand eine Schot berührt hat."
       },
       "lift-comes": {
         "goal": "Warten Sie, bis der Wind weiter zurückdreht.",
-        "how": "Die Zeit läuft ×16. Der Wind dreht um 40° zum Heck hin: Die Segel sind nun zu dicht für den Wind."
+        "how": "Die Zeit läuft ×16. Der Wind dreht um 40° zum Heck hin: Die Segel sind nun zu dicht für den Wind.",
+        "watch": "Jetzt dreht der Wind andersherum, zum Heck hin. Segler nennen das einen Lift: Das Boot kann höher steuern als zuvor."
       },
       "head-up": {
         "goal": "Gehen Sie um 40° höher, um wieder hart am Wind zu segeln.",
-        "how": "Tippen Sie {steering} viermal auf +10. Das Boot dreht auf 65°: höher als am Anfang, dank des Lifts."
+        "how": "Tippen Sie {steering} viermal auf +10. Das Boot dreht auf 65°: höher als am Anfang, dank des Lifts.",
+        "watch": "Das Boot dreht 40° zum Wind hin. Dank des Lifts segelt es jetzt einen besseren Kurs als am Anfang."
       }
     },
     "mistakes": {
@@ -315,15 +344,18 @@
     "steps": {
       "jib-in": {
         "goal": "Rollen Sie die Fock auf deutlich weniger als die Hälfte ein: Fieren Sie vorher ihre Schot.",
-        "how": "Stellen Sie {lines} die „Fockschot“ auf 100 %, dann „Fock ausrollen“ auf 40 %. Stellen Sie die „Fockschot“ dann auf etwa 75 %, damit die Fock nicht mehr killt. Bei dichter Schot hört die Fock auf zu rollen."
+        "how": "Stellen Sie {lines} die „Fockschot“ auf 100 %, dann „Fock ausrollen“ auf 40 %. Stellen Sie die „Fockschot“ dann auf etwa 75 %, damit die Fock nicht mehr killt. Bei dichter Schot hört die Fock auf zu rollen.",
+        "watch": "Die Fock wird auf weniger als die Hälfte eingerollt. Vorher wird ihre Schot gefiert: Unter Last ließe sich das Segel nicht rollen."
       },
       "main-in": {
         "goal": "Rollen Sie das Großsegel auf etwas mehr als die Hälfte ein.",
-        "how": "Stellen Sie {lines} „Großsegel ausrollen“ auf 60 %."
+        "how": "Stellen Sie {lines} „Großsegel ausrollen“ auf 60 %.",
+        "watch": "Das Großsegel rollt in den Mast, bis gut die Hälfte bleibt. Weniger Segel heißt weniger Druck zur Seite."
       },
       "settle": {
         "goal": "Holen Sie die Großschot dicht, bis „Gut“ angezeigt wird, bei weniger als 20° Krängung.",
-        "how": "Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. Auch die kleinere Fock zeigt „Gut“, wenn ihre Schot auf etwa 75 % steht."
+        "how": "Stellen Sie {lines} die „Großschot“ auf etwa 35 % und halten Sie das 10 Sekunden. Auch die kleinere Fock zeigt „Gut“, wenn ihre Schot auf etwa 75 % steht.",
+        "watch": "Die Großschot wird etwas dichtgeholt. Die kleinen Segel ziehen jetzt gut, und das Boot neigt sich weniger als 20°."
       }
     },
     "mistakes": {
@@ -358,23 +390,28 @@
     "steps": {
       "head-to-wind": {
         "goal": "Fahren Sie langsam mit dem Motor, den Bug im Wind (innerhalb von 20°).",
-        "how": "Der Motor läuft auf langsam voraus, und der Autopilot hält den Kurs. Noch ist nichts zu tun: Beobachten Sie den Windwinkel in der Leiste."
+        "how": "Der Motor läuft auf langsam voraus, und der Autopilot hält den Kurs. Noch ist nichts zu tun: Beobachten Sie den Windwinkel in der Leiste.",
+        "watch": "Das Boot fährt langsam mit Motor, den Bug im Wind. So können die Segel herauskommen, ohne sich zu füllen."
       },
       "main-out": {
         "goal": "Rollen Sie das Großsegel ganz aus, während der Bug in den Wind zeigt.",
-        "how": "Gehen Sie an die Steuerbordstation. Öffnen Sie die linke Klemme „Main furling“ (die Leine, die das Segel einrollt), damit sie auslaufen kann. Legen Sie die rechte Leine „Main furling“ auf die Winsch: drei Windungen, in den Selbstholer, dann halten Sie die Winschtaste. Lassen Sie los, wenn das Großsegel draußen ist."
+        "how": "Gehen Sie an die Steuerbordstation. Öffnen Sie die linke Klemme „Main furling“ (die Leine, die das Segel einrollt), damit sie auslaufen kann. Legen Sie die rechte Leine „Main furling“ auf die Winsch: drei Windungen, in den Selbstholer, dann halten Sie die Winschtaste. Lassen Sie los, wenn das Großsegel draußen ist.",
+        "watch": "Das Großsegel rollt aus dem Mast. Eine Leine zieht es am Baum entlang hinaus. Es schlägt ein wenig, und das ist richtig so."
       },
       "bear-away": {
         "goal": "Drehen Sie auf Anlieger (50–75° zum Wind), das Großsegel zeigt „Gut“.",
-        "how": "Schließen Sie die linke Klemme „Main furling“ und nehmen Sie die Leine von der Winsch. Stellen Sie {steering} den Autopiloten auf „Wind“ und tippen Sie sechsmal auf −10 (je 10° nach Backbord). Die Großschot bei 30 % passt etwa."
+        "how": "Schließen Sie die linke Klemme „Main furling“ und nehmen Sie die Leine von der Winsch. Stellen Sie {steering} den Autopiloten auf „Wind“ und tippen Sie sechsmal auf −10 (je 10° nach Backbord). Die Großschot bei 30 % passt etwa.",
+        "watch": "Das Boot dreht vom Wind weg. Das Großsegel füllt sich und beginnt zu ziehen."
       },
       "jib-out": {
         "goal": "Rollen Sie die Fock aus und trimmen Sie sie auf „Gut“.",
-        "how": "An der Backbordstation öffnen Sie die Klemme JIB ROLL. An der Steuerbordstation legen Sie die Genoaschot auf die Winsch (drei Windungen, Selbstholer) und halten die Taste: Die Fock rollt ab, während die Schot eingeholt wird. Lassen Sie los, wenn die Fock „Gut“ zeigt. Schließen Sie JIB ROLL, wenn die Fock sich nicht mehr bewegt."
+        "how": "An der Backbordstation öffnen Sie die Klemme JIB ROLL. An der Steuerbordstation legen Sie die Genoaschot auf die Winsch (drei Windungen, Selbstholer) und halten die Taste: Die Fock rollt ab, während die Schot eingeholt wird. Lassen Sie los, wenn die Fock „Gut“ zeigt. Schließen Sie JIB ROLL, wenn die Fock sich nicht mehr bewegt.",
+        "watch": "Die Fock rollt aus. Je weiter ihre Schot eingeholt wird, desto mehr Segel kommt heraus, bis auch sie sich füllt."
       },
       "engine-off": {
         "goal": "Stoppen Sie den Motor und segeln Sie mit 4 Knoten oder mehr.",
-        "how": "Stellen Sie {engine} den Gashebel auf Neutral, dann tippen Sie auf „Stopp“."
+        "how": "Stellen Sie {engine} den Gashebel auf Neutral, dann tippen Sie auf „Stopp“.",
+        "watch": "Der Motor stoppt. Von jetzt an bewegt allein der Wind das Boot, mit 4 Knoten oder mehr."
       }
     },
     "mistakes": {
@@ -415,19 +452,23 @@
     "steps": {
       "engine-on": {
         "goal": "Starten Sie den Motor und lassen Sie ihn auf Neutral.",
-        "how": "Tippen Sie {engine} auf „Start“. Lassen Sie den Hebel in der Mitte (Neutral)."
+        "how": "Tippen Sie {engine} auf „Start“. Lassen Sie den Hebel in der Mitte (Neutral).",
+        "watch": "Der Motor startet. Er bleibt im Leerlauf: bereit, aber noch ohne Schub."
       },
       "jib-in": {
         "goal": "Rollen Sie die Fock ganz ein.",
-        "how": "An der Steuerbordstation öffnen Sie die Klemme der Genoaschot, damit die Schot auslaufen kann. An der Backbordstation legen Sie JIB ROLL auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis die Fock eingerollt ist."
+        "how": "An der Steuerbordstation öffnen Sie die Klemme der Genoaschot, damit die Schot auslaufen kann. An der Backbordstation legen Sie JIB ROLL auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis die Fock eingerollt ist.",
+        "watch": "Die Fock wird um den Draht am Bug gerollt. Zuerst wird ihre Schot gefiert, dann rollt eine Leine sie ein."
       },
       "head-to-wind": {
         "goal": "Fahren Sie langsam voraus mit dem Motor und drehen Sie den Bug in den Wind (innerhalb von 20°).",
-        "how": "Stellen Sie {engine} den Gashebel auf langsam voraus (etwa 30 %). Stellen Sie {steering} den Autopiloten auf „Kurs“ und tippen Sie sechsmal auf +10 (je 10° nach Steuerbord)."
+        "how": "Stellen Sie {engine} den Gashebel auf langsam voraus (etwa 30 %). Stellen Sie {steering} den Autopiloten auf „Kurs“ und tippen Sie sechsmal auf +10 (je 10° nach Steuerbord).",
+        "watch": "Der Bug dreht in den Wind, der Motor läuft langsam voraus. Das Großsegel verliert den Wind und beginnt zu schlagen."
       },
       "main-in": {
         "goal": "Rollen Sie das Großsegel ganz in den Mast, mit dem Bug im Wind.",
-        "how": "Nehmen Sie JIB ROLL von der Backbordwinsch und öffnen Sie dort die Klemme des Groß-Unterliekstreckers. An der Steuerbordstation öffnen Sie die rechte Klemme „Main furling“ (die Leine, die das Segel ausrollt), legen die linke Leine „Main furling“ auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis das Großsegel eingerollt ist."
+        "how": "Nehmen Sie JIB ROLL von der Backbordwinsch und öffnen Sie dort die Klemme des Groß-Unterliekstreckers. An der Steuerbordstation öffnen Sie die rechte Klemme „Main furling“ (die Leine, die das Segel ausrollt), legen die linke Leine „Main furling“ auf die Winsch (drei Windungen, Selbstholer) und halten die Taste, bis das Großsegel eingerollt ist.",
+        "watch": "Das Großsegel rollt in den Mast. Mit dem Bug im Wind ist keine Last darauf, darum rollt es sauber ein."
       }
     },
     "mistakes": {
@@ -468,31 +509,38 @@
     "steps": {
       "tack-line": {
         "goal": "Bringen Sie den Sack zum Bug und schlagen Sie die Halsleine am Hals des Gennakers an.",
-        "how": "Tippen Sie auf „Nächster Schritt“ ({gennaker}). Der Sack geht zum Bug, und seine Halsleine wird am Hals des Segels (seiner vorderen unteren Ecke) angeschlagen."
+        "how": "Tippen Sie auf „Nächster Schritt“ ({gennaker}). Der Sack geht zum Bug, und seine Halsleine wird am Hals des Segels (seiner vorderen unteren Ecke) angeschlagen.",
+        "watch": "Der Segelsack kommt zum Bug. Der Gennaker ist ein großes, leichtes Segel für Wind von hinten; zuerst wird seine vordere Ecke befestigt."
       },
       "sheets": {
         "goal": "Führen Sie beide Schoten außen um alles herum (Wanten, Relingsstützen, Seereling) zu den Blöcken am Heck.",
-        "how": "Tippen Sie auf „Nächster Schritt“. Beide Schoten werden außen um alles herum geführt, dann durch die Blöcke am Heck zu den Winschen."
+        "how": "Tippen Sie auf „Nächster Schritt“. Beide Schoten werden außen um alles herum geführt, dann durch die Blöcke am Heck zu den Winschen.",
+        "watch": "Seine zwei Schoten werden nach hinten geführt. Sie laufen außen um alles herum, damit das Segel später auf beide Seiten kann."
       },
       "halyard": {
         "goal": "Schlagen Sie das Fall am Kopf an, vor dem Vorstag.",
-        "how": "Tippen Sie auf „Nächster Schritt“. Das Fall wird am Kopf (der oberen Ecke) angeschlagen, vor dem Vorstag (dem Draht vom Mast zum Bug)."
+        "how": "Tippen Sie auf „Nächster Schritt“. Das Fall wird am Kopf (der oberen Ecke) angeschlagen, vor dem Vorstag (dem Draht vom Mast zum Bug).",
+        "watch": "Das Fall wird an der oberen Ecke befestigt. Das ist die Leine, die das Segel am Mast hochzieht."
       },
       "furl-jib": {
         "goal": "Rollen Sie die Fock ein: Sie würde dem Gennaker den Wind nehmen.",
-        "how": "Fieren Sie {lines} die Fockschot auf 100 % (die Fock rollt sich nur ein, wenn ihre Schot lose ist) und stellen Sie dann „Fock ausrollen“ auf 0 %: Die Fock rollt sich ein."
+        "how": "Fieren Sie {lines} die Fockschot auf 100 % (die Fock rollt sich nur ein, wenn ihre Schot lose ist) und stellen Sie dann „Fock ausrollen“ auf 0 %: Die Fock rollt sich ein.",
+        "watch": "Die Fock wird weggerollt. Sie würde dem Gennaker den Wind nehmen."
       },
       "hoist": {
         "goal": "Ziehen Sie den Gennaker in seinem Strumpf hoch.",
-        "how": "Tippen Sie auf „Nächster Schritt“: Der Gennaker wird hochgezogen, noch geschlossen in seinem Strumpf."
+        "how": "Tippen Sie auf „Nächster Schritt“: Der Gennaker wird hochgezogen, noch geschlossen in seinem Strumpf.",
+        "watch": "Der Gennaker geht in seinem Strumpf nach oben. Die lange Hülle hält ihn geschlossen, damit der Wind ihn noch nicht füllt."
       },
       "sock-up": {
         "goal": "Ziehen Sie den Strumpf hoch: Das Segel öffnet sich.",
-        "how": "Stellen Sie {lines} „Strumpf“ des Gennakers auf 100 %: Der Strumpf geht hoch, und das Segel öffnet sich."
+        "how": "Stellen Sie {lines} „Strumpf“ des Gennakers auf 100 %: Der Strumpf geht hoch, und das Segel öffnet sich.",
+        "watch": "Der Strumpf wird hochgezogen. Das Segel öffnet sich von unten und füllt sich mit Wind."
       },
       "trim": {
         "goal": "Fieren Sie die Schot, bis sich das Vorliek einrollt, holen Sie dann ein wenig dicht und halten Sie es dort.",
-        "how": "Fieren Sie die Gennakerschot ({lines}), bis sich das Vorliek einrollt, holen Sie dann ein wenig dicht, bis der Gennaker {sails} „Steht gut“ zeigt. Halten Sie es."
+        "how": "Fieren Sie die Gennakerschot ({lines}), bis sich das Vorliek einrollt, holen Sie dann ein wenig dicht, bis der Gennaker {sails} „Steht gut“ zeigt. Halten Sie es.",
+        "watch": "Die Schot wird gefiert, bis die Vorderkante leicht einrollt. Dann wird sie ein wenig dichtgeholt: So zieht das Segel am besten."
       }
     },
     "mistakes": {
@@ -527,23 +575,28 @@
     "steps": {
       "bear-away": {
         "goal": "Fallen Sie in Richtung Vorwindkurs ab.",
-        "how": "Tippen Sie {steering} dreimal auf −10 (je 10° nach Backbord): Das Boot dreht von einem raumen Kurs Richtung Vorwind (Wind 160–175° von vorn)."
+        "how": "Tippen Sie {steering} dreimal auf −10 (je 10° nach Backbord): Das Boot dreht von einem raumen Kurs Richtung Vorwind (Wind 160–175° von vorn).",
+        "watch": "Das Boot dreht fast genau vor den Wind. Das Großsegel deckt den Gennaker jetzt ab, und die Last auf ihm sinkt."
       },
       "haul-main": {
         "goal": "Holen Sie das Groß dicht, bis der Baum nahe der Mitte ist.",
-        "how": "Stellen Sie {lines} die Großschot auf 5 %. Der Baum kommt bis auf 16° an die Mittellinie."
+        "how": "Stellen Sie {lines} die Großschot auf 5 %. Der Baum kommt bis auf 16° an die Mittellinie.",
+        "watch": "Das Großsegel wird dichtgeholt. Der Baum kommt fast in die Mitte und schwingt so nur ein kurzes Stück."
       },
       "gybe-main": {
         "goal": "Halsen Sie: Drehen Sie das Heck durch den Wind.",
-        "how": "Tippen Sie {steering} auf „Halse“ (auf Vorwindkurs heißt die Taste „Wende“ „Halse“). Das Boot dreht durch den Wind, und der Baum geht ein kurzes Stück herüber."
+        "how": "Tippen Sie {steering} auf „Halse“ (auf Vorwindkurs heißt die Taste „Wende“ „Halse“). Das Boot dreht durch den Wind, und der Baum geht ein kurzes Stück herüber.",
+        "watch": "Das Boot halst: Das Heck dreht durch den Wind. Zuerst geht der Baum hinüber, der Gennaker folgt im nächsten Schritt."
       },
       "gybe-gennaker": {
         "goal": "Halsen Sie den Gennaker: Die neue Schot übernimmt, und das Segel geht vorn herum.",
-        "how": "Tippen Sie auf „Gennaker halsen“ ({gennaker}). Die neue Schot übernimmt, und das Segel geht vorn um das Boot herum auf die neue Seite."
+        "how": "Tippen Sie auf „Gennaker halsen“ ({gennaker}). Die neue Schot übernimmt, und das Segel geht vorn um das Boot herum auf die neue Seite.",
+        "watch": "Der Gennaker wechselt die Seite. Eine Schot wird gefiert, die andere übernimmt, und das Segel geht vorn um das Boot herum."
       },
       "come-up": {
         "goal": "Luven Sie auf der neuen Seite auf einen raumen Kurs an, fieren Sie das Groß und trimmen Sie den Gennaker.",
-        "how": "Tippen Sie {steering} dreimal auf +10 (zum Wind hin). Stellen Sie dann {lines} die Großschot auf etwa 90 % und die Gennakerschot auf etwa 40 %, bis der Gennaker {sails} „Steht gut“ zeigt."
+        "how": "Tippen Sie {steering} dreimal auf +10 (zum Wind hin). Stellen Sie dann {lines} die Großschot auf etwa 90 % und die Gennakerschot auf etwa 40 %, bis der Gennaker {sails} „Steht gut“ zeigt.",
+        "watch": "Das Boot dreht etwas zum Wind hin. Beide Segel werden für die neue Seite eingestellt, und es wird schneller."
       }
     },
     "mistakes": {
@@ -572,23 +625,28 @@
     "steps": {
       "bear-away": {
         "goal": "Fallen Sie ab, bis das Groß den Gennaker verdeckt.",
-        "how": "Drehen Sie {steering} nach Backbord (einige Tipper auf −10), bis der Wind 170° oder mehr von vorn kommt. {sails} zeigt der Gennaker dann, dass er hinter dem Groß versteckt ist."
+        "how": "Drehen Sie {steering} nach Backbord (einige Tipper auf −10), bis der Wind 170° oder mehr von vorn kommt. {sails} zeigt der Gennaker dann, dass er hinter dem Groß versteckt ist.",
+        "watch": "Das Boot dreht fast genau vor den Wind. Das Großsegel nimmt dem Gennaker den Wind, so lässt er sich leicht bergen."
       },
       "ease": {
         "goal": "Fieren Sie die Schot.",
-        "how": "Stellen Sie {lines} die Gennakerschot auf 70 % oder mehr."
+        "how": "Stellen Sie {lines} die Gennakerschot auf 70 % oder mehr.",
+        "watch": "Die Schot des Gennakers wird gefiert. Das Segel wird weich."
       },
       "sock-down": {
         "goal": "Ziehen Sie den Strumpf über das Segel herunter.",
-        "how": "Stellen Sie {lines} den Gennakerstrumpf auf 0 %: Der Strumpf kommt über das Segel herunter."
+        "how": "Stellen Sie {lines} den Gennakerstrumpf auf 0 %: Der Strumpf kommt über das Segel herunter.",
+        "watch": "Der Strumpf kommt über das Segel herunter. Er schließt den Gennaker von oben nach unten wie ein Ärmel."
       },
       "lower": {
         "goal": "Fieren Sie ihn ab und haken Sie alles aus, in umgekehrter Reihenfolge.",
-        "how": "Tippen Sie viermal auf „Einen Schritt zurück“: Das Fall geht ab, die Schoten und die Halsleine werden ausgehakt, und der Gennaker wird verstaut."
+        "how": "Tippen Sie viermal auf „Einen Schritt zurück“: Das Fall geht ab, die Schoten und die Halsleine werden ausgehakt, und der Gennaker wird verstaut.",
+        "watch": "Das Segel wird heruntergelassen und ausgehakt. Alles geht in umgekehrter Reihenfolge ab, und der Sack wird verstaut."
       },
       "jib-out": {
         "goal": "Rollen Sie die Fock aus.",
-        "how": "Stellen Sie {lines} „Fock ausrollen“ auf 100 %: Die Fock rollt sich wieder aus."
+        "how": "Stellen Sie {lines} „Fock ausrollen“ auf 100 %: Die Fock rollt sich wieder aus.",
+        "watch": "Die Fock rollt wieder aus. Das Boot segelt mit seinen zwei normalen Segeln weiter."
       }
     },
     "mistakes": {
@@ -617,19 +675,23 @@
     "steps": {
       "lazy-off": {
         "goal": "Die Lazy Line loswerfen.",
-        "how": "Hafenmanöver öffnen. Unter Leinen bei „Lazy Line (nach vorn)“ auf Loswerfen tippen. Sie sinkt auf den Grund, frei vom Propeller."
+        "how": "Hafenmanöver öffnen. Unter Leinen bei „Lazy Line (nach vorn)“ auf Loswerfen tippen. Sie sinkt auf den Grund, frei vom Propeller.",
+        "watch": "Die Lazy Line wird losgeworfen. Sie führt vom Bug hinunter zum Meeresgrund. Jetzt halten nur noch die zwei Achterleinen das Boot."
       },
       "stern-off": {
         "goal": "Beide Achterleinen loswerfen.",
-        "how": "In Hafenmanöver bei beiden Achterleinen auf Loswerfen tippen. Jetzt halten nur noch der Motor und die Strahlruder das Boot."
+        "how": "In Hafenmanöver bei beiden Achterleinen auf Loswerfen tippen. Jetzt halten nur noch der Motor und die Strahlruder das Boot.",
+        "watch": "Beide Achterleinen werden losgeworfen. Das Boot ist frei: Nur Motor und Strahlruder halten es jetzt."
       },
       "motor-out": {
         "goal": "Voraus motoren, bis das Heck aus dem Liegeplatz heraus im Fahrwasser ist (innerhalb der magenta Umrandung).",
-        "how": "Motor öffnen. Den Motorhebel knapp über Leerlauf in Richtung Voraus ziehen (die Zeile darunter zeigt „Gang: voraus“): langsame Fahrt voraus. Das Steuerrad gerade halten. Bei starkem Seitenwind etwas weiter schieben (etwa ein Drittel in Richtung Voraus), damit es nicht auf das Boot nebenan abtreibt."
+        "how": "Motor öffnen. Den Motorhebel knapp über Leerlauf in Richtung Voraus ziehen (die Zeile darunter zeigt „Gang: voraus“): langsame Fahrt voraus. Das Steuerrad gerade halten. Bei starkem Seitenwind etwas weiter schieben (etwa ein Drittel in Richtung Voraus), damit es nicht auf das Boot nebenan abtreibt.",
+        "watch": "Das Boot fährt langsam voraus. Das Steuerrad bleibt gerade, bis das Heck frei von den Booten auf beiden Seiten ist."
       },
       "turn-out": {
         "goal": "Drehen, bis es nach Westen zeigt (270°, zum Ausgang), und langsam voraus motoren.",
-        "how": "Hebel zurück auf Leerlauf. Das Bugstrahlruder nach Steuerbord und das Heckstrahlruder nach Backbord halten: das Boot dreht auf der Stelle nach rechts. Wenn der Kompass etwa 270° zeigt, beide loslassen und langsam voraus geben."
+        "how": "Hebel zurück auf Leerlauf. Das Bugstrahlruder nach Steuerbord und das Heckstrahlruder nach Backbord halten: das Boot dreht auf der Stelle nach rechts. Wenn der Kompass etwa 270° zeigt, beide loslassen und langsam voraus geben.",
+        "watch": "Das Boot dreht auf der Stelle zur Einfahrt. Die beiden Strahlruder drücken Bug und Heck in entgegengesetzte Richtungen. Dann geht es langsam voraus."
       }
     },
     "mistakes": {
@@ -670,27 +732,33 @@
     "steps": {
       "fenders": {
         "goal": "Die Fender ausbringen.",
-        "how": "Hafenmanöver öffnen und Fender: ausgebracht wählen. In einem engen Liegeplatz fangen sie die Stöße ab."
+        "how": "Hafenmanöver öffnen und Fender: ausgebracht wählen. In einem engen Liegeplatz fangen sie die Stöße ab.",
+        "watch": "Die Fender werden ausgebracht. Diese Polster hängen an den Seiten und fangen Stöße ab."
       },
       "line-up": {
         "goal": "Über den Liegeplatz hinaus stoppen und drehen, bis das Heck darauf zeigt (Bug 180°, Süden), das Heck höchstens 3 m von der Mitte des Liegeplatzes.",
-        "how": "Motor: Hebel knapp über Leerlauf in Richtung Voraus (langsame Fahrt voraus), bis der Mast etwa 18 m vor dem Liegeplatz ist, dann den Hebel ein Drittel in Richtung Zurück, bis es stoppt (der Wind steht achteraus, es gleitet also weiter, als Sie erwarten), dann Leerlauf. Bugstrahlruder nach Steuerbord und Heckstrahlruder nach Backbord halten, bis der Kompass 180° zeigt."
+        "how": "Motor: Hebel knapp über Leerlauf in Richtung Voraus (langsame Fahrt voraus), bis der Mast etwa 18 m vor dem Liegeplatz ist, dann den Hebel ein Drittel in Richtung Zurück, bis es stoppt (der Wind steht achteraus, es gleitet also weiter, als Sie erwarten), dann Leerlauf. Bugstrahlruder nach Steuerbord und Heckstrahlruder nach Backbord halten, bis der Kompass 180° zeigt.",
+        "watch": "Das Boot stoppt kurz hinter dem Liegeplatz und dreht. Die Strahlruder drehen es auf der Stelle, bis das Heck auf die Lücke zeigt."
       },
       "reverse-in": {
         "goal": "Langsam rückwärts in den Liegeplatz und mit dem Heck 0,5–2,8 m vor dem Kai stoppen.",
-        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit den Strahlrudern gerade halten: wandert das Heck nach links, ein kurzer Stoß Heckstrahlruder nach Steuerbord, und umgekehrt. Kurz vor dem Kai Leerlauf und einen Hauch voraus zum Stoppen."
+        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit den Strahlrudern gerade halten: wandert das Heck nach links, ein kurzer Stoß Heckstrahlruder nach Steuerbord, und umgekehrt. Kurz vor dem Kai Leerlauf und einen Hauch voraus zum Stoppen.",
+        "watch": "Das Boot fährt langsam rückwärts hinein. Kurze Stöße der Strahlruder halten es gerade. Kurz voraus, und es steht vor dem Kai."
       },
       "stern-lines": {
         "goal": "Beide Achterleinen zum Kai werfen.",
-        "how": "Hafenmanöver → Leinen: bei beiden Achterleinen auf „An den Kai werfen“ tippen. Das Heck muss höchstens 4 m entfernt und fast gestoppt sein."
+        "how": "Hafenmanöver → Leinen: bei beiden Achterleinen auf „An den Kai werfen“ tippen. Das Heck muss höchstens 4 m entfernt und fast gestoppt sein.",
+        "watch": "Beide Achterleinen gehen zum Kai. Sie halten das Heck, damit das Boot nicht wieder hinaustreibt."
       },
       "lazy-line": {
         "goal": "Die Lazy Line aufnehmen und zum Bug bringen.",
-        "how": "Bei der Lazy Line auf „Aufnehmen“ tippen. Die Crew bringt sie zum Bug (etwa 20 s). Den Motor solange im Leerlauf lassen."
+        "how": "Bei der Lazy Line auf „Aufnehmen“ tippen. Die Crew bringt sie zum Bug (etwa 20 s). Den Motor solange im Leerlauf lassen.",
+        "watch": "Die Crew nimmt die Lazy Line auf. Sie liegt am Kai bereit und wird zum Bug gebracht, wo sie das Boot vorn halten wird."
       },
       "made-fast": {
         "goal": "Die Lazy Line dichtholen, bis sie handfest sitzt, Motor im Leerlauf.",
-        "how": "Bei der Lazy Line auf Dichtholen tippen, bis „handfest“ angezeigt wird. Sie hält den Bug ab, die Achterleinen halten das Heck: das Boot kann nicht schwojen."
+        "how": "Bei der Lazy Line auf Dichtholen tippen, bis „handfest“ angezeigt wird. Sie hält den Bug ab, die Achterleinen halten das Heck: das Boot kann nicht schwojen.",
+        "watch": "Die Lazy Line wird dichtgeholt. Sie hält den Bug, die Achterleinen halten das Heck: Das Boot kann nicht mehr schwingen."
       }
     },
     "mistakes": {
@@ -737,11 +805,13 @@
     "steps": {
       "kick": {
         "goal": "Das Boot mit Motor und Ruder auf etwa 120° (105°–135°) drehen und dabei im Kreis bleiben.",
-        "how": "Steuerung: Steuerrad hart Steuerbord (Schieber ganz nach rechts). Motor: den Hebel etwa zwei Drittel in Richtung Voraus schieben, 2 Sekunden halten, dann Leerlauf; nach 4 Sekunden etwa zwei Drittel in Richtung Zurück ziehen, bis es sich rückwärts in Bewegung setzt, dann Leerlauf. Einmal wiederholen."
+        "how": "Steuerung: Steuerrad hart Steuerbord (Schieber ganz nach rechts). Motor: den Hebel etwa zwei Drittel in Richtung Voraus schieben, 2 Sekunden halten, dann Leerlauf; nach 4 Sekunden etwa zwei Drittel in Richtung Zurück ziehen, bis es sich rückwärts in Bewegung setzt, dann Leerlauf. Einmal wiederholen.",
+        "watch": "Kurze Schübe des Motors drehen das Boot. Das Wasser vom Propeller trifft das gelegte Ruder und drückt das Heck herum, bevor es weit fährt."
       },
       "spin": {
         "goal": "Es auf der Stelle drehen, bis es nach Westen zeigt (260°–280°), und stoppen.",
-        "how": "Steuerrad gerade. Das Bugstrahlruder nach Steuerbord und das Heckstrahlruder nach Backbord halten. Loslassen, wenn der Kompass 270° zeigt."
+        "how": "Steuerrad gerade. Das Bugstrahlruder nach Steuerbord und das Heckstrahlruder nach Backbord halten. Loslassen, wenn der Kompass 270° zeigt.",
+        "watch": "Die Strahlruder beenden die Drehung. Der Bug geht zur einen Seite, das Heck zur anderen: Das Boot dreht auf der Stelle."
       }
     },
     "mistakes": {
@@ -776,23 +846,28 @@
     "steps": {
       "approach": {
         "goal": "Den Bug an die Boje bringen (innerhalb des kleinen Rings), mit unter einem halben Knoten.",
-        "how": "Motor langsame Fahrt voraus (der Hebel knapp über Leerlauf in Richtung Voraus) und gerade auf die Boje zu steuern. Etwa 10 m davor Leerlauf; läuft es noch weiter, einen Moment knapp über Leerlauf in Richtung Zurück, dann wieder Leerlauf."
+        "how": "Motor langsame Fahrt voraus (der Hebel knapp über Leerlauf in Richtung Voraus) und gerade auf die Boje zu steuern. Etwa 10 m davor Leerlauf; läuft es noch weiter, einen Moment knapp über Leerlauf in Richtung Zurück, dann wieder Leerlauf.",
+        "watch": "Das Boot kommt langsam gegen den Wind zur Boje. Der Motor geht früh in den Leerlauf, die letzten Meter gleitet es."
       },
       "bow-line": {
         "goal": "Die Boje mit der Vorleine aufnehmen.",
-        "how": "Hafenmanöver → Leinen: auf „Boje aufnehmen“ tippen. Das geht nur, wenn der Bug höchstens 2,5 m entfernt und fast gestoppt ist."
+        "how": "Hafenmanöver → Leinen: auf „Boje aufnehmen“ tippen. Das geht nur, wenn der Bug höchstens 2,5 m entfernt und fast gestoppt ist.",
+        "watch": "Die Crew nimmt die Boje mit der Vorleine auf. Ein schweres Gewicht am Grund hält die Boje und jetzt auch das Boot."
       },
       "lie": {
         "goal": "Zehn Sekunden an der Boje liegen, Motor im Leerlauf.",
-        "how": "Hebel auf Leerlauf und warten: der Wind hält den Bug an der Boje."
+        "how": "Hebel auf Leerlauf und warten: der Wind hält den Bug an der Boje.",
+        "watch": "Das Boot liegt an der Boje. Der Wind hält den Bug ganz von selbst zu ihr hin."
       },
       "let-go": {
         "goal": "Die Vorleine loswerfen.",
-        "how": "Hafenmanöver → Leinen: Loswerfen bei „Vorleine zur Boje“."
+        "how": "Hafenmanöver → Leinen: Loswerfen bei „Vorleine zur Boje“.",
+        "watch": "Die Vorleine wird losgeworfen. Jetzt hält das Boot nichts mehr."
       },
       "back-away": {
         "goal": "Rückwärts weggehen, bis Sie gut frei von der Boje sind (außerhalb des großen Rings).",
-        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Die Boje bleibt voraus, frei vom Propeller."
+        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Die Boje bleibt voraus, frei vom Propeller.",
+        "watch": "Das Boot fährt rückwärts weg. Die Boje bleibt vorn in Sicht, und ihre Leine bleibt frei vom Propeller."
       }
     },
     "mistakes": {
@@ -821,27 +896,33 @@
     "steps": {
       "to-spot": {
         "goal": "Langsam rückwärts, bis der Bug über der Stelle ist (innerhalb des Rings), fast gestoppt.",
-        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit dem Bugstrahlruder gerade halten. Über der Stelle Leerlauf und einen Hauch voraus zum Stoppen."
+        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit dem Bugstrahlruder gerade halten. Über der Stelle Leerlauf und einen Hauch voraus zum Stoppen.",
+        "watch": "Das Boot fährt langsam rückwärts zum Ring. Dort soll der Anker fallen: Sand, 10 Meter tief."
       },
       "let-go-anchor": {
         "goal": "Den Anker auf den Grund fallen lassen.",
-        "how": "Anker öffnen und „Kette ausgeben ▼“ halten. Den Kettzähler beobachten: bei etwa 12 m erreicht der Anker den Grund."
+        "how": "Anker öffnen und „Kette ausgeben ▼“ halten. Den Kettzähler beobachten: bei etwa 12 m erreicht der Anker den Grund.",
+        "watch": "Der Anker geht hinunter. Die Ankerwinde, ein Motor am Bug, lässt die Kette laufen, bis der Anker am Grund liegt."
       },
       "scope": {
         "goal": "Genug Kette geben (der Abschnitt Anker zeigt, wie viel nötig ist: etwa 47 m).",
-        "how": "„Kette ausgeben“ weiterlaufen lassen (oder erneut halten), während der Motor langsam rückwärts läuft, damit die Kette am Grund liegt und nicht als Haufen."
+        "how": "„Kette ausgeben“ weiterlaufen lassen (oder erneut halten), während der Motor langsam rückwärts läuft, damit die Kette am Grund liegt und nicht als Haufen.",
+        "watch": "Mehr Kette geht hinaus, während das Boot rückwärts fährt. Eine lange Kette liegt flach am Grund und zieht den Anker seitwärts, nicht nach oben."
       },
       "dig-in": {
         "goal": "Den Anker eingraben.",
-        "how": "Die Kette stoppen. Motor etwas kräftiger zurück (der Hebel etwa 40 % in Richtung Zurück) für etwa eine halbe Minute: die Kette kommt stramm, und der Anker gräbt sich ein. Der Abschnitt Anker meldet dann, dass er sitzt."
+        "how": "Die Kette stoppen. Motor etwas kräftiger zurück (der Hebel etwa 40 % in Richtung Zurück) für etwa eine halbe Minute: die Kette kommt stramm, und der Anker gräbt sich ein. Der Abschnitt Anker meldet dann, dass er sitzt.",
+        "watch": "Der Motor zieht rückwärts. Die Kette kommt steif, und der Anker gräbt sich in den Sand."
       },
       "shore-line": {
         "goal": "Zur Küste zurücksetzen und eine Leine zu einem Ring bringen.",
-        "how": "Wieder Kette geben und langsam rückwärts, bis das Heck etwa 35 m von der Küste entfernt ist, dann Leerlauf. Hafenmanöver → Leinen: „Eine Leine an Land bringen“. Die Crew schwimmt sie zu einem Ring (etwa 30 s)."
+        "how": "Wieder Kette geben und langsam rückwärts, bis das Heck etwa 35 m von der Küste entfernt ist, dann Leerlauf. Hafenmanöver → Leinen: „Eine Leine an Land bringen“. Die Crew schwimmt sie zu einem Ring (etwa 30 s).",
+        "watch": "Eine Leine geht an Land. Das Boot fährt rückwärts zu den Felsen, und jemand aus der Crew schwimmt mit der Leine zu einem Ring am Ufer."
       },
       "settled": {
         "goal": "Die Landleine dichtholen und still liegen, Motor im Leerlauf.",
-        "how": "Bei der Landleine auf Dichtholen tippen, bis sie handfest sitzt. Der Anker hält den Bug, die Leine das Heck."
+        "how": "Bei der Landleine auf Dichtholen tippen, bis sie handfest sitzt. Der Anker hält den Bug, die Leine das Heck.",
+        "watch": "Die Landleine wird dichtgeholt. Der Anker hält den Bug, die Leine hält das Heck, und das Boot liegt still."
       }
     },
     "mistakes": {
@@ -882,23 +963,28 @@
     "steps": {
       "to-spot": {
         "goal": "Langsam voraus motoren, bis der Bug über dem Ring ist, fast gestoppt.",
-        "how": "Motor langsame Fahrt voraus (der Hebel knapp über Leerlauf in Richtung Voraus); der Bug zeigt schon nach Süden zum leeren Liegeplatz gegenüber: mit den Strahlrudern gerade halten. Über dem Ring Leerlauf, ein Hauch zurück zum Stoppen."
+        "how": "Motor langsame Fahrt voraus (der Hebel knapp über Leerlauf in Richtung Voraus); der Bug zeigt schon nach Süden zum leeren Liegeplatz gegenüber: mit den Strahlrudern gerade halten. Über dem Ring Leerlauf, ein Hauch zurück zum Stoppen.",
+        "watch": "Das Boot fährt langsam zum Ring. Dort soll der Anker fallen, weit vor dem Liegeplatz."
       },
       "let-go-anchor": {
         "goal": "Den Anker auf den Grund fallen lassen (5 m).",
-        "how": "Anker: „Kette ausgeben ▼“ halten, bis der Anker auf dem Grund ist."
+        "how": "Anker: „Kette ausgeben ▼“ halten, bis der Anker auf dem Grund ist.",
+        "watch": "Der Anker geht bis zum Grund. Dieser Kai hat keine Lazy Lines, darum hält der eigene Anker den Bug."
       },
       "reverse-in": {
         "goal": "Rückwärts in Ihren Liegeplatz einlaufen, dabei Kette geben, und mit dem Heck 0,5–2,8 m vor dem Kai stoppen.",
-        "how": "Motor langsam zurück. Auf „Kette ausgeben“ tippen, wann immer der Kettzähler kleiner ist als der Abstand zum Anker plus ein paar Meter, damit die Kette während der Fahrt nie stramm ist. Mit den Strahlrudern gerade halten. Nahe am Kai Leerlauf."
+        "how": "Motor langsam zurück. Auf „Kette ausgeben“ tippen, wann immer der Kettzähler kleiner ist als der Abstand zum Anker plus ein paar Meter, damit die Kette während der Fahrt nie stramm ist. Mit den Strahlrudern gerade halten. Nahe am Kai Leerlauf.",
+        "watch": "Das Boot fährt rückwärts in den Liegeplatz, während die Kette ausläuft. Sie darf dabei nie steif kommen: Das würde den Anker herausziehen."
       },
       "stern-lines": {
         "goal": "Beide Achterleinen zum Kai werfen.",
-        "how": "Hafenmanöver → Leinen: bei beiden Achterleinen „An den Kai werfen“."
+        "how": "Hafenmanöver → Leinen: bei beiden Achterleinen „An den Kai werfen“.",
+        "watch": "Beide Achterleinen gehen zum Kai. Sie halten das Heck."
       },
       "chain-tight": {
         "goal": "Kette einholen, bis der Anker sitzt und die Kette den Bug hält, Motor im Leerlauf.",
-        "how": "Anker: „Kette einholen ▲“ halten, bis der Abschnitt meldet, dass der Anker sitzt. Schaltet die Ankerwinde ab, ist die Kette zu stramm: 1 m geben."
+        "how": "Anker: „Kette einholen ▲“ halten, bis der Abschnitt meldet, dass der Anker sitzt. Schaltet die Ankerwinde ab, ist die Kette zu stramm: 1 m geben.",
+        "watch": "Die Ankerwinde holt Kette ein, bis der Anker hält. Die Kette zieht nach vorn, die Leinen ziehen nach hinten, und das Boot bleibt dazwischen."
       }
     },
     "mistakes": {
@@ -939,19 +1025,23 @@
     "steps": {
       "wait": {
         "goal": "Weitersegeln, bis der Wind 15 Knoten erreicht.",
-        "how": "Noch nichts zu tun: in diesem Schritt läuft die Zeit 16-mal schneller. Beobachten Sie TWS (die wahre Windgeschwindigkeit) in den Zahlen oben. Pause funktioniert wie gewohnt."
+        "how": "Noch nichts zu tun: in diesem Schritt läuft die Zeit 16-mal schneller. Beobachten Sie TWS (die wahre Windgeschwindigkeit) in den Zahlen oben. Pause funktioniert wie gewohnt.",
+        "watch": "Der Wind nimmt zu. An einem Sommernachmittag wird das Land warm und zieht Luft vom Meer an. Die Zeit läuft hier schneller."
       },
       "jib-in": {
         "goal": "Die Fock auf deutlich weniger als die Hälfte einrollen: zuerst die Schot fieren.",
-        "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 40 %."
+        "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 40 %.",
+        "watch": "Die Fock wird rechtzeitig verkleinert. Zuerst wird ihre Schot gefiert, dann bleibt weniger als die Hälfte des Segels."
       },
       "main-in": {
         "goal": "Das Großsegel auf etwas mehr als die Hälfte einrollen.",
-        "how": "{lines} die Fockschot auf etwa 75 % stellen, damit die Fock nicht mehr killt, dann Großsegel ausrollen auf 60 % stellen."
+        "how": "{lines} die Fockschot auf etwa 75 % stellen, damit die Fock nicht mehr killt, dann Großsegel ausrollen auf 60 % stellen.",
+        "watch": "Jetzt wird auch das Großsegel kleiner. Etwas mehr als die Hälfte bleibt draußen."
       },
       "peak": {
         "goal": "Bis 13:30 weitersegeln, mit weniger als 22° Krängung.",
-        "how": "Die Zeit läuft wieder 16-mal schneller. Die Großschot auf etwa 40 % stellen. Krängt das Boot in einer Bö zu weit, die Großschot fieren."
+        "how": "Die Zeit läuft wieder 16-mal schneller. Die Großschot auf etwa 40 % stellen. Krängt das Boot in einer Bö zu weit, die Großschot fieren.",
+        "watch": "Die stärkste Stunde des Tages. Mit weniger Segel bleibt das Boot aufrecht genug und segelt trotzdem schnell."
       }
     },
     "mistakes": {
@@ -986,15 +1076,18 @@
     "steps": {
       "jib-away": {
         "goal": "Die Fock wegrollen, bevor die Bora ankommt.",
-        "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 0 %."
+        "how": "{lines} die Fockschot auf 100 % stellen, dann Fock ausrollen auf 0 %.",
+        "watch": "Die Fock wird weggerollt, solange es noch ruhig ist. Die Bora, ein kalter Wind aus den Bergen, kommt plötzlich."
       },
       "main-small": {
         "goal": "Das Großsegel auf etwas weniger als die Hälfte einrollen.",
-        "how": "{lines} Großsegel ausrollen auf 45 % stellen."
+        "how": "{lines} Großsegel ausrollen auf 45 % stellen.",
+        "watch": "Das Großsegel wird auf weniger als die Hälfte eingerollt. Für den starken Wind, der kommt, ist das genug Segel."
       },
       "three-gusts": {
         "goal": "Das Boot durch drei Böen aufrecht halten.",
-        "how": "In diesem Schritt läuft die Zeit 4-mal schneller. In jeder Bö die Großschot auf etwa 70 % stellen und nach ihrem Durchzug zurück auf etwa 45 %."
+        "how": "In diesem Schritt läuft die Zeit 4-mal schneller. In jeder Bö die Großschot auf etwa 70 % stellen und nach ihrem Durchzug zurück auf etwa 45 %.",
+        "watch": "Die Bora ist da. In jeder Böe wird die Großschot gefiert, damit das Boot sich nicht zu stark neigt, danach wird sie wieder dichtgeholt."
       }
     },
     "mistakes": {
@@ -1029,31 +1122,38 @@
     "steps": {
       "to-spot": {
         "goal": "Langsam rückwärts, bis der Bug über der Stelle ist (innerhalb des Rings), fast gestoppt.",
-        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit dem Bugstrahlruder gerade halten. Über der Stelle Leerlauf und einen Hauch voraus zum Stoppen."
+        "how": "Motor langsam zurück: der Hebel knapp über Leerlauf in Richtung Zurück („Gang: zurück“). Mit dem Bugstrahlruder gerade halten. Über der Stelle Leerlauf und einen Hauch voraus zum Stoppen.",
+        "watch": "Das Boot fährt langsam rückwärts zum Ring. Dort soll der Anker fallen: Sand, 10 Meter tief."
       },
       "let-go-anchor": {
         "goal": "Den Anker auf den Grund fallen lassen.",
-        "how": "Anker öffnen und „Kette ausgeben ▼“ halten. Den Kettzähler beobachten: bei etwa 12 m erreicht der Anker den Grund."
+        "how": "Anker öffnen und „Kette ausgeben ▼“ halten. Den Kettzähler beobachten: bei etwa 12 m erreicht der Anker den Grund.",
+        "watch": "Der Anker geht hinunter. Die Ankerwinde, ein Motor am Bug, lässt die Kette laufen, bis der Anker am Grund liegt."
       },
       "scope": {
         "goal": "Genug Kette geben (der Abschnitt Anker zeigt, wie viel nötig ist: etwa 47 m).",
-        "how": "„Kette ausgeben“ weiterlaufen lassen (oder erneut halten), während der Motor langsam rückwärts läuft, damit die Kette am Grund liegt und nicht als Haufen."
+        "how": "„Kette ausgeben“ weiterlaufen lassen (oder erneut halten), während der Motor langsam rückwärts läuft, damit die Kette am Grund liegt und nicht als Haufen.",
+        "watch": "Mehr Kette geht hinaus, während das Boot rückwärts fährt. Eine lange Kette liegt flach am Grund und zieht den Anker seitwärts, nicht nach oben."
       },
       "dig-in": {
         "goal": "Den Anker eingraben.",
-        "how": "Die Kette stoppen. Motor etwas kräftiger zurück (der Hebel etwa 40 % in Richtung Zurück) für etwa eine halbe Minute: die Kette kommt stramm, und der Anker gräbt sich ein. Der Abschnitt Anker meldet dann, dass er sitzt."
+        "how": "Die Kette stoppen. Motor etwas kräftiger zurück (der Hebel etwa 40 % in Richtung Zurück) für etwa eine halbe Minute: die Kette kommt stramm, und der Anker gräbt sich ein. Der Abschnitt Anker meldet dann, dass er sitzt.",
+        "watch": "Der Motor zieht rückwärts. Die Kette kommt steif, und der Anker gräbt sich in den Sand."
       },
       "shore-line": {
         "goal": "Zur Küste zurücksetzen und eine Leine zu einem Ring bringen.",
-        "how": "Wieder Kette geben und langsam rückwärts, bis das Heck etwa 35 m von der Küste entfernt ist, dann Leerlauf. Hafenmanöver → Leinen: „Eine Leine an Land bringen“. Die Crew schwimmt sie zu einem Ring (etwa 30 s). Für eine Nacht: etwa 60 m Kette, bis die Leine an Land ist."
+        "how": "Wieder Kette geben und langsam rückwärts, bis das Heck etwa 35 m von der Küste entfernt ist, dann Leerlauf. Hafenmanöver → Leinen: „Eine Leine an Land bringen“. Die Crew schwimmt sie zu einem Ring (etwa 30 s). Für eine Nacht: etwa 60 m Kette, bis die Leine an Land ist.",
+        "watch": "Eine Leine geht an Land. Für eine ganze Nacht bekommt das Boot mehr Kette als für eine Mittagspause: etwa 60 Meter."
       },
       "settled": {
         "goal": "Die Landleine dichtholen und still liegen, Motor im Leerlauf.",
-        "how": "Bei der Landleine auf Dichtholen tippen, bis sie handfest sitzt. Der Anker hält den Bug, die Leine das Heck."
+        "how": "Bei der Landleine auf Dichtholen tippen, bis sie handfest sitzt. Der Anker hält den Bug, die Leine das Heck.",
+        "watch": "Die Landleine wird dichtgeholt. Der Anker hält den Bug, die Leine hält das Heck, und das Boot liegt still."
       },
       "the-night": {
         "goal": "Die Nacht beobachten: der Wind dreht, und um 04:00 kommt eine Squall.",
-        "how": "Nichts zu tun: die Zeit läuft 240-mal schneller (ein Zeitraffer) bis 07:00. Auf Pause tippen, um anzuhalten und sich umzusehen."
+        "how": "Nichts zu tun: die Zeit läuft 240-mal schneller (ein Zeitraffer) bis 07:00. Auf Pause tippen, um anzuhalten und sich umzusehen.",
+        "watch": "Die Nacht vergeht in wenigen Sekunden. Der Wind dreht, und um 04:00 Uhr kommt eine Gewitterböe. Anker und Leine müssen halten."
       }
     },
     "mistakes": {
@@ -1100,15 +1200,18 @@
     "steps": {
       "pull-in": {
         "goal": "Holen Sie die Großschot dicht, bis das Segel nicht mehr schlägt und das Boot Fahrt aufnimmt.",
-        "how": "Tippen Sie bei Großschot auf − (es holt die Leine dicht), bis das Segel „Gut“ anzeigt und die Fahrt auf dem Streifen 3 Knoten übersteigt. Halten Sie das fünf Sekunden."
+        "how": "Tippen Sie bei Großschot auf − (es holt die Leine dicht), bis das Segel „Gut“ anzeigt und die Fahrt auf dem Streifen 3 Knoten übersteigt. Halten Sie das fünf Sekunden.",
+        "watch": "Die Großschot wird dichtgeholt. Das Segel hört auf zu schlagen, füllt sich, und die Jolle schießt los: Sie ist leicht."
       },
       "stop": {
         "goal": "Lassen Sie die Großschot los: Das Segel schlägt, und das Boot wird langsamer.",
-        "how": "Tippen Sie bei Großschot auf +, bis 90 % oder mehr angezeigt wird (ganz gefiert). Das Segel schlägt und schiebt nicht mehr; warten Sie, bis die Fahrt unter 2 Knoten liegt."
+        "how": "Tippen Sie bei Großschot auf +, bis 90 % oder mehr angezeigt wird (ganz gefiert). Das Segel schlägt und schiebt nicht mehr; warten Sie, bis die Fahrt unter 2 Knoten liegt.",
+        "watch": "Die Großschot wird ganz gefiert. Das Segel schlägt, und die Jolle wird langsamer. So bremst eine Jolle."
       },
       "go-again": {
         "goal": "Holen Sie sie wieder dicht und segeln Sie weiter.",
-        "how": "Tippen Sie bei Großschot auf −, bis das Segel „Gut“ anzeigt und die Fahrt wieder über 3 Knoten liegt."
+        "how": "Tippen Sie bei Großschot auf −, bis das Segel „Gut“ anzeigt und die Fahrt wieder über 3 Knoten liegt.",
+        "watch": "Die Großschot wird wieder dichtgeholt. Das Segel füllt sich, und die Jolle segelt weiter."
       }
     },
     "mistakes": {
@@ -1131,15 +1234,18 @@
     "steps": {
       "close-hauled": {
         "goal": "Segeln Sie so nah am Wind, wie das Segel es zulässt: Ziehen Sie die Pinne zu sich, wenn das Boot zu hoch ansteuert und das Segel schlägt.",
-        "how": "Steuern Sie mit der Ruderzeile, bis der Wind 38 bis 55° vom Bug kommt und das Segel „Gut“ anzeigt. − dreht nach Backbord, + nach Steuerbord."
+        "how": "Steuern Sie mit der Ruderzeile, bis der Wind 38 bis 55° vom Bug kommt und das Segel „Gut“ anzeigt. − dreht nach Backbord, + nach Steuerbord.",
+        "watch": "Die Jolle segelt so nah am Wind, wie das Segel es zulässt. Noch näher, und das Segel würde schlagen."
       },
       "tack": {
         "goal": "Drücken Sie die Pinne von sich weg, zum Segel hin, und halten Sie sie dort: Der Bug dreht durch den Wind.",
-        "how": "Stellen Sie das Ruder auf + (nach Steuerbord, zum Wind hin) und halten Sie es dort, während der Bug durch den Wind dreht. Der Baum schwingt von selbst hinüber."
+        "how": "Stellen Sie das Ruder auf + (nach Steuerbord, zum Wind hin) und halten Sie es dort, während der Bug durch den Wind dreht. Der Baum schwingt von selbst hinüber.",
+        "watch": "Die Pinne geht zum Segel hin, und die Jolle wendet. Der Bug dreht durch den Wind, und der Baum schwingt herüber."
       },
       "settle": {
         "goal": "Stellen Sie die Pinne auf dem neuen Kurs mittig und setzen Sie sich auf die neue hohe Seite.",
-        "how": "Wenn der Wind etwa 45° auf der neuen Seite steht, bringen Sie das Ruder zurück in die Mitte und tippen Sie dann auf „Auf dem Seitendeck sitzen“ (oder „Ausreiten“)."
+        "how": "Wenn der Wind etwa 45° auf der neuen Seite steht, bringen Sie das Ruder zurück in die Mitte und tippen Sie dann auf „Auf dem Seitendeck sitzen“ (oder „Ausreiten“).",
+        "watch": "Die Pinne geht zurück in die Mitte. Die Person an Bord setzt sich auf die neue hohe Seite; das Gewicht hält die Jolle flach."
       }
     },
     "mistakes": {
@@ -1168,15 +1274,18 @@
     "steps": {
       "run": {
         "goal": "Fallen Sie ab, bis der Wind von hinten kommt, das Schwert größtenteils oben.",
-        "how": "Steuern Sie mit der Ruderzeile, bis der Wind 150 bis 172° vom Bug kommt. Heben Sie das Schwert mit − an (etwa halb reicht) und holen Sie die Großschot auf höchstens 10 % dicht, damit der Baum fast mittschiffs steht."
+        "how": "Steuern Sie mit der Ruderzeile, bis der Wind 150 bis 172° vom Bug kommt. Heben Sie das Schwert mit − an (etwa halb reicht) und holen Sie die Großschot auf höchstens 10 % dicht, damit der Baum fast mittschiffs steht.",
+        "watch": "Die Jolle dreht, bis der Wind von hinten kommt. Das Schwert, die Flosse unter dem Boot, ist halb oben, der Baum wird nahe der Mitte gehalten."
       },
       "gybe": {
         "goal": "Ziehen Sie die Pinne zu sich und halten Sie die Großschot in der Hand: Der Baum schwingt hinüber. Kopf runter.",
-        "how": "Mit der Großschot weiter dicht (höchstens 10 %) steuern Sie nach Backbord (−) und halten das, bis der Baum hinübergeschwungen ist. Ein weit ausgestellter Baum schlägt mit Kraft hinüber: Das gilt als unbeabsichtigtes Halsen."
+        "how": "Mit der Großschot weiter dicht (höchstens 10 %) steuern Sie nach Backbord (−) und halten das, bis der Baum hinübergeschwungen ist. Ein weit ausgestellter Baum schlägt mit Kraft hinüber: Das gilt als unbeabsichtigtes Halsen.",
+        "watch": "Das Heck dreht durch den Wind, und der Baum schwingt herüber. Die Schot ist kurz, darum schlägt er nicht hart. Der Segler duckt sich."
       },
       "broad-reach": {
         "goal": "Steuern Sie auf der neuen Seite geradeaus und halten Sie das Boot flach.",
-        "how": "Bringen Sie das Ruder zurück in die Mitte, wenn der Wind 120 bis 150° auf der neuen Seite steht. Krängt das Boot, sitzen Sie weiter außen."
+        "how": "Bringen Sie das Ruder zurück in die Mitte, wenn der Wind 120 bis 150° auf der neuen Seite steht. Krängt das Boot, sitzen Sie weiter außen.",
+        "watch": "Die Jolle segelt auf der neuen Seite geradeaus. Das Gewicht der Person an Bord hält sie flach."
       }
     },
     "mistakes": {
@@ -1205,19 +1314,23 @@
     "steps": {
       "swim": {
         "goal": "Schwimmen Sie ums Heck zum Schwert. Bleiben Sie beim Boot.",
-        "how": "Tippen Sie auf „Zum Schwert schwimmen“ und warten Sie, während der Segler ums Heck schwimmt."
+        "how": "Tippen Sie auf „Zum Schwert schwimmen“ und warten Sie, während der Segler ums Heck schwimmt.",
+        "watch": "Die Jolle ist gekentert: Sie liegt auf der Seite. Die Person im Wasser schwimmt um das Heck zum Schwert, der Flosse unter dem Boot."
       },
       "board": {
         "goal": "Das Schwert ist oben: Drücken Sie es nach unten.",
-        "how": "Tippen Sie auf „Das Schwert nach unten drücken“."
+        "how": "Tippen Sie auf „Das Schwert nach unten drücken“.",
+        "watch": "Das Schwert wird herausgedrückt. Es ist der Hebel, der die Jolle wieder aufrichtet."
       },
       "stand": {
         "goal": "Steigen Sie auf das Schwert und lehnen Sie sich zurück: Ihr Gewicht richtet das Boot auf.",
-        "how": "Tippen Sie auf „Auf das Schwert steigen“ und warten Sie, bis das Boot oben ist."
+        "how": "Tippen Sie auf „Auf das Schwert steigen“ und warten Sie, bis das Boot oben ist.",
+        "watch": "Die Person steht auf dem Schwert und lehnt sich zurück. Das Gewicht hebt Mast und Segel aus dem Wasser."
       },
       "climb-in": {
         "goal": "Steigen Sie über die Seite ein und setzen Sie sich auf die hohe Seite, die Großschot noch lose.",
-        "how": "Tippen Sie auf „Auf dem Seitendeck sitzen“ und lassen Sie die Großschot zwei Sekunden lang ganz gefiert."
+        "how": "Tippen Sie auf „Auf dem Seitendeck sitzen“ und lassen Sie die Großschot zwei Sekunden lang ganz gefiert.",
+        "watch": "Die Person steigt ein und setzt sich auf die hohe Seite. Die Großschot bleibt lose, damit die Jolle nicht gleich lossegelt."
       }
     },
     "mistakes": {}

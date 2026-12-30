@@ -930,11 +930,21 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     spot = null;
   }
 
+  /** What belongs to the boat: herself, and the lines and the chain that hold her. */
+  const gear = () => [boatModel.root, mooringLines.object, anchorChain.object];
+
+  const outside = (object: THREE.Object3D) => {
+    for (let o: THREE.Object3D | null = object; o; o = o.parent)
+      if (o === boatModel.root) return false;
+    return true;
+  };
+
   function partDrawn(partId: string): boolean {
     let drawn = false;
-    boatModel.root.traverse((object) => {
-      drawn ||= object.userData.partId === partId && visibleUpTree(object);
-    });
+    for (const root of gear())
+      root.traverse((object) => {
+        drawn ||= object.userData.partId === partId && visibleUpTree(object);
+      });
     return drawn;
   }
 
@@ -944,22 +954,25 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
   }
 
   function startSpotlight(request: Spotlight): void {
-    const ids = new Set(highlightIds(request.partId));
+    const ids = new Set([...highlightIds(request.partId), ...(request.also ?? [])]);
     // M62: the panel's instruments show from anywhere while a spotlight looks for them.
     boatModel.revealPanels(true);
-    boatModel.root.updateWorldMatrix(true, true);
     const meshes: THREE.Mesh[] = [];
-    boatModel.root.traverse((object) => {
-      const data = object.userData as { partId?: string };
-      if (
-        object instanceof THREE.Mesh &&
-        data.partId &&
-        ids.has(data.partId) &&
-        visibleUpTree(object)
-      ) {
-        meshes.push(object);
-      }
-    });
+    // The lines and the chain count where the spotlight is a card's (M171, M173).
+    for (const root of request.stays ? gear() : [boatModel.root]) {
+      root.updateWorldMatrix(true, true);
+      root.traverse((object) => {
+        const data = object.userData as { partId?: string };
+        if (
+          object instanceof THREE.Mesh &&
+          data.partId &&
+          ids.has(data.partId) &&
+          visibleUpTree(object)
+        ) {
+          meshes.push(object);
+        }
+      });
+    }
     if (meshes.length === 0) {
       // A part in the world group (the quay) or a hidden one: only today's selection.
       endSpotlight();
@@ -968,7 +981,18 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
     const box = new THREE.Box3();
     const instance = new THREE.Vector3();
     const half = SCENE.spotlight.instanceHalfM;
+    const { gearReachM, watchRoomM } = SCENE.spotlight;
     for (const mesh of meshes) {
+      if (outside(mesh)) {
+        // A line or the chain runs far away and under the water: its end at the boat counts.
+        const at = mesh.geometry.getAttribute('position');
+        for (let i = 0; i < at.count; i += 1) {
+          instance.fromBufferAttribute(at, i).applyMatrix4(mesh.matrixWorld);
+          if (instance.y > 0 && Math.hypot(instance.x, instance.z) < gearReachM)
+            box.expandByPoint(instance);
+        }
+        continue;
+      }
       const points = (mesh.userData as { hitPoints?: Vec3[] }).hitPoints ?? [];
       if (points.length > 1) {
         // Drawn several times in one mesh (cleats, fenders): the instance nearest to the camera.
@@ -988,8 +1012,9 @@ export function createScene(host: HTMLElement, store: Store): SceneView {
         box.union(new THREE.Box3().setFromObject(mesh));
       }
     }
+    if (request.also) box.expandByScalar(watchRoomM);
     const where = request.kind === 'where';
-    if (request.still) rig.endFocus(false);
+    if (request.still || box.isEmpty()) rig.endFocus(false);
     else
       rig.focus(
         { min: box.min.toArray() as Vec3, max: box.max.toArray() as Vec3 },

@@ -2,6 +2,7 @@ import type { AppState, Store } from '../app/store';
 import { demoCardKind, needsMoreRoom } from '../app/exerciseBar';
 import { pilotFor } from '../app/exercisePilots';
 import { recipeHidden, type ExerciseRun } from '../app/exerciseRun';
+import { watchingNow } from '../app/watching';
 import { alertTimeText } from '../model/alerts';
 import { controlView } from './ropeControls';
 import {
@@ -451,15 +452,10 @@ export function createStepCard(
           button('exercise-demo-next', t('exercise.demo.next'), true, () =>
             store.dispatch({ type: 'setPaused', paused: false }),
           ),
-          // M169: not on an upright phone that only shows this exercise.
-          ...(stacked() && def.phone === 'watch'
-            ? []
-            : [
-                button('exercise-demo-try', t('exercise.demo.try'), false, () => {
-                  const now = store.getState().exercise;
-                  if (now) store.dispatch({ type: 'exercise', command: { back: now.step - 1 } });
-                }),
-              ]),
+          button('exercise-demo-try', t('exercise.demo.try'), false, () => {
+            const now = store.getState().exercise;
+            if (now) store.dispatch({ type: 'exercise', command: { back: now.step - 1 } });
+          }),
         ),
       ];
     }
@@ -558,6 +554,8 @@ export function createStepCard(
       !run ||
       !def ||
       run.status === 'setup' ||
+      // M173: a phone watches with its own card.
+      (stacked() && watchingNow(state) !== null) ||
       (run.status === 'running' && !def.steps[run.step])
     ) {
       if (!root.hidden) root.hidden = true;

@@ -12,6 +12,7 @@ import {
   mooringOf,
   type LineCode,
   type MooringLine,
+  LINE_ROPE_IDS,
 } from '../model/mooringLines';
 import { realHarbour } from '../model/realHarbour';
 import type { Vec3 } from '../model/vec3';
@@ -27,15 +28,6 @@ export interface MooringLines {
   /** The crew member taking the lazy line forward: which side (+1 starboard) and how far (0 … 1). */
   crewWalk(): { side: 1 | -1; share: number } | null;
 }
-
-/** The registry id of each line's rope. */
-const ROPE_IDS: Record<LineCode, string> = {
-  sp: 'rope_stern_line_port',
-  ss: 'rope_stern_line_starboard',
-  ll: 'rope_lazy_line',
-  bl: 'rope_bow_line',
-  sl: 'rope_shore_line',
-};
 
 /** Sides of a tube, and its points per ring: the last repeats the first, for the texture. */
 const RADIAL = 6;
@@ -155,19 +147,19 @@ export function buildMooringLines(areaData: AreaData = area): MooringLines {
   object.name = 'mooringLines';
   const tubes = new Map<LineCode, Tube>();
   for (const code of LINE_CODES) {
-    const tube = createTube(ROPE_IDS[code], h.segments + 1, 1);
+    const tube = createTube(LINE_ROPE_IDS[code], h.segments + 1, 1);
     tube.mesh.visible = false;
     tubes.set(code, tube);
     object.add(tube.mesh);
   }
   // The lazy line waiting: down the quay face, then along the bottom to its weight.
-  const waiting = createTube(ROPE_IDS.ll, WAITING_POINTS, h.waitingOpacity);
+  const waiting = createTube(LINE_ROPE_IDS.ll, WAITING_POINTS, h.waitingOpacity);
   waiting.mesh.visible = false;
   object.add(waiting.mesh);
 
   // The lazy line while the crew walks it: from the quay's edge, trailing in the water beside the
   // hull, to the crew's hand on the deck (M75 bug report: it was not drawn there before).
-  const walking = createTube(ROPE_IDS.ll, h.segments + 1, 1);
+  const walking = createTube(LINE_ROPE_IDS.ll, h.segments + 1, 1);
   walking.mesh.visible = false;
   object.add(walking.mesh);
 

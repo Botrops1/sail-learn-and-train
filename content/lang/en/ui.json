@@ -2050,5 +2050,13 @@
   "course.repeat": "Worth repeating",
   "course.repeat.none": "Nothing yet. What goes wrong more than once in an exercise is remembered here.",
   "course.repeat.line": "{title}: {mistake}, {n} times.",
-  "course.repeat.go": "Try it again"
+  "course.repeat.go": "Try it again",
+  "watch.head": "Watching · step {n} of {total}",
+  "watch.headShow": "Showing · step {n} of {total}",
+  "watch.close": "Close",
+  "watch.again": "Again",
+  "watch.pause": "Pause",
+  "watch.resume": "Resume",
+  "watch.next": "Next",
+  "watch.fast": "Twice as fast"
 }
