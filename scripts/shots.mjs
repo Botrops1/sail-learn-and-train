@@ -743,7 +743,11 @@ async function liveM2Checks() {
 
   // Gybe: wind 170 → 180 → −170 → −165 with the dial's keyboard (step 5).
   {
-    const { context, page } = await openPage(desktop, 'gybe', '?wd=170&ws=12&ms=100&cam=top');
+    const { context, page } = await openOnTestClock(
+      desktop,
+      'gybe',
+      '?wd=170&ws=12&ms=100&cam=top',
+    );
     await showSection(page, 'conditions');
     const dial = page.getByTestId('wind-dial');
     await dial.focus();
@@ -761,21 +765,15 @@ async function liveM2Checks() {
       path: path.join(OUT_DIR, `${PREFIX}live-desktop-by-the-lee-wd-170.png`),
     });
     await page.keyboard.press('ArrowRight');
-    const gybed = await page
-      .getByTestId('gybe-label')
-      .waitFor({ timeout: 5000 })
-      .then(
-        () => true,
-        () => false,
-      );
-    check('gybe at −165', gybed, 'label shown');
+    await page.waitForTimeout(250);
+    check('gybe at −165', await gybeShown(), 'label shown');
     await page.screenshot({ path: path.join(OUT_DIR, `${PREFIX}live-desktop-gybe-wd-165.png`) });
     await context.close();
   }
 
   // Tack: wind 40 → −40 across the bow with the dial keys: "Tack", never "GYBE".
   {
-    const { context, page } = await openPage(desktop, 'tack', '?wd=40&ws=12&ms=20&cam=top');
+    const { context, page } = await openOnTestClock(desktop, 'tack', '?wd=40&ws=12&ms=20&cam=top');
     await showSection(page, 'conditions');
     await page.getByTestId('wind-dial').focus();
     let sawGybe = false;
@@ -796,7 +794,7 @@ async function liveM2Checks() {
 
   // Presets, slider keyboard, held + button.
   {
-    const { context, page } = await openPage(desktop, 'controls', '?wd=0&ws=5&ms=30');
+    const { context, page } = await openOnTestClock(desktop, 'controls', '?wd=0&ws=5&ms=30');
     await showSection(page, 'conditions');
     await page.getByRole('button', { name: 'Beam, starboard' }).click();
     await page.waitForTimeout(500);
