@@ -30,7 +30,9 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   // 1. A fresh page: the welcome card offers the dinghy; a finger tap starts on it. The label also
   // names m85 so openPage adds no `held`, `sea`, `clock` or `mm` key: a bare address shows the card.
   {
-    const { context, page } = await openPage(desktop, 'm85 m113 welcome', '', { welcome: true });
+    const { context, page } = await openPage(viewports[0], 'm85 m113 welcome', '', {
+      welcome: true,
+    });
     const button = page.getByTestId('welcome-dinghy');
     await button.waitFor({ state: 'visible', timeout: 15_000 });
     const buttons = await page

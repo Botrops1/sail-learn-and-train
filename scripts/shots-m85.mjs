@@ -61,12 +61,14 @@ export async function liveM85Checks({ openPage, viewports, outDir, prefix, probl
 
   // 3. The first sail (M161): the lesson runs in the practice waters, for the learner to do. From a
   // computer's first visit (the real area) the page reloads into them; a phone is there already.
-  for (const viewport of [phone, wide]) {
+  for (const viewport of [phone, { ...wide, scale: 0.5 }]) {
     const { context, page } = await openPage(viewport, `m85-first ${viewport.name}`, '', {
       welcome: true,
     });
-    const loaded = viewport === phone ? null : page.waitForEvent('load');
-    await tid(page, 'welcome-first').click();
+    // The computer leaves the real area, which a slow machine is still drawing: it gets its time.
+    const wait = { timeout: 120_000 };
+    const loaded = viewport === phone ? null : page.waitForEvent('load', wait);
+    await tid(page, 'welcome-first').click(wait);
     await loaded;
     await page.waitForSelector('canvas.scene-canvas', { state: 'attached', timeout: 30_000 });
     await page.waitForTimeout(1000);

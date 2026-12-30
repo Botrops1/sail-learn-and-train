@@ -49,9 +49,11 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
   };
   // "Show the controls" folds the Exercises section in the side layout too, so always reopen it.
   const open = (page) => showSection(page, 'exercises');
+  /** Starts a long run, on the map: minutes of app time, and the 3D view is not drawn there. */
   const start = async (page) => {
     await open(page);
     await page.getByTestId('exercise-start').click();
+    await act(page, { type: 'setCameraPreset', preset: 'map' });
     await page.waitForTimeout(500);
   };
   /** Waits (app time) until the run is on `step`, at most `limitS`; `each` runs every 250 ms. */
