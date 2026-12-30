@@ -877,6 +877,11 @@ async function liveGeneralChecks() {
     await page.setViewportSize({ width: step.width, height: step.height });
     // Software WebGL in the headless browser is slow: give the resize event time to land.
     await page.waitForTimeout(800);
+    await page
+      .waitForFunction((want) => document.documentElement.dataset.layout === want, step.layout, {
+        timeout: 10000,
+      })
+      .catch(() => undefined);
     const layout = await page.evaluate(() => document.documentElement.dataset.layout);
     const ok = layout === step.layout;
     if (!ok)

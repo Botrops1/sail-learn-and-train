@@ -92,7 +92,7 @@ On the console: Space pauses and goes on, whichever button was clicked last (a b
 
 ### 6.7 A picture while the app loads
 
-`index.html` draws a small yacht and "Loading" on the console's window sizes until the app has started. It needs no script and stands still for a visitor who asked for less motion. It goes in the same moment the app is ready.
+`index.html` draws a small yacht and "Loading" on the console's window sizes until the app has started. It needs no script and stands still for a visitor who asked for less motion. It goes in the same moment the app is ready. After 20 s a line on every window size says that loading takes long, with a link that loads the page again (issue 383).
 
 ### 6.8 Sizes that follow the window
 
