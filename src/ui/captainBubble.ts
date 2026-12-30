@@ -73,7 +73,7 @@ export function adviceText(
   const { id, params } = advice;
   // The sides in words: where she turns, and where each end goes.
   const words = { ...params };
-  for (const key of ['side', 'bow', 'stern'] as const) {
+  for (const key of ['side', 'other', 'bow', 'stern'] as const) {
     const side = params[key];
     if (side === 'port' || side === 'starboard')
       words[key] = t(`captain.side.${side}` as StringKey);
@@ -82,6 +82,12 @@ export function adviceText(
   const how = params.how === undefined ? '' : `.${params.how}`;
   let text = t(`captain.${id}${how}` as StringKey, words);
   if (id === 'stop' && params.bow !== 0) text += t('captain.stop.bow');
+  if (id === 'berthWind' && params.hold !== undefined) {
+    text += t(`captain.berthWind.${params.hold}` as StringKey, words);
+  }
+  if (id === 'turnRound' && params.lever) {
+    text += t(`captain.turnRound.lever.${params.lever}` as StringKey);
+  }
   if (WITH_PUSH.has(id) && Number(params.push) > 0) {
     text += t(`captain.push.${params.kind}` as StringKey, words);
   }

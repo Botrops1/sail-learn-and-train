@@ -1,5 +1,5 @@
 import { chainForces, scopeNeededM, type WindlassMotion } from '../model/anchor';
-import { mpsToKn, wrap180, wrap360 } from '../model/angles';
+import { DEG, mpsToKn, wrap180, wrap360 } from '../model/angles';
 import { boat } from '../model/boat';
 import type { ControlId, Controls } from '../model/controls';
 import { boatPoint } from '../model/exercises';
@@ -15,7 +15,7 @@ import {
 import type { LineCode } from '../model/mooringLines';
 import { SEABED_ENV } from '../model/harbourForces';
 import { depthAt } from '../model/seabed';
-import { berthDraft, turnRound } from './berthAdvice';
+import { berthDraft, laneSteer, laneThrust, turnInLane } from './berthAdvice';
 import { exitOf, type GoalLeg, type GoalMemo, type GoalState } from './goal';
 import type { AppState } from './store';
 
@@ -62,6 +62,7 @@ export const ADVICE_IDS = [
   'fendersOut',
   'motorIn',
   'turnRound',
+  'toMiddle',
   'sternToBerth',
   'sideways',
   'backIn',
@@ -274,21 +275,38 @@ function leaveMarina(s: AppState, g: GoalState, exit: Point[]): Draft {
     if (s.lines.lines.some((l) => l.code === code)) return { id, act: { letGo: code }, params: {} };
   }
   if (g.memo.exit >= 3 && s.harbour.fendersOut) return FENDERS_IN;
-  const steer = bearing(at(s), exit[g.memo.exit] as Point);
+  const next = exit[g.memo.exit] as Point;
+  const from = exit[g.memo.exit - 1];
+  // Between the made-up yachts there is no room to move on while she turns, nor to be set aside.
+  const lane = exit !== areaExits()[s.harbour.place] ? from : undefined;
+  const steer = lane ? laneSteer(s, lane, next) : bearing(at(s), next);
   const e = wrap180(steer - s.boat.headingDeg);
   const { speedMps } = s.boat;
-  // Between the made-up yachts there is no room to move on while she turns.
-  const round =
-    exit !== areaExits()[s.harbour.place] && g.memo.exit > 0 ? turnRound(s, g, e, 35) : null;
+  const round = lane ? turnInLane(s, g, e, lane, next) : null;
   if (round) return round;
   if (g.memo.exit > 0 && Math.abs(e) > (g.memo.last === 'turnOnSpot' ? 8 : 35)) {
     return turnOnSpot(s, steer);
   }
-  const lever = Math.abs(e) > 40 ? 20 : 30;
+  // Out of the berth she soon has to stop: slowly, and with the wind behind her no lever at all.
+  const slowly = !lane && exit !== areaExits()[s.harbour.place];
+  const coasts = g.memo.last === 'motorOut' && g.advice?.params.how === 'coast';
+  const [slow, fast] = boat.captain.berth.laneOutMps as [number, number];
+  const coast = slowly && speedMps > (coasts ? slow : fast);
+  // Straight into a strong wind that would leave her standing between the yachts.
+  const ahead = Math.cos((s.wind.dirDeg - s.boat.headingDeg) * DEG) * s.wind.twsKn;
+  const gentle = slowly && ahead < boat.captain.berth.laneAgainstKn;
+  let lever = Math.abs(e) > 40 ? 20 : 30;
+  if (gentle) lever = boat.captain.berth.slowLeverPct;
+  if (coast) lever = 0;
+  const bow = Math.abs(e) > 4 && speedMps < 1 ? signOf(e) : 0;
   return {
     id: 'motorOut',
-    act: { steer, lever, bow: Math.abs(e) > 4 && speedMps < 1 ? signOf(e) : 0 },
-    params: { ...turnParams(g, 'motorOut', e, steer), pct: lever },
+    act: { steer, lever, ...(lane ? laneThrust(s, g, e, lane, next) : { bow }) },
+    params: {
+      ...turnParams(g, 'motorOut', e, steer),
+      pct: lever,
+      how: coast ? 'coast' : 'ahead',
+    },
   };
 }
 

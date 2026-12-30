@@ -272,13 +272,11 @@
 | pause.pauseAria | Pause: freeze time | Пауза: остановить время |
 | pause.resumeAria | Resume: let time run again | Продолжить: пустить время снова |
 | pause.carryOnAria | Carry on: close the mistake and let time run again | Продолжить: закрыть ошибку и пустить время снова |
-| real.stations.label | Where you stand | Где вы стоите |
 | real.station.port | Port | Левый борт |
 | real.station.starboard | Starboard | Правый борт |
 | real.station.helm | Helm | Штурвал |
 | real.winch.port | Port winch | Левая лебёдка |
 | real.winch.starboard | Starboard winch | Правая лебёдка |
-| real.winch.empty | no line on the winch | на лебёдке нет конца |
 | real.clutch.open | open | открыт |
 | real.clutch.closed | closed | закрыт |
 | real.tailShort.port | port end | левый конец |
@@ -420,7 +418,6 @@
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Конец, намотанный не в ту сторону, не входит в самостопорящий зажим. Снимите шлаги и намотайте его по часовой. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Стопор остановил убегающий конец. На настоящей яхте резкое закрывание стопора на нагруженном убегающем конце может содрать его оплётку: сначала возьмите нагрузку на лебёдку, потом открывайте или закрывайте стопор. |
 | real.notice.walking | Still walking: wait until you get there. | Вы ещё идёте: подождите, пока дойдёте. |
-| real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Вы держите ручку лебёдки: сначала положите её (нажмите на место для ручки или «Оставить ручку здесь»). Запомните, где вы её оставили. |
 | real.helm.away | You are at the {station} station. | Вы на месте «{station}». |
 | real.walking | Walking to {station}… {s} s | Идёте к месту «{station}»… {s} с |
 | real.helm.go | Go to the helm | Перейти к штурвалу |
@@ -570,6 +567,7 @@
 | trip.stopShort | End | Закончить |
 | trip.close | Close | Закрыть |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Сначала якорь должен снова держать. Потом день продолжится. |
+| trip.notHeld.alone | First the anchor must hold again. Lower more chain and wait a moment; if it goes on slipping, take it up and drop it in another place. Then the day goes on. | Сначала якорь должен снова держать. Потравите ещё цепи и немного подождите; если он продолжит ползти, поднимите его и отдайте в другом месте. Потом день продолжится. |
 | trip.log.title | How it went | Как всё прошло |
 | trip.log.leave.ok | Left the berth without a bump. | Отошли от причала без касаний. |
 | trip.log.leave.again | Touched something on the way out. | На выходе чего-то коснулись. |
@@ -647,7 +645,8 @@
 | captain.fendersIn.why | Outside the harbour they only drag in the water. | За пределами гавани они только волочатся по воде. |
 | captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Разверните яхту {side}: носовое подруливающее {side}, кормовое в другую сторону, малый вперёд. |
 | captain.turnOnSpot.why | There is no room for a wide turn. | Для широкого разворота нет места. |
-| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
+| captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Рукоятку в среднее положение, пусть яхта идёт по инерции. Держите курс {hdg}°. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Идите вдоль пунктира между пирсами. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Поверните штурвал {side} и держите. Потравите оба шкота. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Яхта остановилась носом к ветру. Пока её сносит назад, руль отворачивает её от ветра. |
@@ -708,6 +707,9 @@
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Без хода яхта не слушается руля. На малом ходу грот легко раскрутить. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | Для нашего места слишком сильный ветер. Поставьте не больше {kn} узлов или встаньте на якорь в бухте. |
+| captain.berthWind.side |  Until then hold her against the wind: both thrusters {side}, in short pushes. |  А пока держите яхту против ветра: оба подруливающих {side}, короткими толчками. |
+| captain.berthWind.ahead |  Until then hold her against the wind: a little ahead, again and again. |  А пока держите яхту против ветра: снова и снова немного вперёд. |
+| captain.berthWind.astern |  Until then hold her against the wind: a little astern, again and again. |  А пока держите яхту против ветра: снова и снова немного назад. |
 | captain.offer | Sail to · {goal} | Идти к цели · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Более сильный ветер сносит яхту быстрее, чем короткие толчки возвращают её. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Верните время на ×1 вверху экрана. |
@@ -717,8 +719,14 @@
 | captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Малый вперёд, рукоятка примерно на {pct} %. Держите курс {hdg}°. |
 | captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Рукоятку в среднее положение, пусть яхта идёт по инерции. Держите курс {hdg}°. |
 | captain.motorIn.why | Follow the dotted line to our berth. | Идите вдоль пунктира к нашему месту. |
-| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Разверните яхту на месте {side}: носовое подруливающее {side}, кормовое в другую сторону. |
+| captain.turnRound.both | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Разверните яхту на месте {side}: носовое подруливающее {side}, кормовое в другую сторону. |
+| captain.turnRound.bow | Turn her to {side} on the spot with the bow thruster alone: {side}. | Разверните яхту на месте {side} одним носовым подруливающим: {side}. |
+| captain.turnRound.stern | Turn her to {side} on the spot with the stern thruster alone: {other}. | Разверните яхту на месте {side} одним кормовым подруливающим: {other}. |
+| captain.turnRound.lever.ahead |  And the lever a little ahead. |  И рукоятку немного вперёд. |
+| captain.turnRound.lever.astern |  And the lever a little astern. |  И рукоятку немного назад. |
 | captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Яхта смотрит не туда, а для широкого разворота нет места. |
+| captain.toMiddle | Move her sideways: both thrusters {bow}, until she lies near the side the wind comes from. | Сдвиньте яхту боком: оба подруливающих {bow}, пока она не встанет ближе к той стороне, откуда дует ветер. |
+| captain.toMiddle.why | While she turns, the wind sets her towards the yachts on the other side. | Пока яхта разворачивается, ветер сносит её к яхтам на другой стороне. |
 | captain.stop.why.turn | She must stand still before she turns round. | Перед разворотом яхта должна остановиться. |
 | captain.stop.why.berth | She must stand still in front of the berth before she turns. | Яхта должна остановиться перед местом стоянки, а потом разворачиваться. |
 | captain.stop.why.quay | The stern is close enough to the quay for the lines. | Корма достаточно близко к причалу, чтобы подать швартовы. |
@@ -881,6 +889,7 @@
 | ropemap.does.mainUp | holds the mainsail up | держит грот наверху |
 | ropemap.does.jibIn | pulls the jib in | подтягивает стаксель |
 | ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Закреплён, пока не нужен геннакер (большой лёгкий парус). |
+| ropemap.up.gennakerUp | {way}. It is in use: the gennaker (a big, light sail) hangs on it. | {way}. Сейчас он работает: на нём висит геннакер (большой лёгкий парус). |
 | ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Парус остаётся поднятым весь сезон, скрученным в мачте: эту снасть не трогают. |
 | ropemap.foot | Foot of the mast | Подножие мачты |
 | ropemap.footNote | every line but one turns here | здесь поворачивают все снасти, кроме одной |
@@ -1630,8 +1639,6 @@
 | exercise.bar.fendersIn | In | В рундуке |
 | exercise.bar.fendersOut | Out | За бортом |
 | exercise.bar.windlass | Anchor chain | Якорная цепь |
-| exercise.bar.ropesRealistic | Lines: work them at the stations | Снасти: работайте на постах |
-| exercise.bar.stations | Stations | Посты |
 | exercise.bar.lessAria | Less: {name} | Меньше: {name} |
 | exercise.bar.moreAria | More: {name} | Больше: {name} |
 | exercise.bar.trimAria | Trim {name} | Выбрать {name} |
@@ -1715,22 +1722,9 @@
 | speedPicture.polar | Sailors call this a polar diagram. | Яхтсмены называют это полярной диаграммой. |
 | speedPicture.working | Working out how fast she can go… | Считаем, как быстро она может идти… |
 | exercise.demo.doIt | Now do it myself | Теперь сам |
-| exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | На этом посту в этом шаге делать нечего. Точка показывает, куда идти. |
-| exercise.bar.clutchOpen | Open: the line can run | Открыт: конец может идти |
-| exercise.bar.clutchClosed | Closed: holds the line | Закрыт: держит конец |
-| exercise.bar.open | Open | Открыть |
 | exercise.bar.swim | Swim round | Подплыть |
 | exercise.bar.boardDown | Board down | Шверт вниз |
 | exercise.bar.stand | Stand on it | Встать на него |
-| exercise.bar.close | Close | Закрыть |
-| exercise.bar.turns | Turns: {n} | Шлагов: {n} |
-| exercise.bar.cutOut | the motor cut out: ease the load | мотор отключился: ослабьте нагрузку |
-| exercise.bar.tailed | in the self-tailer | в самостопорящем зажиме |
-| exercise.bar.onWinch | Put {rope} on | Положить {rope} |
-| exercise.bar.addTurn | + Turn | + Шлаг |
-| exercise.bar.offWinch | Off | Снять |
-| exercise.bar.tail | Into the self-tailer | В самостопорящий зажим |
-| exercise.bar.hold | Hold ▲ | Держать ▲ |
 | sound.label | Sound | Звук |
 | sound.on | Sound on | Звук включён |
 | sound.music | Music | Музыка |

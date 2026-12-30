@@ -52,6 +52,37 @@ describe('into the berth of the made-up marina by the captain’s advice', () =>
     expect(r.state.contact.reports.filter((c) => c.severity !== 'fender')).toEqual([]);
   });
 
+  // Issue 417: what he advises after refusing the berth keeps her where she is.
+  it.each([
+    ['medium', 20, 90],
+    ['medium', 20, 0],
+    ['tight', 16, -90],
+    ['tight', 16, 135],
+  ])('too much wind, %s marina, %i kn from %i°: she is held, off the yachts', (ml, ws, wd) => {
+    const link = `${IN_FAIRWAY.replace('bs=1.2', 'bs=0')}&eng=1&mf=0&jf=0&fd=1&ml=${ml}&ws=${ws}&wd=${wd}`;
+    const r = sailToGoal(link, 'berth', { maxS: 120, slow: true });
+    expect(r.order[0]).toBe('berthWind');
+    expect(r.state.contact.reports.filter((c) => c.obstacleId !== 'fender')).toEqual([]);
+    expect(Math.hypot(r.state.boat.eastM + 50, r.state.boat.northM - 1468)).toBeLessThan(10);
+  });
+
+  // Issue 417: from the berth to open water in more wind than she could come in with.
+  it.each([
+    ['medium', 20, 90],
+    ['medium', 20, 180],
+    ['medium', 20, 0],
+    ['spacious', 20, -90],
+    ['tight', 9, 45],
+  ])('out of the %s marina in %i kn from %i° without a bump', (ml, ws, wd) => {
+    const r = sailToGoal(`?pl=marina&ml=${ml}&ws=${ws}&wd=${wd}`, 'sea', {
+      maxS: 1500,
+      slow: true,
+      stop: (s) => s.goal?.memo.out === true,
+    });
+    expect(r.state.goal?.memo.out).toBe(true);
+    expect(r.state.contact.reports.filter((c) => c.obstacleId !== 'fender')).toEqual([]);
+  });
+
   it('PT-91 in a side wind she stops to windward of the berth', () => {
     const b = berthOf('marina', parseUrlState('?pl=marina').harbour) as Berth;
     const stopAt = (wd: number) => {

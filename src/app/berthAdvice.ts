@@ -1,4 +1,4 @@
-import { DEG, wrap180 } from '../model/angles';
+import { DEG, wrap180, wrap360 } from '../model/angles';
 import { berthOf, berthView, nextOfWay, type Berth } from '../model/berth';
 import { boat } from '../model/boat';
 import {
@@ -400,6 +400,13 @@ function countPush(s: AppState, g: GoalState, dt: number): Pick<GoalMemo, 'pushe
     : { pushedS: next, restS: 0 };
 }
 
+/** From `p` to the nearest point of the line from `a` to `b`, metres east and north. */
+function toMiddle(p: Point, a: Point, b: Point): Point {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
+  return [a[0] + t * dx - p[0], a[1] + t * dy - p[1]];
+}
+
 const howOf = (lever: number): string => (lever > 0 ? 'ahead' : lever < 0 ? 'astern' : 'coast');
 
 /** The speed wanted this far from the end of a run, from a table of [from metres, m/s]. */
@@ -430,7 +437,7 @@ export function turnRound(s: AppState, g: GoalState, e: number, fromDeg: number)
   return {
     id: 'turnRound',
     act: { lever: 0, rudder: 0, bow: signOf(e), stern: signOf(-e) },
-    params: { side: e >= 0 ? 'starboard' : 'port' },
+    params: { side: e >= 0 ? 'starboard' : 'port', how: 'both' },
   };
 }
 
@@ -449,6 +456,139 @@ function turnToBerth(s: AppState, g: GoalState, turnDeg: number): Draft {
 
 /** She stands still: the lever back to the middle before anything else. */
 const LEVER_MIDDLE: Draft = { id: 'neutral', act: { lever: 0 }, params: { why: 'still' } };
+
+/**
+ * How she should move to come to the middle of the lane `a`-`b`, or `upM` to windward of it, less how
+ * she moves now, m/s: `ahead`, and `aside` (+ = to starboard); `asideM`: how far she has to go aside.
+ */
+function laneDrift(
+  s: AppState,
+  a: Point,
+  b: Point,
+  upM: number,
+): { ahead: number; aside: number; asideM: number } {
+  const C = boat.captain.berth;
+  const { boat: her, wind } = s;
+  const [e, n] = toMiddle(at(s), a, b);
+  const across = (bearing(a, b) + 90) * DEG;
+  const up = signOf(crossKnOf(wind, bearing(a, b))) * upM;
+  const [toE, toN] = [e + up * Math.sin(across), n + up * Math.cos(across)];
+  const h = her.headingDeg * DEG;
+  const wanted = (m: number) => Math.max(-C.holdMaxMps, Math.min(C.holdMaxMps, m * C.holdMps));
+  const asideM = toE * Math.cos(h) - toN * Math.sin(h);
+  return {
+    ahead: wanted(toE * Math.sin(h) + toN * Math.cos(h)) - her.speedMps,
+    aside: wanted(asideM) - her.swayMps,
+    asideM,
+  };
+}
+
+/**
+ * Too much wind for the berth while she lies in the narrow water: how she is held until the learner
+ * has chosen. Across the wind both thrusters, each end by its own drift; along it the lever.
+ */
+function holdHere(s: AppState, g: GoalState, b: Berth): Push {
+  const C = boat.captain.berth;
+  const { boat: her, wind } = s;
+  const { ahead, aside } = laneDrift(s, b.way[b.way.length - 2] as Point, b.spot, 0);
+  const before = g.advice?.id === 'berthWind' ? g.advice : null;
+  const from = (on: boolean) => (on ? C.holdOnMps : C.holdOffMps);
+  const lever = Math.abs(ahead) > from(Boolean(before?.act.lever)) ? signOf(ahead) : 0;
+  const act: AdviceAct = { lever: lever * C.holdLeverPct, rudder: 0 };
+  const turn = her.yawRateDegS * DEG * C.holdArmM;
+  const ends = { bow: aside - turn, stern: aside + turn };
+  for (const end of ['bow', 'stern'] as const) {
+    if (Math.abs(ends[end]) > from(Boolean(before?.act[end]))) act[end] = signOf(ends[end]);
+  }
+  const cross = crossKnOf(wind, her.headingDeg);
+  const along = Math.cos(wrap180(wind.dirDeg - her.headingDeg) * DEG) * wind.twsKn;
+  // The words name the greater part, and change only when it is clearly the other one.
+  const keep = before === null || before.params.hold === 'side' ? 1.25 : 0.8;
+  const bySide: boolean = Math.abs(cross) * keep > Math.abs(along);
+  const params: Push['params'] = bySide
+    ? { hold: 'side', side: cross > 0 ? 'starboard' : 'port' }
+    : { hold: along > 0 ? 'ahead' : 'astern' };
+  return { act, params };
+}
+
+/**
+ * Round on the spot in the lane `a`-`b` between the yachts, the wind blowing her off its middle: first
+ * to its windward side, then the turn, with one thruster alone while the other would push her to
+ * leeward, and the lever while she drifts along her own length.
+ */
+export function turnInLane(s: AppState, g: GoalState, e: number, a: Point, b: Point): Draft | null {
+  const C = boat.captain.berth;
+  const { last } = g.memo;
+  const turning = last === 'turnRound';
+  const before = turning || last === 'toMiddle' ? g.advice : null;
+  if (Math.abs(e) <= (turning ? 10 : last === 'toMiddle' || last === 'stop' ? 17 : 35)) return null;
+  const v = s.boat.speedMps;
+  if (!turning && Math.abs(v) > (last === 'stop' ? 0.12 : 0.3)) return stopHere(v, 'turn');
+  if (!turning && s.engine.leverPct !== 0) return LEVER_MIDDLE;
+  const cross = Math.abs(crossKnOf(s.wind, bearing(a, b)));
+  const upM = Math.min(C.laneUpMaxM, cross * C.laneUpMPerKn);
+  const { ahead, aside, asideM } = laneDrift(s, a, b, upM);
+  // Along the lane the thrusters bring her to its windward side.
+  if (!turning && Math.abs(Math.sin((s.boat.headingDeg - bearing(a, b)) * DEG)) < 0.4) {
+    if (Math.abs(asideM) > (last === 'toMiddle' ? C.laneThereM : C.laneMoveM)) {
+      const way = signOf(asideM);
+      const params = { bow: way > 0 ? 'starboard' : 'port' };
+      return { id: 'toMiddle', act: { lever: 0, rudder: 0, bow: way, stern: way }, params };
+    }
+  }
+  const way = signOf(e);
+  const onLever = before?.params.lever !== undefined && before.params.lever !== 0;
+  const lever = Math.abs(ahead) > (onLever ? C.holdOnMps : C.laneLeverMps) ? signOf(ahead) : 0;
+  const alone =
+    Math.abs(aside) > (before?.params.how !== 'both' && turning ? 0.03 : C.laneAloneMps);
+  const bow = !alone || way === signOf(aside);
+  const stern = !alone || !bow;
+  return {
+    id: 'turnRound',
+    act: {
+      lever: lever * C.slowLeverPct,
+      rudder: 0,
+      ...(bow ? { bow: way } : {}),
+      ...(stern ? { stern: signOf(-way) } : {}),
+    },
+    params: {
+      side: way > 0 ? 'starboard' : 'port',
+      other: way > 0 ? 'port' : 'starboard',
+      how: alone ? (bow ? 'bow' : 'stern') : 'both',
+      lever: lever > 0 ? 'ahead' : lever < 0 ? 'astern' : 0,
+    },
+  };
+}
+
+/** The thrusters on the way out along the lane, until the rudder and her speed hold her against the wind. */
+export function laneThrust(s: AppState, g: GoalState, e: number, a: Point, b: Point): AdviceAct {
+  const C = boat.captain.berth;
+  if (s.boat.speedMps >= C.laneThrustMps) return {};
+  const cross = Math.abs(crossKnOf(s.wind, bearing(a, b)));
+  const { aside } = laneDrift(s, a, b, Math.min(C.laneUpMaxM, cross * C.laneUpMPerKn));
+  const turn = Math.max(-0.25, Math.min(0.25, e * 0.02 - s.boat.yawRateDegS * DEG * C.holdArmM));
+  const act: AdviceAct = {};
+  const ends = { bow: aside + turn, stern: aside - turn };
+  for (const end of ['bow', 'stern'] as const) {
+    const on = g.advice?.id === 'motorOut' && Boolean(g.advice.act[end]);
+    if (Math.abs(ends[end]) > (on ? C.holdOnMps : C.laneAloneMps)) act[end] = signOf(ends[end]);
+  }
+  return act;
+}
+
+/** The course along the lane `a`-`b`: back to its windward side, and turned to the wind by as much as it sets her. */
+export function laneSteer(s: AppState, a: Point, b: Point): number {
+  const C = boat.captain.berth;
+  const lane = bearing(a, b);
+  const cross = crossKnOf(s.wind, lane);
+  const up = signOf(cross) * Math.min(C.laneUpMaxM, Math.abs(cross) * C.laneUpMPerKn);
+  const [e, n] = toMiddle(at(s), a, b);
+  const off = e * Math.cos(lane * DEG) - n * Math.sin(lane * DEG) + up;
+  const v = Math.max(0.8, s.boat.speedMps);
+  const crab = Math.asin(Math.max(-0.9, Math.min(0.9, (C.driftMpsPerKn * cross) / v))) / DEG;
+  const turn = Math.atan2(off, C.laneAheadM) / DEG + crab;
+  return wrap360(lane + Math.max(-C.laneCrabMaxDeg, Math.min(C.laneCrabMaxDeg, turn)));
+}
 
 /** What the captain says on the way into the berth. */
 export function berthDraft(s: AppState, g: GoalState): Draft {
@@ -470,10 +610,11 @@ export function berthDraft(s: AppState, g: GoalState): Draft {
     stage === 'in' || stage === 'turn' || (stage === 'back' && view.gapM > C.outsideM);
   if (outside && tooWindy(s, g, b)) {
     const bay = nearestBay(s);
+    const hold = narrow && s.engine.running ? holdHere(s, g, b) : { act: { lever: 0 }, params: {} };
     return {
       id: 'berthWind',
-      act: { lever: 0 },
-      params: { kn: maxWindKn(b), ...(bay ? { goal: bay } : {}) },
+      act: hold.act,
+      params: { kn: maxWindKn(b), ...hold.params, ...(bay ? { goal: bay } : {}) },
     };
   }
   if (stage !== 'in' && narrow && !tied(s) && !s.harbour.fendersOut) return FENDERS_OUT;

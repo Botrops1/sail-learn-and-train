@@ -272,13 +272,11 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | pause.pauseAria | Pause: freeze time | Pause: stopp tiden |
 | pause.resumeAria | Resume: let time run again | Fortsett: la tiden gå igjen |
 | pause.carryOnAria | Carry on: close the mistake and let time run again | Fortsett: lukk feilen og la tiden gå igjen |
-| real.stations.label | Where you stand | Der du står |
 | real.station.port | Port | Babord |
 | real.station.starboard | Starboard | Styrbord |
 | real.station.helm | Helm | Rorplass |
 | real.winch.port | Port winch | Babord vinsj |
 | real.winch.starboard | Starboard winch | Styrbord vinsj |
-| real.winch.empty | no line on the winch | ingen tau på vinsjen |
 | real.clutch.open | open | åpen |
 | real.clutch.closed | closed | lukket |
 | real.tailShort.port | port end | babord ende |
@@ -420,7 +418,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | real.notice.wrongWayJaw | Wrapped the wrong way, the line cannot go into the self-tailer. Take the turns off and wrap it clockwise. | Lagt feil vei, så tauet kan ikke gå inn i selvtaileren. Ta slagene av og legg det med klokken. |
 | real.notice.closedOnRunning | The clutch stopped the running line. On a real boat, snapping a clutch shut on a loaded line that is running can strip its cover: take the load on the winch first, then open or close the clutch. | Stopperen stoppet det løpende tauet. På en ekte båt kan det å smekke en stopper igjen på et belastet tau som løper, rive av kappen: ta belastningen på vinsjen først, og åpne eller lukk så stopperen. |
 | real.notice.walking | Still walking: wait until you get there. | Du går fortsatt: vent til du er framme. |
-| real.notice.handleInHand | You are holding the winch handle: lay it down first (tap the handle slot, or “Leave the handle here”). Remember where you left it. | Du holder vinsjsveiven: legg den fra deg først (trykk på sveivfestet, eller «Legg sveiven her»). Husk hvor du la den. |
 | real.helm.away | You are at the {station} station. | Du er på plassen {station}. |
 | real.walking | Walking to {station}… {s} s | Går til {station}… {s} s |
 | real.helm.go | Go to the helm | Gå til rorplassen |
@@ -570,6 +567,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | trip.stopShort | End | Avslutt |
 | trip.close | Close | Lukk |
 | trip.notHeld | First the anchor must hold again. Then the day goes on. | Først må ankeret holde igjen. Så går dagen videre. |
+| trip.notHeld.alone | First the anchor must hold again. Lower more chain and wait a moment; if it goes on slipping, take it up and drop it in another place. Then the day goes on. | Først må ankeret holde igjen. Gi ut mer kjetting og vent litt; hvis det fortsetter å drege, ta det opp og slipp det et annet sted. Så går dagen videre. |
 | trip.log.title | How it went | Slik gikk det |
 | trip.log.leave.ok | Left the berth without a bump. | La fra kai uten å treffe noe. |
 | trip.log.leave.again | Touched something on the way out. | Traff noe på vei ut. |
@@ -647,7 +645,8 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.fendersIn.why | Outside the harbour they only drag in the water. | Utenfor havnen sleper de bare i vannet. |
 | captain.turnOnSpot | Turn her {side}: bow thruster {side}, stern thruster the other way, a little ahead. | Drei båten mot {side}: baugpropellen mot {side}, hekkpropellen motsatt vei, litt forover. |
 | captain.turnOnSpot.why | There is no room for a wide turn. | Det er ikke plass til en vid sving. |
-| captain.motorOut | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.motorOut.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
+| captain.motorOut.coast | Lever to the middle and let her glide. Steer {hdg}°. | Spaken i midten, og la båten gli. Styr {hdg}°. |
 | captain.motorOut.why | Follow the dotted line between the piers. | Følg den prikkede linjen mellom bryggene. |
 | captain.irons | Turn the wheel to {side} and hold it. Let both sheets out. | Drei rattet mot {side} og hold det der. Fir ut begge skjøtene. |
 | captain.irons.why | She has stopped with her bow in the wind. Drifting back, the wheel turns her away from it. | Båten har stoppet med baugen i vinden. Mens den driver bakover, dreier roret den bort fra vinden. |
@@ -708,6 +707,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.wayOn | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.wayOn.why | Lying still she does not answer the wheel. With a little speed the mainsail comes out easily. | Når båten ligger stille, svarer den ikke på rattet. Med litt fart kommer storseilet lett ut. |
 | captain.berthWind | Too much wind for our berth. Set it to {kn} knots or less, or anchor in a bay instead. | For mye vind for plassen vår. Sett den til {kn} knop eller mindre, eller ankre i en bukt i stedet. |
+| captain.berthWind.side |  Until then hold her against the wind: both thrusters {side}, in short pushes. |  Hold båten mot vinden så lenge: begge thrusterne mot {side}, i korte støt. |
+| captain.berthWind.ahead |  Until then hold her against the wind: a little ahead, again and again. |  Hold båten mot vinden så lenge: litt forover, igjen og igjen. |
+| captain.berthWind.astern |  Until then hold her against the wind: a little astern, again and again. |  Hold båten mot vinden så lenge: litt akterover, igjen og igjen. |
 | captain.offer | Sail to · {goal} | Seil til · {goal} |
 | captain.berthWind.why | More wind pushes her aside faster than short pushes bring her back. | Mer vind skyver båten til siden raskere enn korte støt får den tilbake. |
 | captain.normalTime | Set the time back to ×1, at the top of the screen. | Sett tiden tilbake til ×1, øverst på skjermen. |
@@ -717,8 +719,14 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | captain.motorIn.ahead | Slowly ahead, lever about {pct} %. Steer {hdg}°. | Sakte forover, spaken på omtrent {pct} %. Styr {hdg}°. |
 | captain.motorIn.coast | Lever to the middle and let her glide. Steer {hdg}°. | Spaken i midten, og la båten gli. Styr {hdg}°. |
 | captain.motorIn.why | Follow the dotted line to our berth. | Følg den prikkede linjen til plassen vår. |
-| captain.turnRound | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drei båten på stedet mot {side}: baugpropellen mot {side}, hekkpropellen motsatt vei. |
+| captain.turnRound.both | Turn her to {side} on the spot: bow thruster {side}, stern thruster the other way. | Drei båten på stedet mot {side}: baugpropellen mot {side}, hekkpropellen motsatt vei. |
+| captain.turnRound.bow | Turn her to {side} on the spot with the bow thruster alone: {side}. | Drei båten på stedet mot {side} med baugpropellen alene: mot {side}. |
+| captain.turnRound.stern | Turn her to {side} on the spot with the stern thruster alone: {other}. | Drei båten på stedet mot {side} med hekkpropellen alene: mot {other}. |
+| captain.turnRound.lever.ahead |  And the lever a little ahead. |  Og spaken litt forover. |
+| captain.turnRound.lever.astern |  And the lever a little astern. |  Og spaken litt akterover. |
 | captain.turnRound.why | She points the wrong way, and there is no room for a wide turn. | Båten peker feil vei, og det er ikke plass til en vid sving. |
+| captain.toMiddle | Move her sideways: both thrusters {bow}, until she lies near the side the wind comes from. | Flytt båten sidelengs: begge thrusterne mot {bow}, til den ligger nær siden vinden kommer fra. |
+| captain.toMiddle.why | While she turns, the wind sets her towards the yachts on the other side. | Mens båten dreier, setter vinden den mot båtene på den andre siden. |
 | captain.stop.why.turn | She must stand still before she turns round. | Båten må ligge stille før den snur. |
 | captain.stop.why.berth | She must stand still in front of the berth before she turns. | Båten må ligge stille foran plassen før den dreier. |
 | captain.stop.why.quay | The stern is close enough to the quay for the lines. | Hekken er nær nok kaien til fortøyningene. |
@@ -881,6 +889,7 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | ropemap.does.mainUp | holds the mainsail up | holder storseilet oppe |
 | ropemap.does.jibIn | pulls the jib in | drar fokken inn |
 | ropemap.parked.gennakerUp | Parked until the gennaker (a big, light sail) is used. | Står parkert til gennakeren (et stort, lett seil) brukes. |
+| ropemap.up.gennakerUp | {way}. It is in use: the gennaker (a big, light sail) hangs on it. | {way}. Det er i bruk: gennakeren (et stort, lett seil) henger i det. |
 | ropemap.parked.mainUp | The sail stays up all season, rolled into the mast: leave this line alone. | Seilet står oppe hele sesongen, rullet inn i masten: La dette tauet være. |
 | ropemap.foot | Foot of the mast | Mastefoten |
 | ropemap.footNote | every line but one turns here | alle tau unntatt ett snur her |
@@ -1630,8 +1639,6 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | exercise.bar.fendersIn | In | Inn |
 | exercise.bar.fendersOut | Out | Ut |
 | exercise.bar.windlass | Anchor chain | Ankerkjetting |
-| exercise.bar.ropesRealistic | Lines: work them at the stations | Tau: betjen dem på plassene |
-| exercise.bar.stations | Stations | Plasser |
 | exercise.bar.lessAria | Less: {name} | Mindre: {name} |
 | exercise.bar.moreAria | More: {name} | Mer: {name} |
 | exercise.bar.trimAria | Trim {name} | Trim {name} |
@@ -1715,22 +1722,9 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | speedPicture.polar | Sailors call this a polar diagram. | Seilere kaller dette et polardiagram. |
 | speedPicture.working | Working out how fast she can go… | Regner ut hvor fort den kan gå … |
 | exercise.demo.doIt | Now do it myself | Nå gjør jeg det selv |
-| exercise.bar.otherStation | Nothing at this station for this step. The dot shows where to go. | Ingenting på denne plassen for dette steget. Prikken viser hvor du skal gå. |
-| exercise.bar.clutchOpen | Open: the line can run | Åpen: tauet kan løpe |
-| exercise.bar.clutchClosed | Closed: holds the line | Lukket: holder tauet |
-| exercise.bar.open | Open | Åpne |
 | exercise.bar.swim | Swim round | Svøm dit |
 | exercise.bar.boardDown | Board down | Sverd ned |
 | exercise.bar.stand | Stand on it | Stå på det |
-| exercise.bar.close | Close | Lukk |
-| exercise.bar.turns | Turns: {n} | Slag: {n} |
-| exercise.bar.cutOut | the motor cut out: ease the load | motoren koblet ut: fire belastningen |
-| exercise.bar.tailed | in the self-tailer | i selvtaileren |
-| exercise.bar.onWinch | Put {rope} on | Legg {rope} på |
-| exercise.bar.addTurn | + Turn | + Slag |
-| exercise.bar.offWinch | Off | Av |
-| exercise.bar.tail | Into the self-tailer | Inn i selvtaileren |
-| exercise.bar.hold | Hold ▲ | Hold ▲ |
 | sound.label | Sound | Lyd |
 | sound.on | Sound on | Lyd på |
 | sound.music | Music | Musikk |
