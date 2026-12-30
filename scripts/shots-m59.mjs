@@ -115,7 +115,7 @@ export async function liveM59Checks({ openPage, viewports, problems }) {
   {
     const { context, page } = await openPage(phone, 'm59 a11y phone', '?cam=side-port');
     await setSheet(page, 'half');
-    for (const tab of ['mode', 'controls', 'conditions', 'learn', 'settings']) {
+    for (const tab of ['boat', 'practise', 'sail', 'settings']) {
       await showTab(page, tab);
       problems.push(...(await auditPage(page, `m59 tab ${tab}`)));
     }

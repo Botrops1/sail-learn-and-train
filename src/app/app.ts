@@ -34,6 +34,7 @@ import { connectRows } from '../ui/pointRows';
 import { createConsoleLines } from '../ui/consoleLines';
 import { createConsoleWheel } from '../ui/consoleWheel';
 import { removeOldDeviceKeys } from '../ui/deviceSettings';
+import { layoutModeFor } from '../ui/layoutMode';
 import { createLayout } from '../ui/layout';
 import { createMapView, type MapView } from '../ui/mapView';
 import { createMiniMap, type MiniMap } from '../ui/miniMap';
@@ -113,6 +114,10 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   document.documentElement.lang = currentLanguage();
   document.title = t('app.title');
   const store = createStore(initial);
+  // M170: on an upright phone the bare address opens on Boat.
+  if (firstSearch === '' && layoutModeFor(window.innerWidth, window.innerHeight) === 'stacked') {
+    store.dispatch({ type: 'setAppMode', mode: 'learn' });
+  }
   startUrlSync(store);
   watchForExercises(store);
   watchCourse(store);
@@ -147,9 +152,7 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // The chip row at the bottom of the view (M25): the gear always (the settings work without
   // WebGL), the camera chip only with the 3D view. Not on a phone (M51: the Mode and Settings tabs).
   const chipRow = createViewBottom(layout.view);
-  const modePicker = createModePicker(store, () =>
-    layout.viewport().mode === 'stacked' ? panel.modeChosen() : modeCard.close(true),
-  );
+  const modePicker = createModePicker(store, () => modeCard.close(true));
   // The mode chip comes first in the row, with or without WebGL.
   const modeCard = createModeChip(chipRow, store, layout);
   const settingsCard = createSettingsMenu(chipRow, layout, reopen, settingsContent);
@@ -376,6 +379,8 @@ export function startApp(host: HTMLElement, options: { missingBoat?: string | nu
   // Attention beside or under it (owner, PR #311).
   const timeBar = createTimeBar(topRight, layout.view, store, layout);
   // M145: the last two minutes, and sailing on from any moment of them.
+  // M170: the phone's gear stands at the right end of the top line.
+  topRight.append(panel.gear);
   const rewind = createRewind(store);
   const rewindBar = createRewindBar(topRight, layout.view, store, layout, rewind);
   const ghostLabel = createGhostLabel(layout.view, rewind.forgetTry);

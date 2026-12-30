@@ -63,6 +63,8 @@ export async function liveM35Checks({ openPage, viewports, outDir, prefix, probl
     const open = await openIds(page);
     check('no section is open at the start', open.length === 0, open.join() || 'none');
     check('Ropes says data-open false', (await dataOpen(page, 'ropes')) === 'false', '');
+    // M170: with the places under them all the titles need the full sheet.
+    await setSheet(page, 'full');
     const heads = await headBoxes(page);
     const column = await columnBox(page, 'ropes');
     const inside = ids.every(
@@ -122,14 +124,19 @@ export async function liveM35Checks({ openPage, viewports, outDir, prefix, probl
     await context.close();
   }
 
-  // 3. A mode chosen later keeps the open section.
+  // 3. Another place and back keeps the open section.
   {
     const { context, page } = await openPage(phone, 'm35 mode', BOAT);
     await page.waitForTimeout(500);
     await showSection(page, 'ropes');
-    await setMode(page, 'realistic');
+    await setMode(page, 'learn');
+    await setMode(page, 'easy');
     const open = await openIds(page);
-    check('choosing a mode keeps the open section', open.join() === 'ropes', open.join() || 'none');
+    check(
+      'going to Boat and back keeps the open section',
+      open.join() === 'ropes',
+      open.join() || 'none',
+    );
     await context.close();
   }
 

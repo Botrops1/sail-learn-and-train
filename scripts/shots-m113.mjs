@@ -4,7 +4,7 @@
 // dinghy's data and its steering do is unit-tested (tests/dinghyBoat.test.ts); here only what
 // needs the real page: the welcome card, the chooser, the hidden sections and keys, and the 3D.
 import path from 'node:path';
-import { openSettings, sectionIds, setSheet, showSection, showTab, waitForLink } from './ui.mjs';
+import { openSettings, sectionIds, setSheet, showSection, waitForLink } from './ui.mjs';
 
 const D = '?boat=dinghy&wd=60&ws=8&ms=40&held=1&sea=flat';
 
@@ -111,7 +111,7 @@ export async function liveM113Checks({ openPage, viewports, outDir, prefix, prob
   {
     const { context, page } = await openPage(phone, 'm113 sections', `${D}&debug=1`);
     await canvasReady(page);
-    await showTab(page, 'mode');
+    await showSection(page, 'mode');
     const modes = await page
       .locator('.mode-picker .mode-choice')
       .evaluateAll((nodes) =>

@@ -3,7 +3,7 @@
 // two groups, What you are doing (Learn, Sail freely, Exercise) and Controls (Easy, Realistic); the
 // chip reads "Sail freely · Easy" (the controls alone where that does not fit: German on the
 // 820 px console); an old m=harbour link opens Sail freely.
-import { showTab, waitForLink } from './ui.mjs';
+import { showSection, showTab, waitForLink } from './ui.mjs';
 
 export async function liveM124Checks({ openPage, viewports, problems }) {
   const check = (what, ok, detail) => {
@@ -99,32 +99,32 @@ export async function liveM124Checks({ openPage, viewports, problems }) {
       testClock: true,
     });
     await page.waitForTimeout(500);
-    await showTab(page, 'controls');
+    await showTab(page, 'sail');
     const first = await page.evaluate(
       () =>
         [...document.querySelectorAll('.panel-body > [data-section]')]
-          // Mode and Sail to stand on the Mode tab.
+          // The kind of controls and Sail to stand above them.
           .filter(
             (node) => !node.hidden && !['mode', 'goal'].includes(node.getAttribute('data-section')),
           )
           .map((node) => node.getAttribute('data-section'))[0] ?? null,
     );
-    check('3: phone: the Controls tab lists the engine first', first === 'engine', String(first));
+    check('3: phone: Sail lists the engine first', first === 'engine', String(first));
     await context.close();
   }
 
-  // 4. Phone: the Mode tab shows the two groups; Exercise opens the exercise list.
+  // 4. Phone: the first section of Sail has the controls; Practise opens the exercise list.
   {
     const { context, page } = await openPage(phone, 'm124 phone picker', E, { testClock: true });
     await page.waitForTimeout(500);
-    await showTab(page, 'mode');
+    await showSection(page, 'mode');
     check(
-      '4: phone: the Mode tab shows both groups',
-      (await page.getByTestId('activity-choices').isVisible()) &&
+      '4: phone: the picker has the controls only (M170)',
+      !(await page.getByTestId('activity-choices').isVisible()) &&
         (await page.getByTestId('controls-choices').isVisible()),
       'groups',
     );
-    await page.getByTestId('activity-choice-exercise').click();
+    await showTab(page, 'practise');
     await page.waitForTimeout(500);
     const list = page.locator('[data-testid^="exercise-item-"]').first();
     check(

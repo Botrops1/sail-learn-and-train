@@ -17,8 +17,10 @@ import {
   drawerOf,
   drawerSections,
   sectionAvailable,
-  sharesTab,
+  aloneOnTab,
+  tabOf,
 } from '../src/ui/modes';
+import { placeOf } from '../src/ui/panelTabs';
 
 describe('MODE_LAYOUTS (PHASE5_SPEC 4.4, 8.8 test 1)', () => {
   for (const mode of APP_MODES) {
@@ -52,11 +54,9 @@ describe('sectionAvailable (8.8 test 2)', () => {
 });
 
 describe('M130: the section Sail to (PHASE_GOAL_SPEC 6.5)', () => {
-  it('stands under the mode picker on the Mode tab and opens with it', () => {
+  it('stands under the choice of controls, in Sail', () => {
     for (const mode of APP_MODES) expect(MODE_LAYOUTS[mode].order[1], mode).toBe('goal');
-    expect(sharesTab('mode', 'goal')).toBe(true);
-    expect(sharesTab('sails', 'ropes')).toBe(false);
-    expect(sharesTab('mode', 'learn')).toBe(false);
+    expect(TAB_OF.goal).toBe('sail');
   });
 
   it('shows while sailing freely, on both layouts; not in Learn, Exercises or on the dinghy', () => {
@@ -76,11 +76,34 @@ describe('M130: the section Sail to (PHASE_GOAL_SPEC 6.5)', () => {
   });
 });
 
-describe('TAB_OF (M51, 9.6)', () => {
-  it('every section has a tab; only mode, goal, conditions, learn and settings are not under controls', () => {
-    for (const id of SECTION_IDS) expect(TAB_OF[id], id).toBeTruthy();
-    const apart = SECTION_IDS.filter((id) => TAB_OF[id] !== 'controls');
-    expect([...apart].sort()).toEqual(['conditions', 'goal', 'learn', 'mode', 'settings']);
+describe('M170: the three places of the phone', () => {
+  it('Boat has the parts, Practise the exercises, Sail the rest; the settings are apart', () => {
+    const apart = SECTION_IDS.filter((id) => TAB_OF[id] !== 'sail');
+    expect(apart.map((id) => [id, TAB_OF[id]])).toEqual([
+      ['exercises', 'practise'],
+      ['learn', 'boat'],
+      ['settings', 'settings'],
+    ]);
+  });
+
+  it('a loaded exercise keeps all it uses in Practise', () => {
+    const state = initialState();
+    const loaded = parseUrlState('?m=exercise&ex=points-of-sail');
+    expect(loaded.exercise).not.toBeNull();
+    for (const id of SECTION_IDS) {
+      expect(tabOf(id, state), id).toBe(TAB_OF[id]);
+      expect(tabOf(id, loaded), id).toBe(id === 'settings' ? 'settings' : 'practise');
+    }
+    expect(SECTION_IDS.filter((id) => aloneOnTab(id, state))).toEqual([
+      'exercises',
+      'learn',
+      'settings',
+    ]);
+    expect(SECTION_IDS.filter((id) => aloneOnTab(id, loaded))).toEqual(['settings']);
+  });
+
+  it('each app mode has its place', () => {
+    expect(APP_MODES.map(placeOf)).toEqual(['boat', 'sail', 'sail', 'practise']);
   });
 });
 
@@ -270,20 +293,20 @@ describe('M53: the Helm section (11.5)', () => {
     expect(AT_MARINA.indexOf('helm')).toBe(AT_MARINA.indexOf('engine') + 1);
   });
 
-  it('is under the Controls tab', () => {
-    expect(TAB_OF.helm).toBe('controls');
+  it('is in Sail', () => {
+    expect(TAB_OF.helm).toBe('sail');
   });
 });
 
 describe('M55: the Status section (13.4)', () => {
-  it('is always available, on the Controls tab, and follows the Harbour gear in every mode', () => {
+  it('is always available, in Sail, and follows the Harbour gear in every mode', () => {
     const easy = initialState();
     const real = reduce(easy, { type: 'setAppMode', mode: 'realistic' });
     for (const layout of ['stacked', 'console'] as const) {
       expect(sectionAvailable('status', easy, layout)).toBe(true);
       expect(sectionAvailable('status', real, layout)).toBe(true);
     }
-    expect(TAB_OF.status).toBe('controls');
+    expect(TAB_OF.status).toBe('sail');
     for (const order of [
       ...(['easy', 'realistic', 'learn'] as const).map((mode) => MODE_LAYOUTS[mode].order),
       AT_MARINA,
@@ -294,9 +317,9 @@ describe('M55: the Status section (13.4)', () => {
 });
 
 describe('Exercises mode (M66)', () => {
-  it('the exercises section is available only in the exercise mode on a phone', () => {
+  it('the exercises section is always available for a boat with exercises, on a phone too (M170)', () => {
     const easy = initialState();
-    expect(sectionAvailable('exercises', easy, 'stacked')).toBe(false);
+    expect(sectionAvailable('exercises', easy, 'stacked')).toBe(true);
     const exercise = reduce(easy, { type: 'setAppMode', mode: 'exercise' });
     expect(sectionAvailable('exercises', exercise, 'stacked')).toBe(true);
     expect(exercise.settings.ropesMode).toBe('easy');
@@ -321,7 +344,7 @@ describe('an exercise hides the sections it does not use (owner, PR 144)', () =>
     for (const id of ['engine', 'anchor', 'harbour', 'ropes'] as const) {
       expect(sectionAvailable(id, setup, 'console'), id).toBe(true);
     }
-    expect(sectionAvailable('mode', setup, 'stacked')).toBe(true);
+    expect(sectionAvailable('mode', setup, 'stacked')).toBe(false);
     expect(sectionAvailable('settings', setup, 'stacked')).toBe(true);
   });
 

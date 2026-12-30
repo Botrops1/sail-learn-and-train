@@ -1128,9 +1128,21 @@ Dies ist ein Entwurf, den eine KI geschrieben hat. Bitte prüfen Sie die Namen, 
 | instruments.depth | Depth {m} m | Tiefe {m} m |
 | autopilot.astern | The autopilot does not steer while she goes astern (backwards): you steer. | Der Autopilot steuert nicht, solange das Boot rückwärts fährt: Sie steuern. |
 | language.name | English | Deutsch |
+| place.boat | Boat | Boot |
+| place.practise | Practise | Üben |
+| place.sail | Sail | Segeln |
+| mode.controlsNow | Controls: {name} | Bedienung: {name} |
+| quick.exercise | Pick an exercise to do or to watch. | Wählen Sie eine Übung zum Mitmachen oder Zuschauen. |
+| quick.list | List | Liste |
+| instruments.shortLabel | Speed and wind: tap to show or hide the other instruments | Fahrt und Wind: antippen, um die anderen Instrumente ein- oder auszublenden |
+| instruments.short.wind | Wind {speed} kn | Wind {speed} kn |
+| instruments.short.starboard | {deg}° starboard | {deg}° Steuerbord |
+| instruments.short.port | {deg}° port | {deg}° Backbord |
+| instruments.short.ahead | from ahead | von vorn |
+| instruments.short.astern | from astern | von achtern |
 | tab.learn | Learn | Lernen |
 | tab.controls | Controls | Bedienung |
-| tabs.label | Panel | Panel |
+| tabs.label | Places | Bereiche |
 | card.more | More | Mehr |
 | ropes.strip.learn | Read more in Learn | Mehr lesen unter Lernen |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Tippen Sie ein Teil des Bootes an, dann „Mehr“ auf seiner Karte, um hier darüber zu lesen. |

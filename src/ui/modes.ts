@@ -42,33 +42,39 @@ export interface ModeLayout {
 }
 
 /**
- * M51 (issue #100 item 7): the phone tab each section is shown under. Conditions, Learn and
- * Settings are alone on their tab, Sail to stands under the mode picker on the Mode tab (M130);
- * every other section is under Controls. (`mode` first and
- * `settings` last stay in every order; they are shown on a phone only, M52.)
+ * M170 (PHASE_PHONE_SPEC 6.1): the place of the phone each section is shown in. Boat holds the
+ * parts, Practise the exercises, Sail everything that is worked while sailing freely; the settings
+ * open from the gear. (`mode` first and `settings` last stay in every order; they are shown on a
+ * phone only, M52.)
  */
 export const TAB_OF: Readonly<Record<SectionId, PanelTab>> = {
-  mode: 'mode',
-  goal: 'mode',
-  exercises: 'controls',
-  ropes: 'controls',
-  dinghy: 'controls',
-  helm: 'controls',
-  sails: 'controls',
-  autopilot: 'controls',
-  engine: 'controls',
-  conditions: 'conditions',
-  learn: 'learn',
-  place: 'controls',
-  anchor: 'controls',
-  harbour: 'controls',
-  status: 'controls',
+  mode: 'sail',
+  goal: 'sail',
+  exercises: 'practise',
+  ropes: 'sail',
+  dinghy: 'sail',
+  helm: 'sail',
+  sails: 'sail',
+  autopilot: 'sail',
+  engine: 'sail',
+  conditions: 'sail',
+  learn: 'boat',
+  place: 'sail',
+  anchor: 'sail',
+  harbour: 'sail',
+  status: 'sail',
   settings: 'settings',
 };
 
-/** True for two sections that show open together: they share a tab other than Controls. */
-export function sharesTab(a: SectionId, b: SectionId): boolean {
-  return TAB_OF[a] === TAB_OF[b] && TAB_OF[a] !== 'controls';
+/** The place of a section now: a loaded exercise keeps everything it uses in Practise. */
+export function tabOf(id: SectionId, state: Pick<AppState, 'exercise'>): PanelTab {
+  return state.exercise !== null && id !== 'settings' ? 'practise' : TAB_OF[id];
+}
+
+/** True for a section with its tab to itself: it stays open and has no title to fold it. */
+export function aloneOnTab(id: SectionId, state: Pick<AppState, 'exercise'>): boolean {
+  const alone = id === 'learn' || id === 'exercises' || id === 'settings';
+  return alone && (state.exercise === null || id === 'settings');
 }
 
 /** The title of each section (PHASE5_SPEC 8.4). */
@@ -304,16 +310,15 @@ export function sectionAvailable(
     case 'helm':
       return state.settings.ropesMode === 'realistic' && hasFeature('winches');
     // M137: on the console the list is always one click away, whatever the learner is doing and in
-    // whichever waters (PHASE_DESKTOP_SPEC 6.2). A phone shows it in Exercise mode only.
+    // whichever waters (PHASE_DESKTOP_SPEC 6.2). M170: so is the phone's Practise.
     case 'exercises':
-      return (
-        state.appMode === 'exercise' ||
-        (layout === 'console' && exercisesForBoat(boatId).length > 0)
-      );
+      return state.appMode === 'exercise' || exercisesForBoat(boatId).length > 0;
     // M130: a goal is for sailing freely (PHASE_GOAL_SPEC 6.5).
     case 'goal':
       return !isDinghy() && (state.appMode === 'easy' || state.appMode === 'realistic');
+    // An exercise sets the kind of controls itself.
     case 'mode':
+      return layout === 'stacked' && state.exercise === null;
     case 'settings':
       return layout === 'stacked';
     default:

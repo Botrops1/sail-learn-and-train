@@ -11,11 +11,12 @@ import {
   setSheet,
   showSection,
   showTab,
+  tabNow,
   waitForLink,
 } from './ui.mjs';
 
 const BOAT = '?wd=60&ws=12';
-// M51: on the phone Mode is the first section and Settings the last (they are the Mode and Settings tabs).
+// M170: every section of every place, in page order (the exercises: Practise).
 const SECTION_ORDER = {
   easy: [
     'mode',
@@ -30,6 +31,7 @@ const SECTION_ORDER = {
     'anchor',
     'harbour',
     'status',
+    'exercises',
     'settings',
   ],
   realistic: [
@@ -43,6 +45,7 @@ const SECTION_ORDER = {
     'place',
     'harbour',
     'status',
+    'exercises',
     'settings',
   ],
   learn: [
@@ -57,6 +60,7 @@ const SECTION_ORDER = {
     'anchor',
     'harbour',
     'status',
+    'exercises',
     'settings',
   ],
 };
@@ -84,8 +88,10 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
   };
   const [phone, , desktop] = viewports;
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
-  // M51: the mode is named on the Mode tab.
-  const chipLabel = async (page) => (await page.getByTestId('panel-tab-mode').innerText()).trim();
+  // M170: the place shows what the learner is doing, the first section of Sail the controls.
+  const chipLabel = async (page) =>
+    ({ boat: 'Learn', practise: 'Exercise', settings: 'Settings' })[await tabNow(page)] ??
+    `Sail freely · ${((await page.getByTestId('section-toggle-mode').textContent()) ?? '').replace(/^Controls: |▾/g, '')}`;
   const dataOpen = (page, id) => page.getByTestId(`section-${id}`).getAttribute('data-open');
   /** The visible sections in page order. */
   const sectionIds = (page) =>
@@ -112,11 +118,11 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     check(
       'Easy: every section folded (M35)',
       opens.join() ===
-        'mode:false,goal:false,ropes:false,sails:false,autopilot:false,engine:false,conditions:false,learn:false,place:false,anchor:false,harbour:false,status:false,settings:false',
+        'mode:false,goal:false,ropes:false,sails:false,autopilot:false,engine:false,conditions:false,learn:false,place:false,anchor:false,harbour:false,status:false,exercises:false,settings:false',
       opens.join(),
     );
     const tabs = await page.locator('[role="tab"]').count();
-    check('five tabs', tabs === 5, String(tabs));
+    check('three places', tabs === 3, String(tabs));
     await context.close();
   }
 
@@ -128,7 +134,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     const ids = await sectionIds(page);
     check('Learn order', ids.join() === SECTION_ORDER.learn.join(), ids.join());
     check(
-      'the Learn tab opens its section',
+      'Boat opens its section',
       (await dataOpen(page, 'learn')) === 'true',
       String(await dataOpen(page, 'learn')),
     );
@@ -278,25 +284,6 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
     await tryIt.context.close();
   }
 
-  // 7. The instrument strip opens Conditions.
-  {
-    const { context, page } = await openPage(phone, 'm27 instruments', BOAT);
-    await page.waitForTimeout(500);
-    await page.getByTestId('strip-main').click();
-    await page.waitForTimeout(500);
-    const open = await dataOpen(page, 'conditions');
-    check('Conditions is open', open === 'true', String(open));
-    const sheet = await page.getByTestId('sheet').getAttribute('data-sheet');
-    check('the sheet is at least half', sheet === 'half' || sheet === 'full', String(sheet));
-    const inView = await page.getByTestId('section-conditions').evaluate((node) => {
-      const box = node.getBoundingClientRect();
-      const body = node.closest('.panel-body').getBoundingClientRect();
-      return box.top >= body.top - 2 && box.top < body.bottom;
-    });
-    check('Conditions starts inside the panel', inView, String(inView));
-    await context.close();
-  }
-
   // 8. Folding and "?".
   {
     const { context, page } = await openPage(phone, 'm27 folding', BOAT);
@@ -358,12 +345,11 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
   {
     const { context, page } = await openPage(phone, 'm27 ru', '?lang=ru&wd=60&ws=12');
     await page.waitForTimeout(500);
-    await showTab(page, 'mode');
-    const names = await page.locator('.mode-picker .mode-option-name').allInnerTexts();
+    await showSection(page, 'mode');
+    const names = await page.locator('.mode-picker .mode-option-name:visible').allInnerTexts();
     check(
       'the mode menu in Russian',
-      names.map((n) => n.trim()).join() ===
-        'Обучение,Свободное плавание,Упражнение,Простой,Реалистичный',
+      names.map((n) => n.trim()).join() === 'Простой,Реалистичный',
       names.join(),
     );
     const latinMenu = await scanLatin(page);
@@ -372,7 +358,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
       latinMenu.length === 0,
       latinMenu.join(' | ') || 'clean',
     );
-    await showTab(page, 'controls');
+    await showTab(page, 'sail');
     await eachSection(page, async (id) => {
       const latin = await scanLatin(page);
       check(`Latin scan with ${id} open`, latin.length === 0, latin.join(' | ') || 'clean');
@@ -387,7 +373,7 @@ export async function liveM27Checks({ openPage, viewports, outDir, prefix, probl
   {
     let opened = await openPage(phone, 'm27 a11y menu', BOAT);
     await opened.page.waitForTimeout(500);
-    await showTab(opened.page, 'mode');
+    await showSection(opened.page, 'mode');
     problems.push(...(await auditPage(opened.page, 'm27 mode menu')));
     await opened.context.close();
 

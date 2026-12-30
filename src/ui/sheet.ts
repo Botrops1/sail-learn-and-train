@@ -18,9 +18,9 @@ export interface Sheet {
   setHeight(height: SheetHeight): void;
   /** Runs after a height change has finished animating (and on a layout change). */
   onChange(listener: (height: SheetHeight) => void): void;
-  /** The head row under the tabs (M26: the tabs; M27: the quick row). */
+  /** The row under the handle (M27: the quick row). */
   head: HTMLElement;
-  /** M51: the empty row between the handle and the head, which `panel.ts` fills with the phone's tabs. */
+  /** M170: the empty bar at the sheet's foot, which `panel.ts` fills with the phone's three places. */
   readonly tabs: HTMLElement;
   /** Stacked layout and height 'peek' (PHASE5_SPEC 3.1). */
   atPeek(): boolean;
@@ -31,8 +31,8 @@ export interface Sheet {
    * padding (the phone's safe area). Stacked layout only; 0 in the side layout.
    */
   cameraInset(): number;
-  /** M169: false while an exercise runs: the lowest height then has no quick row. */
-  setQuickRow(shown: boolean): void;
+  /** M169, M170: true while a step bar shows: no quick row and no places, the lowest height is the handle. */
+  setRunning(on: boolean): void;
 }
 
 /** The longest a height change may stay `moving` without a `transitionend`, ms. */
@@ -64,17 +64,18 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
   });
   const tabs = el('div', { class: 'sheet-tabs' });
   const head = el('div', { class: 'sheet-head' });
-  sheet.prepend(handle, tabs, head);
+  sheet.prepend(handle, head);
+  sheet.append(tabs);
 
   let height: SheetHeight = 'half';
   const listeners: ((height: SheetHeight) => void)[] = [];
   const stacked = () => layout.viewport().mode === 'stacked';
 
-  let noQuickRow = false;
+  let running = false;
   const space = (): SheetSpace => ({
     viewHeightPx: view.clientHeight,
     topAreaPx: topArea.offsetTop + topArea.offsetHeight,
-    noQuickRow,
+    running,
   });
   /** The phone's bottom safe area, which the sheet pads itself with. */
   const safeBottom = () => parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
@@ -160,7 +161,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     if (sheet.getAnimations().length === 0) endMoving();
   });
 
-  // --- The handle and the tabs row: drag, tap, keys --------------------------------------------
+  // --- The handle and the quick row: drag, tap, keys -------------------------------------------
   let drag:
     | { startY: number; start: SheetHeight; startPx: number; px: number; samples: Sample[] }
     | undefined;
@@ -172,9 +173,9 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
 
   /**
    * Makes `target` drag the sheet. The handle (`tapCycles: true`) captures the pointer at once and
-   * a tap cycles the height. The tabs row (`tapCycles: false`, M51) captures it only once it has
+   * a tap cycles the height. The quick row (`tapCycles: false`) captures it only once it has
    * moved more than a tap (capturing at pointerdown would send the click to the row instead of the
-   * tab), a tap is the tab's own click and puts the sheet back to its start height, and the click
+   * button), a tap is the button's own click and puts the sheet back to its start height, and the click
    * that follows a drag is cancelled.
    */
   function attachDrag(target: HTMLElement, options: { tapCycles: boolean }): void {
@@ -216,7 +217,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
       };
     });
 
-    // The handle captures the pointer at once. The tabs row does not, so a mouse that leaves the
+    // The handle captures the pointer at once. The quick row does not, so a mouse that leaves the
     // row mid-drag is still followed: its move and up events are heard on the window.
     const listen = (
       type: 'pointermove' | 'pointerup' | 'pointercancel',
@@ -268,7 +269,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     listen('pointercancel', (event) => release(event, true));
 
     if (!options.tapCycles) {
-      // A drag that ends over a tab must not also choose it.
+      // A drag that ends over a button must not also press it.
       target.addEventListener(
         'click',
         (event) => {
@@ -282,7 +283,7 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     }
   }
   attachDrag(handle, { tapCycles: true });
-  attachDrag(tabs, { tapCycles: false });
+  attachDrag(head, { tapCycles: false });
 
   // Keyboard: Enter and Space arrive as a click without a pointer (`detail` 0); pointer taps are
   // handled on pointerup, so the click that follows them is ignored.
@@ -325,10 +326,10 @@ export function createSheet(layout: LayoutShell, view: HTMLElement, topArea: HTM
     height: () => height,
     setHeight: go,
     onChange: (listener) => listeners.push(listener),
-    setQuickRow(shown) {
-      if (noQuickRow === !shown) return;
-      noQuickRow = !shown;
-      sheet.toggleAttribute('data-no-quick-row', noQuickRow);
+    setRunning(on) {
+      if (running === on) return;
+      running = on;
+      sheet.toggleAttribute('data-running', on);
       if (!drag) place();
     },
     head,

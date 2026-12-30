@@ -997,88 +997,97 @@ html[data-layout='stacked'] .panel {
 }
 
 /*
- * M51 (issue #100 item 7): the handle strip is 27 px and the tabs row below it (1 px rule, 44 px
- * tabs) also drags the sheet; peek = 27 + 45 + the 56 px quick row = 128 (sheetGeometry.ts).
+ * The handle strip is 27 px and the quick row below it also drags the sheet; peek = 27 + the
+ * 56 px quick row + the 57 px bar with the places = 140 (sheetGeometry.ts).
  */
 html[data-layout='stacked'] .sheet-handle {
   --sheet-handle-h: 27px;
 }
 
-.sheet-tabs {
-  flex: none;
+html[data-layout='stacked'] .sheet-head {
   touch-action: none;
 }
 
-.sheet-tabs[hidden] {
+/* M170: the three places at the sheet's foot; a running exercise needs the room. */
+.sheet-tabs {
+  flex: none;
+  margin-top: auto;
+}
+
+.sheet-tabs[hidden],
+.sheet[data-running] .sheet-tabs {
   display: none;
 }
 
-.panel-tabs {
-  display: grid;
-  grid-template-columns: auto auto auto 48px 48px;
-  justify-content: space-between;
+.place-bar {
+  display: flex;
+  height: 56px;
   border-top: 1px solid var(--line);
-  box-shadow: inset 0 -1px 0 var(--line);
+  background: var(--bg);
 }
 
-.panel-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
+.place-tab {
+  display: grid;
+  flex: 1 1 0;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.panel-tab[aria-selected='true'] {
+.place-tab[aria-selected='true'] {
   color: var(--accent);
 }
 
-/* M124: the Mode tab reads "Sail freely · Realistic": it may wrap to two lines instead of widening. */
-.panel-tab[data-testid='panel-tab-mode'] {
-  max-width: 44vw;
-  font-size: 13px;
-  line-height: 1.1;
-  text-align: center;
-  white-space: normal;
+.place-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.panel-tab[aria-selected='true']::after {
-  position: absolute;
-  right: 10px;
-  bottom: 0;
-  left: 10px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-  content: '';
-}
-
-.panel-tab:focus-visible {
+.place-tab:focus-visible,
+.phone-gear:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
 
-.panel-tab-q {
-  display: inline-grid;
+/* The gear of the phone's top line. */
+.phone-gear {
+  display: none;
+  flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  font-size: 15px;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+  color: var(--text);
+  cursor: pointer;
 }
 
-/* The mode and the settings are tabs on a phone (M51): their chips leave the chip row. */
+html[data-layout='stacked'] .phone-gear {
+  display: grid;
+}
+
+.phone-gear[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* A phone has its places and its gear (M170): these chips leave the chip row. */
 html[data-layout='stacked'] .mode-chip,
 html[data-layout='stacked'] .console-chip,
 html[data-layout='stacked'] .sound-chip,
@@ -1086,49 +1095,26 @@ html[data-layout='stacked'] .settings-button {
   display: none;
 }
 
-/* M51: the sections the open tab does not show. */
-html[data-layout='stacked'] .panel-body[data-tab='mode'] > [data-section]:not([data-tab-of='mode']),
+/* M51, M170: the sections the open place does not show. */
+html[data-layout='stacked'] .panel-body[data-tab='boat'] > [data-section]:not([data-tab-of='boat']),
 html[data-layout='stacked']
-  .panel-body[data-tab='controls']
-  > [data-section]:not([data-tab-of='controls']),
-html[data-layout='stacked']
-  .panel-body[data-tab='conditions']
-  > [data-section]:not([data-tab-of='conditions']),
-html[data-layout='stacked']
-  .panel-body[data-tab='learn']
-  > [data-section]:not([data-tab-of='learn']),
+  .panel-body[data-tab='practise']
+  > [data-section]:not([data-tab-of='practise']),
+html[data-layout='stacked'] .panel-body[data-tab='sail'] > [data-section]:not([data-tab-of='sail']),
 html[data-layout='stacked']
   .panel-body[data-tab='settings']
   > [data-section]:not([data-tab-of='settings']) {
   display: none;
 }
 
-/* Mode, Learn and Settings are alone on their tab: no fold header (Conditions keeps its "?"). */
-html[data-layout='stacked']
-  :is([data-section='mode'], [data-section='learn'], [data-section='settings'])
-  > .section-head {
+/* A section alone in its place has no title to fold it. */
+html[data-layout='stacked'] .panel-body > [data-alone] > .section-head {
   display: none;
 }
 
-/*
- * M130: the Mode tab holds two open sections, the mode picker and Sail to under it. They keep
- * their own height and the panel scrolls as one page; neither folds.
- */
-html[data-layout='stacked'] .panel-body[data-tab='mode'] > .panel-section[data-open='true'] {
-  flex: none;
-  min-height: 0;
-}
-
-html[data-layout='stacked'] .panel-body[data-tab='mode'] > .panel-section > .section-body {
-  min-height: 0;
-  overflow-y: visible;
-}
-
-html[data-layout='stacked'] [data-section='goal'] .section-toggle {
-  pointer-events: none;
-}
-
-html[data-layout='stacked'] [data-section='goal'] .section-chevron {
+/* What the learner is doing is the place itself: the phone's picker has the controls only. */
+html[data-layout='stacked'] .mode-picker :is(#mode-activity-title, #mode-controls-title),
+html[data-layout='stacked'] .mode-picker [data-testid='activity-choices'] {
   display: none;
 }
 
@@ -1317,7 +1303,7 @@ html[data-layout='stacked'] {
   overflow: hidden;
 }
 
-html[data-layout='stacked'] .sheet[data-sheet='peek']:not([data-no-quick-row]) .quick-row {
+html[data-layout='stacked'] .sheet[data-sheet='peek']:not([data-running]) .quick-row {
   display: flex;
 }
 
@@ -1806,19 +1792,168 @@ html[data-layout='stacked'] .strip-cell:has(.strip-auto[hidden]) {
   display: none;
 }
 
-html[data-layout='stacked'] .time-open {
-  padding: 4px 4px 4px 5px;
-  font-size: 13px;
+/*
+ * M170: the phone's top line is one row: speed and wind, Pause, the gear. A tap on the first shows
+ * the other numbers and the time card's button under it (`data-more` on `.view-top`).
+ */
+.strip-short {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-html[data-layout='stacked'] .time-open-speed {
-  gap: 3px;
+html[data-layout='stacked'] .strip-short {
+  display: flex;
 }
 
-html[data-layout='stacked'] .pause-button {
+html[data-layout='stacked'] .view-top:not([data-more]) :is(.strip-main, .time-open) {
+  display: none;
+}
+
+.strip-short:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.strip-short-speed {
+  min-width: 4.1ch;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.strip-short-speed.is-held {
+  font-size: 14px;
+}
+
+.strip-rose {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+}
+
+.strip-rose-ring {
+  stroke: var(--line);
+}
+
+.strip-rose-boat {
+  fill: var(--text);
+}
+
+.strip-rose-wind {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.strip-short-winds {
+  display: grid;
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 4px 5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.strip-short-side {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.strip-short-auto {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The autopilot's target matters where it is steered to: in an exercise. */
+.strip-short-auto[hidden],
+html:not([data-exercise]) .strip-short-auto {
+  display: none;
+}
+
+html[data-exercise] .strip-short:has(.strip-short-auto:not([hidden])) .strip-rose {
+  display: none;
+}
+
+html[data-exercise] .strip-short {
+  gap: 6px;
+}
+
+html[data-exercise] .strip-short-speed {
+  font-size: 17px;
+}
+
+html[data-layout='stacked'] .time-bar {
+  display: contents;
+}
+
+html[data-layout='stacked'] .time-open {
+  order: 1;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+}
+
+html[data-layout='stacked'] :is(.pause-button, .time-held) {
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--chip);
+}
+
+html[data-layout='stacked'] .time-held {
+  max-width: 76px;
+  padding: 0 6px;
   font-size: 13px;
+  line-height: 1.15;
+}
+
+/* Pause and Resume are pictures here; the button's text stays for a screen reader. */
+html[data-layout='stacked'] .pause-button {
+  font-size: 0;
+}
+
+html[data-layout='stacked'] .pause-button::before {
+  width: 14px;
+  height: 18px;
+  border: solid currentColor;
+  border-width: 0 5px;
+  visibility: visible;
+  content: '';
+}
+
+html[data-layout='stacked'] .pause-button:not([data-does='pause'])::before {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-width: 10px 0 10px 16px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+html[data-layout='stacked'] .pause-button.is-paused {
+  background: #ff9f1c;
 }
 
 html[data-layout='stacked'] .strip-auto,

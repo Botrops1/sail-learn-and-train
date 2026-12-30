@@ -87,19 +87,20 @@ The review before a PR picks its own model (Opus, medium, for milestones the spe
 
 Test links set the app to a known state. Base: the PR's preview, `https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/` (the links below use the live site; the same `?…` part works after the preview address). Parameters: `wd` wind from (°, + = starboard), `ws` wind speed (kn), `ms` mainsheet, `js` jib sheet, `vg` vang, `tl` topping lift, `mf` mainsail out, `jf` jib out (all %), `cam` camera. Since M4a also `rd` wheel (° of rudder, + = to starboard), `sel` the selected rope or part, `jr` how far the jib is out when the sheet was hauled against a furled jib (written by Share), `lg=0` legend hidden. Since M4b also `mode=realistic`, `st` the station (`starboard`, `helm`), `co` the open clutches (e.g. `co=a5` = Genoa sheet), `wp` / `wsb` the rope on the port / starboard winch (e.g. `wsb=a5.3.t` = Genoa sheet, 3 turns, tail in the self-tailer). Since M4c also `st=mast`, `hd` where the winch handle is (`c` = you carry it, and your hand is full: no rope can be worked, `mast.w` = in the gearbox socket, `starboard.w` = in the starboard winch, `port.s` = lying at Port, where it starts), `gb=in` the gearbox switch. Since M5 also `lb=0` labels in 3D off (they are on by default).
 
-The checklists of merged milestones (M0 to M168) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
+The checklists of merged milestones (M0 to M169) are in [`archive/CHECKLISTS.md`](archive/CHECKLISTS.md). A milestone that is not built yet has its checklist here, under a "Checklists" heading, once its phase is planned; the PR of the phase part's sign-off milestone moves the earlier ones to the archive, and the next planning PR moves the last.
 
 ### Checklists: the upright phone ([PHASE_PHONE_SPEC](PHASE_PHONE_SPEC.md))
 
-#### M169: One control at a time
+#### M170: Three places
 
 On a phone held upright:
 
-- [ ] One control at a time: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — pull the sheet up and press *Do it myself*. The boat is well seen between the text and one large control. Move the slider; from step 2 on, tap the names above it to change to the autopilot (it steers for you) or another line.
-- [ ] A harbour exercise is watched: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — pull the sheet up. There is only *Watch it*, with a sentence why. Press it: the app berths her and one control at a time shows what it uses. Press *Stop watching*: time stops and *Watch the rest* goes on.
-- [ ] A line's card: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?sel=rope_mainsheet — the two names stand above the text, nothing is printed over anything else.
+- [ ] The first screen: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/ — close the welcome. The boat fills the screen, with *Boat*, *Practise* and *Sail* at the foot. Tap a part of her: its name and what it does come up.
+- [ ] The three places: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — tap *Practise*: the list of exercises. Tap *Sail*: the controls. Tap *Sail* again: they go down and the boat is in view.
+- [ ] The top line: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — it reads the speed and the wind. Tap it: the other instruments and the time come out below. Tap it again: they go away.
+- [ ] The gear: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=learn&cam=side-port — tap the gear at the top right: the settings. Tap it again: you are back where you were.
+- [ ] An exercise: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=points-of-sail — press *Do it myself*. The three places make room; more of the sea is free than before.
 
 On a computer, or the unfolded phone:
 
-- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=enter-berth — *Do it myself* is there and the harbour gear opens as before.
-- [ ] Folding (an unfolding phone): https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?m=exercise&ex=leave-berth — unfolded, press *Do it myself*, then fold the phone. Time stops and the phone offers *Watch the rest*. Unfold it: the exercise goes on.
+- [ ] Nothing changed there: https://botrops1.github.io/sail-learn-and-train/pr-preview/pr-<N>/?cam=side-port&wd=60&ws=14 — the menu at the left, the band of controls and the gear are as they were.

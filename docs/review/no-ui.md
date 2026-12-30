@@ -1128,9 +1128,21 @@ Dette er et utkast skrevet av en KI. Vær så snill å sjekke navnene, de andre 
 | instruments.depth | Depth {m} m | Dybde {m} m |
 | autopilot.astern | The autopilot does not steer while she goes astern (backwards): you steer. | Autopiloten styrer ikke mens båten går akterover (bakover): du styrer. |
 | language.name | English | Norsk |
+| place.boat | Boat | Båten |
+| place.practise | Practise | Øv |
+| place.sail | Sail | Seil |
+| mode.controlsNow | Controls: {name} | Betjening: {name} |
+| quick.exercise | Pick an exercise to do or to watch. | Velg en øvelse å gjøre eller se på. |
+| quick.list | List | Liste |
+| instruments.shortLabel | Speed and wind: tap to show or hide the other instruments | Fart og vind: trykk for å vise eller skjule de andre instrumentene |
+| instruments.short.wind | Wind {speed} kn | Vind {speed} kn |
+| instruments.short.starboard | {deg}° starboard | {deg}° styrbord |
+| instruments.short.port | {deg}° port | {deg}° babord |
+| instruments.short.ahead | from ahead | rett forfra |
+| instruments.short.astern | from astern | rett aktenfra |
 | tab.learn | Learn | Lær |
 | tab.controls | Controls | Kontroller |
-| tabs.label | Panel | Panel |
+| tabs.label | Places | Steder |
 | card.more | More | Mer |
 | ropes.strip.learn | Read more in Learn | Les mer under Lær |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Trykk på en hvilken som helst del av båten, og så på «Mer» på kortet, for å lese om den her. |

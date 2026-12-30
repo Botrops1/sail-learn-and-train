@@ -85,7 +85,7 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
       .evaluate((body) => getComputedStyle(body).visibility);
     check(
       'full → peek',
-      (await heightOf(page)) === 'peek' && near(box.height, 128),
+      (await heightOf(page)) === 'peek' && near(box.height, 140),
       `${box.height}`,
     );
     check('at peek the panel body is hidden', visibility === 'hidden', visibility);
@@ -105,8 +105,8 @@ export async function liveM26Checks({ openPage, viewports, outDir, prefix, probl
   // the mouse would be slow in wall-clock time and never look like a fling.
   {
     const { context, page } = await openPage(phone, 'm26 drag', '?wd=60&ws=12&cam=map');
-    await dragHandle(page, -150, 12, 50);
-    check('drag up 150 px slowly → full', (await heightOf(page)) === 'full', await heightOf(page));
+    await dragHandle(page, -190, 12, 50);
+    check('drag up 190 px slowly → full', (await heightOf(page)) === 'full', await heightOf(page));
     await dragHandle(page, 120, 6, 0);
     check('a fling down from full → half', (await heightOf(page)) === 'half', await heightOf(page));
     await dragHandle(page, 50, 12, 50);

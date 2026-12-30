@@ -1128,9 +1128,21 @@
 | instruments.depth | Depth {m} m | Глубина {m} м |
 | autopilot.astern | The autopilot does not steer while she goes astern (backwards): you steer. | Авторулевой не рулит, пока яхта идёт кормой вперёд: рулите вы. |
 | language.name | English | Русский |
+| place.boat | Boat | Яхта |
+| place.practise | Practise | Практика |
+| place.sail | Sail | Плавание |
+| mode.controlsNow | Controls: {name} | Управление: {name} |
+| quick.exercise | Pick an exercise to do or to watch. | Выберите упражнение: выполнить или посмотреть. |
+| quick.list | List | Список |
+| instruments.shortLabel | Speed and wind: tap to show or hide the other instruments | Скорость и ветер: нажмите, чтобы показать или скрыть остальные приборы |
+| instruments.short.wind | Wind {speed} kn | Ветер {speed} уз |
+| instruments.short.starboard | {deg}° starboard | {deg}° справа |
+| instruments.short.port | {deg}° port | {deg}° слева |
+| instruments.short.ahead | from ahead | прямо в нос |
+| instruments.short.astern | from astern | прямо в корму |
 | tab.learn | Learn | Обучение |
 | tab.controls | Controls | Управление |
-| tabs.label | Panel | Панель |
+| tabs.label | Places | Разделы |
 | card.more | More | Подробнее |
 | ropes.strip.learn | Read more in Learn | Читать дальше в «Обучение» |
 | learn.empty | Tap any part of the boat, then “More” on its card, to read about it here. | Нажмите на любую часть яхты, затем «Подробнее» на её карточке, чтобы прочитать о ней здесь. |

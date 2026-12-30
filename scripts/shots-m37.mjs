@@ -415,6 +415,8 @@ export async function liveM37Checks({ openPage, viewports, outDir, prefix, probl
       await page.getByTestId('learn-name').innerText(),
     );
     await showSection(page, 'ropes');
+    // M170: the numbers are under the phone's short line.
+    await page.getByTestId('strip-short').click();
     await page.getByTestId('strip-main').click();
     await page.waitForTimeout(500);
     check(

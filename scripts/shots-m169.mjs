@@ -50,11 +50,10 @@ export async function liveM169Checks({ openPage, viewports, outDir, prefix, prob
     await context.close();
   }
 
-  // 1b. The steps with the most controls, and the longest names, at the same size. In Russian the
-  //     instrument card is a line taller until M170 shortens it.
+  // 1b. The steps with the most controls, and the longest names, at the same size. (M170: also in Russian.)
   for (const [what, query, tabs, least] of [
     ['Setting the sails, step 3', '?m=exercise&ex=set-sails&exw=2', 2, 33],
-    ['Points of sail, step 3, in Russian', '?m=exercise&ex=points-of-sail&exw=2&lang=ru', 3, 30],
+    ['Points of sail, step 3, in Russian', '?m=exercise&ex=points-of-sail&exw=2&lang=ru', 3, 33],
   ]) {
     const { context, page } = await openPage(small, `m169 full step ${query}`, `${query}&debug=1`, {
       testClock: true,

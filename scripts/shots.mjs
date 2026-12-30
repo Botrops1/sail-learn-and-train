@@ -83,7 +83,6 @@ import { liveM47Checks, M47_SCENES } from './shots-m47.mjs';
 import { liveM48Checks, M48_SCENES } from './shots-m48.mjs';
 import { liveM49Checks, M49_SCENES } from './shots-m49.mjs';
 import { liveM50Checks, M50_SCENES } from './shots-m50.mjs';
-import { liveM51Checks, M51_SCENES } from './shots-m51.mjs';
 import { liveM52Checks, M52_SCENES } from './shots-m52.mjs';
 import { liveM53Checks, M53_SCENES } from './shots-m53.mjs';
 import { liveM55Checks, M55_SCENES } from './shots-m55.mjs';
@@ -132,6 +131,7 @@ import { liveM161Checks, M161_SCENES } from './shots-m161.mjs';
 import { liveM167Checks, M167_SCENES } from './shots-m167.mjs';
 import { liveM168Checks } from './shots-m168.mjs';
 import { liveM169Checks } from './shots-m169.mjs';
+import { liveM170Checks, M170_SCENES } from './shots-m170.mjs';
 import { liveM165Checks } from './shots-m165.mjs';
 import { liveM164Checks } from './shots-m164.mjs';
 import { liveM163Checks } from './shots-m163.mjs';
@@ -383,7 +383,7 @@ const SCENES = [
   ...M48_SCENES.map((scene) => ({ ...scene, name: `m48-${scene.name}` })),
   ...M49_SCENES.map((scene) => ({ ...scene, name: `m49-${scene.name}` })),
   ...M50_SCENES.map((scene) => ({ ...scene, name: `m50-${scene.name}` })),
-  ...M51_SCENES.map((scene) => ({ ...scene, name: `m51-${scene.name}` })),
+  ...M170_SCENES.map((scene) => ({ ...scene, name: `m170-${scene.name}` })),
   ...M52_SCENES.map((scene) => ({ ...scene, name: `m52-${scene.name}` })),
   ...M53_SCENES.map((scene) => ({ ...scene, name: `m53-${scene.name}` })),
   ...M55_SCENES.map((scene) => ({ ...scene, name: `m55-${scene.name}` })),
@@ -1061,7 +1061,7 @@ try {
       });
       if (scene.mode) await setMode(page, scene.mode);
       if (scene.section) await showSection(page, scene.section);
-      // M51: a phone tab (a no-op at the wider sizes).
+      // M170: a place of the phone (a no-op at the wider sizes).
       if (scene.tab) await showTab(page, scene.tab);
       // M52: the mode card (a no-op on the phone, which has the Mode tab).
       if (scene.card === 'mode' && !(await isStacked(page))) {
@@ -1198,8 +1198,8 @@ try {
         recent.push(`#${taps} (${Math.round(x)},${Math.round(y)}) +${Date.now() - sweepStart} ms`);
         if (recent.length > 6) recent.shift();
         if (!changedAt && !page.url().includes(`cam=${cam}`)) changedAt = recent.join(', ');
-        // M51: a tap on the instrument strip opens Conditions and raises the sheet, whose tab row
-        // would then take the taps below it (the gear tab shows the language buttons): lower it again.
+        // M170: a tap on the gear raises the sheet, which would then take the taps below it (the
+        // settings show the language buttons): lower it again.
         if (
           viewport.layout === 'stacked' &&
           (await page.getByTestId('sheet').getAttribute('data-sheet')) !== 'peek'
@@ -1430,7 +1430,7 @@ try {
     m49: () => liveM49Checks(onTestClock),
     m50: () => liveM50Checks(onTestClock),
     m51: members(
-      ['m51', () => liveM51Checks(onTestClock)],
+      ['m170', () => liveM170Checks(onTestClock)],
       ['m53', () => liveM53Checks(onTestClock)],
       ['m55', () => liveM55Checks(onTestClock)],
     ),

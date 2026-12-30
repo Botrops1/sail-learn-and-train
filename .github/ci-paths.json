@@ -17,6 +17,7 @@
     "content/exercises/": [
       "m14",
       "m38",
+      "m51",
       "m66",
       "m69",
       "m70",
@@ -30,6 +31,7 @@
     "src/app/exerciseRun.ts": [
       "m14",
       "m38",
+      "m51",
       "m66",
       "m69",
       "m70",

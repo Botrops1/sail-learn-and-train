@@ -1179,7 +1179,7 @@ export function createExerciseBar(
     }
     const onPhone = kind() === 'stacked';
     if (stack.hidden === onPhone) stack.hidden = !onPhone;
-    sheet.setQuickRow(!barShown(state));
+    sheet.setRunning(barShown(state));
     const show = visible(state);
     if (bar.hidden === show) bar.hidden = !show;
     if (!show) return;

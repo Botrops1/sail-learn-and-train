@@ -5,49 +5,40 @@
 
 import { readFileSync } from 'node:fs';
 
-/** M51: the phone tab each section is under: a copy of `TAB_OF` in src/ui/modes.ts (keep them in step). */
-const TAB_OF_JS = {
-  mode: 'mode',
-  goal: 'mode',
-  exercises: 'controls',
-  ropes: 'controls',
-  dinghy: 'controls',
-  helm: 'controls',
-  sails: 'controls',
-  autopilot: 'controls',
-  engine: 'controls',
-  conditions: 'conditions',
-  learn: 'learn',
-  place: 'controls',
-  anchor: 'controls',
-  harbour: 'controls',
-  status: 'controls',
-  settings: 'settings',
-};
+/** M170: the phone's place of a section: a copy of `tabOf` in src/ui/modes.ts (the app writes it on the section). */
+async function placeTabOf(page, id) {
+  return page.getByTestId(`section-${id}`).getAttribute('data-tab-of');
+}
 
 /** M51: true on a phone (the stacked layout), where the panel has five tabs. */
 export async function isStacked(page) {
   return page.evaluate(() => document.documentElement.dataset.layout === 'stacked');
 }
 
-/** M51: on a phone, taps a panel tab ('mode' | 'controls' | 'conditions' | 'learn' | 'settings'); elsewhere does nothing. */
+/**
+ * M170: on a phone, goes to a place ('boat' | 'practise' | 'sail') or to the 'settings' (the gear)
+ * and raises a sheet at its lowest height to half; elsewhere does nothing. A place that shows
+ * already is not tapped: that would move its sheet.
+ */
 export async function showTab(page, tab) {
   if (!(await isStacked(page))) return;
-  await page.getByTestId(`panel-tab-${tab}`).click();
+  if ((await tabNow(page)) !== tab) {
+    await page.getByTestId(`panel-tab-${tab}`).click();
+    await sheetSettled(page);
+  }
+  if (await sheetAtPeek(page)) await setSheet(page, 'half');
 }
 
-/** M51: the open tab on a phone, or null elsewhere. */
+/** The place shown on a phone (or 'settings'), or null elsewhere. */
 export async function tabNow(page) {
   return page.evaluate(() =>
     document.documentElement.dataset.layout === 'stacked'
-      ? (document
-          .querySelector('[data-testid^="panel-tab-"][aria-selected="true"]')
-          ?.getAttribute('data-tab') ?? null)
+      ? (document.getElementById('panel-body')?.dataset.tab ?? null)
       : null,
   );
 }
 
-/** Opens a section (folded ones are opened), raises a sheet at its lowest height to half, and scrolls the section into view (M27). Ids: ropes, sails, autopilot, engine, conditions, learn, harbour (mode and settings on a phone only, M52). */
+/** Opens a section (folded ones are opened), raises a sheet at its lowest height to half, and scrolls the section into view (M27). Ids: ropes, sails, autopilot, engine, conditions, learn, harbour (mode and settings on a phone only). */
 export async function showSection(page, id) {
   if (await isConsole(page)) {
     // The console: a block is always on screen; a drawer opens from the menu.
@@ -98,8 +89,8 @@ export async function showSection(page, id) {
   }
   const section = page.getByTestId(`section-${id}`);
   if ((await section.count()) === 0) throw new Error(`showSection: unknown section ${id}`);
-  // M51: on a phone the section's tab first (this also raises a sheet at peek).
-  await showTab(page, TAB_OF_JS[id]);
+  // On a phone the section's place first (this also raises a sheet at peek).
+  await showTab(page, await placeTabOf(page, id));
   // A folded section's header may sit under a sheet at peek: raise the sheet first.
   if (await sheetAtPeek(page)) await setSheet(page, 'half');
   if ((await section.getAttribute('data-open')) === 'false') {
@@ -156,10 +147,10 @@ async function openDrawer(page) {
   );
 }
 
-/** Opens the mode picker: the Mode tab (M51, phone) or the mode card the mode chip opens (M52, console). */
+/** Opens the mode picker: the Controls section of Sail (M170, phone) or the mode card the mode chip opens (M52, console). */
 async function openModePicker(page) {
   if (await isStacked(page)) {
-    await showTab(page, 'mode');
+    await showSection(page, 'mode');
   } else if (!(await page.getByTestId('mode-card').isVisible())) {
     await page.getByTestId('mode-chip').click();
     await page.getByTestId('mode-card').waitFor({ state: 'visible' });
@@ -172,6 +163,21 @@ async function openModePicker(page) {
  * harbour is Sail freely, then the marina (the checks that chose Harbour wanted its picture).
  */
 export async function setMode(page, mode) {
+  if (await isStacked(page)) {
+    const tab = { learn: 'boat', exercise: 'practise' }[mode] ?? 'sail';
+    await showTab(page, tab);
+    if (mode === 'harbour') await choosePlace(page, 'marina');
+    if (mode === 'easy' || mode === 'realistic') {
+      const choice = page.getByTestId(`controls-choice-${mode}`);
+      if ((await choice.count()) === 0 || (await choice.getAttribute('aria-checked')) === 'true')
+        return;
+      await openModePicker(page);
+      await choice.click();
+      await page.getByTestId('section-toggle-mode').click();
+      await setSheet(page, 'half');
+    }
+    return;
+  }
   await openModePicker(page);
   if (mode === 'learn' || mode === 'exercise') {
     await page.getByTestId(`activity-choice-${mode}`).click();
@@ -187,10 +193,8 @@ export async function setMode(page, mode) {
   if ((await choice.getAttribute('aria-checked')) === 'true') return;
   await openModePicker(page);
   await choice.click();
-  // A Controls choice leaves the phone's Mode tab and the console's card open (12.10a item 9):
-  // go back to Controls, as choosing a mode always did, or close the card.
-  if (await isStacked(page)) await showTab(page, 'controls');
-  else await page.getByTestId('mode-chip').click();
+  // A Controls choice leaves the console's card open (12.10a item 9): close it.
+  await page.getByTestId('mode-chip').click();
 }
 
 /** M35: the ids of the sections that are available now (open or folded), in page order; on the console those with a place in a block or a drawer. */
@@ -298,7 +302,7 @@ export async function dragHandle(page, dy, steps, delayMs, testId = 'sheet-handl
   await sheetSettled(page);
 }
 
-/** Opens the settings: the Settings tab (M51, phone) or the settings card the gear opens (M52, side and wide layouts). Either way `settings-content` is shown. `pageId` ('sound' | 'see' | 'boat' | 'share' | 'help') goes to that page and unfolds what is folded on it (M167). */
+/** Opens the settings: the gear of the top line (M170, phone) or the settings card the gear opens (M52, side and wide layouts). Either way `settings-content` is shown. `pageId` ('sound' | 'see' | 'boat' | 'share' | 'help') goes to that page and unfolds what is folded on it (M167). */
 export async function openSettings(page, pageId) {
   if (await isStacked(page)) {
     await showTab(page, 'settings');
@@ -335,10 +339,10 @@ export async function chooseLanguage(page, code) {
   await page.locator('label.segment', { has: page.getByTestId(`language-${code}`) }).click();
 }
 
-/** Closes the settings (on a phone (M51) goes back to the Controls tab; elsewhere the card's ×). */
+/** Closes the settings (on a phone the gear again, which goes back to the place before; elsewhere the card's ×). */
 export async function closeSettings(page) {
   if (await isStacked(page)) {
-    await showTab(page, 'controls');
+    if ((await tabNow(page)) === 'settings') await page.getByTestId('panel-tab-settings').click();
     await page.getByTestId('settings-content').waitFor({ state: 'hidden' });
     return;
   }
