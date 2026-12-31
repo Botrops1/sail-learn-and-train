@@ -545,6 +545,7 @@ let sceneShots = 0;
 const TEST_CLOCK_START = Date.parse('2026-06-21T12:00:00Z');
 /** One animation frame per this many ms of app time: the app's longest step (MAX_STEP_S). */
 const TEST_FRAME_MS = 100;
+const diag = { frames: 0, forward: 0, gpu: 0 };
 
 /**
  * Moves the test clock on by `ms`, one animation frame per TEST_FRAME_MS (or less). Each frame is
@@ -553,8 +554,14 @@ const TEST_FRAME_MS = 100;
  */
 async function runTestClock(page, ms) {
   for (let left = ms; left > 0; left -= TEST_FRAME_MS) {
+    const a = Date.now();
     await page.clock.fastForward(Math.min(TEST_FRAME_MS, left));
+    const b = Date.now();
     await waitForGpu(page);
+    diag.frames += 1;
+    diag.forward += b - a;
+    diag.gpu += Date.now() - b;
+    if (diag.frames % 100 === 0) process.stderr.write(`DIAG frames ${JSON.stringify(diag)}\n`);
   }
 }
 
@@ -564,7 +571,10 @@ async function runTestClock(page, ms) {
  */
 async function waitForGpu(page) {
   const fenced = await page.evaluate(() => {
-    const gl = document.querySelector('canvas.scene-canvas')?.getContext('webgl2');
+    const canvas = document.querySelector('canvas.scene-canvas');
+    // Hidden (the map): no 3D frame is drawn, so there is nothing to wait for.
+    if (!canvas?.checkVisibility({ visibilityProperty: true })) return false;
+    const gl = canvas.getContext('webgl2');
     if (!gl) return false;
     window.__testFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
