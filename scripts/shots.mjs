@@ -554,7 +554,10 @@ const TEST_FRAME_MS = 100;
 async function runTestClock(page, ms) {
   for (let left = ms; left > 0; left -= TEST_FRAME_MS) {
     await page.clock.fastForward(Math.min(TEST_FRAME_MS, left));
-    await waitForGpu(page);
+    // `page.noGpuWait`: a long run on the map (M71), where no 3D frame is drawn. On GitHub the
+    // fence of the undrawn canvas took longer than the frame itself. Not for every map page: other
+    // checks click straight after a run and need the frames paced.
+    if (!page.noGpuWait) await waitForGpu(page);
   }
 }
 
@@ -564,11 +567,7 @@ async function runTestClock(page, ms) {
  */
 async function waitForGpu(page) {
   const fenced = await page.evaluate(() => {
-    const canvas = document.querySelector('canvas.scene-canvas');
-    // Hidden (the map): no 3D frame is drawn, so there is nothing to wait for. On GitHub's
-    // machines the fence of an undrawn canvas took longer to signal than the frame itself.
-    if (!canvas?.checkVisibility({ visibilityProperty: true })) return false;
-    const gl = canvas.getContext('webgl2');
+    const gl = document.querySelector('canvas.scene-canvas')?.getContext('webgl2');
     if (!gl) return false;
     window.__testFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();

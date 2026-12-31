@@ -54,6 +54,7 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
     await open(page);
     await page.getByTestId('exercise-start').click();
     await act(page, { type: 'setCameraPreset', preset: 'map' });
+    page.noGpuWait = true; // the 3D view stays hidden to the end of the run
     await page.waitForTimeout(500);
   };
   /** Waits (app time) until the run is on `step`, at most `limitS`; `each` runs every 250 ms. */
