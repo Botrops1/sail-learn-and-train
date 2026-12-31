@@ -554,7 +554,10 @@ const TEST_FRAME_MS = 100;
 async function runTestClock(page, ms) {
   for (let left = ms; left > 0; left -= TEST_FRAME_MS) {
     await page.clock.fastForward(Math.min(TEST_FRAME_MS, left));
-    await waitForGpu(page);
+    // `page.noGpuWait`: a long run on the map (M71), where no 3D frame is drawn. On GitHub the
+    // fence of the undrawn canvas took longer than the frame itself. Not for every map page: other
+    // checks click straight after a run and need the frames paced.
+    if (!page.noGpuWait) await waitForGpu(page);
   }
 }
 

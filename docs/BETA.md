@@ -8,7 +8,7 @@ Live site: https://botrops1.github.io/sail-learn-and-train/
 
 ## 2. Five things to try
 
-Each link opens the live site in the right place. Try them on your phone first, then on a computer if you can.
+Each link opens the live site in the right place. A computer or a tablet held sideways shows the most; a phone works too, except that leaving the berth can only be watched there.
 
 1. **Points of sail**: https://botrops1.github.io/sail-learn-and-train/?v=1&m=exercise&ex=points-of-sail — tap **Watch it**. The app sails the exercise and stops after each step.
 2. **Tacking**: https://botrops1.github.io/sail-learn-and-train/?v=1&m=exercise&ex=tacking — tap **Do it myself**.

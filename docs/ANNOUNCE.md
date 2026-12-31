@@ -1,6 +1,6 @@
 # Announcement drafts
 
-For the owner. The link-preview picture appears by itself when you paste the link. Post only after `v1.0.0` is released. Read each place's rules page before posting, and reply to comments yourself. The site's address in every text: `https://botrops1.github.io/sail-learn-and-train/`
+For the owner. The link-preview picture appears by itself when you paste the link. Post only after `v1.3.0` is released. Read each place's rules page before posting, and reply to comments yourself. The site's address in every text: `https://botrops1.github.io/sail-learn-and-train/`
 
 **How to post** (all places):
 - Post in one place a day, not everywhere at once; r/learntosail and r/sailing on different days. The three.js forum and Show HN bring developers more than learners: post there after the sailing places.
@@ -30,7 +30,7 @@ I'm learning to sail, and on a cruising yacht I couldn't tell one rope from anot
 - **Work the ropes:** use simple sliders, or *Realistic* mode with clutches, electric winches and a winch handle, where ropes slip if you don't hold them.
 - **Sail:** see heel, weather helm, sails that flap or stall, and telltales. Use the autopilot, tacks and gybes, including an accidental gybe.
 - **Harbour and anchor:** engine, bow and stern thrusters, fenders and mooring lines. Go stern-to in a Med marina, pick up a mooring buoy, or anchor with a line ashore. If you hit something you get a damage report.
-- **17 guided exercises with a coach**, from the points of sail to a night at anchor while a bura (the Adriatic's strong north-east wind) comes in. *Watch it* lets the app sail it for you, *Show me* plays one step, then it's your turn.
+- **27 guided exercises with a coach**, from the points of sail to a night at anchor while a bura (the Adriatic's strong north-east wind) comes in. *Watch it* lets the app sail it for you, *Show me* plays one step, then it's your turn.
 - **The link is the state:** wind, boat, ropes and exercise step are all in the URL. Settings → Share gives a link to exactly what you see. That makes it easy to ask "why does my jib do this?" or to report a bug.
 
 **Tech:** TypeScript and three.js, GPL-3.0. There are no 3D model files. The boat, rig, marina and bay are built in code from a JSON file of numbers, so every part can be read, diffed and corrected. The sailing rules the simulation must follow are written down with sources, and each one has a test.
@@ -39,8 +39,8 @@ I'm learning to sail, and on a cruising yacht I couldn't tell one rope from anot
 
 - Clarity over realism. The physics is simplified on purpose. It is a learning aid, not a replacement for a course or the skipper's briefing.
 - The surroundings are basic: sea, sky, a marina and a bay. Enough for the exercises, not a pretty game.
-- The exercises and the Learn pages work on a phone. For the full experience (Realistic rope work, with the map and panels side by side) you need a computer.
-- English only for now. The Russian version is an AI draft waiting for a sailor's review.
+- Most exercises and the Learn pages work on a phone. For the full experience (Realistic rope work, the map, sailing to a place with the captain) you need a computer or a tablet.
+- English is the checked language. The German, Norwegian and Russian versions are AI drafts waiting for a sailor's review.
 - I built it alone with an AI coding assistant, so it needs experienced eyes.
 
 **Where I'd love help**
@@ -63,7 +63,7 @@ Rules to read first: https://www.reddit.com/r/learntosail/about/rules
 
 **Text:**
 
-If you are new to sailing, the first day aboard is a lot of ropes. This is a free web app that lets you practise on a 3D model of a Hanse 508 first: set the wind, pull or ease a sheet, and watch the sails, the boat and the heel respond. Seventeen guided exercises with a coach cover the points of sail, tacking, gybing, reducing sail, leaving the berth, anchoring and more. The Learn list explains every part and rope (what it is, what it does, typical mistakes).
+If you are new to sailing, the first day aboard is a lot of ropes. This is a free web app that lets you practise on a 3D model of a Hanse 508 first: set the wind, pull or ease a sheet, and watch the sails, the boat and the heel respond. 27 guided exercises with a coach cover the points of sail, tacking, gybing, reducing sail, leaving the berth, anchoring and more. The Learn list explains every part and rope (what it is, what it does, typical mistakes).
 
 It is a learning aid, not a replacement for real instruction. It is free, open source (GPL), runs in a phone's browser (a computer gives the full experience), and is made by one person with an AI coding assistant. Experienced sailors: I would be grateful for corrections and exercise ideas.
 
@@ -79,7 +79,7 @@ Rules to read first: the forum's rules page, linked from https://www.cruisersfor
 
 **Text:**
 
-I am a beginner and made a free web app to help people like me understand a cruising yacht before crewing on one. It is a 3D Hanse 508 where you set a test wind, work the ropes and see what the sails and the boat do. Seventeen guided exercises include tacking, gybing, reducing sail, leaving the berth, a mooring buoy, anchoring and the Adriatic's maestral and bura. The exercises work on a phone; the full experience wants a computer.
+I am a beginner and made a free web app to help people like me understand a cruising yacht before crewing on one. It is a 3D Hanse 508 where you set a test wind, work the ropes and see what the sails and the boat do. 27 guided exercises include tacking, gybing, reducing sail, leaving the berth, a mooring buoy, anchoring and the Adriatic's maestral and bura. Most exercises work on a phone; the full experience wants a computer.
 
 It is free and open source (GPL), made by one person with an AI coding assistant. The behaviour is simplified, and I know there will be mistakes. Experienced cruisers: please tell me what is wrong or missing. Settings → Share gives a link to exactly what you see.
 
@@ -95,7 +95,7 @@ Rules to read first: the category's pinned guidelines at https://discourse.three
 
 **Text:**
 
-A free, open-source (GPL) browser app built with three.js and TypeScript. It shows a beginner how the ropes, sheets and sails of a Hanse 508 behave: a rig solver turns wind and rope settings into sail forces, and the boat heels, steers and sails on simple waves, with a day-and-night sky, a marina and a bay. It runs on phones, with a phone-first layout and a coach for guided exercises.
+A free, open-source (GPL) browser app built with three.js and TypeScript. It shows a beginner how the ropes, sheets and sails of a Hanse 508 behave: a rig solver turns wind and rope settings into sail forces, and the boat heels, steers and sails on simple waves, with a day-and-night sky, a marina and a bay. It runs on computers, tablets and phones, with a coach for guided exercises.
 
 It was made by one person with an AI coding assistant. I would welcome feedback on performance on your devices (add `?debug=1` to the address to see the frame rate), and corrections from sailors.
 
@@ -111,7 +111,7 @@ Rules to read first: https://news.ycombinator.com/showhn.html
 
 **First comment:**
 
-I am learning to sail and wanted to see what each rope and sail of a cruising yacht does before stepping aboard. This is a free, open-source (GPL) web app with a 3D Hanse 508: you set a wind, work the ropes, and the sails and boat respond. Seventeen guided exercises include tacking, gybing and leaving the berth. The boat, rig and marina are built entirely in code from a JSON file of numbers (no model files), and the whole state is in the URL. It works on a phone, with nothing to install; the full experience wants a computer. It was made by one person with an AI coding assistant, and the physics is simplified for clarity. Sailors, I would like to hear what is wrong.
+I am learning to sail and wanted to see what each rope and sail of a cruising yacht does before stepping aboard. This is a free, open-source (GPL) web app with a 3D Hanse 508: you set a wind, work the ropes, and the sails and boat respond. 27 guided exercises include tacking, gybing and leaving the berth. The boat, rig and marina are built entirely in code from a JSON file of numbers (no model files), and the whole state is in the URL. It works on a phone, with nothing to install; the full experience wants a computer. It was made by one person with an AI coding assistant, and the physics is simplified for clarity. Sailors, I would like to hear what is wrong.
 
 https://botrops1.github.io/sail-learn-and-train/
 
