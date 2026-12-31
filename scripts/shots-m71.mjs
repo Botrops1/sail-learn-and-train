@@ -25,12 +25,15 @@ const W = 'winch_primary_starboard';
 const P = 'winch_primary_port';
 
 export async function liveM71Checks({ openPage, viewports, outDir, prefix, problems }) {
+  const t0 = Date.now();
+  const mark = (m) => process.stderr.write(`DIAG ${((Date.now() - t0) / 1000).toFixed(1)} s ${m}\n`);
   const check = (what, ok, detail) => {
+    mark(what);
     if (!ok) problems.push(`live M71 ${what}: ${detail}`);
     console.log(`live M71 ${what}: ${detail} ${ok ? 'ok' : 'WRONG'}`);
   };
   const phone = viewports[0];
-  const desktop = lowDetail(viewports[2]);
+  const desktop = process.env.DIAG === 'phone' ? viewports[0] : lowDetail(viewports[2]);
   const shot = (page, name) => page.screenshot({ path: path.join(outDir, `${prefix}${name}.png`) });
   const run = (page) => page.evaluate(() => window.__sailExercise.state());
   const read = (page) => page.evaluate(() => window.__sailExercise.read());
@@ -59,7 +62,18 @@ export async function liveM71Checks({ openPage, viewports, outDir, prefix, probl
   /** Waits (app time) until the run is on `step`, at most `limitS`; `each` runs every 250 ms. */
   const waitForStep = async (page, step, limitS, each) => {
     const from = (await run(page)).elapsedS;
+    let polls = 0;
     for (;;) {
+      if (polls++ % 20 === 0) {
+        const info = await page.evaluate(() => ({
+          map: document.documentElement.dataset.layout,
+          canvases: [...document.querySelectorAll('canvas')]
+            .filter((c) => c.offsetParent !== null)
+            .map((c) => `${c.width}x${c.height} ${c.getAttribute('data-testid') ?? c.className}`),
+          anims: document.getAnimations().length,
+        }));
+        mark(`step ${step} poll ${polls} ${JSON.stringify(info)}`);
+      }
       const now = await run(page);
       if (now.step >= step) return true;
       if (now.elapsedS - from > limitS) return false;
